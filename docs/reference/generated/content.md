@@ -8,7 +8,7 @@ Per-hour rates are at full staffing (the level's max workers) and without resear
 
 ## era1-content.json
 
-Content version `era1-2`. The starting city is in era 1 with 1000 `coins` and no buildings.
+Content version `era1-3`. The starting city is in era 1 with 1000 `coins` and no buildings.
 
 ### Rules
 

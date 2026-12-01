@@ -102,7 +102,7 @@ purse, then `Idle`. `Constructing` → `Idle` plus auto-staffing. `Upgrading` �
 is left stays with a courier or goes back to a trip's source (§18).
 **Ordering at the same `t`:** (1) research completion → (2) building completions in ascending `Id` → (3) trip arrivals in ascending trip
 id → (4) courier arrivals in ascending (station `Id`, slot) → (5) starts: queued orders while a builder is free, lowest `QueuedOrder` first
-(§8, CR-0013), then cycles in ascending `Id`, then couriers leaving their station in ascending (station `Id`, slot). Each step is fully applied before the next one. This order is visible to players.
+(§8, CR-0013), then cycles in ascending `Id`, then couriers leaving their station in ascending (station `Id`, slot) → (6) the Chronicle: the open chapter's goals the city now meets complete, in the chapter's order, and a finished chapter opens the next (§20). Each step is fully applied before the next one. This order is visible to players.
 
 ## 7. The algorithm
 ```
@@ -112,6 +112,7 @@ Advance(city, content, elapsedSeconds, absentFrom) -> SettlementReport
   loop:
     CompleteDue(city, t)     # research; buildings by Id; trip arrivals by id; courier arrivals by (station, slot)
     StartEligible(city, t)   # held loads back where room appeared (§19); cycles by Id; couriers at their station by (station, slot)
+    Chronicle(city, t)       # goals the city meets complete; a finished chapter opens the next (§20)
     next = min(next due time of every event source)
     if next is none or next > target: break
     t = next
@@ -190,6 +191,10 @@ frozen cycle counts as running (its inputs are refunded). Workers on a house, a 
     in the order they were made (CR-0013).
 18. Buildings stand only on open grass or fertile soil with their type's site met; roads only on open grass or soil, bridges only on
     water; no walk steps onto water without a bridge or onto land under mist (M1-03).
+19. **Chronicle timing** (M1-04): a goal completes at the first second at which its chapter is open and the city meets it, the same for
+    one advance or many; it completes once, and its second never changes.
+20. **Chapters in order:** chapter N+1 opens at the second N's last goal completes; no goal of an unopened chapter completes; the
+    produced counters never decrease.
 
 Which tests hold each invariant, error code and threat: `docs/testing/COVERAGE-MATRIX.md` (M0-81).
 
@@ -199,7 +204,7 @@ currency included); `consumed{item:qty}` (inputs of started cycles); `delivered{
 `moved{item:qty}` (goods walkers put into stores); `refunded{item:qty}` (inputs of cycles an upgrade ended, when its last good arrived during
 the advance); `courierSeconds` (the most stamina one courier spent, 0 when none did); `tiredCouriers[{stationId, slot, at}]` (couriers
 whose stamina ran out, at the second it did); `completedBuildings[id]` (constructions and upgrades), `completedResearch[id]`,
-`eraChanged` (false until the era transition, M2). Ids ascending, items in ordinal order.
+`completedGoals[id]` (Chronicle goals, M1-04; their seconds are in the city's Chronicle), `eraChanged` (false until the era transition, M2). Ids ascending, items in ordinal order.
 It is persisted as aggregated ledger entries (one per item and direction per settlement, `06`). On the server a settlement is the window's
 advance plus the request's closing zero-length advance (§7), so what a command's mutation made startable counts in its report and its
 ledger rows (`Settlement`, M0-23).
@@ -269,6 +274,12 @@ The **graph rules** (M0-70) run only when every rule above passed, so they never
     runs once a house can be built and its inputs can be had; a node of this era is done once the science building can be built, its
     prerequisites are done and its cost can be paid. Each era repeats until nothing new is reached. Every building type and level of the
     era, and every node of the era, must have been reached. Only which things can exist counts, not amounts or time; balance is BalanceSim's.
+17. **The Chronicle** (M1-04, §20): optional (`chapters`, `decorations`); checked with the graph rules. Chapters are numbered 1..n
+    (`ChaptersNotContiguous`), each with a goal (`ValueTooSmall`); goal and decoration ids are unique (`DuplicateId`); every building type,
+    item, research node and decoration a goal names exists (`UnknownReference`); a count and a `minLevel` are > 0 (`NotPositive`), coins ≥ 0;
+    and something can satisfy every goal (`GoalUnreachable`): a level ≤ the type's last level, a count ≤ its `maxPerCity`, an item some
+    recipe makes, a bridge only with a `bridge`, a route only with a courier station, a type at the level for `everyTypeAtLevel`. A name,
+    orders and caravans are not checked until M1-06 and M1-05 build what meets them.
 
 ## 15. Display helpers (not authority)
 `shared/Simulation/Runtime/Display/` holds pure estimates for the player's screens. The server never calls them, and nothing they return
@@ -385,3 +396,21 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
 - **Amounts:** a **preset** (content: All 100 %, Half 50 %, Quarter 25 %) is always allowed; **percent** (1..100) and **exact** (≥ 1) only
   after a research with `UnlockAmountMode` (else `AMOUNT_MODE_LOCKED`). Of a base `b` (the stock for a take or a trip, the carried quantity
   for a put): a percentage gives `max(1, b × p / 100 rounded down)` when `b ≥ 1`, else 0; an exact number gives itself; then the limits above apply.
+
+## 20. The Chronicle (M1-04)
+Content (`29` → The Chronicle): chapters by number, each with goals in the order shown; a goal has an id, an advisor (who says its line),
+a condition and a reward (coins, a decoration, both or neither; every goal has a story line). Conditions (`kind`, JSON names):
+`townNamed`; `buildingCount(building?, minLevel = 1, count)` (no `building`: any type); `produced(item, count)` (since the chapter opened;
+the currency counts only a recipe's coins, never a reward); `researchDone(research)`; `roadTiles(road: road | bridge, count)` (tiles now);
+`routesSet(count)` (courier slots with a route now); `ordersFulfilled(count)`, `caravansFulfilled(count)` (since the city began, M1-05);
+`everyTypeAtLevel(minLevel)` (every type of the city's era or earlier that can reach the level has a built one there; chapter 6). A built
+building is one not constructing or queued; an upgrading one counts at its current level.
+**State** (`ChronicleState`): the open chapter (0 until the first advance opens chapter 1), the completed goals with their completion and
+claim seconds, the produced counter per item (recipe outputs since the city began, kept only when the content has chapters), the counters
+when the open chapter opened (its `produced` goals count from there), the orders and caravans fulfilled, and whether the town is named.
+The counters live in the city, not in a building: upgrades, moves and demolition (M1-06) never lower them.
+**Completion** (§6 step 6): after every pass of `Advance` in which something a goal reads changed (a cycle, a construction or upgrade, a
+research; the first pass always, since mutations happen between advances), the open chapter's unfinished goals the city meets complete at
+that second, in the chapter's order, and the report's `completedGoals` names them. When the last one completes the next chapter opens in
+the same second (its baseline taken then) and its goals are checked at once; the last chapter stays open. Opening waits for completion,
+not for claims (owner, M1-04). Claiming a reward is a mutation (§8).

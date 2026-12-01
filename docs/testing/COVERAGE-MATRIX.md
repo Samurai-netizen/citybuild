@@ -32,6 +32,8 @@ The focused rule tests below are the readable examples of the same rule.
 | 15 | Route or lines, line limits | `Observe_EveryStep_KeepsDeliveryLinesWithTheirCouriers` | `Rules/DeliveryTests`; HTTP `CancelDeliveryContractTests` (queue full, courier busy: M0-81) |
 | 16 | Paused buildings stay still | `Observe_EveryStep_KeepsPausedBuildingsStill` | `Rules/PauseTests`; HTTP `SetPausedContractTests` |
 | 17 | Builder queue: within its length, no free builder while an order waits, orders start in order (CR-0013) | `Observe_EveryStep_StartsQueuedOrdersInOrderWhenABuilderFrees` | `EngineRules/BuilderQueueRuleTests`, `Content/ContentBuilderQueueTests`; HTTP `BuilderQueueContractTests` |
+| 19 | Chronicle timing: a goal completes at the first second it is met, once, however time is split (M1-04) | `SplitInvariancePropertyTests`, `DeterminismPropertyTests` (content `fixture-m1` carries the fixture's Chronicle) | `Settlement/ChronicleAdvanceTests` (every condition kind, mid-absence, split pieces, at a mutation) |
+| 20 | Chapters in order; counters never decrease (M1-04) | none (focused) | `Settlement/ChronicleAdvanceTests` (next chapter at the second, unopened chapter, counters through an upgrade), `Content/Era1ChronicleTests` (the walk through every Era I chapter), `Content/ContentChronicleTests` (rule 17) |
 
 ## Error codes (`05` → Errors)
 Every code is held to the table and its shape by `Errors/ErrorCatalogueTests`, every engine code to its API code and status by
