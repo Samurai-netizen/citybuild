@@ -92,14 +92,14 @@ internal static class CityGenerator
     };
 
     /// <summary>
-    /// The next operation to try: time passes in 26 of 100 attempts (the couriers are re-energized instead when one is tired) and a route is
+    /// The next operation to try: time passes in 26 of 100 attempts (the couriers are re-energized instead when one is tired, else a completed goal is claimed when there is one) and a route is
     /// set in 4 (time passes instead in a city without a courier station); the rest are commands, trips (which bring every project and producer its goods) the most, then placing and assigning workers,
     /// then upgrading and research. A trip with nothing to carry gives way to a placement or time passing, so young cities grow and fill their stores. Null
     /// when the chosen command has nothing to act on.
     /// </summary>
     private static CityOperation? Next(SeededRandom random, CityState city, GameContent content) => random.Between(1, 100) switch
     {
-        <= 26 => (CityOperation?)Reenergize(city) ?? TimePasses(random, LongGapOf(content)),
+        <= 26 => (CityOperation?)Reenergize(city) ?? (CityOperation?)Claim(city) ?? TimePasses(random, LongGapOf(content)),
         <= 30 => (CityOperation?)SetRoute(random, city, content) ?? TimePasses(random, LongGapOf(content)),
         <= 42 => PlaceBuilding(random, city, content),
         <= 54 => AssignWorkers(random, city, content),
@@ -108,6 +108,13 @@ internal static class CityGenerator
         _ => (CityOperation?)StartTrip(random, city, content)
             ?? (random.Chance(50) ? PlaceBuilding(random, city, content) : TimePasses(random, LongGapOf(content))),
     };
+
+    /// <summary>
+    /// The player claims the first completed goal not claimed yet (M1-04), when there is one; null otherwise (always on content without a
+    /// Chronicle), so time passes instead. It draws no random number.
+    /// </summary>
+    private static CityOperation.ClaimGoalReward? Claim(CityState city) =>
+        city.Chronicle.Goals.FirstOrDefault(goal => !goal.ClaimedAt.HasValue) is { } goal ? new CityOperation.ClaimGoalReward(goal.Id.Value) : null;
 
     /// <summary>
     /// The player, back in the city, re-energizes the couriers (<c>04</c> section 8) when one is tired (resting, or walking home tired); null
