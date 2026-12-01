@@ -48,6 +48,18 @@ public static class CommandEvents
         return ContentIds.IsValid(researchId) && content.TryGetResearch(new ResearchId(researchId), out _) ? researchId : null;
     }
 
+    /// <summary>The goal id when the content's Chronicle has that goal, else <see langword="null"/> (M1-04).</summary>
+    /// <param name="content">The game content.</param>
+    /// <param name="goalId">The id the command names.</param>
+    /// <returns>The id, or <see langword="null"/> (also for text that is no id).</returns>
+    /// <exception cref="ArgumentNullException">A parameter is null.</exception>
+    public static string? Goal(GameContent content, string goalId)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentNullException.ThrowIfNull(goalId);
+        return ContentIds.IsValid(goalId) && content.TryGetGoal(new GoalId(goalId), out _) ? goalId : null;
+    }
+
     /// <summary>The item id when the content has that item, else <see langword="null"/>.</summary>
     /// <param name="content">The game content.</param>
     /// <param name="itemId">The id the command names.</param>
