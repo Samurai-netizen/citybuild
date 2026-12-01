@@ -7,7 +7,7 @@ namespace CityBuilder.Simulation.Tests.Properties;
 /// <summary>
 /// Compares two cities, or two report totals, field by field and names the first field that differs, so a failing property says what went
 /// wrong instead of "not equal". A city's fields come in a fixed order: clock, era, next building id, the purse, every field of every
-/// building by id (its store and needs included), the completed research, the active research with its needs, the roads, the next trip id, every trip, every route, every courier and the Chronicle (M1-04). It reads only public members, the way the server will.
+/// building by id (its store and needs included), the completed research, the active research with its needs, the roads, the next trip id, every trip, every route, every courier, the Chronicle and the owned decorations (M1-04). It reads only public members, the way the server will.
 /// </summary>
 internal static class StructuralEquality
 {
@@ -99,6 +99,7 @@ internal static class StructuralEquality
         fields.AddRange(chronicle.Goals.Select(goal => ($"goal {goal.Id}", $"{Text(goal.CompletedAt)} claimed={Optional(goal.ClaimedAt)}")));
         fields.AddRange(chronicle.Produced.Select(item => ($"chronicle produced[{item.Key}]", Text(item.Value))));
         fields.AddRange(chronicle.Baseline.Select(item => ($"chronicle baseline[{item.Key}]", Text(item.Value))));
+        fields.AddRange(city.OwnedDecorations.Select(decoration => ($"decoration {decoration.Key}", Text(decoration.Value))));
         return fields;
     }
 

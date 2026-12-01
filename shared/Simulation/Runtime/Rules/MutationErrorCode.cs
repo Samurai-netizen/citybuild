@@ -128,5 +128,14 @@ namespace CityBuilder.Simulation.Rules
 
         /// <summary>No walk joins the buildings: water without a bridge or land under mist lies between them (M1-03).</summary>
         NoPath,
+
+        /// <summary><c>UNKNOWN_GOAL</c>: the content's Chronicle has no goal with that id (M1-04).</summary>
+        UnknownGoal,
+
+        /// <summary><c>GOAL_NOT_COMPLETED</c>: the goal is not completed yet, in the open chapter or in one not opened yet (M1-04).</summary>
+        GoalNotCompleted,
+
+        /// <summary><c>GOAL_ALREADY_CLAIMED</c>: the goal's reward was claimed before; a reward is paid once (M1-04).</summary>
+        GoalAlreadyClaimed,
     }
 }
