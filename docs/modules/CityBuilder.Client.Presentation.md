@@ -100,7 +100,7 @@ field to assign them to: `PanelSettings.asset` (the owner's; its theme is `Asset
   reward of `GoalText` (`Build a Cottage`, `Produce 10 Logs`, `200 Coins · Banner`; plain words until M1-07), the server's progress (`4 / 10`,
   `Ready to claim`, `Claimed`) and Claim only for a completed goal not claimed, off with `Claiming…` or the connection's reason.
 - `ChronicleTrackerModel`: the first unfinished goal of the open chapter and the rewards ready (a badge); it reads `Chronicle` when no goal
-  is left, and is hidden for content without chapters. `ChronicleScreen` (`UI/Chronicle`, `UI/ChronicleGoal`, sort order 0.9): the tracker
+  is left, and is hidden for content without chapters. `ChronicleScreen` (`UI/Chronicle`, `UI/ChronicleGoal`, sort order 0.85, under the research sheet): the tracker
   under the HUD is the button that opens the sheet; the sheet scrolls vertically only (OD-17) and is in the menu group (OD-16).
 - `ChronicleFlow` follows the city store and the sender: Claim sends `ClaimGoalReward(goalId)`; `ClaimMoment` runs `IClaimMomentHooks` once
   per goal a new snapshot shows claimed (`PlaceholderClaimHooks` log until M1-08). `WelcomeBackModel` adds a `Chronicle` section (`Build a

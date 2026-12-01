@@ -34,8 +34,11 @@ namespace CityBuilder.Client.Presentation.Chronicle
         /// <summary>The root's padding in panel units before the safe area is added.</summary>
         private const float BasePadding = 8f;
 
-        /// <summary>Drawn with the research screen (0.9), over the inspector (0.8) and under the build menu (1); it is never open together with them.</summary>
-        private const float SortingOrder = 0.9f;
+        /// <summary>
+        /// Over the inspector (0.8, which hides the tracker anyway) and under the research screen (0.9), the build menu (1) and the welcome-back
+        /// report (2.5): the tracker stands where the research sheet opens, so the sheet covers it rather than the other way round.
+        /// </summary>
+        public const float SortingOrder = 0.85f;
 
         /// <summary>The name of the root element in <c>Chronicle.uxml</c>.</summary>
         public const string RootName = "chronicle-root";
