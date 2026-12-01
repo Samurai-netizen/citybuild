@@ -87,7 +87,11 @@ namespace CityBuilder.Simulation.Settlement
                     }
 
                     report.AddProduced(outputs);
-                    city.Chronicle.AddProduced(outputs);
+                    if (content.Chapters.Count > 0)
+                    {
+                        // The counters serve only the Chronicle's goals (04 section 20).
+                        city.Chronicle.AddProduced(outputs);
+                    }
                     building.CompleteCycle();
                     break;
                 default:

@@ -5,9 +5,10 @@ using static CityBuilder.Simulation.Tests.Content.ContentFixture;
 namespace CityBuilder.Simulation.Tests.Content;
 
 /// <summary>
-/// The Chronicle's content (M1-04, <c>04</c> sections 14 and 20, rule 13d): how the decorations, chapters and goals are read, which values
+/// The Chronicle's content (M1-04, <c>04</c> sections 14 and 20, rule 17): how the decorations, chapters and goals are read, which values
 /// each condition kind may carry, and that the factory refuses a Chronicle whose goals nothing in the content can satisfy. The fixture's
-/// Chronicle has three chapters with every condition kind (<see cref="ContentFixture.Chronicle"/>).
+/// Chronicle has three chapters with every condition kind (<see cref="ContentFixture.Chronicle"/>, added by
+/// <see cref="ContentFixture.ValidWithChronicle"/>).
 /// </summary>
 public sealed class ContentChronicleTests
 {
@@ -17,7 +18,7 @@ public sealed class ContentChronicleTests
     [Fact]
     public void Create_Chapters_KeepTheirGoalsInFileOrderWithTheirValues()
     {
-        GameContent content = ContentAssert.Valid(Valid());
+        GameContent content = ContentAssert.Valid(ValidWithChronicle());
 
         Assert.Equal([1, 2, 3], content.Chapters.Select(chapter => chapter.Number));
         Assert.Equal("Roads", content.Chapters[1].Name);
@@ -39,21 +40,17 @@ public sealed class ContentChronicleTests
     [Fact]
     public void Create_BuildingCountWithoutLevelOrType_CountsLevelOneOfAnyType()
     {
-        GameContent content = ContentAssert.Valid(ValidWith(data => GoalOf(data, "g_hut").Condition!.Building = null));
+        GameContent content = ContentAssert.Valid(ValidWithChronicle(data => GoalOf(data, "g_hut").Condition!.Building = null));
 
         Assert.True(content.TryGetGoal(new GoalId("g_hut"), out GoalDefinition? hut));
         Assert.Equal((null, 1), (hut.Condition.Building, hut.Condition.MinLevel));
     }
 
-    /// <summary>Content without chapters and decorations (all M0 content, the golden fixtures) has no Chronicle and loads as before.</summary>
+    /// <summary>Content without chapters and decorations (the plain fixture, all M0 content, the golden fixtures) has no Chronicle.</summary>
     [Fact]
     public void Create_WithoutChaptersOrDecorations_HasNoChronicle()
     {
-        GameContent content = ContentAssert.Valid(ValidWith(data =>
-        {
-            data.Chapters = null;
-            data.Decorations = null;
-        }));
+        GameContent content = ContentAssert.Valid(Valid());
 
         Assert.Empty(content.Chapters);
         Assert.Empty(content.Decorations);
@@ -75,7 +72,7 @@ public sealed class ContentChronicleTests
         ["decorations[lamp].name"] = (ContentErrorCode.MissingValue, data => data.Decorations![0]!.Name = null),
     };
 
-    /// <summary>Rule 13d errors, by (code, path): numbering, duplicates, references, numbers, and goals nothing can satisfy.</summary>
+    /// <summary>Rule 17 errors, by (code, path): numbering, duplicates, references, numbers, and goals nothing can satisfy.</summary>
     private static readonly Dictionary<string, (ContentErrorCode Code, Action<GameContentData> Change)> _ruleErrors = new()
     {
         ["chapters[4]"] = (ContentErrorCode.ChaptersNotContiguous, data => Chapter(data, 3).Number = 4),
@@ -105,19 +102,19 @@ public sealed class ContentChronicleTests
     [Theory]
     [MemberData(nameof(ShapeErrorPaths))]
     public void Create_ChronicleShapeError_ReportsItsCode(string path) =>
-        ContentAssert.SingleError(ValidWith(_shapeErrors[path].Change), _shapeErrors[path].Code, path);
+        ContentAssert.SingleError(ValidWithChronicle(_shapeErrors[path].Change), _shapeErrors[path].Code, path);
 
-    /// <summary>A Chronicle that breaks rule 13d gives exactly its error.</summary>
+    /// <summary>A Chronicle that breaks rule 17 gives exactly its error.</summary>
     [Theory]
     [MemberData(nameof(RuleErrorPaths))]
     public void Create_ChronicleRuleError_ReportsItsCode(string path) =>
-        ContentAssert.SingleError(ValidWith(_ruleErrors[path].Change), _ruleErrors[path].Code, path);
+        ContentAssert.SingleError(ValidWithChronicle(_ruleErrors[path].Change), _ruleErrors[path].Code, path);
 
     /// <summary>More buildings of a type than its <c>maxPerCity</c> can never stand: the goal is unreachable.</summary>
     [Fact]
     public void Create_CountAboveMaxPerCity_ReportsGoalUnreachable() =>
         ContentAssert.SingleError(
-            ValidWith(data => GoalOf(data, "g_hut").Condition!.Building = "school").Also(data => GoalOf(data, "g_hut").Condition!.Count = 2),
+            ValidWithChronicle(data => GoalOf(data, "g_hut").Condition!.Building = "school").Also(data => GoalOf(data, "g_hut").Condition!.Count = 2),
             ContentErrorCode.GoalUnreachable,
             "chapters[1].goals[g_hut].condition.count");
 
@@ -125,7 +122,7 @@ public sealed class ContentChronicleTests
     [Fact]
     public void Create_RoutesWithoutACourierStation_ReportsGoalUnreachable() =>
         ContentAssert.SingleError(
-            ValidWith(data => data.Buildings!.RemoveAll(building => building!.Kind == "courierStation")),
+            ValidWithChronicle(data => data.Buildings!.RemoveAll(building => building!.Kind == "courierStation")),
             ContentErrorCode.GoalUnreachable,
             "chapters[2].goals[g_route].condition");
 }

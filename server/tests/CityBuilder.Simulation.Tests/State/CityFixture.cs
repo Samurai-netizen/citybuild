@@ -23,6 +23,9 @@ internal static class CityFixture
     /// </summary>
     public static GameContent TestContent { get; } = ContentAssert.Valid(ContentFixture.ValidWith(Extend));
 
+    /// <summary><see cref="TestContent"/> with the fixture's Chronicle (M1-04, <see cref="ContentFixture.Chronicle"/>).</summary>
+    public static GameContent ChronicleContent { get; } = ContentAssert.Valid(ContentFixture.ValidWithChronicle(Extend));
+
     /// <summary>The four additions of <see cref="TestContent"/> to the valid fixture data, also for its property variant.</summary>
     /// <param name="data">The fixture data to change.</param>
     public static void Extend(GameContentData data)

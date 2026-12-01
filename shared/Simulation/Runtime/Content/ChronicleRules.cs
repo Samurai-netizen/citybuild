@@ -6,13 +6,13 @@ using System.Globalization;
 namespace CityBuilder.Simulation.Content
 {
     /// <summary>
-    /// Content rule 13d (<c>04</c> section 14, M1-04): the Chronicle's chapters are numbered 1..n, each has goals, every goal and decoration
+    /// Content rule 17 (<c>04</c> section 14, M1-04): the Chronicle's chapters are numbered 1..n, each has goals, every goal and decoration
     /// id is unique, every reference exists, every number is in range, and something in the content can satisfy every goal. A town name,
     /// orders and caravans are not checked yet: M1-06 and M1-05 add what satisfies them, and their checks (owner, M1-04 decision 7).
     /// </summary>
     internal static class ChronicleRules
     {
-        /// <summary>Reports every rule 13d error of the draft.</summary>
+        /// <summary>Reports every rule 17 error of the draft.</summary>
         public static void Check(ContentDraft draft, ContentErrorList errors)
         {
             CheckDecorations(draft, errors);

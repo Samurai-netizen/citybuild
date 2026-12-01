@@ -52,12 +52,6 @@ internal static class ContentFixture
             new AmountPresetData { Id = "half", Name = "Half", Percent = 50 },
         ],
         StartingCity = new StartingCityData { Era = 1, Purse = 100 },
-        Decorations =
-        [
-            new DecorationData { Id = "lamp", Name = "Lamp" },
-            new DecorationData { Id = "flag", Name = "Flag" },
-        ],
-        Chapters = Chronicle(),
         Eras =
         [
             new EraData { Number = 1, Id = "first_era", Name = "First Era" },
@@ -242,6 +236,24 @@ internal static class ContentFixture
             ],
         },
     ];
+
+    /// <summary>Adds the fixture's Chronicle and its two decorations (the lamp and the flag) to <paramref name="data"/>.</summary>
+    public static void AddChronicle(GameContentData data)
+    {
+        data.Decorations =
+        [
+            new DecorationData { Id = "lamp", Name = "Lamp" },
+            new DecorationData { Id = "flag", Name = "Flag" },
+        ];
+        data.Chapters = Chronicle();
+    }
+
+    /// <summary>The valid fixture with its Chronicle (<see cref="AddChronicle"/>) and then <paramref name="change"/> applied.</summary>
+    public static GameContentData ValidWithChronicle(Action<GameContentData>? change = null) => ValidWith(data =>
+    {
+        AddChronicle(data);
+        change?.Invoke(data);
+    });
 
     /// <summary>One goal of the fixture's Chronicle.</summary>
     public static GoalData Goal(string id, string advisor, GoalConditionData condition, long? coins = null, string? decoration = null) =>

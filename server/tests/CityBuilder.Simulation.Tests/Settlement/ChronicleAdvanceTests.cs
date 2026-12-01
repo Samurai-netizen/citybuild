@@ -16,6 +16,9 @@ namespace CityBuilder.Simulation.Tests.Settlement;
 /// </summary>
 public sealed class ChronicleAdvanceTests
 {
+    /// <summary>The rule tests' content with the fixture's Chronicle.</summary>
+    private static GameContent ChronicleContent => State.CityFixture.ChronicleContent;
+
     /// <summary>The lumber camp's output.</summary>
     private static readonly ItemId _wood = new("wood");
 
@@ -25,7 +28,7 @@ public sealed class ChronicleAdvanceTests
     {
         CityState city = City();
 
-        Simulator.Advance(city, TestContent, 0);
+        Simulator.Advance(city, ChronicleContent, 0);
 
         Assert.Equal(1, city.Chronicle.OpenChapter);
     }
@@ -36,7 +39,7 @@ public sealed class ChronicleAdvanceTests
     {
         CityState city = City(buildings: [Constructing(1, "hut", 0, 0, 900, 5000)]);
 
-        SettlementReport report = Simulator.Advance(city, TestContent, 20_000, absentFrom: 1000);
+        SettlementReport report = Simulator.Advance(city, ChronicleContent, 20_000, absentFrom: 1000);
 
         Assert.Equal(5000, CompletedAt(city, "g_hut"));
         Assert.Contains(new GoalId("g_hut"), report.CompletedGoals);
@@ -48,7 +51,7 @@ public sealed class ChronicleAdvanceTests
     {
         CityState city = City(buildings: [Constructing(1, "hut", 0, 0, 900, 5000), Constructing(2, "hut", 1, 0, 900, 5000), Queued(3, "hut", 2, 0, 1)]);
 
-        Simulator.Advance(city, TestContent, 100);
+        Simulator.Advance(city, ChronicleContent, 100);
 
         Assert.Null(CompletedAt(city, "g_hut"));
     }
@@ -57,7 +60,7 @@ public sealed class ChronicleAdvanceTests
     [Fact]
     public void Produced_ThirdUnitMade_CompletesAtThatSecond()
     {
-        SettlementReport report = Simulator.Advance(CampCity(out CityState city), TestContent, 500);
+        SettlementReport report = Simulator.Advance(CampCity(out CityState city), ChronicleContent, 500);
 
         Assert.Equal(1060, CompletedAt(city, "g_wood"));
         Assert.Equal(["g_hut", "g_wood"], report.CompletedGoals.Select(goal => goal.Value));
@@ -74,7 +77,7 @@ public sealed class ChronicleAdvanceTests
         var completed = new List<GoalId>();
         foreach (long piece in pieces)
         {
-            completed.AddRange(Simulator.Advance(city, TestContent, piece, absentFrom: 1000).CompletedGoals);
+            completed.AddRange(Simulator.Advance(city, ChronicleContent, piece, absentFrom: 1000).CompletedGoals);
         }
 
         Assert.Equal((1000L, 1060L), (CompletedAt(city, "g_hut")!.Value, CompletedAt(city, "g_wood")!.Value));
@@ -89,7 +92,7 @@ public sealed class ChronicleAdvanceTests
         var chronicle = new ChronicleState(1, null, [Pair("wood", 10)], [Pair("wood", 10)], 0, 0, false);
         CityState city = CampCity(out _, chronicle);
 
-        Simulator.Advance(city, TestContent, 500);
+        Simulator.Advance(city, ChronicleContent, 500);
 
         Assert.Equal(1060, CompletedAt(city, "g_wood"));
         Assert.Equal(35, city.Chronicle.ProducedOf(_wood));
@@ -102,9 +105,9 @@ public sealed class ChronicleAdvanceTests
         var chronicle = new ChronicleState(1, null, [Pair("wood", 5)], null, 0, 0, false);
         CityState city = City(buildings: [Idle(1, "hut", 0, 0), Upgrading(2, "lumber_camp", 2, 0, 1, 2, 990, 1100)], chronicle: chronicle);
 
-        Simulator.Advance(city, TestContent, 100);
+        Simulator.Advance(city, ChronicleContent, 100);
         long during = city.Chronicle.ProducedOf(_wood);
-        Simulator.Advance(city, TestContent, 20);
+        Simulator.Advance(city, ChronicleContent, 20);
 
         Assert.Equal((5L, 6L), (during, city.Chronicle.ProducedOf(_wood)));
     }
@@ -115,7 +118,7 @@ public sealed class ChronicleAdvanceTests
     {
         CityState city = City(activeResearch: new ActiveResearch(new ResearchId("carpentry"), 950, 1100));
 
-        Simulator.Advance(city, TestContent, 1000);
+        Simulator.Advance(city, ChronicleContent, 1000);
 
         Assert.Equal(1100, CompletedAt(city, "g_carpentry"));
     }
@@ -133,7 +136,7 @@ public sealed class ChronicleAdvanceTests
             roads: [new RoadTile(3, 3, 1), new RoadTile(3, 4, 1)],
             chronicle: chronicle);
 
-        Simulator.Advance(city, TestContent, 1000);
+        Simulator.Advance(city, ChronicleContent, 1000);
 
         Assert.Equal(2, city.Chronicle.OpenChapter);
         Assert.Equal(1100, CompletedAt(city, "g_paths"));
@@ -146,7 +149,7 @@ public sealed class ChronicleAdvanceTests
     {
         CityState city = City(roads: [new RoadTile(3, 3, 1), new RoadTile(3, 4, 1)]);
 
-        Simulator.Advance(city, TestContent, 1000);
+        Simulator.Advance(city, ChronicleContent, 1000);
 
         Assert.Equal(1, city.Chronicle.OpenChapter);
         Assert.Null(CompletedAt(city, "g_paths"));
@@ -157,11 +160,11 @@ public sealed class ChronicleAdvanceTests
     public void RoadTiles_MutationPlacesTheSecondTile_CompletesAtTheClock()
     {
         CityState city = City(purse: 50, roads: [new RoadTile(3, 3, 1)], chronicle: Chapter(2));
-        Simulator.Advance(city, TestContent, 0);
+        Simulator.Advance(city, ChronicleContent, 0);
         Assert.Null(CompletedAt(city, "g_paths"));
 
-        Assert.True(RoadRules.PlaceRoads(city, TestContent, [(3, 4)]).IsOk);
-        Simulator.Advance(city, TestContent, 0);
+        Assert.True(RoadRules.PlaceRoads(city, ChronicleContent, [(3, 4)]).IsOk);
+        Simulator.Advance(city, ChronicleContent, 0);
 
         Assert.Equal(1000, CompletedAt(city, "g_paths"));
     }
@@ -172,7 +175,7 @@ public sealed class ChronicleAdvanceTests
     {
         CityState city = City(roads: [new RoadTile(3, 3, 1), new RoadTile(3, 4, 1, isBridge: true)], chronicle: Chapter(2));
 
-        Simulator.Advance(city, TestContent, 0);
+        Simulator.Advance(city, ChronicleContent, 0);
 
         Assert.Null(CompletedAt(city, "g_paths"));
     }
@@ -186,7 +189,7 @@ public sealed class ChronicleAdvanceTests
             routes: [RouteOf(1, 1, (2, [(true, "wood", "all")]), (3, [(false, "wood", "all")]))],
             chronicle: Chapter(2));
 
-        Simulator.Advance(city, TestContent, 0);
+        Simulator.Advance(city, ChronicleContent, 0);
 
         Assert.Equal(1000, CompletedAt(city, "g_route"));
     }
@@ -197,9 +200,9 @@ public sealed class ChronicleAdvanceTests
     {
         CityState city = City(buildings: [Idle(1, "hut", 0, 0), Upgrading(2, "lumber_camp", 2, 0, 1, 0, 990, 1200)], chronicle: Chapter(2));
 
-        Simulator.Advance(city, TestContent, 100);
+        Simulator.Advance(city, ChronicleContent, 100);
         Assert.Null(CompletedAt(city, "g_camp2"));
-        Simulator.Advance(city, TestContent, 100);
+        Simulator.Advance(city, ChronicleContent, 100);
 
         Assert.Equal(1200, CompletedAt(city, "g_camp2"));
     }
@@ -210,7 +213,7 @@ public sealed class ChronicleAdvanceTests
     {
         CityState city = City(chronicle: new ChronicleState(3, null, null, null, ordersFulfilled: 1, caravansFulfilled: 1, townNamed: true));
 
-        Simulator.Advance(city, TestContent, 0);
+        Simulator.Advance(city, ChronicleContent, 0);
 
         Assert.Equal((1000L, 1000L, 1000L), (CompletedAt(city, "g_named")!.Value, CompletedAt(city, "g_order")!.Value, CompletedAt(city, "g_caravan")!.Value));
     }
@@ -224,13 +227,13 @@ public sealed class ChronicleAdvanceTests
     {
         CityState missing = City(buildings: LevelTwoTown().Take(4).ToArray(), chronicle: Chapter(3));
         CityState all = City(buildings: LevelTwoTown(), chronicle: Chapter(3));
-        TestContent.TryGetGoal(new GoalId("g_all2"), out GoalDefinition? goal);
+        ChronicleContent.TryGetGoal(new GoalId("g_all2"), out GoalDefinition? goal);
 
-        Simulator.Advance(missing, TestContent, 0);
-        Simulator.Advance(all, TestContent, 0);
+        Simulator.Advance(missing, ChronicleContent, 0);
+        Simulator.Advance(all, ChronicleContent, 0);
 
         Assert.Null(CompletedAt(missing, "g_all2"));
-        Assert.Equal((4L, 5L), (ChronicleQueries.Current(missing, TestContent, goal!), ChronicleQueries.Target(missing, TestContent, goal!)));
+        Assert.Equal((4L, 5L), (ChronicleQueries.Current(missing, ChronicleContent, goal!), ChronicleQueries.Target(missing, ChronicleContent, goal!)));
         Assert.Equal(1000, CompletedAt(all, "g_all2"));
     }
 
@@ -238,9 +241,9 @@ public sealed class ChronicleAdvanceTests
     [Fact]
     public void Goal_Completed_NeverCompletesAgain()
     {
-        Simulator.Advance(CampCity(out CityState city), TestContent, 100);
+        Simulator.Advance(CampCity(out CityState city), ChronicleContent, 100);
 
-        SettlementReport later = Simulator.Advance(city, TestContent, 500);
+        SettlementReport later = Simulator.Advance(city, ChronicleContent, 500);
 
         Assert.Equal(1060, CompletedAt(city, "g_wood"));
         Assert.Empty(later.CompletedGoals);

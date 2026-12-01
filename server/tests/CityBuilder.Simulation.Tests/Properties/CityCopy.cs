@@ -10,7 +10,7 @@ internal static class CityCopy
 {
     /// <summary>
     /// A copy of the city: every stored value (the purse, each building's store and needs, the research's needs, the trips and the next trip
-    /// id, the couriers and routes, the delivery lines and the next line id), with new building, research, trip and courier objects. Roads,
+    /// id, the couriers and routes, the delivery lines and the next line id, the Chronicle), with new building, research, trip, courier and Chronicle objects. Roads,
     /// routes and lines never change, so the copy shares them.
     /// </summary>
     public static CityState Of(CityState city) => new(
@@ -30,7 +30,18 @@ internal static class CityCopy
         city.Routes,
         city.DeliveryLines,
         city.NextLineId,
-        city.NextQueuedOrder);
+        city.NextQueuedOrder,
+        Of(city.Chronicle));
+
+    /// <summary>A copy of the Chronicle (M1-04): every stored value, with new goal records (a claim changes one).</summary>
+    public static ChronicleState Of(ChronicleState chronicle) => new(
+        chronicle.OpenChapter,
+        chronicle.Goals.Select(goal => new GoalRecord(goal.Id, goal.CompletedAt, goal.ClaimedAt)),
+        chronicle.Produced.ToArray(),
+        chronicle.Baseline.ToArray(),
+        chronicle.OrdersFulfilled,
+        chronicle.CaravansFulfilled,
+        chronicle.TownNamed);
 
     /// <summary>A copy of the trip: every stored value (a trip changes at the end of each leg).</summary>
     public static Trip Of(Trip trip) => new(

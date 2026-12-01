@@ -11,7 +11,7 @@ namespace CityBuilder.Simulation.Tests.Properties;
 /// building stores, coins only from the locked Trading Post), and <c>fixture</c> is the rule tests' <see cref="CityFixture.TestContent"/> (a
 /// 1 h cap, two eras, a locked chain building, a currency output from the start, upgrades that refund inputs), which reaches chains and
 /// upgrades in many more seeds; <c>fixture-m1</c> is that fixture with its guild open from the start (M1-02: a raised level cap and a third
-/// builder) and a builder queue of two places (CR-0013). The seeds' histories changed with CR-0008 (the content and the model did) and, for <c>fixture</c>, with M1-02's nodes.
+/// builder) and a builder queue of two places (CR-0013), and the fixture's Chronicle (M1-04). The seeds' histories changed with CR-0008 (the content and the model did) and, for <c>fixture</c>, with M1-02's nodes.
 /// </summary>
 internal static class PropertyContent
 {
@@ -31,6 +31,7 @@ internal static class PropertyContent
         ContentFixture.Research(data, "guild").Prerequisites = null;
         data.Rules!.BuilderQueueLength = 2;
         CityFixture.Extend(data);
+        ContentFixture.AddChronicle(data);
     }));
 
     /// <summary>The content with this name.</summary>
