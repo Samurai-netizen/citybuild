@@ -5,7 +5,8 @@
 > (`CommandPipeline`, M0-26) and its first endpoint, `POST /api/v1/commands/place-building`, with the Commands rules below (M0-29); the
 > request limits below and the stricter bodies of the attack review (M0-30); `POST /api/v1/commands/upgrade-building` (M0-31);
 > `POST /api/v1/commands/assign-workers` (M0-32); `POST /api/v1/commands/start-research` (M0-33); the error catalogue, the global exception handler
-> and the rate limits below (M0-34); the CR-0008 commands and snapshot (next note). Everything in this file is built except what is marked
+> and the rate limits below (M0-34); the CR-0008 commands and snapshot (next note); `claim-goal-reward`, the snapshot's `chronicle` and
+> `decorations`, `settlement.completedGoals`, the content's `decorations` and `chapters`, and the three goal codes (M1-04). Everything in this file is built except what is marked
 > *(planned)*. A task that builds a part updates this line.
 
 > **As built:** this file is the normative contract. What the server serves today is generated from the code: the endpoints and their

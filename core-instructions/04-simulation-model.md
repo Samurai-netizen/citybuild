@@ -142,6 +142,7 @@ once per advance and kept (§17).
 | CancelDelivery(station, slot, line or all) | station exists (`BUILDING_NOT_FOUND`) and is a courier station (`INVALID_ARGUMENT`), the slot has a courier (`INVALID_ARGUMENT`), the line is one of its lines (`DELIVERY_NOT_FOUND`); "all" always applies | remove the line, or every line and the route; a courier whose running line or route went returns its load and starts again from its station (§19) |
 | SetPaused(building, paused) | exists (`BUILDING_NOT_FOUND`), a producer or courier station (`INVALID_ARGUMENT`), not Constructing or Queued (`BUILDING_BUSY`) | set the flag (the same value again changes nothing); a running cycle runs on; a station's couriers act as §19 says |
 | ReenergizeCouriers | — | every courier's stamina is its station level's; resting couriers are at their station again, ready to leave (§19) |
+| ClaimGoalReward(goal) | a goal of the content's Chronicle (`UNKNOWN_GOAL`), completed (`GOAL_NOT_COMPLETED`: open, or of a chapter not opened yet), not claimed (`GOAL_ALREADY_CLAIMED`) (M1-04, §20) | the goal is claimed at the clock; its coins go into the purse (named as refunded currency, the ledger's `REWARD_GOAL`), its decoration, if any, into the owned decorations; nothing is paid |
 
 **Starting an upgrade** (at once, or when its last good arrives): a running cycle (frozen or not) ends without output and its inputs go back
 into the building's store (they always fit: a running cycle's inputs are reserved, §16); the building is `Upgrading` to `TargetLevel = Level + 1` for that level's upgrade seconds; a
@@ -413,4 +414,6 @@ The counters live in the city, not in a building: upgrades, moves and demolition
 research; the first pass always, since mutations happen between advances), the open chapter's unfinished goals the city meets complete at
 that second, in the chapter's order, and the report's `completedGoals` names them. When the last one completes the next chapter opens in
 the same second (its baseline taken then) and its goals are checked at once; the last chapter stays open. Opening waits for completion,
-not for claims (owner, M1-04). Claiming a reward is a mutation (§8).
+not for claims (owner, M1-04). Claiming a reward is a mutation (§8): the claim second is kept with the goal, a reward is paid once, and
+a reward's coins are no production (they count toward no `produced` goal). **Owned decorations** (`CityState.OwnedDecorations`, id → count)
+are the city's, not the Chronicle's: M1-05's caravans and the shop also give them, and M1-06 places them.

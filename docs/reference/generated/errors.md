@@ -45,6 +45,9 @@ Every error is Problem Details with the code in its `code` extension (`core-inst
 | `NEEDS_FERTILE_SOIL` | 422 | Needs fertile soil | This building stands only on fertile soil. | `urn:citybuilder:error:needs-fertile-soil` |
 | `BRIDGE_LOCKED` | 422 | Bridge locked | A road on water is a bridge, and bridges need research first. | `urn:citybuilder:error:bridge-locked` |
 | `NO_PATH` | 422 | No path | No way joins these buildings: build a bridge or open the land between them. | `urn:citybuilder:error:no-path` |
+| `UNKNOWN_GOAL` | 422 | Unknown goal | The goal is not in the content's Chronicle. | `urn:citybuilder:error:unknown-goal` |
+| `GOAL_NOT_COMPLETED` | 422 | Goal not completed | The goal is not completed yet. | `urn:citybuilder:error:goal-not-completed` |
+| `GOAL_ALREADY_CLAIMED` | 409 | Goal already claimed | The goal's reward was claimed before. | `urn:citybuilder:error:goal-already-claimed` |
 | `IDEMPOTENCY_CONFLICT` | 409 | Request id already used | This requestId was used before with another command or payload; a new command needs a new requestId. | `urn:citybuilder:error:idempotency-conflict` |
 | `RATE_LIMITED` | 429 | Too many requests | Too many requests; wait for the number of seconds in the Retry-After header and try again. | `urn:citybuilder:error:rate-limited` |
 | `CONCURRENCY_CONFLICT` | 409 | Request conflict | Another request got in the way of this one and nothing was committed; send it again with the same requestId. | `urn:citybuilder:error:concurrency-conflict` |

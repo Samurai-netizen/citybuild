@@ -179,6 +179,9 @@ table. Decisions: build log `docs/build-log/2026/2026-10-19-06-M0-16.md`, decisi
   first pass always, then cycles, completions and research), completes the open chapter's goals the city meets, and opens the next chapter
   at the second the last one completes (`04` §20). The report's `CompletedGoals` names them. The produced counters grow only when the content
   has chapters.
+- **Claim:** `Rules.GoalRules.ClaimGoalReward(city, content, goalId)` (`04` §8): `UnknownGoal`, `GoalNotCompleted`, `GoalAlreadyClaimed`;
+  it claims the goal at the clock, puts its coins into the purse (named as `Refunded` currency, so the server's ledger writes `REWARD_GOAL`)
+  and its decoration into `CityState.OwnedDecorations` (id → count, the city's, M1-06 places them).
 
 ## Rules and invariants
 `.claude/rules/simulation.md` is the binding list (integers only, `CeilDiv` for durations, no `DateTime` or randomness, no iteration
