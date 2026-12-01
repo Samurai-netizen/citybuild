@@ -135,7 +135,10 @@ namespace CityBuilder.Simulation.Content
         /// <summary>The walk bonuses of all research add up to more than <see cref="GameRules.MaxWalkBonusPermille"/> (rule 12).</summary>
         WalkBonusTooHigh,
 
-        /// <summary>A number is below its least value above 0: a route of fewer than 2 stops (<c>maxRouteStops</c>, rule 13 and the shape).</summary>
+        /// <summary>
+        /// A number is below its least value above 0: a route of fewer than 2 stops (<c>maxRouteStops</c>, rule 13 and the shape), or a Chronicle
+        /// chapter without goals (rule 13d).
+        /// </summary>
         ValueTooSmall,
 
         /// <summary>The content has no amount preset or more than 8 (rule 13).</summary>
@@ -176,5 +179,14 @@ namespace CityBuilder.Simulation.Content
 
         /// <summary>The map's rows don't match the grid: another number of rows than its height, or a row of another length than its width (M1-03).</summary>
         MapMismatch,
+
+        /// <summary>The Chronicle's chapter numbers are not exactly 1, 2, … n (rule 13d, M1-04).</summary>
+        ChaptersNotContiguous,
+
+        /// <summary>
+        /// Nothing in the content can satisfy a Chronicle goal: a level above the type's max level, more buildings than its <c>maxPerCity</c>,
+        /// an item no recipe makes, a bridge without a bridge in the content, a route without a courier station (rule 13d, M1-04).
+        /// </summary>
+        GoalUnreachable,
     }
 }

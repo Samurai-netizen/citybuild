@@ -21,8 +21,10 @@ namespace CityBuilder.Simulation.Settlement
             IReadOnlyList<ResearchId> completedResearch,
             bool eraChanged,
             long courierSeconds,
-            IReadOnlyList<TiredCourier> tiredCouriers)
+            IReadOnlyList<TiredCourier> tiredCouriers,
+            IReadOnlyList<GoalId> completedGoals)
         {
+            CompletedGoals = completedGoals;
             ElapsedSeconds = elapsedSeconds;
             Produced = produced;
             Consumed = consumed;
@@ -35,6 +37,9 @@ namespace CityBuilder.Simulation.Settlement
             CourierSeconds = courierSeconds;
             TiredCouriers = tiredCouriers;
         }
+
+        /// <summary>The Chronicle goals that completed during the window, sorted by id (M1-04: the welcome-back line); their seconds are in the city's Chronicle.</summary>
+        public IReadOnlyList<GoalId> CompletedGoals { get; }
 
         /// <summary>The seconds the city clock moved: the elapsed time asked for, or 0 when that was below 0.</summary>
         public long ElapsedSeconds { get; }

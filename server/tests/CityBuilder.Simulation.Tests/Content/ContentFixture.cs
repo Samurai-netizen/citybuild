@@ -52,6 +52,12 @@ internal static class ContentFixture
             new AmountPresetData { Id = "half", Name = "Half", Percent = 50 },
         ],
         StartingCity = new StartingCityData { Era = 1, Purse = 100 },
+        Decorations =
+        [
+            new DecorationData { Id = "lamp", Name = "Lamp" },
+            new DecorationData { Id = "flag", Name = "Flag" },
+        ],
+        Chapters = Chronicle(),
         Eras =
         [
             new EraData { Number = 1, Id = "first_era", Name = "First Era" },
@@ -195,6 +201,58 @@ internal static class ContentFixture
             },
         ],
     };
+
+    /// <summary>
+    /// The fixture's Chronicle (M1-04), three chapters with every condition kind: 1 "Start" (a hut 10 gold, 3 wood 5 gold, carpentry → the
+    /// lamp), 2 "Roads" (2 path tiles 7 gold, a route, a level-2 lumber camp 20 gold), 3 "End" (the town named, an order, a caravan, every type
+    /// at level 2 → the flag, 2 boards).
+    /// </summary>
+    public static List<ChapterData?> Chronicle() =>
+    [
+        new ChapterData
+        {
+            Number = 1, Name = "Start",
+            Goals =
+            [
+                Goal("g_hut", "builder", new() { Kind = "buildingCount", Building = "hut", Count = 1 }, coins: 10),
+                Goal("g_wood", "builder", new() { Kind = "produced", Item = "wood", Count = 3 }, coins: 5),
+                Goal("g_carpentry", "scribe", new() { Kind = "researchDone", Research = "carpentry" }, decoration: "lamp"),
+            ],
+        },
+        new ChapterData
+        {
+            Number = 2, Name = "Roads",
+            Goals =
+            [
+                Goal("g_paths", "courier_master", new() { Kind = "roadTiles", Road = "road", Count = 2 }, coins: 7),
+                Goal("g_route", "courier_master", new() { Kind = "routesSet", Count = 1 }),
+                Goal("g_camp2", "builder", new() { Kind = "buildingCount", Building = "lumber_camp", MinLevel = 2, Count = 1 }, coins: 20),
+            ],
+        },
+        new ChapterData
+        {
+            Number = 3, Name = "End",
+            Goals =
+            [
+                Goal("g_named", "scribe", new() { Kind = "townNamed" }),
+                Goal("g_order", "merchant", new() { Kind = "ordersFulfilled", Count = 1 }),
+                Goal("g_caravan", "merchant", new() { Kind = "caravansFulfilled", Count = 1 }),
+                Goal("g_all2", "builder", new() { Kind = "everyTypeAtLevel", MinLevel = 2 }, decoration: "flag"),
+                Goal("g_boards", "builder", new() { Kind = "produced", Item = "boards", Count = 2 }),
+            ],
+        },
+    ];
+
+    /// <summary>One goal of the fixture's Chronicle.</summary>
+    public static GoalData Goal(string id, string advisor, GoalConditionData condition, long? coins = null, string? decoration = null) =>
+        new() { Id = id, Advisor = advisor, Condition = condition, Coins = coins, Decoration = decoration };
+
+    /// <summary>A goal of the data by id, in any chapter.</summary>
+    public static GoalData GoalOf(GameContentData data, string id) =>
+        data.Chapters!.SelectMany(chapter => chapter!.Goals!).Single(goal => goal!.Id == id)!;
+
+    /// <summary>A chapter of the data by number.</summary>
+    public static ChapterData Chapter(GameContentData data, int number) => data.Chapters!.Single(chapter => chapter!.Number == number)!;
 
     /// <summary>The valid fixture with one change applied: the way each rule test breaks exactly one value.</summary>
     public static GameContentData ValidWith(Action<GameContentData> change)

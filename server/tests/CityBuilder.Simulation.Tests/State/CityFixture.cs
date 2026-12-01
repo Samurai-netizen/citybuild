@@ -66,7 +66,7 @@ internal static class CityFixture
     /// <summary>
     /// A city at <paramref name="clock"/> (default 1000) in era 1. The next building id defaults to one above the highest id, the next trip id
     /// to one above the highest trip's, the next line id to one above the highest line's, the next queued order to one above the highest
-    /// building's (CR-0013); the purse to 0; the roads, trips, couriers, routes
+    /// building's (CR-0013); the Chronicle to none opened (M1-04); the purse to 0; the roads, trips, couriers, routes
     /// and delivery lines to nothing. Goods live in the buildings' stores
     /// (the building helpers' <c>store</c>), on trips and with couriers.
     /// </summary>
@@ -84,7 +84,8 @@ internal static class CityFixture
         Courier[]? couriers = null,
         Route[]? routes = null,
         DeliveryLine[]? lines = null,
-        int? nextQueuedOrder = null)
+        int? nextQueuedOrder = null,
+        ChronicleState? chronicle = null)
     {
         buildings ??= [];
         trips ??= [];
@@ -105,7 +106,8 @@ internal static class CityFixture
             routes,
             lines,
             lines.Length == 0 ? 1 : lines.Max(line => line.Id) + 1,
-            nextQueuedOrder ?? (buildings.Length == 0 ? 1 : buildings.Max(building => building.QueuedOrder) + 1));
+            nextQueuedOrder ?? (buildings.Length == 0 ? 1 : buildings.Max(building => building.QueuedOrder) + 1),
+            chronicle);
     }
 
     /// <summary>A delivery line of courier <paramref name="stationId"/>/<paramref name="slot"/>: up to <paramref name="quantity"/> of a good from one building to another.</summary>

@@ -43,5 +43,11 @@ namespace CityBuilder.Simulation.Content.Data
 
         /// <summary>Optional. The bridge, a road kind placed on water once a research unlocks it (M1-03).</summary>
         public BridgeData? Bridge { get; set; }
+
+        /// <summary>The decorations a goal (or later the shop) can give (M1-04); left out for none.</summary>
+        public List<DecorationData?>? Decorations { get; set; }
+
+        /// <summary>The Chronicle's chapters by number (M1-04, <c>29</c> → The Chronicle); left out for content without a Chronicle.</summary>
+        public List<ChapterData?>? Chapters { get; set; }
     }
 }

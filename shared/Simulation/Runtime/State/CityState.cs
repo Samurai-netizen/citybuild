@@ -59,6 +59,7 @@ namespace CityBuilder.Simulation.State
         /// The order the next queued construction or upgrade gets (CR-0013), above every building's queued order, at least 1; queued orders are
         /// unique.
         /// </param>
+        /// <param name="chronicle">The city's Chronicle (M1-04, <c>04</c> section 20); null for one no chapter of which has opened yet.</param>
         /// <exception cref="ArgumentNullException">A list or a building is null.</exception>
         /// <exception cref="ArgumentException">The values don't form a valid city; the message says which rule they break.</exception>
         public CityState(
@@ -76,8 +77,10 @@ namespace CityBuilder.Simulation.State
             IEnumerable<Route>? routes = null,
             IEnumerable<DeliveryLine>? deliveryLines = null,
             int nextLineId = 1,
-            int nextQueuedOrder = 1)
+            int nextQueuedOrder = 1,
+            ChronicleState? chronicle = null)
         {
+            Chronicle = chronicle ?? new ChronicleState();
             if (clock < 0 || era < 1 || nextBuildingId < 1 || purse < 0 || nextTripId < 1 || nextLineId < 1 || nextQueuedOrder < 1)
             {
                 throw new ArgumentException(
@@ -161,6 +164,9 @@ namespace CityBuilder.Simulation.State
             Routes = _routes.AsReadOnly();
             DeliveryLines = _lines.AsReadOnly();
         }
+
+        /// <summary>The city's progress through the Chronicle: chapter, completed goals, counters (M1-04, <c>04</c> section 20).</summary>
+        public ChronicleState Chronicle { get; }
 
         /// <summary>The city clock in seconds: how much game time the city has lived. It never decreases.</summary>
         public long Clock { get; private set; }
