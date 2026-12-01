@@ -96,6 +96,35 @@ internal static class HandBuiltCities
         return (player, city);
     }
 
+    /// <summary>
+    /// Stores a city built by hand (<see cref="StoreCityAsync"/>) with a <c>STARTING_GRANT</c> ledger row for each of its stored totals, as
+    /// the first rows of its ledger, so the auditor can audit it like a city a login created (M0-B decision 7). Shared by <c>RaceTests</c>
+    /// and <c>ClaimGoalRewardDatabaseTests</c> (M1-04).
+    /// </summary>
+    /// <param name="factory">The server on the test's database.</param>
+    /// <param name="database">The test's database.</param>
+    /// <param name="coins">The coins in the purse.</param>
+    /// <param name="buildings">The buildings, with ids from 1 up.</param>
+    /// <returns>The player and their city.</returns>
+    public static async Task<(Guid Player, Guid City)> StoreAuditedCityAsync(
+        PostgresApiFactory factory, TestDatabase database, long coins, params Building[] buildings)
+    {
+        (Guid player, Guid city) = await StoreCityAsync(factory, "racer", coins, buildings);
+        Dictionary<string, long> totals = await StoredTotalsAsync(database, city, new ItemId("coins"));
+        await using CityBuilderDbContext db = database.CreateContext();
+        db.LedgerEntries.AddRange(totals.Where(total => total.Value > 0).OrderBy(total => total.Key, StringComparer.Ordinal).Select(total => new LedgerEntryRow
+        {
+            CityId = city,
+            ItemId = total.Key,
+            Delta = total.Value,
+            BalanceAfter = total.Value,
+            Reason = "STARTING_GRANT",
+            CreatedAt = PostgresApiFactory.Start,
+        }));
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        return (player, city);
+    }
+
     /// <summary>A completed, idle house (4 workers at level 1, 6 at level 2) on row 0.</summary>
     /// <param name="id">Its id.</param>
     /// <param name="level">Its level.</param>

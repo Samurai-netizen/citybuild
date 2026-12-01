@@ -34,7 +34,7 @@ public sealed class RaceTests(PostgresServer server) : PostgresTest(server)
     [Fact]
     public async Task Security_TwoPlacementsOverTheCoins_PlaceExactlyOne()
     {
-        (Guid player, Guid city) = await StoreAuditedCityAsync(90);
+        (Guid player, Guid city) = await StoreAuditedCityAsync(Factory, Database, 90);
 
         ApiResponse[] responses = await Task.WhenAll(PlaceHouseAsync(player, 7, 6), PlaceHouseAsync(player, 8, 6));
 
@@ -53,7 +53,7 @@ public sealed class RaceTests(PostgresServer server) : PostgresTest(server)
     [Fact]
     public async Task Security_TwoPlacementsOnOneTile_PlaceExactlyOne()
     {
-        (Guid player, Guid city) = await StoreAuditedCityAsync(1000);
+        (Guid player, Guid city) = await StoreAuditedCityAsync(Factory, Database, 1000);
 
         ApiResponse[] responses = await Task.WhenAll(PlaceHouseAsync(player, 7, 6), PlaceHouseAsync(player, 7, 6));
 
@@ -76,7 +76,7 @@ public sealed class RaceTests(PostgresServer server) : PostgresTest(server)
     [Fact]
     public async Task Security_UpgradeRacingGetCity_RefundsOnce()
     {
-        (Guid player, Guid city) = await StoreAuditedCityAsync(1000, House(1), Sawmill(2, logs: 40), Warehouse(3, logs: 0, planks: 30));
+        (Guid player, Guid city) = await StoreAuditedCityAsync(Factory, Database, 1000, House(1), Sawmill(2, logs: 40), Warehouse(3, logs: 0, planks: 30));
         Assert.Equal(HttpStatusCode.OK, (await UpgradeAsync(player, 2)).Status);
         Assert.Equal(HttpStatusCode.OK, (await TripAsync(player, 3, 2)).Status);
         Assert.Equal(HttpStatusCode.OK, (await TripAsync(player, 3, 2)).Status);
@@ -92,31 +92,6 @@ public sealed class RaceTests(PostgresServer server) : PostgresTest(server)
         Assert.Single(await LedgerAsync(Database, city), row => row.Reason == "SETTLEMENT_REFUNDED");
         Assert.Equal(4, (await ReceiptsAsync(Database, player)).Count);
         await AssertSoundAsync(Factory, Database, player, city);
-    }
-
-    /// <summary>
-    /// Stores a city built by hand (<see cref="StoreCityAsync"/>) with a <c>STARTING_GRANT</c> ledger row for each of its stored totals, as
-    /// the first rows of its ledger, so the auditor can audit it like a city a login created (M0-B decision 7).
-    /// </summary>
-    /// <param name="coins">The coins in the purse.</param>
-    /// <param name="buildings">The buildings, with ids from 1 up.</param>
-    /// <returns>The player and their city.</returns>
-    private async Task<(Guid Player, Guid City)> StoreAuditedCityAsync(long coins, params Building[] buildings)
-    {
-        (Guid player, Guid city) = await StoreCityAsync(Factory, "racer", coins, buildings);
-        Dictionary<string, long> totals = await StoredTotalsAsync(Database, city, new ItemId("coins"));
-        await using CityBuilderDbContext db = Database.CreateContext();
-        db.LedgerEntries.AddRange(totals.Where(total => total.Value > 0).OrderBy(total => total.Key, StringComparer.Ordinal).Select(total => new LedgerEntryRow
-        {
-            CityId = city,
-            ItemId = total.Key,
-            Delta = total.Value,
-            BalanceAfter = total.Value,
-            Reason = "STARTING_GRANT",
-            CreatedAt = PostgresApiFactory.Start,
-        }));
-        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
-        return (player, city);
     }
 
     /// <summary>The answers as their codes in ordinal order, <c>OK</c> for a 200.</summary>
