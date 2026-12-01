@@ -73,6 +73,9 @@ and the answer over HTTP (`CityBuilder.IntegrationTests`; `…DatabaseTests` run
 | `ROUTES_LOCKED` | `DeliveryTests` | `SetRouteContractTests` |
 | `COURIER_BUSY` | `DeliveryTests`, `StoreLimitRuleTests` | `CancelDeliveryContractTests.SetRoute_CourierWithDeliveryLines_IsCourierBusy` (M0-81) |
 | `DELIVERY_NOT_FOUND` | `DeliveryTests` | `CancelDeliveryContractTests` |
+| `UNKNOWN_GOAL` | `ClaimGoalRewardTests` | `ClaimGoalRewardContractTests` (M1-04) |
+| `GOAL_NOT_COMPLETED` | `ClaimGoalRewardTests` | `ClaimGoalRewardContractTests`, `ClaimGoalRewardDatabaseTests` (another player's goal) |
+| `GOAL_ALREADY_CLAIMED` | `ClaimGoalRewardTests` | `ClaimGoalRewardContractTests`, `ClaimGoalRewardDatabaseTests` (two and 50 claims at once) |
 | `IDEMPOTENCY_CONFLICT` | — | Application and PostgreSQL pipeline tests (`07`), every command's `Post_SameRequestAgain_…` |
 | `RATE_LIMITED` | — | `RateLimits/RateLimitTests`, `AttackTests` |
 | `CONCURRENCY_CONFLICT` | — | `CommandConflictDatabaseTests`; the client's retry in `CommandSender` tests |
@@ -95,6 +98,7 @@ Every test `07` names was checked to exist (M0-81: 81 of 81). The rows below say
 | Double spend by racing | `Concurrency/RaceTests`, `RoadCommandsDatabaseTests` |
 | Another player's building, goods or route | `Security_AnotherPlayersBuildingId_…` per command, `ApiAttackDatabaseTests` |
 | Outside the grid; huge or malformed bodies; huge routes and tile lists | the `Security_…Is400BeforeTheCityIsLocked` tests per command, `ApiAttackContractTests` |
+| A goal's reward claimed twice, racing, or another player's (M1-04) | `ClaimGoalRewardDatabaseTests` (`Security_TwoClaimsRacing_…`, `Security_FiftyClaimsAtOnce_…`, `Security_AnotherPlayersCompletedGoal_…`); the ledger audit's random player claims too |
 | Spam and settle storms | `RateLimits/RateLimitTests` |
 | Set goods by hand | `ServerPanel/GoodsPanelScriptTests`, `server-panel/test-goods.sh` |
 | Dev login, OpenAPI, dev time scale in production | `Auth/*`, `OpenApiEndpointTests`, `Time/DevTimeScaleTests` |
