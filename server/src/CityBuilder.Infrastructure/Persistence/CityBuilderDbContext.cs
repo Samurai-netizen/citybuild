@@ -38,6 +38,15 @@ public sealed class CityBuilderDbContext(DbContextOptions<CityBuilderDbContext> 
     /// <summary>The <c>city_delivery_lines</c> table: each courier's delivery queue (CR-0008 amendment 1).</summary>
     public DbSet<CityDeliveryLineRow> CityDeliveryLines => Set<CityDeliveryLineRow>();
 
+    /// <summary>The <c>city_goals</c> table: each city's completed Chronicle goals, claimed or not (M1-04).</summary>
+    public DbSet<CityGoalRow> CityGoals => Set<CityGoalRow>();
+
+    /// <summary>The <c>city_chronicle_counters</c> table: each city's produced counters and the open chapter's baseline (M1-04).</summary>
+    public DbSet<CityChronicleCounterRow> CityChronicleCounters => Set<CityChronicleCounterRow>();
+
+    /// <summary>The <c>city_decorations</c> table: the decorations each city owns and has not placed (M1-04).</summary>
+    public DbSet<CityDecorationRow> CityDecorations => Set<CityDecorationRow>();
+
     /// <summary><c>city_route_actions</c>: the routes, an action per row (CR-0008).</summary>
     public DbSet<CityRouteActionRow> CityRouteActions => Set<CityRouteActionRow>();
 
@@ -78,6 +87,9 @@ public sealed class CityBuilderDbContext(DbContextOptions<CityBuilderDbContext> 
         modelBuilder.ApplyConfiguration(new CityCourierLoadConfiguration());
         modelBuilder.ApplyConfiguration(new CityDeliveryLineConfiguration());
         modelBuilder.ApplyConfiguration(new CityRouteActionConfiguration());
+        modelBuilder.ApplyConfiguration(new CityGoalConfiguration());
+        modelBuilder.ApplyConfiguration(new CityChronicleCounterConfiguration());
+        modelBuilder.ApplyConfiguration(new CityDecorationConfiguration());
         modelBuilder.ApplyConfiguration(new CommandReceiptConfiguration());
         modelBuilder.ApplyConfiguration(new LedgerEntryConfiguration());
         modelBuilder.ApplyConfiguration(new PlayerEventConfiguration());

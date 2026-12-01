@@ -17,6 +17,9 @@ public sealed class CityConfiguration : IEntityTypeConfiguration<CityRow>
             table.HasCheckConstraint("ck_cities_next_trip_id", "next_trip_id >= 1");
             table.HasCheckConstraint("ck_cities_next_line_id", "next_line_id >= 1");
             table.HasCheckConstraint("ck_cities_next_queued_order", "next_queued_order >= 1");
+            table.HasCheckConstraint("ck_cities_chronicle_chapter", "chronicle_chapter >= 0");
+            table.HasCheckConstraint("ck_cities_orders_fulfilled", "orders_fulfilled >= 0");
+            table.HasCheckConstraint("ck_cities_caravans_fulfilled", "caravans_fulfilled >= 0");
         });
 
         builder.HasKey(c => c.Id).HasName("pk_cities");
@@ -31,6 +34,10 @@ public sealed class CityConfiguration : IEntityTypeConfiguration<CityRow>
         builder.Property(c => c.NextTripId).HasColumnName("next_trip_id");
         builder.Property(c => c.NextLineId).HasColumnName("next_line_id");
         builder.Property(c => c.NextQueuedOrder).HasColumnName("next_queued_order");
+        builder.Property(c => c.ChronicleChapter).HasColumnName("chronicle_chapter");
+        builder.Property(c => c.OrdersFulfilled).HasColumnName("orders_fulfilled");
+        builder.Property(c => c.CaravansFulfilled).HasColumnName("caravans_fulfilled");
+        builder.Property(c => c.TownNamed).HasColumnName("town_named");
         builder.Property(c => c.ResearchId).HasColumnName("research_id");
         builder.Property(c => c.ResearchStartedAt).HasColumnName("research_started_at");
         builder.Property(c => c.ResearchEndsAt).HasColumnName("research_ends_at");
