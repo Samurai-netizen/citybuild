@@ -42,11 +42,11 @@ public sealed class ChronicleAdvanceTests
         Assert.Contains(new GoalId("g_hut"), report.CompletedGoals);
     }
 
-    /// <summary>A building under construction, or queued, doesn't count yet.</summary>
+    /// <summary>A building under construction, or queued behind the two busy builders, doesn't count yet.</summary>
     [Fact]
     public void BuildingCount_StillConstructingOrQueued_DoesNotComplete()
     {
-        CityState city = City(buildings: [Constructing(1, "hut", 0, 0, 900, 5000), Queued(2, "hut", 1, 0, 1)]);
+        CityState city = City(buildings: [Constructing(1, "hut", 0, 0, 900, 5000), Constructing(2, "hut", 1, 0, 900, 5000), Queued(3, "hut", 2, 0, 1)]);
 
         Simulator.Advance(city, TestContent, 100);
 

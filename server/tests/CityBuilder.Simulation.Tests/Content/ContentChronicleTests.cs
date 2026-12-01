@@ -81,7 +81,7 @@ public sealed class ContentChronicleTests
         ["chapters[4]"] = (ContentErrorCode.ChaptersNotContiguous, data => Chapter(data, 3).Number = 4),
         ["chapters[2].goals"] = (ContentErrorCode.ValueTooSmall, data => Chapter(data, 2).Goals!.Clear()),
         ["chapters[2].goals[g_hut]"] = (ContentErrorCode.DuplicateId, data => GoalOf(data, "g_paths").Id = "g_hut"),
-        ["decorations[lamp]"] = (ContentErrorCode.DuplicateId, data => data.Decorations![1]!.Id = "lamp"),
+        ["decorations[lamp]"] = (ContentErrorCode.DuplicateId, data => data.Decorations!.Add(new DecorationData { Id = "lamp", Name = "Second Lamp" })),
         ["chapters[1].goals[g_hut].condition.building"] = (ContentErrorCode.UnknownReference, data => GoalOf(data, "g_hut").Condition!.Building = "castle"),
         ["chapters[1].goals[g_wood].condition.item"] = (ContentErrorCode.UnknownReference, data => GoalOf(data, "g_wood").Condition!.Item = "iron"),
         ["chapters[1].goals[g_carpentry].condition.research"] = (ContentErrorCode.UnknownReference, data => GoalOf(data, "g_carpentry").Condition!.Research = "alchemy"),

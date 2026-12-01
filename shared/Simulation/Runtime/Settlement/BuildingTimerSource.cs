@@ -87,6 +87,7 @@ namespace CityBuilder.Simulation.Settlement
                     }
 
                     report.AddProduced(outputs);
+                    city.Chronicle.AddProduced(outputs);
                     building.CompleteCycle();
                     break;
                 default:
