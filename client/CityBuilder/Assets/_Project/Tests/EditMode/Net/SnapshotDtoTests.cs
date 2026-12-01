@@ -254,6 +254,52 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             Assert.That(snapshot, Is.Not.Null);
         }
 
+        /// <summary>
+        /// A claim's answer (M1-04) reads the Chronicle: the open chapter 1 with its eight goals in content order, each with its progress, the
+        /// built cottage completed at second 30 and claimed at 42, an open goal with neither; and the owned decorations (none yet).
+        /// </summary>
+        [Test]
+        public void ClaimGoalReward_ShowsTheChronicleAndTheDecorations()
+        {
+            CitySnapshotDto snapshot = _json.Deserialize<CitySnapshotDto>(Fixtures.Read("snapshot-command-claim-goal-reward.json"));
+
+            SnapshotChronicleDto chronicle = snapshot.City.Chronicle!;
+            Assert.That(chronicle.OpenChapter, Is.EqualTo(1));
+            Assert.That(chronicle.Goals.ConvertAll(goal => goal.Id), Is.EqualTo(new[]
+            {
+                "c1_name_town", "c1_cottage", "c1_woodcutter", "c1_logs", "c1_scriptorium", "c1_trade_charter", "c1_planks", "c1_first_coins",
+            }));
+            SnapshotGoalDto cottage = chronicle.Goals[1];
+            Assert.That(
+                (cottage.Chapter, cottage.Current, cottage.Target, cottage.CompletedAt, cottage.ClaimedAt),
+                Is.EqualTo((1, 1L, 1L, (long?)30, (long?)42)));
+            SnapshotGoalDto logs = chronicle.Goals[3];
+            Assert.That((logs.Current, logs.Target, logs.CompletedAt, logs.ClaimedAt), Is.EqualTo((0L, 10L, (long?)null, (long?)null)));
+            Assert.That(snapshot.City.Decorations, Is.Empty);
+            Assert.That(snapshot.Settlement.CompletedGoals, Is.Empty);
+        }
+
+        /// <summary>The settlement that built the cottage lists the goal it completed (M1-04).</summary>
+        [Test]
+        public void GoalCompleted_TheSettlementListsTheGoal()
+        {
+            CitySnapshotDto snapshot = _json.Deserialize<CitySnapshotDto>(Fixtures.Read("snapshot-city-goal-completed.json"));
+
+            Assert.That(snapshot.Settlement.CompletedGoals, Is.EqualTo(new[] { "c1_cottage" }));
+            Assert.That(snapshot.City.Chronicle!.Goals[1].ClaimedAt, Is.Null);
+        }
+
+        /// <summary>An answer from before the Chronicle has none of its members: they read as <c>null</c> and are left out when written back.</summary>
+        [Test]
+        public void AnAnswerBeforeTheChronicle_HasNoChronicleDecorationsOrCompletedGoals()
+        {
+            CitySnapshotDto snapshot = _json.Deserialize<CitySnapshotDto>(Fixtures.Read("snapshot-command-place-roads.json"));
+
+            Assert.That(
+                (snapshot.City.Chronicle, snapshot.City.Decorations, snapshot.Settlement.CompletedGoals),
+                Is.EqualTo(((SnapshotChronicleDto)null, (Dictionary<string, long>)null, (List<string>)null)));
+        }
+
         /// <summary>A phase the enum lacks fails the answer: a guess would show a wrong building state.</summary>
         [Test]
         public void AnUnknownPhase_IsRefused()

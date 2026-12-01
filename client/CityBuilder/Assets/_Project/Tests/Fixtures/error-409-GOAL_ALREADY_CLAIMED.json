@@ -1,0 +1,1 @@
+{"type":"urn:citybuilder:error:goal-already-claimed","title":"Goal already claimed","status":409,"detail":"The goal's reward was claimed before.","code":"GOAL_ALREADY_CLAIMED","requestId":"e5aa0523-6273-458b-b781-a0e5d2273eef","traceId":"00-ffc27792ad0a4ad6e11bcba75c79034e-508a83d090bfd5ed-00"}

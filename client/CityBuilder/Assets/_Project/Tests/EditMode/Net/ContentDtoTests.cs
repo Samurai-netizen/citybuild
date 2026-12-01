@@ -38,7 +38,7 @@ namespace CityBuilder.Client.Tests.EditMode.Net
         {
             ContentResponseDto content = _json.Deserialize<ContentResponseDto>(Fixtures.Read("content.json"));
 
-            Assert.That(content.ContentVersion, Is.EqualTo("era1-2"));
+            Assert.That(content.ContentVersion, Is.EqualTo("era1-3"));
             Assert.That((content.Rules.GridWidth, content.Rules.GridHeight), Is.EqualTo((18, 14)));
             Assert.That(content.Rules.TimeScale, Is.EqualTo(1));
             Assert.That(content.Rules.TripCarryLimit, Is.EqualTo(10L));
@@ -200,6 +200,41 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             Assert.That(content.Buildings.Find(b => b.Id == "house").BaseMaxLevel, Is.EqualTo(2));
             Assert.That(content.Buildings.Find(b => b.Id == "town_hall").BaseMaxLevel, Is.EqualTo(3));
             Assert.That(content.Buildings.Find(b => b.Id == "scriptorium").BaseMaxLevel, Is.EqualTo(1));
+        }
+
+        /// <summary>
+        /// The Chronicle (M1-04): six chapters by number with their goals in content order; a goal's condition writes only the values its kind
+        /// uses (the others are <c>null</c>); a goal pays coins, a decoration, or both; the nine decorations by id.
+        /// </summary>
+        [Test]
+        public void TheChronicle_ReadsChaptersGoalsConditionsAndDecorations()
+        {
+            ContentResponseDto content = _json.Deserialize<ContentResponseDto>(Fixtures.Read("content.json"));
+
+            Assert.That(content.Chapters!.ConvertAll(chapter => chapter.Number + " " + chapter.Name), Is.EqualTo(new[]
+            {
+                "1 The Crossing", "2 Roads and Carriers", "3 Stone and the River", "4 Bread for the Town", "5 The Charter", "6 A Free Town",
+            }));
+            ContentGoalDto cottage = content.Chapters[0].Goals[1];
+            ContentGoalConditionDto build = cottage.Condition;
+            Assert.That((cottage.Id, cottage.Advisor, cottage.Coins, cottage.Decoration), Is.EqualTo(("c1_cottage", "builder", (long?)50, (string)null)));
+            Assert.That(
+                (build.Kind, build.Building, build.MinLevel, build.Count, build.Item, build.Research, build.Road),
+                Is.EqualTo(("buildingCount", "house", (int?)1, (long?)1, (string)null, (string)null, (string)null)));
+            ContentGoalDto coins = content.Chapters[0].Goals[7];
+            Assert.That((coins.Id, coins.Coins, coins.Decoration, coins.Condition.Item), Is.EqualTo(("c1_first_coins", (long?)null, "well", "coins")));
+            Assert.That(content.Chapters[5].Goals.ConvertAll(goal => goal.Condition.Kind), Is.EqualTo(new[] { "ordersFulfilled", "caravansFulfilled", "everyTypeAtLevel" }));
+            Assert.That(content.Decorations!.Count, Is.EqualTo(9));
+            Assert.That((content.Decorations[0].Id, content.Decorations[0].Name), Is.EqualTo(("banner", "Banner")));
+        }
+
+        /// <summary>The M0 answer has no Chronicle and no decorations: both read as <c>null</c>.</summary>
+        [Test]
+        public void TheM0Content_HasNoChronicle()
+        {
+            ContentResponseDto content = _json.Deserialize<ContentResponseDto>(Fixtures.Read("content-mvp-2.json"));
+
+            Assert.That((content.Chapters, content.Decorations), Is.EqualTo(((List<ContentChapterDto>)null, (List<ContentDecorationDto>)null)));
         }
     }
 }

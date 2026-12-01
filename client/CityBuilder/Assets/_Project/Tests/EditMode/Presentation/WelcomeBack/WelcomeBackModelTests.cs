@@ -243,6 +243,25 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.WelcomeBack
             Assert.That(Lines(model, WelcomeBackModel.ResearchHeading), Is.EqualTo(new[] { "lost_art" }));
         }
 
+        /// <summary>
+        /// The goals completed while away (M1-04) are a Chronicle section, one line each in the settlement's order, with the reward waiting; a
+        /// goal the content does not know is listed by its id; it comes after the research.
+        /// </summary>
+        [Test]
+        public void Goals_CompletedWhileAway_AreListedWithTheirRewardWaiting()
+        {
+            SettlementSummary settlement = new SettlementSummary(
+                600, Quantities(null), Quantities(null), 0, new TiredCourier[0], new int[0], new[] { new ResearchId("trade_charter") }, false,
+                completedGoals: new[] { new GoalId("c1_cottage"), new GoalId("c1_logs"), new GoalId("c9_lost") });
+
+            WelcomeBackModel model = Report(settlement);
+
+            Assert.That(
+                Lines(model, WelcomeBackModel.ChronicleHeading),
+                Is.EqualTo(new[] { "Build a Cottage — reward ready", "Produce 10 Logs — reward ready", "c9_lost" }));
+            Assert.That(model.Sections.Select(section => section.Heading).Last(), Is.EqualTo(WelcomeBackModel.ChronicleHeading));
+        }
+
         /// <summary>A long absence reports all of it: production has no cap since CR-0008-T1 part H, so there is no cap note.</summary>
         [Test]
         public void LongAbsence_TitleNamesAllOfIt()

@@ -89,8 +89,10 @@ namespace CityBuilder.Client.Tests.EditMode.Core
         }
 
         /// <summary>
-        /// The content the answer <paramref name="dto"/> was recorded with, by its content version: the Era I map answer (<c>content.json</c>,
-        /// M1-03) or the M0 one (<c>content-mvp-2.json</c>); a version no content fixture has fails the test.
+        /// The content the answer <paramref name="dto"/> was recorded with, by its content version: the Era I answer (<c>content.json</c>,
+        /// <c>era1-3</c>, M1-04) or the M0 one (<c>content-mvp-2.json</c>); a version no content fixture has fails the test. The <c>era1-2</c>
+        /// map answer (M1-03) goes with <c>content.json</c> too: <c>era1-3</c> only adds the Chronicle and the decorations, which no value the
+        /// server derived for that answer reads (M1-04 decision 23).
         /// </summary>
         public static GameContent ContentOf(CitySnapshotDto dto)
         {
@@ -100,7 +102,8 @@ namespace CityBuilder.Client.Tests.EditMode.Core
             }
 
             GameContent content = Content();
-            Assert.That(dto.ContentVersion, Is.EqualTo(content.ContentVersion), "no content fixture has this answer's content version");
+            string version = dto.ContentVersion == "era1-2" ? content.ContentVersion : dto.ContentVersion;
+            Assert.That(version, Is.EqualTo(content.ContentVersion), "no content fixture has this answer's content version");
             return content;
         }
 

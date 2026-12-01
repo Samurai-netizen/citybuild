@@ -82,7 +82,7 @@ namespace CityBuilder.Client.Tests.EditMode.Net
 
             GameContent content = (await _service.LoadAsync(CancellationToken.None)).Content!;
 
-            Assert.That(content.ContentVersion, Is.EqualTo("era1-2"));
+            Assert.That(content.ContentVersion, Is.EqualTo("era1-3"));
             Assert.That((content.Rules.GridWidth, content.Rules.GridHeight), Is.EqualTo((18, 14)));
             Assert.That(content.Rules.BuilderSlots, Is.EqualTo(2));
             Assert.That(content.Rules.TripCarryLimit, Is.EqualTo(10L));
@@ -147,6 +147,29 @@ namespace CityBuilder.Client.Tests.EditMode.Net
                 Assert.That(definition!.Effects, Has.Count.EqualTo(research.Effects.Count), research.Id);
                 Assert.That(definition.Prerequisites.Select(p => p.Value), Is.EqualTo(research.Prerequisites), research.Id);
             }
+        }
+
+        /// <summary>
+        /// The Chronicle survives the mapping (M1-04): the engine's content has the six chapters with every goal, each goal its chapter, its
+        /// condition, its coins and its decoration, and the nine decorations by id.
+        /// </summary>
+        [Test]
+        public async Task Load_TheRealAnswer_KeepsTheChronicle()
+        {
+            _transport.Answer(200, Fixtures.Read("content.json"));
+            ContentResponseDto dto = new ApiJson().Deserialize<ContentResponseDto>(Fixtures.Read("content.json"))!;
+
+            GameContent content = (await _service.LoadAsync(CancellationToken.None)).Content!;
+
+            Assert.That(content.Chapters.Select(chapter => chapter.Number), Is.EqualTo(new[] { 1, 2, 3, 4, 5, 6 }));
+            Assert.That(content.Chapters.Sum(chapter => chapter.Goals.Count), Is.EqualTo(dto.Chapters!.Sum(chapter => chapter.Goals.Count)));
+            Assert.That(content.TryGetGoal(new GoalId("c2_woodcutter_l2"), out GoalDefinition? level), Is.True);
+            Assert.That(
+                (level!.Chapter, level.Advisor, level.Condition.Kind, level.Condition.Building!.Value.Value, level.Condition.MinLevel, level.Coins),
+                Is.EqualTo((2, "builder", GoalConditionKind.BuildingCount, "woodcutter", 2, 150L)));
+            Assert.That(content.TryGetGoal(new GoalId("c3_bridge"), out GoalDefinition? bridge), Is.True);
+            Assert.That((bridge!.Condition.Kind, bridge.Condition.Bridges, bridge.Decoration!.Value.Value), Is.EqualTo((GoalConditionKind.RoadTiles, true, "market_cross")));
+            Assert.That(content.Decorations.Select(decoration => decoration.Id.Value), Is.EquivalentTo(dto.Decorations!.Select(decoration => decoration.Id)));
         }
 
         /// <summary>
