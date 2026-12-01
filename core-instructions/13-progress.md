@@ -5,11 +5,11 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** M1-04 The Chronicle · branch `task/M1-04-chronicle` · log `docs/build-log/2026/2026-12-01-01-M1-04.md`
-- **Part / step:** A engine, B claim, C client done (checkpoints); next the finish · plan approved 2026-12-01
-- **Last completed:** M1-03 merged (PR #106).
-- **Next step:** the finish: `quality.sh` (Docker up, `UNITY_EDITOR` set), Definition of Done (`11`), the open Docs impact rows (`12-decisions`, CHANGELOG), self-review, AR-M1-05 check, PR, task report.
+- **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
+- **Task:** — (M1-04 in review, PR #107: branch `task/M1-04-chronicle`, log `docs/build-log/2026/2026-12-01-01-M1-04.md`)
+- **Part / step:** —
+- **Last completed:** M1-04 The Chronicle: goals, chapters, rewards (PR #107 open; the owner's [MANUAL] Chronicle check in `client/README.md`).
+- **Next step:** after M1-04 is merged: `/start-task M1-05` (Merchant orders and the daily caravan; [PLAN]: write ahead, then wait for the plan's approval).
 - **Open questions for the owner:** 13 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:**   the owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
