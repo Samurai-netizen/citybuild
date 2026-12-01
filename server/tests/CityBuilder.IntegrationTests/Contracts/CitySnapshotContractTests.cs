@@ -187,7 +187,7 @@ public sealed class CitySnapshotContractTests(ApiFactory factory) : IClassFixtur
             state.CompletedResearch.Select(id => new KeyValuePair<ResearchId, long>(id, 0)),
             _settledAt.ToUnixTimeSeconds(),
             stateVersion: 1,
-            "era1-2"));
+            "era1-3"));
         await using WebApplicationFactory<Program> server = store.Serve(factory, new FakeTimeProvider(_settledAt));
 
         JsonNode city = (await ApiClient.GetAsync(server, "/api/v1/city", _playerId)).Json()["city"]!;
@@ -230,7 +230,7 @@ public sealed class CitySnapshotContractTests(ApiFactory factory) : IClassFixtur
             state.CompletedResearch.Select(id => new KeyValuePair<ResearchId, long>(id, 0)),
             _settledAt.ToUnixTimeSeconds(),
             stateVersion: 1,
-            "era1-2"));
+            "era1-3"));
         await using WebApplicationFactory<Program> server = store.Serve(factory, new FakeTimeProvider(_settledAt));
 
         JsonNode city = (await ApiClient.GetAsync(server, "/api/v1/city", _playerId)).Json()["city"]!;

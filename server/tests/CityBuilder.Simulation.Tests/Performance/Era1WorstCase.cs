@@ -6,7 +6,7 @@ namespace CityBuilder.Simulation.Tests.Performance;
 
 /// <summary>
 /// The Era I case of the performance budget (<c>04</c> section 12, M1-02, M1-03): the largest map of the game's content
-/// (<c>server/content/era1-content.json</c>, <c>era1-2</c>: the 18 × 14 map of <c>29</c>, every area open, a bridge on every river tile)
+/// (<c>server/content/era1-content.json</c>, <c>era1-3</c>: the 18 × 14 map of <c>29</c>, every area open, a bridge on every river tile)
 /// with 64 buildings of all 13 types, every research node done, each building at its highest level. Each building takes the first free tile in
 /// reading order where its type may stand (open grass or soil, its site met): the Scriptorium, the Town Hall and a Warehouse; 18 producers (4 woodcutters, 2 sawmills, a trading post,
 /// 2 quarries, a stonemason, 4 farms, 2 windmills, 2 bakeries), each with its most workers (119); 18 courier stations with 6 couriers each

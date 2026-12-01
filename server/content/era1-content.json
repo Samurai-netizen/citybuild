@@ -1,5 +1,5 @@
 {
-  "contentVersion": "era1-2",
+  "contentVersion": "era1-3",
   "rules": {
     "gridWidth": 18,
     "gridHeight": 14,
@@ -623,6 +623,97 @@
         "land_survey"
       ],
       "effects": [{ "type": "grantCharter" }]
+    }
+  ],
+  "decorations": [
+    {"id": "well", "name": "Well"},
+    {"id": "signpost", "name": "Signpost"},
+    {"id": "banner", "name": "Banner"},
+    {"id": "market_cross", "name": "Market Cross"},
+    {"id": "flower_bed", "name": "Flower Bed"},
+    {"id": "bench", "name": "Bench"},
+    {"id": "hay_cart", "name": "Hay Cart"},
+    {"id": "fountain", "name": "Fountain"},
+    {"id": "duke_statue", "name": "Duke's Statue"}
+  ],
+  "chapters": [
+    {
+      "number": 1,
+      "name": "The Crossing",
+      "goals": [
+        {"id": "c1_name_town", "advisor": "scribe", "condition": {"kind": "townNamed"}, "coins": 50},
+        {"id": "c1_cottage", "advisor": "builder", "condition": {"kind": "buildingCount", "building": "house", "count": 1}, "coins": 50},
+        {"id": "c1_woodcutter", "advisor": "builder", "condition": {"kind": "buildingCount", "building": "woodcutter", "count": 1}, "coins": 50},
+        {"id": "c1_logs", "advisor": "builder", "condition": {"kind": "produced", "item": "logs", "count": 10}, "coins": 50},
+        {"id": "c1_scriptorium", "advisor": "builder", "condition": {"kind": "buildingCount", "building": "scriptorium", "count": 1}, "coins": 50},
+        {"id": "c1_trade_charter", "advisor": "scribe", "condition": {"kind": "researchDone", "research": "trade_charter"}, "coins": 100},
+        {"id": "c1_planks", "advisor": "builder", "condition": {"kind": "produced", "item": "planks", "count": 5}, "coins": 100},
+        {"id": "c1_first_coins", "advisor": "merchant", "condition": {"kind": "produced", "item": "coins", "count": 20}, "decoration": "well"}
+      ]
+    },
+    {
+      "number": 2,
+      "name": "Roads and Carriers",
+      "goals": [
+        {"id": "c2_courier_station", "advisor": "courier_master", "condition": {"kind": "buildingCount", "building": "courier_station", "count": 1}, "coins": 100},
+        {"id": "c2_route", "advisor": "courier_master", "condition": {"kind": "routesSet", "count": 1}, "coins": 100},
+        {"id": "c2_roads", "advisor": "courier_master", "condition": {"kind": "roadTiles", "road": "road", "count": 8}, "coins": 100},
+        {"id": "c2_woodcutter_l2", "advisor": "builder", "condition": {"kind": "buildingCount", "building": "woodcutter", "minLevel": 2, "count": 1}, "coins": 150},
+        {"id": "c2_warehouse", "advisor": "builder", "condition": {"kind": "buildingCount", "building": "warehouse", "count": 1}, "coins": 100},
+        {"id": "c2_orders", "advisor": "merchant", "condition": {"kind": "ordersFulfilled", "count": 2}, "decoration": "signpost"},
+        {"id": "c2_stone_cutting", "advisor": "scribe", "condition": {"kind": "researchDone", "research": "stone_cutting"}, "coins": 150},
+        {"id": "c2_caravan", "advisor": "merchant", "condition": {"kind": "caravansFulfilled", "count": 1}, "coins": 200, "decoration": "banner"}
+      ]
+    },
+    {
+      "number": 3,
+      "name": "Stone and the River",
+      "goals": [
+        {"id": "c3_quarry", "advisor": "builder", "condition": {"kind": "buildingCount", "building": "quarry", "count": 1}, "coins": 150},
+        {"id": "c3_stonemason", "advisor": "builder", "condition": {"kind": "buildingCount", "building": "stonemason", "count": 1}, "coins": 150},
+        {"id": "c3_cut_stone", "advisor": "builder", "condition": {"kind": "produced", "item": "cut_stone", "count": 50}, "coins": 200},
+        {"id": "c3_sawmill_l2", "advisor": "builder", "condition": {"kind": "buildingCount", "building": "sawmill", "minLevel": 2, "count": 1}, "coins": 150},
+        {"id": "c3_land_survey", "advisor": "scribe", "condition": {"kind": "researchDone", "research": "land_survey"}, "coins": 200},
+        {"id": "c3_bridge_building", "advisor": "scribe", "condition": {"kind": "researchDone", "research": "bridge_building"}, "coins": 200},
+        {"id": "c3_bridge", "advisor": "courier_master", "condition": {"kind": "roadTiles", "road": "bridge", "count": 1}, "coins": 300, "decoration": "market_cross"}
+      ]
+    },
+    {
+      "number": 4,
+      "name": "Bread for the Town",
+      "goals": [
+        {"id": "c4_open_fields", "advisor": "scribe", "condition": {"kind": "researchDone", "research": "open_fields"}, "coins": 250},
+        {"id": "c4_farms", "advisor": "builder", "condition": {"kind": "buildingCount", "building": "farm", "count": 2}, "coins": 200},
+        {"id": "c4_grain", "advisor": "builder", "condition": {"kind": "produced", "item": "grain", "count": 100}, "coins": 200},
+        {"id": "c4_timber_framing", "advisor": "scribe", "condition": {"kind": "researchDone", "research": "timber_framing"}, "coins": 250},
+        {"id": "c4_level_3", "advisor": "builder", "condition": {"kind": "buildingCount", "minLevel": 3, "count": 1}, "coins": 300},
+        {"id": "c4_orders", "advisor": "merchant", "condition": {"kind": "ordersFulfilled", "count": 10}, "decoration": "flower_bed"},
+        {"id": "c4_milling", "advisor": "scribe", "condition": {"kind": "researchDone", "research": "milling"}, "coins": 300},
+        {"id": "c4_windmill", "advisor": "builder", "condition": {"kind": "buildingCount", "building": "windmill", "count": 1}, "coins": 400}
+      ]
+    },
+    {
+      "number": 5,
+      "name": "The Charter",
+      "goals": [
+        {"id": "c5_bakery", "advisor": "builder", "condition": {"kind": "buildingCount", "building": "bakery", "count": 1}, "coins": 300},
+        {"id": "c5_bread", "advisor": "builder", "condition": {"kind": "produced", "item": "bread", "count": 100}, "coins": 300},
+        {"id": "c5_masonry", "advisor": "scribe", "condition": {"kind": "researchDone", "research": "masonry"}, "coins": 400},
+        {"id": "c5_town_hall", "advisor": "builder", "condition": {"kind": "buildingCount", "building": "town_hall", "count": 1}, "coins": 400},
+        {"id": "c5_town_hall_l3", "advisor": "builder", "condition": {"kind": "buildingCount", "building": "town_hall", "minLevel": 3, "count": 1}, "coins": 600},
+        {"id": "c5_caravans", "advisor": "merchant", "condition": {"kind": "caravansFulfilled", "count": 3}, "decoration": "fountain"},
+        {"id": "c5_guild_of_masons", "advisor": "scribe", "condition": {"kind": "researchDone", "research": "guild_of_masons"}, "coins": 500},
+        {"id": "c5_town_charter", "advisor": "scribe", "condition": {"kind": "researchDone", "research": "town_charter"}, "decoration": "duke_statue"}
+      ]
+    },
+    {
+      "number": 6,
+      "name": "A Free Town",
+      "goals": [
+        {"id": "c6_orders", "advisor": "merchant", "condition": {"kind": "ordersFulfilled", "count": 25}, "coins": 500},
+        {"id": "c6_caravans", "advisor": "merchant", "condition": {"kind": "caravansFulfilled", "count": 7}, "coins": 500},
+        {"id": "c6_every_type_l3", "advisor": "builder", "condition": {"kind": "everyTypeAtLevel", "minLevel": 3}, "decoration": "bench"}
+      ]
     }
   ]
 }
