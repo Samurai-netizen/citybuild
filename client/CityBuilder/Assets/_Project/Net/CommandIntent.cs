@@ -52,7 +52,7 @@ namespace CityBuilder.Client.Net
         /// <summary>Which command it is.</summary>
         public CommandKind Kind { get; }
 
-        /// <summary>The building type of a place-building intent, the research of a start-research one, or the item id of a start-trip one; null for the others.</summary>
+        /// <summary>The building type of a place-building intent, the research of a start-research one, the item id of a start-trip one, or the goal of a claim-goal-reward one (M1-04); null for the others.</summary>
         public string? ContentId { get; }
 
         /// <summary>The tile's column of a place-building intent; 0 for the others.</summary>
@@ -175,6 +175,13 @@ namespace CityBuilder.Client.Net
         /// <summary>Whether a set-paused intent pauses (true) or resumes (false); false for the other kinds.</summary>
         public bool Paused => Kind == CommandKind.SetPaused && Workers != 0;
 
+        /// <summary>Claim the reward of the Chronicle goal <paramref name="goalId"/> (M1-04).</summary>
+        /// <exception cref="ArgumentException">The goal id is null or blank.</exception>
+        public static CommandIntent ClaimGoalReward(string goalId)
+        {
+            return new CommandIntent(CommandKind.ClaimGoalReward, RequireId(goalId, nameof(goalId)), 0, 0, 0, 0);
+        }
+
         /// <summary>Give every courier its full stamina again (CR-0008); it has no argument.</summary>
         public static CommandIntent ReenergizeCouriers()
         {
@@ -234,6 +241,8 @@ namespace CityBuilder.Client.Net
                     return "CancelDelivery(station " + BuildingId + ", slot " + Slot + ", " + (LineId == 0 ? "all" : "line " + LineId) + ")";
                 case CommandKind.SetPaused:
                     return "SetPaused(building " + BuildingId + ", " + (Paused ? "pause" : "resume") + ")";
+                case CommandKind.ClaimGoalReward:
+                    return "ClaimGoalReward(" + ContentId + ")";
                 default:
                     return "StartResearch(" + ContentId + ")";
             }
@@ -267,6 +276,8 @@ namespace CityBuilder.Client.Net
                         new CancelDeliveryRequestDto(requestId, BuildingId, Slot, LineId == 0 ? (int?)null : LineId), cancellationToken);
                 case CommandKind.SetPaused:
                     return api.SetPausedAsync(new SetPausedRequestDto(requestId, BuildingId, Paused), cancellationToken);
+                case CommandKind.ClaimGoalReward:
+                    return api.ClaimGoalRewardAsync(new ClaimGoalRewardRequestDto(requestId, ContentId!), cancellationToken);
                 default:
                     return api.StartResearchAsync(new StartResearchRequestDto(requestId, ContentId!), cancellationToken);
             }

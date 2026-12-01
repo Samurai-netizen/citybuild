@@ -77,5 +77,16 @@ namespace CityBuilder.Client.Net
 
         /// <summary>The couriers' delivery queues, sorted by station id, slot, then line id (CR-0008 amendment 1).</summary>
         public List<SnapshotDeliveryLineDto> DeliveryLines { get; }
+
+        /// <summary>The city's Chronicle (M1-04); <c>null</c> in an answer without it, and then left out.</summary>
+        [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
+        public SnapshotChronicleDto? Chronicle { get; private set; }
+
+        /// <summary>
+        /// Decoration id to how many the city owns and has not placed (M1-04; M1-06 places them); <c>null</c> in an answer without the member,
+        /// and then left out.
+        /// </summary>
+        [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
+        public Dictionary<string, long>? Decorations { get; private set; }
     }
 }

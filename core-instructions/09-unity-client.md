@@ -151,8 +151,15 @@ open game is present) and sends intent; the server decides.
   (Moved, Delivered, Couriers sections and the Re-energize button) and the `reenergize-couriers` Net layer; then the HUD notice (`HudModel.RestingText`) and the inspector
   button (`BuildingInspector`, `InspectorFlow`). The settlement carries no coins, so the report has no coins line.
 
+## The Chronicle (M1-04)
+The goal tracker under the HUD (the first unfinished goal of the open chapter, its progress, a badge with the rewards ready) is the button that
+opens the Chronicle: a sheet of the chapters (locked ones greyed) with one card per goal and **Claim** on a completed goal whose reward waits.
+It shows the server's numbers as sent (`ChronicleSnapshot`, never predicted), is one more member of the menu group, and scrolls vertically
+only. The claim moment (effect, sound) runs once per goal the server shows claimed, through hooks that are placeholders until M1-08. The
+welcome-back report lists the goals completed while away. Placeholder look (flat cards) until AR-M1-04.
+
 ## UX rules
-- **One menu at a time (owner directive OD-16, `15`).** The screens the player opens and closes (the build menu's sheet, the building inspector, the research screen, the welcome-back report, and every later one) are one `MenuGroup`: when one opens, the others close. A menu joins the group in `GameRoot` with the action that closes it, and tells the group when it goes from closed to open (an `Opened` event). Its close action must be safe when the menu is already closed, and must not drop state that belongs to another flow (the inspector closes by dropping the tile only while it is shown, because the placement flow owns the tile while it runs). The placement bar and the toasts are not menus: they belong to a flow or to a result.
+- **One menu at a time (owner directive OD-16, `15`).** The screens the player opens and closes (the build menu's sheet, the building inspector, the research screen, the Chronicle, the welcome-back report, and every later one) are one `MenuGroup`: when one opens, the others close. A menu joins the group in `GameRoot` with the action that closes it, and tells the group when it goes from closed to open (an `Opened` event). Its close action must be safe when the menu is already closed, and must not drop state that belongs to another flow (the inspector closes by dropping the tile only while it is shown, because the placement flow owns the tile while it runs). The placement bar and the toasts are not menus: they belong to a flow or to a result.
 - No optimistic economy: never subtract resources, change worker counts or spawn a finished building
   before the server confirms. A "pending" ghost or a pending stepper value is fine.
 - The worker stepper sends the **absolute** target count after a short debounce (~400 ms), so rapid taps

@@ -99,13 +99,14 @@ namespace CityBuilder.Client.Tests.EditMode.Net
         /// <c>NO_SCIENCE_BUILDING</c>, <c>UNKNOWN_ITEM</c>, <c>AMOUNT_MODE_LOCKED</c>, <c>ITEM_NOT_ACCEPTED</c>, <c>NOTHING_TO_CARRY</c> and
         /// <c>INVALID_ROUTE</c>; its amendment 1 <c>NO_FREE_COURIER</c>, <c>DELIVERY_QUEUE_FULL</c>, <c>ROUTES_LOCKED</c>, <c>COURIER_BUSY</c>
         /// and <c>DELIVERY_NOT_FOUND</c>; M1-03 the map's <c>TERRAIN_BLOCKED</c>, <c>LAND_CLOSED</c>, <c>NEEDS_FOREST</c>, <c>NEEDS_ROCK</c>,
-        /// <c>NEEDS_FERTILE_SOIL</c>, <c>BRIDGE_LOCKED</c> and <c>NO_PATH</c>, 45 in all); a code
-        /// added there is added to <see cref="ApiErrorCodes"/> in the same change.
+        /// <c>NEEDS_FERTILE_SOIL</c>, <c>BRIDGE_LOCKED</c> and <c>NO_PATH</c>; M1-04 the Chronicle's <c>UNKNOWN_GOAL</c>,
+        /// <c>GOAL_NOT_COMPLETED</c> and <c>GOAL_ALREADY_CLAIMED</c>, 48 in all); a code added there is added to <see cref="ApiErrorCodes"/> in the
+        /// same change.
         /// </summary>
         [Test]
-        public void TheServerCatalogue_HasFortyFiveCodes()
+        public void TheServerCatalogue_HasFortyEightCodes()
         {
-            Assert.That(ServerCodes(), Has.Length.EqualTo(45));
+            Assert.That(ServerCodes(), Has.Length.EqualTo(48));
         }
 
         /// <summary>A 2xx answer becomes its DTO.</summary>

@@ -56,6 +56,13 @@ namespace CityBuilder.Client.Net
         /// <summary>Ids of the research that completed.</summary>
         public List<string> CompletedResearch { get; }
 
+        /// <summary>
+        /// Ids of the Chronicle goals that completed, sorted by id (ordinal, M1-04); <c>null</c> in an answer without the member, and then left
+        /// out.
+        /// </summary>
+        [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
+        public List<string>? CompletedGoals { get; private set; }
+
         /// <summary>Whether the city entered a new era.</summary>
         public bool EraChanged { get; }
     }

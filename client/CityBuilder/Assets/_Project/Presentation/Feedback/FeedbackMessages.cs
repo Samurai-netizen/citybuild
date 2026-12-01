@@ -235,6 +235,8 @@ namespace CityBuilder.Client.Presentation.Feedback
                     return "Delivery cancelled";
                 case CommandKind.SetPaused:
                     return "Pause changed";
+                case CommandKind.ClaimGoalReward:
+                    return "Reward claimed";
                 default:
                     return "Done";
             }

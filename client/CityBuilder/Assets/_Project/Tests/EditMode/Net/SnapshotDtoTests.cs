@@ -256,7 +256,8 @@ namespace CityBuilder.Client.Tests.EditMode.Net
 
         /// <summary>
         /// A claim's answer (M1-04) reads the Chronicle: the open chapter 1 with its eight goals in content order, each with its progress, the
-        /// built cottage completed at second 30 and claimed at 42, an open goal with neither; and the owned decorations (none yet).
+        /// built cottage completed at second 30 and claimed at 42, an open goal with neither; the owned decorations (none yet); and the cottage's
+        /// <c>maxLevel</c>, which the M0 answers lack.
         /// </summary>
         [Test]
         public void ClaimGoalReward_ShowsTheChronicleAndTheDecorations()
@@ -277,6 +278,7 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             Assert.That((logs.Current, logs.Target, logs.CompletedAt, logs.ClaimedAt), Is.EqualTo((0L, 10L, (long?)null, (long?)null)));
             Assert.That(snapshot.City.Decorations, Is.Empty);
             Assert.That(snapshot.Settlement.CompletedGoals, Is.Empty);
+            Assert.That(snapshot.City.Buildings[0].MaxLevel, Is.EqualTo(2), "an Era I answer names each building's max level (M1-02)");
         }
 
         /// <summary>The settlement that built the cottage lists the goal it completed (M1-04).</summary>

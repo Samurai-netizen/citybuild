@@ -126,7 +126,7 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             Assert.That(Q<VisualElement>(ChronicleScreen.PanelName).ClassListContains("chronicle-panel--hidden"), Is.False);
             Assert.That(_screen.ClaimButton("c1_cottage")!.enabledSelf, Is.True);
-            Assert.That(_screen.ClaimButton("c1_logs")!.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+            Assert.That(_screen.ClaimButton("c1_logs")!.style.display.value, Is.EqualTo(DisplayStyle.None));
         }
 
         /// <summary>
@@ -151,9 +151,9 @@ namespace CityBuilder.Client.Tests.PlayMode
             yield return WaitUntil(() => _hooks.Effects == 1);
 
             Assert.That(_screen.Model!.Chapters[0].Goals[1].Status, Is.EqualTo(GoalStatus.Claimed));
-            Assert.That(_screen.ClaimButton("c1_cottage")!.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+            Assert.That(_screen.ClaimButton("c1_cottage")!.style.display.value, Is.EqualTo(DisplayStyle.None));
             Assert.That((_hooks.Effects, _hooks.Sounds), Is.EqualTo((1, 1)));
-            Assert.That(Q<Label>(ChronicleScreen.TrackerBadgeName).resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+            Assert.That(Q<Label>(ChronicleScreen.TrackerBadgeName).style.display.value, Is.EqualTo(DisplayStyle.None));
         }
 
         /// <summary>Opening the Chronicle closes the research screen, and opening the research screen closes the Chronicle (OD-16).</summary>

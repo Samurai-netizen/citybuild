@@ -454,7 +454,7 @@ namespace CityBuilder.Client.Tests.EditMode.Net
 
             ChronicleSnapshot chronicle = claimed.Chronicle!;
             Assert.That(chronicle.OpenChapter, Is.EqualTo(1));
-            Assert.That(chronicle.Goals, Has.Count.EqualTo(8));
+            Assert.That(chronicle.Goals.Count, Is.EqualTo(8));
             GoalProgress cottage = chronicle.Goals[1];
             Assert.That(
                 (cottage.Id.Value, cottage.Chapter, cottage.Current, cottage.Target, cottage.CompletedAt, cottage.ClaimedAt, cottage.IsCompleted, cottage.IsClaimed),

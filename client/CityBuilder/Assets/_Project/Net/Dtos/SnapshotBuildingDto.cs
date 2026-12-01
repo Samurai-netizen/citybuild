@@ -9,8 +9,17 @@ namespace CityBuilder.Client.Net
     [JsonObject(ItemRequired = Required.Always)]
     public sealed class SnapshotBuildingDto
     {
-        /// <summary>Creates the DTO. Newtonsoft calls this constructor with the JSON members of the same names, so the object is never half filled.</summary>
+        /// <summary>
+        /// Creates the DTO as Newtonsoft reads it: every member but <c>queuePlace</c>, which it then sets through <see cref="QueuePlace"/>'s setter
+        /// when the answer has it, so an answer with <c>"queuePlace":null</c> (M1-02 on) and one without the member (M0) both write back as read.
+        /// </summary>
         [JsonConstructor]
+        private SnapshotBuildingDto(int id, string typeId, int x, int y, int level, int assignedWorkers, int maxWorkers, BuildingPhaseDto phase, long phaseStartedAt, long? phaseEndsAt, long cycleLabor, long laborRemaining, long segmentStartedAt, string? stallReason, Dictionary<string, long> store, Dictionary<string, long> storeLimits, Dictionary<string, long> needs, string? project, bool paused)
+            : this(id, typeId, x, y, level, assignedWorkers, maxWorkers, phase, phaseStartedAt, phaseEndsAt, cycleLabor, laborRemaining, segmentStartedAt, stallReason, store, storeLimits, needs, project, paused, null)
+        {
+        }
+
+        /// <summary>Creates the DTO with every value; a queue place is written back, none is left out.</summary>
         public SnapshotBuildingDto(int id, string typeId, int x, int y, int level, int assignedWorkers, int maxWorkers, BuildingPhaseDto phase, long phaseStartedAt, long? phaseEndsAt, long cycleLabor, long laborRemaining, long segmentStartedAt, string? stallReason, Dictionary<string, long> store, Dictionary<string, long> storeLimits, Dictionary<string, long> needs, string? project, bool paused = false, int? queuePlace = null)
         {
             Id = id;
@@ -32,7 +41,8 @@ namespace CityBuilder.Client.Net
             Needs = needs;
             Project = project;
             Paused = paused;
-            QueuePlace = queuePlace;
+            _queuePlace = queuePlace;
+            _hasQueuePlace = queuePlace != null;
         }
 
         /// <summary>The building's id, counted from 1 in this city.</summary>
@@ -49,6 +59,13 @@ namespace CityBuilder.Client.Net
 
         /// <summary>Current level, from 1.</summary>
         public int Level { get; }
+
+        /// <summary>
+        /// The highest level the building may reach now (M1-02: its type's base max level plus completed <c>maxLevelBonus</c> research);
+        /// <c>null</c> in an answer without it (M0), and then left out. The client works it out from the content itself and does not read it.
+        /// </summary>
+        [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
+        public int? MaxLevel { get; private set; }
 
         /// <summary>Workers assigned now.</summary>
         public int AssignedWorkers { get; }
@@ -95,8 +112,29 @@ namespace CityBuilder.Client.Net
         /// <summary>Whether the player paused the building (CR-0008 amendment 2, D23); false for every building that can't be paused.</summary>
         public bool Paused { get; }
 
-        /// <summary>The place of its queued order in the builder queue, 1 starting next (CR-0013); null without one or when the answer has none, and then left out.</summary>
-        [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
-        public int? QueuePlace { get; }
+        /// <summary>
+        /// The place of its queued order in the builder queue, 1 starting next (CR-0013); null without one. Written back only when the answer
+        /// had the member (null or not) or a constructor gave a place (M1-04 decision 30).
+        /// </summary>
+        [JsonProperty(Required = Required.Default)]
+        public int? QueuePlace
+        {
+            get => _queuePlace;
+            private set
+            {
+                _queuePlace = value;
+                _hasQueuePlace = true;
+            }
+        }
+
+        /// <summary>The queue place read from the answer or given to the constructor.</summary>
+        private int? _queuePlace;
+
+        /// <summary>Whether the answer had the <c>queuePlace</c> member, or the constructor gave a place.</summary>
+        private bool _hasQueuePlace;
+
+        /// <summary>Newtonsoft writes <see cref="QueuePlace"/> only when the answer had it or it has a value.</summary>
+        /// <returns>Whether to write the member.</returns>
+        public bool ShouldSerializeQueuePlace() => _hasQueuePlace;
     }
 }

@@ -276,3 +276,19 @@ server's dev database must be migrated (the M1-03 reset deletes old cities, so e
 7. Remove the bridge while a courier or a delivery is on the far bank: it stands still where it waits, the inspector says "Stuck: no
    path", and it walks on as soon as a bridge is back.
 8. Tell the AI coder "map looks right", or what looks wrong. Stop Play mode without saving the scene.
+
+## [MANUAL] Look at the Chronicle (M1-04)
+The tests check the words, the order, the Claim rules, the tracker and that one claim is sent; only a person can say the screen reads well
+and fits. The look is a placeholder (flat cards, no pictures) until AR-M1-04 arrives. Nothing here is saved or committed.
+1. Start the server and the database as in `docs/testing/LOCAL-E2E.md` (a new player, so the Chronicle starts at chapter 1), open the
+   **Bootstrap** scene and press **Play**.
+2. Under the HUD on the left, the dark goal tracker reads **Name the town**, `0 / 1`. In portrait and in landscape it does not cover the HUD,
+   the inspector or the dock.
+3. Build a **Cottage**; when it finishes, a gold badge `1` appears on the tracker. Tap the tracker: a parchment sheet opens under the HUD,
+   the tracker hides, and any other open menu closes. Chapter 1 lists its eight goals; the cottage's card is green with **Claim**; chapters
+   2 to 6 read **Locked**. The sheet scrolls up and down only.
+4. Tap **Claim**: the toast says **Reward claimed**, the purse goes up 50, the card reads **Claimed**, the badge goes away. The claim moment
+   only writes a debug line for now (its effect and sound are M1-08's).
+5. Close the game for more than five minutes of server time (or use the dev time scale) while a goal completes: the welcome-back report has a
+   **Chronicle** section, such as `Produce 10 Logs — reward ready`.
+6. Tell the AI coder "Chronicle looks right", or what looks wrong. Stop Play mode without saving the scene.

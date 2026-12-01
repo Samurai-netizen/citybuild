@@ -204,7 +204,7 @@ namespace CityBuilder.Client.Tests.EditMode.Net
 
         /// <summary>
         /// The Chronicle (M1-04): six chapters by number with their goals in content order; a goal's condition writes only the values its kind
-        /// uses (the others are <c>null</c>); a goal pays coins, a decoration, or both; the nine decorations by id.
+        /// uses (the others are <c>null</c>); a goal pays coins, a decoration, or both (no coins are written as 0); the nine decorations by id.
         /// </summary>
         [Test]
         public void TheChronicle_ReadsChaptersGoalsConditionsAndDecorations()
@@ -222,7 +222,7 @@ namespace CityBuilder.Client.Tests.EditMode.Net
                 (build.Kind, build.Building, build.MinLevel, build.Count, build.Item, build.Research, build.Road),
                 Is.EqualTo(("buildingCount", "house", (int?)1, (long?)1, (string)null, (string)null, (string)null)));
             ContentGoalDto coins = content.Chapters[0].Goals[7];
-            Assert.That((coins.Id, coins.Coins, coins.Decoration, coins.Condition.Item), Is.EqualTo(("c1_first_coins", (long?)null, "well", "coins")));
+            Assert.That((coins.Id, coins.Coins, coins.Decoration, coins.Condition.Item), Is.EqualTo(("c1_first_coins", (long?)0, "well", "coins")));
             Assert.That(content.Chapters[5].Goals.ConvertAll(goal => goal.Condition.Kind), Is.EqualTo(new[] { "ordersFulfilled", "caravansFulfilled", "everyTypeAtLevel" }));
             Assert.That(content.Decorations!.Count, Is.EqualTo(9));
             Assert.That((content.Decorations[0].Id, content.Decorations[0].Name), Is.EqualTo(("banner", "Banner")));

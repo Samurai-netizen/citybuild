@@ -39,6 +39,14 @@ snapshot's `openAreas`, `chartered`, a road's `kind` and a courier's `waitsAt`. 
 them; `SnapshotMapper` builds bridges. New members are optional in the DTOs, so every older recorded answer still reads and writes back byte
 for byte (decision 21 of the M1-03 build log).
 
+### The Chronicle (M1-04)
+`SnapshotChronicleDto`, `SnapshotGoalDto`, the city's `decorations` and the settlement's `completedGoals`; `ContentChapterDto`,
+`ContentGoalDto`, `ContentGoalConditionDto` (the kind stays text, the engine refuses one it does not know) and `ContentDecorationDto`. All are
+optional, so older answers still round-trip. `ContentMapper` builds the chapters and decorations; `SnapshotMapper` the `ChronicleSnapshot`, the
+completed goals and the owned decorations. `CommandIntent.ClaimGoalReward(goalId)` posts `ClaimGoalRewardRequestDto` to
+`/commands/claim-goal-reward`. M1-04 recorded `content.json` (`era1-3`), `snapshot-city-goal-completed.json`,
+`snapshot-command-claim-goal-reward.json` and the three goal errors from a real API (decision 23 of the M1-04 build log).
+
 ## Rules and invariants
 - Networking lives only in this assembly. It references `CityBuilder.Client.Core`, `CityBuilder.Simulation` (the content factory; asmdef references are not transitive) and Newtonsoft, nothing else of the project.
 - The asmdef sets `overrideReferences` and lists `Newtonsoft.Json.dll` under `precompiledReferences`. The package's DLL is
@@ -126,4 +134,4 @@ captured from the real server, and the round-trip test. A new error code: add it
   matching builds.
 - The real transport was walked against a running server once (M0-37 build log); it is not in CI (Unity tests are not).
 
-Last updated: M1-03
+Last updated: M1-04

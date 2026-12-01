@@ -23,10 +23,12 @@ namespace CityBuilder.Client.Core
         /// <param name="contentVersion">The version of the content the server settled the city with.</param>
         /// <param name="city">The city at the snapshot's clock. The snapshot takes it over: the caller must not keep using it.</param>
         /// <param name="settlement">What the settlement of the request that gave this snapshot did, or null when it is not known (a snapshot made without an answer).</param>
+        /// <param name="chronicle">The city's Chronicle as the server sent it (M1-04), or null for an answer without one.</param>
         /// <exception cref="ArgumentNullException"><paramref name="contentVersion"/> or <paramref name="city"/> is null.</exception>
-        public CitySnapshot(long stateVersion, string contentVersion, CityState city, SettlementSummary? settlement = null)
+        public CitySnapshot(long stateVersion, string contentVersion, CityState city, SettlementSummary? settlement = null, ChronicleSnapshot? chronicle = null)
         {
             Settlement = settlement;
+            Chronicle = chronicle;
             StateVersion = stateVersion;
             ContentVersion = contentVersion ?? throw new ArgumentNullException(nameof(contentVersion));
             _city = city ?? throw new ArgumentNullException(nameof(city));
@@ -40,6 +42,9 @@ namespace CityBuilder.Client.Core
 
         /// <summary>What the settlement of the request that gave this snapshot did (<c>05</c>, <c>settlement</c>); null when the snapshot was made without one.</summary>
         public SettlementSummary? Settlement { get; }
+
+        /// <summary>The city's Chronicle as the server sent it (M1-04); null for an answer without one (an older server).</summary>
+        public ChronicleSnapshot? Chronicle { get; }
 
         /// <summary>The city clock of the snapshot, in seconds.</summary>
         public long Clock => _city.Clock;
@@ -85,6 +90,7 @@ namespace CityBuilder.Client.Core
             // The research changes in place when a delivery fills its needs or starts its timer (CR-0008), so it is copied too; so are trips,
             // which change at each end of a leg (CR-0008 D21). Delivery lines never change: they only leave the city.
             // Couriers walk, load and unload in place (CR-0008-T1 part G), so each is copied; routes never change in an advance.
+            // The owned decorations are copied by the city's constructor (M1-04); the Chronicle is not the engine's on the client (ChronicleSnapshot).
             ActiveResearch? research = _city.ActiveResearch;
             ActiveResearch? researchCopy = research == null
                 ? null
@@ -105,7 +111,8 @@ namespace CityBuilder.Client.Core
 
             return new CityState(
                 _city.Clock, _city.Era, _city.NextBuildingId, _city.Purse, buildings, _city.CompletedResearch, researchCopy, _city.Roads, trips,
-                _city.NextTripId, couriers, _city.Routes, _city.DeliveryLines, _city.NextLineId, _city.NextQueuedOrder);
+                _city.NextTripId, couriers, _city.Routes, _city.DeliveryLines, _city.NextLineId, _city.NextQueuedOrder, null,
+                _city.OwnedDecorations);
         }
     }
 }

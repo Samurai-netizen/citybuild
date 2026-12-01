@@ -51,6 +51,37 @@ namespace CityBuilder.Client.Net
                 Bridge = response.Bridge == null
                     ? null
                     : new BridgeData { Name = response.Bridge.Name, TileMillis = response.Bridge.TileMillis, Cost = Quantities(response.Bridge.Cost) },
+                Decorations = response.Decorations?.ConvertAll(decoration => (DecorationData?)new DecorationData { Id = decoration.Id, Name = decoration.Name }),
+                Chapters = response.Chapters?.ConvertAll(chapter => (ChapterData?)ToData(chapter)),
+            };
+        }
+
+        /// <summary>A chapter of the Chronicle in the content file's form, its goals in the answer's order (M1-04).</summary>
+        /// <param name="chapter">The answer's chapter.</param>
+        /// <returns>The engine's chapter data.</returns>
+        private static ChapterData ToData(ContentChapterDto chapter)
+        {
+            return new ChapterData
+            {
+                Number = chapter.Number,
+                Name = chapter.Name,
+                Goals = chapter.Goals.ConvertAll(goal => (GoalData?)new GoalData
+                {
+                    Id = goal.Id,
+                    Advisor = goal.Advisor,
+                    Coins = goal.Coins,
+                    Decoration = goal.Decoration,
+                    Condition = new GoalConditionData
+                    {
+                        Kind = goal.Condition.Kind,
+                        Building = goal.Condition.Building,
+                        MinLevel = goal.Condition.MinLevel,
+                        Count = goal.Condition.Count,
+                        Item = goal.Condition.Item,
+                        Research = goal.Condition.Research,
+                        Road = goal.Condition.Road,
+                    },
+                }),
             };
         }
 
