@@ -7,9 +7,9 @@
 ## Resume point
 - **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** M1-04 The Chronicle · branch `task/M1-04-chronicle` · log `docs/build-log/2026/2026-12-01-01-M1-04.md`
-- **Part / step:** A engine done (checkpoint); next B claim (test list in the log) · then C client (plan approved 2026-12-01)
+- **Part / step:** A engine and B claim done (checkpoints); next C client (test list in the log) · plan approved 2026-12-01
 - **Last completed:** M1-03 merged (PR #106).
-- **Next step:** part B red tests: the ClaimGoalReward rule, then command, endpoint, tables (log → Test list, part B). Integration tests need Docker.
+- **Next step:** part C red tests (EditMode): client DTOs and fixtures `era1-3`, Chronicle view-model, HUD tracker, claim intent (log → Test list, part C); then finish (`quality.sh` with Docker and `UNITY_EDITOR`).
 - **Open questions for the owner:** 13 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:**   the owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
