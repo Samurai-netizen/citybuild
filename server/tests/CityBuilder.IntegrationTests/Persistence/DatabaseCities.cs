@@ -69,6 +69,21 @@ internal static class DatabaseCities
     public static GameContent ContentOf(WebApplicationFactory<Program> factory) =>
         factory.Services.GetRequiredService<IContentProvider>().Content;
 
+    /// <summary>
+    /// The city after the zero-length advance of a settle (<c>04</c> section 7): on content with a Chronicle its chapter 1 open and the
+    /// goals it already meets completed (M1-04). A test that checks that a request changes nothing makes its city with this, so the city's
+    /// first settle under the Chronicle, which opens it and is saved, is not that change. A city the tests make is settled otherwise.
+    /// </summary>
+    /// <param name="city">The test's city; it is advanced in place.</param>
+    /// <param name="content">The server's content.</param>
+    /// <returns>The same city.</returns>
+    public static CityAggregate ChronicleOpened(CityAggregate city, GameContent content)
+    {
+        ArgumentNullException.ThrowIfNull(city);
+        city.Advance(content, 0);
+        return city;
+    }
+
     /// <summary>A new player's city as the content's starting city describes it, last settled at <paramref name="lastSettledUnixSec"/>.</summary>
     /// <param name="content">The server's content.</param>
     /// <param name="cityId">The city's id.</param>

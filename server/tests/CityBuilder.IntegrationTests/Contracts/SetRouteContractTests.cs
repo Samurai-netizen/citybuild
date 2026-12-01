@@ -312,7 +312,7 @@ public sealed class SetRouteContractTests(ApiFactory factory) : IClassFixture<Ap
     private (FakeCityStore Store, WebApplicationFactory<Program> Server) Serve(FakeTimeProvider clock, bool walking = false, bool scriptorium = true)
     {
         var store = new FakeCityStore();
-        store.Add(City(ContentOf(factory), walking, scriptorium));
+        store.Add(ChronicleOpened(City(ContentOf(factory), walking, scriptorium), ContentOf(factory)));
         return (store, store.Serve(factory, clock));
     }
 

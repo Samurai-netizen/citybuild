@@ -282,7 +282,7 @@ public sealed class StartTripContractTests(ApiFactory factory) : IClassFixture<A
     private (FakeCityStore Store, WebApplicationFactory<Program> Server) Serve(FakeTimeProvider clock, long warehouseLogs = 5)
     {
         var store = new FakeCityStore();
-        store.Add(City(ContentOf(factory), warehouseLogs));
+        store.Add(ChronicleOpened(City(ContentOf(factory), warehouseLogs), ContentOf(factory)));
         return (store, store.Serve(factory, clock));
     }
 

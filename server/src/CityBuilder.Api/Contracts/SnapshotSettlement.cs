@@ -18,6 +18,7 @@ namespace CityBuilder.Api.Contracts;
 /// <param name="TiredCouriers">The couriers whose stamina ran out, JSON <c>tiredCouriers</c>, by station id, then slot.</param>
 /// <param name="CompletedBuildings">The ids of the buildings whose construction or upgrade completed, JSON <c>completedBuildings</c>, ascending.</param>
 /// <param name="CompletedResearch">The ids of the research that completed, JSON <c>completedResearch</c>, in ordinal order.</param>
+/// <param name="CompletedGoals">The ids of the Chronicle goals that completed, JSON <c>completedGoals</c>, in ordinal order (M1-04).</param>
 /// <param name="EraChanged">Whether the city entered a new era, JSON <c>eraChanged</c>; false until the era transition exists (M2).</param>
 public sealed record SnapshotSettlement(
     long ElapsedSeconds,
@@ -30,4 +31,5 @@ public sealed record SnapshotSettlement(
     IReadOnlyList<SnapshotTiredCourier> TiredCouriers,
     IReadOnlyList<int> CompletedBuildings,
     IReadOnlyList<string> CompletedResearch,
+    IReadOnlyList<string> CompletedGoals,
     bool EraChanged);

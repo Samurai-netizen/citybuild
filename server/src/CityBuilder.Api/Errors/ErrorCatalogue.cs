@@ -174,6 +174,18 @@ public static class ErrorCatalogue
     public static readonly ApiError NoPath = new(
         "NO_PATH", StatusCodes.Status422UnprocessableEntity, "No path", "No way joins these buildings: build a bridge or open the land between them.");
 
+    /// <summary>A goal id the content's Chronicle doesn't have (M1-04).</summary>
+    public static readonly ApiError UnknownGoal = new(
+        "UNKNOWN_GOAL", StatusCodes.Status422UnprocessableEntity, "Unknown goal", "The goal is not in the content's Chronicle.");
+
+    /// <summary>The goal is not completed yet, in the open chapter or one not opened yet (M1-04).</summary>
+    public static readonly ApiError GoalNotCompleted = new(
+        "GOAL_NOT_COMPLETED", StatusCodes.Status422UnprocessableEntity, "Goal not completed", "The goal is not completed yet.");
+
+    /// <summary>The goal's reward was claimed before; a reward is paid once (M1-04).</summary>
+    public static readonly ApiError GoalAlreadyClaimed = new(
+        "GOAL_ALREADY_CLAIMED", StatusCodes.Status409Conflict, "Goal already claimed", "The goal's reward was claimed before.");
+
     /// <summary>A request id that was used before with another command or payload.</summary>
     public static readonly ApiError IdempotencyConflict = new(
         "IDEMPOTENCY_CONFLICT", StatusCodes.Status409Conflict, "Request id already used",
@@ -222,7 +234,7 @@ public static class ErrorCatalogue
         AuthenticationRequired, InvalidArgument, UnknownBuildingType, BuildingLocked, OutOfBounds, TileOccupied, InsufficientResource,
         InsufficientWorkers, WorkerLimit, NoFreeBuilder, BuildingNotFound, BuildingBusy, MaxLevel, UnknownResearch, ResearchLocked,
         ResearchInProgress, ResearchCompleted, RoadNotFound, BuildingLimit, NoScienceBuilding, UnknownItem, AmountModeLocked, ItemNotAccepted,
-        NothingToCarry, InvalidRoute, NoFreeCourier, DeliveryQueueFull, RoutesLocked, CourierBusy, DeliveryNotFound, TerrainBlocked, LandClosed, NeedsForest, NeedsRock, NeedsFertileSoil, BridgeLocked, NoPath, IdempotencyConflict, RateLimited, ConcurrencyConflict, InternalError, NotFound, MethodNotAllowed, UnsupportedMediaType,
+        NothingToCarry, InvalidRoute, NoFreeCourier, DeliveryQueueFull, RoutesLocked, CourierBusy, DeliveryNotFound, TerrainBlocked, LandClosed, NeedsForest, NeedsRock, NeedsFertileSoil, BridgeLocked, NoPath, UnknownGoal, GoalNotCompleted, GoalAlreadyClaimed, IdempotencyConflict, RateLimited, ConcurrencyConflict, InternalError, NotFound, MethodNotAllowed, UnsupportedMediaType,
         UnsupportedClientVersion,
     ];
 
@@ -269,6 +281,9 @@ public static class ErrorCatalogue
         MutationErrorCode.NeedsFertileSoil => NeedsFertileSoil,
         MutationErrorCode.BridgeLocked => BridgeLocked,
         MutationErrorCode.NoPath => NoPath,
+        MutationErrorCode.UnknownGoal => UnknownGoal,
+        MutationErrorCode.GoalNotCompleted => GoalNotCompleted,
+        MutationErrorCode.GoalAlreadyClaimed => GoalAlreadyClaimed,
         _ => throw new InvalidOperationException($"No API error for the engine code {code}."),
     };
 }

@@ -69,7 +69,7 @@ public sealed class CitySnapshotContractTests(ApiFactory factory) : IClassFixtur
         JsonShape.AssertObject(
             city,
             "clock:int era:int purse:int chartered:bool openAreas:array totals:object workers:object builders:object research:object buildings:array roads:array " +
-            "trips:array couriers:array routes:array deliveryLines:array",
+            "trips:array couriers:array routes:array deliveryLines:array chronicle:object decorations:object",
             "$.city");
         JsonShape.AssertObject(city["workers"], "provided:int assigned:int onTrips:int free:int", "$.city.workers");
         JsonShape.AssertObject(city["builders"], "slots:int busy:int queued:int queueLength:int", "$.city.builders");
@@ -114,6 +114,8 @@ public sealed class CitySnapshotContractTests(ApiFactory factory) : IClassFixtur
         JsonShape.AssertObject(
             Assert.Single(lines), "id:int stationId:int slot:int sourceId:int targetId:int itemId:string quantity:int", "$.city.deliveryLines[0]");
 
+        JsonShape.AssertObject(city["chronicle"], "openChapter:int goals:array", "$.city.chronicle");
+
         JsonArray roads = city["roads"]!.AsArray();
         Assert.Equal(3, roads.Count);
         for (int index = 0; index < roads.Count; index++)
@@ -124,7 +126,7 @@ public sealed class CitySnapshotContractTests(ApiFactory factory) : IClassFixtur
         JsonShape.AssertObject(
             snapshot["settlement"],
             "elapsedSeconds:int produced:object consumed:object delivered:object moved:object refunded:object courierSeconds:int " +
-            "tiredCouriers:array completedBuildings:array completedResearch:array eraChanged:bool",
+            "tiredCouriers:array completedBuildings:array completedResearch:array completedGoals:array eraChanged:bool",
             "$.settlement");
         Assert.Equal(buildings.Select(building => (int)building!["id"]!).Order(), buildings.Select(building => (int)building!["id"]!));
     }
@@ -333,7 +335,7 @@ public sealed class CitySnapshotContractTests(ApiFactory factory) : IClassFixtur
         Assert.Equal("""{"coins":100,"logs":17,"planks":0}""", snapshot["city"]!["totals"]!.ToJsonString());
         Assert.Equal("""{"logs":17}""", snapshot["city"]!["buildings"]![1]!["store"]!.ToJsonString());
         Assert.Equal(
-            """{"elapsedSeconds":100,"produced":{"logs":7},"consumed":{},"delivered":{},"moved":{},"refunded":{},"courierSeconds":0,"tiredCouriers":[],"completedBuildings":[],"completedResearch":[],"eraChanged":false}""",
+            """{"elapsedSeconds":100,"produced":{"logs":7},"consumed":{},"delivered":{},"moved":{},"refunded":{},"courierSeconds":0,"tiredCouriers":[],"completedBuildings":[],"completedResearch":[],"completedGoals":[],"eraChanged":false}""",
             snapshot["settlement"]!.ToJsonString());
         JsonNode woodcutter = snapshot["city"]!["buildings"]![1]!;
         Assert.Equal((2, "Producing", 1095, 1110, 30), ((int)woodcutter["id"]!, (string)woodcutter["phase"]!, (int)woodcutter["phaseStartedAt"]!, (int)woodcutter["phaseEndsAt"]!, (int)woodcutter["laborRemaining"]!));
@@ -364,7 +366,7 @@ public sealed class CitySnapshotContractTests(ApiFactory factory) : IClassFixtur
             ((int)first["stateVersion"]!, (int)second["stateVersion"]!, (int)third["stateVersion"]!));
         Assert.Equal(first["city"]!.ToJsonString(), second["city"]!.ToJsonString());
         Assert.Equal(
-            """{"elapsedSeconds":0,"produced":{},"consumed":{},"delivered":{},"moved":{},"refunded":{},"courierSeconds":0,"tiredCouriers":[],"completedBuildings":[],"completedResearch":[],"eraChanged":false}""",
+            """{"elapsedSeconds":0,"produced":{},"consumed":{},"delivered":{},"moved":{},"refunded":{},"courierSeconds":0,"tiredCouriers":[],"completedBuildings":[],"completedResearch":[],"completedGoals":[],"eraChanged":false}""",
             second["settlement"]!.ToJsonString());
         Assert.Equal(1101, (int)third["city"]!["clock"]!);
         Assert.Equal(2, store.SaveCount);
@@ -534,9 +536,11 @@ public sealed class CitySnapshotContractTests(ApiFactory factory) : IClassFixtur
               {"stationId": 10, "slot": 1, "stops": [{"buildingId": 9, "actions": [{"kind": "take", "itemId": "planks", "amount": "half"}]}, {"buildingId": 4, "actions": [{"kind": "put", "itemId": "planks", "amount": "all"}]}]},
               {"stationId": 10, "slot": 2, "stops": [{"buildingId": 2, "actions": [{"kind": "take", "itemId": "logs", "amount": "6"}]}, {"buildingId": 6, "actions": [{"kind": "put", "itemId": "logs", "amount": "all"}]}]}
             ],
-            "deliveryLines": [{"id": 1, "stationId": 11, "slot": 1, "sourceId": 5, "targetId": 4, "itemId": "logs", "quantity": 3}]
+            "deliveryLines": [{"id": 1, "stationId": 11, "slot": 1, "sourceId": 5, "targetId": 4, "itemId": "logs", "quantity": 3}],
+            "chronicle": {"openChapter": 0, "goals": []},
+            "decorations": {}
           },
-          "settlement": {"elapsedSeconds": 0, "produced": {}, "consumed": {}, "delivered": {}, "moved": {}, "refunded": {}, "courierSeconds": 0, "tiredCouriers": [], "completedBuildings": [], "completedResearch": [], "eraChanged": false}
+          "settlement": {"elapsedSeconds": 0, "produced": {}, "consumed": {}, "delivered": {}, "moved": {}, "refunded": {}, "courierSeconds": 0, "tiredCouriers": [], "completedBuildings": [], "completedResearch": [], "completedGoals": [], "eraChanged": false}
         }
         """;
 }

@@ -39,6 +39,7 @@ public sealed class Settlement
         Refunded = Sum(advance.Refunded, closing.Refunded);
         CompletedBuildings = advance.CompletedBuildings.Concat(closing.CompletedBuildings).Distinct().Order().ToArray();
         CompletedResearch = advance.CompletedResearch.Concat(closing.CompletedResearch).Distinct().Order().ToArray();
+        CompletedGoals = advance.CompletedGoals.Concat(closing.CompletedGoals).Distinct().Order().ToArray();
         EraChanged = advance.EraChanged || closing.EraChanged;
     }
 
@@ -93,6 +94,9 @@ public sealed class Settlement
     /// <summary>The research nodes that completed, in ordinal id order.</summary>
     public IReadOnlyList<ResearchId> CompletedResearch { get; }
 
+    /// <summary>The Chronicle goals that completed, in ordinal id order (M1-04, <c>04</c> section 20).</summary>
+    public IReadOnlyList<GoalId> CompletedGoals { get; }
+
     /// <summary>Whether the city entered a new era; false until the era transition exists (M2).</summary>
     public bool EraChanged { get; }
 
@@ -102,7 +106,7 @@ public sealed class Settlement
     /// </summary>
     public bool IsEmpty =>
         Produced.Count == 0 && Consumed.Count == 0 && Delivered.Count == 0 && Moved.Count == 0 && Refunded.Count == 0
-        && CompletedBuildings.Count == 0 && CompletedResearch.Count == 0 && !EraChanged && TiredCouriers.Count == 0;
+        && CompletedBuildings.Count == 0 && CompletedResearch.Count == 0 && CompletedGoals.Count == 0 && !EraChanged && TiredCouriers.Count == 0;
 
     /// <summary>
     /// The settlement's ledger rows (<c>06</c>, <c>ledger_entries</c>; <see cref="LedgerWriter.AddSettlement"/>): per item in ordinal order,
