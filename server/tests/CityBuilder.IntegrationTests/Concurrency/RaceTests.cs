@@ -1,9 +1,6 @@
 using System.Net;
-using CityBuilder.Infrastructure.Persistence;
-using CityBuilder.Infrastructure.Persistence.Rows;
 using CityBuilder.IntegrationTests.Contracts;
 using CityBuilder.IntegrationTests.Postgres;
-using CityBuilder.Simulation;
 using CityBuilder.Simulation.State;
 using static CityBuilder.IntegrationTests.Commands.DatabaseCommands;
 using static CityBuilder.IntegrationTests.Commands.HandBuiltCities;

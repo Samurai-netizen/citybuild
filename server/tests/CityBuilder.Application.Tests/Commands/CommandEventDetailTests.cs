@@ -1,12 +1,12 @@
 using CityBuilder.Application.Commands;
 using CityBuilder.Application.Commands.AssignWorkers;
 using CityBuilder.Application.Commands.CancelDelivery;
+using CityBuilder.Application.Commands.ClaimGoalReward;
 using CityBuilder.Application.Commands.PlaceBuilding;
 using CityBuilder.Application.Commands.ReenergizeCouriers;
 using CityBuilder.Application.Commands.Roads;
 using CityBuilder.Application.Commands.SetPaused;
 using CityBuilder.Application.Commands.SetRoute;
-using CityBuilder.Application.Commands.ClaimGoalReward;
 using CityBuilder.Application.Commands.StartResearch;
 using CityBuilder.Application.Commands.StartTrip;
 using CityBuilder.Application.Commands.UpgradeBuilding;
