@@ -71,7 +71,8 @@ public sealed class SettleCityTripTests
             [],
             activeResearch: null,
             trips: [new Trip(1, 2, 3, Logs, 3, 115, 125)],
-            nextTripId: 2);
+            nextTripId: 2,
+            chronicle: CottageGoalDone());
         InMemoryCityRepository repository = RepositoryWith(state);
         FakeTimeProvider clock = ClockAtLastSettled();
         clock.Advance(TimeSpan.FromSeconds(10));

@@ -160,6 +160,15 @@ namespace CityBuilder.Client.Presentation.Feedback
                 case ApiErrorCodes.NoPath:
                     message = "No path joins those buildings. Build a bridge or open the land";
                     return true;
+                case ApiErrorCodes.UnknownGoal:
+                    message = "That goal isn't in the Chronicle";
+                    return true;
+                case ApiErrorCodes.GoalNotCompleted:
+                    message = "Finish the goal first";
+                    return true;
+                case ApiErrorCodes.GoalAlreadyClaimed:
+                    message = "That reward is already yours";
+                    return true;
                 case ApiErrorCodes.IdempotencyConflict:
                     message = "That command was already used. Try again";
                     return true;

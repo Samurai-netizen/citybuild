@@ -68,6 +68,13 @@ internal static class SettleFixture
     /// <summary>The fixture's content, made once.</summary>
     public static GameContent Content { get; } = CreateContent();
 
+    /// <summary>
+    /// The Chronicle of a city with a cottage standing since clock 0 (M1-04): chapter 1 open and <c>g_cottage</c> completed at 0, as the
+    /// city's first settle on <see cref="Content"/> leaves it. A test whose settlement must report nothing gives its city this one.
+    /// </summary>
+    /// <returns>A new Chronicle.</returns>
+    public static ChronicleState CottageGoalDone() => new(1, [new GoalRecord(new GoalId("g_cottage"), 0)], null, null, 0, 0, false);
+
     /// <summary>A fake server clock at <see cref="LastSettled"/>; each test moves it.</summary>
     public static FakeTimeProvider ClockAtLastSettled() => new(LastSettled);
 
