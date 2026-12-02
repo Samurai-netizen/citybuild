@@ -85,7 +85,7 @@ namespace CityBuilder.Simulation.Rules
             OrdersDefinition orders = content?.Orders ?? throw new ArgumentException("The content has no orders.", nameof(content));
             OrderTierDefinition tier = orders.TierFor(city.Chronicle.OpenChapter);
             ValueRange markup = caravan ? new ValueRange(orders.Caravan.MarkupPermille, orders.Caravan.MarkupPermille) : tier.MarkupPermille;
-            List<Shape> shapes = Shapes(city, content!, orders, tier, caravan, markup);
+            List<Shape> shapes = Shapes(city, content!, orders, tier, caravan, markup, out List<long> lengths);
             if (shapes.Count == 0)
             {
                 return null;
@@ -96,15 +96,15 @@ namespace CityBuilder.Simulation.Rules
             ulong spaceHash = Mix((caravan ? _caravanKind : _boardKind) ^ ((ulong)tier.FromChapter << 32));
             for (int index = 0; index < shapes.Count; index++)
             {
-                space = checked(space + shapes[index].Length);
+                space = checked(space + lengths[index]);
                 spaceHash = Mix(spaceHash ^ shapes[index].Hash);
             }
 
             long place = Permute(city.Orders.Seed, spaceHash, number % space, space);
             int shapeIndex = 0;
-            while (place >= shapes[shapeIndex].Length)
+            while (place >= lengths[shapeIndex])
             {
-                place -= shapes[shapeIndex].Length;
+                place -= lengths[shapeIndex];
                 shapeIndex++;
             }
 
@@ -139,9 +139,11 @@ namespace CityBuilder.Simulation.Rules
         /// <summary>
         /// Every shape of the tier, by kinds count, then merchant sets in the tier's order, then each merchant's goods subsets by bit mask:
         /// its merchant, goods, ranges, the size of its card space and its share of the order space (each kinds count has the content's
-        /// <see cref="OrdersDefinition.ShapeBudget"/>, split evenly among its shapes, a shape never more than its own cards).
+        /// <see cref="OrdersDefinition.ShapeBudget"/>, split evenly among its shapes, a shape never more than its own cards), in
+        /// <paramref name="lengths"/> in the shapes' order.
         /// </summary>
-        private static List<Shape> Shapes(CityState city, GameContent content, OrdersDefinition orders, OrderTierDefinition tier, bool caravan, ValueRange markup)
+        private static List<Shape> Shapes(
+            CityState city, GameContent content, OrdersDefinition orders, OrderTierDefinition tier, bool caravan, ValueRange markup, out List<long> lengths)
         {
             // The tier's merchants with something to ask: goods the city can make and the order building can store.
             var goods = new List<List<ItemId>>();
@@ -166,6 +168,7 @@ namespace CityBuilder.Simulation.Rules
             }
 
             var shapes = new List<Shape>();
+            lengths = new List<long>();
             ValueRange kinds = caravan ? orders.Caravan.Kinds : tier.Kinds;
             long high = Math.Min(kinds.Max, goods.Count);
             for (long count = Math.Min(kinds.Min, goods.Count); count <= high && count > 0; count++)
@@ -175,7 +178,7 @@ namespace CityBuilder.Simulation.Rules
                 long share = Math.Max(1, orders.ShapeBudget / (shapes.Count - first));
                 for (int index = first; index < shapes.Count; index++)
                 {
-                    shapes[index].Length = Math.Min(shapes[index].Space, share);
+                    lengths.Add(Math.Min(shapes[index].Space, share));
                 }
             }
 
@@ -367,7 +370,7 @@ namespace CityBuilder.Simulation.Rules
 
         /// <summary>
         /// One shape of a tier (<c>04</c> section 21): who asks for which goods, with the goods' ranges, how many price levels its band
-        /// always holds, how many cards it has, its share of the order space and its hash (from the merchant, goods, ranges and band).
+        /// always holds, how many cards it has and its hash (from the merchant, goods, ranges and band).
         /// </summary>
         private sealed class Shape
         {
@@ -410,9 +413,6 @@ namespace CityBuilder.Simulation.Rules
 
             /// <summary>How many cards the shape has: price levels × each good's span.</summary>
             public long Space { get; }
-
-            /// <summary>The shape's share of the order space, at most <see cref="Space"/>.</summary>
-            public long Length { get; set; }
 
             /// <summary>The shape's hash, which seeds its card permutation.</summary>
             public ulong Hash { get; }
