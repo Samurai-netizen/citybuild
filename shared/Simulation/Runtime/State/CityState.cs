@@ -65,6 +65,7 @@ namespace CityBuilder.Simulation.State
         /// The decorations the city owns and has not placed, with how many of each (M1-04; M1-06 places them): each at least 1, each id once;
         /// null for none.
         /// </param>
+        /// <param name="orders">The city's merchant orders and caravan (M1-05, <c>04</c> section 21); null for a closed board with seed 0.</param>
         /// <exception cref="ArgumentNullException">A list or a building is null.</exception>
         /// <exception cref="ArgumentException">The values don't form a valid city; the message says which rule they break.</exception>
         public CityState(
@@ -84,8 +85,10 @@ namespace CityBuilder.Simulation.State
             int nextLineId = 1,
             int nextQueuedOrder = 1,
             ChronicleState? chronicle = null,
-            IEnumerable<KeyValuePair<DecorationId, long>>? ownedDecorations = null)
+            IEnumerable<KeyValuePair<DecorationId, long>>? ownedDecorations = null,
+            OrderBoard? orders = null)
         {
+            Orders = orders ?? new OrderBoard();
             Chronicle = chronicle ?? new ChronicleState();
             _ownedDecorations = SortedDecorations(ownedDecorations ?? Array.Empty<KeyValuePair<DecorationId, long>>());
             OwnedDecorations = new ReadOnlyDictionary<DecorationId, long>(_ownedDecorations);
@@ -175,6 +178,9 @@ namespace CityBuilder.Simulation.State
 
         /// <summary>The city's progress through the Chronicle: chapter, completed goals, counters (M1-04, <c>04</c> section 20).</summary>
         public ChronicleState Chronicle { get; }
+
+        /// <summary>The city's merchant orders and caravan (M1-05, <c>04</c> section 21).</summary>
+        public OrderBoard Orders { get; }
 
         /// <summary>The owned decorations by id (ordinal order), each with its count, at least 1 (M1-04; M1-06 places them).</summary>
         private readonly SortedDictionary<DecorationId, long> _ownedDecorations;

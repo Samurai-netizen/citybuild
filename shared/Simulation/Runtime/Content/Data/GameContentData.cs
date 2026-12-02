@@ -49,5 +49,8 @@ namespace CityBuilder.Simulation.Content.Data
 
         /// <summary>The Chronicle's chapters by number (M1-04, <c>29</c> → The Chronicle); left out for content without a Chronicle.</summary>
         public List<ChapterData?>? Chapters { get; set; }
+
+        /// <summary>The merchant orders and the daily caravan (M1-05, <c>29</c> → Merchant orders); left out for content without them.</summary>
+        public OrdersData? Orders { get; set; }
     }
 }

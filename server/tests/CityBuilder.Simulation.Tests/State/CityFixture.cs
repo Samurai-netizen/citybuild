@@ -26,6 +26,9 @@ internal static class CityFixture
     /// <summary><see cref="TestContent"/> with the fixture's Chronicle (M1-04, <see cref="ContentFixture.Chronicle"/>).</summary>
     public static GameContent ChronicleContent { get; } = ContentAssert.Valid(ContentFixture.ValidWithChronicle(Extend));
 
+    /// <summary><see cref="ChronicleContent"/> with the fixture's merchant orders (M1-05, <see cref="ContentFixture.Orders"/>).</summary>
+    public static GameContent OrderContent { get; } = ContentAssert.Valid(ContentFixture.ValidWithOrders(Extend));
+
     /// <summary>The four additions of <see cref="TestContent"/> to the valid fixture data, also for its property variant.</summary>
     /// <param name="data">The fixture data to change.</param>
     public static void Extend(GameContentData data)
@@ -69,7 +72,7 @@ internal static class CityFixture
     /// <summary>
     /// A city at <paramref name="clock"/> (default 1000) in era 1. The next building id defaults to one above the highest id, the next trip id
     /// to one above the highest trip's, the next line id to one above the highest line's, the next queued order to one above the highest
-    /// building's (CR-0013); the Chronicle to none opened and the owned decorations to none (M1-04); the purse to 0; the roads, trips, couriers, routes
+    /// building's (CR-0013); the Chronicle to none opened and the owned decorations to none (M1-04); the order board to a closed one with seed 0 (M1-05); the purse to 0; the roads, trips, couriers, routes
     /// and delivery lines to nothing. Goods live in the buildings' stores
     /// (the building helpers' <c>store</c>), on trips and with couriers.
     /// </summary>
@@ -89,7 +92,8 @@ internal static class CityFixture
         DeliveryLine[]? lines = null,
         int? nextQueuedOrder = null,
         ChronicleState? chronicle = null,
-        (string Id, long Count)[]? decorations = null)
+        (string Id, long Count)[]? decorations = null,
+        OrderBoard? orders = null)
     {
         buildings ??= [];
         trips ??= [];
@@ -112,7 +116,8 @@ internal static class CityFixture
             lines.Length == 0 ? 1 : lines.Max(line => line.Id) + 1,
             nextQueuedOrder ?? (buildings.Length == 0 ? 1 : buildings.Max(building => building.QueuedOrder) + 1),
             chronicle,
-            decorations?.Select(decoration => KeyValuePair.Create(new DecorationId(decoration.Id), decoration.Count)));
+            decorations?.Select(decoration => KeyValuePair.Create(new DecorationId(decoration.Id), decoration.Count)),
+            orders);
     }
 
     /// <summary>A delivery line of courier <paramref name="stationId"/>/<paramref name="slot"/>: up to <paramref name="quantity"/> of a good from one building to another.</summary>
