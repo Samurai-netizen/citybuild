@@ -7,8 +7,9 @@ namespace CityBuilder.Simulation.Content
 {
     /// <summary>
     /// Content rule 17 (<c>04</c> section 14, M1-04): the Chronicle's chapters are numbered 1..n, each has goals, every goal and decoration
-    /// id is unique, every reference exists, every number is in range, and something in the content can satisfy every goal. A town name,
-    /// orders and caravans are not checked yet: M1-06 and M1-05 add what satisfies them, and their checks (owner, M1-04 decision 7).
+    /// id is unique, every reference exists, every number is in range, and something in the content can satisfy every goal. A goal counting
+    /// fulfilled orders or caravans needs merchant orders in the content (M1-05; owner, 2026-12-01). A town name is not checked yet: M1-06
+    /// adds what satisfies it, and its check (owner, M1-04 decision 7).
     /// </summary>
     internal static class ChronicleRules
     {
@@ -169,6 +170,14 @@ namespace CityBuilder.Simulation.Content
                     if (condition.Bridges && draft.Bridge is null)
                     {
                         errors.Add(ContentErrorCode.GoalUnreachable, path + ".road", "The content has no bridge.");
+                    }
+
+                    break;
+                case GoalConditionKind.OrdersFulfilled:
+                case GoalConditionKind.CaravansFulfilled:
+                    if (draft.Orders is null)
+                    {
+                        errors.Add(ContentErrorCode.GoalUnreachable, path, "The content has no merchant orders, so none is ever fulfilled.");
                     }
 
                     break;
