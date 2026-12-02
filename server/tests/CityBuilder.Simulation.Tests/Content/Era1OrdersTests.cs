@@ -17,6 +17,9 @@ public sealed class Era1OrdersTests
     /// <summary>The content under test.</summary>
     private static readonly GameContent _content = ContentAssert.Valid(ContentFile.ReadServer("era1-content.json"));
 
+    /// <summary>The Era I goods in the order of <c>28</c>'s reference prices.</summary>
+    private static readonly string[] _goods = ["logs", "planks", "stone", "cut_stone", "grain", "flour", "bread"];
+
     /// <summary>The orders of the content.</summary>
     private static OrdersDefinition Orders => _content.Orders!;
 
@@ -42,7 +45,7 @@ public sealed class Era1OrdersTests
             Orders.Merchants.Select(merchant => merchant.Id.Value));
         Assert.Equal([1, 3, 4, 5], Orders.Tiers.Select(tier => tier.FromChapter));
         Assert.Equal([1200L, 1800L, 2400L, 2400L], Orders.Tiers.Select(tier => tier.RefillSeconds));
-        Assert.Equal([2L, 5L, 3L, 9L, 2L, 5L, 8L], new[] { "logs", "planks", "stone", "cut_stone", "grain", "flour", "bread" }.Select(id => Orders.PriceOf(new ItemId(id))));
+        Assert.Equal([2L, 5L, 3L, 9L, 2L, 5L, 8L], _goods.Select(id => Orders.PriceOf(new ItemId(id))));
         Assert.Equal(("river_trader", 3L, 2000, 3), (Orders.Caravan.Merchant.Value, Orders.Caravan.AmountFactor, Orders.Caravan.MarkupPermille, Orders.Caravan.DecorationEvery));
         Assert.Equal(["bench", "flower_bed", "hay_cart"], Orders.Caravan.Decorations.Select(decoration => decoration.Value));
     }

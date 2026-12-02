@@ -293,7 +293,12 @@ internal static class ContentFixture
         ],
         Caravan = new CaravanData
         {
-            Merchant = "trader", Kinds = Range(2, 3), AmountFactor = 3, MarkupPermille = 2000, DecorationEvery = 2, Decorations = ["flag", "lamp"],
+            Merchant = "trader",
+            Kinds = Range(2, 3),
+            AmountFactor = 3,
+            MarkupPermille = 2000,
+            DecorationEvery = 2,
+            Decorations = ["flag", "lamp"],
         },
     };
 

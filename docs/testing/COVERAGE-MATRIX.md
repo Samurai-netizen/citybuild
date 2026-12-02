@@ -34,6 +34,8 @@ The focused rule tests below are the readable examples of the same rule.
 | 17 | Builder queue: within its length, no free builder while an order waits, orders start in order (CR-0013) | `Observe_EveryStep_StartsQueuedOrdersInOrderWhenABuilderFrees` | `EngineRules/BuilderQueueRuleTests`, `Content/ContentBuilderQueueTests`; HTTP `BuilderQueueContractTests` |
 | 19 | Chronicle timing: a goal completes at the first second it is met, once, however time is split (M1-04) | `SplitInvariancePropertyTests`, `DeterminismPropertyTests` (content `fixture-m1` carries the fixture's Chronicle) | `Settlement/ChronicleAdvanceTests` (every condition kind, mid-absence, split pieces, at a mutation) |
 | 20 | Chapters in order; counters never decrease (M1-04) | none (focused) | `Settlement/ChronicleAdvanceTests` (next chapter at the second, unopened chapter, counters through an upgrade), `Content/Era1ChronicleTests` (the walk through every Era I chapter), `Content/ContentChronicleTests` (rule 17) |
+| 21 | Order timing: the board opens, slots refill and caravans arrive at their exact seconds, however time is split (M1-05) | none (focused) | `Settlement/OrderBoardAdvanceTests` (opening mid-absence, refill second, day starts, split pieces), `Rules/OrderGeneratorTests` (fixed vectors, day start) |
+| 22 | Orders inside the content: unlocked goods, tier ranges, store cap, band; no repeated card within the space (M1-05) | none (focused) | `Rules/OrderGeneratorTests`, `Content/Era1OrdersTests` (a day at the fastest pace per tier), `Content/ContentOrderTests` (rule 18) |
 
 ## Error codes (`05` → Errors)
 Every code is held to the table and its shape by `Errors/ErrorCatalogueTests`, every engine code to its API code and status by

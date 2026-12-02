@@ -1,5 +1,4 @@
 using CityBuilder.Simulation.Content;
-using CityBuilder.Simulation.Content.Data;
 using CityBuilder.Simulation.Rules;
 using CityBuilder.Simulation.State;
 using CityBuilder.Simulation.Tests.Content;
