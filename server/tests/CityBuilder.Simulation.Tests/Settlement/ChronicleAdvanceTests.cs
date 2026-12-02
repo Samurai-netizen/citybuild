@@ -213,7 +213,7 @@ public sealed class ChronicleAdvanceTests
     {
         CityState city = City(chronicle: new ChronicleState(3, null, null, null, ordersFulfilled: 1, caravansFulfilled: 1, townNamed: true));
 
-        Simulator.Advance(city, ChronicleContent, 0);
+        Simulator.Advance(city, OrderContent, 0);
 
         Assert.Equal((1000L, 1000L, 1000L), (CompletedAt(city, "g_named")!.Value, CompletedAt(city, "g_order")!.Value, CompletedAt(city, "g_caravan")!.Value));
     }

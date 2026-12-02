@@ -22,7 +22,7 @@ public sealed class ContentChronicleTests
 
         Assert.Equal([1, 2, 3], content.Chapters.Select(chapter => chapter.Number));
         Assert.Equal("Roads", content.Chapters[1].Name);
-        Assert.Equal(["g_named", "g_order", "g_caravan", "g_all2", "g_boards"], content.Chapters[2].Goals.Select(goal => goal.Id.Value));
+        Assert.Equal(["g_named", "g_all2", "g_boards"], content.Chapters[2].Goals.Select(goal => goal.Id.Value));
         Assert.True(content.TryGetGoal(new GoalId("g_camp2"), out GoalDefinition? camp));
         Assert.Equal((2, "builder", 20L, (DecorationId?)null), (camp.Chapter, camp.Advisor, camp.Coins, camp.Decoration));
         Assert.Equal(
@@ -117,6 +117,28 @@ public sealed class ContentChronicleTests
             ValidWithChronicle(data => GoalOf(data, "g_hut").Condition!.Building = "school").Also(data => GoalOf(data, "g_hut").Condition!.Count = 2),
             ContentErrorCode.GoalUnreachable,
             "chapters[1].goals[g_hut].condition.count");
+
+    /// <summary>With merchant orders in the content, goals that count fulfilled orders and caravans are valid (M1-05).</summary>
+    [Fact]
+    public void Create_OrderGoalsWithOrders_AreKept()
+    {
+        GameContent content = ContentAssert.Valid(ValidWithOrders());
+
+        Assert.Equal(["g_named", "g_order", "g_caravan", "g_all2", "g_boards"], content.Chapters[2].Goals.Select(goal => goal.Id.Value));
+    }
+
+    /// <summary>
+    /// Without merchant orders nothing is ever fulfilled: a goal counting orders or caravans can never be met (rule 17; owner, 2026-12-01:
+    /// refused only when the content has no orders).
+    /// </summary>
+    [Theory]
+    [InlineData(0, "g_order")]
+    [InlineData(1, "g_caravan")]
+    public void Create_OrderGoalWithoutOrders_ReportsGoalUnreachable(int index, string goal) =>
+        ContentAssert.SingleError(
+            ValidWithChronicle(data => Chapter(data, 3).Goals!.Add(OrderGoals()[index])),
+            ContentErrorCode.GoalUnreachable,
+            "chapters[3].goals[" + goal + "].condition");
 
     /// <summary>A route goal in content without a courier station can never be met.</summary>
     [Fact]

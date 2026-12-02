@@ -229,8 +229,6 @@ internal static class ContentFixture
             Goals =
             [
                 Goal("g_named", "scribe", new() { Kind = "townNamed" }),
-                Goal("g_order", "merchant", new() { Kind = "ordersFulfilled", Count = 1 }),
-                Goal("g_caravan", "merchant", new() { Kind = "caravansFulfilled", Count = 1 }),
                 Goal("g_all2", "builder", new() { Kind = "everyTypeAtLevel", MinLevel = 2 }, decoration: "flag"),
                 Goal("g_boards", "builder", new() { Kind = "produced", Item = "boards", Count = 2 }),
             ],
@@ -302,12 +300,23 @@ internal static class ContentFixture
         },
     };
 
-    /// <summary>The valid fixture with its Chronicle and its orders (<see cref="Orders"/>), then <paramref name="change"/> applied.</summary>
+    /// <summary>
+    /// The valid fixture with its Chronicle and its orders (<see cref="Orders"/>), then <paramref name="change"/> applied. Chapter 3 also asks
+    /// for an order (<c>g_order</c>) and a caravan (<c>g_caravan</c>) after <c>g_named</c>: content without orders refuses those goals (rule 17).
+    /// </summary>
     public static GameContentData ValidWithOrders(Action<GameContentData>? change = null) => ValidWithChronicle(data =>
     {
         data.Orders = Orders();
+        Chapter(data, 3).Goals!.InsertRange(1, OrderGoals());
         change?.Invoke(data);
     });
+
+    /// <summary>The goals that need merchant orders: one order fulfilled (<c>g_order</c>) and one caravan fulfilled (<c>g_caravan</c>).</summary>
+    public static GoalData[] OrderGoals() =>
+    [
+        Goal("g_order", "merchant", new() { Kind = "ordersFulfilled", Count = 1 }),
+        Goal("g_caravan", "merchant", new() { Kind = "caravansFulfilled", Count = 1 }),
+    ];
 
     /// <summary>A range of the content data.</summary>
     public static RangeData Range(long min, long max) => new() { Min = min, Max = max };
