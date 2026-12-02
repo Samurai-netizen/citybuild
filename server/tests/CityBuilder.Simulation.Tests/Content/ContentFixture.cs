@@ -260,7 +260,7 @@ internal static class ContentFixture
     /// merchants <c>forester</c> (wood), <c>joiner</c> (boards), the mixer <c>steward</c> and the caravan's <c>trader</c>; tier 1 (from chapter
     /// 1): both merchants, 1–2 kinds, wood 10–30, boards 5–15, 1 300–1 500 ‰, refill 1 200 s; tier 3 (from chapter 3): 2 kinds, wood 20–40,
     /// boards 10–20, 1 400–1 600 ‰, refill 2 400 s; the caravan: 2–3 kinds, 3 × the amounts, 2 000 ‰, every second one brings the flag,
-    /// then the lamp. It needs the Chronicle's decorations (<see cref="AddChronicle"/>).
+    /// then the lamp; a shape budget of 4 096. It needs the Chronicle's decorations (<see cref="AddChronicle"/>).
     /// </summary>
     public static OrdersData Orders() => new()
     {
@@ -269,6 +269,7 @@ internal static class ContentFixture
         DaySeconds = 86_400,
         DayStartSecond = 3_600,
         Prices = new() { ["wood"] = 2, ["boards"] = 5 },
+        ShapeBudget = 4096,
         Merchants =
         [
             new MerchantData { Id = "forester", Name = "Forester", Items = ["wood"] },

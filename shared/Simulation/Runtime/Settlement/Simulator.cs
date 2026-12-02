@@ -18,7 +18,8 @@ namespace CityBuilder.Simulation.Settlement
         /// Advances the city by <paramref name="elapsedSeconds"/> (<c>04</c> section 7). At the clock and at every event time up to the target,
         /// in this order: the research that is due completes, then the buildings that are due complete in ascending id order, then the trips
         /// that arrive deliver their goods in ascending trip id order (<c>04</c> sections 16 and 18), then the couriers that arrive do their
-        /// stops' actions and walk on in ascending (station, slot) (section 19), then idle producers start cycles in ascending id order, each on
+        /// stops' actions and walk on in ascending (station, slot) (section 19), then the order board opens, refills its slots and receives
+        /// its caravan (section 21), then idle producers start cycles in ascending id order, each on
         /// its own store, and couriers at their stations leave for their routes; then the Chronicle completes the goals the second meets and
         /// opens the next chapter when one is done (section 20). There is no offline cap (<c>04</c> section 2): production
         /// stops on its own when stores fill or inputs run out, and couriers stop when their stamina does. Timers run for the whole window, and
@@ -57,13 +58,13 @@ namespace CityBuilder.Simulation.Settlement
 
             // What this advance keeps up to date instead of scanning every building at every event time (04 section 12). Making it changes
             // nothing in the city. The order of the sources is the order at the same second (04 section 6): research completion, then
-            // building completions by id, then trip arrivals by trip id, then courier arrivals by (station, slot); the mailbox deliveries of 04
-            // section 13 will go before the buildings.
+            // building completions by id, then trip arrivals by trip id, then courier arrivals by (station, slot), then the order board (M1-05,
+            // 04 section 21: it reads the buildings finished at this second); the mailbox deliveries of 04 section 13 will go before the buildings.
             BuildingTimerQueue timers = BuildingTimerQueue.Of(city);
             var walks = new WalkTimes(city, content);
             var couriers = new CourierArrivalSource(city, content, timers, walks, absentFrom);
             var trips = new TripArrivalSource(city, timers, walks);
-            IEventSource[] sources = { new ResearchTimerSource(), new BuildingTimerSource(timers), trips, couriers };
+            IEventSource[] sources = { new ResearchTimerSource(), new BuildingTimerSource(timers), trips, couriers, new OrderBoardSource() };
             long? firstDueAt = NextDueAt(sources, city);
             if (firstDueAt < start)
             {

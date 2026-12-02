@@ -1,5 +1,5 @@
 {
-  "contentVersion": "era1-3",
+  "contentVersion": "era1-4",
   "rules": {
     "gridWidth": 18,
     "gridHeight": 14,
@@ -715,5 +715,59 @@
         {"id": "c6_every_type_l3", "advisor": "builder", "condition": {"kind": "everyTypeAtLevel", "minLevel": 3}, "decoration": "bench"}
       ]
     }
-  ]
+  ],
+  "orders": {
+    "building": "trading_post",
+    "slots": 3,
+    "daySeconds": 86400,
+    "dayStartSecond": 18000,
+    "shapeBudget": 600,
+    "prices": { "logs": 2, "planks": 5, "stone": 3, "cut_stone": 9, "grain": 2, "flour": 5, "bread": 8 },
+    "merchants": [
+      { "id": "woodmonger", "name": "Hob the Woodmonger", "items": ["logs", "planks"] },
+      { "id": "stone_dealer", "name": "Granby the Stone Dealer", "items": ["stone", "cut_stone"] },
+      { "id": "miller_buyer", "name": "Maud the Miller", "items": ["grain", "flour"] },
+      { "id": "baker_buyer", "name": "Bess of the Inn", "items": ["bread"] },
+      { "id": "quartermaster", "name": "Hale, the Duke's Quartermaster" },
+      { "id": "river_trader", "name": "Sadko the River Trader" }
+    ],
+    "mixer": "quartermaster",
+    "tiers": [
+      {
+        "fromChapter": 1, "merchants": ["woodmonger"], "kinds": { "min": 1, "max": 1 },
+        "amounts": { "logs": { "min": 10, "max": 30 }, "planks": { "min": 10, "max": 30 } },
+        "markupPermille": { "min": 1300, "max": 1500 }, "refillSeconds": 1200
+      },
+      {
+        "fromChapter": 3, "merchants": ["woodmonger", "stone_dealer"], "kinds": { "min": 1, "max": 2 },
+        "amounts": {
+          "logs": { "min": 10, "max": 30 }, "planks": { "min": 10, "max": 30 },
+          "stone": { "min": 10, "max": 30 }, "cut_stone": { "min": 5, "max": 15 }
+        },
+        "markupPermille": { "min": 1300, "max": 1500 }, "refillSeconds": 1800
+      },
+      {
+        "fromChapter": 4, "merchants": ["woodmonger", "stone_dealer", "miller_buyer"], "kinds": { "min": 1, "max": 3 },
+        "amounts": {
+          "logs": { "min": 15, "max": 40 }, "planks": { "min": 15, "max": 40 },
+          "stone": { "min": 15, "max": 40 }, "cut_stone": { "min": 5, "max": 15 },
+          "grain": { "min": 15, "max": 40 }, "flour": { "min": 10, "max": 20 }
+        },
+        "markupPermille": { "min": 1400, "max": 1600 }, "refillSeconds": 2400
+      },
+      {
+        "fromChapter": 5, "merchants": ["woodmonger", "stone_dealer", "miller_buyer", "baker_buyer"], "kinds": { "min": 1, "max": 3 },
+        "amounts": {
+          "logs": { "min": 20, "max": 40 }, "planks": { "min": 20, "max": 40 },
+          "stone": { "min": 20, "max": 40 }, "cut_stone": { "min": 5, "max": 15 },
+          "grain": { "min": 20, "max": 40 }, "flour": { "min": 10, "max": 20 }, "bread": { "min": 10, "max": 30 }
+        },
+        "markupPermille": { "min": 1400, "max": 1600 }, "refillSeconds": 2400
+      }
+    ],
+    "caravan": {
+      "merchant": "river_trader", "kinds": { "min": 2, "max": 3 }, "amountFactor": 3, "markupPermille": 2000,
+      "decorationEvery": 3, "decorations": ["bench", "flower_bed", "hay_cart"]
+    }
+  }
 }

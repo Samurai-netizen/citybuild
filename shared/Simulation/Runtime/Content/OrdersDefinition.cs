@@ -24,8 +24,10 @@ namespace CityBuilder.Simulation.Content
             IReadOnlyList<MerchantDefinition> merchants,
             MerchantId mixer,
             IReadOnlyList<OrderTierDefinition> tiers,
-            CaravanDefinition caravan)
+            CaravanDefinition caravan,
+            long shapeBudget)
         {
+            ShapeBudget = shapeBudget;
             Building = building;
             Slots = slots;
             DaySeconds = daySeconds;
@@ -71,6 +73,9 @@ namespace CityBuilder.Simulation.Content
 
         /// <summary>The daily caravan.</summary>
         public CaravanDefinition Caravan { get; }
+
+        /// <summary>Each kinds count's share of a tier's order space, split evenly among its shapes (<c>04</c> section 21).</summary>
+        public long ShapeBudget { get; }
 
         /// <summary>Looks up a merchant by id.</summary>
         /// <param name="id">The merchant's id.</param>

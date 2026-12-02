@@ -65,10 +65,10 @@ public sealed class OrderGeneratorTests
     /// to it can't pass unnoticed (it would change every city's orders).
     /// </summary>
     [Theory]
-    [InlineData(1L, "TBD")]
-    [InlineData(2L, "TBD")]
-    [InlineData(3L, "TBD")]
-    [InlineData(1000L, "TBD")]
+    [InlineData(1L, "steward:boards=14,wood=24:163")]
+    [InlineData(2L, "joiner:boards=12:82")]
+    [InlineData(3L, "steward:boards=14,wood=25:174")]
+    [InlineData(1000L, "steward:boards=15,wood=10:131")]
     public void BoardOrder_FixedVectors_MatchTheSpec(long number, string expected)
     {
         MerchantOrder order = OrderGenerator.BoardOrder(DepotCity(research: _carpentry), OrderContent, number, 1000)!;
@@ -82,7 +82,7 @@ public sealed class OrderGeneratorTests
     {
         List<MerchantOrder> orders = BoardOrders(DepotCity(), 300);
 
-        Assert.All(orders, order => Assert.Equal(("forester", new[] { _wood }), (order.Merchant.Value, order.Goods.Select(good => good.Item).ToArray())));
+        Assert.All(orders, order => Assert.Equal("forester:wood", order.Merchant.Value + ":" + string.Join(",", order.Goods.Select(good => good.Item.Value))));
     }
 
     /// <summary>Every amount is inside its tier range, and the price is the goods' value times a markup inside the band, rounded down.</summary>

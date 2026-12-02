@@ -16,6 +16,15 @@ namespace CityBuilder.Simulation.Content
         /// <summary>The markup of the plain selling recipe: an order pays at least the reference price.</summary>
         private const long _minMarkupPermille = 1_000;
 
+        /// <summary>The most shapes a tier may have: the generator lists them all when it makes an order (<c>04</c> section 21).</summary>
+        private const long _maxShapes = 4_096;
+
+        /// <summary>The largest shape budget content may hold.</summary>
+        private const long _maxShapeBudget = 1_000_000;
+
+        /// <summary>The most goods one merchant may buy (its goods subsets are listed by bit mask).</summary>
+        private const int _maxMerchantGoods = 8;
+
         /// <summary>The largest board content may hold.</summary>
         private const int _maxSlots = 12;
 
@@ -34,6 +43,10 @@ namespace CityBuilder.Simulation.Content
             CheckSpecialMerchant(orders, orders.Caravan.Merchant, "orders.caravan.merchant", errors);
             CheckTiers(draft, orders, owners, errors);
             CheckCaravan(draft, orders.Caravan, errors);
+            foreach (OrderTierDefinition tier in orders.Tiers)
+            {
+                CheckShapeCount(orders, tier, orders.Caravan.Kinds, "orders.caravan.kinds", errors);
+            }
         }
 
         /// <summary>The order building, the slots, the day and the reference prices.</summary>
@@ -59,6 +72,11 @@ namespace CityBuilder.Simulation.Content
                 errors.Add(ContentErrorCode.InvalidValue, "orders.dayStartSecond", "The day starts at a second from 0 to daySeconds − 1.");
             }
 
+            if (orders.ShapeBudget < 1 || orders.ShapeBudget > _maxShapeBudget)
+            {
+                errors.Add(ContentErrorCode.InvalidValue, "orders.shapeBudget", $"The shape budget is 1 to {_maxShapeBudget}.");
+            }
+
             foreach (ItemQuantity price in orders.Prices)
             {
                 CheckGood(draft, price.Item, "orders.prices." + price.Item.Value, errors);
@@ -80,6 +98,12 @@ namespace CityBuilder.Simulation.Content
                 if (!seen.Add(merchant.Id))
                 {
                     errors.Add(ContentErrorCode.DuplicateId, path, $"Another merchant has the id '{merchant.Id}'.");
+                    continue;
+                }
+
+                if (merchant.Items.Count > _maxMerchantGoods)
+                {
+                    errors.Add(ContentErrorCode.InvalidValue, path + ".items", $"A merchant buys at most {_maxMerchantGoods} goods.");
                     continue;
                 }
 
@@ -175,6 +199,7 @@ namespace CityBuilder.Simulation.Content
                 }
 
                 CheckRange(tier.Kinds, 1, tier.Merchants.Count, path + ".kinds", "A tier mixes 1 to as many kinds as it has merchants.", errors);
+                CheckShapeCount(orders, tier, tier.Kinds, path + ".kinds", errors);
                 CheckAmounts(tier, goods, owners, path, errors);
                 CheckRange(tier.MarkupPermille, _minMarkupPermille, _maxMarkupPermille, path + ".markupPermille", "A markup is 1 000 to 100 000 ‰.", errors);
                 if (tier.RefillSeconds < 1 || tier.RefillSeconds > GameContentFactory.MaxQuantity)
@@ -211,6 +236,42 @@ namespace CityBuilder.Simulation.Content
             foreach (ItemId item in missing)
             {
                 errors.Add(ContentErrorCode.OrderMismatch, path + ".amounts." + item.Value, $"The tier names no amount for '{item}' of '{owners[item]}'.");
+            }
+        }
+
+        /// <summary>
+        /// A tier has at most <see cref="_maxShapes"/> shapes for the kinds range given: Σ over the kinds counts k of the sums, over every set
+        /// of k merchants, of the product of (2^goods − 1). Counted by the elementary symmetric sums of those weights.
+        /// </summary>
+        private static void CheckShapeCount(OrdersDefinition orders, OrderTierDefinition tier, ValueRange kinds, string path, ContentErrorList errors)
+        {
+            var sums = new long[tier.Merchants.Count + 1];
+            sums[0] = 1;
+            int seen = 0;
+            foreach (MerchantId id in tier.Merchants)
+            {
+                if (!orders.TryGetMerchant(id, out MerchantDefinition? merchant) || merchant.Items.Count == 0 || merchant.Items.Count > _maxMerchantGoods)
+                {
+                    continue;
+                }
+
+                long weight = (1L << merchant.Items.Count) - 1;
+                seen++;
+                for (int count = seen; count >= 1; count--)
+                {
+                    sums[count] = System.Math.Min(_maxShapes + 1, checked(sums[count] + (sums[count - 1] * weight)));
+                }
+            }
+
+            long shapes = 0;
+            for (long count = System.Math.Max(1, kinds.Min); count <= System.Math.Min(kinds.Max, seen); count++)
+            {
+                shapes += sums[count];
+            }
+
+            if (shapes > _maxShapes)
+            {
+                errors.Add(ContentErrorCode.InvalidValue, path, $"The tier has more than {_maxShapes} shapes (sets of merchants and their goods).");
             }
         }
 

@@ -7,9 +7,9 @@
 ## Resume point
 - **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** M1-05 Merchant orders and the daily caravan · branch `task/M1-05-merchant-orders` · log `docs/build-log/2026/2026-12-02-01-M1-05.md`
-- **Part / step:** part A (engine generator), tests first (parts: A engine generator · B commands · C client); plan approved 2026-12-02
+- **Part / step:** part A (engine generator): code green in the focused runs and committed; the whole `sim` area and the part A full run (`quality.sh`, spec's "Full run" line) are next, then `/checkpoint`
 - **Last completed:** M1-04 The Chronicle (PR #107, merged 2026-12-02).
-- **Next step:** part A: red tests for the generator and the board (test list in the build log), then the code.
+- **Next step:** `bash scripts/dev/test.sh sim`, then `bash scripts/dev/quality.sh` (part A full run), then `/checkpoint` part A and part B tests first.
 - **Open questions for the owner:** 13 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:**   the owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with

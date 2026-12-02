@@ -57,22 +57,26 @@ in `server/content/era1-content.json`.
 
 ## Merchant orders and the caravan
 - **Merchants** (one per kind of goods; names in `32`): `woodmonger` (logs, planks) · `stone_dealer` (stone, cut_stone) ·
-  `miller_buyer` (grain, flour) · `baker_buyer` (bread) · `quartermaster` (the Duke's man: any two kinds) · `river_trader` (the caravan).
+  `miller_buyer` (grain, flour) · `baker_buyer` (bread) · `quartermaster` (the Duke's man: two kinds in chapter 3, two or three from
+  chapter 4) · `river_trader` (the caravan).
 - **Order price** = Σ (amount × reference price, `28`) × markup ‰ ÷ 1000, rounded down. A merchant offers only goods the city can make
-  (its buildings unlocked).
+  (its buildings unlocked). A **kind** is a merchant's goods (owner, M1-05): a merchant asks 1–2 of its own goods; an order of 2 or 3
+  kinds is the quartermaster's, 1–2 goods of each kind. Every amount is at most the largest store limit of a finished Trading Post.
 
 | From chapter | Goods in an order | Amount per good | Markup | Refill after fulfil or dismiss |
 |---|---|---|---|---|
 | 1–2 | 1 kind: logs, planks | 10–30 | 1300–1500 ‰ | 20 min |
 | 3 | 1–2 kinds: + stone, cut_stone | 10–30 (cut_stone 5–15) | 1300–1500 ‰ | 30 min |
-| 4 | 1–3 kinds: + grain, flour | 15–40 (flour 10–20) | 1400–1600 ‰ | 40 min |
-| 5+ | 1–3 kinds: + bread | 20–40 (bread 10–30) | 1400–1600 ‰ | 40 min |
+| 4 | 1–3 kinds: + grain, flour | 15–40 (cut_stone 5–15, flour 10–20) | 1400–1600 ‰ | 40 min |
+| 5+ | 1–3 kinds: + bread | 20–40 (cut_stone 5–15, flour 10–20, bread 10–30) | 1400–1600 ‰ | 40 min |
 
-- **Caravan:** the first arrives when the first Trading Post is finished, then every 24 h after the last arrival; it stays until the next
-  replaces it (G44). Two or three kinds, three times the chapter's amounts, markup 2000 ‰; every third caravan also gives a decoration
-  (Bench, Flower Bed, Hay Cart in turn).
-- **Seed:** the goods, amounts and markup of order number *n* come from an integer function of the city's id and *n* over these tables
-  (spec and test vectors in `04` by M1-05; no `System.Random`, no clock).
+- **Caravan:** the first arrives when the first Trading Post is finished, then one at every start of a caravan day, 05:00 UTC (owner,
+  M1-05: the same hour for every city); it stays until the next replaces it (G44). Two or three kinds (one while only the woodmonger
+  asks), three times the chapter's amounts, markup 2000 ‰; every third caravan also gives a decoration (Bench, Flower Bed, Hay Cart in
+  turn).
+- **Seed:** the goods, amounts and price of order number *n* come from an integer function of the city's order seed (from its id) and *n*
+  over these tables; no card (merchant, goods, amounts, price) repeats within a tier's order space, at least a day's orders at the
+  fastest pace (owner, M1-05; spec, constants and vectors in `04` §21; no `System.Random`, no clock).
 
 ## Decorations
 

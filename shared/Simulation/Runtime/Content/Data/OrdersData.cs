@@ -36,5 +36,11 @@ namespace CityBuilder.Simulation.Content.Data
 
         /// <summary>The daily caravan.</summary>
         public CaravanData? Caravan { get; set; }
+
+        /// <summary>
+        /// Each kinds count's share of a tier's order space, split evenly among its shapes (<c>04</c> section 21): it makes 1, 2 and 3 kinds
+        /// about equally likely, and a tier's space (no card repeats within it) at least this large.
+        /// </summary>
+        public long? ShapeBudget { get; set; }
     }
 }

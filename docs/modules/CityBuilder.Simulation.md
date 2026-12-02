@@ -183,6 +183,20 @@ table. Decisions: build log `docs/build-log/2026/2026-10-19-06-M0-16.md`, decisi
   it claims the goal at the clock, puts its coins into the purse (named as `Refunded` currency, so the server's ledger writes `REWARD_GOAL`)
   and its decoration into `CityState.OwnedDecorations` (id → count, the city's, M1-06 places them).
 
+### Merchant orders and the caravan (M1-05)
+- **Content:** `OrdersDefinition` (`Building`, `Slots`, `DaySeconds`, `DayStartSecond`, `Prices`, `Merchants` of `MerchantDefinition`,
+  `Mixer`, `Tiers` of `OrderTierDefinition` with `OrderAmount`s and `ValueRange`s, `Caravan: CaravanDefinition`, `ShapeBudget`; `TierFor`,
+  `PriceOf`, `TryGetMerchant`), read from `orders` by `OrderReader`; `GameContent.Orders` is null without the section. `OrderRules` is content
+  rule 18 (`OrderMismatch` and the shared codes). Ids: `MerchantId`.
+- **State:** `CityState.Orders` (`OrderBoard`: `Seed`, `ClockOriginUnixSec`, `IsOpen`, `Slots` of `OrderSlot` with an order or a
+  `RefillAt`, `NextOrderNumber`, `Caravan`, `NextCaravanAt`, `CaravansArrived`); an order is a `MerchantOrder` (`Number`, `Merchant`, `Goods`,
+  `Price`, `CreatedAt`, `Decoration`; `SameCardAs`).
+- **Generator:** `Rules.OrderGenerator.BoardOrder`, `.Caravan` and `.NextDayStart` (`04` §21): shapes of the tier share one order space,
+  two affine permutations of the number pick the shape and the card, so no card repeats within the space. Integer helpers:
+  `IntegerMath.ApplyPermille`, `.FloorMod`.
+- **Settlement:** `OrderBoardSource`, the last event source of `Advance`: the board opens at the second the first order building is
+  finished, slots refill at their second, a caravan arrives at each day start.
+
 ## Rules and invariants
 `.claude/rules/simulation.md` is the binding list (integers only, `CeilDiv` for durations, no `DateTime` or randomness, no iteration
 order that matters, `checked` arithmetic, results instead of exceptions for business rules). What is specific to this module:
@@ -229,7 +243,7 @@ order that matters, `checked` arithmetic, results instead of exceptions for busi
 ## Tests
 `server/tests/CityBuilder.Simulation.Tests` (xUnit v3, milliseconds), run with
 `dotnet test server/CityBuilder.slnx --filter "Category!=Integration"`:
-- `CeilDivTests`, `FloorDivTests`, `ApplyPermilleReductionTests`: edge cases, exhaustive small ranges, and exact reference values with `BigInteger` up to
+- `CeilDivTests`, `FloorDivTests`, `ApplyPermilleReductionTests`, `ApplyPermilleTests` (also `FloorMod`): edge cases, exhaustive small ranges, and exact reference values with `BigInteger` up to
   `long.MaxValue` (tests use integers only, like the engine). Each bad argument is tried with several partners.
 - `ItemIdTests`; `BuildingTypeIdTests`, `ResearchIdTests` and `EraIdTests` on the shared contracts `ContentIdEqualityContract` and
   `ContentIdOrderContract`: equality (also for texts that a culture treats as equal), ordinal ordering, `default`, hashing, use as a
@@ -341,6 +355,9 @@ That the package compiles inside Unity is checked by M0-04's headless import of 
 (M0-08, a placement, a rejection and the labor segment update) and `SimulatorInUnityTests` (M0-09, advances and stall reasons) in
 `client/CityBuilder/Assets/_Project/Tests/EditMode`; run them with `scripts/dev/test-unity.sh`. `ClientAssemblyTests` is in this test project,
 too, but guards the Unity client's asmdefs and manifest, not the engine (see `docs/architecture/overview.md`).
+- Merchant orders (M1-05): `ContentOrderTests` (rule 18, the section's values), `Era1OrdersTests` (the Era I tables and a day at the
+  fastest pace per tier), `Rules/OrderGeneratorTests` (fixed vectors, unlocked goods, ranges, band, tiers, no repeat, caravan, day start),
+  `Settlement/OrderBoardAdvanceTests` (opening, refills, caravans, split invariance).
 
 ## Known limitations
 - The `.meta` files that Unity writes for this mutable local package are committed (M0-04, `09`); a new source file or folder needs its `.meta`
@@ -353,4 +370,4 @@ too, but guards the Unity client's asmdefs and manifest, not the engine (see `do
   depend on `Dictionary` or `HashSet` order (`04` §9).
 - Content error messages are English text for content authors; only `ContentErrorCode` and `Path` are stable.
 
-Last updated: M1-04
+Last updated: M1-05

@@ -40,9 +40,10 @@ namespace CityBuilder.Simulation.Content
             MerchantId? mixer = _fields.RequireId(data.Mixer, _path + ".mixer", text => new MerchantId(text));
             List<OrderTierDefinition> tiers = _fields.ReadList(
                 data.Tiers, _path + ".tiers", true, tier => tier.FromChapter?.ToString(CultureInfo.InvariantCulture), ReadTier);
+            long shapeBudget = _fields.RequireLong(data.ShapeBudget, _path + ".shapeBudget");
             CaravanDefinition? caravan = data.Caravan is null ? Missing<CaravanDefinition>(_path + ".caravan") : ReadCaravan(data.Caravan, _path + ".caravan");
             return building.HasValue && mixer.HasValue && caravan is not null
-                ? new OrdersDefinition(building.Value, slots, daySeconds, dayStart, prices, ReadOnlyLists.From(merchants), mixer.Value, ReadOnlyLists.From(tiers), caravan)
+                ? new OrdersDefinition(building.Value, slots, daySeconds, dayStart, prices, ReadOnlyLists.From(merchants), mixer.Value, ReadOnlyLists.From(tiers), caravan, shapeBudget)
                 : null;
         }
 

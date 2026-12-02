@@ -101,7 +101,8 @@ purse, then `Idle`. `Constructing` → `Idle` plus auto-staffing. `Upgrading` �
 **Delivery rule:** a walker that arrives with goods fills the building's waiting project first (§16), then its store up to its room; what
 is left stays with a courier or goes back to a trip's source (§18).
 **Ordering at the same `t`:** (1) research completion → (2) building completions in ascending `Id` → (3) trip arrivals in ascending trip
-id → (4) courier arrivals in ascending (station `Id`, slot) → (5) starts: queued orders while a builder is free, lowest `QueuedOrder` first
+id → (4) courier arrivals in ascending (station `Id`, slot), then the order board (§21: it opens, empty slots refill in slot order, a
+caravan arrives) → (5) starts: queued orders while a builder is free, lowest `QueuedOrder` first
 (§8, CR-0013), then cycles in ascending `Id`, then couriers leaving their station in ascending (station `Id`, slot) → (6) the Chronicle: the open chapter's goals the city now meets complete, in the chapter's order, and a finished chapter opens the next (§20). Each step is fully applied before the next one. This order is visible to players.
 
 ## 7. The algorithm
@@ -110,7 +111,7 @@ Advance(city, content, elapsedSeconds, absentFrom) -> SettlementReport
   T0 = city.Clock; target = T0 + max(elapsedSeconds, 0)
   t = T0
   loop:
-    CompleteDue(city, t)     # research; buildings by Id; trip arrivals by id; courier arrivals by (station, slot)
+    CompleteDue(city, t)     # research; buildings by Id; trip arrivals by id; courier arrivals by (station, slot); the order board (§21)
     StartEligible(city, t)   # held loads back where room appeared (§19); cycles by Id; couriers at their station by (station, slot)
     Chronicle(city, t)       # goals the city meets complete; a finished chapter opens the next (§20)
     next = min(next due time of every event source)
@@ -121,7 +122,7 @@ Advance(city, content, elapsedSeconds, absentFrom) -> SettlementReport
 `Advance(city, 0)` (a **zero-length advance**) runs `StartEligible` at the current clock (and completes an event due exactly there).
 Every city request ends with one, after its mutation if it has one (`03`, request lifecycle step 7; the caller runs it, not the mutation), so
 the state it stores and returns is canonical: another zero-length advance would change nothing.
-The event sources (research timer, building timers, trip arrivals, courier arrivals, later the mailbox of §13) are a list in the order of §6;
+The event sources (research timer, building timers, trip arrivals, courier arrivals, the order board of §21, later the mailbox of §13) are a list in the order of §6;
 `next` is the earliest of them. An event due at the clock completes first, in the order of §6 (a canonical city has none: every timer and
 walk ends ≥ 1 s after it starts, but a restored city may). An event due before the clock means an invalid city: `Advance` throws before it
 changes anything. Within one advance the map does not change (only mutations change it), so a walk's time between two buildings is computed
@@ -196,6 +197,11 @@ frozen cycle counts as running (its inputs are refunded). Workers on a house, a 
     one advance or many; it completes once, and its second never changes.
 20. **Chapters in order:** chapter N+1 opens at the second N's last goal completes; no goal of an unopened chapter completes; the
     produced counters never decrease.
+21. **Order timing** (M1-05, §21): the board opens at the second the first order building is finished, an empty slot refills at exactly
+    its second and a caravan arrives at exactly each day start, the same for one advance or many; an order is the generator's function of
+    the seed, its number and the city at its second.
+22. **Orders inside the content:** an order asks only for goods the city can make, each amount inside its tier's range and at most the
+    largest finished order store's limit, at a price inside its band; no card repeats within its tier's order space.
 
 Which tests hold each invariant, error code and threat: `docs/testing/COVERAGE-MATRIX.md` (M0-81).
 
@@ -281,6 +287,14 @@ The **graph rules** (M0-70) run only when every rule above passed, so they never
     and something can satisfy every goal (`GoalUnreachable`): a level ≤ the type's last level, a count ≤ its `maxPerCity`, an item some
     recipe makes, a bridge only with a `bridge`, a route only with a courier station, a type at the level for `everyTypeAtLevel`. A name,
     orders and caravans are not checked until M1-06 and M1-05 build what meets them.
+18. **Merchant orders** (M1-05, §21): optional (`orders`); checked with the graph rules. The order building, every good, merchant and
+    decoration named exists (`UnknownReference`); a good is not the currency (`InvalidCurrencyUse`); merchant ids are unique, and so are a
+    tier's merchants (`DuplicateId`); a reference price is ≥ 1 (`NotPositive`); a good is in one merchant's kind only and has a price, the
+    mixer and the caravan's merchant have no goods, a tier's merchants have goods, a tier's amounts are exactly its merchants' goods, and
+    every level of the order building stores every good (`OrderMismatch`); 1–12 slots, `0 ≤ dayStartSecond < daySeconds`, a shape budget of
+    1–1 000 000, at most 8 goods per merchant, tiers from chapter 1 in ascending order, kinds 1..the tier's merchants, amounts ≥ 1, markups
+    1 000–100 000 ‰, at most 4 096 shapes per tier, a caravan factor of 1–1 000 and `decorationEvery` 0 or with decorations (`InvalidValue`);
+    a refill wait ≥ 1 (`NotPositive`).
 
 ## 15. Display helpers (not authority)
 `shared/Simulation/Runtime/Display/` holds pure estimates for the player's screens. The server never calls them, and nothing they return
@@ -417,3 +431,40 @@ the same second (its baseline taken then) and its goals are checked at once; the
 not for claims (owner, M1-04). Claiming a reward is a mutation (§8): the claim second is kept with the goal, a reward is paid once, and
 a reward's coins are no production (they count toward no `produced` goal). **Owned decorations** (`CityState.OwnedDecorations`, id → count)
 are the city's, not the Chronicle's: M1-05's caravans and the shop also give them, and M1-06 places them.
+
+## 21. Merchant orders and the caravan (M1-05)
+Content (`29` → Merchant orders and the caravan, rule 18): the order building (`trading_post`), the board's slots, the caravan's day
+(`daySeconds`, `dayStartSecond` of the UTC day), reference prices, merchants (a merchant's goods are its **kind**; the mixer and the
+caravan's merchant have none), tiers by first chapter (merchants, kinds range, each good's amount range, markup band, refill wait), the
+caravan (kinds range, amount factor, markup, a decoration every `decorationEvery` caravans in turn) and the shape budget.
+**State** (`OrderBoard`): the order seed (from the city's id when the city is made), the server's Unix second at which the city clock was
+0, whether the board is open, the slots (an order, or empty with its refill second), the next order number, the caravan in town (or
+none), the next caravan's second and how many have arrived. An order keeps its number, merchant, goods, price, second and, for a
+caravan, its decoration; it never expires (G44).
+**Events** (§6 after the couriers, `OrderBoardSource`): the board opens at the second the city's first order building is finished: every
+slot is due then, and the first caravan. A due slot gets board order `NextOrderNumber` (then the number moves on); when nothing can be
+asked it stays empty for the tier's refill wait. A due caravan gets caravan number `CaravansArrived + 1` and replaces the one in town
+(an unfulfilled one leaves without a penalty); the next is due at the first day start after it:
+`t + daySeconds − FloorMod(origin + t − dayStartSecond, daySeconds)`.
+**The generator** (`OrderGenerator`) makes order or caravan `n` at second `t` from the seed, `n` and the city at `t`, nothing else:
+1. The tier is the last one from a chapter ≤ the open chapter (chapter 0 counts as 1). A merchant of the tier is **available** with its
+   goods that a building type the city may place makes (`IsUnlocked`) and the largest effective store limit of a finished order building
+   holds (> 0); none available: no order.
+2. **Shapes:** for each kinds count `k` of the range (the caravan's range for a caravan), clamped to the available merchants, every set of
+   `k` merchants in the tier's order and every non-empty subset of each one's goods (bit masks 1, 2, … in merchant order) is a shape;
+   its merchant is the kind's own (`k` = 1), the mixer (`k` ≥ 2) or the caravan's merchant. A shape's goods are sorted by item id.
+3. A shape's **price levels** `S = 1 + ApplyPermille(Vmin, max − min markup)` (`Vmin` = Σ min amount × factor × price; 1 for the
+   caravan); its card space `N = S × Π (max − min + 1)`; its share `L = min(N, max(1, shapeBudget / shapes of its k))`.
+4. **Place:** `M = Σ L`; `i = P(n mod M)` over `M`, then the shape whose share holds `i` and the position `p` inside it; `j = P(p)` over
+   that shape's `N`. `P(x) = (a × x + b) mod size`, `a` = the first number from `1 + H(salt 0xA) mod size` coprime to the size, `b =
+   H(salt 0xB) mod size`, `H = Mix(seed ⊕ hash ⊕ salt)`: the space's hash (kind 1 board / 2 caravan, the tier's first chapter, its shapes)
+   or the shape's (kind, merchant, goods, ranges, band). `Mix` is SplitMix64's finalizer; an id's hash mixes its UTF-16 units one by one.
+5. **Card:** `j`'s mixed-radix digits: the price level `j mod S`, then each good's amount `min + digit` in item order (× the caravan's
+   factor), capped at the largest finished order store's limit. `V` = Σ amount × price; `lo = ApplyPermille(V, min)`,
+   `hi = ApplyPermille(V, max)`; price = `lo + FloorDiv(level × (hi − lo), S − 1)` (`lo` when `S` = 1).
+6. A caravan whose number is a multiple of `decorationEvery` brings decoration `(n / decorationEvery − 1) mod count` of the list.
+Because `a` is coprime to the size, distinct numbers below `M` give distinct places, distinct places distinct cards (merchant, goods,
+amounts, price): **no card repeats within `M` consecutive orders** of one tier and unlock set (owner, M1-05; an amount the store cap
+lowers can meet another). The budget gives each kinds count about the same share. Fixed vectors: `OrderGeneratorTests` (the fixture's
+content, seed 42); the Era I day at the fastest pace: `Era1OrdersTests`.
+
