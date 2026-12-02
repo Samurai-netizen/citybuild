@@ -227,6 +227,15 @@ Content-Type: application/json
 
 { "requestId": "{{$guid}}", "buildingId": 2, "paused": false }
 
+### Chronicle (M1-04): claim a completed goal's reward. `city.chronicle` in any snapshot lists the goals of the opened chapters with
+# `completedAt` and `claimedAt`; the coins go into the purse (a `REWARD_GOAL` ledger row), a decoration into `city.decorations`.
+# Again: 409 `GOAL_ALREADY_CLAIMED`; an open goal: 422 `GOAL_NOT_COMPLETED`; `"goalId": "C1"`: 400 `INVALID_ARGUMENT`
+POST {{baseUrl}}/api/v1/commands/claim-goal-reward
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "requestId": "{{$guid}}", "goalId": "c1_cottage" }
+
 ### Replay: send this twice. The second answer is the first one, byte for byte (a fixed requestId; change it for a new command)
 POST {{baseUrl}}/api/v1/commands/assign-workers
 Authorization: Bearer {{token}}

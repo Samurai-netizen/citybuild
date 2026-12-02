@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using CityBuilder.Simulation.Content;
 
@@ -59,6 +60,11 @@ namespace CityBuilder.Simulation.State
         /// The order the next queued construction or upgrade gets (CR-0013), above every building's queued order, at least 1; queued orders are
         /// unique.
         /// </param>
+        /// <param name="chronicle">The city's Chronicle (M1-04, <c>04</c> section 20); null for one no chapter of which has opened yet.</param>
+        /// <param name="ownedDecorations">
+        /// The decorations the city owns and has not placed, with how many of each (M1-04; M1-06 places them): each at least 1, each id once;
+        /// null for none.
+        /// </param>
         /// <exception cref="ArgumentNullException">A list or a building is null.</exception>
         /// <exception cref="ArgumentException">The values don't form a valid city; the message says which rule they break.</exception>
         public CityState(
@@ -76,8 +82,13 @@ namespace CityBuilder.Simulation.State
             IEnumerable<Route>? routes = null,
             IEnumerable<DeliveryLine>? deliveryLines = null,
             int nextLineId = 1,
-            int nextQueuedOrder = 1)
+            int nextQueuedOrder = 1,
+            ChronicleState? chronicle = null,
+            IEnumerable<KeyValuePair<DecorationId, long>>? ownedDecorations = null)
         {
+            Chronicle = chronicle ?? new ChronicleState();
+            _ownedDecorations = SortedDecorations(ownedDecorations ?? Array.Empty<KeyValuePair<DecorationId, long>>());
+            OwnedDecorations = new ReadOnlyDictionary<DecorationId, long>(_ownedDecorations);
             if (clock < 0 || era < 1 || nextBuildingId < 1 || purse < 0 || nextTripId < 1 || nextLineId < 1 || nextQueuedOrder < 1)
             {
                 throw new ArgumentException(
@@ -161,6 +172,18 @@ namespace CityBuilder.Simulation.State
             Routes = _routes.AsReadOnly();
             DeliveryLines = _lines.AsReadOnly();
         }
+
+        /// <summary>The city's progress through the Chronicle: chapter, completed goals, counters (M1-04, <c>04</c> section 20).</summary>
+        public ChronicleState Chronicle { get; }
+
+        /// <summary>The owned decorations by id (ordinal order), each with its count, at least 1 (M1-04; M1-06 places them).</summary>
+        private readonly SortedDictionary<DecorationId, long> _ownedDecorations;
+
+        /// <summary>
+        /// The decorations the city owns and has not placed, by id (ordinal order), each with how many: what goal rewards gave it (M1-04,
+        /// <c>04</c> section 20; M1-06 places them, M1-05's caravans give more).
+        /// </summary>
+        public IReadOnlyDictionary<DecorationId, long> OwnedDecorations { get; }
 
         /// <summary>The city clock in seconds: how much game time the city has lived. It never decreases.</summary>
         public long Clock { get; private set; }
@@ -463,6 +486,31 @@ namespace CityBuilder.Simulation.State
             }
 
             Purse = checked(Purse + coins);
+        }
+
+        /// <summary>Gives the city one more of a decoration (a goal's reward, M1-04).</summary>
+        internal void AddDecoration(DecorationId decoration)
+        {
+            _ownedDecorations.TryGetValue(decoration, out long count);
+            _ownedDecorations[decoration] = checked(count + 1);
+        }
+
+        /// <summary>The owned decorations sorted by id; throws for a count below 1 or an id given twice.</summary>
+        private static SortedDictionary<DecorationId, long> SortedDecorations(IEnumerable<KeyValuePair<DecorationId, long>> decorations)
+        {
+            var sorted = new SortedDictionary<DecorationId, long>();
+            foreach (KeyValuePair<DecorationId, long> decoration in decorations)
+            {
+                if (decoration.Value < 1 || sorted.ContainsKey(decoration.Key))
+                {
+                    throw new ArgumentException(
+                        $"Owned decoration '{decoration.Key}' must have a count of at least 1 and be listed once.", nameof(decorations));
+                }
+
+                sorted.Add(decoration.Key, decoration.Value);
+            }
+
+            return sorted;
         }
 
         /// <summary>Places a new building with the next id; it is constructing from now until <paramref name="endsAt"/>.</summary>

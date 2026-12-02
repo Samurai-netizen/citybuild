@@ -51,6 +51,9 @@ public sealed class CommandErrorMappingTests
         { MutationErrorCode.NeedsFertileSoil, "NEEDS_FERTILE_SOIL", 422 },
         { MutationErrorCode.BridgeLocked, "BRIDGE_LOCKED", 422 },
         { MutationErrorCode.NoPath, "NO_PATH", 422 },
+        { MutationErrorCode.UnknownGoal, "UNKNOWN_GOAL", 422 },
+        { MutationErrorCode.GoalNotCompleted, "GOAL_NOT_COMPLETED", 422 },
+        { MutationErrorCode.GoalAlreadyClaimed, "GOAL_ALREADY_CLAIMED", 409 },
     };
 
     /// <summary>Each engine code answers with the API code and status of the contract's table, and the type made from the code.</summary>

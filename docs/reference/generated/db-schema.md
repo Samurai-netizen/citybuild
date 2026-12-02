@@ -8,11 +8,14 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 
 | Table | Columns | Primary key | References |
 |---|---|---|---|
-| `cities` | 18 | `id` | `players` |
+| `cities` | 22 | `id` | `players` |
 | `city_buildings` | 16 | `city_id`, `building_id` | `cities` |
+| `city_chronicle_counters` | 4 | `city_id`, `item_id` | `cities` |
 | `city_courier_loads` | 6 | `city_id`, `station_id`, `slot`, `item_id`, `from_building_id` | `city_couriers` |
 | `city_couriers` | 9 | `city_id`, `station_id`, `slot` | `city_buildings` |
+| `city_decorations` | 3 | `city_id`, `decoration_id` | `cities` |
 | `city_delivery_lines` | 8 | `city_id`, `station_id`, `slot`, `line_id` | `city_couriers` |
+| `city_goals` | 4 | `city_id`, `goal_id` | `cities` |
 | `city_project_needs` | 4 | `city_id`, `building_id`, `item_id` | `city_buildings` |
 | `city_research` | 3 | `city_id`, `research_id` | `cities` |
 | `city_research_needs` | 3 | `city_id`, `item_id` | `cities` |
@@ -30,6 +33,8 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | Column | Type | Null | Default |
 |---|---|---|---|
 | `id` | `uuid` | no | — |
+| `caravans_fulfilled` | `bigint` | no | — |
+| `chronicle_chapter` | `smallint` | no | — |
 | `clock_seconds` | `bigint` | no | — |
 | `content_version` | `text` | no | — |
 | `created_at` | `timestamp with time zone` | no | — |
@@ -40,12 +45,14 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | `next_line_id` | `integer` | no | — |
 | `next_queued_order` | `integer` | no | — |
 | `next_trip_id` | `integer` | no | — |
+| `orders_fulfilled` | `bigint` | no | — |
 | `player_id` | `uuid` | no | — |
 | `purse` | `bigint` | no | — |
 | `research_ends_at` | `bigint` | yes | — |
 | `research_id` | `text` | yes | — |
 | `research_started_at` | `bigint` | yes | — |
 | `state_version` | `bigint` | no | — |
+| `town_named` | `boolean` | no | — |
 | `updated_at` | `timestamp with time zone` | no | — |
 
 | Constraint or index | Kind | Definition |
@@ -53,10 +60,13 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | `pk_cities` | primary key | `id` |
 | `fk_cities_players_player_id` | foreign key | `player_id` → `players` (`id`), on delete `Restrict` |
 | `ux_cities_player_id` | unique index | `player_id` |
+| `ck_cities_caravans_fulfilled` | check | `caravans_fulfilled >= 0` |
+| `ck_cities_chronicle_chapter` | check | `chronicle_chapter >= 0` |
 | `ck_cities_era` | check | `era >= 1` |
 | `ck_cities_next_line_id` | check | `next_line_id >= 1` |
 | `ck_cities_next_queued_order` | check | `next_queued_order >= 1` |
 | `ck_cities_next_trip_id` | check | `next_trip_id >= 1` |
+| `ck_cities_orders_fulfilled` | check | `orders_fulfilled >= 0` |
 | `ck_cities_purse` | check | `purse >= 0` |
 
 ## city_buildings
@@ -92,6 +102,22 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | `ck_city_buildings_queued_order` | check | `queued_order IS NULL OR queued_order >= 1` |
 | `ck_city_buildings_x` | check | `x >= 0` |
 | `ck_city_buildings_y` | check | `y >= 0` |
+
+## city_chronicle_counters
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| `city_id` | `uuid` | no | — |
+| `item_id` | `text` | no | — |
+| `baseline` | `bigint` | no | — |
+| `produced` | `bigint` | no | — |
+
+| Constraint or index | Kind | Definition |
+|---|---|---|
+| `pk_city_chronicle_counters` | primary key | `city_id`, `item_id` |
+| `fk_city_chronicle_counters_cities_city_id` | foreign key | `city_id` → `cities` (`id`), on delete `Cascade` |
+| `ck_city_chronicle_counters_baseline` | check | `baseline >= 0 and baseline <= produced` |
+| `ck_city_chronicle_counters_produced` | check | `produced >= 1` |
 
 ## city_courier_loads
 
@@ -134,6 +160,20 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | `ck_city_couriers_waits_at` | check | `(state = 'Blocked') = (waits_at is not null)` |
 | `ck_city_couriers_walk` | check | `(departed_at is null and arrives_at is null) or (departed_at is not null and arrives_at is not null and departed_at >= 0 and arrives_at > departed_at)` |
 
+## city_decorations
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| `city_id` | `uuid` | no | — |
+| `decoration_id` | `text` | no | — |
+| `count` | `bigint` | no | — |
+
+| Constraint or index | Kind | Definition |
+|---|---|---|
+| `pk_city_decorations` | primary key | `city_id`, `decoration_id` |
+| `fk_city_decorations_cities_city_id` | foreign key | `city_id` → `cities` (`id`), on delete `Cascade` |
+| `ck_city_decorations_count` | check | `count >= 1` |
+
 ## city_delivery_lines
 
 | Column | Type | Null | Default |
@@ -154,6 +194,22 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | `ck_city_delivery_lines_buildings` | check | `source_id <> target_id` |
 | `ck_city_delivery_lines_quantity` | check | `quantity > 0` |
 | `ck_city_delivery_lines_slot` | check | `slot >= 1` |
+
+## city_goals
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| `city_id` | `uuid` | no | — |
+| `goal_id` | `text` | no | — |
+| `claimed_at` | `bigint` | yes | — |
+| `completed_at` | `bigint` | no | — |
+
+| Constraint or index | Kind | Definition |
+|---|---|---|
+| `pk_city_goals` | primary key | `city_id`, `goal_id` |
+| `fk_city_goals_cities_city_id` | foreign key | `city_id` → `cities` (`id`), on delete `Cascade` |
+| `ck_city_goals_claimed_at` | check | `claimed_at is null or claimed_at >= completed_at` |
+| `ck_city_goals_completed_at` | check | `completed_at >= 0` |
 
 ## city_project_needs
 
@@ -366,3 +422,4 @@ In the order they apply (`server/src/CityBuilder.Infrastructure/Persistence/Migr
 | 11 | `20261123215944_AddBuilderQueue` |
 | 12 | `20261124155710_MapRoadKindAndReset` |
 | 13 | `20261124203323_BlockedWalkers` |
+| 14 | `20261201162600_AddChronicle` |

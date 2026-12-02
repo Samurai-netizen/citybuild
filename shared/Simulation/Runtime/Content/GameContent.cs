@@ -20,6 +20,10 @@ namespace CityBuilder.Simulation.Content
         private readonly Dictionary<BuildingTypeId, BuildingDefinition> _buildingsById = new Dictionary<BuildingTypeId, BuildingDefinition>();
         /// <summary>Every research node by its id, for <see cref="TryGetResearch"/>; only looked up, never iterated.</summary>
         private readonly Dictionary<ResearchId, ResearchDefinition> _researchById = new Dictionary<ResearchId, ResearchDefinition>();
+        /// <summary>Every goal by its id, for <see cref="TryGetGoal"/>; only looked up, never iterated.</summary>
+        private readonly Dictionary<GoalId, GoalDefinition> _goalsById = new Dictionary<GoalId, GoalDefinition>();
+        /// <summary>Every decoration by its id, for <see cref="TryGetDecoration"/>; only looked up, never iterated.</summary>
+        private readonly Dictionary<DecorationId, DecorationDefinition> _decorationsById = new Dictionary<DecorationId, DecorationDefinition>();
 
         /// <summary>
         /// Freezes validated definitions: sorts the lists (eras by number, the rest by id in ordinal order) and builds the lookups. Only
@@ -36,8 +40,12 @@ namespace CityBuilder.Simulation.Content
             IEnumerable<RoadLevelDefinition> roadLevels,
             IEnumerable<AmountPresetDefinition> amountPresets,
             MapDefinition? map = null,
-            BridgeDefinition? bridge = null)
+            BridgeDefinition? bridge = null,
+            IEnumerable<DecorationDefinition>? decorations = null,
+            IEnumerable<ChapterDefinition>? chapters = null)
         {
+            Decorations = ReadOnlyLists.Sorted(decorations ?? Array.Empty<DecorationDefinition>(), (left, right) => left.Id.CompareTo(right.Id));
+            Chapters = ReadOnlyLists.Sorted(chapters ?? Array.Empty<ChapterDefinition>(), (left, right) => left.Number.CompareTo(right.Number));
             Map = map;
             Bridge = bridge;
             ContentVersion = contentVersion ?? throw new ArgumentNullException(nameof(contentVersion));
@@ -74,6 +82,19 @@ namespace CityBuilder.Simulation.Content
             {
                 _researchById.Add(node.Id, node);
             }
+
+            foreach (DecorationDefinition decoration in Decorations)
+            {
+                _decorationsById.Add(decoration.Id, decoration);
+            }
+
+            foreach (ChapterDefinition chapter in Chapters)
+            {
+                foreach (GoalDefinition goal in chapter.Goals)
+                {
+                    _goalsById.Add(goal.Id, goal);
+                }
+            }
         }
 
         /// <summary>The map (M1-03), or <see langword="null"/> for content without one: then every tile is grass and open.</summary>
@@ -81,6 +102,28 @@ namespace CityBuilder.Simulation.Content
 
         /// <summary>The bridge (M1-03), or <see langword="null"/> when the content has none.</summary>
         public BridgeDefinition? Bridge { get; }
+
+        /// <summary>The decorations, by id (M1-04); empty for content without any.</summary>
+        public IReadOnlyList<DecorationDefinition> Decorations { get; }
+
+        /// <summary>
+        /// The Chronicle's chapters, by number: <c>Chapters[0]</c> is chapter 1, without gaps (M1-04, <c>04</c> section 20); empty for content
+        /// without a Chronicle.
+        /// </summary>
+        public IReadOnlyList<ChapterDefinition> Chapters { get; }
+
+        /// <summary>Looks up a Chronicle goal by its id.</summary>
+        /// <param name="id">The goal id.</param>
+        /// <param name="goal">The goal, when it exists.</param>
+        /// <returns>True when the content defines the goal.</returns>
+        public bool TryGetGoal(GoalId id, [NotNullWhen(true)] out GoalDefinition? goal) => _goalsById.TryGetValue(id, out goal);
+
+        /// <summary>Looks up a decoration by its id.</summary>
+        /// <param name="id">The decoration id.</param>
+        /// <param name="decoration">The decoration, when it exists.</param>
+        /// <returns>True when the content defines the decoration.</returns>
+        public bool TryGetDecoration(DecorationId id, [NotNullWhen(true)] out DecorationDefinition? decoration) =>
+            _decorationsById.TryGetValue(id, out decoration);
 
         /// <summary>The terrain of a tile of the grid: the map's, or grass for content without a map.</summary>
         public Terrain TerrainAt(int x, int y) => Map?.TerrainAt(x, y) ?? Terrain.Grass;

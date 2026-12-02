@@ -35,4 +35,7 @@ public enum LedgerReason
 
     /// <summary><c>SETTLEMENT_REFUNDED</c>: the inputs given back when an upgrade started inside a settlement, at its last delivery (CR-0008).</summary>
     SettlementRefunded,
+
+    /// <summary><c>REWARD_GOAL</c>: the coins of a Chronicle goal's reward, paid once when the player claims it (M1-04).</summary>
+    RewardGoal,
 }

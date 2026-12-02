@@ -13,7 +13,7 @@ internal static class CityDump
     /// <summary>
     /// The city as text: a line with clock, era, next id and the purse, one per building (every stored field, its store and its needs), the
     /// completed research, the active research (with its needs), one per road and, once the city had a trip, the next trip id and one line per
-    /// trip under way (a city that never had one has next trip id 1; likewise the next queued order and a building's queued order, CR-0013), then one line per route and per courier (CR-0008-T1 part F). Two cities
+    /// trip under way (a city that never had one has next trip id 1; likewise the next queued order and a building's queued order, CR-0013), then one line per route and per courier (CR-0008-T1 part F), then the owned decorations when there are any and the Chronicle once a chapter opened (M1-04; content without chapters never opens one). Two cities
     /// with the same text have the same stored values.
     /// </summary>
     public static string Describe(CityState city)
@@ -70,6 +70,20 @@ internal static class CityDump
             text.Append(CourierLine(courier));
         }
 
+        if (city.OwnedDecorations.Count > 0)
+        {
+            text.Append("\ndecorations:").Append(string.Concat(city.OwnedDecorations.Select(pair => string.Create(CultureInfo.InvariantCulture, $" {pair.Key}={pair.Value}"))));
+        }
+
+        ChronicleState chronicle = city.Chronicle;
+        if (chronicle.OpenChapter == 0 && chronicle.Produced.Count == 0)
+        {
+            return text.ToString();
+        }
+
+        text.Append('\n').Append(CultureInfo.InvariantCulture, $"chronicle chapter={chronicle.OpenChapter} orders={chronicle.OrdersFulfilled} caravans={chronicle.CaravansFulfilled} named={chronicle.TownNamed}");
+        text.Append(string.Concat(chronicle.Goals.Select(goal => string.Create(CultureInfo.InvariantCulture, $" {goal.Id}@{goal.CompletedAt}/{Time(goal.ClaimedAt)}"))));
+        text.Append(" produced:").Append(Amounts(chronicle.Produced)).Append(" baseline:").Append(Amounts(chronicle.Baseline)).Append('\n');
         return text.ToString();
     }
 

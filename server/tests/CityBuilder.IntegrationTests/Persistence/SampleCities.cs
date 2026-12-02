@@ -234,6 +234,27 @@ internal static class SampleCities
         return new CityAggregate(CityId, PlayerId, state, [], 1_790_000_000, 2, "content-1");
     }
 
+    /// <summary>
+    /// A city with a Chronicle (M1-04): chapter 2 open, goals <c>g_hut</c> completed at 100 and claimed at 150, <c>g_wood</c> completed at
+    /// 200 and not claimed; 12 logs and 3 planks produced, with the baseline of chapter 2 at 9 logs; 3 orders and 1 caravan fulfilled; the town
+    /// named; and the decorations <c>flag</c> (1) and <c>lamp</c> (2) owned.
+    /// </summary>
+    public static CityAggregate Chronicled()
+    {
+        var chronicle = new ChronicleState(
+            2,
+            [new GoalRecord(new GoalId("g_wood"), 200), new GoalRecord(new GoalId("g_hut"), 100, 150)],
+            Goods(("logs", 12), ("planks", 3)),
+            Goods(("logs", 9)),
+            ordersFulfilled: 3,
+            caravansFulfilled: 1,
+            townNamed: true);
+        var state = new CityState(
+            Clock, 1, 1, 40, [], [], activeResearch: null, chronicle: chronicle,
+            ownedDecorations: [KeyValuePair.Create(new DecorationId("lamp"), 2L), KeyValuePair.Create(new DecorationId("flag"), 1L)]);
+        return new CityAggregate(CityId, PlayerId, state, [], 1_790_000_000, 4, "content-1");
+    }
+
     /// <summary>A new city: clock 0, era 1, no coins, buildings or research, state version 0.</summary>
     public static CityAggregate Empty()
     {
@@ -269,6 +290,10 @@ internal static class SampleCities
                 $"stamina {courier.Stamina} load " + string.Join(" ", courier.Loads.Select(part => $"{part.Item}@{part.FromId}={part.Quantity}"))),
             .. state.Routes.Select(route => $"route {route.StationId}/{route.Slot} " + string.Join(" ", route.Stops.Select(stop =>
                 $"{stop.BuildingId}[" + string.Join("; ", stop.Actions.Select(action => $"{action.Kind} {action.Item} {action.Amount}")) + "]"))),
+            $"chronicle chapter {state.Chronicle.OpenChapter} orders {state.Chronicle.OrdersFulfilled} caravans {state.Chronicle.CaravansFulfilled} " +
+                $"named {state.Chronicle.TownNamed} produced {Text(state.Chronicle.Produced)} baseline {Text(state.Chronicle.Baseline)}",
+            "goals " + string.Join(", ", state.Chronicle.Goals.Select(goal => $"{goal.Id}@{goal.CompletedAt}/{goal.ClaimedAt}")),
+            "decorations " + string.Join(", ", state.OwnedDecorations.Select(pair => $"{pair.Key}={pair.Value}")),
         ];
         return string.Join("\n", lines);
     }

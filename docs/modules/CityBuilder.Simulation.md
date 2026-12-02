@@ -166,6 +166,23 @@ table. Decisions: build log `docs/build-log/2026/2026-10-19-06-M0-16.md`, decisi
   `BlockedAtTarget`) and tries again in every start pass; an advance's walk-time table (`WalkTimes`) is searched again after a research
   completes (decisions G46–G48).
 
+### The Chronicle (M1-04)
+- **Content:** `ChapterDefinition` (`Number`, `Name`, `Goals` in the order shown), `GoalDefinition` (`Id: GoalId`, `Chapter`, `Advisor`,
+  `Condition`, `Coins`, `Decoration: DecorationId?`), `GoalCondition` (`Kind: GoalConditionKind`, `Building?`, `MinLevel`, `Count`,
+  `Item?`, `Research?`, `Bridges`) and `DecorationDefinition` (`Id`, `Name`), read from `chapters` and `decorations` by `ChronicleReader`;
+  `GameContent.Chapters`, `.Decorations`, `TryGetGoal`, `TryGetDecoration`. `ChronicleRules` is content rule 17, with the graph rules
+  (`GoalUnreachable`, `ChaptersNotContiguous`). Content without `chapters` has no Chronicle (the M0 content, every golden fixture).
+- **State:** `CityState.Chronicle` (`ChronicleState`: `OpenChapter`, `Goals` of `GoalRecord` with `CompletedAt` and `ClaimedAt`,
+  `Produced` and `Baseline` counters, `OrdersFulfilled`, `CaravansFulfilled`, `TownNamed`); `ChronicleQueries.Current`, `Target` and
+  `IsMet` are a goal's progress (the snapshot shows them).
+- **Settlement:** `ChronicleProgress.Update` runs after a pass of `Advance` that changed something a goal reads (`ChronicleTriggers`: the
+  first pass always, then cycles, completions and research), completes the open chapter's goals the city meets, and opens the next chapter
+  at the second the last one completes (`04` §20). The report's `CompletedGoals` names them. The produced counters grow only when the content
+  has chapters.
+- **Claim:** `Rules.GoalRules.ClaimGoalReward(city, content, goalId)` (`04` §8): `UnknownGoal`, `GoalNotCompleted`, `GoalAlreadyClaimed`;
+  it claims the goal at the clock, puts its coins into the purse (named as `Refunded` currency, so the server's ledger writes `REWARD_GOAL`)
+  and its decoration into `CityState.OwnedDecorations` (id → count, the city's, M1-06 places them).
+
 ## Rules and invariants
 `.claude/rules/simulation.md` is the binding list (integers only, `CeilDiv` for durations, no `DateTime` or randomness, no iteration
 order that matters, `checked` arithmetic, results instead of exceptions for business rules). What is specific to this module:
@@ -336,4 +353,4 @@ too, but guards the Unity client's asmdefs and manifest, not the engine (see `do
   depend on `Dictionary` or `HashSet` order (`04` §9).
 - Content error messages are English text for content authors; only `ContentErrorCode` and `Path` are stable.
 
-Last updated: M1-03
+Last updated: M1-04

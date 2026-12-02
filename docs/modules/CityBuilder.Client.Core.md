@@ -30,6 +30,11 @@ structure). It is **not** responsible for talking to the server (`CityBuilder.Cl
 `CitySnapshot` copies a stuck courier's `WaitsAt` with the rest of the city (roads are values and keep their bridge flag), so the display
 engine walks the same map as the server.
 
+### The Chronicle (M1-04)
+`ChronicleSnapshot` and `GoalProgress` hold the answer's Chronicle beside the engine's city (`CitySnapshot.Chronicle`): the server sends each
+goal's progress, not the counters behind it, so the client shows those numbers and display prediction never moves them.
+`SettlementSummary.CompletedGoals` lists the goals a settlement completed; `CopyCity` keeps the owned decorations.
+
 ## Rules and invariants
 - References only `CityBuilder.Simulation` (`03` dependency table). The asmdef is not auto-referenced, so other assemblies must name it,
   and `overrideReferences` is on with no precompiled DLL listed, so Core cannot see Newtonsoft or any other package DLL by accident.
@@ -72,4 +77,4 @@ folder area follows the recipe "New project, assembly or folder area" in `core-i
 - `Time.realtimeSinceStartupAsDouble` may or may not count while the app is in the background, depending on the platform. The poll on resume
   (`PollScheduler`, M0-41) replaces the snapshot, so this lasts only until that answer arrives.
 
-Last updated: M1-03
+Last updated: M1-04

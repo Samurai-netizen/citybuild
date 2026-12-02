@@ -39,6 +39,9 @@ Goal conditions the engine checks (M1-04): `TownNamed` · `BuildingCount(type, m
 opened) · `ResearchDone(id)` · `RoadTiles(kind, n)` · `RoutesSet(n)` · `OrdersFulfilled(n)` · `CaravansFulfilled(n)` (both since the city
 began); `Produced(coins, n)` counts only the Trading Post's recipe. Rewards: coins (`c`), a decoration (a name after a goal is that goal's
 reward), a story line (every goal has one, said by an advisor; written with the strings in M1-07, `32` → Lines).
+Chapter 6's "every building type at level 3" is the condition `EveryTypeAtLevel(3)` (owner, M1-04): every type of the city's era or
+earlier that has a level 3. The exact rule of each condition and of a chapter's opening is `04` §20; the goal ids are `c<chapter>_<what>`
+in `server/content/era1-content.json`.
 
 | Ch | Name, when | Goals (in order shown; any order to complete) and rewards | Final event |
 |---|---|---|---|

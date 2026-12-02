@@ -6,10 +6,10 @@
 
 ## Resume point
 - **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** — (M1-03 in review, PR #106: branch `task/M1-03-map-terrain`, log `docs/build-log/2026/2026-11-24-01-M1-03.md`)
+- **Task:** — (M1-04 in review, PR #107: branch `task/M1-04-chronicle`, log `docs/build-log/2026/2026-12-01-01-M1-04.md`)
 - **Part / step:** —
-- **Last completed:** M1-03 The map: terrain, placement rules, land expansion (PR open; the owner's [MANUAL] map check in `client/README.md`).
-- **Next step:** after M1-03 is merged: `/start-task M1-04` (The Chronicle; [PLAN]: write ahead, then wait for the plan's approval).
+- **Last completed:** M1-04 The Chronicle: goals, chapters, rewards (PR #107 open; the owner's [MANUAL] Chronicle check in `client/README.md`).
+- **Next step:** after M1-04 is merged: `/start-task M1-05` (Merchant orders and the daily caravan; [PLAN]: write ahead, then wait for the plan's approval).
 - **Open questions for the owner:** 13 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:**   the owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with

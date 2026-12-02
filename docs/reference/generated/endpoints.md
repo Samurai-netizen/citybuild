@@ -23,6 +23,7 @@ In the order the server maps them. "Bearer" means the request sends the access t
 | POST | `/api/v1/commands/reenergize-couriers` | Bearer | [ReenergizeCouriersRequest](#reenergizecouriersrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/cancel-delivery` | Bearer | [CancelDeliveryRequest](#canceldeliveryrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/set-paused` | Bearer | [SetPausedRequest](#setpausedrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
+| POST | `/api/v1/commands/claim-goal-reward` | Bearer | [ClaimGoalRewardRequest](#claimgoalrewardrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 
 ## Schemas
 
@@ -55,6 +56,13 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `contentVersion` | `string` | yes | no |
 | `city` | [SnapshotCity](#snapshotcity) | yes | no |
 | `settlement` | [SnapshotSettlement](#snapshotsettlement) | yes | no |
+
+### ClaimGoalRewardRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `requestId` | `uuid` | yes | no |
+| `goalId` | `string` | yes | yes |
 
 ### ContentAmountPreset
 
@@ -103,6 +111,21 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `upgradeCost` | map of `int64` | yes | yes |
 | `upgradeSeconds` | `int64` | yes | yes |
 
+### ContentChapter
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `number` | `int32` | yes | no |
+| `name` | `string` | yes | no |
+| `goals` | [ContentGoal](#contentgoal)[] | yes | no |
+
+### ContentDecoration
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `id` | `string` | yes | no |
+| `name` | `string` | yes | no |
+
 ### ContentEra
 
 | Property | Type | Required | Null |
@@ -110,6 +133,28 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `number` | `int32` | yes | no |
 | `id` | `string` | yes | no |
 | `name` | `string` | yes | no |
+
+### ContentGoal
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `id` | `string` | yes | no |
+| `advisor` | `string` | yes | no |
+| `condition` | [ContentGoalCondition](#contentgoalcondition) | yes | no |
+| `coins` | `int64` | yes | no |
+| `decoration` | `string` | yes | yes |
+
+### ContentGoalCondition
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `kind` | `string` | yes | no |
+| `building` | `string` | yes | yes |
+| `minLevel` | `int32` | yes | yes |
+| `count` | `int64` | yes | yes |
+| `item` | `string` | yes | yes |
+| `research` | `string` | yes | yes |
+| `road` | `string` | yes | yes |
 
 ### ContentItem
 
@@ -178,6 +223,8 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `amountPresets` | [ContentAmountPreset](#contentamountpreset)[] | yes | no |
 | `map` | [ContentMap](#contentmap) | yes | yes |
 | `bridge` | [ContentBridge](#contentbridge) | yes | yes |
+| `decorations` | [ContentDecoration](#contentdecoration)[] | yes | no |
+| `chapters` | [ContentChapter](#contentchapter)[] | yes | no |
 
 ### ContentRoadLevel
 
@@ -319,6 +366,13 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `paused` | `boolean` | yes | no |
 | `queuePlace` | `int32` | yes | yes |
 
+### SnapshotChronicle
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `openChapter` | `int32` | yes | no |
+| `goals` | [SnapshotGoal](#snapshotgoal)[] | yes | no |
+
 ### SnapshotCity
 
 | Property | Type | Required | Null |
@@ -338,6 +392,8 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `couriers` | [SnapshotCourier](#snapshotcourier)[] | yes | no |
 | `routes` | [SnapshotRoute](#snapshotroute)[] | yes | no |
 | `deliveryLines` | [SnapshotDeliveryLine](#snapshotdeliveryline)[] | yes | no |
+| `chronicle` | [SnapshotChronicle](#snapshotchronicle) | yes | no |
+| `decorations` | map of `int64` | yes | no |
 
 ### SnapshotCourier
 
@@ -372,6 +428,17 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `targetId` | `int32` | yes | no |
 | `itemId` | `string` | yes | no |
 | `quantity` | `int64` | yes | no |
+
+### SnapshotGoal
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `id` | `string` | yes | no |
+| `chapter` | `int32` | yes | no |
+| `current` | `int64` | yes | no |
+| `target` | `int64` | yes | no |
+| `completedAt` | `int64` | yes | yes |
+| `claimedAt` | `int64` | yes | yes |
 
 ### SnapshotResearch
 
@@ -429,6 +496,7 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `tiredCouriers` | [SnapshotTiredCourier](#snapshottiredcourier)[] | yes | no |
 | `completedBuildings` | `int32`[] | yes | no |
 | `completedResearch` | `string`[] | yes | no |
+| `completedGoals` | `string`[] | yes | no |
 | `eraChanged` | `boolean` | yes | no |
 
 ### SnapshotTiredCourier

@@ -27,6 +27,21 @@ public sealed class CharterPlayerScriptTests
         Assert.Contains(end.Buildings, building => building.TypeId.Value == "farm" && building.X > 12 && building.IsBuilt);
     }
 
+    /// <summary>
+    /// The M1-04 acceptance on the engine (decision 7): the charter player's city has completed every chapter-1 goal of the Chronicle but
+    /// naming the town (M1-06 builds it), so chapter 1 is still the open one.
+    /// </summary>
+    [Fact]
+    public void Play_Era1Content_CompletesEveryChapterOneGoalButTheName()
+    {
+        ChronicleState chronicle = CharterPlayer.End.Chronicle;
+
+        Assert.Equal(1, chronicle.OpenChapter);
+        Assert.Equal(
+            ["c1_name_town"],
+            CharterPlayer.Content.Chapters[0].Goals.Where(goal => !chronicle.TryGetGoal(goal.Id, out _)).Select(goal => goal.Id.Value));
+    }
+
     /// <summary>Replaying the kept acts alone, as the server would receive them, gives the city the player ended with.</summary>
     [Fact]
     public void Replay_WholeScript_GivesThePlayersCity()

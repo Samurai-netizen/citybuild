@@ -39,6 +39,18 @@ public sealed class CityRow
     /// <summary><c>next_queued_order</c>: the order the next queued construction or upgrade gets (CR-0013), 1 or more.</summary>
     public int NextQueuedOrder { get; set; } = 1;
 
+    /// <summary><c>chronicle_chapter</c>: the Chronicle's open chapter, 0 until the first settle of content with chapters (M1-04).</summary>
+    public short ChronicleChapter { get; set; }
+
+    /// <summary><c>orders_fulfilled</c>: the trading-post orders the city has fulfilled, a Chronicle counter, 0 or more (M1-04; M1-05 counts them).</summary>
+    public long OrdersFulfilled { get; set; }
+
+    /// <summary><c>caravans_fulfilled</c>: the caravans the city has fulfilled, a Chronicle counter, 0 or more (M1-04; M1-05 counts them).</summary>
+    public long CaravansFulfilled { get; set; }
+
+    /// <summary><c>town_named</c>: whether the player has named the town, for the Chronicle (M1-04; M1-06 names it).</summary>
+    public bool TownNamed { get; set; }
+
     /// <summary><c>research_id</c>: the research being done, or <see langword="null"/> when none is active.</summary>
     public string? ResearchId { get; set; }
 

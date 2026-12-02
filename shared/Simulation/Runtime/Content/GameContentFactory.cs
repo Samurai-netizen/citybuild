@@ -57,6 +57,7 @@ namespace CityBuilder.Simulation.Content
             if (errors.Count == 0)
             {
                 GraphRules.Check(draft, errors);
+                ChronicleRules.Check(draft, errors);
             }
 
             return errors.Count == 0 ? GameContentResult.Valid(draft.ToContent()) : GameContentResult.Invalid(errors.ToReadOnlyList());

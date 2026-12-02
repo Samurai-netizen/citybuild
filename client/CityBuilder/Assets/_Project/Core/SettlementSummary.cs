@@ -26,6 +26,7 @@ namespace CityBuilder.Client.Core
         /// <param name="eraChanged">Whether the city entered a new era.</param>
         /// <param name="delivered">What couriers and trip workers put into buildings and projects, per item (CR-0008); null for none.</param>
         /// <param name="moved">What couriers and trip workers took out of stores, per item (CR-0008); null for none.</param>
+        /// <param name="completedGoals">The Chronicle goals that completed (M1-04); null for none.</param>
         /// <exception cref="ArgumentNullException">A list is null.</exception>
         /// <exception cref="ArgumentException">A number is below 0: no settlement does that.</exception>
         public SettlementSummary(
@@ -38,7 +39,8 @@ namespace CityBuilder.Client.Core
             IReadOnlyList<ResearchId> completedResearch,
             bool eraChanged,
             IReadOnlyList<KeyValuePair<ItemId, long>>? delivered = null,
-            IReadOnlyList<KeyValuePair<ItemId, long>>? moved = null)
+            IReadOnlyList<KeyValuePair<ItemId, long>>? moved = null,
+            IReadOnlyList<GoalId>? completedGoals = null)
         {
             if (elapsedSeconds < 0 || courierSeconds < 0)
             {
@@ -55,7 +57,11 @@ namespace CityBuilder.Client.Core
             EraChanged = eraChanged;
             Delivered = CopyQuantities(delivered ?? Array.Empty<KeyValuePair<ItemId, long>>());
             Moved = CopyQuantities(moved ?? Array.Empty<KeyValuePair<ItemId, long>>());
+            CompletedGoals = Copy(completedGoals ?? Array.Empty<GoalId>());
         }
+
+        /// <summary>The ids of the Chronicle goals that completed (M1-04), in the order the server sent them; empty for an answer without them.</summary>
+        public IReadOnlyList<GoalId> CompletedGoals { get; }
 
         /// <summary>The seconds the city clock moved.</summary>
         public long ElapsedSeconds { get; }

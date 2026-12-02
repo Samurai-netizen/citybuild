@@ -90,7 +90,8 @@ namespace CityBuilder.Client.Net
 
             try
             {
-                return ApiResult<CitySnapshot>.Success(new CitySnapshot(snapshot.StateVersion, snapshot.ContentVersion, ToCity(snapshot.City), ToSettlement(snapshot.Settlement)));
+                return ApiResult<CitySnapshot>.Success(new CitySnapshot(
+                    snapshot.StateVersion, snapshot.ContentVersion, ToCity(snapshot.City), ToSettlement(snapshot.Settlement), ToChronicle(snapshot.City.Chronicle)));
             }
             catch (ArgumentException exception)
             {
@@ -113,7 +114,34 @@ namespace CityBuilder.Client.Net
                 settlement.CompletedResearch.ConvertAll(id => new ResearchId(id)),
                 settlement.EraChanged,
                 ToQuantities(settlement.Delivered),
-                ToQuantities(settlement.Moved));
+                ToQuantities(settlement.Moved),
+                settlement.CompletedGoals?.ConvertAll(id => new GoalId(id)));
+        }
+
+        /// <summary>The answer's Chronicle as the server sent it (M1-04), or null for an answer without one.</summary>
+        /// <exception cref="ArgumentException">The values are no Chronicle: a negative chapter, progress above its target, a blank id.</exception>
+        private static ChronicleSnapshot? ToChronicle(SnapshotChronicleDto? chronicle)
+        {
+            if (chronicle == null)
+            {
+                return null;
+            }
+
+            return new ChronicleSnapshot(
+                chronicle.OpenChapter,
+                chronicle.Goals.ConvertAll(goal => new GoalProgress(new GoalId(goal.Id), goal.Chapter, goal.Current, goal.Target, goal.CompletedAt, goal.ClaimedAt)));
+        }
+
+        /// <summary>The answer's owned decorations as the engine's pairs (M1-04); none for an answer without them.</summary>
+        private static List<KeyValuePair<DecorationId, long>> ToDecorations(Dictionary<string, long>? decorations)
+        {
+            var pairs = new List<KeyValuePair<DecorationId, long>>();
+            foreach (KeyValuePair<string, long> decoration in decorations ?? new Dictionary<string, long>())
+            {
+                pairs.Add(new KeyValuePair<DecorationId, long>(new DecorationId(decoration.Key), decoration.Value));
+            }
+
+            return pairs;
         }
 
         /// <summary>Item id to quantity as the engine's pairs, in the dictionary's order (the server sends them sorted).</summary>
@@ -191,7 +219,9 @@ namespace CityBuilder.Client.Net
                 routes,
                 lines,
                 highestLineId + 1,
-                NextQueuedOrder(buildings));
+                NextQueuedOrder(buildings),
+                null,
+                ToDecorations(city.Decorations));
         }
 
         /// <summary>

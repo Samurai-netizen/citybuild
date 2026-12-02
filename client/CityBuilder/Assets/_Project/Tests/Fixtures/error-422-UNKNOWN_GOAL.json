@@ -1,0 +1,1 @@
+{"type":"urn:citybuilder:error:unknown-goal","title":"Unknown goal","status":422,"detail":"The goal is not in the content's Chronicle.","code":"UNKNOWN_GOAL","requestId":"2bf653f1-4371-4638-955c-ed636476c06e","traceId":"00-3b597c8ee51c396ea1555e553b2bf247-927e7ebb867898e2-00"}

@@ -32,6 +32,56 @@ public sealed class CityMappingTests
         Assert.Equal(Describe(city), Describe(loaded));
     }
 
+    /// <summary>
+    /// The Chronicle sample city (M1-04) comes back from its rows with every value equal: the chapter and the counters in the <c>cities</c>
+    /// row, one <c>city_goals</c> row per completed goal (claimed or not), one <c>city_chronicle_counters</c> row per produced item with its
+    /// baseline (0 without one), one <c>city_decorations</c> row per owned decoration.
+    /// </summary>
+    [Fact]
+    public void ToAggregate_OfToRows_GivesTheSameChronicle()
+    {
+        CityRows rows = CityMapping.ToRows(Chronicled());
+
+        Assert.Equal(Describe(Chronicled()), Describe(CityMapping.ToAggregate(rows)));
+        Assert.Equal((2, 3L, 1L, true), (rows.City.ChronicleChapter, rows.City.OrdersFulfilled, rows.City.CaravansFulfilled, rows.City.TownNamed));
+        Assert.Equal([("g_hut", 100L, (long?)150), ("g_wood", 200L, null)], rows.Goals.Select(row => (row.GoalId, row.CompletedAt, row.ClaimedAt)));
+        Assert.Equal([("logs", 12L, 9L), ("planks", 3L, 0L)], rows.ChronicleCounters.Select(row => (row.ItemId, row.Produced, row.Baseline)));
+        Assert.Equal([("flag", 1L), ("lamp", 2L)], rows.Decorations.Select(row => (row.DecorationId, row.Count)));
+    }
+
+    /// <summary>A goal row claimed before it completed, or a decoration row with a count of 0, fails the load with the city named (M1-04).</summary>
+    /// <param name="breakage">Which row is broken.</param>
+    [Theory]
+    [InlineData("claimed before completed")]
+    [InlineData("no decoration")]
+    public void ToAggregate_BrokenChronicleRow_Throws(string breakage)
+    {
+        CityRows rows = CityMapping.ToRows(Chronicled());
+        if (breakage == "claimed before completed")
+        {
+            rows.Goals[0].ClaimedAt = rows.Goals[0].CompletedAt - 1;
+        }
+        else
+        {
+            rows.Decorations[0].Count = 0;
+        }
+
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => CityMapping.ToAggregate(rows));
+        Assert.Contains(CityId.ToString(), error.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>A city whose Chronicle never opened (stored before M1-04) has chapter 0 and no Chronicle rows, and comes back the same.</summary>
+    [Fact]
+    public void ToRows_CityWithoutChronicle_WritesChapterZeroAndNoRows()
+    {
+        CityRows rows = CityMapping.ToRows(Full());
+
+        Assert.Equal((0, 0L, 0L, false), (rows.City.ChronicleChapter, rows.City.OrdersFulfilled, rows.City.CaravansFulfilled, rows.City.TownNamed));
+        Assert.Empty(rows.Goals);
+        Assert.Empty(rows.ChronicleCounters);
+        Assert.Empty(rows.Decorations);
+    }
+
     /// <summary>The queued sample city (a queued construction and a queued upgrade, CR-0013) comes back from its rows with every value equal.</summary>
     [Fact]
     public void ToAggregate_OfToRows_GivesTheSameQueuedCity()

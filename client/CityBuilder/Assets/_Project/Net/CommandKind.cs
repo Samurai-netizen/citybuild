@@ -38,5 +38,8 @@ namespace CityBuilder.Client.Net
 
         /// <summary><c>set-paused</c>: pause or resume a producer or a courier station (CR-0008 amendment 2).</summary>
         SetPaused,
+
+        /// <summary><c>claim-goal-reward</c>: claim the reward of a completed Chronicle goal (M1-04).</summary>
+        ClaimGoalReward,
     }
 }

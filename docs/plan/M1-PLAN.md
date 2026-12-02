@@ -183,8 +183,8 @@ Status values: `Todo` · `In progress` · `In review` · `Done` · `Blocked` · 
 |---|---|---|---|---|
 | M1-01 | A | Design lock for Era I, style guide, master asset list | O PLAN MANUAL | Done |
 | M1-02 | B | Full Era I content and the three new research effects | O PLAN | Done |
-| M1-03 | B | The map: terrain, placement rules, land expansion | O PLAN ASSETS | In review |
-| M1-04 | B | The Chronicle: goals, chapters, rewards | O PLAN ASSETS | Todo |
+| M1-03 | B | The map: terrain, placement rules, land expansion | O PLAN ASSETS | Done |
+| M1-04 | B | The Chronicle: goals, chapters, rewards | O PLAN ASSETS | In review |
 | M1-05 | B | Merchant orders and the daily caravan | O PLAN ASSETS | Todo |
 | M1-06 | B | Town management: name, move, demolish, decorations, cancel research | O ASSETS | Todo |
 | M1-07 | C | Russian localization, UI skin, settings | S ASSETS MANUAL | Todo |
@@ -333,7 +333,8 @@ Parts:
  B. Commands. Tests first: FulfilOrder takes the goods from the Trading Post's store and pays the purse once, refuses with its error
     code when goods are short, the order is gone or the Trading Post is paused or missing; DismissOrder frees the slot after the dismiss
     wait; ledger rows reconcile; Security_: replay, another player's order, ids below 1, two fulfils racing. Then build: commands,
-    endpoints, DTOs, tables, migration, 05, 06, 07; the goal condition "orders fulfilled" of M1-04 gets its counter.
+    endpoints, DTOs, tables, migration, 05, 06, 07; the goal conditions "orders fulfilled" and "caravans fulfilled" of M1-04 get
+    their counters, and content validation refuses them only when the content has no orders or caravans (owner, 2026-12-01).
  C. Client. Tests first (EditMode): the board view-model shows per order what is in the Trading Post's store against what is asked,
     enables Fulfil only when complete, shows the refill countdown from the snapshot's times, and offers "send goods" to the trip flow
     for a missing good. Then build: the order board in the Trading Post's inspector and as its own menu entry, merchant cards, the
@@ -366,6 +367,8 @@ Assets: AR-M1-06 (10–12 decorations and their icons). Placeholders: tinted box
 Full run: at the finish.
 Acceptance: after any sequence of place, move and demolish in a property test the city passes every invariant of 04 §10 and no worker,
 courier or good is orphaned.
+Also (moved from M1-04, owner 2026-12-01): a scripted player finishes all five Chronicle chapters over HTTP, and content validation
+refuses a TownNamed goal only when nothing can name the town.
 Out of scope: rotating buildings, storing a building in an inventory, decoration bonuses, paid decorations.
 ```
 

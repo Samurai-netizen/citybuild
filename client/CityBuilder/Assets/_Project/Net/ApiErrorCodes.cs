@@ -118,6 +118,15 @@ namespace CityBuilder.Client.Net
         /// <summary>422: a trip, delivery or route between buildings no walk joins (M1-03).</summary>
         public const string NoPath = "NO_PATH";
 
+        /// <summary>422: a goal id the content's Chronicle doesn't have (M1-04).</summary>
+        public const string UnknownGoal = "UNKNOWN_GOAL";
+
+        /// <summary>422: the goal is not completed yet (M1-04).</summary>
+        public const string GoalNotCompleted = "GOAL_NOT_COMPLETED";
+
+        /// <summary>409: the goal's reward was claimed before (M1-04).</summary>
+        public const string GoalAlreadyClaimed = "GOAL_ALREADY_CLAIMED";
+
         /// <summary>409: the same request id was sent with a different command.</summary>
         public const string IdempotencyConflict = "IDEMPOTENCY_CONFLICT";
 

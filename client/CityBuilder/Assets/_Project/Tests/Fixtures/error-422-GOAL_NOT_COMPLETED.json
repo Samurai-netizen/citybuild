@@ -1,0 +1,1 @@
+{"type":"urn:citybuilder:error:goal-not-completed","title":"Goal not completed","status":422,"detail":"The goal is not completed yet.","code":"GOAL_NOT_COMPLETED","requestId":"82d86a16-31ce-450b-b424-5db3784901a7","traceId":"00-03cb3880d06cd6fe699638116ec31d6b-1c069683f82d16b5-00"}

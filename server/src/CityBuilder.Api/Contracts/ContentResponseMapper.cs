@@ -32,8 +32,35 @@ public static class ContentResponseMapper
             content.RoadLevels.Select(level => new ContentRoadLevel(level.Level, level.Name, level.TileMillis, ToAmounts(level.Cost))).ToArray(),
             content.AmountPresets.Select(preset => new ContentAmountPreset(preset.Id.Value, preset.Name, preset.Percent)).ToArray(),
             content.Map is null ? null : ToMap(content.Map),
-            content.Bridge is null ? null : new ContentBridge(content.Bridge.Name, content.Bridge.TileMillis, ToAmounts(content.Bridge.Cost)));
+            content.Bridge is null ? null : new ContentBridge(content.Bridge.Name, content.Bridge.TileMillis, ToAmounts(content.Bridge.Cost)),
+            content.Decorations.Select(decoration => new ContentDecoration(decoration.Id.Value, decoration.Name)).ToArray(),
+            content.Chapters.Select(chapter => new ContentChapter(
+                chapter.Number,
+                chapter.Name,
+                chapter.Goals.Select(goal => new ContentGoal(
+                    goal.Id.Value, goal.Advisor, ToCondition(goal.Condition), goal.Coins, goal.Decoration?.Value)).ToArray())).ToArray());
     }
+
+    /// <summary>
+    /// A goal's condition in its content-file form (M1-04): the kind's wire name and only the fields the kind uses, so the client's factory
+    /// reads it back as the server did.
+    /// </summary>
+    /// <param name="condition">The condition.</param>
+    /// <returns>The wire condition.</returns>
+    /// <exception cref="InvalidOperationException">A kind this mapper doesn't know (an engine change forgot the contract).</exception>
+    private static ContentGoalCondition ToCondition(GoalCondition condition) => condition.Kind switch
+    {
+        GoalConditionKind.TownNamed => new("townNamed", null, null, null, null, null, null),
+        GoalConditionKind.BuildingCount => new("buildingCount", condition.Building?.Value, condition.MinLevel, condition.Count, null, null, null),
+        GoalConditionKind.Produced => new("produced", null, null, condition.Count, condition.Item!.Value.Value, null, null),
+        GoalConditionKind.ResearchDone => new("researchDone", null, null, null, null, condition.Research!.Value.Value, null),
+        GoalConditionKind.RoadTiles => new("roadTiles", null, null, condition.Count, null, null, condition.Bridges ? "bridge" : "road"),
+        GoalConditionKind.RoutesSet => new("routesSet", null, null, condition.Count, null, null, null),
+        GoalConditionKind.OrdersFulfilled => new("ordersFulfilled", null, null, condition.Count, null, null, null),
+        GoalConditionKind.CaravansFulfilled => new("caravansFulfilled", null, null, condition.Count, null, null, null),
+        GoalConditionKind.EveryTypeAtLevel => new("everyTypeAtLevel", null, condition.MinLevel, null, null, null, null),
+        _ => throw new InvalidOperationException($"Goal condition kind {condition.Kind} has no wire shape; add it to the contract."),
+    };
 
     /// <summary>Maps the rules, adding the server's time scale.</summary>
     /// <param name="rules">The content's rules.</param>

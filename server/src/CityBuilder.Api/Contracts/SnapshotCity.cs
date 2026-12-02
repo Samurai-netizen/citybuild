@@ -20,6 +20,9 @@ namespace CityBuilder.Api.Contracts;
 /// <param name="Routes">The courier stations' routes, JSON <c>routes</c>, by station id, then slot (CR-0008).</param>
 /// <param name="DeliveryLines">The couriers' delivery queues, JSON <c>deliveryLines</c>, by station id, slot, then line id: each courier's
 /// first line is the one it runs now (CR-0008 amendment 1).</param>
+/// <param name="Chronicle">The Chronicle's open chapter and goal progress, JSON <c>chronicle</c> (M1-04).</param>
+/// <param name="Decorations">The decorations the city owns and has not placed, JSON <c>decorations</c>: decoration id to count, by id (M1-04;
+/// M1-06 places them).</param>
 public sealed record SnapshotCity(
     long Clock,
     int Era,
@@ -35,4 +38,6 @@ public sealed record SnapshotCity(
     IReadOnlyList<SnapshotTrip> Trips,
     IReadOnlyList<SnapshotCourier> Couriers,
     IReadOnlyList<SnapshotRoute> Routes,
-    IReadOnlyList<SnapshotDeliveryLine> DeliveryLines);
+    IReadOnlyList<SnapshotDeliveryLine> DeliveryLines,
+    SnapshotChronicle Chronicle,
+    IReadOnlyDictionary<string, long> Decorations);

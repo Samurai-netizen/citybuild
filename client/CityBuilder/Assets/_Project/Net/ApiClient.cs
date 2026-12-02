@@ -180,6 +180,12 @@ namespace CityBuilder.Client.Net
             return SendAsync<CitySnapshotDto>("POST", "/commands/set-paused", request, true, cancellationToken);
         }
 
+        /// <summary><c>POST /commands/claim-goal-reward</c> (M1-04).</summary>
+        public Task<ApiResult<CitySnapshotDto>> ClaimGoalRewardAsync(ClaimGoalRewardRequestDto request, CancellationToken cancellationToken)
+        {
+            return SendAsync<CitySnapshotDto>("POST", "/commands/claim-goal-reward", request, true, cancellationToken);
+        }
+
         /// <summary><c>POST /commands/reenergize-couriers</c> (CR-0008).</summary>
         public Task<ApiResult<CitySnapshotDto>> ReenergizeCouriersAsync(ReenergizeCouriersRequestDto request, CancellationToken cancellationToken)
         {

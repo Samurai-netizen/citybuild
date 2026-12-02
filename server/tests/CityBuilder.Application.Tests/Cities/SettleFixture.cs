@@ -62,8 +62,18 @@ internal static class SettleFixture
     /// <summary>The research the player starts at clock 0.</summary>
     public static readonly ResearchId Forestry = new("forestry");
 
+    /// <summary>The coins of the Chronicle's goal <c>g_cottage</c> (<see cref="Content"/>), which the starter city completes with its cottage.</summary>
+    public const long GoalCoins = 25;
+
     /// <summary>The fixture's content, made once.</summary>
     public static GameContent Content { get; } = CreateContent();
+
+    /// <summary>
+    /// The Chronicle of a city with a cottage standing since clock 0 (M1-04): chapter 1 open and <c>g_cottage</c> completed at 0, as the
+    /// city's first settle on <see cref="Content"/> leaves it. A test whose settlement must report nothing gives its city this one.
+    /// </summary>
+    /// <returns>A new Chronicle.</returns>
+    public static ChronicleState CottageGoalDone() => new(1, [new GoalRecord(new GoalId("g_cottage"), 0)], null, null, 0, 0, false);
 
     /// <summary>A fake server clock at <see cref="LastSettled"/>; each test moves it.</summary>
     public static FakeTimeProvider ClockAtLastSettled() => new(LastSettled);
@@ -185,7 +195,8 @@ internal static class SettleFixture
     /// The fixture's content: a 4 × 4 grid, three builder slots, two houses (cottage and manor), the woodcutter (a store of 1 000 logs), the
     /// sawmill (2 logs into 1 plank; stores of 1 000 each; a level 2 for 10 coins and 60 s, for the upgrade tests), the study (the science
     /// building, one per city), the courier station (2 couriers carrying 10 with 14 400 s of stamina; CR-0008-T1 part G), coins as the currency (100 to start), the preset <c>all</c>, trips of up to 1 000, and the research
-    /// <c>forestry</c> (−100 ‰ on the woodcutter's labor). Invalid content fails the test with every error.
+    /// <c>forestry</c> (−100 ‰ on the woodcutter's labor); a Chronicle (M1-04) of two chapters: 1 has <c>g_cottage</c> (a cottage,
+    /// <see cref="GoalCoins"/> coins and the lamp) and <c>g_forestry</c> (15 coins), 2 has <c>g_manor</c> (5 coins). Invalid content fails the test with every error.
     /// </summary>
     private static GameContent CreateContent()
     {
@@ -281,6 +292,39 @@ internal static class SettleFixture
                 {
                     Id = "joinery", Name = "Joinery", Era = 1, Cost = new() { ["coins"] = 10, ["planks"] = 5 }, DurationSeconds = ResearchSeconds,
                     Effects = [new ResearchEffectData { Type = "laborReduction", Building = "sawmill", Permille = 100 }],
+                },
+            ],
+            Decorations = [new DecorationData { Id = "lamp", Name = "Lamp" }],
+            Chapters =
+            [
+                new ChapterData
+                {
+                    Number = 1, Name = "First",
+                    Goals =
+                    [
+                        new GoalData
+                        {
+                            Id = "g_cottage", Advisor = "builder", Coins = GoalCoins, Decoration = "lamp",
+                            Condition = new GoalConditionData { Kind = "buildingCount", Building = "cottage", Count = 1 },
+                        },
+                        new GoalData
+                        {
+                            Id = "g_forestry", Advisor = "scribe", Coins = 15,
+                            Condition = new GoalConditionData { Kind = "researchDone", Research = "forestry" },
+                        },
+                    ],
+                },
+                new ChapterData
+                {
+                    Number = 2, Name = "Second",
+                    Goals =
+                    [
+                        new GoalData
+                        {
+                            Id = "g_manor", Advisor = "builder", Coins = 5,
+                            Condition = new GoalConditionData { Kind = "buildingCount", Building = "manor", Count = 1 },
+                        },
+                    ],
                 },
             ],
         };

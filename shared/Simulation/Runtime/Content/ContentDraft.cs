@@ -24,8 +24,12 @@ namespace CityBuilder.Simulation.Content
             List<RoadLevelDefinition> roadLevels,
             List<AmountPresetDefinition> amountPresets,
             MapDefinition? map,
-            BridgeDefinition? bridge)
+            BridgeDefinition? bridge,
+            List<DecorationDefinition>? decorations = null,
+            List<ChapterDefinition>? chapters = null)
         {
+            Decorations = decorations ?? new List<DecorationDefinition>();
+            Chapters = chapters ?? new List<ChapterDefinition>();
             Map = map;
             Bridge = bridge;
             ContentVersion = contentVersion;
@@ -64,6 +68,12 @@ namespace CityBuilder.Simulation.Content
 
         /// <summary>The bridge, or null for content without one (M1-03).</summary>
         public BridgeDefinition? Bridge { get; }
+
+        /// <summary>The decorations, in file order (M1-04); empty for content without any.</summary>
+        public List<DecorationDefinition> Decorations { get; }
+
+        /// <summary>The Chronicle's chapters, in file order (M1-04); empty for content without a Chronicle.</summary>
+        public List<ChapterDefinition> Chapters { get; }
 
         /// <summary>The content's version label, such as <c>mvp-1</c>; not checked beyond being present.</summary>
         public string ContentVersion { get; }
@@ -115,6 +125,6 @@ namespace CityBuilder.Simulation.Content
 
         /// <summary>The validated content. Call it only when no rule reported an error.</summary>
         public GameContent ToContent() =>
-            new GameContent(ContentVersion, Rules, StartingCity, Eras, Items, Buildings, Research, RoadLevels, AmountPresets, Map, Bridge);
+            new GameContent(ContentVersion, Rules, StartingCity, Eras, Items, Buildings, Research, RoadLevels, AmountPresets, Map, Bridge, Decorations, Chapters);
     }
 }

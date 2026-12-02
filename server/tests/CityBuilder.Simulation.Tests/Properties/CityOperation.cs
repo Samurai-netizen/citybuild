@@ -90,6 +90,17 @@ internal abstract record CityOperation
         public override string ToString() => $"StartResearch {ResearchId}";
     }
 
+    /// <summary>Claims the reward of a completed goal (M1-04, <c>04</c> section 20).</summary>
+    /// <param name="GoalId">The goal's id.</param>
+    public sealed record ClaimGoalReward(string GoalId) : Command
+    {
+        /// <inheritdoc/>
+        public override MutationResult Mutate(CityState city, GameContent content) => GoalRules.ClaimGoalReward(city, content, new GoalId(GoalId));
+
+        /// <summary>The text a failing property prints, for example <c>ClaimGoalReward g_hut</c>.</summary>
+        public override string ToString() => $"ClaimGoalReward {GoalId}";
+    }
+
     /// <summary>Sends a free worker with goods from one building's store to another building (<c>04</c> section 18).</summary>
     /// <param name="SourceId">The id of the building whose store the goods come from.</param>
     /// <param name="TargetId">The id of the building they go to.</param>

@@ -19,7 +19,7 @@ internal sealed class RandomHttpPlayer : IDisposable
     public static readonly string[] Commands =
     [
         "place-building", "upgrade-building", "assign-workers", "start-research", "place-roads", "upgrade-roads", "remove-roads",
-        "start-trip", "set-route", "reenergize-couriers", "cancel-delivery", "set-paused",
+        "start-trip", "set-route", "reenergize-couriers", "cancel-delivery", "set-paused", "claim-goal-reward",
     ];
 
     /// <summary>
@@ -30,7 +30,7 @@ internal sealed class RandomHttpPlayer : IDisposable
     [
         ("place-building", 3), ("upgrade-building", 3), ("assign-workers", 3), ("start-research", 2), ("place-roads", 1),
         ("upgrade-roads", 1), ("remove-roads", 1), ("start-trip", 4), ("set-route", 1), ("reenergize-couriers", 1),
-        ("cancel-delivery", 1), ("set-paused", 1),
+        ("cancel-delivery", 1), ("set-paused", 1), ("claim-goal-reward", 1),
     ];
 
     /// <summary>How many times an opening step is sent before the opening moves on without it (the clock moves between tries).</summary>
@@ -223,8 +223,22 @@ internal sealed class RandomHttpPlayer : IDisposable
             "reenergize-couriers" => new { requestId },
             "cancel-delivery" => new { requestId, stationId = StationId(), slot = Slot(), lineId = (int?)null },
             "set-paused" => new { requestId, buildingId = BuildingId(), paused = _random.Next(2) == 0 },
+            "claim-goal-reward" => new { requestId, goalId = GoalId() },
             _ => throw new ArgumentOutOfRangeException(nameof(command), command, "Not a command of the list."),
         };
+    }
+
+    /// <summary>
+    /// A goal of the last snapshot's Chronicle (M1-04): three times in four a completed one not claimed yet, when there is one, else any
+    /// listed goal (the rules usually refuse it), or <c>c1_cottage</c> while none is listed.
+    /// </summary>
+    /// <returns>The goal id.</returns>
+    private string GoalId()
+    {
+        JsonNode[] goals = [.. _city["city"]!["chronicle"]!["goals"]!.AsArray().Select(goal => goal!)];
+        JsonNode[] claimable = [.. goals.Where(goal => goal["completedAt"] is not null && goal["claimedAt"] is null)];
+        JsonNode[] pool = claimable.Length > 0 && _random.Next(4) > 0 ? claimable : goals;
+        return pool.Length == 0 ? "c1_cottage" : pool[_random.Next(pool.Length)]["id"]!.GetValue<string>();
     }
 
     /// <summary>

@@ -1,6 +1,8 @@
 using System.Net;
 using System.Text.Json.Nodes;
 using CityBuilder.Application.Content;
+using CityBuilder.IntegrationTests.Persistence;
+using CityBuilder.Simulation.Content;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CityBuilder.IntegrationTests.Contracts;
@@ -36,7 +38,8 @@ public sealed class ContentContractTests(ApiFactory factory) : IClassFixture<Api
 
         JsonShape.AssertObject(
             content,
-            "contentVersion:string rules:object startingCity:object eras:array items:array buildings:array research:array roads:array amountPresets:array map:object bridge:object",
+            "contentVersion:string rules:object startingCity:object eras:array items:array buildings:array research:array roads:array amountPresets:array map:object bridge:object " +
+            "decorations:array chapters:array",
             "$");
         JsonShape.AssertObject(content["map"], "id:string startArea:string roughTileMillis:int tiles:array areas:array", "$.map");
         JsonShape.AssertObject(content["bridge"], "name:string tileMillis:int cost:object", "$.bridge");
@@ -47,6 +50,22 @@ public sealed class ContentContractTests(ApiFactory factory) : IClassFixture<Api
             "maxWalkBonusPermille:int tripCarryLimit:int maxRouteStops:int maxStopActions:int maxDeliveryLines:int routeBuilding:string? timeScale:int",
             "$.rules");
         JsonShape.AssertObject(content["startingCity"], "era:int purse:int", "$.startingCity");
+        AssertEach(content["decorations"], "id:string name:string", "$.decorations");
+        AssertEach(content["chapters"], "number:int name:string goals:array", "$.chapters");
+        JsonArray chapters = content["chapters"]!.AsArray();
+        for (int c = 0; c < chapters.Count; c++)
+        {
+            AssertEach(chapters[c]!["goals"], "id:string advisor:string condition:object coins:int decoration:string?", $"$.chapters[{c}].goals");
+            JsonArray goals = chapters[c]!["goals"]!.AsArray();
+            for (int g = 0; g < goals.Count; g++)
+            {
+                JsonShape.AssertObject(
+                    goals[g]!["condition"],
+                    "kind:string building:string? minLevel:int? count:int? item:string? research:string? road:string?",
+                    $"$.chapters[{c}].goals[{g}].condition");
+            }
+        }
+
         AssertEach(content["eras"], "number:int id:string name:string", "$.eras");
         AssertEach(content["items"], "id:string name:string era:int currency:bool tradable:bool", "$.items");
         AssertEach(
@@ -201,6 +220,45 @@ public sealed class ContentContractTests(ApiFactory factory) : IClassFixture<Api
 
         Assert.Equal(ContentFromResponse.Normalize(response.Body), ContentFromResponse.ResponseOf(ContentFromResponse.Rebuild(response.Body)));
     }
+
+    /// <summary>
+    /// The Chronicle survives the client's way back (M1-04): the content rebuilt from the response has the six chapters, the 9 decorations and
+    /// every goal with its condition and reward, and the conditions are written in their content-file form (<c>c1_cottage</c>: a house, any
+    /// level from 1; <c>c1_name_town</c>: no fields; <c>c2_roads</c>: 8 tiles of road; <c>c6_every_type_l3</c>: level 3 and the bench).
+    /// </summary>
+    [Fact]
+    public async Task Get_Chronicle_IsTheContentFilesAndRebuildsThroughTheFactory()
+    {
+        ApiResponse response = await ApiClient.GetAsync(factory, "/api/v1/content", _playerId);
+
+        GameContent rebuilt = ContentFromResponse.Rebuild(response.Body);
+        GameContent server = DatabaseCities.ContentOf(factory);
+        Assert.Equal(server.Chapters.Select(Chapter), rebuilt.Chapters.Select(Chapter));
+        Assert.Equal(9, rebuilt.Decorations.Count);
+        JsonArray chapters = response.Json()["chapters"]!.AsArray();
+        Assert.Equal(
+            """{"id":"c1_cottage","advisor":"builder","condition":{"kind":"buildingCount","building":"house","minLevel":1,"count":1,"item":null,"research":null,"road":null},"coins":50,"decoration":null}""",
+            chapters[0]!["goals"]![1]!.ToJsonString());
+        Assert.Equal(
+            """{"kind":"townNamed","building":null,"minLevel":null,"count":null,"item":null,"research":null,"road":null}""",
+            chapters[0]!["goals"]![0]!["condition"]!.ToJsonString());
+        Assert.Equal(
+            """{"kind":"roadTiles","building":null,"minLevel":null,"count":8,"item":null,"research":null,"road":"road"}""",
+            chapters[1]!["goals"]!.AsArray().Single(goal => (string)goal!["id"]! == "c2_roads")!["condition"]!.ToJsonString());
+        JsonNode epilogue = chapters[5]!["goals"]!.AsArray().Single(goal => (string)goal!["id"]! == "c6_every_type_l3")!;
+        Assert.Equal(
+            """{"kind":"everyTypeAtLevel","building":null,"minLevel":3,"count":null,"item":null,"research":null,"road":null}""",
+            epilogue["condition"]!.ToJsonString());
+        Assert.Equal("bench", (string)epilogue["decoration"]!);
+    }
+
+    /// <summary>A chapter as text with every goal, its condition and its reward, so two contents compare by what they hold.</summary>
+    /// <param name="chapter">The chapter.</param>
+    /// <returns>Its text.</returns>
+    private static string Chapter(ChapterDefinition chapter) =>
+        $"{chapter.Number} {chapter.Name}: " + string.Join("; ", chapter.Goals.Select(goal =>
+            $"{goal.Id} {goal.Advisor} {goal.Condition.Kind} {goal.Condition.Building} {goal.Condition.MinLevel} {goal.Condition.Count} " +
+            $"{goal.Condition.Item} {goal.Condition.Research} {goal.Condition.Bridges} {goal.Coins} {goal.Decoration}"));
 
     /// <summary>The same content gives the same text on every call, to the byte, and the time scale is 1 outside Development.</summary>
     [Fact]

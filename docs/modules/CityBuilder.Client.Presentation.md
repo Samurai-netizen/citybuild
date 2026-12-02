@@ -94,6 +94,18 @@ field to assign them to: `PanelSettings.asset` (the owner's; its theme is `Asset
 - `Roads.RoadFlowModel` refuses forest or rock, closed land and water before the bridge research, prices water at the bridge's cost and
   never upgrades a bridge; `ResearchEffectText` words the new effects.
 
+### The Chronicle (M1-04)
+- `Chronicle.ChronicleScreenModel.Create(content, chronicle, pendingGoalId, availability)`: every chapter by number (`Chapter 1 · The
+  Crossing`), `Done`, `Open` (`3 / 8 done`) or `Locked`; an opened chapter's goals in content order as `GoalCardModel`s: the sentence and
+  reward of `GoalText` (`Build a Cottage`, `Produce 10 Logs`, `200 Coins · Banner`; plain words until M1-07), the server's progress (`4 / 10`,
+  `Ready to claim`, `Claimed`) and Claim only for a completed goal not claimed, off with `Claiming…` or the connection's reason.
+- `ChronicleTrackerModel`: the first unfinished goal of the open chapter and the rewards ready (a badge); it reads `Chronicle` when no goal
+  is left, and is hidden for content without chapters. `ChronicleScreen` (`UI/Chronicle`, `UI/ChronicleGoal`, sort order 0.85, under the research sheet): the tracker
+  under the HUD is the button that opens the sheet; the sheet scrolls vertically only (OD-17) and is in the menu group (OD-16).
+- `ChronicleFlow` follows the city store and the sender: Claim sends `ClaimGoalReward(goalId)`; `ClaimMoment` runs `IClaimMomentHooks` once
+  per goal a new snapshot shows claimed (`PlaceholderClaimHooks` log until M1-08). `WelcomeBackModel` adds a `Chronicle` section (`Build a
+  Cottage — reward ready`) for the settlement's completed goals.
+
 ## Rules and invariants
 - References Core, Net, Simulation (for `GameContent` in the outcome) and the Input System package (`03` and `09`); the asmdef is not auto-referenced, and `overrideReferences` is on
   with no precompiled DLL listed, so it cannot use Newtonsoft (only Net does). `ClientAssemblyTests` checks the references.
@@ -155,4 +167,4 @@ Those two are **not** tests: both need a second scene asset that a test can load
 - The research screen (M0-52) was checked by tests only, not looked at in the Editor or on a device: the panel's size against the HUD above and the buttons below (its top starts at the `--hud-height` token), the Research button's offset to the right of Build (the `--dock-next` token, which assumes the Build button's width), the width of a column on a narrow screen and how the horizontal scroll feels need a look by hand ([MANUAL], `client/README.md`). The nodes are one row of cards without arrows between them; a locked node names its missing prerequisites instead. The percent of a labor reduction shows one decimal at most, which the fixture content (whole tens) does not test.
 - The connection banner (M0-55) was checked by tests only, not looked at in the Editor or on a device: its position under the HUD (it starts at the `--hud-height` token) and how it sits next to the inspector at the right and the toasts at the top centre, its wrapping on a narrow screen, and the blocking card. A command's buttons also stay on until the sender has given up (up to its repeats and timeouts), because only then does the monitor hear of the lost connection.
 
-Last updated: M1-03
+Last updated: M1-04

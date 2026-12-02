@@ -85,7 +85,7 @@ public sealed class CancelDeliveryContractTests(ApiFactory factory) : IClassFixt
         GameContent content = ContentOf(factory);
         int queued = content.Rules.MaxDeliveryLines - belowTheLimit;
         var store = new FakeCityStore();
-        store.Add(City(content, withRoute: false, queuedLines: queued));
+        store.Add(ChronicleOpened(City(content, withRoute: false, queuedLines: queued), content));
         await using WebApplicationFactory<Program> server = store.Serve(factory, new FakeTimeProvider(_settledAt));
 
         ApiResponse response = await SendAll(server);
@@ -233,7 +233,7 @@ public sealed class CancelDeliveryContractTests(ApiFactory factory) : IClassFixt
     private (FakeCityStore Store, WebApplicationFactory<Program> Server) Serve(FakeTimeProvider clock, bool withRoute = false)
     {
         var store = new FakeCityStore();
-        store.Add(City(ContentOf(factory), withRoute));
+        store.Add(ChronicleOpened(City(ContentOf(factory), withRoute), ContentOf(factory)));
         return (store, store.Serve(factory, clock));
     }
 

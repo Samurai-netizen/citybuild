@@ -25,7 +25,9 @@ public sealed partial class PersistenceModelTests
             ("id", "uuid", false), ("player_id", "uuid", false), ("era", "smallint", false), ("clock_seconds", "bigint", false),
             ("last_settled_unix", "bigint", false), ("last_seen_unix", "bigint", false), ("next_building_id", "integer", false),
             ("purse", "bigint", false),
-            ("next_trip_id", "integer", false), ("next_line_id", "integer", false), ("next_queued_order", "integer", false), ("research_id", "text", true),
+            ("next_trip_id", "integer", false), ("next_line_id", "integer", false), ("next_queued_order", "integer", false),
+            ("chronicle_chapter", "smallint", false), ("orders_fulfilled", "bigint", false), ("caravans_fulfilled", "bigint", false),
+            ("town_named", "boolean", false), ("research_id", "text", true),
             ("research_started_at", "bigint", true), ("research_ends_at", "bigint", true), ("state_version", "bigint", false),
             ("content_version", "text", false), ("created_at", "timestamp with time zone", false),
             ("updated_at", "timestamp with time zone", false),
@@ -71,6 +73,9 @@ public sealed partial class PersistenceModelTests
             ("action_index", "smallint", false), ("building_id", "integer", false), ("kind", "text", false), ("item_id", "text", false),
             ("amount", "text", false),
         ],
+        ["city_goals"] = [("city_id", "uuid", false), ("goal_id", "text", false), ("completed_at", "bigint", false), ("claimed_at", "bigint", true)],
+        ["city_chronicle_counters"] = [("city_id", "uuid", false), ("item_id", "text", false), ("produced", "bigint", false), ("baseline", "bigint", false)],
+        ["city_decorations"] = [("city_id", "uuid", false), ("decoration_id", "text", false), ("count", "bigint", false)],
         ["city_roads"] = [("city_id", "uuid", false), ("x", "smallint", false), ("y", "smallint", false), ("level", "smallint", false), ("kind", "text", false)],
         ["command_receipts"] =
         [
@@ -151,6 +156,9 @@ public sealed partial class PersistenceModelTests
     [InlineData("city_delivery_lines", "city_id,station_id,slot,line_id")]
     [InlineData("city_courier_loads", "city_id,station_id,slot,item_id,from_building_id")]
     [InlineData("city_route_actions", "city_id,station_id,slot,stop_index,action_index")]
+    [InlineData("city_goals", "city_id,goal_id")]
+    [InlineData("city_chronicle_counters", "city_id,item_id")]
+    [InlineData("city_decorations", "city_id,decoration_id")]
     [InlineData("command_receipts", "player_id,request_id")]
     [InlineData("ledger_entries", "id")]
     [InlineData("player_events", "id")]
@@ -199,10 +207,13 @@ public sealed partial class PersistenceModelTests
     {
         Assert.Equal(
             [
+                ("cities", "ck_cities_caravans_fulfilled", "caravans_fulfilled >= 0"),
+                ("cities", "ck_cities_chronicle_chapter", "chronicle_chapter >= 0"),
                 ("cities", "ck_cities_era", "era >= 1"),
                 ("cities", "ck_cities_next_line_id", "next_line_id >= 1"),
                 ("cities", "ck_cities_next_queued_order", "next_queued_order >= 1"),
                 ("cities", "ck_cities_next_trip_id", "next_trip_id >= 1"),
+                ("cities", "ck_cities_orders_fulfilled", "orders_fulfilled >= 0"),
                 ("cities", "ck_cities_purse", "purse >= 0"),
                 ("city_buildings", "ck_city_buildings_assigned_workers", "assigned_workers >= 0"),
                 ("city_buildings", "ck_city_buildings_labor_remaining", "labor_remaining >= 0"),
@@ -211,15 +222,20 @@ public sealed partial class PersistenceModelTests
                 ("city_buildings", "ck_city_buildings_queued_order", "queued_order IS NULL OR queued_order >= 1"),
                 ("city_buildings", "ck_city_buildings_x", "x >= 0"),
                 ("city_buildings", "ck_city_buildings_y", "y >= 0"),
+                ("city_chronicle_counters", "ck_city_chronicle_counters_baseline", "baseline >= 0 and baseline <= produced"),
+                ("city_chronicle_counters", "ck_city_chronicle_counters_produced", "produced >= 1"),
                 ("city_courier_loads", "ck_city_courier_loads_quantity", "quantity > 0"),
                 ("city_couriers", "ck_city_couriers_slot", "slot >= 1"),
                 ("city_couriers", "ck_city_couriers_stamina_seconds", "stamina_seconds >= 0"),
                 ("city_couriers", "ck_city_couriers_to_stop", "to_stop >= 0"),
                 ("city_couriers", "ck_city_couriers_waits_at", "(state = 'Blocked') = (waits_at is not null)"),
                 ("city_couriers", "ck_city_couriers_walk", "(departed_at is null and arrives_at is null) or (departed_at is not null and arrives_at is not null and departed_at >= 0 and arrives_at > departed_at)"),
+                ("city_decorations", "ck_city_decorations_count", "count >= 1"),
                 ("city_delivery_lines", "ck_city_delivery_lines_buildings", "source_id <> target_id"),
                 ("city_delivery_lines", "ck_city_delivery_lines_quantity", "quantity > 0"),
                 ("city_delivery_lines", "ck_city_delivery_lines_slot", "slot >= 1"),
+                ("city_goals", "ck_city_goals_claimed_at", "claimed_at is null or claimed_at >= completed_at"),
+                ("city_goals", "ck_city_goals_completed_at", "completed_at >= 0"),
                 ("city_project_needs", "ck_city_project_needs_quantity", "quantity > 0"),
                 ("city_research_needs", "ck_city_research_needs_quantity", "quantity > 0"),
                 ("city_roads", "ck_city_roads_kind", "kind in ('road', 'bridge') and (kind = 'road' or level = 1)"),
@@ -252,9 +268,12 @@ public sealed partial class PersistenceModelTests
             [
                 ("cities", "fk_cities_players_player_id", "player_id", "players", ReferentialAction.Restrict),
                 ("city_buildings", "fk_city_buildings_cities_city_id", "city_id", "cities", ReferentialAction.Cascade),
+                ("city_chronicle_counters", "fk_city_chronicle_counters_cities_city_id", "city_id", "cities", ReferentialAction.Cascade),
                 ("city_courier_loads", "fk_city_courier_loads_city_couriers_slot", "city_id,station_id,slot", "city_couriers", ReferentialAction.Cascade),
                 ("city_couriers", "fk_city_couriers_city_buildings_station_id", "city_id,station_id", "city_buildings", ReferentialAction.Cascade),
+                ("city_decorations", "fk_city_decorations_cities_city_id", "city_id", "cities", ReferentialAction.Cascade),
                 ("city_delivery_lines", "fk_city_delivery_lines_city_couriers", "city_id,station_id,slot", "city_couriers", ReferentialAction.Cascade),
+                ("city_goals", "fk_city_goals_cities_city_id", "city_id", "cities", ReferentialAction.Cascade),
                 ("city_project_needs", "fk_city_project_needs_city_buildings_building_id", "city_id,building_id", "city_buildings", ReferentialAction.Cascade),
                 ("city_research", "fk_city_research_cities_city_id", "city_id", "cities", ReferentialAction.Cascade),
                 ("city_research_needs", "fk_city_research_needs_cities_city_id", "city_id", "cities", ReferentialAction.Cascade),

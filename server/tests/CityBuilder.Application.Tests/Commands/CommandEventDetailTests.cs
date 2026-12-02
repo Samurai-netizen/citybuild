@@ -1,6 +1,7 @@
 using CityBuilder.Application.Commands;
 using CityBuilder.Application.Commands.AssignWorkers;
 using CityBuilder.Application.Commands.CancelDelivery;
+using CityBuilder.Application.Commands.ClaimGoalReward;
 using CityBuilder.Application.Commands.PlaceBuilding;
 using CityBuilder.Application.Commands.ReenergizeCouriers;
 using CityBuilder.Application.Commands.Roads;
@@ -38,6 +39,8 @@ public sealed class CommandEventDetailTests
         ["assign-workers unknown"] = (new AssignWorkersCommand(_id, 99, 1), null),
         ["set-paused known"] = (new SetPausedCommand(_id, 5, true), "sawmill"),
         ["set-paused unknown"] = (new SetPausedCommand(_id, 99, true), null),
+        ["claim-goal-reward known"] = (new ClaimGoalRewardCommand(_id, "g_cottage"), "g_cottage"),
+        ["claim-goal-reward unknown"] = (new ClaimGoalRewardCommand(_id, "g_castle"), null),
         ["start-research known"] = (new StartResearchCommand(_id, "forestry"), "forestry"),
         ["start-research unknown"] = (new StartResearchCommand(_id, "alchemy"), null),
         ["start-trip known"] = (new StartTripCommand(_id, 2, 3, "logs", "all"), "logs"),

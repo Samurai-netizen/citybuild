@@ -19,7 +19,8 @@ namespace CityBuilder.Simulation.Settlement
         /// in this order: the research that is due completes, then the buildings that are due complete in ascending id order, then the trips
         /// that arrive deliver their goods in ascending trip id order (<c>04</c> sections 16 and 18), then the couriers that arrive do their
         /// stops' actions and walk on in ascending (station, slot) (section 19), then idle producers start cycles in ascending id order, each on
-        /// its own store, and couriers at their stations leave for their routes. There is no offline cap (<c>04</c> section 2): production
+        /// its own store, and couriers at their stations leave for their routes; then the Chronicle completes the goals the second meets and
+        /// opens the next chapter when one is done (section 20). There is no offline cap (<c>04</c> section 2): production
         /// stops on its own when stores fill or inputs run out, and couriers stop when their stamina does. Timers run for the whole window, and
         /// the clock always moves by the full elapsed time. A zero-length
         /// advance only starts the cycles that can start at the clock; the caller ends every city request with one, after its mutation if any.
@@ -73,6 +74,12 @@ namespace CityBuilder.Simulation.Settlement
             var report = new SettlementReportBuilder();
             long time = start;
 
+            // The Chronicle (04 section 20) checks everything in the first pass and afterwards only what a pass changed (ChronicleTriggers).
+            ChronicleTriggers triggers = ChronicleTriggers.All;
+            int produced = 0;
+            int built = 0;
+            int researched = 0;
+
             // Each pass completes what is due, then starts, so the order of 04 section 6 holds at the clock too: a canonical city has nothing
             // due there, but a restored one may. Every event a source completes is gone afterwards, and every new timer ends at least 1 second
             // later (durations and labor are at least 1, content rule 1), so each pass moves on in time and the loop ends.
@@ -86,6 +93,15 @@ namespace CityBuilder.Simulation.Settlement
                 StartEligible(city, content, time, report, timers);
                 trips.StartBlocked(city, content, time);
                 couriers.StartWalks(city, time);
+                triggers |= (report.ProducedChanges != produced ? ChronicleTriggers.Produced : ChronicleTriggers.None)
+                    | (report.BuildingChanges != built ? ChronicleTriggers.Buildings : ChronicleTriggers.None)
+                    | (report.ResearchChanges != researched ? ChronicleTriggers.Research : ChronicleTriggers.None);
+                if (triggers != ChronicleTriggers.None)
+                {
+                    ChronicleProgress.Update(city, content, time, report, triggers);
+                    (produced, built, researched) = (report.ProducedChanges, report.BuildingChanges, report.ResearchChanges);
+                    triggers = ChronicleTriggers.None;
+                }
 
                 long? next = NextDueAt(sources, city);
                 if (!next.HasValue || next.Value > target)

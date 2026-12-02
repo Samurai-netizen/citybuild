@@ -11,6 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
+- [BL-20261201-01 · M1-04 · The Chronicle: goals, chapters, rewards](2026/2026-12-01-01-M1-04.md) — Done
 - [BL-20261124-01 · M1-03 · The map: terrain, placement rules, land expansion](2026/2026-11-24-01-M1-03.md) — Done
 - [BL-20261123-02 · M1-02 · Full Era I content and the three new research effects](2026/2026-11-23-02-M1-02.md) — Done
 - [BL-20261123-01 · M1-01 · Design lock for Era I, style guide, master asset list](2026/2026-11-23-01-M1-01.md) — Done

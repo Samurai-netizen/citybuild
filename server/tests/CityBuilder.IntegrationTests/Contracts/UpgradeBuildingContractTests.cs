@@ -257,7 +257,7 @@ public sealed class UpgradeBuildingContractTests(ApiFactory factory) : IClassFix
     private (FakeCityStore Store, WebApplicationFactory<Program> Server) Serve(FakeTimeProvider clock)
     {
         var store = new FakeCityStore();
-        store.Add(City(ContentOf(factory)));
+        store.Add(ChronicleOpened(City(ContentOf(factory)), ContentOf(factory)));
         return (store, store.Serve(factory, clock));
     }
 

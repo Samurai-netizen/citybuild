@@ -442,6 +442,55 @@ namespace CityBuilder.Client.Tests.EditMode.Net
                 dto.Settlement);
         }
 
+        /// <summary>
+        /// The Chronicle of the answer (M1-04) is kept as the server sent it: the open chapter and each goal with its chapter, progress and
+        /// seconds, in the answer's order; the settlement's completed goals come along.
+        /// </summary>
+        [Test]
+        public void ToSnapshot_Chronicle_IsKept()
+        {
+            CitySnapshot claimed = CityTestData.Snapshot("snapshot-command-claim-goal-reward.json");
+            CitySnapshot completed = CityTestData.Snapshot("snapshot-city-goal-completed.json");
+
+            ChronicleSnapshot chronicle = claimed.Chronicle!;
+            Assert.That(chronicle.OpenChapter, Is.EqualTo(1));
+            Assert.That(chronicle.Goals.Count, Is.EqualTo(8));
+            GoalProgress cottage = chronicle.Goals[1];
+            Assert.That(
+                (cottage.Id.Value, cottage.Chapter, cottage.Current, cottage.Target, cottage.CompletedAt, cottage.ClaimedAt, cottage.IsCompleted, cottage.IsClaimed),
+                Is.EqualTo(("c1_cottage", 1, 1L, 1L, (long?)30, (long?)42, true, true)));
+            GoalProgress logs = chronicle.Goals[3];
+            Assert.That((logs.Id.Value, logs.IsCompleted, logs.IsClaimed), Is.EqualTo(("c1_logs", false, false)));
+            Assert.That(completed.Chronicle!.Goals[1].IsClaimed, Is.False);
+            Assert.That(completed.Settlement!.CompletedGoals.Select(goal => goal.Value), Is.EqualTo(new[] { "c1_cottage" }));
+            Assert.That(claimed.Settlement!.CompletedGoals, Is.Empty);
+        }
+
+        /// <summary>An answer from before the Chronicle maps with none: no Chronicle, no completed goals, no decorations.</summary>
+        [Test]
+        public void ToSnapshot_AnAnswerBeforeTheChronicle_HasNone()
+        {
+            CitySnapshot snapshot = CityTestData.Snapshot("snapshot-command-place-roads.json");
+
+            Assert.That(snapshot.Chronicle, Is.Null);
+            Assert.That(snapshot.Settlement!.CompletedGoals, Is.Empty);
+            Assert.That(snapshot.CopyCity().OwnedDecorations, Is.Empty);
+        }
+
+        /// <summary>The owned decorations of the answer (M1-04) reach the engine's city with their counts, and a copy of the city keeps them.</summary>
+        [Test]
+        public void ToSnapshot_Decorations_ReachTheCity()
+        {
+            const string recorded = "\"decorations\":{}";
+            string text = Fixtures.Read("snapshot-command-claim-goal-reward.json");
+            Assert.That(text, Does.Contain(recorded), "the fixture changed: update this test");
+            CitySnapshotDto dto = new ApiJson().Deserialize<CitySnapshotDto>(text.Replace(recorded, "\"decorations\":{\"bench\":2,\"well\":1}"))!;
+
+            CityState city = SnapshotMapper.ToSnapshot(dto).Value!.CopyCity();
+
+            Assert.That(city.OwnedDecorations.Select(pair => (pair.Key.Value, pair.Value)), Is.EqualTo(new[] { ("bench", 2L), ("well", 1L) }));
+        }
+
         /// <summary>Quantities as the answer writes them: item id to quantity; none for null.</summary>
         private static Dictionary<string, long> Amounts(IReadOnlyDictionary<ItemId, long>? amounts)
         {

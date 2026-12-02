@@ -58,5 +58,13 @@ namespace CityBuilder.Client.Net
         /// <summary>The bridge (M1-03); <c>null</c> when the answer has none, and then left out.</summary>
         [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
         public ContentBridgeDto? Bridge { get; private set; }
+
+        /// <summary>The decorations by id (M1-04); <c>null</c> when the answer has none (content without a Chronicle), and then left out.</summary>
+        [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
+        public List<ContentDecorationDto>? Decorations { get; private set; }
+
+        /// <summary>The Chronicle's chapters by number (M1-04); <c>null</c> when the answer has none, and then left out.</summary>
+        [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
+        public List<ContentChapterDto>? Chapters { get; private set; }
     }
 }

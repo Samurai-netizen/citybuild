@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Chronicle;
 using CityBuilder.Client.Presentation.Research;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
@@ -52,6 +53,12 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
         /// <summary>The heading of the finished research.</summary>
         public const string ResearchHeading = "Research";
 
+        /// <summary>The heading of the Chronicle goals completed while away (M1-04).</summary>
+        public const string ChronicleHeading = "Chronicle";
+
+        /// <summary>What follows a completed goal's sentence: its reward waits in the Chronicle.</summary>
+        private const string RewardReadySuffix = " — reward ready";
+
         /// <summary>Seconds in a minute and in an hour: units of time, not game numbers.</summary>
         private const long SecondsPerMinute = 60;
 
@@ -69,7 +76,7 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
         /// <summary>The title, such as <c>While you were away (7 h 12 m)</c>.</summary>
         public string Title { get; }
 
-        /// <summary>The blocks that have something to say, in the order produced, used, buildings, research; empty when nothing happened.</summary>
+        /// <summary>The blocks that have something to say, in the order produced, used, moved, delivered, couriers, buildings, research, Chronicle; empty when nothing happened.</summary>
         public IReadOnlyList<WelcomeBackSection> Sections { get; }
 
         /// <summary>Whether the report offers <see cref="ReenergizeText"/>: a courier spent stamina or got tired while the player was away.</summary>
@@ -121,6 +128,7 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
             AddSection(sections, CouriersHeading, CourierLines(content, city, settlement, snapshot.Clock));
             AddSection(sections, BuildingsHeading, BuildingLines(content, city, settlement.CompletedBuildings));
             AddSection(sections, ResearchHeading, ResearchLines(content, settlement.CompletedResearch));
+            AddSection(sections, ChronicleHeading, GoalLines(content, settlement.CompletedGoals));
             bool canReenergize = settlement.CourierSeconds > 0 || settlement.TiredCouriers.Count > 0;
             return new WelcomeBackModel("While you were away (" + Duration(settlement.ElapsedSeconds) + ")", sections, canReenergize);
         }
@@ -225,6 +233,18 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
 
                 string effect = ResearchEffectText.Of(content, definition);
                 lines.Add(effect.Length == 0 ? definition.Name : definition.Name + " — " + effect);
+            }
+
+            return lines;
+        }
+
+        /// <summary><c>Build a Cottage — reward ready</c> for each goal completed while away (M1-04); the id of a goal the content does not know.</summary>
+        private static List<string> GoalLines(GameContent content, IReadOnlyList<GoalId> completed)
+        {
+            var lines = new List<string>(completed.Count);
+            foreach (GoalId id in completed)
+            {
+                lines.Add(content.TryGetGoal(id, out GoalDefinition? goal) ? GoalText.Of(content, goal) + RewardReadySuffix : id.Value);
             }
 
             return lines;

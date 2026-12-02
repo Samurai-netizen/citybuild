@@ -71,6 +71,10 @@ public static class CityMapping
             NextTripId = state.NextTripId,
             NextLineId = state.NextLineId,
             NextQueuedOrder = state.NextQueuedOrder,
+            ChronicleChapter = checked((short)state.Chronicle.OpenChapter),
+            OrdersFulfilled = state.Chronicle.OrdersFulfilled,
+            CaravansFulfilled = state.Chronicle.CaravansFulfilled,
+            TownNamed = state.Chronicle.TownNamed,
             ResearchId = active?.Id.Value,
             ResearchStartedAt = active?.StartedAt,
             ResearchEndsAt = active?.EndsAt,
@@ -182,7 +186,32 @@ public static class CityMapping
             })))
             .ToList();
 
-        return new CityRows(cityRow, buildings, stores, projectNeeds, research, researchNeeds, roads, trips, couriers, courierLoads, routeActions, deliveryLines);
+        ChronicleState chronicle = state.Chronicle;
+        var goals = chronicle.Goals
+            .Select(goal => new CityGoalRow { CityId = city.CityId, GoalId = goal.Id.Value, CompletedAt = goal.CompletedAt, ClaimedAt = goal.ClaimedAt })
+            .ToList();
+        // The baseline is a copy of the produced counters when a chapter opened, and they never go down, so every baseline item has a counter.
+        var counters = chronicle.Produced
+            .Select(produced => new CityChronicleCounterRow
+            {
+                CityId = city.CityId,
+                ItemId = produced.Key.Value,
+                Produced = produced.Value,
+                Baseline = chronicle.Baseline.TryGetValue(produced.Key, out long baseline) ? baseline : 0,
+            })
+            .ToList();
+        if (chronicle.Baseline.Keys.Any(item => !chronicle.Produced.ContainsKey(item)))
+        {
+            throw new InvalidOperationException($"The Chronicle of city {city.CityId} has a baseline for an item it never produced.");
+        }
+
+        var decorations = state.OwnedDecorations
+            .Select(decoration => new CityDecorationRow { CityId = city.CityId, DecorationId = decoration.Key.Value, Count = decoration.Value })
+            .ToList();
+
+        return new CityRows(
+            cityRow, buildings, stores, projectNeeds, research, researchNeeds, roads, trips, couriers, courierLoads, routeActions, deliveryLines,
+            goals, counters, decorations);
     }
 
     /// <summary>The city the rows describe, with its engine state built from them.</summary>
@@ -217,7 +246,9 @@ public static class CityMapping
                 rows.DeliveryLines.Select(row => new DeliveryLine(
                     row.LineId, row.StationId, row.Slot, row.SourceId, row.TargetId, new ItemId(row.ItemId), row.Quantity)),
                 city.NextLineId,
-                city.NextQueuedOrder);
+                city.NextQueuedOrder,
+                ToChronicle(rows),
+                rows.Decorations.Select(row => new KeyValuePair<DecorationId, long>(new DecorationId(row.DecorationId), row.Count)));
             IEnumerable<KeyValuePair<ResearchId, long>> completedAt =
                 rows.Research.Select(row => new KeyValuePair<ResearchId, long>(new ResearchId(row.ResearchId), row.CompletedAt));
 
@@ -493,6 +524,22 @@ public static class CityMapping
         _ => throw new ArgumentException($"Trip {row.TripId} has the leg '{row.Leg}', which no trip has."),
     };
 
+    /// <summary>
+    /// The city's Chronicle from its <c>cities</c> columns and its goal and counter rows (M1-04): a baseline of 0 is no baseline, as the engine
+    /// keeps only quantities above 0.
+    /// </summary>
+    /// <param name="rows">The city's rows.</param>
+    /// <returns>The Chronicle.</returns>
+    private static ChronicleState ToChronicle(CityRows rows) =>
+        new(
+            rows.City.ChronicleChapter,
+            rows.Goals.Select(row => new GoalRecord(new GoalId(row.GoalId), row.CompletedAt, row.ClaimedAt)),
+            rows.ChronicleCounters.Select(row => new KeyValuePair<ItemId, long>(new ItemId(row.ItemId), row.Produced)),
+            rows.ChronicleCounters.Where(row => row.Baseline > 0).Select(row => new KeyValuePair<ItemId, long>(new ItemId(row.ItemId), row.Baseline)),
+            rows.City.OrdersFulfilled,
+            rows.City.CaravansFulfilled,
+            rows.City.TownNamed);
+
     /// <summary>Checks that every child row belongs to the city row.</summary>
     /// <param name="rows">The city's rows.</param>
     /// <exception cref="InvalidOperationException">A child row names another city.</exception>
@@ -509,7 +556,10 @@ public static class CityMapping
             && rows.Couriers.All(row => row.CityId == cityId)
             && rows.CourierLoads.All(row => row.CityId == cityId)
             && rows.RouteActions.All(row => row.CityId == cityId)
-            && rows.DeliveryLines.All(row => row.CityId == cityId);
+            && rows.DeliveryLines.All(row => row.CityId == cityId)
+            && rows.Goals.All(row => row.CityId == cityId)
+            && rows.ChronicleCounters.All(row => row.CityId == cityId)
+            && rows.Decorations.All(row => row.CityId == cityId);
         if (!allOwn)
         {
             throw new InvalidOperationException($"The rows of city {cityId} include a row of another city.");

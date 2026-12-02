@@ -130,7 +130,7 @@ public sealed class StructuralEqualityTests
     public void Sum_NoReports_IsZeroAndEmpty()
     {
         Assert.Equal(
-            [("elapsedSeconds", "0"), ("completedBuildings", ""), ("completedResearch", ""), ("tiredCouriers", ""), ("eraChanged", "false")],
+            [("elapsedSeconds", "0"), ("completedBuildings", ""), ("completedResearch", ""), ("completedGoals", ""), ("tiredCouriers", ""), ("eraChanged", "false")],
             ReportTotals.Sum().Fields());
     }
 

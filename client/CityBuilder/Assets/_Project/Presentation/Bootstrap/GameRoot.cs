@@ -9,6 +9,7 @@ using CityBuilder.Client.Presentation.Connection;
 using CityBuilder.Client.Presentation.Feedback;
 using CityBuilder.Client.Presentation.Hud;
 using CityBuilder.Client.Presentation.Inspector;
+using CityBuilder.Client.Presentation.Chronicle;
 using CityBuilder.Client.Presentation.Research;
 using CityBuilder.Client.Presentation.Roads;
 using CityBuilder.Client.Presentation.Routes;
@@ -33,6 +34,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
     /// The menus the player opens and closes (the build menu's sheet, the inspector, the research screen, the welcome-back report) are one <see cref="MenuGroup"/>: opening one closes the others.
     /// It also shows the building inspector (<see cref="BuildingInspector"/>) for the building on the tapped tile and joins it to the command sender (<see cref="InspectorFlow"/>).
     /// It also shows the research screen (<see cref="ResearchScreen"/>) for the city's era and joins it to the command sender (<see cref="ResearchFlow"/>); it is one more member of the menu group.
+    /// It also shows the Chronicle (<see cref="ChronicleScreen"/>, <see cref="ChronicleFlow"/>, M1-04): the goal tracker under the HUD and the sheet of chapters and goals with their Claim buttons; it is one more member of the menu group.
     /// It also shows the welcome-back report (<see cref="WelcomeBackPanel"/>, <see cref="WelcomeBackFlow"/>) for any snapshot that settled five minutes or more, the first one included; the panel is one more member of the menu group.
     /// It also drives the connection monitor: it polls the city, goes quiet while the app is paused, and the status view says how the connection stands.
     /// While the connection is not good it shows a banner under the HUD with the age of the last sync and an action, or, for a game that does not match the server, a blocking screen (<see cref="ConnectionBanner"/>, <see cref="ConnectionFlow"/>).
@@ -131,6 +133,12 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>Joins the displayed city, the command sender and the research screen; null until the start has connected, or when the screen is missing.</summary>
         private ResearchFlow? _researchFlow;
 
+        /// <summary>The Chronicle's sheet and goal tracker (M1-04); null until the start has connected, or when its assets are missing.</summary>
+        private ChronicleScreen? _chronicleScreen;
+
+        /// <summary>Joins the city store, the command sender and the Chronicle (M1-04); null until the start has connected, or when the screen is missing.</summary>
+        private ChronicleFlow? _chronicleFlow;
+
         /// <summary>The welcome-back report; null until the start has connected, or when its assets are missing.</summary>
         private WelcomeBackPanel? _welcomePanel;
 
@@ -214,6 +222,12 @@ namespace CityBuilder.Client.Presentation.Bootstrap
 
         /// <summary>The research screen's flow (<c>09</c> Research screen); null until the start has connected, or when the screen is missing.</summary>
         internal ResearchFlow? ResearchFlow => _researchFlow;
+
+        /// <summary>The Chronicle (<c>09</c> Chronicle, M1-04); null until the start has connected, or when its assets are missing.</summary>
+        internal ChronicleScreen? ChronicleScreen => _chronicleScreen;
+
+        /// <summary>The Chronicle's flow (M1-04); null until the start has connected, or when the screen is missing.</summary>
+        internal ChronicleFlow? ChronicleFlow => _chronicleFlow;
 
         /// <summary>The welcome-back panel (<c>09</c> Welcome-back report); null until the start has connected, or when its assets are missing.</summary>
         internal WelcomeBackPanel? WelcomePanel => _welcomePanel;
@@ -326,6 +340,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             CreatePlacement(content);
             CreateInspector(content);
             CreateResearchScreen(content);
+            CreateChronicle(content);
             CreateWelcomeBack(content, timeScale);
             ShowBuildings();
             // The label and the buttons follow the monitor's state; before the monitor exists (the start) this does nothing.
@@ -346,6 +361,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _roadFlow?.Dispose();
             _inspectorFlow?.Dispose();
             _researchFlow?.Dispose();
+            _chronicleFlow?.Dispose();
             _welcomeFlow?.Dispose();
             _reenergizeFlow?.Dispose();
             if (_displayCity != null)
@@ -362,6 +378,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             DestroyView(_roadBar);
             DestroyView(_inspector);
             DestroyView(_researchScreen);
+            DestroyView(_chronicleScreen);
             DestroyView(_welcomePanel);
             DestroyView(_reenergizePrompt);
             _placement = null;
@@ -376,6 +393,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _roadFlow = null;
             _inspectorFlow = null;
             _researchFlow = null;
+            _chronicleFlow = null;
             _welcomeFlow = null;
             _reenergizePrompt = null;
             _reenergizeFlow = null;
@@ -385,6 +403,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _placementBar = null;
             _inspector = null;
             _researchScreen = null;
+            _chronicleScreen = null;
             _welcomePanel = null;
             _menus = new MenuGroup();
             _content = null;
@@ -424,6 +443,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _roadFlow?.Dispose();
             _inspectorFlow?.Dispose();
             _researchFlow?.Dispose();
+            _chronicleFlow?.Dispose();
             _welcomeFlow?.Dispose();
             _reenergizeFlow?.Dispose();
             _connectionFlow?.Dispose();
@@ -644,6 +664,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             bool hidden = (_inspector != null && _inspector.IsShown) || (_routeScreen != null && _routeScreen.IsOpen);
             _buildMenu?.SetDockHidden(hidden);
             _researchScreen?.SetDockHidden(hidden);
+            _chronicleScreen?.SetDockHidden(hidden);
         }
 
         /// <summary>
@@ -665,6 +686,29 @@ namespace CityBuilder.Client.Presentation.Bootstrap
 
             var flow = _researchFlow = new ResearchFlow(content, _commandSender, _researchScreen, destroyCancellationToken);
             _researchScreen.Opened += _menus.Join(flow.Close).NotifyOpened;
+            _world!.IsPointerOverUi = IsOverUi;
+        }
+
+        /// <summary>
+        /// Shows the Chronicle (M1-04), joins it to the command sender, the city store and the menu group (OD-16), and makes the ground leave a
+        /// press on it to it. The claim moment plays placeholders until M1-08. Does nothing when there is no command sender yet; the screen logs
+        /// an error and stays null when its assets are missing.
+        /// </summary>
+        private void CreateChronicle(GameContent content)
+        {
+            if (_commandSender == null)
+            {
+                return;
+            }
+
+            _chronicleScreen = ChronicleScreen.Create(transform);
+            if (_chronicleScreen == null)
+            {
+                return;
+            }
+
+            var flow = _chronicleFlow = new ChronicleFlow(content, _commandSender, _cityStore, _chronicleScreen, new PlaceholderClaimHooks(), destroyCancellationToken);
+            _chronicleScreen.Opened += _menus.Join(flow.Close).NotifyOpened;
             _world!.IsPointerOverUi = IsOverUi;
         }
 
@@ -715,6 +759,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 || (_roadBar != null && _roadBar.IsOverUi(screenPosition))
                 || (_inspector != null && _inspector.IsOverUi(screenPosition))
                 || (_researchScreen != null && _researchScreen.IsOverUi(screenPosition))
+                || (_chronicleScreen != null && _chronicleScreen.IsOverUi(screenPosition))
                 || (_welcomePanel != null && _welcomePanel.IsOverUi(screenPosition))
                 || (_reenergizePrompt != null && _reenergizePrompt.IsOverUi(screenPosition))
                 || (_connectionBanner != null && _connectionBanner.IsOverUi(screenPosition));
@@ -751,6 +796,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _roads?.SetCommandAvailability(availability);
             _inspectorFlow?.SetCommandAvailability(availability);
             _researchFlow?.SetCommandAvailability(availability);
+            _chronicleFlow?.SetCommandAvailability(availability);
             CityState? city = _displayCity?.Current;
             if (city != null)
             {

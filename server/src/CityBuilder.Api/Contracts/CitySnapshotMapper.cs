@@ -66,7 +66,10 @@ public static class CitySnapshotMapper
                 state.Routes.OrderBy(route => route.StationId).ThenBy(route => route.Slot).Select(ToRoute).ToArray(),
                 state.DeliveryLines.OrderBy(line => line.StationId).ThenBy(line => line.Slot).ThenBy(line => line.Id)
                     .Select(line => new SnapshotDeliveryLine(line.Id, line.StationId, line.Slot, line.SourceId, line.TargetId, line.Item.Value, line.Quantity))
-                    .ToArray()),
+                    .ToArray(),
+                ToChronicle(state, content),
+                new SortedDictionary<string, long>(
+                    state.OwnedDecorations.ToDictionary(pair => pair.Key.Value, pair => pair.Value, StringComparer.Ordinal), StringComparer.Ordinal)),
             new SnapshotSettlement(
                 settlement.ElapsedSeconds,
                 ToAmounts(settlement.Produced),
@@ -78,7 +81,38 @@ public static class CitySnapshotMapper
                 settlement.TiredCouriers.Select(tired => new SnapshotTiredCourier(tired.StationId, tired.Slot, tired.At)).ToArray(),
                 settlement.CompletedBuildings.Order().ToArray(),
                 settlement.CompletedResearch.Select(id => id.Value).Order(StringComparer.Ordinal).ToArray(),
+                settlement.CompletedGoals.Select(id => id.Value).Order(StringComparer.Ordinal).ToArray(),
                 settlement.EraChanged));
+    }
+
+    /// <summary>
+    /// The Chronicle as the snapshot shows it (M1-04): every goal of every opened chapter, by chapter, then in the content's order, with its
+    /// progress from <see cref="ChronicleQueries"/> (at most the target; a completed goal its target) and its times.
+    /// </summary>
+    /// <param name="state">The city.</param>
+    /// <param name="content">The content.</param>
+    /// <returns>The snapshot's chronicle.</returns>
+    private static SnapshotChronicle ToChronicle(CityState state, GameContent content)
+    {
+        var goals = new List<SnapshotGoal>();
+        foreach (ChapterDefinition chapter in content.Chapters.Where(chapter => chapter.Number <= state.Chronicle.OpenChapter))
+        {
+            foreach (GoalDefinition goal in chapter.Goals)
+            {
+                long target = ChronicleQueries.Target(state, content, goal);
+                if (state.Chronicle.TryGetGoal(goal.Id, out GoalRecord? record))
+                {
+                    goals.Add(new SnapshotGoal(goal.Id.Value, chapter.Number, target, target, record.CompletedAt, record.ClaimedAt));
+                }
+                else
+                {
+                    goals.Add(new SnapshotGoal(
+                        goal.Id.Value, chapter.Number, Math.Min(ChronicleQueries.Current(state, content, goal), target), target, null, null));
+                }
+            }
+        }
+
+        return new SnapshotChronicle(state.Chronicle.OpenChapter, goals);
     }
 
     /// <summary>A courier as the snapshot shows it: its state by name, its load by item id (ordinal), then origin.</summary>

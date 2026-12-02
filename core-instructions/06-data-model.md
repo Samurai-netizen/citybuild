@@ -37,7 +37,8 @@ are `bigint` city-clock seconds and worker-seconds. Quantities are `bigint`. Ite
 | `player_events` | `id bigint identity pk`, `player_id uuid`, `event_type text`, `detail text null`, `outcome text null`, `value bigint null`, `city_clock bigint`, `created_at` | `index (player_id, created_at)`, `index (event_type, detail)`; `check (city_clock >= 0)`; FK to `players`, cascade; the player metrics (CR-0009): append-only, the player's id and content ids only, never a name, token, address or request body (`07`); never read by game code (`02` rule 23); read only by the metrics report, `tools/MetricsReport`, in a read-only transaction (CR-0009-T2); `id` orders the events of one request, which share `created_at` |
 
 Ledger reasons in M0: `STARTING_GRANT`, `SETTLEMENT_PRODUCED`, `SETTLEMENT_CONSUMED`, `COST_PLACE`, `COST_UPGRADE`,
-`REFUND_UPGRADE`, `COST_RESEARCH`; CR-0008 adds `COST_ROAD` (part D), `SETTLEMENT_DELIVERED` and `SETTLEMENT_REFUNDED` (part E; below). `DEV_ADJUST` is written only by the developer's goods script of the server panel (`server-panel/goods.sql`, CR-0006) on the dev database,
+`REFUND_UPGRADE`, `COST_RESEARCH`; CR-0008 adds `COST_ROAD` (part D), `SETTLEMENT_DELIVERED` and `SETTLEMENT_REFUNDED` (part E; below);
+M1-04 adds `REWARD_GOAL` (a claimed Chronicle goal's coins, positive, `ref_type` `command`, `ref_id` the request id). `DEV_ADJUST` is written only by the developer's goods script of the server panel (`server-panel/goods.sql`, CR-0006) on the dev database,
 never by the server (`ref_type` `dev-panel`, `ref_id` the mode: add, remove or set); the delta is the change really made. Later: `MARKET_ESCROW`, `MARKET_PROCEEDS`, `MARKET_FEE`, `MAILBOX_DELIVERY`, `ERA_CHARTER`.
 A settlement writes, per item in ordinal order, one `SETTLEMENT_PRODUCED` row (its total output), one `SETTLEMENT_REFUNDED` row (inputs
 given back when an upgrade started at its last delivery), one `SETTLEMENT_CONSUMED` row (its total input, negative) and one
@@ -60,6 +61,10 @@ labor, city totals, a building's project.
 | `city_couriers` (built) | `(city_id, station_id, slot) pk`, `state text`, `to_stop smallint`, `departed_at bigint null`, `arrives_at bigint null`, `stamina_seconds bigint`, `waits_at int null` (M1-03) | `waits_at` is set exactly in the state `Blocked`: the building the courier waits at for a path (migration `BlockedWalkers`); `slot >= 1`, `to_stop >= 0`, `stamina_seconds >= 0`, a walk has both times (`departed_at >= 0`, `arrives_at > departed_at`) or neither; `state` is the API's spelling; the times are set exactly while walking or returning; FK `(city_id, station_id)` to `city_buildings`, cascade |
 | `city_courier_loads` (built) | `(city_id, station_id, slot, item_id, from_building_id) pk`, `quantity bigint` | `quantity > 0`; FK to `city_couriers`, cascade; `from_building_id` gets the goods back when the courier is stopped (no FK; the engine checks it names a building of the city) |
 | `city_delivery_lines` (built, amendment 1) | `(city_id, station_id, slot, line_id) pk`, `source_id int`, `target_id int`, `item_id text`, `quantity bigint` | `quantity > 0`, `source_id <> target_id`, `slot >= 1`; `line_id` is unique in the city (given out by `cities.next_line_id`; no index of its own checks it); FK `(city_id, station_id, slot)` to `city_couriers`, cascade (the key's first columns, so no index of its own); a courier runs its lines in `line_id` order; the row goes when the line ends or is cancelled; `cities.next_line_id int` (default 1, `>= 1`) gives the ids (migration `AddDeliveryLines`) |
+| `cities` + Chronicle columns (built, M1-04) | `chronicle_chapter smallint`, `orders_fulfilled bigint`, `caravans_fulfilled bigint`, `town_named boolean` (defaults 0, 0, 0, false) | `chronicle_chapter >= 0`, `orders_fulfilled >= 0`, `caravans_fulfilled >= 0`; the open chapter and the Chronicle's counters (`04` §20); a city stored before M1-04 keeps chapter 0 until its next settle opens chapter 1 (migration `AddChronicle`) |
+| `city_goals` (built, M1-04) | `(city_id, goal_id) pk`, `completed_at bigint`, `claimed_at bigint null` | `completed_at >= 0`, `claimed_at is null or claimed_at >= completed_at`; one row per completed goal, never deleted; `claimed_at` is set once, by `claim-goal-reward`; FK to `cities`, cascade |
+| `city_chronicle_counters` (built, M1-04) | `(city_id, item_id) pk`, `produced bigint`, `baseline bigint` | `produced >= 1`, `baseline >= 0 and baseline <= produced`; what the city's cycles made of the item since the Chronicle began, and that counter when the open chapter opened; a row only for an item made; FK to `cities`, cascade |
+| `city_decorations` (built, M1-04) | `(city_id, decoration_id) pk`, `count bigint` | `count >= 1`; the decorations the city owns and has not placed (M1-06 places them); FK to `cities`, cascade |
 | `city_route_actions` (built) | `(city_id, station_id, slot, stop_index, action_index) pk`, `building_id int`, `kind text`, `item_id text`, `amount text` | `slot >= 1`, indices from 0, `kind in ('take', 'put')`; a route is its actions in order, its stops without a gap; every action of one stop names the same building (the mapping checks both on load); `amount` as the API writes it (`05`); FK `(city_id, station_id)` to `city_buildings`, cascade; a slot's route may outlive its courier |
 
 - **Ledger (CR-0008):** `balance_after` is the item's **city total** (`04` §16). Coins go through the purse: `COST_*` rows are coins only.
@@ -92,7 +97,8 @@ labor, city totals, a building's project.
 A column without `null` in the table is `NOT NULL`; `ledger_entries.ref_type` and `ref_id` are nullable too (a `STARTING_GRANT` has no
 reference). `players.id` and `cities.id` are set by the application; `ledger_entries.id` and `player_events.id` are the only identities.
 
-**Foreign keys:** `cities.player_id` → `players`; `city_buildings`, `city_research`, `city_research_needs`, `city_roads` and `city_trips` →
+**Foreign keys:** `cities.player_id` → `players`; `city_buildings`, `city_research`, `city_research_needs`, `city_roads`, `city_trips`,
+`city_goals`, `city_chronicle_counters` and `city_decorations` →
 `cities`, `city_stores`, `city_project_needs`, `city_couriers` and `city_route_actions` → `city_buildings`, `city_courier_loads` and
 `city_delivery_lines` → `city_couriers`, with `ON DELETE CASCADE`
 (the city owns its state); `ledger_entries.city_id` → `cities` and `command_receipts.player_id` → `players` with `ON DELETE RESTRICT` (the audit
@@ -109,7 +115,7 @@ BEGIN
   SELECT * FROM cities WHERE player_id = @p FOR UPDATE      -- serializes all writes to this city
   (command) SELECT receipt → replay or conflict, then ROLLBACK
   load city_buildings, city_stores, city_project_needs, city_research, city_research_needs, city_roads, city_trips,
-       city_couriers, city_courier_loads, city_route_actions, city_delivery_lines
+       city_couriers, city_courier_loads, city_route_actions, city_delivery_lines, city_goals, city_chronicle_counters, city_decorations
   settle → mutate (if command) → zero-length advance
   UPDATE cities SET …, state_version = state_version + 1 WHERE id = @c AND state_version = @v
   upsert buildings, upsert stores, merge needs, research needs, roads and trips (insert, update, delete), insert research completions,

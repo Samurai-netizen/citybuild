@@ -68,12 +68,16 @@ namespace CityBuilder.Simulation.Content
         /// <summary>Reads the map, the bridge and the sites (M1-03).</summary>
         private readonly MapReader _map;
 
+        /// <summary>Reads the decorations and the Chronicle (M1-04).</summary>
+        private readonly ChronicleReader _chronicle;
+
         /// <summary>Creates a reader that reports into the factory's error list.</summary>
         public ContentReader(ContentErrorList errors)
         {
             _errors = errors;
             _fields = new FieldReader(errors);
             _map = new MapReader(errors, _fields);
+            _chronicle = new ChronicleReader(errors, _fields);
         }
 
         /// <summary>The draft, or null when the data had shape errors (all of them are in the error list).</summary>
@@ -97,12 +101,14 @@ namespace CityBuilder.Simulation.Content
 
             MapDefinition? map = _map.ReadMap(data.Map, rules);
             BridgeDefinition? bridge = _map.ReadBridge(data.Bridge);
+            List<DecorationDefinition> decorations = _chronicle.ReadDecorations(data.Decorations);
+            List<ChapterDefinition> chapters = _chronicle.ReadChapters(data.Chapters);
             if (_errors.Count > 0 || rules is null || startingCity is null)
             {
                 return null;
             }
 
-            return new ContentDraft(version, rules, startingCity, eras, items, buildings, research, roadLevels, amountPresets, map, bridge);
+            return new ContentDraft(version, rules, startingCity, eras, items, buildings, research, roadLevels, amountPresets, map, bridge, decorations, chapters);
         }
 
         /// <summary>Reports a missing required object (such as <c>rules</c>) and returns null for it.</summary>
