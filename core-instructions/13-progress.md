@@ -5,11 +5,11 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** AWAITING OWNER <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
+- **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** M1-05 Merchant orders and the daily caravan · branch `task/M1-05-merchant-orders` · log `docs/build-log/2026/2026-12-02-01-M1-05.md`
-- **Part / step:** before part A (parts: A engine generator · B commands · C client); [PLAN] write-ahead done
+- **Part / step:** part A (engine generator), tests first (parts: A engine generator · B commands · C client); plan approved 2026-12-02
 - **Last completed:** M1-04 The Chronicle (PR #107, merged 2026-12-02).
-- **Next step:** wait for the owner's approval of the plan and answers (build log Session 1), record them under Owner input, then part A tests first.
+- **Next step:** part A: red tests for the generator and the board (test list in the build log), then the code.
 - **Open questions for the owner:** 13 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:**   the owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
