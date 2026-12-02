@@ -70,6 +70,81 @@ public sealed class CityMappingTests
         Assert.Contains(CityId.ToString(), error.Message, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// The traded sample city (M1-05) comes back from its rows with every value equal: the board's values in the <c>cities</c> row, one
+    /// <c>city_orders</c> row per slot (an order, or empty with its refill second) and one for the caravan (slot −1), and one
+    /// <c>city_order_goods</c> row per good of an order.
+    /// </summary>
+    [Fact]
+    public void ToAggregate_OfToRows_GivesTheSameBoard()
+    {
+        CityRows rows = CityMapping.ToRows(Traded());
+
+        Assert.Equal(Describe(Traded()), Describe(CityMapping.ToAggregate(rows)));
+        Assert.Equal(
+            (-7L, 1_789_999_580L, true, 7L, (long?)86_400, 2L),
+            (rows.City.OrderSeed, rows.City.ClockOriginUnix, rows.City.OrdersOpen, rows.City.NextOrderNumber, rows.City.NextCaravanAt, rows.City.CaravansArrived));
+        Assert.Equal(
+            ["-1 #2 river_trader 540@350 bench", "0 #4 woodmonger 52@300 ", "1 empty until 900", "2 #6 quartermaster 60@400 "],
+            rows.Orders.Select(row => row.OrderNumber is null
+                ? $"{row.Slot} empty until {row.RefillAt}"
+                : $"{row.Slot} #{row.OrderNumber} {row.MerchantId} {row.Price}@{row.CreatedAt} {row.DecorationId}"));
+        Assert.Equal(
+            [(-1, "logs", 60L), (-1, "planks", 30L), (0, "logs", 20L), (2, "logs", 10L), (2, "planks", 5L)],
+            rows.OrderGoods.Select(row => ((int)row.Slot, row.ItemId, row.Quantity)));
+    }
+
+    /// <summary>A city whose board never opened writes its seed and clock origin, the board closed, and no order rows.</summary>
+    [Fact]
+    public void ToRows_ClosedBoard_WritesSeedOriginAndNoRows()
+    {
+        CityRows rows = CityMapping.ToRows(Full());
+
+        Assert.Equal((false, 1L, (long?)null, 0L), (rows.City.OrdersOpen, rows.City.NextOrderNumber, rows.City.NextCaravanAt, rows.City.CaravansArrived));
+        Assert.Empty(rows.Orders);
+        Assert.Empty(rows.OrderGoods);
+        Assert.Equal(Describe(Full()), Describe(CityMapping.ToAggregate(rows)));
+    }
+
+    /// <summary>
+    /// Goods for an empty slot, an order without goods, a slot beyond the others (slots are 0, 1, 2, … with no gap), or a caravan above the
+    /// caravans arrived: the load fails with the city named (M1-05).
+    /// </summary>
+    /// <param name="breakage">Which row is broken.</param>
+    [Theory]
+    [InlineData("goods for an empty slot")]
+    [InlineData("order without goods")]
+    [InlineData("gap in the slots")]
+    [InlineData("caravan above arrived")]
+    public void ToAggregate_BrokenOrderRow_Throws(string breakage)
+    {
+        CityRows rows = CityMapping.ToRows(Traded());
+        switch (breakage)
+        {
+            case "goods for an empty slot":
+                rows.OrderGoods[2].Slot = 1;
+                break;
+            case "order without goods":
+                rows.Orders[2].OrderNumber = 5;
+                rows.Orders[2].MerchantId = "woodmonger";
+                rows.Orders[2].Price = 1;
+                rows.Orders[2].CreatedAt = 1;
+                rows.Orders[2].RefillAt = null;
+                break;
+            case "gap in the slots":
+                rows.Orders[3].Slot = 3;
+                rows.OrderGoods[3].Slot = 3;
+                rows.OrderGoods[4].Slot = 3;
+                break;
+            default:
+                rows.City.CaravansArrived = 1;
+                break;
+        }
+
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => CityMapping.ToAggregate(rows));
+        Assert.Contains(CityId.ToString(), error.Message, StringComparison.Ordinal);
+    }
+
     /// <summary>A city whose Chronicle never opened (stored before M1-04) has chapter 0 and no Chronicle rows, and comes back the same.</summary>
     [Fact]
     public void ToRows_CityWithoutChronicle_WritesChapterZeroAndNoRows()

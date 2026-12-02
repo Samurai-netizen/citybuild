@@ -255,12 +255,41 @@ internal static class SampleCities
         return new CityAggregate(CityId, PlayerId, state, [], 1_790_000_000, 4, "content-1");
     }
 
+    /// <summary>
+    /// A city with an open order board (M1-05): seed −7, clock origin 1 789 999 580; slot 0 holds order 4 (forester, 20 logs, 52 coins, at
+    /// 300), slot 1 is empty until 900, slot 2 holds order 6 (quartermaster, 5 planks and 10 logs, 60 coins, at 400); the next order is 7;
+    /// caravan 2 is in town (river trader, 30 planks and 60 logs, 540 coins, the bench, at 350), the next arrives at 86 400, two have arrived.
+    /// </summary>
+    public static CityAggregate Traded()
+    {
+        var board = new OrderBoard(
+            -7,
+            1_789_999_580,
+            true,
+            [
+                new OrderSlot(new MerchantOrder(4, new MerchantId("woodmonger"), Goods(("logs", 20)), 52, 300)),
+                new OrderSlot(900),
+                new OrderSlot(new MerchantOrder(6, new MerchantId("quartermaster"), Goods(("logs", 10), ("planks", 5)), 60, 400)),
+            ],
+            7,
+            new MerchantOrder(2, new MerchantId("river_trader"), Goods(("logs", 60), ("planks", 30)), 540, 350, new DecorationId("bench")),
+            86_400,
+            2);
+        var state = new CityState(Clock, 1, 1, 40, [], [], activeResearch: null, orders: board);
+        return new CityAggregate(CityId, PlayerId, state, [], 1_790_000_000, 5, "content-1");
+    }
+
     /// <summary>A new city: clock 0, era 1, no coins, buildings or research, state version 0.</summary>
     public static CityAggregate Empty()
     {
         var state = new CityState(0, 1, 1, 0, [], [], activeResearch: null);
         return new CityAggregate(CityId, PlayerId, state, [], 1_790_000_000, 0, "content-1");
     }
+
+    /// <summary>One order as text: number, merchant, goods, price, second and decoration.</summary>
+    private static string Card(MerchantOrder order) =>
+        $"#{order.Number} {order.Merchant} " + string.Join(" ", order.Goods.Select(good => $"{good.Item}={good.Quantity}")) +
+        $" for {order.Price} at {order.CreatedAt} decoration {order.Decoration}";
 
     /// <summary>Every stored value of the city as text, field by field.</summary>
     /// <param name="city">The city.</param>
@@ -294,6 +323,10 @@ internal static class SampleCities
                 $"named {state.Chronicle.TownNamed} produced {Text(state.Chronicle.Produced)} baseline {Text(state.Chronicle.Baseline)}",
             "goals " + string.Join(", ", state.Chronicle.Goals.Select(goal => $"{goal.Id}@{goal.CompletedAt}/{goal.ClaimedAt}")),
             "decorations " + string.Join(", ", state.OwnedDecorations.Select(pair => $"{pair.Key}={pair.Value}")),
+            $"orders seed {state.Orders.Seed} origin {state.Orders.ClockOriginUnixSec} open {state.Orders.IsOpen} next {state.Orders.NextOrderNumber} " +
+                $"caravan next {state.Orders.NextCaravanAt} arrived {state.Orders.CaravansArrived}",
+            .. state.Orders.Slots.Select((slot, index) => $"slot {index} " + (slot.Order is null ? $"empty until {slot.RefillAt}" : Card(slot.Order))),
+            "caravan " + (state.Orders.Caravan is null ? "none" : Card(state.Orders.Caravan)),
         ];
         return string.Join("\n", lines);
     }
