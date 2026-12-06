@@ -283,7 +283,7 @@ public sealed class ContentContractTests(ApiFactory factory) : IClassFixture<Api
             """{"id":"woodmonger","name":"Hob the Woodmonger","items":["logs","planks"]}""",
             orders["merchants"]![0]!.ToJsonString());
         Assert.Equal(
-            """{"fromChapter":1,"merchants":["woodmonger"],"kinds":{"min":1,"max":1},"amounts":{"logs":{"min":10,"max":30}},"markupPermille":""" +
+            """{"fromChapter":1,"merchants":["woodmonger"],"kinds":{"min":1,"max":1},"amounts":{"logs":{"min":10,"max":30},"planks":{"min":10,"max":30}},"markupPermille":""" +
             """{"min":1300,"max":1500},"refillSeconds":1200}""",
             orders["tiers"]![0]!.ToJsonString());
     }

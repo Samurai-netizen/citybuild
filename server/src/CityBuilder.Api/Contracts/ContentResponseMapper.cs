@@ -38,8 +38,43 @@ public static class ContentResponseMapper
                 chapter.Number,
                 chapter.Name,
                 chapter.Goals.Select(goal => new ContentGoal(
-                    goal.Id.Value, goal.Advisor, ToCondition(goal.Condition), goal.Coins, goal.Decoration?.Value)).ToArray())).ToArray());
+                    goal.Id.Value, goal.Advisor, ToCondition(goal.Condition), goal.Coins, goal.Decoration?.Value)).ToArray())).ToArray(),
+            content.Orders is null ? null : ToOrders(content.Orders));
     }
+
+    /// <summary>The merchant orders in their content-file form (M1-05): lists in the content's order, item maps by item id.</summary>
+    /// <param name="orders">The content's orders.</param>
+    /// <returns>The <c>orders</c> object.</returns>
+    private static ContentOrders ToOrders(OrdersDefinition orders) =>
+        new(
+            orders.Building.Value,
+            orders.Slots,
+            orders.DaySeconds,
+            orders.DayStartSecond,
+            orders.ShapeBudget,
+            ToAmounts(orders.Prices),
+            orders.Merchants.Select(merchant => new ContentMerchant(merchant.Id.Value, merchant.Name, merchant.Items.Select(item => item.Value).ToArray())).ToArray(),
+            orders.Mixer.Value,
+            orders.Tiers.Select(tier => new ContentOrderTier(
+                tier.FromChapter,
+                tier.Merchants.Select(merchant => merchant.Value).ToArray(),
+                ToRange(tier.Kinds),
+                new SortedDictionary<string, ContentRange>(
+                    tier.Amounts.ToDictionary(amount => amount.Item.Value, amount => ToRange(amount.Range), StringComparer.Ordinal), StringComparer.Ordinal),
+                ToRange(tier.MarkupPermille),
+                tier.RefillSeconds)).ToArray(),
+            new ContentCaravan(
+                orders.Caravan.Merchant.Value,
+                ToRange(orders.Caravan.Kinds),
+                orders.Caravan.AmountFactor,
+                orders.Caravan.MarkupPermille,
+                orders.Caravan.DecorationEvery,
+                orders.Caravan.Decorations.Select(decoration => decoration.Value).ToArray()));
+
+    /// <summary>A range in its content-file form.</summary>
+    /// <param name="range">The range.</param>
+    /// <returns>The <c>{ min, max }</c> object.</returns>
+    private static ContentRange ToRange(ValueRange range) => new(range.Min, range.Max);
 
     /// <summary>
     /// A goal's condition in its content-file form (M1-04): the kind's wire name and only the fields the kind uses, so the client's factory
