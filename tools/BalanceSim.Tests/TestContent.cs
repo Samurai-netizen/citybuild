@@ -11,6 +11,9 @@ internal static class TestContent
 
     /// <summary>The content of <c>server/content/mvp-content.json</c>, through the server's strict loader.</summary>
     public static GameContent Mvp { get; } = ContentFileLoader.Load(Path.Combine(Root, "server", "content", "mvp-content.json"));
+
+    /// <summary>The content of <c>server/content/era1-content.json</c> (M1), through the server's strict loader.</summary>
+    public static GameContent Era1 { get; } = ContentFileLoader.Load(Path.Combine(Root, "server", "content", "era1-content.json"));
 }
 
 /// <summary>A new empty temporary folder, deleted with everything in it when the test disposes it.</summary>
