@@ -80,6 +80,8 @@ public static class LedgerMapping
         LedgerReason.SettlementDelivered => "SETTLEMENT_DELIVERED",
         LedgerReason.SettlementRefunded => "SETTLEMENT_REFUNDED",
         LedgerReason.RewardGoal => "REWARD_GOAL",
+        LedgerReason.OrderGoods => "ORDER_GOODS",
+        LedgerReason.OrderPayment => "ORDER_PAYMENT",
         _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "Not a defined ledger reason."),
     };
 

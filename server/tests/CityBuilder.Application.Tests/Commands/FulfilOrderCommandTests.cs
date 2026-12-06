@@ -118,8 +118,8 @@ public sealed class FulfilOrderCommandTests
         Assert.Equal(ruleResult.ToString(), commandResult.ToString());
         Assert.Equal(Describe(byRule), Describe(byCommand));
         Assert.Equal(
-            (byRule.Purse, byRule.Orders.Slots.Select(item => item.RefillAt), byRule.Orders.Caravan?.Number),
-            (byCommand.Purse, byCommand.Orders.Slots.Select(item => item.RefillAt), byCommand.Orders.Caravan?.Number));
+            (byRule.Purse, string.Join(",", byRule.Orders.Slots.Select(item => item.RefillAt)), byRule.Orders.Caravan?.Number),
+            (byCommand.Purse, string.Join(",", byCommand.Orders.Slots.Select(item => item.RefillAt)), byCommand.Orders.Caravan?.Number));
     }
 
     /// <summary>
