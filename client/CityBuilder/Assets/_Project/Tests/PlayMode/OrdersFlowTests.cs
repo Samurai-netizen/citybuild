@@ -10,6 +10,7 @@ using CityBuilder.Client.Presentation.Orders;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
+using CityBuilder.Simulation.Settlement;
 using CityBuilder.Simulation.State;
 using NUnit.Framework;
 using UnityEngine;

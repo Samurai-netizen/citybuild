@@ -65,6 +65,9 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>Whether the Send trip button is shown: the building is built and its store holds at least one good (CR-0008).</summary>
         public bool HasSendTrip { get; private set; }
 
+        /// <summary>Whether the Order board button is shown: a finished building of the content's order building type (M1-05). It sends nothing, so it works offline.</summary>
+        public bool HasOrderBoard { get; private set; }
+
         /// <summary>One line per courier of a courier station: slot, state, stamina and route summary (CR-0008); empty for other buildings.</summary>
         public string CouriersText { get; private set; } = string.Empty;
 
@@ -212,6 +215,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                 Queues = QueuesFor(content, city, building),
                 HasReenergize = NeedsReenergize(content, city, building, level),
                 HasSendTrip = hasGoods,
+                HasOrderBoard = content.Orders != null && building.TypeId == content.Orders.Building && building.IsBuilt,
                 CanSendTrip = hasGoods && availability.IsAllowed,
                 IsWorkersPending = pendingTarget.HasValue,
                 IsUpgradePending = upgradePending,
@@ -247,6 +251,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                 && SameQueues(Queues, other.Queues)
                 && HasReenergize == other.HasReenergize
                 && HasSendTrip == other.HasSendTrip
+                && HasOrderBoard == other.HasOrderBoard
                 && CanSendTrip == other.CanSendTrip
                 && HasStepper == other.HasStepper
                 && WorkersText == other.WorkersText

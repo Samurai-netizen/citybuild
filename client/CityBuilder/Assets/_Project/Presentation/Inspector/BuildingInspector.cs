@@ -105,6 +105,9 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>The name of the Send trip button (CR-0008).</summary>
         public const string SendTripName = "inspector-send-trip";
 
+        /// <summary>The name of the Order board button of a Trading Post (M1-05).</summary>
+        public const string OrderBoardName = "inspector-order-board";
+
         /// <summary>The name of the row that holds the worker stepper.</summary>
         public const string StepperName = "inspector-stepper";
 
@@ -176,6 +179,9 @@ namespace CityBuilder.Client.Presentation.Inspector
 
         /// <summary>Raised when the player presses Send trip (only while the model allows it; CR-0008).</summary>
         public event Action? SendTripRequested;
+
+        /// <summary>Raised with the building's id when the player presses Order board (only on a finished Trading Post; M1-05).</summary>
+        public event Action<int>? OrderBoardRequested;
 
         /// <summary>Raised when the player presses Edit routes (only on a courier station with couriers; CR-0008).</summary>
         public event Action? EditRoutesRequested;
@@ -282,6 +288,15 @@ namespace CityBuilder.Client.Presentation.Inspector
             if (_model != null && _model.CanUpgrade)
             {
                 UpgradeRequested?.Invoke();
+            }
+        }
+
+        /// <summary>The player pressed Order board: what a finger on the button does, as a call. Does nothing unless the model has the button (M1-05).</summary>
+        public void PressOrderBoard()
+        {
+            if (_model != null && _model.HasOrderBoard)
+            {
+                OrderBoardRequested?.Invoke(_model.BuildingId);
             }
         }
 
@@ -396,6 +411,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             elements.Plus.clicked += PressPlus;
             elements.Upgrade.clicked += PressUpgrade;
             elements.SendTrip.clicked += PressSendTrip;
+            elements.OrderBoard.clicked += PressOrderBoard;
             elements.EditRoutes.clicked += PressEditRoutes;
             elements.Reenergize.clicked += PressReenergize;
             elements.Pause.clicked += PressPause;
@@ -457,6 +473,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             SetLine(e.PauseNote, model.PauseNote);
             e.SendTrip.style.display = model.HasSendTrip ? DisplayStyle.Flex : DisplayStyle.None;
             e.SendTrip.SetEnabled(model.CanSendTrip);
+            e.OrderBoard.style.display = model.HasOrderBoard ? DisplayStyle.Flex : DisplayStyle.None;
             e.Stepper.style.display = model.HasStepper ? DisplayStyle.Flex : DisplayStyle.None;
             e.WorkersBox.style.display = model.HasStepper ? DisplayStyle.Flex : DisplayStyle.None;
             e.Workers.text = model.WorkersText;
@@ -553,7 +570,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                 UpgradeGain = null!, UpgradeNote = null!, PauseNote = null!;
 
             /// <summary>The buttons.</summary>
-            public Button Minus = null!, Plus = null!, Upgrade = null!, SendTrip = null!, EditRoutes = null!, Reenergize = null!, Pause = null!, Close = null!;
+            public Button Minus = null!, Plus = null!, Upgrade = null!, SendTrip = null!, OrderBoard = null!, EditRoutes = null!, Reenergize = null!, Pause = null!, Close = null!;
 
             /// <summary>Finds every element in <paramref name="root"/>; null when one is missing.</summary>
             public static Elements? Find(VisualElement root)
@@ -590,6 +607,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                     Plus = root.Q<Button>(PlusName),
                     Upgrade = root.Q<Button>(UpgradeName),
                     SendTrip = root.Q<Button>(SendTripName),
+                    OrderBoard = root.Q<Button>(OrderBoardName),
                     EditRoutes = root.Q<Button>(EditRoutesName),
                     Reenergize = root.Q<Button>(ReenergizeName),
                     Pause = root.Q<Button>(PauseName),
@@ -601,7 +619,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                     && found.Needs != null && found.Trips != null && found.Couriers != null && found.Workers != null && found.Preview != null && found.StepperNote != null
                     && found.UpgradeTitle != null && found.UpgradeCost != null && found.UpgradeTime != null && found.UpgradeGain != null
                     && found.UpgradeNote != null && found.Minus != null && found.Plus != null && found.Upgrade != null
-                    && found.SendTrip != null && found.EditRoutes != null && found.Reenergize != null && found.Pause != null && found.PauseNote != null && found.Close != null
+                    && found.SendTrip != null && found.OrderBoard != null && found.EditRoutes != null && found.Reenergize != null && found.Pause != null && found.PauseNote != null && found.Close != null
                     && found.CourierColumn != null && found.Queues != null && found.RoutesNote != null && found.WorkersBox != null && found.Scroll != null;
                 return complete ? found : null;
             }

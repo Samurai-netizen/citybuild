@@ -1,0 +1,205 @@
+/* The order board (M1-05): the gold Orders button at the right of the dock with a badge of the cards ready to fulfil, and a parchment sheet
+   under the HUD with a sideways row of cream cards (the three slots, then the caravan on gold): a portrait or initials on a coloured circle,
+   the goods held against asked (a short good in red with its Send button), the price, Fulfil and Dismiss. An empty slot shows only its
+   countdown. Placeholders until AR-M1-05's pictures arrive. Colours and sizes come from Common.uss. */
+.orders-root {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  padding: var(--sp-2); /* replaced by the safe area in code */
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+}
+
+.orders-panel {
+  align-self: stretch;
+  flex-grow: 1;
+  margin-top: var(--hud-height);
+  margin-bottom: var(--sp-2);
+}
+
+.orders-panel--hidden {
+  display: none;
+}
+
+.orders-header {
+  flex-direction: row;
+  align-items: center;
+}
+
+.orders-title {
+  flex-grow: 1;
+}
+
+.orders-closed,
+.orders-next-caravan {
+  margin-top: var(--sp-1);
+  color: var(--c-ink-soft);
+}
+
+.orders-cards {
+  flex-grow: 1;
+  margin-top: var(--sp-2);
+}
+
+.orders-cards .unity-scroll-view__content-container {
+  flex-direction: row;
+}
+
+.orders-toggle {
+  width: var(--dock-width);
+  height: var(--touch);
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+}
+
+.orders-toggle--hidden {
+  display: none;
+}
+
+.orders-badge {
+  min-width: 22px;
+  height: 22px;
+  margin-left: var(--sp-2);
+  border-radius: 11px;
+  background-color: var(--c-stop);
+  color: var(--c-white);
+  font-size: var(--font-sm);
+  -unity-text-align: middle-center;
+}
+
+.orders-card {
+  width: 220px;
+  flex-shrink: 0;
+  margin-right: var(--sp-2);
+  padding: var(--sp-2);
+  border-width: 2px;
+  border-radius: var(--radius-md);
+  border-color: var(--c-card-edge);
+  background-color: var(--c-cream);
+  flex-direction: column;
+}
+
+.orders-card--caravan {
+  border-color: var(--c-gold-edge);
+  background-color: var(--c-gold-soft);
+}
+
+.orders-card--empty {
+  justify-content: center;
+  background-color: var(--c-card);
+}
+
+.orders-card-head {
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: var(--sp-1);
+}
+
+.orders-card-portrait {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  margin-right: var(--sp-2);
+  border-radius: 24px;
+  background-color: var(--c-info);
+  -unity-background-scale-mode: scale-to-fit;
+  justify-content: center;
+}
+
+.orders-card-portrait--1 {
+  background-color: var(--c-go);
+}
+
+.orders-card-portrait--2 {
+  background-color: var(--c-wood-light);
+}
+
+.orders-card-portrait--3 {
+  background-color: var(--c-stop);
+}
+
+.orders-card-portrait--4 {
+  background-color: var(--c-wood);
+}
+
+.orders-card-portrait--5 {
+  background-color: var(--c-gold-edge);
+}
+
+.orders-card-portrait--picture {
+  background-color: var(--c-card);
+}
+
+.orders-card-initials {
+  color: var(--c-white);
+  font-size: var(--font-md);
+  -unity-text-align: middle-center;
+}
+
+.orders-card-merchant {
+  flex-shrink: 1;
+  color: var(--c-ink);
+  font-size: var(--font-md);
+  white-space: normal;
+}
+
+.orders-card-goods {
+  flex-direction: column;
+}
+
+.orders-good {
+  flex-direction: row;
+  align-items: center;
+  min-height: 28px;
+}
+
+.orders-good-text {
+  flex-grow: 1;
+  color: var(--c-ink);
+  font-size: var(--font-sm);
+}
+
+.orders-good--short .orders-good-text {
+  color: var(--c-stop-ink);
+}
+
+.orders-good-send {
+  min-width: 64px;
+  min-height: 48px;
+}
+
+.orders-card-price {
+  margin-top: var(--sp-1);
+  color: var(--c-go-ink);
+  font-size: var(--font-md);
+}
+
+.orders-card-decoration,
+.orders-card-refill {
+  color: var(--c-ink-soft);
+}
+
+.orders-card-buttons {
+  flex-direction: row;
+  margin-top: var(--sp-2);
+}
+
+.orders-card-fulfil {
+  flex-grow: 1;
+  min-height: 48px;
+}
+
+.orders-card-dismiss {
+  margin-left: var(--sp-1);
+  min-height: 48px;
+}
+
+.orders-card-note {
+  color: var(--c-stop-ink);
+  white-space: normal;
+}
