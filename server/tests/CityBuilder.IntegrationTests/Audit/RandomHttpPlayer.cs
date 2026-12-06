@@ -8,9 +8,11 @@ using Microsoft.AspNetCore.Mvc.Testing;
 namespace CityBuilder.IntegrationTests.Audit;
 
 /// <summary>
-/// A player who plays at random over HTTP for the ledger audit (M0-64): each <see cref="StepAsync"/> sends one of the API's twelve commands,
-/// or a settle (<c>GET /api/v1/city</c>), with arguments drawn from a seeded <see cref="Random"/> and the last snapshot (its buildings,
-/// roads and couriers), so most commands name things that exist and many succeed. A refusal of the game's rules (a 4xx with an error
+/// A player who plays at random over HTTP for the ledger audit (M0-64): each <see cref="StepAsync"/> sends one of the commands of
+/// <see cref="Commands"/>, or a settle (<c>GET /api/v1/city</c>), with arguments drawn from a seeded <see cref="Random"/> and the last
+/// snapshot (its buildings, roads, couriers, Chronicle and order board), so most commands name things that exist and many succeed. The
+/// merchants' cards come from the city's order seed, which the login draws from the city id, so they differ from run to run (M1-05): the
+/// order-feeding trips (<see cref="OrderTrip"/>) keep a fulfilled order likely in every run. A refusal of the game's rules (a 4xx with an error
 /// code) is part of the play; a server error, a missing code, or a refused login or rate limit fails the test with the seed and step.
 /// </summary>
 internal sealed class RandomHttpPlayer : IDisposable
@@ -20,6 +22,7 @@ internal sealed class RandomHttpPlayer : IDisposable
     [
         "place-building", "upgrade-building", "assign-workers", "start-research", "place-roads", "upgrade-roads", "remove-roads",
         "start-trip", "set-route", "reenergize-couriers", "cancel-delivery", "set-paused", "claim-goal-reward",
+        "fulfil-order", "dismiss-order",
     ];
 
     /// <summary>
@@ -31,6 +34,7 @@ internal sealed class RandomHttpPlayer : IDisposable
         ("place-building", 3), ("upgrade-building", 3), ("assign-workers", 3), ("start-research", 2), ("place-roads", 1),
         ("upgrade-roads", 1), ("remove-roads", 1), ("start-trip", 4), ("set-route", 1), ("reenergize-couriers", 1),
         ("cancel-delivery", 1), ("set-paused", 1), ("claim-goal-reward", 1),
+        ("fulfil-order", 3), ("dismiss-order", 1),
     ];
 
     /// <summary>How many times an opening step is sent before the opening moves on without it (the clock moves between tries).</summary>
@@ -224,6 +228,8 @@ internal sealed class RandomHttpPlayer : IDisposable
             "cancel-delivery" => new { requestId, stationId = StationId(), slot = Slot(), lineId = (int?)null },
             "set-paused" => new { requestId, buildingId = BuildingId(), paused = _random.Next(2) == 0 },
             "claim-goal-reward" => new { requestId, goalId = GoalId() },
+            "fulfil-order" => FulfilOrder(requestId),
+            "dismiss-order" => DismissOrder(requestId),
             _ => throw new ArgumentOutOfRangeException(nameof(command), command, "Not a command of the list."),
         };
     }
@@ -242,6 +248,81 @@ internal sealed class RandomHttpPlayer : IDisposable
     }
 
     /// <summary>
+    /// A fulfil-order body (M1-05): three times in four a card of the last snapshot's board or caravan that a Trading Post holds every good
+    /// of, with that Trading Post, when there is one; otherwise any card (the caravan's slot is <c>null</c>) and any building, which the
+    /// rules usually refuse; slot 0 and order 1 while the board shows no card.
+    /// </summary>
+    /// <param name="requestId">The request id.</param>
+    /// <returns>The body.</returns>
+    private object FulfilOrder(Guid requestId)
+    {
+        (int? Slot, JsonNode Order)[] cards = Cards(withCaravan: true);
+        JsonNode[] posts = [.. Buildings().Where(building => building["typeId"]!.GetValue<string>() == "trading_post")];
+        (int? Slot, JsonNode Order, JsonNode Post)[] fulfillable =
+        [
+            .. cards.SelectMany(card => posts.Where(post => Holds(post, card.Order)).Select(post => (card.Slot, card.Order, post))),
+        ];
+        if (fulfillable.Length > 0 && _random.Next(4) > 0)
+        {
+            (int? slot, JsonNode order, JsonNode post) = fulfillable[_random.Next(fulfillable.Length)];
+            return new { requestId, buildingId = post["id"]!.GetValue<int>(), slot, orderNumber = order["number"]!.GetValue<long>() };
+        }
+
+        if (cards.Length == 0)
+        {
+            return new { requestId, buildingId = BuildingId(), slot = (int?)0, orderNumber = 1L };
+        }
+
+        (int? anySlot, JsonNode anyOrder) = cards[_random.Next(cards.Length)];
+        return new { requestId, buildingId = BuildingId(), slot = anySlot, orderNumber = anyOrder["number"]!.GetValue<long>() };
+    }
+
+    /// <summary>
+    /// A dismiss-order body (M1-05): a card held on the last snapshot's board, or slot 0 and order 1 while it holds none (refused).
+    /// </summary>
+    /// <param name="requestId">The request id.</param>
+    /// <returns>The body.</returns>
+    private object DismissOrder(Guid requestId)
+    {
+        (int? Slot, JsonNode Order)[] cards = Cards(withCaravan: false);
+        if (cards.Length == 0)
+        {
+            return new { requestId, slot = 0, orderNumber = 1L };
+        }
+
+        (int? slot, JsonNode order) = cards[_random.Next(cards.Length)];
+        return new { requestId, slot = slot!.Value, orderNumber = order["number"]!.GetValue<long>() };
+    }
+
+    /// <summary>The orders of the last snapshot: each held slot with its order, and the caravan (slot <c>null</c>) when asked for and in town.</summary>
+    /// <param name="withCaravan">Whether the caravan counts.</param>
+    /// <returns>The cards.</returns>
+    private (int? Slot, JsonNode Order)[] Cards(bool withCaravan)
+    {
+        JsonNode orders = _city["city"]!["orders"]!;
+        List<(int? Slot, JsonNode Order)> cards =
+        [
+            .. orders["slots"]!.AsArray().Where(slot => slot!["order"] is not null).Select(slot => ((int?)slot!["slot"]!.GetValue<int>(), slot["order"]!)),
+        ];
+        if (withCaravan && orders["caravan"] is JsonNode caravan)
+        {
+            cards.Add((null, caravan));
+        }
+
+        return [.. cards];
+    }
+
+    /// <summary>Whether the building's store holds every good of the order in its quantity.</summary>
+    /// <param name="building">The building's JSON.</param>
+    /// <param name="order">The order's JSON.</param>
+    /// <returns>Whether it does.</returns>
+    private static bool Holds(JsonNode building, JsonNode order)
+    {
+        JsonObject store = building["store"]!.AsObject();
+        return order["goods"]!.AsObject().All(good => store[good.Key] is JsonNode held && held.GetValue<long>() >= good.Value!.GetValue<long>());
+    }
+
+    /// <summary>
     /// An assign-workers body: a building of the city and a count: 0 one time in four, otherwise 1, or up to its maximum one time in three,
     /// so producers keep working and free workers are left for trips.
     /// </summary>
@@ -256,13 +337,19 @@ internal sealed class RandomHttpPlayer : IDisposable
     }
 
     /// <summary>
-    /// A start-trip body: from a building with goods in its store (any building when none has), one of those goods, to another building
-    /// whose store takes that good (its <c>storeLimits</c> or <c>needs</c> name it), or to any other building when none does.
+    /// A start-trip body: one time in two, when it can, a trip that feeds the merchants (<see cref="OrderTrip"/>); otherwise from a building
+    /// with goods in its store (any building when none has), one of those goods, to another building whose store takes that good (its
+    /// <c>storeLimits</c> or <c>needs</c> name it), or to any other building when none does.
     /// </summary>
     /// <param name="requestId">The request id.</param>
     /// <returns>The body.</returns>
     private object StartTrip(Guid requestId)
     {
+        if (_random.Next(2) == 0 && OrderTrip(requestId) is { } feed)
+        {
+            return feed;
+        }
+
         JsonNode[] stocked = [.. Buildings().Where(building => Goods(building, "store").Length > 0)];
         JsonNode? source = stocked.Length == 0 ? Building() : stocked[_random.Next(stocked.Length)];
         int sourceId = source?["id"]!.GetValue<int>() ?? 1;
@@ -273,6 +360,31 @@ internal sealed class RandomHttpPlayer : IDisposable
         JsonNode[] targets = takers.Length > 0 ? takers : others;
         int targetId = targets.Length == 0 ? sourceId + 1 : targets[_random.Next(targets.Length)]["id"]!.GetValue<int>();
         return new { requestId, sourceId, targetId, itemId = item, amount = Amount() };
+    }
+
+    /// <summary>
+    /// A trip as a player fills an order (M1-05): all of a good a card of the last snapshot asks for, from a building other than a Trading
+    /// Post that holds it, to a Trading Post; <see langword="null"/> when no card, no Trading Post or no such building.
+    /// </summary>
+    /// <param name="requestId">The request id.</param>
+    /// <returns>The body, or <see langword="null"/>.</returns>
+    private object? OrderTrip(Guid requestId)
+    {
+        string[] wanted = [.. Cards(withCaravan: true).SelectMany(card => card.Order["goods"]!.AsObject().Select(good => good.Key)).Distinct().Order(StringComparer.Ordinal)];
+        JsonNode[] posts = [.. Buildings().Where(building => building["typeId"]!.GetValue<string>() == "trading_post")];
+        (JsonNode Building, string Item)[] sources =
+        [
+            .. Buildings().Where(building => building["typeId"]!.GetValue<string>() != "trading_post")
+                .SelectMany(building => Goods(building, "store").Where(wanted.Contains).Select(item => (building, item))),
+        ];
+        if (posts.Length == 0 || sources.Length == 0)
+        {
+            return null;
+        }
+
+        (JsonNode source, string itemId) = sources[_random.Next(sources.Length)];
+        int targetId = posts[_random.Next(posts.Length)]["id"]!.GetValue<int>();
+        return new { requestId, sourceId = source["id"]!.GetValue<int>(), targetId, itemId, amount = "all" };
     }
 
     /// <summary>The goods a building's snapshot map names with a quantity above 0.</summary>
@@ -303,7 +415,8 @@ internal sealed class RandomHttpPlayer : IDisposable
     /// The opening's steps: a house (id 1, 4 workers), a woodcutter (2), a scriptorium (3), the research that unlocks the trading post, a
     /// sawmill (4) and a trading post (5) with one worker each, rounds of trips carrying logs to the sawmill and planks to the trading post
     /// (first its site's planks, then planks it turns into coins), a courier station (6) whose route runs that chain by itself, and the
-    /// house's upgrade. The ids hold when every placement succeeds.
+    /// house's upgrade; last the trading post's worker goes home, so the planks the route brings stay in its store for the merchants' orders
+    /// (M1-05). The ids hold when every placement succeeds.
     /// </summary>
     /// <returns>The steps in order.</returns>
     private static IEnumerable<(string Command, Func<Guid, object> Body)> Opening()
@@ -350,6 +463,7 @@ internal sealed class RandomHttpPlayer : IDisposable
             },
         });
         yield return ("upgrade-building", requestId => new { requestId, buildingId = 1 });
+        yield return ("assign-workers", requestId => new { requestId, buildingId = 5, workers = 0 });
     }
 
     /// <summary>An opening step that places a building.</summary>

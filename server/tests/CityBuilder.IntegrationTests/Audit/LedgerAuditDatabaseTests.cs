@@ -28,7 +28,7 @@ public sealed class LedgerAuditDatabaseTests(PostgresServer server) : PostgresTe
     private static readonly string[] _reachedReasons =
     [
         "STARTING_GRANT", "COST_PLACE", "COST_UPGRADE", "COST_RESEARCH", "COST_ROAD", "SETTLEMENT_PRODUCED", "SETTLEMENT_CONSUMED",
-        "SETTLEMENT_DELIVERED", "REWARD_GOAL",
+        "SETTLEMENT_DELIVERED", "REWARD_GOAL", "ORDER_GOODS", "ORDER_PAYMENT",
     ];
 
     /// <summary>How many turns each player plays.</summary>
