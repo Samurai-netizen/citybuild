@@ -65,6 +65,35 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Orders
             Assert.That(shortCard.DismissEnabled, Is.True, "a short card can still be sent away");
         }
 
+        /// <summary>A card names its merchant's content id, for the portrait.</summary>
+        [Test]
+        public void Create_Card_NamesItsMerchantId()
+        {
+            OrderBoardModel board = Create(Board(), City(TradingPost(Post)));
+
+            Assert.That((board.Slots[0].MerchantId, board.Caravan!.MerchantId, board.Slots[2].MerchantId), Is.EqualTo(("woodmonger", "river_trader", string.Empty)));
+        }
+
+        /// <summary>
+        /// "Send goods" of a missing good comes from the building that holds the most of it (the lowest id on a tie), never a Trading Post the
+        /// card is compared with; with no such building the good offers no source.
+        /// </summary>
+        [Test]
+        public void Create_MissingGood_SendGoodsComesFromTheBuildingWithTheMost()
+        {
+            Building sawmill = Producer(7, "sawmill", planks: 6);
+            Building warehouse = Producer(8, "warehouse", planks: 9);
+            Building other = Producer(9, "warehouse", planks: 9);
+
+            OrderGoodModel planks = Create(Board(), City(TradingPost(Post, logs: 20, planks: 3), sawmill, warehouse, other)).Slots[0].Goods[1];
+            OrderGoodModel none = Create(Board(), City(TradingPost(Post, logs: 20, planks: 3))).Slots[0].Goods[1];
+
+            Assert.That((planks.SendGoodsSourceId, planks.SendGoodsTargetId), Is.EqualTo(((int?)8, (int?)Post)));
+            Assert.That((none.SendGoodsSourceId, none.SendGoodsTargetId), Is.EqualTo(((int?)null, (int?)Post)));
+            Assert.That(none.CanSendGoods, Is.False);
+            Assert.That(planks.CanSendGoods, Is.True);
+        }
+
         /// <summary>An empty slot counts down to its refill second on the display clock; once that second has passed it waits for the server.</summary>
         [Test]
         public void Create_EmptySlot_CountsDownToItsRefill()
@@ -231,6 +260,13 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Orders
             }
 
             return new Building(id, new BuildingTypeId("trading_post"), id * 2, 6, 1, 0, BuildingPhase.Idle, 0, null, 0, 0, 0, 0, store, paused: paused);
+        }
+
+        /// <summary>A finished idle building of <paramref name="typeId"/> with planks in its store.</summary>
+        private static Building Producer(int id, string typeId, long planks)
+        {
+            var store = new[] { new KeyValuePair<ItemId, long>(new ItemId("planks"), planks) };
+            return new Building(id, new BuildingTypeId(typeId), id, 10, 1, 0, BuildingPhase.Idle, 0, null, 0, 0, 0, 0, store);
         }
 
         /// <summary>A city at the tests' clock with <paramref name="buildings"/>.</summary>
