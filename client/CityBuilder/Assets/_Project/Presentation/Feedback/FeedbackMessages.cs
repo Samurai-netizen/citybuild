@@ -249,6 +249,10 @@ namespace CityBuilder.Client.Presentation.Feedback
                     return "Pause changed";
                 case CommandKind.ClaimGoalReward:
                     return "Reward claimed";
+                case CommandKind.FulfilOrder:
+                    return "Order fulfilled";
+                case CommandKind.DismissOrder:
+                    return "Order sent away";
                 default:
                     return "Done";
             }

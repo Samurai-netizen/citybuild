@@ -41,5 +41,11 @@ namespace CityBuilder.Client.Net
 
         /// <summary><c>claim-goal-reward</c>: claim the reward of a completed Chronicle goal (M1-04).</summary>
         ClaimGoalReward,
+
+        /// <summary><c>fulfil-order</c>: fulfil a board order or the caravan from a Trading Post (M1-05).</summary>
+        FulfilOrder,
+
+        /// <summary><c>dismiss-order</c>: send a board order away; its slot refills later (M1-05).</summary>
+        DismissOrder,
     }
 }
