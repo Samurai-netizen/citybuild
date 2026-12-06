@@ -39,6 +39,9 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The pending-building ghosts, or null before <see cref="ShowGrid"/>.</summary>
         private PlacementGhosts? _ghosts;
 
+        /// <summary>The caravan's cart beside the Trading Post (M1-05), or null before <see cref="ShowGrid"/>.</summary>
+        private CaravanMarker? _caravan;
+
         /// <summary>The couriers and trip workers, or null before the first city with its content (CR-0008-T2 part D).</summary>
         private CityWalkers? _walkers;
 
@@ -116,6 +119,7 @@ namespace CityBuilder.Client.Presentation.City
             _mist?.Destroy();
             _buildings?.Destroy();
             _ghosts?.Destroy();
+            _caravan?.Destroy();
             _walkers?.Destroy();
             _walkers = null;
             _limitsResearchCount = -1;
@@ -125,6 +129,7 @@ namespace CityBuilder.Client.Presentation.City
             _mist = new MistView(grid, transform);
             _buildings = new CityView(grid, transform, Camera.transform);
             _ghosts = new PlacementGhosts(grid, transform);
+            _caravan = new CaravanMarker(grid, transform);
             Rig = new CityCameraRig(Camera, grid, Selection);
             _input = new CityInputReader(Rig, Screen.dpi, position => IsPointerOverUi != null && IsPointerOverUi(position));
         }
@@ -204,6 +209,13 @@ namespace CityBuilder.Client.Presentation.City
             _ghosts?.Show(pending, era);
         }
 
+        /// <summary>Puts the caravan's cart on a tile, or takes it away for null (<see cref="CaravanMarker.Show"/>, M1-05). Does nothing before <see cref="ShowGrid"/>.</summary>
+        /// <param name="tile">The tile from <see cref="CaravanMarker.TileFor"/>.</param>
+        public void ShowCaravan((int X, int Y)? tile)
+        {
+            _caravan?.Show(tile);
+        }
+
         /// <summary>Unity calls it every frame: the player's input moves the camera and the selection.</summary>
         private void Update()
         {
@@ -219,6 +231,7 @@ namespace CityBuilder.Client.Presentation.City
             _mist?.Destroy();
             _buildings?.Destroy();
             _ghosts?.Destroy();
+            _caravan?.Destroy();
             _walkers?.Destroy();
         }
     }

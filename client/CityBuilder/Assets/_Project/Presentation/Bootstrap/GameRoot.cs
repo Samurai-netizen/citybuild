@@ -497,6 +497,11 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             if (city != null)
             {
                 _world!.ShowCity(city, _content);
+                if (_content != null)
+                {
+                    _world.ShowCaravan(CaravanMarker.TileFor(city, _content, _cityStore.Snapshot?.Orders?.Caravan != null));
+                }
+
                 _hud?.Model?.Update(city, _monitor?.State ?? ConnectionState.Connected);
                 _buildMenu?.Model?.Update(city);
                 _placement?.Update(city);
