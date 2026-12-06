@@ -7,12 +7,11 @@
 ## Resume point
 - **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** M1-05 Merchant orders and the daily caravan · branch `task/M1-05-merchant-orders` · log `docs/build-log/2026/2026-12-02-01-M1-05.md`
-- **Part / step:** parts A and B done (engine, storage, commands, endpoints, snapshot and content `orders`, database and audit tests, the week, part B docs; last green `c99d3db2`; Unity red, see Known broken); part C next
+- **Part / step:** parts A, B and C done (engine, commands, client board, inspector entry, caravan cart, BalanceSim, docs); last green `eaca3f1e`; the finish next
 - **Last completed:** M1-04 The Chronicle (PR #107, merged 2026-12-02).
-- **Next step:** part C (client), tests first: build log "Test list, part C (client)": first re-record `content.json` (`era1-4`) so Unity is green again; then snapshot and content models read `orders`, fulfil/dismiss intents, feedback texts, the board view-model, HUD mark, BalanceSim adapter; then the [MANUAL] board check, the finish (`quality.sh`, PR, AR-M1-06).
+- **Next step:** `/finish-task`: `quality.sh` once (with `UNITY_EDITOR`), Definition of Done, CHANGELOG client line, AR-M1-06 completed, PR; give the owner the [MANUAL] order board check (`client/README.md`).
 - **Open questions for the owner:** 13 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
-- **Known broken / do not touch:** Unity tests red since `4989059a`: the client's `Tests/Fixtures/content.json` is `era1-3` without `orders`
-  (rule 17); part C's first step re-records it (build log, Problems). The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
+- **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
   `git update-index --skip-worktree` in the owner's clone (undo: `--no-skip-worktree`). The untracked `docs/assets/ready-assets/` (asset
   deliveries for M1-03 … M1-17): leave it, never `git add docs` whole (owner, 2026-11-24).
