@@ -13,8 +13,8 @@
 > the routes with the migration `AddCouriersAndRoutes` and their mapping (part G), and `cities.last_seen_unix` with the migration
 > `AddLastSeen` (part H), `city_delivery_lines`, the trip's shuttle columns and `cities.next_line_id` with the migration
 > `AddDeliveryLines`, and `city_buildings.paused` with the migration `AddBuildingPaused` (CR-0008-T3), and the trip leg `Waiting` with the load-back
-> shapes of `ToSource` in the check `ck_city_trips_quantity`, migration `TripWaitingLeg` (M0-C-3), and the Chronicle (M1-04, migration
-> `AddChronicle`).
+> shapes of `ToSource` in the check `ck_city_trips_quantity`, migration `TripWaitingLeg` (M0-C-3), the Chronicle (M1-04, migration
+> `AddChronicle`), and the order board (M1-05, migration `AddMerchantOrders`).
 
 ## Purpose
 The implementations of the Application ports: loading content JSON, EF Core persistence on PostgreSQL, row locks and
@@ -55,6 +55,14 @@ claim second), `city_chronicle_counters` (produced counter and the open chapter'
 placed) are new, each merged like the other child tables (`CityRepository.Save`). `CityMapping` writes a counter row per produced item with
 its baseline (0 for none) and refuses a baseline without a counter; a goal claimed before it completed fails the load. `LedgerMapping`
 knows `REWARD_GOAL`. Migration `AddChronicle` (`06`).
+
+### Merchant orders (M1-05)
+`cities` gains the board's values (`order_seed`, `clock_origin_unix`, `orders_open`, `next_order_number`, `next_caravan_at`,
+`caravans_arrived`); `city_orders` holds one row per board slot (an order, or an empty slot with `refill_at`) and the caravan in town as
+slot −1, `city_order_goods` the goods of each held order; both are merged like the other child tables (keys `Slot`, and `Slot` with
+`ItemId`). `CityMapping` writes the caravan first, then the slots; it refuses goods of a slot that holds no order and a gap in the slots.
+`LedgerMapping` knows `ORDER_GOODS` and `ORDER_PAYMENT`. Migration `AddMerchantOrders` sets the seed and clock origin of stored cities in
+SQL with the board closed, so the next settle opens it when the city has a Trading Post (`06`).
 
 ### The map (M1-03)
 `city_roads.kind` (`road` or `bridge`; a bridge has level 1) and `city_couriers.waits_at` (a `Blocked` courier's building) are new
@@ -129,4 +137,4 @@ a ledger row planted by hand, with a `DEV_ADJUST` reason, found).
 - A deadlock (`40P01`) or a serialization failure isn't mapped to a conflict: with one row lock per transaction, taken first, neither can
   happen in M0. The market's lock ordering (M2, `06`) revisits it.
 
-Last updated: M1-04
+Last updated: M1-05

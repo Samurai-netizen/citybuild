@@ -236,6 +236,24 @@ Content-Type: application/json
 
 { "requestId": "{{$guid}}", "goalId": "c1_cottage" }
 
+### Merchant orders (M1-05): fulfil the card in slot 0 from the Trading Post. `city.orders` in any snapshot shows the board once the city
+# has a finished Trading Post: each slot's `order` (take its `number`) or `refillAt`. Set `buildingId` to the Trading Post's id. The goods
+# leave its store (`ORDER_GOODS` rows), the price goes into the purse (`ORDER_PAYMENT`). Again: 404 `ORDER_NOT_FOUND`; too few goods:
+# 422 `ORDER_GOODS_SHORT`; a building that isn't a Trading Post: 422 `ORDER_BUILDING_MISSING`; `"slot": null` fulfils the caravan
+POST {{baseUrl}}/api/v1/commands/fulfil-order
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "requestId": "{{$guid}}", "buildingId": 5, "slot": 0, "orderNumber": 1 }
+
+### Merchant orders (M1-05): send away the card in slot 1; the slot refills after the tier's wait. Nothing is paid. Wrong number: 404
+# `ORDER_NOT_FOUND`; `"slot": null`: 400 (the caravan can't be dismissed)
+POST {{baseUrl}}/api/v1/commands/dismiss-order
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "requestId": "{{$guid}}", "slot": 1, "orderNumber": 2 }
+
 ### Replay: send this twice. The second answer is the first one, byte for byte (a fixed requestId; change it for a new command)
 POST {{baseUrl}}/api/v1/commands/assign-workers
 Authorization: Bearer {{token}}
