@@ -15,6 +15,7 @@ namespace CityBuilder.Client.Presentation.Orders
         internal OrderCardModel(
             int? slot,
             long number,
+            string merchantId,
             string merchantName,
             string initials,
             IReadOnlyList<OrderGoodModel> goods,
@@ -29,6 +30,7 @@ namespace CityBuilder.Client.Presentation.Orders
         {
             Slot = slot;
             Number = number;
+            MerchantId = merchantId;
             MerchantName = merchantName;
             Initials = initials;
             Goods = goods;
@@ -53,6 +55,9 @@ namespace CityBuilder.Client.Presentation.Orders
 
         /// <summary>Whether the slot waits to refill: no order, only <see cref="RefillText"/>.</summary>
         public bool IsEmpty => Number == 0;
+
+        /// <summary>The merchant's content id, such as <c>woodmonger</c>, for the portrait; empty for an empty slot.</summary>
+        public string MerchantId { get; }
 
         /// <summary>The merchant's name; empty for an empty slot.</summary>
         public string MerchantName { get; }

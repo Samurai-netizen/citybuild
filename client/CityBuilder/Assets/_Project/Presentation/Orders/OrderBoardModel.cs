@@ -112,12 +112,12 @@ namespace CityBuilder.Client.Presentation.Orders
                 OrderSlot slot = orders.Slots[index];
                 OrderCardModel card = slot.Order == null
                     ? EmptySlot(index, slot.RefillAt!.Value, city.Clock)
-                    : Card(content, slot.Order, index, posts, pending, availability);
+                    : Card(content, city, slot.Order, index, posts, pending, availability);
                 ready += card.CanFulfil ? 1 : 0;
                 slots.Add(card);
             }
 
-            OrderCardModel? caravan = orders.Caravan == null ? null : Card(content, orders.Caravan, null, posts, pending, availability);
+            OrderCardModel? caravan = orders.Caravan == null ? null : Card(content, city, orders.Caravan, null, posts, pending, availability);
             ready += caravan != null && caravan.CanFulfil ? 1 : 0;
             string next = orders.NextCaravanAt == null
                 ? string.Empty
@@ -149,12 +149,12 @@ namespace CityBuilder.Client.Presentation.Orders
         {
             string text = refillAt > clock ? "New order in " + DurationText.Format(refillAt - clock) : RefillDueText;
             return new OrderCardModel(
-                slot, 0, string.Empty, string.Empty, Array.Empty<OrderGoodModel>(), string.Empty, string.Empty, text, null, false, false, string.Empty, false);
+                slot, 0, string.Empty, string.Empty, string.Empty, Array.Empty<OrderGoodModel>(), string.Empty, string.Empty, text, null, false, false, string.Empty, false);
         }
 
         /// <summary>The card of a board order (<paramref name="slot"/> set) or of the caravan (null).</summary>
         private static OrderCardModel Card(
-            GameContent content, MerchantOrder order, int? slot, List<Building> posts, IReadOnlyList<CommandIntent> pending, CommandAvailability availability)
+            GameContent content, CityState city, MerchantOrder order, int? slot, List<Building> posts, IReadOnlyList<CommandIntent> pending, CommandAvailability availability)
         {
             Building? post = Compared(posts, order);
             bool holdsAll = post != null && Holds(post, order);
@@ -167,7 +167,9 @@ namespace CityBuilder.Client.Presentation.Orders
                 long held = post == null ? 0 : post.GetStock(good.Item);
                 bool isShort = held < good.Quantity;
                 string name = ItemText.ItemName(content, good.Item);
-                goods[index] = new OrderGoodModel(good.Item.Value, name, held, good.Quantity, isShort && post != null ? post.Id : (int?)null);
+                goods[index] = isShort && post != null
+                    ? new OrderGoodModel(good.Item.Value, name, held, good.Quantity, post.Id, Source(city, good.Item, post.Id))
+                    : new OrderGoodModel(good.Item.Value, name, held, good.Quantity, null, null);
                 if (isShort)
                 {
                     missing.Append(missing.Length == 0 ? "Not enough " : ", ").Append(name);
@@ -186,6 +188,7 @@ namespace CityBuilder.Client.Presentation.Orders
             return new OrderCardModel(
                 slot,
                 order.Number,
+                order.Merchant.Value,
                 merchantName,
                 Initials(merchantName),
                 goods,
@@ -211,6 +214,23 @@ namespace CityBuilder.Client.Presentation.Orders
             }
 
             return posts.Count > 0 ? posts[0] : null;
+        }
+
+        /// <summary>The finished building other than <paramref name="targetId"/> that holds the most of <paramref name="item"/> (lowest id on a tie), or null when none holds any.</summary>
+        private static int? Source(CityState city, ItemId item, int targetId)
+        {
+            Building? best = null;
+            foreach (Building building in city.Buildings)
+            {
+                long stock = building.GetStock(item);
+                if (building.Id != targetId && building.IsBuilt && stock > 0
+                    && (best == null || stock > best.GetStock(item) || (stock == best.GetStock(item) && building.Id < best.Id)))
+                {
+                    best = building;
+                }
+            }
+
+            return best?.Id;
         }
 
         /// <summary>Whether <paramref name="post"/>'s store holds every good of <paramref name="order"/>.</summary>
