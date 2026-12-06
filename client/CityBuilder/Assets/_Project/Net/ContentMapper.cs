@@ -53,7 +53,71 @@ namespace CityBuilder.Client.Net
                     : new BridgeData { Name = response.Bridge.Name, TileMillis = response.Bridge.TileMillis, Cost = Quantities(response.Bridge.Cost) },
                 Decorations = response.Decorations?.ConvertAll(decoration => (DecorationData?)new DecorationData { Id = decoration.Id, Name = decoration.Name }),
                 Chapters = response.Chapters?.ConvertAll(chapter => (ChapterData?)ToData(chapter)),
+                Orders = response.Orders == null ? null : ToData(response.Orders),
             };
+        }
+
+        /// <summary>The merchant orders in the content file's form (M1-05): the board, the prices, the merchants, the tiers and the caravan.</summary>
+        /// <param name="orders">The answer's orders.</param>
+        /// <returns>The engine's orders data.</returns>
+        private static OrdersData ToData(ContentOrdersDto orders)
+        {
+            return new OrdersData
+            {
+                Building = orders.Building,
+                Slots = orders.Slots,
+                DaySeconds = orders.DaySeconds,
+                DayStartSecond = orders.DayStartSecond,
+                ShapeBudget = orders.ShapeBudget,
+                Prices = Quantities(orders.Prices),
+                Merchants = orders.Merchants.ConvertAll(merchant => (MerchantData?)new MerchantData
+                {
+                    Id = merchant.Id,
+                    Name = merchant.Name,
+                    Items = merchant.Items.ConvertAll(item => (string?)item),
+                }),
+                Mixer = orders.Mixer,
+                Tiers = orders.Tiers.ConvertAll(tier => (OrderTierData?)ToData(tier)),
+                Caravan = new CaravanData
+                {
+                    Merchant = orders.Caravan.Merchant,
+                    Kinds = ToData(orders.Caravan.Kinds),
+                    AmountFactor = orders.Caravan.AmountFactor,
+                    MarkupPermille = orders.Caravan.MarkupPermille,
+                    DecorationEvery = orders.Caravan.DecorationEvery,
+                    Decorations = orders.Caravan.Decorations.ConvertAll(decoration => (string?)decoration),
+                },
+            };
+        }
+
+        /// <summary>One order tier (M1-05), its amounts by item id.</summary>
+        /// <param name="tier">The answer's tier.</param>
+        /// <returns>The engine's tier data.</returns>
+        private static OrderTierData ToData(ContentOrderTierDto tier)
+        {
+            var amounts = new Dictionary<string, RangeData?>(tier.Amounts.Count);
+            foreach (KeyValuePair<string, ContentRangeDto> amount in tier.Amounts)
+            {
+                amounts[amount.Key] = ToData(amount.Value);
+            }
+
+            return new OrderTierData
+            {
+                FromChapter = tier.FromChapter,
+                Merchants = tier.Merchants.ConvertAll(merchant => (string?)merchant),
+                Kinds = ToData(tier.Kinds),
+                Amounts = amounts,
+                MarkupPermille = ToData(tier.MarkupPermille),
+                RefillSeconds = tier.RefillSeconds,
+            };
+        }
+
+        /// <summary>A range of the orders (M1-05).</summary>
+        /// <param name="range">The answer's range.</param>
+        /// <returns>The engine's range data.</returns>
+        private static RangeData ToData(ContentRangeDto range)
+        {
+            return new RangeData { Min = range.Min, Max = range.Max };
         }
 
         /// <summary>A chapter of the Chronicle in the content file's form, its goals in the answer's order (M1-04).</summary>

@@ -254,7 +254,8 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             {
                 "woodmonger", "stone_dealer", "miller_buyer", "baker_buyer", "quartermaster", "river_trader",
             }));
-            Assert.That((orders.Merchants[0].Name, orders.Merchants[0].Items), Is.EqualTo(("Hob the Woodmonger", new List<string> { "logs", "planks" })));
+            Assert.That(orders.Merchants[0].Name, Is.EqualTo("Hob the Woodmonger"));
+            Assert.That(orders.Merchants[0].Items, Is.EqualTo(new[] { "logs", "planks" }));
             ContentOrderTierDto first = orders.Tiers[0];
             Assert.That(orders.Tiers.ConvertAll(tier => tier.FromChapter), Is.EqualTo(new[] { 1, 3, 4, 5 }));
             Assert.That(

@@ -199,7 +199,7 @@ namespace CityBuilder.Client.Tests.EditMode.Net
 
         /// <summary>
         /// The merchant orders survive the mapping (M1-05): the engine's content has the Trading Post's three slots, the woodmonger's goods,
-        /// the first tier's wait and band, the price of a good, and the caravan's merchant, factor and third decoration.
+        /// the first tier's wait and band, the price of a good, and the caravan's merchant, factor and the decorations of the third and sixth caravans.
         /// </summary>
         [Test]
         public async Task Load_TheRealAnswer_KeepsTheOrders()
@@ -216,8 +216,8 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             Assert.That((first.RefillSeconds, first.MarkupPermille.Min, first.MarkupPermille.Max), Is.EqualTo((1200L, 1300L, 1500L)));
             Assert.That(orders.PriceOf(new ItemId("planks")), Is.EqualTo(5L));
             Assert.That(
-                (orders.Caravan.Merchant.Value, orders.Caravan.AmountFactor, orders.Caravan.MarkupPermille, orders.Caravan.DecorationOf(3)!.Value.Value),
-                Is.EqualTo(("river_trader", 3L, 2000, "hay_cart")));
+                (orders.Caravan.Merchant.Value, orders.Caravan.AmountFactor, orders.Caravan.MarkupPermille, orders.Caravan.DecorationOf(3)!.Value.Value, orders.Caravan.DecorationOf(6)!.Value.Value),
+                Is.EqualTo(("river_trader", 3L, 2000, "bench", "flower_bed")));
         }
 
         /// <summary>The mapper writes the content file's spelling of a kind (<c>house</c>, <c>courierStation</c>), not the response's.</summary>

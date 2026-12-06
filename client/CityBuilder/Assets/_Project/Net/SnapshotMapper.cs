@@ -91,7 +91,8 @@ namespace CityBuilder.Client.Net
             try
             {
                 return ApiResult<CitySnapshot>.Success(new CitySnapshot(
-                    snapshot.StateVersion, snapshot.ContentVersion, ToCity(snapshot.City), ToSettlement(snapshot.Settlement), ToChronicle(snapshot.City.Chronicle)));
+                    snapshot.StateVersion, snapshot.ContentVersion, ToCity(snapshot.City), ToSettlement(snapshot.Settlement), ToChronicle(snapshot.City.Chronicle),
+                    ToOrders(snapshot.City.Orders)));
             }
             catch (ArgumentException exception)
             {
@@ -130,6 +131,48 @@ namespace CityBuilder.Client.Net
             return new ChronicleSnapshot(
                 chronicle.OpenChapter,
                 chronicle.Goals.ConvertAll(goal => new GoalProgress(new GoalId(goal.Id), goal.Chapter, goal.Current, goal.Target, goal.CompletedAt, goal.ClaimedAt)));
+        }
+
+        /// <summary>The answer's order board as the server sent it (M1-05), or null for an answer without one.</summary>
+        /// <exception cref="ArgumentException">The values are no board: slots out of order, a card the engine refuses, a closed board with cards.</exception>
+        private static OrdersSnapshot? ToOrders(SnapshotOrdersDto? orders)
+        {
+            if (orders == null)
+            {
+                return null;
+            }
+
+            var slots = new List<OrderSlot>(orders.Slots.Count);
+            for (int index = 0; index < orders.Slots.Count; index++)
+            {
+                SnapshotOrderSlotDto slot = orders.Slots[index];
+                if (slot.Slot != index)
+                {
+                    throw new ArgumentException("Order slot " + slot.Slot + " is at place " + index + "; the slots come in slot order.");
+                }
+
+                if ((slot.Order == null) == (slot.RefillAt == null))
+                {
+                    throw new ArgumentException("Order slot " + slot.Slot + " holds an order or waits to refill, not both or neither.");
+                }
+
+                slots.Add(slot.Order != null ? new OrderSlot(ToOrder(slot.Order)) : new OrderSlot(slot.RefillAt!.Value));
+            }
+
+            return new OrdersSnapshot(
+                orders.Open, slots, orders.Caravan == null ? null : ToOrder(orders.Caravan), orders.NextCaravanAt, orders.CaravansArrived);
+        }
+
+        /// <summary>One card of the answer in the engine's terms (M1-05); its constructor checks the values.</summary>
+        private static MerchantOrder ToOrder(SnapshotOrderDto order)
+        {
+            return new MerchantOrder(
+                order.Number,
+                new MerchantId(order.MerchantId),
+                ToQuantities(order.Goods),
+                order.Price,
+                order.CreatedAt,
+                order.DecorationId == null ? (DecorationId?)null : new DecorationId(order.DecorationId));
         }
 
         /// <summary>The answer's owned decorations as the engine's pairs (M1-04); none for an answer without them.</summary>
