@@ -41,6 +41,9 @@ public static class CityMapping
     /// <summary>The <c>city_roads.kind</c> of a bridge (M1-03).</summary>
     private const string _bridgeKind = "bridge";
 
+    /// <summary>The <c>city_orders.slot</c> of the caravan in town (M1-05); the board's slots are 0 or more.</summary>
+    private const short _caravanSlot = -1;
+
     /// <summary>
     /// The city's rows as they are now. The <c>cities</c> row carries the aggregate's <see cref="CityAggregate.StateVersion"/>; its wall
     /// times (<c>created_at</c>, <c>updated_at</c>) are left at their default for the repository to set. Store rows exist only for the goods
@@ -75,6 +78,12 @@ public static class CityMapping
             OrdersFulfilled = state.Chronicle.OrdersFulfilled,
             CaravansFulfilled = state.Chronicle.CaravansFulfilled,
             TownNamed = state.Chronicle.TownNamed,
+            OrderSeed = state.Orders.Seed,
+            ClockOriginUnix = state.Orders.ClockOriginUnixSec,
+            OrdersOpen = state.Orders.IsOpen,
+            NextOrderNumber = state.Orders.NextOrderNumber,
+            NextCaravanAt = state.Orders.NextCaravanAt,
+            CaravansArrived = state.Orders.CaravansArrived,
             ResearchId = active?.Id.Value,
             ResearchStartedAt = active?.StartedAt,
             ResearchEndsAt = active?.EndsAt,
@@ -209,9 +218,11 @@ public static class CityMapping
             .Select(decoration => new CityDecorationRow { CityId = city.CityId, DecorationId = decoration.Key.Value, Count = decoration.Value })
             .ToList();
 
+        (List<CityOrderRow> orders, List<CityOrderGoodRow> orderGoods) = ToOrderRows(city.CityId, state.Orders);
+
         return new CityRows(
             cityRow, buildings, stores, projectNeeds, research, researchNeeds, roads, trips, couriers, courierLoads, routeActions, deliveryLines,
-            goals, counters, decorations);
+            goals, counters, decorations, orders, orderGoods);
     }
 
     /// <summary>The city the rows describe, with its engine state built from them.</summary>
@@ -248,7 +259,8 @@ public static class CityMapping
                 city.NextLineId,
                 city.NextQueuedOrder,
                 ToChronicle(rows),
-                rows.Decorations.Select(row => new KeyValuePair<DecorationId, long>(new DecorationId(row.DecorationId), row.Count)));
+                rows.Decorations.Select(row => new KeyValuePair<DecorationId, long>(new DecorationId(row.DecorationId), row.Count)),
+                ToOrderBoard(rows));
             IEnumerable<KeyValuePair<ResearchId, long>> completedAt =
                 rows.Research.Select(row => new KeyValuePair<ResearchId, long>(new ResearchId(row.ResearchId), row.CompletedAt));
 
@@ -540,6 +552,107 @@ public static class CityMapping
             rows.City.CaravansFulfilled,
             rows.City.TownNamed);
 
+    /// <summary>
+    /// The order board's rows (M1-05): one <c>city_orders</c> row for the caravan in town (slot −1), then one per slot in slot order, an order
+    /// or empty with its refill second; one <c>city_order_goods</c> row per good of an order, in the same order, goods by item id.
+    /// </summary>
+    /// <param name="cityId">The city.</param>
+    /// <param name="board">The board.</param>
+    /// <returns>The order rows and their goods rows.</returns>
+    private static (List<CityOrderRow> Orders, List<CityOrderGoodRow> Goods) ToOrderRows(Guid cityId, OrderBoard board)
+    {
+        var orders = new List<CityOrderRow>();
+        var goods = new List<CityOrderGoodRow>();
+        if (board.Caravan is not null)
+        {
+            Add(_caravanSlot, board.Caravan, null);
+        }
+
+        for (int index = 0; index < board.Slots.Count; index++)
+        {
+            OrderSlot slot = board.Slots[index];
+            Add(checked((short)index), slot.Order, slot.RefillAt);
+        }
+
+        return (orders, goods);
+
+        // The row of one slot, and the rows of its order's goods.
+        void Add(short slot, MerchantOrder? order, long? refillAt)
+        {
+            orders.Add(new CityOrderRow
+            {
+                CityId = cityId,
+                Slot = slot,
+                OrderNumber = order?.Number,
+                MerchantId = order?.Merchant.Value,
+                Price = order?.Price,
+                CreatedAt = order?.CreatedAt,
+                DecorationId = order?.Decoration?.Value,
+                RefillAt = order is null ? refillAt : null,
+            });
+            goods.AddRange((order?.Goods ?? []).Select(good =>
+                new CityOrderGoodRow { CityId = cityId, Slot = slot, ItemId = good.Item.Value, Quantity = good.Quantity }));
+        }
+    }
+
+    /// <summary>
+    /// The order board from its <c>cities</c> columns and its order and goods rows (M1-05). The slots must be 0, 1, 2, … with no gap, a held
+    /// order has goods and an empty slot has none; the board's own rules (<see cref="OrderBoard"/>) check the rest.
+    /// </summary>
+    /// <param name="rows">The city's rows.</param>
+    /// <returns>The board.</returns>
+    /// <exception cref="ArgumentException">A row breaks one of these rules; the message says which.</exception>
+    private static OrderBoard ToOrderBoard(CityRows rows)
+    {
+        CityRow city = rows.City;
+        ILookup<short, CityOrderGoodRow> goods = rows.OrderGoods.ToLookup(row => row.Slot);
+        if (rows.OrderGoods.Any(good => !rows.Orders.Any(order => order.Slot == good.Slot && order.OrderNumber is not null)))
+        {
+            throw new ArgumentException("A goods row belongs to no held order.");
+        }
+
+        List<CityOrderRow> slots = rows.Orders.Where(row => row.Slot != _caravanSlot).OrderBy(row => row.Slot).ToList();
+        if (slots.Where((row, index) => row.Slot != index).Any())
+        {
+            throw new ArgumentException("The order slots are not 0, 1, 2, … with no gap.");
+        }
+
+        CityOrderRow? caravan = rows.Orders.SingleOrDefault(row => row.Slot == _caravanSlot);
+        return new OrderBoard(
+            city.OrderSeed,
+            city.ClockOriginUnix,
+            city.OrdersOpen,
+            slots.Select(row => row.OrderNumber is null
+                ? new OrderSlot(row.RefillAt ?? throw new ArgumentException($"Order slot {row.Slot} holds no order and has no refill second."))
+                : new OrderSlot(ToOrder(row, goods[row.Slot]))),
+            city.NextOrderNumber,
+            caravan is null ? null : ToOrder(caravan, goods[caravan.Slot]),
+            city.NextCaravanAt,
+            city.CaravansArrived);
+    }
+
+    /// <summary>The order a held <c>city_orders</c> row and its goods rows describe.</summary>
+    /// <param name="row">The order's row; its order number is set.</param>
+    /// <param name="goods">Its goods rows.</param>
+    /// <returns>The order.</returns>
+    /// <exception cref="ArgumentException">A value is missing or breaks a rule of <see cref="MerchantOrder"/>.</exception>
+    private static MerchantOrder ToOrder(CityOrderRow row, IEnumerable<CityOrderGoodRow> goods)
+    {
+        if (row.OrderNumber is not long number || row.MerchantId is null || row.Price is not long price || row.CreatedAt is not long createdAt
+            || row.RefillAt is not null)
+        {
+            throw new ArgumentException($"Order slot {row.Slot}: a held order needs its number, merchant, price and second, and no refill second.");
+        }
+
+        return new MerchantOrder(
+            number,
+            new MerchantId(row.MerchantId),
+            goods.Select(good => new KeyValuePair<ItemId, long>(new ItemId(good.ItemId), good.Quantity)),
+            price,
+            createdAt,
+            row.DecorationId is null ? null : new DecorationId(row.DecorationId));
+    }
+
     /// <summary>Checks that every child row belongs to the city row.</summary>
     /// <param name="rows">The city's rows.</param>
     /// <exception cref="InvalidOperationException">A child row names another city.</exception>
@@ -559,7 +672,9 @@ public static class CityMapping
             && rows.DeliveryLines.All(row => row.CityId == cityId)
             && rows.Goals.All(row => row.CityId == cityId)
             && rows.ChronicleCounters.All(row => row.CityId == cityId)
-            && rows.Decorations.All(row => row.CityId == cityId);
+            && rows.Decorations.All(row => row.CityId == cityId)
+            && rows.Orders.All(row => row.CityId == cityId)
+            && rows.OrderGoods.All(row => row.CityId == cityId);
         if (!allOwn)
         {
             throw new InvalidOperationException($"The rows of city {cityId} include a row of another city.");

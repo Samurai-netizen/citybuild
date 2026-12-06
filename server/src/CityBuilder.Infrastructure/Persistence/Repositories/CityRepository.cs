@@ -103,6 +103,8 @@ public sealed class CityRepository(CityBuilderDbContext db, TimeProvider timePro
             _db.CityGoals.AddRange(rows.Goals);
             _db.CityChronicleCounters.AddRange(rows.ChronicleCounters);
             _db.CityDecorations.AddRange(rows.Decorations);
+            _db.CityOrders.AddRange(rows.Orders);
+            _db.CityOrderGoods.AddRange(rows.OrderGoods);
         }
         else
         {
@@ -122,6 +124,8 @@ public sealed class CityRepository(CityBuilderDbContext db, TimeProvider timePro
             Merge(_db.CityGoals, city.CityId, rows.Goals, row => row.CityId, row => row.GoalId);
             Merge(_db.CityChronicleCounters, city.CityId, rows.ChronicleCounters, row => row.CityId, row => row.ItemId);
             Merge(_db.CityDecorations, city.CityId, rows.Decorations, row => row.CityId, row => row.DecorationId);
+            Merge(_db.CityOrders, city.CityId, rows.Orders, row => row.CityId, row => row.Slot);
+            Merge(_db.CityOrderGoods, city.CityId, rows.OrderGoods, row => row.CityId, row => (row.Slot, row.ItemId));
         }
 
         _db.LedgerEntries.AddRange(ledger.Select(entry => LedgerMapping.ToRow(city.CityId, entry, now)));
