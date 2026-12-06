@@ -163,7 +163,8 @@ namespace CityBuilder.Client.Tests.EditMode.Net
         {
             var rig = new Rig(true);
             rig.Transport.Answer(200, Rig.Success()).Answer(200, Rig.Success()).Answer(200, Rig.Success()).Answer(200, Rig.Success())
-                .Answer(200, Rig.Success()).Answer(200, Rig.Success()).Answer(200, Rig.Success()).Answer(200, Rig.Success());
+                .Answer(200, Rig.Success()).Answer(200, Rig.Success()).Answer(200, Rig.Success()).Answer(200, Rig.Success())
+                .Answer(200, Rig.Success()).Answer(200, Rig.Success()).Answer(200, Rig.Success());
             var roadTiles = new[] { new RoadTileRequestDto(1, 2) };
 
             await rig.Sender.SendAsync(CommandIntent.PlaceBuilding("house", 4, 7), CancellationToken.None);
@@ -178,6 +179,9 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             await rig.Sender.SendAsync(CommandIntent.PlaceRoads(roadTiles), CancellationToken.None);
             await rig.Sender.SendAsync(CommandIntent.UpgradeRoads(roadTiles), CancellationToken.None);
             await rig.Sender.SendAsync(CommandIntent.RemoveRoads(roadTiles), CancellationToken.None);
+            await rig.Sender.SendAsync(CommandIntent.FulfilOrder(2, 0, 1), CancellationToken.None);
+            await rig.Sender.SendAsync(CommandIntent.FulfilCaravan(2, 1), CancellationToken.None);
+            await rig.Sender.SendAsync(CommandIntent.DismissOrder(1, 2), CancellationToken.None);
 
             IReadOnlyList<ApiTransportRequest> sent = rig.Transport.Requests;
             Assert.That(sent[0].Url, Is.EqualTo("http://localhost:8080/api/v1/commands/place-building"));
@@ -196,6 +200,12 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             Assert.That(sent[6].JsonBody, Is.EqualTo("{\"requestId\":\"" + Rig.IdNumber(7) + "\",\"tiles\":[{\"x\":1,\"y\":2}]}"));
             Assert.That(sent[7].Url, Is.EqualTo("http://localhost:8080/api/v1/commands/remove-roads"));
             Assert.That(sent[7].JsonBody, Is.EqualTo("{\"requestId\":\"" + Rig.IdNumber(8) + "\",\"tiles\":[{\"x\":1,\"y\":2}]}"));
+            Assert.That(sent[8].Url, Is.EqualTo("http://localhost:8080/api/v1/commands/fulfil-order"));
+            Assert.That(sent[8].JsonBody, Is.EqualTo("{\"requestId\":\"" + Rig.IdNumber(9) + "\",\"buildingId\":2,\"slot\":0,\"orderNumber\":1}"));
+            Assert.That(sent[9].Url, Is.EqualTo("http://localhost:8080/api/v1/commands/fulfil-order"));
+            Assert.That(sent[9].JsonBody, Is.EqualTo("{\"requestId\":\"" + Rig.IdNumber(10) + "\",\"buildingId\":2,\"slot\":null,\"orderNumber\":1}"));
+            Assert.That(sent[10].Url, Is.EqualTo("http://localhost:8080/api/v1/commands/dismiss-order"));
+            Assert.That(sent[10].JsonBody, Is.EqualTo("{\"requestId\":\"" + Rig.IdNumber(11) + "\",\"slot\":1,\"orderNumber\":2}"));
         }
 
         /// <summary>A retry sends the very same request id; the waits are 0.5 s and then 1 s; the third request is accepted.</summary>
