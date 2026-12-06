@@ -38,7 +38,7 @@ namespace CityBuilder.Client.Tests.EditMode.Net
         {
             ContentResponseDto content = _json.Deserialize<ContentResponseDto>(Fixtures.Read("content.json"));
 
-            Assert.That(content.ContentVersion, Is.EqualTo("era1-3"));
+            Assert.That(content.ContentVersion, Is.EqualTo("era1-4"));
             Assert.That((content.Rules.GridWidth, content.Rules.GridHeight), Is.EqualTo((18, 14)));
             Assert.That(content.Rules.TimeScale, Is.EqualTo(1));
             Assert.That(content.Rules.TripCarryLimit, Is.EqualTo(10L));
@@ -235,6 +235,43 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             ContentResponseDto content = _json.Deserialize<ContentResponseDto>(Fixtures.Read("content-mvp-2.json"));
 
             Assert.That((content.Chapters, content.Decorations), Is.EqualTo(((List<ContentChapterDto>)null, (List<ContentDecorationDto>)null)));
+        }
+
+        /// <summary>
+        /// The merchant orders (M1-05): the board's building, slots, day and shape budget, the price of each good, the six merchants in content
+        /// order with the goods they ask for, the mixer, the four tiers by first chapter with their amounts and markups, and the daily caravan.
+        /// </summary>
+        [Test]
+        public void TheOrders_ReadMerchantsTiersAndTheCaravan()
+        {
+            ContentOrdersDto orders = _json.Deserialize<ContentResponseDto>(Fixtures.Read("content.json")).Orders!;
+
+            Assert.That(
+                (orders.Building, orders.Slots, orders.DaySeconds, orders.DayStartSecond, orders.ShapeBudget, orders.Mixer),
+                Is.EqualTo(("trading_post", 3, 86_400L, 18_000L, 600L, "quartermaster")));
+            Assert.That((orders.Prices["logs"], orders.Prices["bread"]), Is.EqualTo((2L, 8L)));
+            Assert.That(orders.Merchants.ConvertAll(merchant => merchant.Id), Is.EqualTo(new[]
+            {
+                "woodmonger", "stone_dealer", "miller_buyer", "baker_buyer", "quartermaster", "river_trader",
+            }));
+            Assert.That((orders.Merchants[0].Name, orders.Merchants[0].Items), Is.EqualTo(("Hob the Woodmonger", new List<string> { "logs", "planks" })));
+            ContentOrderTierDto first = orders.Tiers[0];
+            Assert.That(orders.Tiers.ConvertAll(tier => tier.FromChapter), Is.EqualTo(new[] { 1, 3, 4, 5 }));
+            Assert.That(
+                (first.Merchants.Count, first.Kinds.Min, first.Kinds.Max, first.Amounts["planks"].Min, first.Amounts["planks"].Max, first.MarkupPermille.Min, first.MarkupPermille.Max, first.RefillSeconds),
+                Is.EqualTo((1, 1L, 1L, 10L, 30L, 1300L, 1500L, 1200L)));
+            ContentCaravanDto caravan = orders.Caravan;
+            Assert.That(
+                (caravan.Merchant, caravan.Kinds.Min, caravan.Kinds.Max, caravan.AmountFactor, caravan.MarkupPermille, caravan.DecorationEvery),
+                Is.EqualTo(("river_trader", 2L, 3L, 3L, 2000, 3)));
+            Assert.That(caravan.Decorations, Is.EqualTo(new[] { "bench", "flower_bed", "hay_cart" }));
+        }
+
+        /// <summary>The M0 answer has no merchant orders: they read as <c>null</c>.</summary>
+        [Test]
+        public void TheM0Content_HasNoOrders()
+        {
+            Assert.That(_json.Deserialize<ContentResponseDto>(Fixtures.Read("content-mvp-2.json")).Orders, Is.Null);
         }
     }
 }

@@ -477,6 +477,60 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             Assert.That(snapshot.CopyCity().OwnedDecorations, Is.Empty);
         }
 
+        /// <summary>
+        /// The order board of the answer (M1-05) is kept as the server sent it, beside the engine's city: open, each slot's order with its
+        /// merchant, goods, price and second, the caravan, the next caravan's second and the caravans so far; a fulfilled slot is empty with its
+        /// refill second.
+        /// </summary>
+        [Test]
+        public void ToSnapshot_Orders_AreKept()
+        {
+            OrdersSnapshot open = CityTestData.Snapshot("snapshot-city-orders-open.json").Orders!;
+            OrdersSnapshot fulfilled = CityTestData.Snapshot("snapshot-command-fulfil-order.json").Orders!;
+
+            Assert.That((open.IsOpen, open.Slots.Count, open.NextCaravanAt, open.CaravansArrived), Is.EqualTo((true, 3, (long?)33_315, 1L)));
+            MerchantOrder first = open.Slots[0].Order!;
+            Assert.That((first.Number, first.Merchant.Value, first.Price, first.CreatedAt, first.Decoration), Is.EqualTo((1L, "woodmonger", 163L, 4336L, (DecorationId?)null)));
+            Assert.That(first.Goods.Select(good => (good.Item.Value, good.Quantity)), Is.EqualTo(new[] { ("logs", 15L), ("planks", 17L) }));
+            Assert.That((open.Caravan!.Number, open.Caravan.Merchant.Value, open.Caravan.Price), Is.EqualTo((1L, "river_trader", 560L)));
+            Assert.That((fulfilled.Slots[2].Order, fulfilled.Slots[2].RefillAt), Is.EqualTo(((MerchantOrder)null, (long?)6526)));
+        }
+
+        /// <summary>
+        /// The display city never holds the server's board (M1-05, as the Chronicle): the answer has no seed, so the engine could not foresee a
+        /// card; the copy's board is a closed one and the cards come from <see cref="CitySnapshot.Orders"/> only.
+        /// </summary>
+        [Test]
+        public void ToSnapshot_Orders_StayOutOfTheDisplayCity()
+        {
+            CitySnapshot snapshot = CityTestData.Snapshot("snapshot-city-orders-open.json");
+
+            OrderBoard board = snapshot.CopyCity().Orders;
+
+            Assert.That((board.IsOpen, board.Slots.Count, board.Caravan), Is.EqualTo((false, 0, (MerchantOrder)null)));
+        }
+
+        /// <summary>An answer from before the orders maps with no board.</summary>
+        [Test]
+        public void ToSnapshot_AnAnswerBeforeTheOrders_HasNoBoard()
+        {
+            Assert.That(CityTestData.Snapshot("snapshot-command-place-roads.json").Orders, Is.Null);
+        }
+
+        /// <summary>Slots out of order are no board the server sends: the answer is refused as <c>CLIENT_INVALID_RESPONSE</c>.</summary>
+        [Test]
+        public void ToSnapshot_SlotsOutOfOrder_AreRefused()
+        {
+            const string recorded = "{\"slot\":0,";
+            string text = Fixtures.Read("snapshot-city-orders-open.json");
+            Assert.That(text, Does.Contain(recorded), "the fixture changed: update this test");
+            CitySnapshotDto dto = new ApiJson().Deserialize<CitySnapshotDto>(text.Replace(recorded, "{\"slot\":5,"))!;
+
+            ApiResult<CitySnapshot> result = SnapshotMapper.ToSnapshot(dto);
+
+            Assert.That(result.Error!.Code, Is.EqualTo(ApiErrorCodes.ClientInvalidResponse));
+        }
+
         /// <summary>The owned decorations of the answer (M1-04) reach the engine's city with their counts, and a copy of the city keeps them.</summary>
         [Test]
         public void ToSnapshot_Decorations_ReachTheCity()

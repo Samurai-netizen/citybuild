@@ -82,7 +82,7 @@ namespace CityBuilder.Client.Tests.EditMode.Net
 
             GameContent content = (await _service.LoadAsync(CancellationToken.None)).Content!;
 
-            Assert.That(content.ContentVersion, Is.EqualTo("era1-3"));
+            Assert.That(content.ContentVersion, Is.EqualTo("era1-4"));
             Assert.That((content.Rules.GridWidth, content.Rules.GridHeight), Is.EqualTo((18, 14)));
             Assert.That(content.Rules.BuilderSlots, Is.EqualTo(2));
             Assert.That(content.Rules.TripCarryLimit, Is.EqualTo(10L));
@@ -195,6 +195,29 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             Assert.That(survey!.Effects.OfType<OpenLandEffect>().Single().Area, Is.EqualTo('B'));
             Assert.That(content.TryGetResearch(new ResearchId("bridge_building"), out ResearchDefinition? bridges), Is.True);
             Assert.That(bridges!.Effects.Single(), Is.TypeOf<UnlockBridgeEffect>());
+        }
+
+        /// <summary>
+        /// The merchant orders survive the mapping (M1-05): the engine's content has the Trading Post's three slots, the woodmonger's goods,
+        /// the first tier's wait and band, the price of a good, and the caravan's merchant, factor and third decoration.
+        /// </summary>
+        [Test]
+        public async Task Load_TheRealAnswer_KeepsTheOrders()
+        {
+            _transport.Answer(200, Fixtures.Read("content.json"));
+
+            GameContent content = (await _service.LoadAsync(CancellationToken.None)).Content!;
+
+            OrdersDefinition orders = content.Orders!;
+            Assert.That((orders.Building.Value, orders.Slots, orders.DayStartSecond, orders.Mixer.Value), Is.EqualTo(("trading_post", 3, 18_000L, "quartermaster")));
+            Assert.That(orders.TryGetMerchant(new MerchantId("woodmonger"), out MerchantDefinition? woodmonger), Is.True);
+            Assert.That(woodmonger!.Items.Select(item => item.Value), Is.EqualTo(new[] { "logs", "planks" }));
+            OrderTierDefinition first = orders.TierFor(1);
+            Assert.That((first.RefillSeconds, first.MarkupPermille.Min, first.MarkupPermille.Max), Is.EqualTo((1200L, 1300L, 1500L)));
+            Assert.That(orders.PriceOf(new ItemId("planks")), Is.EqualTo(5L));
+            Assert.That(
+                (orders.Caravan.Merchant.Value, orders.Caravan.AmountFactor, orders.Caravan.MarkupPermille, orders.Caravan.DecorationOf(3)!.Value.Value),
+                Is.EqualTo(("river_trader", 3L, 2000, "hay_cart")));
         }
 
         /// <summary>The mapper writes the content file's spelling of a kind (<c>house</c>, <c>courierStation</c>), not the response's.</summary>

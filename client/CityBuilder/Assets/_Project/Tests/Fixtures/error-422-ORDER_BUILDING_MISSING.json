@@ -1,0 +1,1 @@
+{"type":"urn:citybuilder:error:order-building-missing","title":"No Trading Post","status":422,"detail":"The building is not a finished Trading Post.","code":"ORDER_BUILDING_MISSING","requestId":"764eb478-0be2-4c1d-b6e6-1555b3d61465","traceId":"00-818356f16b187bdb04dddaad454c4d40-4dac712262ae9fa1-00"}
