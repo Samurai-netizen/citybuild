@@ -24,6 +24,8 @@ In the order the server maps them. "Bearer" means the request sends the access t
 | POST | `/api/v1/commands/cancel-delivery` | Bearer | [CancelDeliveryRequest](#canceldeliveryrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/set-paused` | Bearer | [SetPausedRequest](#setpausedrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/claim-goal-reward` | Bearer | [ClaimGoalRewardRequest](#claimgoalrewardrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
+| POST | `/api/v1/commands/fulfil-order` | Bearer | [FulfilOrderRequest](#fulfilorderrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
+| POST | `/api/v1/commands/dismiss-order` | Bearer | [DismissOrderRequest](#dismissorderrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 
 ## Schemas
 
@@ -111,6 +113,17 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `upgradeCost` | map of `int64` | yes | yes |
 | `upgradeSeconds` | `int64` | yes | yes |
 
+### ContentCaravan
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `merchant` | `string` | yes | no |
+| `kinds` | [ContentRange](#contentrange) | yes | no |
+| `amountFactor` | `int64` | yes | no |
+| `markupPermille` | `int32` | yes | no |
+| `decorationEvery` | `int32` | yes | no |
+| `decorations` | `string`[] | yes | no |
+
 ### ContentChapter
 
 | Property | Type | Required | Null |
@@ -176,6 +189,47 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `tiles` | `string`[] | yes | no |
 | `areas` | `string`[] | yes | no |
 
+### ContentMerchant
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `id` | `string` | yes | no |
+| `name` | `string` | yes | no |
+| `items` | `string`[] | yes | no |
+
+### ContentOrderTier
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `fromChapter` | `int32` | yes | no |
+| `merchants` | `string`[] | yes | no |
+| `kinds` | [ContentRange](#contentrange) | yes | no |
+| `amounts` | map of [ContentRange](#contentrange) | yes | no |
+| `markupPermille` | [ContentRange](#contentrange) | yes | no |
+| `refillSeconds` | `int64` | yes | no |
+
+### ContentOrders
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `building` | `string` | yes | no |
+| `slots` | `int32` | yes | no |
+| `daySeconds` | `int64` | yes | no |
+| `dayStartSecond` | `int64` | yes | no |
+| `shapeBudget` | `int64` | yes | no |
+| `prices` | map of `int64` | yes | no |
+| `merchants` | [ContentMerchant](#contentmerchant)[] | yes | no |
+| `mixer` | `string` | yes | no |
+| `tiers` | [ContentOrderTier](#contentordertier)[] | yes | no |
+| `caravan` | [ContentCaravan](#contentcaravan) | yes | no |
+
+### ContentRange
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `min` | `int64` | yes | no |
+| `max` | `int64` | yes | no |
+
 ### ContentRecipe
 
 | Property | Type | Required | Null |
@@ -225,6 +279,7 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `bridge` | [ContentBridge](#contentbridge) | yes | yes |
 | `decorations` | [ContentDecoration](#contentdecoration)[] | yes | no |
 | `chapters` | [ContentChapter](#contentchapter)[] | yes | no |
+| `orders` | [ContentOrders](#contentorders) | yes | yes |
 
 ### ContentRoadLevel
 
@@ -276,6 +331,23 @@ The request and response bodies. The document types numbers as `integer` or `str
 |---|---|---|---|
 | `accessToken` | `string` | yes | no |
 | `expiresAtUtc` | `date-time` | yes | no |
+
+### DismissOrderRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `requestId` | `uuid` | yes | no |
+| `slot` | `int32` | yes | no |
+| `orderNumber` | `int64` | yes | no |
+
+### FulfilOrderRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `requestId` | `uuid` | yes | no |
+| `buildingId` | `int32` | yes | no |
+| `slot` | `int32` | yes | yes |
+| `orderNumber` | `int64` | yes | no |
 
 ### PlaceBuildingRequest
 
@@ -394,6 +466,7 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `deliveryLines` | [SnapshotDeliveryLine](#snapshotdeliveryline)[] | yes | no |
 | `chronicle` | [SnapshotChronicle](#snapshotchronicle) | yes | no |
 | `decorations` | map of `int64` | yes | no |
+| `orders` | [SnapshotOrders](#snapshotorders) | yes | no |
 
 ### SnapshotCourier
 
@@ -439,6 +512,35 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `target` | `int64` | yes | no |
 | `completedAt` | `int64` | yes | yes |
 | `claimedAt` | `int64` | yes | yes |
+
+### SnapshotOrder
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `number` | `int64` | yes | no |
+| `merchantId` | `string` | yes | no |
+| `goods` | map of `int64` | yes | no |
+| `price` | `int64` | yes | no |
+| `createdAt` | `int64` | yes | no |
+| `decorationId` | `string` | yes | yes |
+
+### SnapshotOrderSlot
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `slot` | `int32` | yes | no |
+| `order` | [SnapshotOrder](#snapshotorder) | yes | yes |
+| `refillAt` | `int64` | yes | yes |
+
+### SnapshotOrders
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `open` | `boolean` | yes | no |
+| `slots` | [SnapshotOrderSlot](#snapshotorderslot)[] | yes | no |
+| `caravan` | [SnapshotOrder](#snapshotorder) | yes | yes |
+| `nextCaravanAt` | `int64` | yes | yes |
+| `caravansArrived` | `int64` | yes | no |
 
 ### SnapshotResearch
 

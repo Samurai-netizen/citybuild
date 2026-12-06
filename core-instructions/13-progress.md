@@ -7,9 +7,9 @@
 ## Resume point
 - **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** M1-05 Merchant orders and the daily caravan · branch `task/M1-05-merchant-orders` · log `docs/build-log/2026/2026-12-02-01-M1-05.md`
-- **Part / step:** part A done (checkpoint `6a577379`, full run green); part B (commands, endpoints, tables) next, tests first
+- **Part / step:** part B first half done (engine rules, storage + migration, commands, endpoints, snapshot and content `orders`; last green `a90a5e77`); second half next
 - **Last completed:** M1-04 The Chronicle (PR #107, merged 2026-12-02).
-- **Next step:** part B: red tests from the build log's "Test list, part B" (engine `FulfilOrder`/`DismissOrder` first, `Rules/`), then the code; mirror M1-04's `claim-goal-reward` (`docs/how-to/add-command.md`). Ask the owner to approve one line in protected `22` (up to 6 goods per order).
+- **Next step:** part B second half, tests first: the database tests over HTTP, the ledger audit player, the scripted Era I week (build log "Test list, part B (second half)"), then the part B docs (`05`, `06`, `07`, `04` §8, module docs, smoke.http, matrix, generated pages). Ask the owner to approve one line in protected `22` (up to 6 goods per order).
 - **Open questions for the owner:** 13 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:**   the owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
