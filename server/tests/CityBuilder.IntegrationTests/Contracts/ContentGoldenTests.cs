@@ -105,7 +105,8 @@ public sealed class ContentGoldenTests(ApiFactory factory) : IClassFixture<ApiFa
           "map": null,
           "bridge": null,
           "decorations": [],
-          "chapters": []
+          "chapters": [],
+          "orders": null
         }
         """;
 }

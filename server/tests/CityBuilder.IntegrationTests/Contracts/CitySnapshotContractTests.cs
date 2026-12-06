@@ -69,8 +69,9 @@ public sealed class CitySnapshotContractTests(ApiFactory factory) : IClassFixtur
         JsonShape.AssertObject(
             city,
             "clock:int era:int purse:int chartered:bool openAreas:array totals:object workers:object builders:object research:object buildings:array roads:array " +
-            "trips:array couriers:array routes:array deliveryLines:array chronicle:object decorations:object",
+            "trips:array couriers:array routes:array deliveryLines:array chronicle:object decorations:object orders:object",
             "$.city");
+        JsonShape.AssertObject(city["orders"], "open:bool slots:array caravan:object? nextCaravanAt:int? caravansArrived:int", "$.city.orders");
         JsonShape.AssertObject(city["workers"], "provided:int assigned:int onTrips:int free:int", "$.city.workers");
         JsonShape.AssertObject(city["builders"], "slots:int busy:int queued:int queueLength:int", "$.city.builders");
         JsonShape.AssertObject(city["research"], "activeId:string? startedAt:int? endsAt:int? needs:object completed:array", "$.city.research");
@@ -196,6 +197,49 @@ public sealed class CitySnapshotContractTests(ApiFactory factory) : IClassFixtur
 
         Assert.Equal("""["A","C"]""", city["openAreas"]!.ToJsonString());
         Assert.Equal("""[{"x":11,"y":5,"level":1,"kind":"road"},{"x":12,"y":5,"level":1,"kind":"bridge"}]""", city["roads"]!.ToJsonString());
+    }
+
+    /// <summary>
+    /// An open order board (M1-05) on the Era I content: each slot in slot order with its order (number, merchant, goods by item id, price, the
+    /// second it appeared, no decoration) or, empty, its refill second; the caravan in town with its decoration; when the next caravan arrives
+    /// and how many have. The seed and the clock origin are the server's and never shown.
+    /// </summary>
+    [Fact]
+    public async Task Get_CityWithAnOpenBoard_ShowsTheSlotsAndTheCaravan()
+    {
+        var board = new OrderBoard(
+            -7,
+            1_789_999_000,
+            true,
+            [
+                new OrderSlot(new MerchantOrder(4, new MerchantId("woodmonger"), [KeyValuePair.Create(new ItemId("logs"), 20L)], 52, 300)),
+                new OrderSlot(2200),
+                new OrderSlot(new MerchantOrder(
+                    6, new MerchantId("quartermaster"), [KeyValuePair.Create(new ItemId("stone"), 10L), KeyValuePair.Create(new ItemId("logs"), 5L)], 60, 400)),
+            ],
+            7,
+            new MerchantOrder(
+                2, new MerchantId("river_trader"), [KeyValuePair.Create(new ItemId("planks"), 30L), KeyValuePair.Create(new ItemId("logs"), 60L)], 540, 350,
+                new DecorationId("bench")),
+            86_400,
+            2);
+        var state = new CityState(
+            1000, 1, 2, 10, [new Building(1, new BuildingTypeId("trading_post"), 4, 4, 1, 0, BuildingPhase.Idle, 0, null, 0, 0, 0, 0)], [],
+            activeResearch: null, orders: board);
+        var store = new FakeCityStore();
+        store.Add(new CityAggregate(Guid.NewGuid(), _playerId, state, [], _settledAt.ToUnixTimeSeconds(), stateVersion: 1, "era1-4"));
+        await using WebApplicationFactory<Program> server = store.Serve(factory, new FakeTimeProvider(_settledAt));
+
+        JsonNode city = (await ApiClient.GetAsync(server, "/api/v1/city", _playerId)).Json()["city"]!;
+
+        Assert.Equal(
+            """{"open":true,"slots":[""" +
+            """{"slot":0,"order":{"number":4,"merchantId":"woodmonger","goods":{"logs":20},"price":52,"createdAt":300,"decorationId":null},"refillAt":null},""" +
+            """{"slot":1,"order":null,"refillAt":2200},""" +
+            """{"slot":2,"order":{"number":6,"merchantId":"quartermaster","goods":{"logs":5,"stone":10},"price":60,"createdAt":400,"decorationId":null},"refillAt":null}],"caravan":""" +
+            """{"number":2,"merchantId":"river_trader","goods":{"logs":60,"planks":30},"price":540,"createdAt":350,"decorationId":"bench"},""" +
+            """ "nextCaravanAt":86400,"caravansArrived":2}""".TrimStart(),
+            city["orders"]!.ToJsonString());
     }
 
     /// <summary>
@@ -538,7 +582,8 @@ public sealed class CitySnapshotContractTests(ApiFactory factory) : IClassFixtur
             ],
             "deliveryLines": [{"id": 1, "stationId": 11, "slot": 1, "sourceId": 5, "targetId": 4, "itemId": "logs", "quantity": 3}],
             "chronicle": {"openChapter": 0, "goals": []},
-            "decorations": {}
+            "decorations": {},
+            "orders": {"open": false, "slots": [], "caravan": null, "nextCaravanAt": null, "caravansArrived": 0}
           },
           "settlement": {"elapsedSeconds": 0, "produced": {}, "consumed": {}, "delivered": {}, "moved": {}, "refunded": {}, "courierSeconds": 0, "tiredCouriers": [], "completedBuildings": [], "completedResearch": [], "completedGoals": [], "eraChanged": false}
         }
