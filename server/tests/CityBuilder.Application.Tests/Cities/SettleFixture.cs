@@ -198,9 +198,13 @@ internal static class SettleFixture
     /// <c>forestry</c> (−100 ‰ on the woodcutter's labor); a Chronicle (M1-04) of two chapters: 1 has <c>g_cottage</c> (a cottage,
     /// <see cref="GoalCoins"/> coins and the lamp) and <c>g_forestry</c> (15 coins), 2 has <c>g_manor</c> (5 coins). Invalid content fails the test with every error.
     /// </summary>
-    private static GameContent CreateContent()
+    private static GameContent CreateContent() => Build(ContentData());
+
+    /// <summary>The data of <see cref="Content"/>, new on each call, so a fixture can change it before building (the orders' <see cref="Commands.OrderFixture"/>).</summary>
+    /// <returns>The content data.</returns>
+    public static GameContentData ContentData()
     {
-        var data = new GameContentData
+        return new GameContentData
         {
             ContentVersion = "settle-test-1",
             Rules = new GameRulesData
@@ -328,7 +332,13 @@ internal static class SettleFixture
                 },
             ],
         };
+    }
 
+    /// <summary>Builds content data with the engine's validating factory; invalid data fails the test with every error.</summary>
+    /// <param name="data">The content data.</param>
+    /// <returns>The content.</returns>
+    public static GameContent Build(GameContentData data)
+    {
         GameContentResult result = GameContentFactory.Create(data);
         Assert.True(result.IsValid, string.Join("\n", result.Errors.Select(error => error.ToString())));
         return result.Content!;

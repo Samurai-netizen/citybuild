@@ -38,4 +38,10 @@ public enum LedgerReason
 
     /// <summary><c>REWARD_GOAL</c>: the coins of a Chronicle goal's reward, paid once when the player claims it (M1-04).</summary>
     RewardGoal,
+
+    /// <summary><c>ORDER_GOODS</c>: the goods a fulfilled merchant order or caravan took from the Trading Post's store (M1-05), negative.</summary>
+    OrderGoods,
+
+    /// <summary><c>ORDER_PAYMENT</c>: the coins a fulfilled merchant order or caravan paid into the purse, once (M1-05), positive.</summary>
+    OrderPayment,
 }

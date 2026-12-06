@@ -34,6 +34,8 @@ public sealed class PlayerAndLedgerPersistenceTests
     [InlineData(LedgerReason.SettlementDelivered, "SETTLEMENT_DELIVERED")]
     [InlineData(LedgerReason.SettlementRefunded, "SETTLEMENT_REFUNDED")]
     [InlineData(LedgerReason.RewardGoal, "REWARD_GOAL")]
+    [InlineData(LedgerReason.OrderGoods, "ORDER_GOODS")]
+    [InlineData(LedgerReason.OrderPayment, "ORDER_PAYMENT")]
     public void ReasonText_EachReason_IsTheTextOfTheDataModel(LedgerReason reason, string text)
     {
         Assert.Equal(text, LedgerMapping.ReasonText(reason));
