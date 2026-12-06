@@ -127,6 +127,18 @@ namespace CityBuilder.Client.Net
         /// <summary>409: the goal's reward was claimed before (M1-04).</summary>
         public const string GoalAlreadyClaimed = "GOAL_ALREADY_CLAIMED";
 
+        /// <summary>404: no such card: the slot is empty or holds another order number, or no such caravan is in town (M1-05).</summary>
+        public const string OrderNotFound = "ORDER_NOT_FOUND";
+
+        /// <summary>422: the Trading Post's store holds less than a good the order asks for (M1-05).</summary>
+        public const string OrderGoodsShort = "ORDER_GOODS_SHORT";
+
+        /// <summary>409: the Trading Post named is paused (M1-05).</summary>
+        public const string OrderBuildingPaused = "ORDER_BUILDING_PAUSED";
+
+        /// <summary>422: the building named is not a finished Trading Post of the city (M1-05).</summary>
+        public const string OrderBuildingMissing = "ORDER_BUILDING_MISSING";
+
         /// <summary>409: the same request id was sent with a different command.</summary>
         public const string IdempotencyConflict = "IDEMPOTENCY_CONFLICT";
 
