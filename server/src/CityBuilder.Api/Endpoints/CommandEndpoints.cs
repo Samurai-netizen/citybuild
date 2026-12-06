@@ -7,6 +7,7 @@ using CityBuilder.Application.Commands;
 using CityBuilder.Application.Commands.AssignWorkers;
 using CityBuilder.Application.Commands.CancelDelivery;
 using CityBuilder.Application.Commands.ClaimGoalReward;
+using CityBuilder.Application.Commands.MerchantOrders;
 using CityBuilder.Application.Commands.PlaceBuilding;
 using CityBuilder.Application.Commands.ReenergizeCouriers;
 using CityBuilder.Application.Commands.Roads;
@@ -53,6 +54,8 @@ public static class CommandEndpoints
         commands.MapPost("/cancel-delivery", CancelDeliveryAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/set-paused", SetPausedAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/claim-goal-reward", ClaimGoalRewardAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
+        commands.MapPost("/fulfil-order", FulfilOrderAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
+        commands.MapPost("/dismiss-order", DismissOrderAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         return commands;
     }
 
@@ -175,6 +178,66 @@ public static class CommandEndpoints
         }
 
         var command = new ClaimGoalRewardCommand(request.RequestId, request.GoalId ?? string.Empty);
+        return await ExecuteAsync(command, player, pipeline, content, json, loggers, cancellationToken);
+    }
+
+    /// <summary>
+    /// Fulfils a merchant order or the caravan in the acting player's city from one Trading Post (<see cref="FulfilOrderCommand"/>, M1-05). The body names only the order; a body with an unknown property, a missing field or a value of the wrong type is
+    /// refused by the binding (400) before anything runs.
+    /// </summary>
+    /// <param name="request">The body, or <see langword="null"/> when there is none.</param>
+    /// <param name="player">The acting player, from the access token.</param>
+    /// <param name="pipeline">Runs the command.</param>
+    /// <param name="content">The server's content, for the snapshot.</param>
+    /// <param name="json">The HTTP JSON settings, so the snapshot reads as <c>GET /city</c>'s.</param>
+    /// <param name="loggers">Gives the logger of the command lines.</param>
+    /// <param name="cancellationToken">The request's cancellation; nothing is committed then.</param>
+    /// <returns>200 with the snapshot, or Problem Details.</returns>
+    private static async Task<Results<ContentHttpResult, ProblemHttpResult>> FulfilOrderAsync(
+        FulfilOrderRequest? request,
+        ICurrentPlayer player,
+        CommandPipeline pipeline,
+        IContentProvider content,
+        IOptions<HttpJsonOptions> json,
+        ILoggerFactory loggers,
+        CancellationToken cancellationToken)
+    {
+        if (request is null)
+        {
+            return ApiProblem.Of(ErrorCatalogue.InvalidArgument.WithDetail("The body must be a JSON object."));
+        }
+
+        var command = new FulfilOrderCommand(request.RequestId, request.BuildingId, request.Slot, request.OrderNumber);
+        return await ExecuteAsync(command, player, pipeline, content, json, loggers, cancellationToken);
+    }
+
+    /// <summary>
+    /// Dismisses a merchant order in the acting player's city (<see cref="DismissOrderCommand"/>, M1-05). The body names only the order; a body with an unknown property, a missing field or a value of the wrong type is
+    /// refused by the binding (400) before anything runs.
+    /// </summary>
+    /// <param name="request">The body, or <see langword="null"/> when there is none.</param>
+    /// <param name="player">The acting player, from the access token.</param>
+    /// <param name="pipeline">Runs the command.</param>
+    /// <param name="content">The server's content, for the snapshot.</param>
+    /// <param name="json">The HTTP JSON settings, so the snapshot reads as <c>GET /city</c>'s.</param>
+    /// <param name="loggers">Gives the logger of the command lines.</param>
+    /// <param name="cancellationToken">The request's cancellation; nothing is committed then.</param>
+    /// <returns>200 with the snapshot, or Problem Details.</returns>
+    private static async Task<Results<ContentHttpResult, ProblemHttpResult>> DismissOrderAsync(
+        DismissOrderRequest? request,
+        ICurrentPlayer player,
+        CommandPipeline pipeline,
+        IContentProvider content,
+        IOptions<HttpJsonOptions> json,
+        ILoggerFactory loggers,
+        CancellationToken cancellationToken)
+    {
+        if (request is null)
+        {
+            return ApiProblem.Of(ErrorCatalogue.InvalidArgument.WithDetail("The body must be a JSON object."));
+        }
+
+        var command = new DismissOrderCommand(request.RequestId, request.Slot, request.OrderNumber);
         return await ExecuteAsync(command, player, pipeline, content, json, loggers, cancellationToken);
     }
 
