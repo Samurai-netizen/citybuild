@@ -35,6 +35,12 @@ engine walks the same map as the server.
 goal's progress, not the counters behind it, so the client shows those numbers and display prediction never moves them.
 `SettlementSummary.CompletedGoals` lists the goals a settlement completed; `CopyCity` keeps the owned decorations.
 
+### Merchant orders (M1-05)
+`OrdersSnapshot` holds the answer's order board beside the engine's city (`CitySnapshot.Orders`, null for an answer from before the board):
+open or not, one `OrderSlot` per slot (an engine `MerchantOrder` or the second it refills), the caravan, the next caravan's second and how
+many have come. A closed board has no slots, caravan or next second. The display city's board stays closed: the client shows the server's
+orders as sent and never generates one.
+
 ## Rules and invariants
 - References only `CityBuilder.Simulation` (`03` dependency table). The asmdef is not auto-referenced, so other assemblies must name it,
   and `overrideReferences` is on with no precompiled DLL listed, so Core cannot see Newtonsoft or any other package DLL by accident.
@@ -77,4 +83,4 @@ folder area follows the recipe "New project, assembly or folder area" in `core-i
 - `Time.realtimeSinceStartupAsDouble` may or may not count while the app is in the background, depending on the platform. The poll on resume
   (`PollScheduler`, M0-41) replaces the snapshot, so this lasts only until that answer arrives.
 
-Last updated: M1-04
+Last updated: M1-05

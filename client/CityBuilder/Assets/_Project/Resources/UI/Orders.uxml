@@ -2,7 +2,8 @@
   <!-- The order board that OrdersScreen shows (M1-05): the Orders button at the right of the dock, with a gold badge counting the cards a
        Trading Post can fulfil now (the HUD's mark), opens a parchment sheet under the HUD with the three slots and the caravan in a row that
        scrolls sideways, the next caravan's countdown, and what a closed board says. OrderCard.uxml is one card; OrdersScreen makes one per
-       slot and one for the caravan. Placeholder portraits are initials on coloured circles where a portrait is missing. Style: Common.uss and
+       slot and one for the caravan. Placeholder portraits are initials on coloured circles where a portrait is missing. Icons (AR-M1-05): orders on the button, caravan
+       beside the next caravan's countdown. Style: Common.uss and
        Orders.uss. -->
   <Style src="Common.uss" />
   <Style src="Orders.uss" />
@@ -16,7 +17,7 @@
       <ui:Label name="orders-next-caravan" class="orders-next-caravan t-small" />
       <ui:ScrollView name="orders-cards" class="orders-cards themed-scroll" mode="Horizontal" />
     </ui:VisualElement>
-    <ui:Button name="orders-toggle" class="orders-toggle btn btn--gold" text="Orders">
+    <ui:Button name="orders-toggle" class="orders-toggle btn btn--gold btn--dock" text="Orders">
       <ui:Label name="orders-badge" class="orders-badge" picking-mode="Ignore" />
     </ui:Button>
   </ui:VisualElement>

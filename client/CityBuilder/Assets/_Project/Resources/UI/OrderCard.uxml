@@ -1,7 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!-- One card of the order board (M1-05), cloned by OrdersScreen per slot and for the caravan: the merchant's portrait (or initials on a
        coloured circle) and name, one line per good held against asked with a Send button for a missing good, the price and a caravan's
-       decoration, the Fulfil and Dismiss buttons with Fulfil's note; an empty slot shows only its countdown. Styled by Orders.uss. -->
+       decoration, the Fulfil and Dismiss buttons (icons order_done and order_dismiss, AR-M1-05) with Fulfil's note; an empty slot shows only its countdown. Styled by Orders.uss. -->
   <ui:VisualElement name="orders-card" class="orders-card">
     <ui:VisualElement class="orders-card-head">
       <ui:VisualElement name="orders-card-portrait" class="orders-card-portrait">
@@ -14,8 +14,8 @@
     <ui:Label name="orders-card-decoration" class="orders-card-decoration t-small" />
     <ui:Label name="orders-card-refill" class="orders-card-refill t-small" />
     <ui:VisualElement class="orders-card-buttons">
-      <ui:Button name="orders-card-fulfil" class="orders-card-fulfil btn btn--primary" text="Fulfil" />
-      <ui:Button name="orders-card-dismiss" class="orders-card-dismiss btn btn--secondary" text="Dismiss" />
+      <ui:Button name="orders-card-fulfil" class="orders-card-fulfil btn btn--primary btn--dock" text="Fulfil" />
+      <ui:Button name="orders-card-dismiss" class="orders-card-dismiss btn btn--secondary btn--dock" text="Dismiss" />
     </ui:VisualElement>
     <ui:Label name="orders-card-note" class="orders-card-note t-note" />
   </ui:VisualElement>

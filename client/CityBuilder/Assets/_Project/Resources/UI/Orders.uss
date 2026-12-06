@@ -40,6 +40,18 @@
   color: var(--c-ink-soft);
 }
 
+/* The caravan icon of AR-M1-05 beside the next caravan's countdown. */
+.orders-next-caravan {
+  min-height: 28px;
+  padding-left: 30px;
+  background-image: url("Icons/caravan.png");
+  background-size: 24px 24px;
+  background-repeat: no-repeat no-repeat;
+  background-position-x: left 0px;
+  background-position-y: center;
+  -unity-text-align: middle-left;
+}
+
 .orders-cards {
   flex-grow: 1;
   margin-top: var(--sp-2);
@@ -53,8 +65,9 @@
   width: var(--dock-width);
   height: var(--touch);
   flex-direction: row;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
+  background-image: url("Icons/orders.png");
 }
 
 .orders-toggle--hidden {
@@ -189,17 +202,21 @@
   margin-top: var(--sp-2);
 }
 
+/* The delivered icons of AR-M1-05 sit on the left of Fulfil and Dismiss (.btn--dock). */
 .orders-card-fulfil {
   flex-grow: 1;
   min-height: 48px;
+  background-image: url("Icons/order_done.png");
 }
 
 .orders-card-dismiss {
   margin-left: var(--sp-1);
   min-height: 48px;
+  background-image: url("Icons/order_dismiss.png");
 }
 
 .orders-card-note {
   color: var(--c-stop-ink);
   white-space: normal;
 }
+

@@ -47,6 +47,14 @@ completed goals and the owned decorations. `CommandIntent.ClaimGoalReward(goalId
 `/commands/claim-goal-reward`. M1-04 recorded `content.json` (`era1-3`), `snapshot-city-goal-completed.json`,
 `snapshot-command-claim-goal-reward.json` and the three goal errors from a real API (decision 23 of the M1-04 build log).
 
+### Merchant orders (M1-05)
+`SnapshotOrdersDto`, `SnapshotOrderSlotDto`, `SnapshotOrderDto` (the city's optional `orders`); `ContentOrdersDto` with its merchants, tiers,
+caravan and ranges (the content's optional `orders`). `SnapshotMapper.ToOrders` refuses slots out of order or a slot with both or neither of
+an order and a refill second (`CLIENT_INVALID_RESPONSE`). `CommandIntent.FulfilOrder(buildingId, slot, orderNumber)`,
+`FulfilCaravan(buildingId, orderNumber)` (`slot` sent as `null`) and `DismissOrder(slot, orderNumber)` post to `/commands/fulfil-order` and
+`/commands/dismiss-order`. M1-05 recorded `content.json` (`era1-4`), the open board, the fulfil and dismiss answers and the four order errors
+from a real API (decision 21 of the M1-05 build log).
+
 ## Rules and invariants
 - Networking lives only in this assembly. It references `CityBuilder.Client.Core`, `CityBuilder.Simulation` (the content factory; asmdef references are not transitive) and Newtonsoft, nothing else of the project.
 - The asmdef sets `overrideReferences` and lists `Newtonsoft.Json.dll` under `precompiledReferences`. The package's DLL is
@@ -134,4 +142,4 @@ captured from the real server, and the round-trip test. A new error code: add it
   matching builds.
 - The real transport was walked against a running server once (M0-37 build log); it is not in CI (Unity tests are not).
 
-Last updated: M1-04
+Last updated: M1-05
