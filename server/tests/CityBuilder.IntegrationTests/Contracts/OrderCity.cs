@@ -36,6 +36,10 @@ internal static class OrderCity
     /// <param name="store">The Trading Post's goods.</param>
     /// <param name="paused">Whether the Trading Post is paused.</param>
     /// <param name="firstOrder">The number of the order in slot 0 (another player's city gets another).</param>
+    /// <param name="open">
+    /// Whether the board is open as above; when false it is closed and empty (seed and clock origin only), as the migration leaves a stored
+    /// city, so its next advance opens it.
+    /// </param>
     /// <returns>The city at state version 0.</returns>
     public static CityAggregate Create(
         Guid cityId,
@@ -44,12 +48,13 @@ internal static class OrderCity
         string contentVersion,
         (string Item, long Quantity)[]? store = null,
         bool paused = false,
-        long firstOrder = 4)
+        long firstOrder = 4,
+        bool open = true)
     {
         var tradingPost = new Building(
             TradingPostId, new BuildingTypeId("trading_post"), 4, 4, 1, 0, BuildingPhase.Idle, 0, null, 0, 0, 0, 0,
             Goods(store ?? [("logs", 30), ("planks", 20)]), paused: paused);
-        var board = new OrderBoard(
+        OrderBoard board = !open ? new OrderBoard(OrderSeedOf(cityId), settledAt.ToUnixTimeSeconds() - Clock) : new OrderBoard(
             OrderSeedOf(cityId),
             settledAt.ToUnixTimeSeconds() - Clock,
             true,
