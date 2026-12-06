@@ -17,13 +17,13 @@ public sealed class OrdersTests
     private const int _post = 1;
 
     /// <summary>
-    /// A Trading Post holding 40 of every Era I good pays all three board cards of chapter 1 and the caravan: four fulfils, no rejection,
-    /// and the purse grows by exactly the coins the recorder counts.
+    /// A Trading Post holding far more of every Era I good than the cards ask (as the scripted week, M1-05 decision 19) pays all three board
+    /// cards of chapter 1 and the caravan: four fulfils, no rejection, and the purse grows by exactly the coins the recorder counts.
     /// </summary>
     [Fact]
     public void Fulfil_StoreHoldsEverything_EveryCardAndTheCaravanArePaid()
     {
-        (Turn turn, RunRecorder recorder) = Arrange(40);
+        (Turn turn, RunRecorder recorder) = Arrange(1_000_000);
         long purse = turn.City.Purse;
 
         Orders.Fulfil(turn);

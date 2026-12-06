@@ -100,6 +100,16 @@ public static class SummaryMarkdown
         ]);
 
         Line(text);
+        Line(text, "## Merchant orders");
+        Line(text);
+        Table(text, ["Merchant orders", "Value"],
+        [
+            ["Board orders fulfilled", Format.Number(recorder.OrdersFulfilled)],
+            ["Caravans fulfilled", Format.Number(recorder.CaravansFulfilled)],
+            ["Coins paid by orders and caravans", Format.Number(recorder.CoinsFromOrders)],
+        ]);
+
+        Line(text);
         Line(text, "## City at the end");
         Line(text);
         Table(text, ["Building type", "Count", "Levels"],

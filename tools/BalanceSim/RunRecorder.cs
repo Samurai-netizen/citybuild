@@ -86,6 +86,15 @@ public sealed class RunRecorder
     /// <summary>The coins produced so far (the Trading Post's output: the only coin faucet).</summary>
     public long CoinsProduced { get; private set; }
 
+    /// <summary>How many board orders the strategy fulfilled (M1-05).</summary>
+    public int OrdersFulfilled { get; private set; }
+
+    /// <summary>How many caravans the strategy fulfilled (M1-05).</summary>
+    public int CaravansFulfilled { get; private set; }
+
+    /// <summary>The coins board orders and caravans paid into the purse (M1-05): a faucet beside the Trading Post's own output.</summary>
+    public long CoinsFromOrders { get; private set; }
+
     /// <summary>The second the first coins arrived, at the run's step resolution; null before.</summary>
     public long? FirstCoinsAt { get; private set; }
 
@@ -155,6 +164,23 @@ public sealed class RunRecorder
     /// <param name="category">Where they count.</param>
     /// <param name="coins">How many.</param>
     public void Spent(SpendCategory category, long coins) => _spent[(int)category] = checked(_spent[(int)category] + coins);
+
+    /// <summary>Notes a fulfilled board order or caravan and the coins it paid (M1-05).</summary>
+    /// <param name="caravan">Whether it was the caravan.</param>
+    /// <param name="coins">The price paid.</param>
+    public void OrderPaid(bool caravan, long coins)
+    {
+        if (caravan)
+        {
+            CaravansFulfilled++;
+        }
+        else
+        {
+            OrdersFulfilled++;
+        }
+
+        CoinsFromOrders = checked(CoinsFromOrders + coins);
+    }
 
     /// <summary>Notes an action the engine rejected.</summary>
     /// <param name="action">The rule's name.</param>

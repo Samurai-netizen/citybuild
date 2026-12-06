@@ -89,6 +89,37 @@ public sealed class CityActions
     /// <returns>Whether it applied (always).</returns>
     public bool ReenergizeCouriers() => Apply("ReenergizeCouriers", CourierRules.ReenergizeCouriers(_city, _content), null);
 
+    /// <summary>Fulfils the board order in a slot from a Trading Post (<see cref="MerchantRules.FulfilOrder"/>); the recorder counts it and its price.</summary>
+    /// <param name="buildingId">The Trading Post's id.</param>
+    /// <param name="slot">The board slot.</param>
+    /// <param name="order">The order in it.</param>
+    /// <returns>Whether it applied.</returns>
+    public bool FulfilOrder(int buildingId, int slot, MerchantOrder order)
+    {
+        bool applied = Apply("FulfilOrder", MerchantRules.FulfilOrder(_city, _content, buildingId, slot, order.Number), null);
+        if (applied)
+        {
+            _recorder.OrderPaid(false, order.Price);
+        }
+
+        return applied;
+    }
+
+    /// <summary>Fulfils the caravan in town from a Trading Post (<see cref="MerchantRules.FulfilCaravan"/>); the recorder counts it and its price.</summary>
+    /// <param name="buildingId">The Trading Post's id.</param>
+    /// <param name="caravan">The caravan.</param>
+    /// <returns>Whether it applied.</returns>
+    public bool FulfilCaravan(int buildingId, MerchantOrder caravan)
+    {
+        bool applied = Apply("FulfilCaravan", MerchantRules.FulfilCaravan(_city, _content, buildingId, caravan.Number), null);
+        if (applied)
+        {
+            _recorder.OrderPaid(true, caravan.Price);
+        }
+
+        return applied;
+    }
+
     /// <summary>Records a rule's result and, when it applied, the coins it spent and the request's closing zero-length advance.</summary>
     /// <param name="action">The rule's name, for the rejection table.</param>
     /// <param name="result">What the rule returned.</param>
