@@ -41,6 +41,9 @@ namespace CityBuilder.Client.Presentation.Build
         /// <summary>The name of the sheet that holds the cards.</summary>
         public const string PanelName = "build-panel";
 
+        /// <summary>The name of the sheet's title in its header.</summary>
+        public const string TitleName = "build-title";
+
         /// <summary>The name of the scroll view the cards are put in.</summary>
         public const string CardsName = "build-cards";
 
