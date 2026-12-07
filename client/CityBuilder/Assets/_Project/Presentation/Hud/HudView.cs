@@ -70,6 +70,12 @@ namespace CityBuilder.Client.Presentation.Hud
         /// <summary>The name of the element the research ring is drawn on.</summary>
         public const string RingName = "hud-ring";
 
+        /// <summary>The name of the research's picture.</summary>
+        public const string ResearchIconName = "hud-research-icon";
+
+        /// <summary>The name of the running research's progress: the kit's gold bar, hidden while no research runs.</summary>
+        public const string ResearchProgressName = "hud-research-progress";
+
         /// <summary>The name of the label with the running research's name.</summary>
         public const string ResearchNameName = "hud-research-name";
 

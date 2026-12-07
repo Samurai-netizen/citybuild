@@ -1,6 +1,8 @@
 #nullable enable
 
+using System.IO;
 using CityBuilder.Client.Presentation.Hud;
+using CityBuilder.Client.Presentation.Ui;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -13,13 +15,13 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
     /// </summary>
     public sealed class HudLayoutTests
     {
-        /// <summary>The HUD layout has the root, the chip row, the counters, the ring, the research labels, the era badge and the connection indicator.</summary>
+        /// <summary>The HUD layout has the root, the chip row, the counters, the research bar, the research labels, the era badge and the connection indicator.</summary>
         [Test]
         public void HudLayout_HasEveryElementTheViewLooksUp()
         {
             VisualElement root = Layout("UI/Hud");
 
-            foreach (string name in new[] { HudView.RootName, HudView.ChipListName, HudView.RingName, HudView.ConnectionDotName })
+            foreach (string name in new[] { HudView.RootName, HudView.ChipListName, HudView.ResearchProgressName, HudView.ResearchIconName, HudView.ConnectionDotName })
             {
                 Assert.That(root.Q<VisualElement>(name), Is.Not.Null, name);
             }
@@ -45,6 +47,55 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             {
                 Assert.That(root.Q<Label>(name), Is.Not.Null, name);
             }
+        }
+
+        /// <summary>
+        /// The HUD is the kit's "chips over the map" (CR-0014-T2): a kit layer of dark chips; the counters' and the research's pictures the kit's
+        /// large icon; the connection a dark pill with the kit's status dot; the running research's progress the kit's gold bar (it was a ring the
+        /// view drew), hidden until a research runs; the resting box starts with the kit's hidden class.
+        /// </summary>
+        [Test]
+        public void HudLayout_IsAKitLayer_OfDarkChips_WithTheKitsDotAndGoldBar()
+        {
+            VisualElement root = Layout("UI/Hud");
+
+            Assert.That(root.Q(HudView.RootName).ClassListContains("layer"), Is.True);
+            Assert.That(root.Q(HudView.RestingBoxName).ClassListContains(UiKit.Hidden), Is.True);
+            foreach (string name in new[] { HudView.WorkersIconName, HudView.BuildersIconName, HudView.RestingIconName, HudView.ResearchIconName })
+            {
+                Assert.That(root.Q(name).ClassListContains("icon-lg"), Is.True, name);
+                Assert.That(root.Q(name).parent.ClassListContains("chip-dark"), Is.True, name + " sits on a dark chip");
+            }
+
+            VisualElement dot = root.Q(HudView.ConnectionDotName);
+            Assert.That(dot.ClassListContains("dot"), Is.True);
+            Assert.That(dot.parent.ClassListContains("pill") && dot.parent.ClassListContains("pill--dark"), Is.True, "the connection is a dark pill");
+            Assert.That((HudView.DotOkClass, HudView.DotPendingClass, HudView.DotProblemClass), Is.EqualTo(("dot--go", "dot--warn", "dot--stop")));
+
+            VisualElement progress = root.Q(HudView.ResearchProgressName);
+            Assert.That(progress.ClassListContains("progress") && progress.ClassListContains("progress--gold"), Is.True);
+            Assert.That(progress.ClassListContains(UiKit.Hidden), Is.True, "no research runs before the first snapshot");
+            Assert.That(progress.Q(className: UiKit.FillClass), Is.Not.Null);
+        }
+
+        /// <summary>An item chip is a kit dark chip, its picture the kit's large icon.</summary>
+        [Test]
+        public void ChipLayout_IsAKitDarkChip_WithALargeIcon()
+        {
+            VisualElement root = Layout("UI/HudChip");
+
+            Assert.That(root.Q(HudView.ChipName).ClassListContains("chip-dark"), Is.True);
+            Assert.That(root.Q(HudView.ChipIconName).ClassListContains("icon-lg"), Is.True);
+        }
+
+        /// <summary>The ring the view drew is gone, and the kit's new pieces are in the kit (the dot), so no HUD look lives only in <c>Hud.uss</c>.</summary>
+        [Test]
+        public void TheHudsDot_IsAKitBlock_AndHudUssHasNoRingOrDot()
+        {
+            string hud = File.ReadAllText(Path.Combine(Application.dataPath, "_Project/Resources/UI/Hud.uss"));
+
+            Assert.That(UiKit.Blocks, Does.Contain("dot").And.Contain("dot--go").And.Contain("dot--warn").And.Contain("dot--stop"));
+            Assert.That(hud, Does.Not.Contain(".hud-ring").And.Not.Contain(".hud-dot"));
         }
 
         /// <summary>No element of either layout takes the pointer, so a press on the HUD is still the ground's.</summary>

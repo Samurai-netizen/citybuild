@@ -1,6 +1,9 @@
 #nullable enable
 
+using System.IO;
+using System.Text.RegularExpressions;
 using CityBuilder.Client.Presentation.Feedback;
+using CityBuilder.Client.Presentation.Ui;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -31,6 +34,27 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Feedback
 
             Assert.That(root.Q<VisualElement>(ToastHost.RootName).pickingMode, Is.EqualTo(PickingMode.Ignore));
             Assert.That(root.Q<VisualElement>(ToastHost.ListName).pickingMode, Is.EqualTo(PickingMode.Ignore));
+        }
+
+        /// <summary>
+        /// The toasts are a kit surface (CR-0014-T2): the root is a kit layer, the toast and its two kinds are kit blocks defined in
+        /// <c>Common.uss</c> (as wide as <c>--toast-width</c>), and <c>Toasts.uss</c> only places the list.
+        /// </summary>
+        [Test]
+        public void Toasts_AreAKitLayer_AndAKitSurface()
+        {
+            string folder = Path.Combine(Application.dataPath, "_Project/Resources/UI");
+            string common = File.ReadAllText(Path.Combine(folder, "Common.uss"));
+
+            Assert.That(Layout().Q(ToastHost.RootName).ClassListContains("layer"), Is.True);
+            foreach (string css in new[] { ToastHost.ToastClass, ToastHost.SuccessClass, ToastHost.ErrorClass })
+            {
+                Assert.That(UiKit.Blocks, Does.Contain(css));
+                Assert.That(common, Does.Contain("." + css + " {"), css);
+            }
+
+            Assert.That(Regex.Match(common, @"\.toast \{[^}]*\}").Value, Does.Contain("max-width: var(--toast-width)"));
+            Assert.That(File.ReadAllText(Path.Combine(folder, "Toasts.uss")), Does.Not.Contain(".toast {"));
         }
 
         /// <summary>Loads the layout by its <c>Resources</c> path and builds its tree.</summary>

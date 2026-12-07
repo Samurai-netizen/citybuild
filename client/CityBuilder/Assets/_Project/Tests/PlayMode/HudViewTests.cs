@@ -77,9 +77,9 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             Assert.That(chips.Count, Is.EqualTo(8), "the eight goods of Era I, the purse first (M1-02)");
             Assert.That(chips[0].Q<Label>(HudView.ChipStockName).text, Is.EqualTo("700"));
-            Assert.That(chips[0].Q<Label>(HudView.ChipCapName).style.display.value, Is.EqualTo(DisplayStyle.None));
+            Assert.That(chips[0].Q<Label>(HudView.ChipCapName).ClassListContains(UiKit.Hidden), Is.True);
             Assert.That(chips[1].Q<Label>(HudView.ChipStockName).text, Is.EqualTo("0"), "a new city has no goods (CR-0008 D2)");
-            Assert.That(chips[1].Q<Label>(HudView.ChipCapName).style.display.value, Is.EqualTo(DisplayStyle.None), "no city-wide cap (CR-0008)");
+            Assert.That(chips[1].Q<Label>(HudView.ChipCapName).ClassListContains(UiKit.Hidden), Is.True, "no city-wide cap (CR-0008)");
             Assert.That(chips[1].Q<Label>(HudView.ChipRateName).text, Is.EqualTo("0/h"));
         }
 
@@ -101,7 +101,7 @@ namespace CityBuilder.Client.Tests.PlayMode
             }
         }
 
-        /// <summary>The workers, the builders and the research ring have their pictures.</summary>
+        /// <summary>The workers, the builders and the research have their pictures.</summary>
         [Test]
         public void WorkersBuildersAndResearch_ShowTheirPictures()
         {
@@ -109,7 +109,7 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             Assert.That(root.Q<VisualElement>(HudView.WorkersIconName).style.backgroundImage.value.texture, Is.SameAs(UiIcons.Workers));
             Assert.That(root.Q<VisualElement>(HudView.BuildersIconName).style.backgroundImage.value.texture, Is.SameAs(UiIcons.Builders));
-            Assert.That(root.Q<VisualElement>(HudView.RingIconName).style.backgroundImage.value.texture, Is.SameAs(UiIcons.Research));
+            Assert.That(root.Q<VisualElement>(HudView.ResearchIconName).style.backgroundImage.value.texture, Is.SameAs(UiIcons.Research));
             Assert.That(UiIcons.Workers, Is.Not.Null);
         }
 
@@ -125,7 +125,8 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(root.Q<Label>(HudView.ConnectionTextName).text, Is.EqualTo("Online"));
             Assert.That(root.Q<VisualElement>(HudView.ConnectionDotName).ClassListContains(HudView.DotOkClass), Is.True);
             Assert.That(root.Q<Label>(HudView.ResearchNameName).text, Is.EqualTo("No research"));
-            Assert.That(root.Q<Label>(HudView.ResearchTimeName).style.display.value, Is.EqualTo(DisplayStyle.None));
+            Assert.That(root.Q<Label>(HudView.ResearchTimeName).ClassListContains(UiKit.Hidden), Is.True);
+            Assert.That(root.Q(HudView.ResearchProgressName).ClassListContains(UiKit.Hidden), Is.True, "no bar without a research");
         }
 
         /// <summary>A new city and a lost connection are written into the same elements: new stock, the research name and time, and the problem dot.</summary>
@@ -140,7 +141,10 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(Chips()[0].Q<Label>(HudView.ChipStockName).text, Is.EqualTo("900"));
             Assert.That(root.Q<Label>(HudView.ResearchNameName).text, Is.EqualTo("Sharpened Axes"));
             Assert.That(root.Q<Label>(HudView.ResearchTimeName).text, Is.EqualTo("22m 30s"));
-            Assert.That(root.Q<Label>(HudView.ResearchTimeName).style.display.value, Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(root.Q<Label>(HudView.ResearchTimeName).ClassListContains(UiKit.Hidden), Is.False);
+            VisualElement progress = root.Q(HudView.ResearchProgressName);
+            Assert.That(progress.ClassListContains(UiKit.Hidden), Is.False, "the gold bar shows while a research runs");
+            Assert.That(progress.Q(className: UiKit.FillClass).style.width.value, Is.EqualTo(Length.Percent(25f)), "450 s of 1800");
             Assert.That(root.Q<Label>(HudView.ConnectionTextName).text, Is.EqualTo("Offline"));
             VisualElement dot = root.Q<VisualElement>(HudView.ConnectionDotName);
             Assert.That(dot.ClassListContains(HudView.DotProblemClass), Is.True);

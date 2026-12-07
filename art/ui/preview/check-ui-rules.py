@@ -2,7 +2,8 @@
 anyone opens Unity: SharedLookTests (Common.uss imported, no colour or font-size literal in a screen stylesheet, every token defined, every
 button a .btn, touch targets of 40 and 32 (48 for btn--lg) and no button size under 32, every kit class defined, CR-0014), MobileLayoutTests (one scroll direction, wide panels can shrink, the portrait HUD and dock
 tokens) and the layout tests (every element name and type the views look up, the hidden classes, the pointer rules). It reads the names
-from the C# views of the Unity project, so a renamed element fails here too.
+from the C# views of the Unity project, so a renamed element fails here too. A layout's names and classes include those of the kit templates
+it places with ui:Instance, as Unity builds them (CR-0014-T2).
 
     python3 art/ui/preview/check-ui-rules.py [UI folder] [Presentation folder]
 
@@ -34,6 +35,32 @@ def files(ext):
     for root, _, names in os.walk(UI):
         found += [os.path.relpath(os.path.join(root, n), UI).replace(os.sep, "/") for n in names if n.endswith(ext)]
     return sorted(found)
+
+
+def expanded(path, depth=0):
+    """The text of the UXML file at path with the text of every template it places (<ui:Template src> and <ui:Instance template>) added
+    after it, as Unity builds the tree: a layout's names and classes include those inside its template instances (CR-0014-T2)."""
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    if depth > 5:
+        fail(f"{path}: templates nested too deep")
+        return text
+    sources = dict(re.findall(r'<ui:Template\b[^>]*\bname="([^"]+)"[^>]*\bsrc="([^"]+)"', text))
+    for template in re.findall(r'<ui:Instance\b[^>]*\btemplate="([^"]+)"', text):
+        if template not in sources:
+            fail(f"{path}: an instance of {template}, which the layout does not name with <ui:Template>")
+            continue
+        source = os.path.normpath(os.path.join(os.path.dirname(path), sources[template]))
+        if not os.path.isfile(source):
+            fail(f"{path}: the template {template} points at {sources[template]}, which does not exist")
+            continue
+        text += "\n" + expanded(source, depth + 1)
+    return text
+
+
+def layout(name):
+    """A layout of the UI folder, its template instances included."""
+    return expanded(os.path.join(UI, name))
 
 
 def rule(name, selector):
@@ -70,6 +97,13 @@ for n in screens:
         fail(f"{n} writes a colour literal")
     if re.search(r"font-size\s*:\s*\d", t):
         fail(f"{n} writes a font-size literal")
+# No pixel size in a screen stylesheet but the HUD's layout numbers that --hud-height is worked out from (SharedLookTests, CR-0014-T2).
+SIZES_ALLOWED = {"Hud.uss .hud-panel height", "Hud.uss .portrait .hud-panel height", "Hud.uss .portrait .hud-meta height"}
+for n in screens:
+    for selector, body in re.findall(r"([^{}]+)\{([^}]*)\}", no_comments(read(n))):
+        for prop in re.findall(r"(?<![-\w])((?:min-|max-)?(?:width|height))\s*:\s*\d+px", body):
+            if f"{n} {selector.strip()} {prop}" not in SIZES_ALLOWED:
+                fail(f"{n} {selector.strip()}: {prop} is a pixel size; use a size token of Common.uss")
 defined = set(re.findall(r"(--[a-z0-9-]+)\s*:", no_comments(read("Common.uss"))))
 for n in files(".uss"):
     for token in re.findall(r"var\(\s*(--[a-z0-9-]+)", no_comments(read(n))):
@@ -136,8 +170,10 @@ for n in files(".uxml"):
 KIT_STEMS = ("btn", "t", "panel", "sheet", "box", "chip", "ribbon", "scrim", "divider", "glyph", "themed-scroll")
 defined = set(re.findall(r"\.([a-zA-Z0-9_-]+)", re.sub(r"\{[^}]*\}", "{}", common)))
 used = set()
-for n in files(".uxml"):
-    for cls in re.findall(r'\bclass="([^"]*)"', read(n)):
+GALLERY = os.path.join(os.path.dirname(CODE), "Editor", "UI", "KitGallery.uxml")
+gallery = expanded(GALLERY)
+for text in [layout(n) for n in files(".uxml")] + [gallery]:
+    for cls in re.findall(r'\bclass="([^"]*)"', text):
         used.update(cls.split())
 for root, _, names in os.walk(CODE):
     for name in names:
@@ -146,6 +182,18 @@ for root, _, names in os.walk(CODE):
 for c in sorted(used):
     if any(c == stem or c.startswith(stem + "-") for stem in KIT_STEMS) and c not in defined:
         fail(f"{c} is a kit class that Common.uss does not define")
+# KitGalleryTests: the gallery shows every block of UiKit.Blocks, those inside its template instances included (not hidden and layer).
+with open(os.path.join(CODE, "Ui", "UiKit.cs"), encoding="utf-8") as f:
+    blocks_code = re.search(r"Blocks\s*=\s*\{([^}]*)\}", f.read())
+blocks = re.findall(r'"([a-z0-9_-]+)"', blocks_code.group(1)) if blocks_code else []
+if len(blocks) < 20:
+    fail(f"only {len(blocks)} kit blocks read from UiKit.cs")
+gallery_classes = set(c for cls in re.findall(r'\bclass="([^"]*)"', gallery) for c in cls.split())
+for block in blocks:
+    if block not in defined:
+        fail(f"the kit block {block} is not defined in Common.uss")
+    if block not in gallery_classes and block != "hidden" and not block.startswith("layer"):  # plumbing that cannot be seen
+        fail(f"the gallery does not show the kit block {block}")
 for n, under in (("Toasts.uss", False), ("Inspector.uss", True), ("Research.uss", True), ("ConnectionBanner.uss", True)):
     t = no_comments(read(n))
     if under and "var(--hud-height)" not in t:
@@ -194,7 +242,7 @@ if px(portrait_tokens, "--toast-lift") <= px(root_tokens, "--toast-lift"):
 TYPE = {"Label": "Label", "Button": "Button", "ScrollView": "ScrollView", "VisualElement": None}
 elements = {}
 for n in files(".uxml"):
-    for kind, attrs in re.findall(r"<ui:(\w+)\b([^>]*)>", read(n)):
+    for kind, attrs in re.findall(r"<ui:(\w+)\b([^>]*)>", layout(n)):
         name = re.search(r'name="([^"]+)"', attrs)
         if name:
             elements[name.group(1)] = (kind, attrs, n)
@@ -223,9 +271,9 @@ for name in ("hud-root", "build-root", "inspector-root", "research-root", "welco
              "connection-root", "connection-status-root"):
     if name in elements and 'picking-mode="Ignore"' not in elements[name][1]:
         fail(f"{name} takes the pointer")
-for n in ("Hud.uxml", "HudChip.uxml"):
-    for tag in re.findall(r"<ui:\w+\b[^>]*>", read(n)):
-        if "picking-mode" not in tag and not tag.startswith("<ui:UXML"):
+for n in ("Hud.uxml", "HudChip.uxml", "Toasts.uxml"):
+    for tag in re.findall(r"<ui:\w+\b[^>]*>", layout(n)):
+        if "picking-mode" not in tag and not tag.startswith(("<ui:UXML", "<ui:Template")):
             fail(f"{n}: an element of the HUD takes the pointer: {tag}")
 if re.search(r'name="research-scroll"[^>]*mode="Horizontal"', read("Research.uxml")) is None:
     fail("the research cards do not scroll sideways")

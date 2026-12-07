@@ -371,29 +371,56 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         }
 
         /// <summary>
-        /// The pixel sizes (width, height and their min and max) that each screen stylesheet still writes of its own on 2026-12-07; CR-0014-T2 moves
-        /// them to the kit's tokens, lowering each count to zero. A count may only go down.
+        /// The only pixel sizes a screen stylesheet may write of its own (CR-0014-T2), each named by stylesheet, selector and property: the HUD's
+        /// layout numbers, which <c>--hud-height</c> is worked out from (<see cref="MobileLayoutTests"/>): its row in landscape (40), its three rows
+        /// in portrait (110) and the era's line in them (22). Every other size comes from a token of <c>Common.uss</c>.
         /// </summary>
-        private static readonly Dictionary<string, int> SizeLiteralsLeft = new Dictionary<string, int>
+        private static readonly HashSet<string> SizeLiteralsAllowed = new HashSet<string>
         {
-            ["BuildMenu.uss"] = 0, ["Chronicle.uss"] = 0, ["ConnectionBanner.uss"] = 0, ["ConnectionStatus.uss"] = 0, ["FatalError.uss"] = 0,
-            ["Hud.uss"] = 16, ["Inspector.uss"] = 0, ["Orders.uss"] = 0, ["PlacementBar.uss"] = 0, ["ReenergizePrompt.uss"] = 0,
-            ["Research.uss"] = 0, ["RoadBar.uss"] = 0, ["RouteEditor.uss"] = 0, ["Toasts.uss"] = 1, ["TripBar.uss"] = 0, ["WelcomeBack.uss"] = 0,
+            "Hud.uss .hud-panel height", "Hud.uss .portrait .hud-panel height", "Hud.uss .portrait .hud-meta height",
         };
 
         /// <summary>
-        /// A screen stylesheet writes no more pixel sizes of its own than it had when the kit came (CR-0014): a new screen and a new rule take their
-        /// sizes from the tokens of <c>Common.uss</c>, as they take their colours. A new stylesheet starts at zero.
+        /// A screen stylesheet writes no pixel size of its own (CR-0014): its rules take widths and heights from the tokens of <c>Common.uss</c>,
+        /// as they take their colours, except for the HUD layout numbers of <see cref="SizeLiteralsAllowed"/>.
         /// </summary>
         [Test]
-        public void ScreenStylesheets_WriteNoNewSizeLiteral()
+        public void ScreenStylesheets_WriteNoSizeLiteral_ButTheNamedHudNumbers()
         {
-            var literal = new Regex(@"(?<![-\w])(?:min-|max-)?(?:width|height)\s*:\s*\d+px");
+            var literal = new Regex(@"(?<![-\w])((?:min-|max-)?(?:width|height))\s*:\s*\d+px");
+            var found = new List<string>();
             foreach (string name in ScreenStylesheets())
             {
-                int count = literal.Matches(WithoutComments(Read(name))).Count;
-                int allowed = SizeLiteralsLeft.TryGetValue(name, out int left) ? left : 0;
-                Assert.That(count, Is.LessThanOrEqualTo(allowed), name + " writes " + count + " pixel sizes; use a size token of Common.uss");
+                foreach (Match rule in Regex.Matches(WithoutComments(Read(name)), @"([^{}]+)\{([^}]*)\}"))
+                {
+                    foreach (Match size in literal.Matches(rule.Groups[2].Value))
+                    {
+                        string entry = name + " " + rule.Groups[1].Value.Trim() + " " + size.Groups[1].Value;
+                        if (!SizeLiteralsAllowed.Contains(entry))
+                        {
+                            found.Add(entry);
+                        }
+                    }
+                }
+            }
+
+            Assert.That(found, Is.Empty, "pixel sizes a screen stylesheet writes; use a size token of Common.uss");
+        }
+
+        /// <summary>Every entry of the allow-list is still written, so the list names only what is there.</summary>
+        [Test]
+        public void TheSizeAllowList_NamesOnlyLiteralsThatExist()
+        {
+            foreach (string entry in SizeLiteralsAllowed)
+            {
+                string[] parts = entry.Split(new[] { ' ' }, 2);
+                int last = parts[1].LastIndexOf(' ');
+                string selector = parts[1].Substring(0, last);
+                string property = parts[1].Substring(last + 1);
+                Match rule = Regex.Match(WithoutComments(Read(parts[0])), @"(?:^|\})\s*" + Regex.Escape(selector) + @"\s*\{([^}]*)\}");
+
+                Assert.That(rule.Success, Is.True, entry + ": no such rule");
+                Assert.That(rule.Groups[1].Value, Does.Match(@"(?<![-\w])" + property + @"\s*:\s*\d+px"), entry);
             }
         }
 
