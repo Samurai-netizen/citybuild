@@ -163,19 +163,20 @@ public sealed class DemolishBuildingTests
         Assert.Equal(4, city.Buildings[1].GetStock(_wood));
     }
 
-    /// <summary>A trip to the building whose source is full: the worker waits at the source with what doesn't fit (<c>04</c> section 18).</summary>
+    /// <summary>
+    /// A trip to the building whose source is nearly full: what fits goes back, the rest is lost with the building (it needs the
+    /// confirmation), and the trip ends, so nothing names the building any more.
+    /// </summary>
     [Fact]
-    public void Demolish_TripToItWithAFullSource_WaitsAtTheSource()
+    public void Demolish_TripToItWithAFullSource_LosesWhatDoesNotFit()
     {
-        CityState city = City(
-            buildings: [Idle(1, "hut", 0, 4), Idle(2, "lumber_camp", 0, 0, store: [("wood", 98)]), Idle(3, "depot", 5, 0)],
-            trips: [Trip(1, 2, 3, "wood", 4, 990, 1010)]);
+        RulesAssert.Rejected(MutationErrorCode.GoodsInside, FullSourceCity(), city => Demolish(city, 3));
+        CityState city = FullSourceCity();
 
-        RulesAssert.Ok(Demolish(city, 3));
+        RulesAssert.Moved(Demolish(city, 3, confirm: true), spent: "wood=2", refunded: "gold=7");
 
-        Assert.Equal((TripLeg.Waiting, 2L, 100L), (city.Trips[0].Leg, city.Trips[0].Quantity, city.Buildings[1].GetStock(_wood)));
-        Simulator.Advance(city, TestContent, 0);
-        Assert.Single(city.Trips);
+        Assert.Empty(city.Trips);
+        Assert.Equal(100, city.Buildings[1].GetStock(_wood));
     }
 
     /// <summary>A route stop at the building goes; the route keeps its other stops, and the courier starts again from its station.</summary>
@@ -277,6 +278,12 @@ public sealed class DemolishBuildingTests
     /// <summary>Hut 1, lumber camp 2 at (0,0) and depot 3 at (5,0), with a worker carrying 4 wood from the camp to the depot.</summary>
     private static CityState TripCity() =>
         City(buildings: [Idle(1, "hut", 0, 4), Idle(2, "lumber_camp", 0, 0), Idle(3, "depot", 5, 0)], trips: [Trip(1, 2, 3, "wood", 4, 990, 1010)]);
+
+    /// <summary>Hut 1, lumber camp 2 holding 98 of its 100 wood, depot 3, and a worker carrying 4 wood from the camp to the depot.</summary>
+    private static CityState FullSourceCity() =>
+        City(
+            buildings: [Idle(1, "hut", 0, 4), Idle(2, "lumber_camp", 0, 0, store: [("wood", 98)]), Idle(3, "depot", 5, 0)],
+            trips: [Trip(1, 2, 3, "wood", 4, 990, 1010)]);
 
     /// <summary>The post's loop: take wood at the camp, put it at depot 4.</summary>
     private static Route Loop() => RouteOf(2, 1, (3, [(true, "wood", "all")]), (4, [(false, "wood", "all")]));

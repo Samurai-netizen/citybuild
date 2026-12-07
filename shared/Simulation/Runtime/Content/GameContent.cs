@@ -43,8 +43,10 @@ namespace CityBuilder.Simulation.Content
             BridgeDefinition? bridge = null,
             IEnumerable<DecorationDefinition>? decorations = null,
             IEnumerable<ChapterDefinition>? chapters = null,
-            OrdersDefinition? orders = null)
+            OrdersDefinition? orders = null,
+            TownNameDefinition? townName = null)
         {
+            TownName = townName;
             Orders = orders;
             Decorations = ReadOnlyLists.Sorted(decorations ?? Array.Empty<DecorationDefinition>(), (left, right) => left.Id.CompareTo(right.Id));
             Chapters = ReadOnlyLists.Sorted(chapters ?? Array.Empty<ChapterDefinition>(), (left, right) => left.Number.CompareTo(right.Number));
@@ -104,6 +106,9 @@ namespace CityBuilder.Simulation.Content
         /// the board never opens.
         /// </summary>
         public OrdersDefinition? Orders { get; }
+
+        /// <summary>The rules a town's name must pass (M1-06), or null for content in which no town can be named.</summary>
+        public TownNameDefinition? TownName { get; }
 
         /// <summary>The map (M1-03), or <see langword="null"/> for content without one: then every tile is grass and open.</summary>
         public MapDefinition? Map { get; }

@@ -66,6 +66,9 @@ namespace CityBuilder.Simulation.State
         /// null for none.
         /// </param>
         /// <param name="orders">The city's merchant orders and caravan (M1-05, <c>04</c> section 21); null for a closed board with seed 0.</param>
+        /// <param name="placedDecorations">
+        /// The decorations standing on the map (M1-06), in any order: one per tile, none on a building's or a road's tile; null for none.
+        /// </param>
         /// <exception cref="ArgumentNullException">A list or a building is null.</exception>
         /// <exception cref="ArgumentException">The values don't form a valid city; the message says which rule they break.</exception>
         public CityState(
@@ -86,7 +89,8 @@ namespace CityBuilder.Simulation.State
             int nextQueuedOrder = 1,
             ChronicleState? chronicle = null,
             IEnumerable<KeyValuePair<DecorationId, long>>? ownedDecorations = null,
-            OrderBoard? orders = null)
+            OrderBoard? orders = null,
+            IEnumerable<PlacedDecoration>? placedDecorations = null)
         {
             Orders = orders ?? new OrderBoard();
             Chronicle = chronicle ?? new ChronicleState();
@@ -109,6 +113,7 @@ namespace CityBuilder.Simulation.State
             RequireQueuedOrders(_buildings, nextQueuedOrder);
             _completedResearch = SortedResearch(completedResearch, activeResearch);
             _roads = SortedRoads(roads ?? Array.Empty<RoadTile>(), _buildings);
+            _placed = SortedPlaced(placedDecorations ?? Array.Empty<PlacedDecoration>(), _buildings, _roads);
             NextTripId = nextTripId;
             _trips = SortedTrips(trips ?? Array.Empty<Trip>(), nextTripId);
             foreach (Trip trip in _trips)
@@ -174,6 +179,7 @@ namespace CityBuilder.Simulation.State
             Couriers = _couriers.AsReadOnly();
             Routes = _routes.AsReadOnly();
             DeliveryLines = _lines.AsReadOnly();
+            PlacedDecorations = _placed.AsReadOnly();
         }
 
         /// <summary>The city's progress through the Chronicle: chapter, completed goals, counters (M1-04, <c>04</c> section 20).</summary>
@@ -190,6 +196,12 @@ namespace CityBuilder.Simulation.State
         /// <c>04</c> section 20; M1-06 places them, M1-05's caravans give more).
         /// </summary>
         public IReadOnlyDictionary<DecorationId, long> OwnedDecorations { get; }
+
+        /// <summary>The decorations standing on the map, by tile: column, then row (M1-06).</summary>
+        private readonly List<PlacedDecoration> _placed;
+
+        /// <summary>The decorations standing on the map, by tile: column, then row (M1-06). Owned ones not placed are in <see cref="OwnedDecorations"/>.</summary>
+        public IReadOnlyList<PlacedDecoration> PlacedDecorations { get; }
 
         /// <summary>The city clock in seconds: how much game time the city has lived. It never decreases.</summary>
         public long Clock { get; private set; }
@@ -472,6 +484,85 @@ namespace CityBuilder.Simulation.State
             return false;
         }
 
+        /// <summary>Looks up the decoration standing on a tile (M1-06).</summary>
+        /// <param name="x">The tile column.</param>
+        /// <param name="y">The tile row.</param>
+        /// <param name="decoration">The decoration, when the tile has one.</param>
+        /// <returns>True when a decoration stands on the tile.</returns>
+        public bool TryGetDecorationAt(int x, int y, [NotNullWhen(true)] out PlacedDecoration? decoration)
+        {
+            int index = FindPlaced(x, y);
+            decoration = index >= 0 ? _placed[index] : null;
+            return decoration is not null;
+        }
+
+        /// <summary>Takes one owned decoration onto a free tile (M1-06). The caller checks that it is owned and the tile free.</summary>
+        internal void PlaceDecoration(DecorationId decoration, int x, int y)
+        {
+            long count = _ownedDecorations[decoration];
+            if (count == 1)
+            {
+                _ownedDecorations.Remove(decoration);
+            }
+            else
+            {
+                _ownedDecorations[decoration] = count - 1;
+            }
+
+            int index = FindPlaced(x, y);
+            if (index >= 0)
+            {
+                throw new InvalidOperationException(FormattableString.Invariant($"A decoration stands on ({x}, {y}) already; the caller must check it first."));
+            }
+
+            _placed.Insert(~index, new PlacedDecoration(decoration, x, y));
+        }
+
+        /// <summary>Takes the decoration on a tile back into the owned ones (M1-06). The caller checks that one stands there.</summary>
+        internal DecorationId PutAwayDecoration(int x, int y)
+        {
+            int index = FindPlaced(x, y);
+            DecorationId id = _placed[index].Id;
+            _placed.RemoveAt(index);
+            AddDecoration(id);
+            return id;
+        }
+
+        /// <summary>Removes a building (M1-06, demolition). The caller has already removed what names it: trips, lines, routes, couriers.</summary>
+        internal void RemoveBuilding(int id) => _buildings.RemoveAt(IndexOfBuilding(id));
+
+        /// <summary>Empties the research slot without completing the research (M1-06, cancelling); what it took stays spent.</summary>
+        internal void CancelResearch() => ActiveResearch = null;
+
+        /// <summary>The index of the decoration on the tile, or the bitwise complement of its insert point: a binary search by column, then row.</summary>
+        private int FindPlaced(int x, int y)
+        {
+            int low = 0;
+            int high = _placed.Count - 1;
+            while (low <= high)
+            {
+                // Overflow-free midpoint; the list is sorted by tile.
+                int middle = low + ((high - low) / 2);
+                PlacedDecoration at = _placed[middle];
+                int order = at.X != x ? at.X.CompareTo(x) : at.Y.CompareTo(y);
+                if (order == 0)
+                {
+                    return middle;
+                }
+
+                if (order < 0)
+                {
+                    low = middle + 1;
+                }
+                else
+                {
+                    high = middle - 1;
+                }
+            }
+
+            return ~low;
+        }
+
         /// <summary>Takes coins out of the purse. The caller checks the purse first; it never drops below 0.</summary>
         internal void PayFromPurse(long coins)
         {
@@ -741,6 +832,36 @@ namespace CityBuilder.Simulation.State
                 {
                     throw new ArgumentException(
                         FormattableString.Invariant($"The road at ({road.X}, {road.Y}) shares its tile with another road or a building."), nameof(roads));
+                }
+            }
+
+            return sorted;
+        }
+
+        /// <summary>The placed decorations sorted by tile; throws for two on one tile or one on a building's or a road's tile.</summary>
+        private static List<PlacedDecoration> SortedPlaced(IEnumerable<PlacedDecoration> placed, List<Building> buildings, List<RoadTile> roads)
+        {
+            var sorted = new List<PlacedDecoration>(placed);
+            sorted.Sort(PlacedDecoration.CompareTiles);
+            var taken = new HashSet<(int X, int Y)>();
+            foreach (Building building in buildings)
+            {
+                taken.Add((building.X, building.Y));
+            }
+
+            foreach (RoadTile road in roads)
+            {
+                taken.Add((road.X, road.Y));
+            }
+
+            for (int index = 0; index < sorted.Count; index++)
+            {
+                PlacedDecoration decoration = sorted[index];
+                bool isRepeated = index > 0 && PlacedDecoration.CompareTiles(decoration, sorted[index - 1]) == 0;
+                if (isRepeated || taken.Contains((decoration.X, decoration.Y)))
+                {
+                    throw new ArgumentException(
+                        FormattableString.Invariant($"The decoration at ({decoration.X}, {decoration.Y}) shares its tile."), nameof(placed));
                 }
             }
 

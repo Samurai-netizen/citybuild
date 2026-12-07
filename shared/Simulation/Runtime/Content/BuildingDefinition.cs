@@ -23,8 +23,10 @@ namespace CityBuilder.Simulation.Content
             ResearchId? unlockedByResearch,
             IReadOnlyList<BuildingLevelDefinition> levels,
             int baseMaxLevel,
-            BuildingSite site = BuildingSite.Any)
+            BuildingSite site = BuildingSite.Any,
+            bool demolishable = true)
         {
+            Demolishable = demolishable;
             Site = site;
             BaseMaxLevel = baseMaxLevel;
             Id = id;
@@ -71,6 +73,9 @@ namespace CityBuilder.Simulation.Content
 
         /// <summary>The most buildings of this type one city may have, at least 1, or null for no limit (the science building has 1; <c>04</c> section 14 rule 10).</summary>
         public int? MaxPerCity { get; }
+
+        /// <summary>Whether a finished building of the type may be demolished (M1-06); false for the Town Hall (G41).</summary>
+        public bool Demolishable { get; }
 
         /// <summary>The levels in order: <c>Levels[0]</c> is level 1, and the last one is the max level.</summary>
         public IReadOnlyList<BuildingLevelDefinition> Levels { get; }

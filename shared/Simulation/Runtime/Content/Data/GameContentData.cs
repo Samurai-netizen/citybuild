@@ -52,5 +52,8 @@ namespace CityBuilder.Simulation.Content.Data
 
         /// <summary>The merchant orders and the daily caravan (M1-05, <c>29</c> → Merchant orders); left out for content without them.</summary>
         public OrdersData? Orders { get; set; }
+
+        /// <summary>The rules a town name must pass (M1-06, <c>22</c> → Ownership); left out for content in which no town can be named.</summary>
+        public TownNameData? TownName { get; set; }
     }
 }

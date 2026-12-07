@@ -97,7 +97,10 @@ namespace CityBuilder.Simulation.State
         public long CaravansFulfilled { get; private set; }
 
         /// <summary>Whether the town has a name (M1-06 sets it).</summary>
-        public bool TownNamed { get; }
+        public bool TownNamed { get; private set; }
+
+        /// <summary>Marks the town named (M1-06): the player gave it a name; it stays named.</summary>
+        internal void NameTown() => TownNamed = true;
 
         /// <summary>How much of an item recipes have made since the city began.</summary>
         public long ProducedOf(ItemId item) => _produced.Get(item);

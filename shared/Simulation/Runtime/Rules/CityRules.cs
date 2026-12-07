@@ -340,6 +340,163 @@ namespace CityBuilder.Simulation.Rules
             return MutationResult.Applied(Costs.AsSpent(content, coins));
         }
 
+        /// <summary>
+        /// Demolishes a finished building (M1-06; <c>22</c> → Ownership): the content's share of the coins paid for it comes back, the goods
+        /// that go with it are lost (only when <paramref name="confirmLoss"/>), its workers are free, and nothing names it any more
+        /// (<see cref="Demolition.Apply"/>). The refund is named as refunded currency; the lost goods as spent, with a running cycle's inputs
+        /// refunded first, so the ledger shows every good that leaves.
+        /// </summary>
+        /// <param name="city">The city, settled to now.</param>
+        /// <param name="content">The game content.</param>
+        /// <param name="buildingId">The building's id in the city.</param>
+        /// <param name="confirmLoss">Whether the player confirmed losing the goods (<see cref="Demolition.Preview"/>); unused when none would be lost.</param>
+        /// <returns>
+        /// Ok, or the first failed check: <see cref="MutationErrorCode.BuildingNotFound"/>, <see cref="MutationErrorCode.BuildingBusy"/>
+        /// (constructing, queued, upgrading, or an upgrade waiting or queued), <see cref="MutationErrorCode.NotDemolishable"/> (the Town
+        /// Hall), <see cref="MutationErrorCode.InsufficientWorkers"/> (a house whose workers can't leave: fewer free workers than it gives),
+        /// <see cref="MutationErrorCode.ResearchInProgress"/> (the science building while a research runs), <see cref="MutationErrorCode.CourierBusy"/>
+        /// (a courier station whose couriers' loads don't all fit back), <see cref="MutationErrorCode.GoodsInside"/> (goods would be lost, not confirmed).
+        /// </returns>
+        /// <exception cref="ArgumentNullException"><paramref name="city"/> or <paramref name="content"/> is null.</exception>
+        public static MutationResult DemolishBuilding(CityState city, GameContent content, int buildingId, bool confirmLoss)
+        {
+            RequireArguments(city, content);
+            if (!city.TryGetBuilding(buildingId, out Building? building))
+            {
+                return MutationResult.Rejected(MutationErrorCode.BuildingNotFound);
+            }
+
+            if (!building.IsBuilt || building.Phase == BuildingPhase.Upgrading || building.HasUpgradeWaiting || building.HasUpgradeQueued)
+            {
+                return MutationResult.Rejected(MutationErrorCode.BuildingBusy);
+            }
+
+            BuildingDefinition definition = CityQueries.DefinitionOf(content, building.TypeId);
+            if (!definition.Demolishable)
+            {
+                return MutationResult.Rejected(MutationErrorCode.NotDemolishable);
+            }
+
+            if (definition.GetLevel(building.Level).WorkersProvided > CityQueries.FreeWorkers(city, content))
+            {
+                return MutationResult.Rejected(MutationErrorCode.InsufficientWorkers);
+            }
+
+            if (definition.Kind == BuildingKind.Science && city.ActiveResearch != null)
+            {
+                return MutationResult.Rejected(MutationErrorCode.ResearchInProgress);
+            }
+
+            if (definition.Kind == BuildingKind.CourierStation && !CourierRules.RemovedLoadsFitBack(city, content, building, 0))
+            {
+                return MutationResult.Rejected(MutationErrorCode.CourierBusy);
+            }
+
+            DemolitionPreview preview = Demolition.Preview(city, content, building);
+            if (preview.Lost.Count > 0 && !confirmLoss)
+            {
+                return MutationResult.Rejected(MutationErrorCode.GoodsInside);
+            }
+
+            IReadOnlyList<ItemQuantity> refunded = Demolition.Apply(city, content, building, preview);
+            return MutationResult.Applied(preview.Lost, refunded);
+        }
+
+        /// <summary>
+        /// Moves a finished building to another free tile it may stand on, at once and for free (M1-06; <c>22</c> → Ownership): its level,
+        /// store, workers, cycle, pause and projects stay. Walks under way keep their arrival; every walk started afterwards uses the new tile.
+        /// </summary>
+        /// <param name="city">The city, settled to now.</param>
+        /// <param name="content">The game content.</param>
+        /// <param name="buildingId">The building's id in the city.</param>
+        /// <param name="x">The new tile's column.</param>
+        /// <param name="y">The new tile's row.</param>
+        /// <returns>
+        /// Ok, or the first failed check: <see cref="MutationErrorCode.BuildingNotFound"/>, <see cref="MutationErrorCode.BuildingBusy"/>
+        /// (constructing, queued or upgrading), <see cref="MutationErrorCode.OutOfBounds"/>, the map's rules as for placing
+        /// (<see cref="MutationErrorCode.TerrainBlocked"/>, the site's <c>Needs…</c>, <see cref="MutationErrorCode.LandClosed"/>),
+        /// <see cref="MutationErrorCode.TileOccupied"/> (a building, its own tile included, a road or a decoration).
+        /// </returns>
+        /// <exception cref="ArgumentNullException"><paramref name="city"/> or <paramref name="content"/> is null.</exception>
+        public static MutationResult MoveBuilding(CityState city, GameContent content, int buildingId, int x, int y)
+        {
+            RequireArguments(city, content);
+            if (!city.TryGetBuilding(buildingId, out Building? building))
+            {
+                return MutationResult.Rejected(MutationErrorCode.BuildingNotFound);
+            }
+
+            if (!building.IsBuilt || building.Phase == BuildingPhase.Upgrading)
+            {
+                return MutationResult.Rejected(MutationErrorCode.BuildingBusy);
+            }
+
+            if (x < 0 || y < 0 || x >= content.Rules.GridWidth || y >= content.Rules.GridHeight)
+            {
+                return MutationResult.Rejected(MutationErrorCode.OutOfBounds);
+            }
+
+            MutationErrorCode? siteError = CityQueries.SiteError(content, CityQueries.DefinitionOf(content, building.TypeId), x, y);
+            if (siteError.HasValue)
+            {
+                return MutationResult.Rejected(siteError.Value);
+            }
+
+            if (!CityQueries.IsLandOpen(city, content, x, y))
+            {
+                return MutationResult.Rejected(MutationErrorCode.LandClosed);
+            }
+
+            if (IsTileTaken(city, x, y))
+            {
+                return MutationResult.Rejected(MutationErrorCode.TileOccupied);
+            }
+
+            building.MoveTo(x, y);
+            return MutationResult.Ok;
+        }
+
+        /// <summary>
+        /// Cancels the running research (M1-06; <c>25</c> → Cancelling research, G39): the content's share of its coins comes back, rounded
+        /// down; goods already delivered to the science building stay spent; the slot is free at once.
+        /// </summary>
+        /// <param name="city">The city, settled to now.</param>
+        /// <param name="content">The game content.</param>
+        /// <param name="researchId">The research the player means to cancel.</param>
+        /// <returns>Ok, or <see cref="MutationErrorCode.ResearchNotRunning"/> (the slot is empty or holds another research).</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="city"/> or <paramref name="content"/> is null.</exception>
+        public static MutationResult CancelResearch(CityState city, GameContent content, ResearchId researchId)
+        {
+            RequireArguments(city, content);
+            if (city.ActiveResearch is null || city.ActiveResearch.Id != researchId || !content.TryGetResearch(researchId, out ResearchDefinition? node))
+            {
+                return MutationResult.Rejected(MutationErrorCode.ResearchNotRunning);
+            }
+
+            long refund = IntegerMath.ApplyPermille(Costs.CoinsOf(content, node.Cost), content.Rules.CancelResearchRefundPermille);
+            city.CancelResearch();
+            city.AddToPurse(refund);
+            return refund > 0 ? MutationResult.Applied(Array.Empty<ItemQuantity>(), new[] { new ItemQuantity(content.Currency, refund) }) : MutationResult.Ok;
+        }
+
+        /// <summary>
+        /// Marks the town named (M1-06; <c>22</c> → Ownership), for the Chronicle's <c>townNamed</c> goal. The name itself is the server's
+        /// (checked by <see cref="TownNameRules.Check"/>); naming it again is Ok and changes nothing here.
+        /// </summary>
+        /// <param name="city">The city.</param>
+        /// <returns>Always Ok.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="city"/> is null.</exception>
+        public static MutationResult NameTown(CityState city)
+        {
+            if (city is null)
+            {
+                throw new ArgumentNullException(nameof(city));
+            }
+
+            city.Chronicle.NameTown();
+            return MutationResult.Ok;
+        }
+
         /// <summary>Throws for a null city or content: a programmer error, unlike the business rules, which return a rejection.</summary>
         private static void RequireArguments(CityState city, GameContent content)
         {
@@ -355,8 +512,8 @@ namespace CityBuilder.Simulation.Rules
         }
 
         /// <summary>
-        /// Whether a building (in any phase) or a road lies on the tile: one building per tile, and never on a road (<c>04</c> section 8,
-        /// placement; CR-0008).
+        /// Whether a building (in any phase), a road or a placed decoration lies on the tile: one building per tile, and never on a road or a
+        /// decoration (<c>04</c> section 8, placement; CR-0008, M1-06).
         /// </summary>
         private static bool IsTileTaken(CityState city, int x, int y) => CityQueries.TileAt(city, x, y) != TileContent.Ground;
 

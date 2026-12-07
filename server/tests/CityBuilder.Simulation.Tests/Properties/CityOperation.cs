@@ -90,9 +90,10 @@ internal abstract record CityOperation
         public override string ToString() => $"StartResearch {ResearchId}";
     }
 
-    /// <summary>Claims the reward of a completed goal (M1-04, <c>04</c> section 20).</summary>
-    /// <param name="GoalId">The goal's id.</param>
     /// <summary>Moves a finished building to another tile (M1-06, <see cref="CityRules.MoveBuilding"/>).</summary>
+    /// <param name="BuildingId">The building's id.</param>
+    /// <param name="X">The new tile's column.</param>
+    /// <param name="Y">The new tile's row.</param>
     public sealed record MoveBuilding(int BuildingId, int X, int Y) : Command
     {
         /// <inheritdoc/>
@@ -103,6 +104,7 @@ internal abstract record CityOperation
     }
 
     /// <summary>Demolishes a building, its goods' loss confirmed (M1-06, <see cref="CityRules.DemolishBuilding"/>).</summary>
+    /// <param name="BuildingId">The building's id.</param>
     public sealed record DemolishBuilding(int BuildingId) : Command
     {
         /// <inheritdoc/>
@@ -113,6 +115,7 @@ internal abstract record CityOperation
     }
 
     /// <summary>Cancels the running research (M1-06, <see cref="CityRules.CancelResearch"/>).</summary>
+    /// <param name="ResearchId">The research's id.</param>
     public sealed record CancelResearch(string ResearchId) : Command
     {
         /// <inheritdoc/>
@@ -123,6 +126,8 @@ internal abstract record CityOperation
         public override string ToString() => $"CancelResearch {ResearchId}";
     }
 
+    /// <summary>Claims the reward of a completed goal (M1-04, <c>04</c> section 20).</summary>
+    /// <param name="GoalId">The goal's id.</param>
     public sealed record ClaimGoalReward(string GoalId) : Command
     {
         /// <inheritdoc/>

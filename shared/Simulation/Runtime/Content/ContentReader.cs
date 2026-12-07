@@ -108,12 +108,35 @@ namespace CityBuilder.Simulation.Content
             List<DecorationDefinition> decorations = _chronicle.ReadDecorations(data.Decorations);
             List<ChapterDefinition> chapters = _chronicle.ReadChapters(data.Chapters);
             OrdersDefinition? orders = _orders.Read(data.Orders);
+            TownNameDefinition? townName = data.TownName is null ? null : ReadTownName(data.TownName, "townName");
             if (_errors.Count > 0 || rules is null || startingCity is null)
             {
                 return null;
             }
 
-            return new ContentDraft(version, rules, startingCity, eras, items, buildings, research, roadLevels, amountPresets, map, bridge, decorations, chapters, orders);
+            return new ContentDraft(
+                version, rules, startingCity, eras, items, buildings, research, roadLevels, amountPresets, map, bridge, decorations, chapters, orders, townName);
+        }
+
+        /// <summary>Reads the town-name rules (M1-06): both lengths and the deny list are required; a missing or empty word is reported.</summary>
+        private TownNameDefinition ReadTownName(TownNameData data, string path)
+        {
+            int minLength = _fields.RequireInt(data.MinLength, path + ".minLength");
+            int maxLength = _fields.RequireInt(data.MaxLength, path + ".maxLength");
+            var deny = new List<string>();
+            if (data.Deny is null)
+            {
+                _fields.Missing(path + ".deny");
+            }
+            else
+            {
+                for (int index = 0; index < data.Deny.Count; index++)
+                {
+                    deny.Add(_fields.RequireText(data.Deny[index], path + ".deny[" + index.ToString(CultureInfo.InvariantCulture) + "]"));
+                }
+            }
+
+            return new TownNameDefinition(minLength, maxLength, deny.AsReadOnly());
         }
 
         /// <summary>Reports a missing required object (such as <c>rules</c>) and returns null for it.</summary>
@@ -124,7 +147,10 @@ namespace CityBuilder.Simulation.Content
             return null;
         }
 
-        /// <summary>Reads the global rules; every value is required but the route building and the builder queue's length (0 when left out).</summary>
+        /// <summary>
+        /// Reads the global rules; every value is required but the route building, the builder queue's length and the two refund shares (0
+        /// when left out).
+        /// </summary>
         private GameRules ReadRules(GameRulesData data, string path) =>
             new GameRules(
                 _fields.RequireInt(data.GridWidth, path + ".gridWidth"),
@@ -143,7 +169,9 @@ namespace CityBuilder.Simulation.Content
                 _fields.RequireInt(data.MaxDeliveryLines, path + ".maxDeliveryLines"),
                 data.RouteBuilding is null ? (BuildingTypeId?)null
                     : _fields.RequireId(data.RouteBuilding, path + ".routeBuilding", text => new BuildingTypeId(text)),
-                data.BuilderQueueLength ?? 0);
+                data.BuilderQueueLength ?? 0,
+                data.DemolishRefundPermille ?? 0,
+                data.CancelResearchRefundPermille ?? 0);
 
         /// <summary>Reads the starting city: its era number and stock (the map may be empty).</summary>
         private StartingCityDefinition ReadStartingCity(StartingCityData data, string path) =>
@@ -333,7 +361,8 @@ namespace CityBuilder.Simulation.Content
             int baseMaxLevel = data.BaseMaxLevel ?? sortedLevels.Count;
             BuildingSite site = _map.ReadSite(data.Site, path + ".site");
             return new BuildingDefinition(
-                id.Value, name, kind, era, cost, buildSeconds, availableAtStart, maxPerCity, unlockedBy, sortedLevels, baseMaxLevel, site);
+                id.Value, name, kind, era, cost, buildSeconds, availableAtStart, maxPerCity, unlockedBy, sortedLevels, baseMaxLevel, site,
+                data.Demolishable ?? true);
         }
 
         /// <summary>Reads <c>kind</c>: <c>house</c> or <c>producer</c>. A missing or unknown value is reported, and the stand-in is <see cref="BuildingKind.House"/>.</summary>

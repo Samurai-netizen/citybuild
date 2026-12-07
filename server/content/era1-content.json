@@ -1,5 +1,5 @@
 {
-  "contentVersion": "era1-4",
+  "contentVersion": "era1-5",
   "rules": {
     "gridWidth": 18,
     "gridHeight": 14,
@@ -16,7 +16,14 @@
     "maxRouteStops": 8,
     "maxStopActions": 4,
     "maxDeliveryLines": 20,
-    "routeBuilding": "scriptorium"
+    "routeBuilding": "scriptorium",
+    "demolishRefundPermille": 500,
+    "cancelResearchRefundPermille": 500
+  },
+  "townName": {
+    "minLength": 3,
+    "maxLength": 24,
+    "deny": ["admin", "moderator", "official", "fuck", "shit", "хуй", "пизд", "ебат", "бляд"]
   },
   "startingCity": { "era": 1, "purse": 1000 },
   "eras": [{ "number": 1, "id": "early_medieval", "name": "Early Middle Ages" }],
@@ -424,6 +431,7 @@
       "kind": "house",
       "era": 1,
       "availableAtStart": false,
+      "demolishable": false,
       "maxPerCity": 1,
       "cost": { "coins": 600, "planks": 60, "cut_stone": 40 },
       "buildSeconds": 600,

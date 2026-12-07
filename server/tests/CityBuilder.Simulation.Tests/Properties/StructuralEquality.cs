@@ -100,6 +100,7 @@ internal static class StructuralEquality
         fields.AddRange(chronicle.Produced.Select(item => ($"chronicle produced[{item.Key}]", Text(item.Value))));
         fields.AddRange(chronicle.Baseline.Select(item => ($"chronicle baseline[{item.Key}]", Text(item.Value))));
         fields.AddRange(city.OwnedDecorations.Select(decoration => ($"decoration {decoration.Key}", Text(decoration.Value))));
+        fields.AddRange(city.PlacedDecorations.Select(placed => ($"placed ({Text(placed.X)},{Text(placed.Y)})", placed.Id.ToString())));
         return fields;
     }
 

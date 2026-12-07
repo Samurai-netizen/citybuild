@@ -114,13 +114,13 @@ internal static class CityGenerator
     };
 
     /// <summary>
-    /// A town-management command (M1-06): the running research is cancelled in one of eight tries when there is one; otherwise a random
+    /// A town-management command (M1-06): the running research is cancelled in half the tries when there is one; otherwise a random
     /// building is demolished (its goods' loss confirmed) or moved to a random tile, half each. Null in a city without buildings. The rules
     /// may refuse it (a busy building, a taken tile): such an attempt counts as rejected.
     /// </summary>
     private static CityOperation.Command? TownOperation(SeededRandom random, CityState city, GameContent content)
     {
-        if (city.ActiveResearch is { } research && random.Chance(12))
+        if (city.ActiveResearch is { } research && random.Chance(50))
         {
             return new CityOperation.CancelResearch(research.Id.Value);
         }

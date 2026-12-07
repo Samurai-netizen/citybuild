@@ -181,6 +181,13 @@ namespace CityBuilder.Simulation.Content
                     }
 
                     break;
+                case GoalConditionKind.TownNamed:
+                    if (draft.TownName is null)
+                    {
+                        errors.Add(ContentErrorCode.GoalUnreachable, path, "The content has no townName rules, so no town can be named (M1-06).");
+                    }
+
+                    break;
                 case GoalConditionKind.RoutesSet:
                     if (!HasCourierStation(draft))
                     {
