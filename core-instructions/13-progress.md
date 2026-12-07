@@ -7,9 +7,9 @@
 ## Resume point
 - **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** CR-0014-T2 every screen onto the UI kit · branch `task/CR-0014-T2-screens-on-kit` · log `docs/build-log/2026/2026-12-07-02-CR-0014-T2.md`
-- **Part / step:** A, B, C, C2, D, E done (… the HUD, toasts, a named size allow-list, `check-ui-rules.py` reads templates; last green `8ea54076`); next F (docs), then `/finish-task`. Parts A … F in the build log.
+- **Part / step:** A … F done (every screen on the kit, the docs; last green `8ea54076`, docs after it); next `/finish-task`. Parts in the build log.
 - **Last completed:** CR-0014-T1 merged (PR #111). M1-05 merged (PR #110).
-- **Next step:** part F: the docs in the build log's Follow-ups (the kit page: B/C/D/E additions and tokens; "research ring" for the HUD in `client/README.md`, `09`, `docs/testing/LOCAL-E2E*.md`, `docs/MVP-AUDIT.md`), every Docs impact row, then `/finish-task`. Part E's full Presentation Unity run is still owed (the Editor was open): `quality.sh` at the finish covers it.
+- **Next step:** `/finish-task`: `quality.sh` (Unity EditMode and PlayMode in full: the owner closes the Unity Editor first; part E's full Presentation run is owed), the CR's status rows, the [MANUAL] owner look (`client/README.md` → UI kit gallery, steps 1 … 5), self-review, PR.
 - **Open questions for the owner:** 13 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with

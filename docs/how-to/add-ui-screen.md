@@ -35,8 +35,9 @@ makes the cards again and raises `CardsChanged` only when one differs; `TryToggl
 unknown type. Selecting is display state: the placement flow (M0-46) reads `Selected` through `PlacementFlow`, which also closes the sheet when a card is picked. Test both classes in EditMode with the real content
 of `Tests/Fixtures/content.json` (`Tests/EditMode/Presentation/Build/`): every sentence, the lock, each hint, the selection rules.
 
-**3. The layout.** `BuildMenu.uxml` is a root (`picking-mode="Ignore"`, so empty space passes taps to the ground), a closed sheet with a
-horizontal `ScrollView` and a "Build" button. `BuildCard.uxml` is one card whose labels are found by name. `BuildMenu.uss` styles both.
+**3. The layout.** `BuildMenu.uxml` is a kit `layer` root (`picking-mode="Ignore"`, so empty space passes taps to the ground) holding a
+closed parchment sheet (`hidden`) with the kit's sheet header and a horizontal `ScrollView`. `BuildCard.uxml` is one kit `card` whose labels
+are found by name. `BuildMenu.uss` only places them.
 Sizes are in panel units: one unit is about one dp on a phone (the panel expands from 400 × 400, so the short side is 400 units in either turn, M0-59), so a `btn` (`--touch`, 40) is a 40 dp touch target and a `btn--sm` (`--touch-sm`, 32) the smallest allowed. Import `Common.uss` and use the kit's pieces (`btn`, `card`, `t-body`, the templates of `Kit/`, ...): a screen's own stylesheet places things and writes no colour, no font size and no pixel size (`SharedLookTests`). A state is a USS class
 (the kit's `card--locked`, `card--active`) switched with `EnableInClassList`; hide with the kit's `hidden` (`UiKit.SetShown`).
 Add a layout test (`BuildMenuLayoutTests`): it loads the UXML and checks that every name the component looks up exists. A renamed
@@ -64,7 +65,7 @@ them to its root padding when the layout is computed (`GeometryChangedEvent`); `
 that the code replaces. On a phone from the iPhone XR on (OD-18) the panel is 866 to 889 by 400 units in landscape and 400 by 866 to 889 in portrait:
 give a panel fixed wider than 300 units
 `max-width: 100%`, and use the root's `portrait` class (set by `PadBySafeArea`) to rearrange for the narrow width, as `Hud.uss` and
-`PlacementBar.uss` do. In portrait `--hud-height` and `--toast-lift` are larger (`Common.uss`), so a screen that uses them follows by itself.
+the kit's `action-bar` (`.portrait .action-bar` in `Common.uss`) do. In portrait `--hud-height` and `--toast-lift` are larger (`Common.uss`), so a screen that uses them follows by itself.
 A scroll view scrolls one way only (`mode="Vertical"` or `"Horizontal"`, OD-17); when the content is too big across it, or something that does not
 scroll is too big for its space, scale it down with `ScaleToFit.Height` from the `GeometryChangedEvent` of the space and of the content, as
 `ResearchScreen` does for its cards. Never cut content off and never add a second scroll direction.

@@ -350,7 +350,7 @@ Out of scope: player-to-player trade (Era II, 26), order chains, bargaining, rep
 ```text
 The town is the player's own: it has a name, mistakes can be undone, and it can be made pretty.
 Read first: 29 → Decorations; 22 → Ownership (move, demolish); 25 → cancelling research; 04 §8 and §18 (what happens to a store, couriers and routes
-when a building goes); 05 → Commands; docs/how-to/add-command.md.
+when a building goes); 05 → Commands; docs/how-to/add-command.md; for its screens docs/how-to/ui-kit.md (built from the UI kit, CR-0014).
 Parts:
  A. Engine. Tests first: demolishing returns the share of 28 in coins, refuses while goods are inside unless confirmed (then the goods
     are lost and logged in the ledger), frees its workers, ends trips and removes route stops that named it (couriers go home with their
@@ -386,7 +386,7 @@ Parts:
  B. Skin. Tests first: the mobile layout tests (MobileLayoutTests, check-ui-rules.py) pass with the longest Russian strings (a
     pseudo-long fixture: Russian text runs about 20–30 % longer than English); fonts contain every Cyrillic character used in ru
     (a scan test over the table against the font's character set). Then build: the USS theme from AR-M1-07 (panels, buttons, tabs,
-    chips, bars), applied to every existing screen.
+    chips, bars), applied to the UI kit's pieces in Common.uss and UI/Kit/ (CR-0014: every screen is built from them), not screen by screen.
  C. Settings. Tests first: the settings view-model stores language, music and sound volume, notification toggles (used by M1-11) and
     survives a restart; shows the player id and the app and content versions. Then build: the screen (it joins the menu group), links to
     the privacy policy and support (addresses from config, filled in M1-17).

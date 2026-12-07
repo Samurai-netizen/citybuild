@@ -25,8 +25,8 @@ Press **Play** and keep the Game view in front. The HUD shows Coins 800 and no g
    map, the bar names the carrier (`Worker`, no courier station yet) and the loads. A worker walks with logs on its back, gives them to
    the site and walks back; the site starts building.
 
-**3. A research with goods.** Build a **Scriptorium** and start **Sturdy Boots** (it needs 20 Logs). The research ring waits for the
-logs; send them from the Woodcutter like in step 2 (two loads of 10 when you send 20). The ring starts once all 20 arrived.
+**3. A research with goods.** Build a **Scriptorium** and start **Sturdy Boots** (it needs 20 Logs). The HUD's research bar waits for the
+logs; send them from the Woodcutter like in step 2 (two loads of 10 when you send 20). The bar starts once all 20 arrived.
 
 **4. A courier station and its deliveries.**
 1. Build a **Courier Station** and give it two workers with its stepper: these are its couriers. Its menu lists them, their stamina and

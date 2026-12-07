@@ -65,7 +65,7 @@ From M0-55 the HUD's dot also turns red with `Offline` and a banner appears unde
 **6. Finish.** Press **Play** to stop the game. Stop the API with **Ctrl+C**. The database can keep running.
 
 ## The waiting loop at 60 times the speed (M0-54)
-A long play, to see what happens while the player waits: the counters, rings, stall bubbles, the stepper, the research ring and the welcome-back report. It takes about 25 minutes. At this speed a city hour is a real minute, so the times in `core-instructions/23-mvp-content.md` go by 60 times as fast: a Cottage takes half a second, and Trade Charter 10 seconds.
+A long play, to see what happens while the player waits: the counters, rings, stall bubbles, the stepper, the HUD's research bar and the welcome-back report. It takes about 25 minutes. At this speed a city hour is a real minute, so the times in `core-instructions/23-mvp-content.md` go by 60 times as fast: a Cottage takes half a second, and Trade Charter 10 seconds.
 
 **1. Start with an empty database at the fast clock.** Stop the game and the API. This deletes every city on your development database, because a city does not survive a change of the scale (`docs/getting-started.md` → Configuration):
 ```
@@ -79,11 +79,11 @@ The API logs a warning about the time scale. Press **Play** in Unity and keep th
 1. Build a **Cottage** and a **Woodcutter's Hut**. Coins read 670 once the answers are in.
 2. Build a **Scriptorium**, then research **Trade Charter** and build a **Sawmill** and a second **Cottage**. Coins 220. The Woodcutter gets its 2 workers by itself; the Sawmill's site waits for 10 Logs.
 3. Send the Woodcutter's logs to the Sawmill by hand (**Send trip**, `LOCAL-E2E-LOGISTICS.md` step 2): the site builds, then the Sawmill gets 3 workers and waits for logs in its own store. Keep feeding it.
-4. The research ring takes about 10 seconds and then reads `No research`. Build a **Trading Post** and send it 10 Planks from the Sawmill. Coins 20.
+4. The HUD's research bar takes about 10 seconds and then reads `No research`. Build a **Trading Post** and send it 10 Planks from the Sawmill. Coins 20.
 5. Feed the Trading Post planks: Coins rise by 10 per batch, and it shows the bubble for missing Planks when its store is empty.
 
 **3. Continue: research, workers, upgrade.**
-1. When Coins reach 250 (about a minute, or add them: `bash server-panel/panel.sh goods add coins 500`), research **Sharpened Axes**. The ring takes 30 seconds, then reads `No research`. Open the Woodcutter's inspector: it now says `Makes 150 Logs/h` at 2 workers (120 before).
+1. When Coins reach 250 (about a minute, or add them: `bash server-panel/panel.sh goods add coins 500`), research **Sharpened Axes**. The HUD's research bar takes 30 seconds, then reads `No research`. Open the Woodcutter's inspector: it now says `Makes 150 Logs/h` at 2 workers (120 before).
 2. Open the **Sawmill**. Press − once: the stepper reads 2 / 3 at once, `Updating workers…` shows briefly, and the ring goes on from where it was. Press − twice quickly, then + once: the value moves with each press and settles without jumping back.
 3. Set the Sawmill to 0: its ring stops where it is, the no-workers bubble shows, and `Next batch in` disappears. Set it back to 3: the ring goes on from the same place.
 4. Set the **Trading Post** to 1 worker. Workers goes up by one.
@@ -98,7 +98,7 @@ The API logs a warning about the time scale. Press **Play** in Unity and keep th
 - a ring that starts over after a worker change;
 - a bubble or status sentence that stays when it no longer applies;
 - a stepper value that flickers or jumps back;
-- a research ring that is wrong after the research ends;
+- a research bar that is wrong after the research ends;
 - a welcome-back report that opens at the wrong time or says something wrong.
 
 The game also checks itself in the Editor and in development builds (`PredictionWatch`): a warning in the Console starting with `PredictionWatch:` says the clock went back or the snapshot differs from the prediction, with both cities as JSON. Show them all with:
