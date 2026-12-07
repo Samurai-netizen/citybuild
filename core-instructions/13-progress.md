@@ -7,9 +7,9 @@
 ## Resume point
 - **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** CR-0014-T2 every screen onto the UI kit · branch `task/CR-0014-T2-screens-on-kit` · log `docs/build-log/2026/2026-12-07-02-CR-0014-T2.md`
-- **Part / step:** A (the three action bars onto `ActionBar`) · step 1, tests first. Parts A … F in the build log.
+- **Part / step:** A done (the three action bars, last green `b680ab6e`); next B (dialogs and banners), step 1, tests first. Parts A … F in the build log.
 - **Last completed:** CR-0014-T1 merged (PR #111). M1-05 merged (PR #110).
-- **Next step:** part A: red tests for the bars (kit `action-bar`, `hidden`, Cancel `btn--quiet`), then the layouts and views.
+- **Next step:** part B: red tests that re-energize and welcome back are the kit's dialog and the banners use kit surfaces (build log test list), then the layouts and views. Focused Unity run: build log → Problems and surprises.
 - **Open questions for the owner:** 13 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
