@@ -90,6 +90,9 @@
   --chip-width: 260px; /* the widest a chip over the map grows (the Chronicle tracker, CR-0014-T2) */
   --side-width: 460px; /* the widest a panel down the side of the screen grows (the route editor, CR-0014-T2) */
   --list-min-height: 120px; /* the least a list in a panel keeps when the panel is short (the route editor's stops, CR-0014-T2) */
+  --chip-min-width: 112px; /* the least an item chip over the map keeps, so the chips do not jump as their numbers change (the HUD, CR-0014-T2) */
+  --dot-size: 8px; /* a status dot (the HUD's connection, CR-0014-T2) */
+  --toast-width: 320px; /* the widest a toast grows: never wider than a phone in portrait (CR-0014-T2) */
   --dialog-width: 400px; /* a dialog; it also shrinks to the screen */
   --wide-width: 1080px; /* the widest a panel in the middle of the screen grows (the inspector, CR-0014-T2) */
   --badge-size: 20px; /* a count on a button's corner */
@@ -737,6 +740,51 @@
 .pill--plain {
   background-color: var(--c-cream);
   color: var(--c-ink);
+}
+
+/* A status dot on a dark chip: green go, gold waiting, red stop, a pale caption colour while nothing is known (the HUD's connection,
+   CR-0014-T2). */
+.dot {
+  width: var(--dot-size);
+  height: var(--dot-size);
+  flex-shrink: 0;
+  border-radius: 4px;
+  background-color: var(--c-hud-caption);
+}
+
+.dot--go {
+  background-color: var(--c-hud-up);
+}
+
+.dot--warn {
+  background-color: var(--c-gold);
+}
+
+.dot--stop {
+  background-color: var(--c-hud-down);
+}
+
+/* A toast: a dark rounded note over the map with a thin green or red edge (ToastHost, CR-0014-T2; Toasts.uss places the list). */
+.toast {
+  max-width: var(--toast-width);
+  margin-bottom: var(--sp-1);
+  padding: var(--sp-2) var(--sp-4);
+  border-width: 2px;
+  border-radius: var(--radius-md);
+  border-color: transparent;
+  color: var(--c-hud-text);
+  background-color: var(--c-hud-strong);
+  font-size: var(--font-md);
+  white-space: normal;
+  -unity-text-align: middle-left;
+}
+
+.toast--success {
+  border-color: var(--c-go);
+}
+
+.toast--error {
+  border-color: var(--c-stop);
 }
 
 /* A row of goods: icon, name, amount (held / asked); a short good is red. */

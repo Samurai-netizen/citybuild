@@ -1,14 +1,9 @@
-/* The top HUD, visual v2 (CR-0008-T2): no bar, just dark see-through chips over the map like the UI showcase. Colours and sizes come from
-   Common.uss. In landscape the era, the chips and the state sit in one row, 40 high; with the 12 unit gap under it that is --hud-height
+/* The top HUD, visual v2 (CR-0008-T2; on the kit, CR-0014-T2): no bar, just the kit's dark chips over the map like the UI showcase. Colours
+   and sizes come from Common.uss; the only pixel sizes here are the HUD's three layout numbers, which --hud-height is worked out from
+   (SharedLookTests names them). In landscape the era, the chips and the state sit in one row, 40 high; with the 12 unit gap under it that is --hud-height
    (52). In portrait they are three rows: the era's ribbon (22), the chips (40) and the state (40) with gaps of 4: 110 high, --hud-height
    122 under .portrait. The HUD takes no pointer. */
 .hud-root {
-  position: absolute;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  padding: var(--sp-2); /* replaced by the safe area in code */
   flex-direction: column;
   justify-content: flex-start;
 }
@@ -37,7 +32,7 @@
 /* An item chip: its picture overlaps the chip's left edge, like the showcase's coins and logs. */
 .hud-chip {
   flex-shrink: 0;
-  min-width: 112px;
+  min-width: var(--chip-min-width);
   margin: 0 var(--sp-2) 0 0;
   padding: 0 var(--sp-3) 0 0;
   border-width: 2px;
@@ -49,10 +44,8 @@
 }
 
 .hud-chip-icon {
-  width: 44px;
-  height: 44px;
   margin: 0 0 0 -6px;
-  border-radius: 22px;
+  border-radius: 20px;
   background-color: var(--c-wood);
   color: var(--c-hud-text);
   font-size: var(--font-lg);
@@ -114,10 +107,7 @@
 }
 
 .hud-stat-icon {
-  width: 36px;
-  height: 36px;
   margin: 0 2px 0 0;
-  -unity-background-scale-mode: scale-to-fit;
 }
 
 .hud-research {
@@ -129,40 +119,27 @@
   padding: 0 var(--sp-3) 0 4px;
 }
 
-/* The ring is painted by HudView in gold over a pale track; the hole in its middle holds the research's picture. */
-.hud-ring {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  margin: 0 var(--sp-2) 0 0;
-}
-
-.hud-ring-hole {
-  position: absolute;
-  left: 4px;
-  top: 4px;
-  width: 24px;
-  height: 24px;
-  border-radius: 12px;
-  background-color: var(--c-hud-inner);
-  align-items: center;
-  justify-content: center;
-}
-
-.hud-ring-icon {
-  width: 22px;
-  height: 22px;
-  -unity-background-scale-mode: scale-to-fit;
-}
-
+/* The research's name and time on one line, the kit's gold bar under them. */
 .hud-research-text {
   flex-direction: column;
+  flex-grow: 1;
   flex-shrink: 1;
   min-width: 0;
 }
 
+.hud-research-line {
+  flex-direction: row;
+  align-items: flex-end;
+  min-width: 0;
+}
+
+.hud-research-progress {
+  margin-top: var(--sp-1);
+}
+
 .hud-research-name {
   -unity-font-definition: url("Fonts/Fredoka-SemiBold.ttf");
+  flex-shrink: 1;
   color: var(--c-hud-text);
   font-size: var(--font-md);
   overflow: hidden;
@@ -172,6 +149,8 @@
 
 .hud-research-time {
   -unity-font-definition: url("Fonts/Nunito-ExtraBold.ttf");
+  flex-shrink: 0;
+  margin: 0 0 1px var(--sp-2);
   color: var(--c-gold);
   font-size: var(--font-xs);
   white-space: nowrap;
@@ -188,36 +167,15 @@
   font-size: var(--font-xs);
 }
 
+/* The connection: the kit's dark pill holding the kit's status dot and the word. */
 .hud-connection {
   flex-direction: row;
   align-items: center;
   margin-top: 3px;
-  padding: 1px var(--sp-2);
-  border-radius: 8px;
-  background-color: var(--c-hud);
 }
 
 .hud-connection .hud-caption {
   margin: 0 0 0 var(--sp-1);
-}
-
-.hud-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 4px;
-  background-color: var(--c-hud-caption);
-}
-
-.hud-dot--ok {
-  background-color: var(--c-hud-up);
-}
-
-.hud-dot--pending {
-  background-color: var(--c-gold);
-}
-
-.hud-dot--problem {
-  background-color: var(--c-hud-down);
 }
 
 /* Portrait (M0-59): the screen is 400 units wide, too narrow for one row, so the HUD is three rows: the era's ribbon with the connection

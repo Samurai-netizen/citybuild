@@ -62,10 +62,10 @@ window.fillHud = (T, I) => {
       text('hud-chip-stock', stock, c); text('hud-chip-cap', cap, c); text('hud-chip-rate', rate, c);
       if (trend) $('hud-chip-rate', c).classList.add('hud-rate--' + (trend === 'up' ? 'rising' : 'falling'));
     });
-  pic('hud-workers-icon', I('workers')); pic('hud-builders-icon', I('builders')); pic('hud-ring-icon', I('res_sharp_axes'));
-  text('hud-workers', '1 / 8'); text('hud-builders', '1 / 2'); text('hud-research-name', 'Sharpened Axes'); text('hud-research-time', '35% · 19:30');
-  text('hud-era', 'Early Middle Ages'); text('hud-connection-text', 'Online'); $('hud-connection-dot').classList.add('hud-dot--ok');
-  $('hud-ring').style.background = 'conic-gradient(#F2C230 126deg, rgba(255,246,227,0.25) 0deg)'; $('hud-ring').style.borderRadius = '50%';
+  pic('hud-workers-icon', I('workers')); pic('hud-builders-icon', I('builders')); pic('hud-research-icon', I('res_sharp_axes'));
+  text('hud-workers', '1 / 8'); text('hud-builders', '1 / 2'); text('hud-research-name', 'Sharpened Axes'); text('hud-research-time', '19:30'); $('hud-research-time').classList.remove('hidden');
+  text('hud-era', 'Early Middle Ages'); text('hud-connection-text', 'Online'); $('hud-connection-dot').classList.add('dot--go');
+  $('hud-research-progress').classList.remove('hidden'); $('hud-research-progress').firstElementChild.style.width = '35%';
 };
 window.fillBuild = (T, I, open) => {
   const list = $('build-cards').querySelector('[data-content]');

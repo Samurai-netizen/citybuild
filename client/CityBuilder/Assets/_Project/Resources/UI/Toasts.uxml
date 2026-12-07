@@ -1,9 +1,10 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-  <!-- The toasts that ToastHost shows (M0-47, docs/how-to/add-ui-screen.md): a column at the bottom left of the screen, above the buttons. ToastHost fills the
-       list with one label per toast; nothing here takes the pointer, so the ground below still gets every press. Style: Common.uss and Toasts.uss. -->
+  <!-- The toasts that ToastHost shows (M0-47, docs/how-to/add-ui-screen.md; on the kit, CR-0014-T2): a kit layer with a column at the bottom
+       left of the screen, above the buttons. ToastHost fills the list with one label per toast, each the kit's toast; nothing here takes the
+       pointer, so the ground below still gets every press. Style: Common.uss (the toast) and Toasts.uss (where the list sits). -->
   <Style src="Common.uss" />
   <Style src="Toasts.uss" />
-  <ui:VisualElement name="toast-root" class="toast-root" picking-mode="Ignore">
+  <ui:VisualElement name="toast-root" class="toast-root layer" picking-mode="Ignore">
     <ui:VisualElement name="toast-list" class="toast-list" picking-mode="Ignore" />
   </ui:VisualElement>
 </ui:UXML>

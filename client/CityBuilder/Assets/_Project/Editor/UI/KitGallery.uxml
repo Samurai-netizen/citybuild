@@ -58,6 +58,25 @@
         <ui:Label class="badge badge--inline" text="2" />
       </ui:VisualElement>
 
+      <ui:Label class="t-caps" text="OVER THE MAP" />
+      <ui:VisualElement style="flex-direction: row; flex-wrap: wrap; align-items: center; margin: 4px 0 8px 0;">
+        <ui:VisualElement class="pill pill--dark" style="flex-direction: row; align-items: center; margin-right: 8px;">
+          <ui:VisualElement class="dot" style="margin-right: 4px;" />
+          <ui:VisualElement class="dot dot--go" style="margin-right: 4px;" />
+          <ui:VisualElement class="dot dot--warn" style="margin-right: 4px;" />
+          <ui:VisualElement class="dot dot--stop" style="margin-right: 4px;" />
+          <ui:Label text="Online" />
+        </ui:VisualElement>
+        <ui:VisualElement class="progress progress--gold" style="width: 120px; margin-right: 8px;">
+          <ui:VisualElement class="progress__fill" style="width: 40%;" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement style="align-items: flex-start; margin: 0 0 8px 0;">
+        <ui:Label class="toast" text="A toast: what just happened." />
+        <ui:Label class="toast toast--success" text="Built: a woodcutter's hut." />
+        <ui:Label class="toast toast--error" text="Not enough logs." />
+      </ui:VisualElement>
+
       <ui:Label class="t-caps" text="CARDS" />
       <ui:VisualElement style="flex-direction: row; flex-wrap: wrap; margin: 4px 0 8px 0;">
         <ui:VisualElement class="card" style="margin: 0 8px 8px 0;">
@@ -142,7 +161,8 @@
         <ui:VisualElement class="box box--light" style="margin: 0 8px 8px 0;">
           <ui:Label class="t-body" text="A light box" />
         </ui:VisualElement>
-        <ui:VisualElement class="chip-dark" style="margin: 0 8px 8px 0; padding-left: 12px;">
+        <ui:VisualElement class="chip-dark" style="margin: 0 8px 8px 0;">
+          <ui:VisualElement class="icon-lg glyph glyph-makes" />
           <ui:Label text="Coins 120" style="color: rgb(255, 246, 227);" />
         </ui:VisualElement>
       </ui:VisualElement>
