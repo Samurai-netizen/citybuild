@@ -18,7 +18,7 @@ standard for "touch areas", because current 48px is way too big and uses too muc
 What exists today (CR-0007, CR-0008-T2): `UI/Common.uss` has colour, font, spacing and radius tokens and a few shared classes (`btn`
 with five roles, `panel-parchment`, `sheet`, `chip-dark`, `ribbon`, `themed-scroll`). `SharedLookTests` keeps colours and font sizes out
 of the screens' own stylesheets. What is missing:
-- **No sizes.** Screen stylesheets hold 83 size literals (heights, widths) of their own; every screen chose its own card, row, icon and
+- **No sizes.** Screen stylesheets hold 61 size literals (widths and heights; 83 was first counted with border widths) of their own; every screen chose its own card, row, icon and
   bar sizes. The order board needed a second pass ("scale down some elements by a lot") because of it.
 - **No components above the button.** A sheet header with a close button, a card, a goods row, a stepper, a progress bar, a badge and the
   bottom action bar (placement, road, trip) are built again in each screen, a little differently each time.

@@ -12,6 +12,7 @@ creates the capability, and every later change to that area keeps it valid. The 
 | [`add-migration.md`](add-migration.md): change the database schema, with a worked example | M0-19 | done |
 | [`add-command.md`](add-command.md): a new player command end to end, with PlaceBuilding as the worked example | M0-29 | done |
 | [`add-ui-screen.md`](add-ui-screen.md): a UI Toolkit screen with a view-model, with the build menu as the worked example | M0-45 | done |
+| [`ui-kit.md`](ui-kit.md): the UI kit, the templates, sizes and pieces every screen is built from | CR-0014-T1 | done |
 | [`run-balance-simulator.md`](run-balance-simulator.md): run the balance simulator and compare a content change | M0-67 | done |
 | [`resume-interrupted-session.md`](resume-interrupted-session.md): recover after an AI session ended mid-task | M0-01 | done |
 | [`document-code.md`](document-code.md): describe every file and declaration, and fix a failing documentation check | CR-0003-T1 | done |

@@ -54,7 +54,8 @@ a few 9-slice panels and the fonts.
 
 The client's USS variables (`--c-*` in `client/CityBuilder/Assets/_Project/Resources/UI/*.uss`) are the source of these values.
 - **Shapes:** rounded rectangles (corner 12–16 px at 1080 px width), thick wooden or gold edges, soft drop shadows; no glass, neon or
-  flat-material looks. Touch targets at least 48 dp.
+  flat-material looks. Touch targets 40 dp for a button, 32 dp for a compact one in a card or a row, never smaller (CR-0014); a 9-slice
+  button is drawn for both heights. The pieces a skin dresses are the UI kit's (`docs/how-to/ui-kit.md`).
 - **Icons:** a small 3D object rendered from the same 3/4 view and palette as the models, flat-shaded, no outline, transparent
   background, 256 × 256 PNG, the object filling about 80 % with an even margin (the 25 M0 icons in
   `client/CityBuilder/Assets/_Project/Resources/UI/Icons/` are the reference). One object per icon, readable at 48 px. Names:

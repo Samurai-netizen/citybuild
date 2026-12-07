@@ -1,0 +1,73 @@
+# Build a screen from the UI kit
+
+Every screen is built from one kit (CR-0014): the tokens and classes of `Common.uss`, seven templates in `Resources/UI/Kit/`, and the
+helpers of `UiKit` (`Presentation/Ui/UiKit.cs`). Read this page instead of designing a screen. The rule is in
+`core-instructions/09-unity-client.md` → One look; the steps of a new screen are in [add-ui-screen.md](add-ui-screen.md).
+
+**The rule:** a screen uses kit pieces only. Its own stylesheet says where things sit (flex, margins from `--sp-*`), and writes no colour,
+no font size and no pixel size (`SharedLookTests`). If a screen needs a piece the kit lacks, add the piece to the kit in the same task:
+the class in `Common.uss`, a template if it has several elements, a line on this page, and a sample in the gallery.
+
+To see the whole kit: the Unity menu **CityBuilder → UI kit gallery** (Editor only; `Editor/UI/KitGallery.uxml`).
+
+## 1. Pick the screen's template
+| The screen is… | Use | Examples |
+|---|---|---|
+| a menu the player opens and reads | a **sheet**: `sheet` (or `panel-parchment` under the HUD) with the `SheetHeader` template on top and a one-way `ScrollView` (`themed-scroll`) | inspector, research, Chronicle, order board |
+| a question or a report in the middle | the **`Dialog`** template: a shade (`layer layer--center scrim`) and a `dialog` with a ribbon title, a text and buttons | re-energize, welcome back |
+| a bar while a flow runs on the map | the **`ActionBar`** template: `layer layer--bottom` and an `action-bar` (it moves above the dock in portrait) | placement, roads, a trip |
+| information over the map | dark chips: `chip-dark`, `panel-wood` | HUD, toasts |
+
+A screen that the player opens and closes also joins the `MenuGroup` (OD-16, [add-ui-screen.md](add-ui-screen.md) → Checklist).
+
+## 2. Sizes
+One panel unit is about one dp on a phone (M0-59).
+
+| Token | Value | For |
+|---|---|---|
+| `--touch` | 40 | every standard button (`btn`) |
+| `--touch-sm` | 32 | a compact button inside a card or a row (`btn--sm`, `btn--round`); nothing tappable is smaller |
+| `--sp-1` … `--sp-4` | 4, 8, 12, 16 | gaps and padding; two tappable things sit at least `--sp-2` apart |
+| `--icon-sm`, `--icon-md`, `--icon-lg` | 16, 24, 40 | an icon in text, in a row or on a button, on a card (`icon-sm`, `icon-md`, `icon-lg`) |
+| `--row-height` | 32 | a goods row |
+| `--card-width` | 184 | a card in a row of cards |
+| `--bar-width`, `--dialog-width` | 360, 400 | an action bar, a dialog (both shrink to the screen) |
+| `--badge-size`, `--progress-height` | 20, 8 | a badge, a progress bar's track |
+| `--hud-height`, `--dock-lift`, `--toast-lift` | | where a screen under the HUD starts, what sits above the dock, the toasts |
+
+## 3. The pieces
+| Piece | Classes or template | Notes |
+|---|---|---|
+| Button | `btn` + a role + an optional size | Roles: `btn--primary` (green, the main action), `btn--secondary` (wood, a second action), `btn--quiet` (cream, Cancel and Close), `btn--gold` (research, the era, a paid action), `btn--danger` (red, remove). Sizes: none (40), `btn--sm` (32), `btn--round` with `glyph glyph-close` (a 32 circle), `btn--dock` |
+| Text | `t-title`, `t-heading`, `t-body`, `t-small`, `t-note` (a warning), `t-caps`, `t-number`; `ribbon` | Fredoka for titles, buttons and numbers, Nunito for text |
+| Surfaces | `sheet`, `panel-parchment`, `panel-wood`, `box`, `box--light`, `chip-dark`, `scrim`, `divider` | Parchment is every panel the player reads, wood the HUD and the build tray |
+| Sheet header | template `SheetHeader`: `kit-title`, `kit-close` | One header for every sheet |
+| Card | `card`, `card--active`, `card--locked`, `card__head`, `card__actions` | Orders, buildings to build, research, goals |
+| Goods row | template `GoodsRow`: `kit-icon`, `kit-name`, `kit-amount`; `goods-row--short` | An order's goods, a store, a cost |
+| Stepper | template `Stepper`: `kit-minus`, `kit-value`, `kit-plus` | The workers of a building |
+| Progress bar | template `Progress`: `kit-fill`; `progress--gold` | Set it with `UiKit.SetProgress(bar, done, total)` |
+| Badge | `badge` (on a button's corner), `badge--inline` (after words) | A count |
+| Pill | `pill` + `pill--go`, `pill--warn`, `pill--stop`, `pill--info` | A status word |
+| Empty state | template `EmptyState`: `kit-text`, `kit-action` | What is not there yet, and the way to get it |
+| Action bar | template `ActionBar`: `kit-prompt`, `kit-detail`, `kit-hint`, `kit-buttons` | Put Cancel (`btn--quiet`) before the main action |
+| Dialog | template `Dialog`: `kit-title`, `kit-text`, `kit-buttons` | The shade takes the pointer |
+| Hide | `hidden`; `UiKit.SetShown(element, shown)` | No screen needs a hidden class of its own |
+
+The kit's own blocks are named block, block--variant, block__part; a screen's own classes start with the screen's name (`orders-…`).
+
+## 4. Use a template
+In a layout, declare it and place an instance, setting texts by part name:
+```xml
+<ui:Template name="SheetHeader" src="Kit/SheetHeader.uxml" />
+<ui:Instance template="SheetHeader">
+  <ui:AttributeOverrides element-name="kit-title" text="Order board" />
+</ui:Instance>
+```
+In C#, `UiKit.Add(UiKit.Stepper, parent)` clones one and returns its root; find a part inside the clone, `stepper.Q<Button>(UiKit.PlusName)`,
+never by a name of the whole screen. A layout comment never contains two dashes (XML forbids it, and Unity then reads the layout only in
+part: write "the quiet button", not the class).
+
+## 5. Checks
+`SharedLookTests` and `UiKitTests` (EditMode), and `python3 art/ui/preview/check-ui-rules.py` (instant, same rules): no colour, font size or
+new pixel size in a screen stylesheet; every kit class used is defined; every button is a `btn` and at least 32; every template has its
+parts. How it looks is the owner's [MANUAL] check in the gallery (`client/README.md`).
