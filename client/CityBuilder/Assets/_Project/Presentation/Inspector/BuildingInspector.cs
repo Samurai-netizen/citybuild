@@ -460,7 +460,9 @@ namespace CityBuilder.Client.Presentation.Inspector
             e.Name.text = model.Name;
             e.Level.text = model.LevelText;
             SetLine(e.Status, model.StatusText);
-            SetLine(e.Time, model.TimeText);
+            e.Time.text = model.TimeText;
+            UiKit.SetShown(e.Timer, model.ProgressPermille.HasValue);
+            UiKit.SetProgress(e.Progress, model.ProgressPermille ?? 0, 1000);
             SetLine(e.Recipe, model.RecipeText);
             SetLine(e.Rates, model.RatesText);
             SetLine(e.Store, model.StoreText);
@@ -570,6 +572,9 @@ namespace CityBuilder.Client.Presentation.Inspector
             /// <summary>The scroll view around the body.</summary>
             public ScrollView Scroll = null!;
 
+            /// <summary>The timer (the time over the bar) and its progress bar.</summary>
+            public VisualElement Timer = null!, Progress = null!;
+
             /// <summary>The courier station's column, and the element that holds the couriers' deliveries.</summary>
             public VisualElement CourierColumn = null!, Queues = null!;
 
@@ -598,6 +603,8 @@ namespace CityBuilder.Client.Presentation.Inspector
                     Level = root.Q<Label>(LevelName),
                     Status = root.Q<Label>(StatusName),
                     Time = root.Q<Label>(TimeName),
+                    Timer = root.Q<VisualElement>(TimerName),
+                    Progress = root.Q<VisualElement>(ProgressName),
                     Recipe = root.Q<Label>(RecipeName),
                     Rates = root.Q<Label>(RatesName),
                     Store = root.Q<Label>(StoreName),
@@ -624,7 +631,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                     Close = root.Q<Button>(CloseName),
                 };
                 bool complete = found.Panel != null && found.Icon != null && found.Stepper != null && found.Name != null && found.Level != null
-                    && found.Status != null && found.Time != null && found.Recipe != null && found.Rates != null && found.Store != null
+                    && found.Status != null && found.Time != null && found.Timer != null && found.Progress != null && found.Recipe != null && found.Rates != null && found.Store != null
                     && found.Needs != null && found.Trips != null && found.Couriers != null && found.Workers != null && found.Preview != null && found.StepperNote != null
                     && found.UpgradeTitle != null && found.UpgradeCost != null && found.UpgradeTime != null && found.UpgradeGain != null
                     && found.UpgradeNote != null && found.Minus != null && found.Plus != null && found.Upgrade != null

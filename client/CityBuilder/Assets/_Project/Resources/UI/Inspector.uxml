@@ -1,7 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!-- The building inspector that BuildingInspector shows (M0-51; visual v2, CR-0008-T2; centred and larger, CR-0008 D22): a parchment panel
        framed in wood in the middle of the screen. A header with the building's big picture, its name and level and a round close button;
-       then a body that scrolls up and down only (OD-17) with three columns in landscape and one in portrait: a box with its status, timer,
+       then a body that scrolls up and down only (OD-17) with three columns in landscape and one in portrait: a box with its status, the kit's timer (the time over a progress bar, hidden while the job has no end),
        the Pause / Resume button and its note (a paused courier station's wait, CR-0008 D23 and D24), store, recipe and rates, the Send delivery button and a Trading Post's Order board button (M1-05), and a box with the worker stepper (red minus, the count, green plus; hidden with its box for a building that
        takes no workers); the courier station's box with its couriers, the route buttons first (so they stay in view on a small screen), then
        each courier's deliveries (a Cancel per line and Cancel all, made by BuildingInspector from the model);
@@ -25,7 +25,12 @@
           <ui:VisualElement class="inspector-column">
             <ui:VisualElement class="inspector-status-box box">
               <ui:Label name="inspector-status" class="inspector-status t-heading" />
-              <ui:Label name="inspector-time" class="t-body" />
+              <ui:VisualElement name="inspector-timer" class="timer hidden">
+                <ui:Label name="inspector-time" class="timer__text t-body" />
+                <ui:VisualElement name="inspector-progress" class="progress">
+                  <ui:VisualElement class="progress__fill" />
+                </ui:VisualElement>
+              </ui:VisualElement>
               <ui:Button name="inspector-pause" class="inspector-action btn btn--secondary" text="Pause" />
               <ui:Label name="inspector-pause-note" class="inspector-pause-note t-error" />
               <ui:Label name="inspector-needs" class="inspector-needs t-small" />

@@ -646,6 +646,16 @@
   background-color: var(--c-gold);
 }
 
+/* A timer: the time left of a job over its progress bar (the inspector's construction, upgrade or batch). */
+.timer {
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.timer__text {
+  margin-bottom: var(--sp-1);
+}
+
 /* A count on a button's top right corner (the Orders button). */
 .badge {
   position: absolute;

@@ -109,6 +109,17 @@
         </ui:VisualElement>
       </ui:VisualElement>
 
+      <ui:Label class="t-caps" text="TIMER (THE TIME OVER A PROGRESS BAR: THE INSPECTOR'S JOB)" />
+      <ui:VisualElement class="box" style="margin: 4px 0 8px 0;">
+        <ui:Label class="t-heading" text="Producing" />
+        <ui:VisualElement class="timer">
+          <ui:Label name="kit-text" class="timer__text t-body" text="Next batch in 15s" />
+          <ui:VisualElement class="progress">
+            <ui:VisualElement name="kit-fill" class="progress__fill" style="width: 75%;" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+      </ui:VisualElement>
+
       <ui:Label class="t-caps" text="ALERT (A BANNER THAT WARNS)" />
       <ui:VisualElement class="panel-parchment panel-parchment--alert" style="margin: 4px 0 8px 0;">
         <ui:Label class="t-body" text="Connection lost. Trying again." />

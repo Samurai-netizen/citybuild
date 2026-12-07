@@ -47,6 +47,7 @@ One panel unit is about one dp on a phone (M0-59).
 | Goods row | template `GoodsRow`: `kit-icon`, `kit-name`, `kit-amount`; `goods-row--short` | An order's goods, a store, a cost |
 | Stepper | template `Stepper`: `kit-minus`, `kit-value`, `kit-plus` | The workers of a building |
 | Progress bar | template `Progress`: `kit-fill`; `progress--gold` | Set it with `UiKit.SetProgress(bar, done, total)` |
+| Timer | template `Timer` (`timer`, `timer__text`): `kit-text`, `kit-fill` | The time left of a job over its progress bar (the inspector). Hide the whole timer while the job has no end. A screen's own bar keeps its names: `SetProgress` finds a fill by `progress__fill` |
 | Badge | `badge` (on a button's corner), `badge--inline` (after words) | A count |
 | Pill | `pill` + `pill--go`, `pill--warn`, `pill--stop`, `pill--info` | A status word |
 | Empty state | template `EmptyState`: `kit-text`, `kit-action` | What is not there yet, and the way to get it |

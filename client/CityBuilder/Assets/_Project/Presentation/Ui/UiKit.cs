@@ -92,6 +92,9 @@ namespace CityBuilder.Client.Presentation.Ui
         /// <summary>The fill of a progress bar; its width is the share done.</summary>
         public const string FillName = "kit-fill";
 
+        /// <summary>The class of a progress bar's fill: how <see cref="SetProgress"/> finds the fill of a screen's own bar, which keeps the screen's names.</summary>
+        public const string FillClass = "progress__fill";
+
         /// <summary>The icon of a goods row.</summary>
         public const string IconName = "kit-icon";
 
@@ -120,13 +123,16 @@ namespace CityBuilder.Client.Presentation.Ui
             return done >= total ? 100 : (int)((decimal)done * 100 / total);
         }
 
-        /// <summary>Sets the fill of a progress bar (a clone of <see cref="Progress"/>, or any element holding a <see cref="FillName"/>) to the share done.</summary>
+        /// <summary>
+        /// Sets the fill of a progress bar (a clone of <see cref="Progress"/> or <see cref="Timer"/>, or a screen's own bar whose fill has the
+        /// <see cref="FillClass"/>) to the share done.
+        /// </summary>
         /// <param name="progress">The progress bar.</param>
         /// <param name="done">The part done.</param>
         /// <param name="total">The whole.</param>
         public static void SetProgress(VisualElement progress, long done, long total)
         {
-            VisualElement? fill = progress.Q(FillName);
+            VisualElement? fill = progress.Q(FillName) ?? progress.Q(className: FillClass);
             if (fill != null)
             {
                 fill.style.width = Length.Percent(Percent(done, total));

@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <!-- Kit: a timer (CR-0014-T2): the time left of a job over a progress bar (a building's construction, upgrade or batch in the inspector).
+       The screen writes the time (kit-text) and sets the bar with UiKit.SetProgress; give the bar the gold variant for research. Style:
+       Common.uss (timer, progress). -->
+  <ui:VisualElement class="timer">
+    <ui:Label name="kit-text" class="timer__text t-body" />
+    <ui:VisualElement class="progress">
+      <ui:VisualElement name="kit-fill" class="progress__fill" />
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

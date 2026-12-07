@@ -226,6 +226,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             bool routesUnlocked = CityQueries.AreRoutesUnlocked(city, content);
             model.CanEditRoutes = model.HasRouteEditor && routesUnlocked;
             model.RoutesNote = model.HasRouteEditor && !routesUnlocked ? RoutesLockedNote(content) : string.Empty;
+            model.ProgressPermille = model.TimeText.Length > 0 ? ProgressDisplay.ProgressPermille(building, city.Clock) : (int?)null;
             model.FillPause(content, city, building, definition, pending.Pause, availability);
             model.FillStepper(content, city, building, level, pendingTarget, availability);
             model.FillUpgrade(content, city, building, definition, upgradePending, availability);
@@ -242,6 +243,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                 && LevelText == other.LevelText
                 && StatusText == other.StatusText
                 && TimeText == other.TimeText
+                && ProgressPermille == other.ProgressPermille
                 && RecipeText == other.RecipeText
                 && RatesText == other.RatesText
                 && StoreText == other.StoreText
