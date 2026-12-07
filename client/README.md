@@ -295,8 +295,8 @@ and fits. The look is a placeholder (flat cards, no pictures) until AR-M1-04 arr
 
 ## [MANUAL] Look at the order board (M1-05)
 The tests check the cards, the notes, the badge, that one fulfil or dismiss is sent and where the caravan's cart stands; only a person can
-say the board reads well and fits. The portraits and icons are the delivered ones (AR-M1-05); the caravan's cart is a placeholder of boxes
-until the wagon models are imported. Nothing here is saved or committed.
+say the board reads well and fits. The portraits, icons and the caravan's two wagons are the delivered ones (AR-M1-05). Nothing
+here is saved or committed.
 1. Start the server and the database as in `docs/testing/LOCAL-E2E.md`, sign in as `devtest` (it has goods, CR-0006), open the
    **Bootstrap** scene and press **Play**. Research and build a **Trading Post** and let it finish.
 2. A gold **Orders** button with the order-board icon sits at the bottom right of the dock. In portrait and in landscape it does not cover the
@@ -311,5 +311,6 @@ until the wagon models are imported. Nothing here is saved or committed.
    the Trading Post.
 6. Tap the Trading Post, then **Order board** in its inspector: the same sheet opens, comparing the cards with that Trading Post. Tap
    **Dismiss** on a card: the toast says **Order sent away**, the slot counts down.
-7. While the caravan is in town, a small covered cart stands on a free tile next to the Trading Post.
+7. While the caravan is in town, its two wagons (the covered wagon with the horse, the barrel cart with the goat) stand side by side on
+   a free tile next to the Trading Post: they sit inside the tile, on the ground, and face the same way.
 8. Tell the AI coder "order board looks right", or what looks wrong. Stop Play mode without saving the scene.

@@ -8,10 +8,10 @@ using UnityEngine;
 namespace CityBuilder.Client.Presentation.City
 {
     /// <summary>
-    /// The caravan's placeholder on the map (M1-05): while the daily caravan is in town, a cart of primitives (a covered box on four wheels)
-    /// stands on the first free tile beside the first finished Trading Post (lowest id), trying right, below, left and above in that order. It
-    /// is only a sign: it has no collider, takes no tile and calls nothing. The real model comes with an asset request (`27`).
-    /// <see cref="Destroy"/> removes everything it made.
+    /// The caravan on the map (M1-05): while the daily caravan is in town, its two wagons of AR-M1-05 (the covered wagon and the barrel cart,
+    /// side by side) stand on the first free tile beside the first finished Trading Post (lowest id), trying right, below, left and above in
+    /// that order. Without the covered wagon's model a cart of primitives (a covered box on four wheels) stands in. It is only a sign: it has
+    /// no collider, takes no tile and calls nothing. <see cref="Destroy"/> removes everything it made.
     /// </summary>
     public sealed class CaravanMarker
     {
@@ -33,7 +33,10 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The sides tried in order: right, below, left, above.</summary>
         private static readonly (int X, int Y)[] Sides = { (1, 0), (0, -1), (-1, 0), (0, 1) };
 
-        /// <summary>The cart's parts in tile units, from the ground up: the bed, the cover and four wheels.</summary>
+        /// <summary>Where each wagon stands on the tile, across it, so both fit inside (each is about 0.37 wide and 0.8 long).</summary>
+        private const float WagonOffset = 0.2f;
+
+        /// <summary>The placeholder cart's parts in tile units, from the ground up: the bed, the cover and four wheels.</summary>
         private static readonly BuildingPart[] Parts =
         {
             BuildingPart.Box(new Vector3(0f, 0.22f, 0f), new Vector3(0.62f, 0.16f, 0.36f), new Color(0.55f, 0.36f, 0.2f)),
@@ -139,11 +142,24 @@ namespace CityBuilder.Client.Presentation.City
             _materials.Clear();
         }
 
-        /// <summary>Makes the cart's object and its parts under the parent.</summary>
+        /// <summary>Makes the cart's object under the parent: the two delivered wagons, or the placeholder parts without the covered wagon.</summary>
         private GameObject Make()
         {
             var cart = new GameObject(RootName);
             cart.transform.SetParent(_parent, false);
+            GameObject? wagon = Resources.Load<GameObject>(WagonPath);
+            if (wagon != null)
+            {
+                AddWagon(cart.transform, wagon, WagonName, -WagonOffset);
+                GameObject? second = Resources.Load<GameObject>(SecondWagonPath);
+                if (second != null)
+                {
+                    AddWagon(cart.transform, second, SecondWagonName, WagonOffset);
+                }
+
+                return cart;
+            }
+
             foreach (BuildingPart part in Parts)
             {
                 if (!_materials.TryGetValue(part.Color, out Material? material))
@@ -156,6 +172,14 @@ namespace CityBuilder.Client.Presentation.City
             }
 
             return cart;
+        }
+
+        /// <summary>Puts one wagon model under the cart, <paramref name="across"/> from the tile's centre, facing the model's own way.</summary>
+        private static void AddWagon(Transform cart, GameObject model, string name, float across)
+        {
+            GameObject wagon = Object.Instantiate(model, cart, false);
+            wagon.name = name;
+            wagon.transform.localPosition = new Vector3(across, 0f, 0f);
         }
     }
 }

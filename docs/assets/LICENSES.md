@@ -74,5 +74,7 @@
 | `Art/Resources/Models/common/mist_puff.fbx` | AR-M1-03 | OpenAI Codex and Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output |
 | `Art/Resources/Models/common/mist_puff_b.fbx` | AR-M1-03 | OpenAI Codex and Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output |
 | `Art/Resources/Models/common/survey_stake.fbx` | AR-M1-03 | OpenAI Codex and Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output |
+| `Art/Resources/Models/era1/caravan_wagon.fbx` | AR-M1-05 | OpenAI Codex (GPT-6) and Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output |
+| `Art/Resources/Models/era1/caravan_wagon_b.fbx` | AR-M1-05 | OpenAI Codex (GPT-6) and Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output |
 
 Paths are under `client/CityBuilder/Assets/_Project/`.

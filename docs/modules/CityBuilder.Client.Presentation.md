@@ -117,7 +117,7 @@ field to assign them to: `PanelSettings.asset` (the owner's; its theme is `Asset
 - `OrdersFlow` follows the city store, the display city and the sender: Fulfil sends `FulfilOrder` or `FulfilCaravan`, Dismiss `DismissOrder`;
   `OpenFor(buildingId)` is the inspector's **Order board** button (`BuildingInspectorModel.HasOrderBoard`). Send hands
   `TripFlowModel.StartDelivery(source, post, item)` the delivery, ready to confirm.
-- `City.CaravanMarker`: a placeholder cart on the first free tile beside the first finished Trading Post while a caravan is in town.
+- `City.CaravanMarker`: the caravan's two wagons (AR-M1-05; a cart of primitives without them) on the first free tile beside the first finished Trading Post while a caravan is in town.
 
 ## Rules and invariants
 - References Core, Net, Simulation (for `GameContent` in the outcome) and the Input System package (`03` and `09`); the asmdef is not auto-referenced, and `overrideReferences` is on

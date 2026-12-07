@@ -163,8 +163,8 @@ The **Orders** button at the bottom right (a badge counts the cards a Trading Po
 button open one sheet: a card per slot (merchant portrait or initials, goods `held / asked`, price, decoration) with **Fulfil** and
 **Dismiss**, an empty slot's countdown, and the caravan's card (no Dismiss) with the next caravan's countdown. Opened from the inspector, the
 cards are compared with that Trading Post. A short good has **Send**, which opens the trip flow from the building holding the most of it,
-ready to confirm. The board shows the server's orders as sent; the client never generates one. While a caravan is in town a placeholder cart
-stands beside the Trading Post. One more member of the menu group.
+ready to confirm. The board shows the server's orders as sent; the client never generates one. While a caravan is in town its two wagons
+(AR-M1-05) stand beside the Trading Post. One more member of the menu group.
 
 ## UX rules
 - **One menu at a time (owner directive OD-16, `15`).** The screens the player opens and closes (the build menu's sheet, the building inspector, the research screen, the Chronicle, the order board, the welcome-back report, and every later one) are one `MenuGroup`: when one opens, the others close. A menu joins the group in `GameRoot` with the action that closes it, and tells the group when it goes from closed to open (an `Opened` event). Its close action must be safe when the menu is already closed, and must not drop state that belongs to another flow (the inspector closes by dropping the tile only while it is shown, because the placement flow owns the tile while it runs). The placement bar and the toasts are not menus: they belong to a flow or to a result.
