@@ -58,6 +58,43 @@ internal sealed class InvariantChecks
         Report(Invariant.DeliveryLines, step, Lines(step.After));
         Report(Invariant.Paused, step, Paused(step));
         Report(Invariant.BuilderQueue, step, Queue(step));
+        Report(Invariant.NoOrphans, step, Orphans(step.After));
+    }
+
+    /// <summary>
+    /// Invariant 18 (M1-06): every trip's source and target, every line's station, source and target, every courier's station, every route's
+    /// station and stops and every load's origin is a building of the city; a placed decoration's tile holds no building or road.
+    /// </summary>
+    private static string? Orphans(CityState city)
+    {
+        bool Exists(int id) => city.TryGetBuilding(id, out _);
+        Trip? trip = city.Trips.FirstOrDefault(trip => !Exists(trip.SourceId) || !Exists(trip.TargetId));
+        if (trip is not null)
+        {
+            return $"trip {trip.Id} names a missing building";
+        }
+
+        DeliveryLine? line = city.DeliveryLines.FirstOrDefault(line => !Exists(line.StationId) || !Exists(line.SourceId) || !Exists(line.TargetId));
+        if (line is not null)
+        {
+            return $"line {line.Id} names a missing building";
+        }
+
+        Courier? courier = city.Couriers.FirstOrDefault(courier => !Exists(courier.StationId) || courier.Loads.Any(load => !Exists(load.FromId)));
+        if (courier is not null)
+        {
+            return $"courier {courier.StationId}/{courier.Slot} names a missing building";
+        }
+
+        Route? route = city.Routes.FirstOrDefault(route => !Exists(route.StationId) || route.Stops.Any(stop => !Exists(stop.BuildingId)));
+        if (route is not null)
+        {
+            return $"the route of {route.StationId}/{route.Slot} names a missing building";
+        }
+
+        PlacedDecoration? decoration = city.PlacedDecorations.FirstOrDefault(placed =>
+            city.TryGetBuildingAt(placed.X, placed.Y, out _) || city.TryGetRoad(placed.X, placed.Y, out _));
+        return decoration is null ? null : $"decoration {decoration.Id} at ({decoration.X},{decoration.Y}) shares its tile";
     }
 
     /// <summary>

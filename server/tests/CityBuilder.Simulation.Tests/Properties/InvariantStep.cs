@@ -41,6 +41,12 @@ internal enum Invariant
 
     /// <summary>At most the content's queue length waits; after every step no builder is free while an order waits; orders start in the order made (CR-0013).</summary>
     BuilderQueue = 17,
+
+    /// <summary>
+    /// Nothing is orphaned (M1-06): every trip, delivery line, courier, route stop and load names buildings that exist, and a placed decoration
+    /// shares its tile with no building or road.
+    /// </summary>
+    NoOrphans = 18,
 }
 
 /// <summary>

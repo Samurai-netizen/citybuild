@@ -235,9 +235,13 @@ internal static class ContentFixture
         },
     ];
 
-    /// <summary>Adds the fixture's Chronicle and its two decorations (the lamp and the flag) to <paramref name="data"/>.</summary>
+    /// <summary>
+    /// Adds the fixture's Chronicle, its two decorations (the lamp and the flag) and the town-name rules its <c>townNamed</c> goal needs (3 to
+    /// 12 characters, <c>admin</c> denied; M1-06) to <paramref name="data"/>.
+    /// </summary>
     public static void AddChronicle(GameContentData data)
     {
+        data.TownName = new TownNameData { MinLength = 3, MaxLength = 12, Deny = ["admin"] };
         data.Decorations =
         [
             new DecorationData { Id = "lamp", Name = "Lamp" },

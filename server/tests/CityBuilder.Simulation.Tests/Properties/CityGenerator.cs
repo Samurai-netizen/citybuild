@@ -27,8 +27,12 @@ internal static class CityGenerator
     /// </summary>
     public static long LongGapOf(GameContent content) => ReferenceEquals(content, CityFixture.TestContent) ? 3600 : 8 * 3600;
 
-    /// <summary>The history of seed <paramref name="seed"/> over <paramref name="content"/>. The same seed always gives the same history.</summary>
-    public static CityHistory Generate(GameContent content, int seed)
+    /// <summary>
+    /// The history of seed <paramref name="seed"/> over <paramref name="content"/>. The same seed always gives the same history. With
+    /// <paramref name="townManagement"/> (M1-06) one attempt in six first tries a move, a demolition or a cancelled research
+    /// (<see cref="TownOperation"/>); without it no extra random number is drawn, so the plain histories stay as they were.
+    /// </summary>
+    public static CityHistory Generate(GameContent content, int seed, bool townManagement = false)
     {
         var random = new SeededRandom(seed);
         CityState city = CityFactory.CreateStarterCity(content);
@@ -38,7 +42,7 @@ internal static class CityGenerator
         long attempts = random.Between(0, MaxAttempts);
         for (long attempt = 0; attempt < attempts; attempt++)
         {
-            CityOperation? operation = Next(random, city, content);
+            CityOperation? operation = (townManagement && random.Chance(17) ? TownOperation(random, city, content) : null) ?? Next(random, city, content);
             SettlementReport? report = operation?.TryApply(city, content);
             if (operation is null || report is null)
             {
@@ -108,6 +112,30 @@ internal static class CityGenerator
         _ => (CityOperation?)StartTrip(random, city, content)
             ?? (random.Chance(50) ? PlaceBuilding(random, city, content) : TimePasses(random, LongGapOf(content))),
     };
+
+    /// <summary>
+    /// A town-management command (M1-06): the running research is cancelled in one of eight tries when there is one; otherwise a random
+    /// building is demolished (its goods' loss confirmed) or moved to a random tile, half each. Null in a city without buildings. The rules
+    /// may refuse it (a busy building, a taken tile): such an attempt counts as rejected.
+    /// </summary>
+    private static CityOperation.Command? TownOperation(SeededRandom random, CityState city, GameContent content)
+    {
+        if (city.ActiveResearch is { } research && random.Chance(12))
+        {
+            return new CityOperation.CancelResearch(research.Id.Value);
+        }
+
+        if (city.Buildings.Count == 0)
+        {
+            return null;
+        }
+
+        Building building = random.Pick(city.Buildings);
+        return random.Chance(50)
+            ? new CityOperation.DemolishBuilding(building.Id)
+            : new CityOperation.MoveBuilding(
+                building.Id, (int)random.Between(0, content.Rules.GridWidth - 1), (int)random.Between(0, content.Rules.GridHeight - 1));
+    }
 
     /// <summary>
     /// The player claims the first completed goal not claimed yet (M1-04), when there is one; null otherwise (always on content without a

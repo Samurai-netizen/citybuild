@@ -89,6 +89,12 @@ public sealed class InvariantPropertyTests(ITestOutputHelper output)
     public void Observe_EveryStep_StartsQueuedOrdersInOrderWhenABuilderFrees(string contentName) =>
         Holds(contentName, Invariant.BuilderQueue);
 
+    /// <summary>Invariant 18 (M1-06): no trip, line, courier, route stop or load names a missing building.</summary>
+    /// <param name="contentName">The content the seeds run with.</param>
+    [Theory]
+    [MemberData(nameof(PropertyContent.Names), MemberType = typeof(PropertyContent))]
+    public void Observe_EveryStep_OrphansNothing(string contentName) => Holds(contentName, Invariant.NoOrphans);
+
     /// <summary>
     /// The seeds exercise every check: each counted case happened at least a floor number of times, so a check that never fires can't pass
     /// for one that holds. The counts are printed.

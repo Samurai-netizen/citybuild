@@ -92,6 +92,37 @@ internal abstract record CityOperation
 
     /// <summary>Claims the reward of a completed goal (M1-04, <c>04</c> section 20).</summary>
     /// <param name="GoalId">The goal's id.</param>
+    /// <summary>Moves a finished building to another tile (M1-06, <see cref="CityRules.MoveBuilding"/>).</summary>
+    public sealed record MoveBuilding(int BuildingId, int X, int Y) : Command
+    {
+        /// <inheritdoc/>
+        public override MutationResult Mutate(CityState city, GameContent content) => CityRules.MoveBuilding(city, content, BuildingId, X, Y);
+
+        /// <summary>The text a failing property prints, for example <c>MoveBuilding 3 (2,1)</c>.</summary>
+        public override string ToString() => string.Create(CultureInfo.InvariantCulture, $"MoveBuilding {BuildingId} ({X},{Y})");
+    }
+
+    /// <summary>Demolishes a building, its goods' loss confirmed (M1-06, <see cref="CityRules.DemolishBuilding"/>).</summary>
+    public sealed record DemolishBuilding(int BuildingId) : Command
+    {
+        /// <inheritdoc/>
+        public override MutationResult Mutate(CityState city, GameContent content) => CityRules.DemolishBuilding(city, content, BuildingId, confirmLoss: true);
+
+        /// <summary>The text a failing property prints, for example <c>DemolishBuilding 3</c>.</summary>
+        public override string ToString() => string.Create(CultureInfo.InvariantCulture, $"DemolishBuilding {BuildingId}");
+    }
+
+    /// <summary>Cancels the running research (M1-06, <see cref="CityRules.CancelResearch"/>).</summary>
+    public sealed record CancelResearch(string ResearchId) : Command
+    {
+        /// <inheritdoc/>
+        public override MutationResult Mutate(CityState city, GameContent content) =>
+            CityRules.CancelResearch(city, content, new ResearchId(ResearchId));
+
+        /// <summary>The text a failing property prints, for example <c>CancelResearch carpentry</c>.</summary>
+        public override string ToString() => $"CancelResearch {ResearchId}";
+    }
+
     public sealed record ClaimGoalReward(string GoalId) : Command
     {
         /// <inheritdoc/>
