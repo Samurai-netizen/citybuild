@@ -67,6 +67,7 @@ internal sealed class InvariantChecks
     /// </summary>
     private static string? Orphans(CityState city)
     {
+        // Whether the city still has a building with this id.
         bool Exists(int id) => city.TryGetBuilding(id, out _);
         Trip? trip = city.Trips.FirstOrDefault(trip => !Exists(trip.SourceId) || !Exists(trip.TargetId));
         if (trip is not null)

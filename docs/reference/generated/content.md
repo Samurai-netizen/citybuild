@@ -8,13 +8,15 @@ Per-hour rates are at full staffing (the level's max workers) and without resear
 
 ## era1-content.json
 
-Content version `era1-4`. The starting city is in era 1 with 1000 `coins` and no buildings.
+Content version `era1-5`. The starting city is in era 1 with 1000 `coins` and no buildings.
 
 ### Rules
 
 | Rule | Value |
 |---|---|
 | `builderQueueLength` | `2` |
+| `demolishRefundPermille` | `500` |
+| `cancelResearchRefundPermille` | `500` |
 | `gridWidth` | `18` |
 | `gridHeight` | `14` |
 | `builderSlots` | `2` |
@@ -264,6 +266,8 @@ Content version `mvp-3`. The starting city is in era 1 with 1000 `coins` and no 
 | Rule | Value |
 |---|---|
 | `builderQueueLength` | `0` |
+| `demolishRefundPermille` | `0` |
+| `cancelResearchRefundPermille` | `0` |
 | `gridWidth` | `8` |
 | `gridHeight` | `8` |
 | `builderSlots` | `2` |
