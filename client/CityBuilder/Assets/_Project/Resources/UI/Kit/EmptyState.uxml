@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <!-- Kit: an empty state (CR-0014; no orders yet, nothing researched): a line that says what is not there and, when there is one, a
+       button to the way to get it (hide it with UiKit.SetShown when there is none). UiKit names the parts (kit-text, kit-action).
+       Style: Common.uss (empty-state). -->
+  <ui:VisualElement class="empty-state">
+    <ui:Label name="kit-text" class="t-small" />
+    <ui:Button name="kit-action" class="btn btn--sm btn--quiet" text="" />
+  </ui:VisualElement>
+</ui:UXML>

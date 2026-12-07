@@ -317,3 +317,16 @@ here is saved or committed.
 7. While the caravan is in town, its two wagons (the covered wagon with the horse, the barrel cart with the goat) stand side by side on
    a free tile next to the Trading Post: they sit inside the tile, on the ground, and face the same way.
 8. Tell the AI coder "order board looks right", or what looks wrong. Stop Play mode without saving the scene.
+
+## [MANUAL] Look at the UI kit gallery (CR-0014)
+The tests check that every kit piece exists, has its parts and is at least 32 units; only a person can say the pieces look right at the
+new sizes. Nothing here is saved or committed.
+1. Menu **CityBuilder → UI kit gallery** (say **Don't Save** to the open scene, or save it first). A new scene opens with the gallery.
+2. In the **Game** view (or the **Simulator**, an iPhone XR and a 20:9 Android, both turns) the page shows: the buttons in five roles at 40
+   high and the compact ones at 32 (Fulfil, Send, Dismiss, the round ×, a badge on Orders); the text styles, the ribbon, four pills; three
+   cards (a normal one with two goods rows, one short in red, and compact buttons; a gold one with a progress bar; a locked one); a
+   stepper in a box; the empty state; an action bar; a dialog over a shade; a wood panel. It scrolls up and down.
+3. Every word fits its button; the × sits in the middle of its circle; two buttons side by side never touch; a 32 button is still easy to
+   hit with a thumb on a phone.
+4. Tell the AI coder "kit gallery looks right", or what looks wrong. Close the scene without saving.
+5. Also look at the screens you know (Build, Research, the order board, a building's inspector): their buttons are now 40 high (52 before).

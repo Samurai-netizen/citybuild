@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <!-- Kit: a row of goods (CR-0014; an order's goods, a store, a cost): the icon, the name and the amount (held / asked); add
+       the short variant when it is short. UiKit names the parts (kit-icon, kit-name, kit-amount). Style: Common.uss (goods-row). -->
+  <ui:VisualElement class="goods-row">
+    <ui:VisualElement name="kit-icon" class="goods-row__icon" />
+    <ui:Label name="kit-name" class="goods-row__name" />
+    <ui:Label name="kit-amount" class="goods-row__amount" />
+  </ui:VisualElement>
+</ui:UXML>

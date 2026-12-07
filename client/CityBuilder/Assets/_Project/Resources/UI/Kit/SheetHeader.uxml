@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <!-- Kit: a sheet's header (CR-0014), the title and the round close button. The screen sets the title's text and the close action;
+       UiKit names the parts (kit-title, kit-close). Style: Common.uss (sheet-header). -->
+  <ui:VisualElement class="sheet-header">
+    <ui:Label name="kit-title" class="sheet-header__title t-title" text="Title" />
+    <ui:Button name="kit-close" class="btn btn--round glyph glyph-close" text="" />
+  </ui:VisualElement>
+</ui:UXML>

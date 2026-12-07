@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <!-- Kit: a dialog in the middle of the screen over a shade (CR-0014; a question, a report): the title on a gold ribbon, a text, and the
+       row the screen puts its buttons into. The shade takes the pointer, so nothing behind it is pressed. It starts hidden. UiKit names
+       the parts (kit-title, kit-text, kit-buttons). Style: Common.uss (layer, scrim, dialog). -->
+  <ui:VisualElement class="layer layer--center scrim hidden">
+    <ui:VisualElement class="dialog panel-parchment">
+      <ui:Label name="kit-title" class="ribbon" text="Title" />
+      <ui:Label name="kit-text" class="t-body" />
+      <ui:VisualElement name="kit-buttons" class="dialog__buttons" />
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

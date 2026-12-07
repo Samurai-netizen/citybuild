@@ -11,6 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
+- [BL-20261207-01 · CR-0014-T1 · UI kit: sizes, components, templates, gallery](2026/2026-12-07-01-CR-0014-T1.md) — Done
 - [BL-20261202-01 · M1-05 · Merchant orders and the daily caravan](2026/2026-12-02-01-M1-05.md) — Done
 - [BL-20261201-01 · M1-04 · The Chronicle: goals, chapters, rewards](2026/2026-12-01-01-M1-04.md) — Done
 - [BL-20261124-01 · M1-03 · The map: terrain, placement rules, land expansion](2026/2026-11-24-01-M1-03.md) — Done

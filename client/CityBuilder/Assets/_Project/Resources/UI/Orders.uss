@@ -213,12 +213,9 @@
   color: var(--c-stop-ink);
 }
 
-/* A small quiet button: the owner asked for smaller parts, and the row of a short good stays one line high. */
+/* A compact quiet button (btn--sm, the 32 unit floor of CR-0014): the owner asked for smaller parts, so its word and edge are smaller still. */
 .orders-good-send {
   flex-shrink: 0;
-  min-width: 0;
-  min-height: 0;
-  height: 26px;
   margin-left: var(--sp-1);
   padding: 0 var(--sp-2);
   border-width: 2px;

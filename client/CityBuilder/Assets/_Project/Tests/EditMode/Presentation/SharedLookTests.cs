@@ -11,8 +11,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
 {
     /// <summary>
     /// The shared look of the UI (CR-0007), held by its rules: every layout that has a stylesheet imports <c>Common.uss</c>; no screen stylesheet writes a
-    /// colour or a font size of its own (they come from the tokens of <c>Common.uss</c>); every button uses the shared button classes; the touch target
-    /// is 48 and the positions under the HUD come from one token; the panel scale is the one the sizes are written for. The files are read as text, so a
+    /// colour or a font size of its own (they come from the tokens of <c>Common.uss</c>); every button uses the shared button classes; the touch targets
+    /// are 40 and 32 (CR-0014) and the positions under the HUD come from one token; the panel scale is the one the sizes are written for. The files are read as text, so a
     /// change to a stylesheet that breaks the look fails here before anyone opens the Editor.
     /// </summary>
     public sealed class SharedLookTests
@@ -29,13 +29,13 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         /// <summary>The text of a stylesheet without its comments, which may name a colour or a size in words.</summary>
         private static string WithoutComments(string text) => Regex.Replace(text, @"/\*.*?\*/", string.Empty, RegexOptions.Singleline);
 
-        /// <summary>The names of the files with the given extension in the UI folder.</summary>
+        /// <summary>The paths, relative to the UI folder, of the files with the given extension in it and in its subfolders (the kit's templates in <c>Kit/</c>).</summary>
         private static List<string> Files(string extension)
         {
             var names = new List<string>();
-            foreach (string path in Directory.GetFiles(UiFolder, "*" + extension))
+            foreach (string path in Directory.GetFiles(UiFolder, "*" + extension, SearchOption.AllDirectories))
             {
-                names.Add(Path.GetFileName(path));
+                names.Add(path.Substring(UiFolder.Length + 1).Replace('\\', '/'));
             }
 
             names.Sort();
@@ -76,6 +76,22 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             }
 
             Assert.That(withStyle, Is.GreaterThanOrEqualTo(9));
+        }
+
+        /// <summary>
+        /// No layout has <c>--</c> inside a comment: XML forbids it, and Unity then reads the layout only in part (a kit template whose comment named
+        /// <c>btn--quiet</c> lost its elements, CR-0014). Write "the quiet button" in a comment, not the class.
+        /// </summary>
+        [Test]
+        public void EveryLayout_HasNoDoubleDashInAComment()
+        {
+            foreach (string name in Files(".uxml"))
+            {
+                foreach (Match comment in Regex.Matches(Read(name), @"<!--(.*?)-->", RegexOptions.Singleline))
+                {
+                    Assert.That(comment.Groups[1].Value, Does.Not.Contain("--"), name);
+                }
+            }
         }
 
         /// <summary>No screen stylesheet writes a colour: they use the tokens (<c>var(--c-...)</c>) or <c>transparent</c>.</summary>
@@ -138,18 +154,263 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             Assert.That(buttons, Is.GreaterThanOrEqualTo(13));
         }
 
-        /// <summary>The touch target is 48 (units are dp, see <c>PanelSettings</c>) and the shared button is never lower or narrower than it (<c>09</c>: touch targets of at least 48 dp).</summary>
-        [Test]
-        public void TheSharedButton_IsAtLeastTheTouchTarget()
+        /// <summary>The number of pixels of a token of the <c>:root</c> of <c>Common.uss</c>, such as <c>--touch</c>.</summary>
+        private static int Token(string token)
         {
-            string common = WithoutComments(Read(CommonFile));
-            Match touch = Regex.Match(common, @"--touch\s*:\s*(\d+)px");
-            Assert.That(touch.Success, Is.True);
-            Assert.That(int.Parse(touch.Groups[1].Value), Is.GreaterThanOrEqualTo(48));
-            Match button = Regex.Match(common, @"\.btn\s*\{[^}]*\}");
-            Assert.That(button.Success, Is.True);
-            Assert.That(button.Value, Does.Contain("min-height: var(--touch)"));
-            Assert.That(button.Value, Does.Contain("min-width: var(--touch)"));
+            Match match = Regex.Match(WithoutComments(Read(CommonFile)), Regex.Escape(token) + @"\s*:\s*(\d+)px");
+            Assert.That(match.Success, Is.True, token + " is not a pixel token of Common.uss");
+            return int.Parse(match.Groups[1].Value);
+        }
+
+        /// <summary>The body of the first rule of a stylesheet whose selector is exactly the given one.</summary>
+        private static string Rule(string stylesheet, string selector)
+        {
+            Match match = Regex.Match(WithoutComments(stylesheet), @"(^|\})\s*" + Regex.Escape(selector) + @"\s*\{([^}]*)\}");
+            Assert.That(match.Success, Is.True, "no rule " + selector);
+            return match.Groups[2].Value;
+        }
+
+        /// <summary>
+        /// The touch targets are 40 for a standard button and 32 for a compact one inside a card or a row (CR-0014, units are dp, see <c>PanelSettings</c>),
+        /// and the shared buttons are never lower or narrower than theirs: <c>btn</c> the standard, <c>btn--sm</c> and the round close button the compact.
+        /// </summary>
+        [Test]
+        public void TheTouchTargets_Are40And32_AndTheSharedButtonsKeepThem()
+        {
+            Assert.That(Token("--touch"), Is.EqualTo(40));
+            Assert.That(Token("--touch-sm"), Is.EqualTo(32));
+
+            string common = Read(CommonFile);
+            Assert.That(Rule(common, ".btn"), Does.Contain("min-height: var(--touch);").And.Contain("min-width: var(--touch);"));
+            Assert.That(Rule(common, ".btn--sm"), Does.Contain("min-height: var(--touch-sm);").And.Contain("min-width: var(--touch-sm);"));
+            string round = Rule(common, ".btn--round");
+            foreach (string side in new[] { "width", "height", "min-width", "min-height" })
+            {
+                Assert.That(round, Does.Match(@"(^|[^-])" + side + @": var\(--touch-sm\);"), ".btn--round " + side);
+            }
+        }
+
+        /// <summary>
+        /// The button sizes are a set of three (owner, 2026-12-07): small <c>btn--sm</c> (32), medium <c>btn</c> with no size class (40), large
+        /// <c>btn--lg</c> (48), each with its own touch token, and the word grows with the size.
+        /// </summary>
+        [Test]
+        public void TheButtonSizes_AreSmallMediumAndLarge_AndGrowInOrder()
+        {
+            Assert.That(Token("--touch-lg"), Is.EqualTo(48));
+
+            string common = Read(CommonFile);
+            Assert.That(Rule(common, ".btn--lg"), Does.Contain("min-height: var(--touch-lg);").And.Contain("min-width: var(--touch-lg);"));
+
+            string[] fonts = { FontOf(Rule(common, ".btn--sm")), FontOf(Rule(common, ".btn")), FontOf(Rule(common, ".btn--lg")) };
+            Assert.That(Token(fonts[0]), Is.LessThan(Token(fonts[1])), "small and medium words");
+            Assert.That(Token(fonts[1]), Is.LessThan(Token(fonts[2])), "medium and large words");
+        }
+
+        /// <summary>The font size token a rule uses, such as <c>--font-lg</c>.</summary>
+        /// <param name="rule">The body of one rule.</param>
+        private static string FontOf(string rule)
+        {
+            Match match = Regex.Match(rule, @"font-size: var\((--font-[a-z]+)\);");
+            Assert.That(match.Success, Is.True, "a button size without a font size token");
+            return match.Groups[1].Value;
+        }
+
+        /// <summary>
+        /// Nothing tappable is smaller than the compact touch target: every pixel size a screen stylesheet gives to a class that a layout puts on a
+        /// button (its own classes, not the shared ones) is at least <c>--touch-sm</c> (CR-0014; before it, the order card's Send was 26).
+        /// </summary>
+        [Test]
+        public void EveryButtonSize_InAScreenStylesheet_IsAtLeastTheCompactTouchTarget()
+        {
+            var buttonClasses = new HashSet<string>();
+            foreach (string name in Files(".uxml"))
+            {
+                foreach (Match button in Regex.Matches(Read(name), @"<ui:Button\b[^>]*\bclass=""([^""]*)"""))
+                {
+                    foreach (string css in button.Groups[1].Value.Split(' '))
+                    {
+                        if (css.Length > 0 && !css.StartsWith("btn") && !css.StartsWith("glyph"))
+                        {
+                            buttonClasses.Add(css);
+                        }
+                    }
+                }
+            }
+
+            AddClassesOfButtonsMadeInCode(buttonClasses);
+            Assert.That(buttonClasses, Does.Contain("orders-good-send"), "the buttons a view makes in C# are read too");
+            Assert.That(buttonClasses.Count, Is.GreaterThan(10));
+            int floor = Token("--touch-sm");
+            int checkedSizes = 0;
+            foreach (string name in ScreenStylesheets())
+            {
+                foreach (Match rule in Regex.Matches(WithoutComments(Read(name)), @"([^{}]+)\{([^}]*)\}"))
+                {
+                    if (!SelectsAny(rule.Groups[1].Value, buttonClasses))
+                    {
+                        continue;
+                    }
+
+                    foreach (Match size in Regex.Matches(rule.Groups[2].Value, @"(?<![-\w])(min-)?(width|height)\s*:\s*(\d+)px"))
+                    {
+                        checkedSizes++;
+                        Assert.That(int.Parse(size.Groups[3].Value), Is.GreaterThanOrEqualTo(floor), name + " " + rule.Groups[1].Value.Trim() + ": " + size.Value);
+                    }
+                }
+            }
+
+            Assert.That(checkedSizes, Is.GreaterThan(0));
+        }
+
+        /// <summary>
+        /// Adds the classes that the views of <c>Presentation</c> put on the buttons they make in C# (<c>var send = new Button(...)</c>, then
+        /// <c>send.AddToClassList("orders-good-send")</c>), except the shared <c>btn</c> and <c>glyph</c> ones.
+        /// </summary>
+        private static void AddClassesOfButtonsMadeInCode(HashSet<string> classes)
+        {
+            string presentation = Path.Combine(Application.dataPath, "_Project", "Presentation");
+            foreach (string path in Directory.GetFiles(presentation, "*.cs", SearchOption.AllDirectories))
+            {
+                string code = File.ReadAllText(path);
+                foreach (Match button in Regex.Matches(code, @"\b(?:var|Button)\s+(\w+)\s*=\s*new\s+Button\b"))
+                {
+                    string variable = Regex.Escape(button.Groups[1].Value);
+                    foreach (Match css in Regex.Matches(code, @"\b" + variable + @"\.AddToClassList\(""([^""]+)""\)"))
+                    {
+                        string name = css.Groups[1].Value;
+                        if (!name.StartsWith("btn") && !name.StartsWith("glyph"))
+                        {
+                            classes.Add(name);
+                        }
+                    }
+                }
+            }
+        }
+
+        /// <summary>The stems of the kit's classes (CR-0014): a class that is one of them, or starts with one and a dash, belongs to <c>Common.uss</c>.</summary>
+        private static readonly string[] KitStems = { "btn", "t", "panel", "sheet", "box", "chip", "ribbon", "scrim", "divider", "glyph", "themed-scroll" };
+
+        /// <summary>
+        /// Every class with a kit stem that a layout or a view uses is defined in <c>Common.uss</c>, so no screen uses a shared class that draws as
+        /// nothing (before CR-0014, <c>btn--secondary</c> was used on twelve buttons and defined nowhere).
+        /// </summary>
+        [Test]
+        public void EveryKitClassUsed_IsDefinedInTheSharedStylesheet()
+        {
+            var defined = new HashSet<string>();
+            foreach (Match css in Regex.Matches(Regex.Replace(WithoutComments(Read(CommonFile)), @"\{[^}]*\}", "{}"), @"\.([a-zA-Z0-9_-]+)"))
+            {
+                defined.Add(css.Groups[1].Value);
+            }
+
+            var used = new SortedSet<string>();
+            foreach (string name in Files(".uxml"))
+            {
+                foreach (Match attribute in Regex.Matches(Read(name), @"\bclass=""([^""]*)"""))
+                {
+                    used.UnionWith(attribute.Groups[1].Value.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries));
+                }
+            }
+
+            string presentation = Path.Combine(Application.dataPath, "_Project", "Presentation");
+            foreach (string path in Directory.GetFiles(presentation, "*.cs", SearchOption.AllDirectories))
+            {
+                foreach (Match call in Regex.Matches(File.ReadAllText(path), @"\b(?:AddToClassList|EnableInClassList)\(""([^""]+)"""))
+                {
+                    used.Add(call.Groups[1].Value);
+                }
+            }
+
+            int kitClasses = 0;
+            foreach (string css in used)
+            {
+                if (!IsKitClass(css))
+                {
+                    continue;
+                }
+
+                kitClasses++;
+                Assert.That(defined, Does.Contain(css), css + " is a kit class that Common.uss does not define");
+            }
+
+            Assert.That(kitClasses, Is.GreaterThan(15));
+        }
+
+        /// <summary>
+        /// The kit's blocks named block, block--variant and block__part (CR-0014): a class that is one of them or starts with one and <c>--</c> or
+        /// <c>__</c> belongs to <c>Common.uss</c>. (A screen's own <c>card-name</c> is not the kit's <c>card</c>.)
+        /// </summary>
+        private static readonly string[] KitBlocks =
+        {
+            "hidden", "layer", "dialog", "card", "stepper", "progress", "badge", "pill", "goods-row", "action-bar", "empty-state", "icon-sm", "icon-md", "icon-lg",
+        };
+
+        /// <summary>Whether a class belongs to the kit: a kit stem or a stem and a dash (<c>btn--sm</c>, <c>t-title</c>), or a kit block, its variant or its part.</summary>
+        private static bool IsKitClass(string css)
+        {
+            foreach (string stem in KitStems)
+            {
+                if (css == stem || css.StartsWith(stem + "-"))
+                {
+                    return true;
+                }
+            }
+
+            foreach (string block in KitBlocks)
+            {
+                if (css == block || css.StartsWith(block + "--") || css.StartsWith(block + "__"))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// The pixel sizes (width, height and their min and max) that each screen stylesheet still writes of its own on 2026-12-07; CR-0014-T2 moves
+        /// them to the kit's tokens, lowering each count to zero. A count may only go down.
+        /// </summary>
+        private static readonly Dictionary<string, int> SizeLiteralsLeft = new Dictionary<string, int>
+        {
+            ["BuildMenu.uss"] = 8, ["Chronicle.uss"] = 3, ["ConnectionBanner.uss"] = 3, ["ConnectionStatus.uss"] = 0, ["FatalError.uss"] = 0,
+            ["Hud.uss"] = 16, ["Inspector.uss"] = 4, ["Orders.uss"] = 9, ["PlacementBar.uss"] = 1, ["ReenergizePrompt.uss"] = 1,
+            ["Research.uss"] = 8, ["RoadBar.uss"] = 0, ["RouteEditor.uss"] = 6, ["Toasts.uss"] = 1, ["TripBar.uss"] = 0, ["WelcomeBack.uss"] = 1,
+        };
+
+        /// <summary>
+        /// A screen stylesheet writes no more pixel sizes of its own than it had when the kit came (CR-0014): a new screen and a new rule take their
+        /// sizes from the tokens of <c>Common.uss</c>, as they take their colours. A new stylesheet starts at zero.
+        /// </summary>
+        [Test]
+        public void ScreenStylesheets_WriteNoNewSizeLiteral()
+        {
+            var literal = new Regex(@"(?<![-\w])(?:min-|max-)?(?:width|height)\s*:\s*\d+px");
+            foreach (string name in ScreenStylesheets())
+            {
+                int count = literal.Matches(WithoutComments(Read(name))).Count;
+                int allowed = SizeLiteralsLeft.TryGetValue(name, out int left) ? left : 0;
+                Assert.That(count, Is.LessThanOrEqualTo(allowed), name + " writes " + count + " pixel sizes; use a size token of Common.uss");
+            }
+        }
+
+        /// <summary>Whether a selector's last part (the element the rule styles) names one of the classes.</summary>
+        private static bool SelectsAny(string selector, HashSet<string> classes)
+        {
+            foreach (string one in selector.Split(','))
+            {
+                string[] parts = one.Trim().Split(' ');
+                foreach (Match css in Regex.Matches(parts[parts.Length - 1], @"\.([a-z0-9_-]+)"))
+                {
+                    if (classes.Contains(css.Groups[1].Value))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -174,7 +435,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
 
         /// <summary>
         /// The panel's short side is 400 units in both turns (Expand at 400 by 400, M0-59; before it, 880 by 400 matched on height), so a unit is about
-        /// one dp on a phone and 48 is a 48 dp touch target. <see cref="MobileLayoutTests"/> works out the panel sizes this gives.
+        /// one dp on a phone and 40 is a 40 dp touch target. <see cref="MobileLayoutTests"/> works out the panel sizes this gives.
         /// </summary>
         [Test]
         public void ThePanel_HasAShortSideOf400_AtTheReferenceTheSizesAreWrittenFor()

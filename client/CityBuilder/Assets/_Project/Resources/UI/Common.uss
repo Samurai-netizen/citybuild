@@ -4,7 +4,9 @@
    Every layout imports this file; a screen's own stylesheet says where things sit and uses these tokens, never a colour or a font size of
    its own (SharedLookTests). The fonts are referenced by url() relative to this folder.
    SCALE: the panel settings expand from 400 x 400 (M0-59), so the short side of the screen is 400 units in both turns, one panel unit is
-   about one dp, and a 52 unit button is a 52 dp touch target (phones from the iPhone XR on, OD-18). What does not fit is scaled to fit
+   about one dp, and a 40 unit button is a 40 dp touch target (phones from the iPhone XR on, OD-18). TOUCH (CR-0014): a standard button
+   is 40 (--touch), a compact one inside a card or a row 32 (--touch-sm, btn--sm), a large one 48 (--touch-lg, btn--lg); nothing tappable is
+   smaller than 32, and two sit 8 apart. What does not fit is scaled to fit
    (OD-17, ScaleToFit).
    PORTRAIT: every screen root gets the class "portrait" while it is taller than wide (UiRoot.PadBySafeArea); a screen's stylesheet uses it
    to rearrange for the 400 unit width. */
@@ -72,13 +74,26 @@
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 22px;
-  --touch: 52px;
+  --touch: 40px; /* a standard button (CR-0014) */
+  --touch-sm: 32px; /* a compact button inside a card or a row, and the floor for anything tappable (CR-0014) */
+  --touch-lg: 48px; /* a large button: the one main action of a dialog or a whole screen (owner, 2026-12-07) */
   --chip-height: 40px;
+
+  /* Kit sizes (CR-0014): a screen takes its sizes from these, as it takes its colours */
+  --icon-sm: 16px; /* an icon inside a line of text */
+  --icon-md: 24px; /* an icon in a row or on a button */
+  --icon-lg: 40px; /* the picture of a card */
+  --row-height: 32px; /* a goods row: the height of a compact button, so a row with Send keeps its height */
+  --card-width: 184px; /* a card in a row of cards (order, build, research) */
+  --bar-width: 360px; /* an action bar over the map */
+  --dialog-width: 400px; /* a dialog; it also shrinks to the screen */
+  --badge-size: 20px; /* a count on a button's corner */
+  --progress-height: 8px; /* a progress bar's track */
   --hud-height: 52px; /* the HUD's row (40) and the gap under it (Hud.uss): every screen that sits below the HUD starts here */
   --dock-width: 140px; /* the Build button; the Research button sits right of it */
   --dock-next: 148px; /* where the button after Build starts: the dock width and one gap */
-  --dock-lift: 60px; /* the 52 high dock buttons and one gap: what sits above the dock starts here */
-  --toast-lift: 64px; /* the toasts stack up from above the dock */
+  --dock-lift: 48px; /* the dock buttons (--touch) and one gap: what sits above the dock starts here */
+  --toast-lift: 52px; /* the toasts stack up from above the dock (--touch and a wider gap) */
 }
 
 /* Portrait (M0-59), set on each screen root by UiRoot.PadBySafeArea: the HUD is two rows (Hud.uss), so every screen under it starts lower;
@@ -212,8 +227,8 @@
   background-color: var(--c-card-edge);
 }
 
-/* Buttons: one height (52, the touch target), round corners and a darker bottom edge; the variant sets the colours. A pressed button
-   sinks into its edge. */
+/* Buttons: three sizes, small btn--sm (--touch-sm, 32), medium with no size class (--touch, 40) and large btn--lg (--touch-lg, 48); round
+   corners and a darker bottom edge; the variant sets the colours. A pressed button sinks into its edge. */
 .btn {
   -unity-font-definition: url("Fonts/Fredoka-SemiBold.ttf");
   min-width: var(--touch);
@@ -281,7 +296,20 @@
   background-color: rgb(204, 82, 60);
 }
 
-/* A cream button framed in wood, for secondary actions (Cancel, Close). */
+/* The wood button, for a second action beside the main one (Roads, Pause, Routes): the look of a plain btn, named so a screen says what
+   it means (CR-0014; it was used before and defined nowhere). */
+.btn--secondary {
+  border-color: var(--c-wood-shadow);
+  background-color: var(--c-wood);
+  color: var(--c-cream);
+  -unity-background-image-tint-color: var(--c-cream);
+}
+
+.btn--secondary:hover {
+  background-color: var(--c-wood-light);
+}
+
+/* A cream button framed in wood, for the way out (Cancel, Close). */
 .btn--quiet {
   border-width: 3px;
   border-bottom-width: 5px;
@@ -295,15 +323,40 @@
   background-color: var(--c-card);
 }
 
-/* A round icon button (close): the glyph is its background, tinted by the variant. */
+/* A compact button inside a card or a row (Fulfil, Dismiss, Send): the compact touch target, a smaller word and edge (CR-0014). */
+.btn--sm {
+  min-width: var(--touch-sm);
+  min-height: var(--touch-sm);
+  padding: 0 var(--sp-3);
+  border-bottom-width: 4px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-md);
+}
+
+.btn--sm:active {
+  border-bottom-width: 2px;
+  margin-top: 2px;
+}
+
+/* A large button, the one main action of a dialog or a whole screen (Collect, Retry, Sign in): the large touch target, a bigger word and edge. At
+   most one on a screen. */
+.btn--lg {
+  min-width: var(--touch-lg);
+  min-height: var(--touch-lg);
+  border-bottom-width: 6px;
+  font-size: var(--font-xl);
+}
+
+/* A round icon button (close): the compact touch target; the glyph is its background, tinted by the variant. */
 .btn--round {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
+  width: var(--touch-sm);
+  height: var(--touch-sm);
+  min-width: var(--touch-sm);
+  min-height: var(--touch-sm);
   padding: 0;
-  border-width: 3px;
-  border-radius: 22px;
+  border-width: 2px;
+  border-bottom-width: 3px;
+  border-radius: 16px;
   border-color: var(--c-wood);
   background-color: var(--c-card);
   -unity-background-image-tint-color: var(--c-wood-shadow);
@@ -315,6 +368,11 @@
   background-repeat: no-repeat no-repeat;
   background-position-x: center;
   background-position-y: center;
+}
+
+/* The glyph of a round button is smaller, so it keeps a margin inside the 32 unit circle. */
+.btn--round.glyph {
+  background-size: 18px 18px;
 }
 
 .glyph-close {
@@ -347,8 +405,8 @@
 
 /* A dock button with a picture on its left: the icon is set by USS (Build, Research). */
 .btn--dock {
-  padding-left: 46px;
-  background-size: 38px 38px;
+  padding-left: 40px;
+  background-size: 30px 30px;
   background-repeat: no-repeat no-repeat;
   background-position-x: left 6px;
   background-position-y: center;
@@ -358,9 +416,9 @@
 
 /* A portrait dock button is a third of the dock (M1-05): a smaller icon and word, so "Research" fits 120 units. */
 .portrait .btn--dock {
-  padding-left: 36px;
+  padding-left: 32px;
   padding-right: var(--sp-1);
-  background-size: 28px 28px;
+  background-size: 24px 24px;
   background-position-x: left 5px;
   font-size: var(--font-md);
 }
@@ -413,4 +471,289 @@
   border-width: 0;
   border-radius: 4px;
   background-color: var(--c-wood);
+}
+
+/* ===== The kit (CR-0014) =====================================================================================================
+   The pieces every screen is built from; docs/how-to/ui-kit.md says which to use for what. The kit's own blocks are named block,
+   block--variant and block__part. The templates of the pieces made of several elements are in Kit/ (UiKit has their paths and part names). */
+
+/* Hide anything: UiKit.SetShown. A screen needs no hidden class of its own. */
+.hidden {
+  display: none;
+}
+
+/* A full-screen layer over the map that a screen's root is; it takes no pointer itself (picking-mode="Ignore" in the layout). */
+.layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  padding: var(--sp-2); /* replaced by the safe area in code */
+}
+
+/* What sits at the bottom of the screen: an action bar. */
+.layer--bottom {
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* What sits in the middle of the screen: a dialog (add scrim for the shade behind it). */
+.layer--center {
+  justify-content: center;
+  align-items: center;
+}
+
+/* A sheet's header: the title, then the round close button at the right. */
+.sheet-header {
+  flex-direction: row;
+  align-items: center;
+  flex-shrink: 0;
+  margin-bottom: var(--sp-2);
+}
+
+.sheet-header__title {
+  flex-grow: 1;
+  flex-shrink: 1;
+  margin-right: var(--sp-2);
+}
+
+/* A dialog: a parchment card in the middle of the screen with a heavier wood edge. */
+.dialog {
+  width: var(--dialog-width);
+  max-width: 100%;
+  max-height: 100%;
+  border-width: 4px;
+  border-bottom-width: 7px;
+}
+
+.dialog__buttons {
+  flex-direction: row;
+  justify-content: flex-end;
+  margin-top: var(--sp-3);
+}
+
+/* A card in a row of cards or a list: an order, a building to build, a research, a goal. */
+.card {
+  width: var(--card-width);
+  padding: var(--sp-2);
+  border-width: 2px;
+  border-radius: var(--radius-md);
+  border-color: var(--c-card-edge);
+  background-color: var(--c-card);
+}
+
+/* The card that is going on now (the research being studied, the order a Trading Post can pay). */
+.card--active {
+  border-color: var(--c-gold-line);
+  background-color: var(--c-gold-soft);
+}
+
+/* A card the player cannot use yet. */
+.card--locked {
+  border-color: var(--c-off-edge);
+  background-color: var(--c-locked);
+}
+
+.card__head {
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: var(--sp-1);
+}
+
+.card__actions {
+  flex-direction: row;
+  justify-content: space-between;
+  margin-top: var(--sp-2);
+}
+
+/* A stepper: minus, the value, plus (the workers of a building). */
+.stepper {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.stepper__value {
+  -unity-font-definition: url("Fonts/Fredoka-SemiBold.ttf");
+  min-width: var(--touch);
+  margin: 0 var(--sp-2);
+  color: var(--c-ink);
+  font-size: var(--font-xl);
+  -unity-text-align: middle-center;
+}
+
+/* A progress bar: the track, and the fill whose width UiKit.SetProgress sets. Green by default, gold for research and the era. */
+.progress {
+  height: var(--progress-height);
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  background-color: var(--c-off);
+}
+
+.progress__fill {
+  width: 0;
+  height: 100%;
+  border-radius: 4px;
+  background-color: var(--c-go);
+}
+
+.progress--gold .progress__fill {
+  background-color: var(--c-gold);
+}
+
+/* A count on a button's top right corner (the Orders button). */
+.badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: var(--badge-size);
+  height: var(--badge-size);
+  padding: 0 var(--sp-1);
+  border-width: 2px;
+  border-radius: 10px;
+  border-color: var(--c-white);
+  background-color: var(--c-stop);
+  color: var(--c-white);
+  font-size: var(--font-xs);
+  -unity-text-align: middle-center;
+}
+
+/* A count in a line, after its words (the Chronicle tracker). */
+.badge--inline {
+  position: relative;
+  top: 0;
+  right: 0;
+  margin-left: var(--sp-2);
+  border-width: 0;
+  background-color: var(--c-gold);
+  color: var(--c-ink);
+}
+
+/* A status word: green go, amber a warning, red stop, blue information. */
+.pill {
+  -unity-font-definition: url("Fonts/Nunito-ExtraBold.ttf");
+  padding: 1px var(--sp-2);
+  border-radius: 10px;
+  font-size: var(--font-xs);
+  -unity-text-align: middle-center;
+}
+
+.pill--go {
+  background-color: var(--c-go-soft);
+  color: var(--c-go-ink);
+}
+
+.pill--warn {
+  background-color: var(--c-gold-soft);
+  color: var(--c-warn-ink);
+}
+
+.pill--stop {
+  background-color: var(--c-stop-soft);
+  color: var(--c-stop-ink);
+}
+
+.pill--info {
+  background-color: var(--c-cream);
+  color: var(--c-info);
+}
+
+/* A row of goods: icon, name, amount (held / asked); a short good is red. */
+.goods-row {
+  flex-direction: row;
+  align-items: center;
+  min-height: var(--row-height);
+}
+
+.goods-row__icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  flex-shrink: 0;
+  margin-right: var(--sp-1);
+  -unity-background-scale-mode: scale-to-fit;
+}
+
+.goods-row__name {
+  flex-grow: 1;
+  flex-shrink: 1;
+  color: var(--c-ink);
+  font-size: var(--font-sm);
+}
+
+.goods-row__amount {
+  -unity-font-definition: url("Fonts/Fredoka-SemiBold.ttf");
+  margin-left: var(--sp-1);
+  color: var(--c-ink);
+  font-size: var(--font-md);
+}
+
+.goods-row--short .goods-row__amount {
+  color: var(--c-stop-ink);
+}
+
+/* An action bar over the map while a flow runs (placement, roads, a trip): its lines, then its buttons at the right. In portrait it
+   sits above the dock. */
+.action-bar {
+  width: var(--bar-width);
+  max-width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  padding: var(--sp-2) var(--sp-3);
+}
+
+.portrait .action-bar {
+  margin-bottom: var(--dock-lift);
+}
+
+.action-bar__texts {
+  flex-direction: column;
+}
+
+.action-bar__buttons {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-top: var(--sp-2);
+}
+
+/* Two buttons in a row of actions sit --sp-2 apart (CR-0014: two touch targets are never closer). */
+.action-bar__buttons > .btn,
+.dialog__buttons > .btn {
+  margin-left: var(--sp-2);
+}
+
+/* An empty state: what is not there yet and, when there is one, the way to get it. */
+.empty-state {
+  align-items: center;
+  padding: var(--sp-4);
+}
+
+.empty-state .t-small {
+  -unity-text-align: middle-center;
+  margin-bottom: var(--sp-2);
+}
+
+/* Icon sizes for a picture element. */
+.icon-sm {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  flex-shrink: 0;
+  -unity-background-scale-mode: scale-to-fit;
+}
+
+.icon-md {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  flex-shrink: 0;
+  -unity-background-scale-mode: scale-to-fit;
+}
+
+.icon-lg {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  flex-shrink: 0;
+  -unity-background-scale-mode: scale-to-fit;
 }

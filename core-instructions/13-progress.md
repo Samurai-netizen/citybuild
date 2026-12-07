@@ -6,10 +6,10 @@
 
 ## Resume point
 - **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** — (M1-05 in review: branch `task/M1-05-merchant-orders`, log `docs/build-log/2026/2026-12-02-01-M1-05.md`)
+- **Task:** — (CR-0014-T1 in review, PR #111: branch `task/CR-0014-T1-ui-kit`, log `docs/build-log/2026/2026-12-07-01-CR-0014-T1.md`)
 - **Part / step:** —
-- **Last completed:** M1-05 Merchant orders and the daily caravan (PR #110, in review; the owner's order board review fixed 2026-12-07; [MANUAL] order board check in `client/README.md`).
-- **Next step:** after the owner merges M1-05: `/start-task M1-06` (Town management; AR-M1-06 finished, its nine models wait in `docs/assets/ready-assets/AR-M1-06-models`).
+- **Last completed:** CR-0014-T1 the UI kit and touch targets 40 / 32 (in review; [MANUAL] gallery check in `client/README.md`). M1-05 merged (PR #110).
+- **Next step:** after the owner merges CR-0014-T1: `/start-task CR-0014-T2` (every screen onto the kit), then `/start-task M1-06`.
 - **Open questions for the owner:** 13 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with

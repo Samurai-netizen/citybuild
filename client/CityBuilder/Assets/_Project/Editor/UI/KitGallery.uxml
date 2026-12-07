@@ -1,0 +1,153 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <!-- The UI kit gallery (CR-0014), opened by the menu CityBuilder, UI kit gallery (KitGallery.cs): one of every kit piece in its states,
+       on the game's panel settings, for the owner's look in the Game view or the Device Simulator. Editor only. When a piece joins the kit,
+       it joins this page too (KitGalleryTests). Style: Common.uss. -->
+  <Style src="../../Resources/UI/Common.uss" />
+  <ui:Template name="SheetHeader" src="../../Resources/UI/Kit/SheetHeader.uxml" />
+  <ui:Template name="Stepper" src="../../Resources/UI/Kit/Stepper.uxml" />
+  <ui:Template name="GoodsRow" src="../../Resources/UI/Kit/GoodsRow.uxml" />
+  <ui:Template name="EmptyState" src="../../Resources/UI/Kit/EmptyState.uxml" />
+  <ui:ScrollView mode="Vertical" class="themed-scroll" style="flex-grow: 1; background-color: rgb(120, 150, 90);">
+    <ui:VisualElement class="sheet" style="margin: 8px;">
+      <ui:Instance template="SheetHeader">
+        <ui:AttributeOverrides element-name="kit-title" text="UI kit (sheet header)" />
+      </ui:Instance>
+
+      <ui:Label class="t-caps" text="BUTTON SIZES: SMALL 32, MEDIUM 40, LARGE 48" />
+      <ui:VisualElement style="flex-direction: row; flex-wrap: wrap; align-items: flex-end; margin: 4px 0;">
+        <ui:Button class="btn btn--sm btn--primary" text="Small" style="margin: 0 8px 8px 0;" />
+        <ui:Button class="btn btn--primary" text="Medium" style="margin: 0 8px 8px 0;" />
+        <ui:Button class="btn btn--lg btn--primary" text="Large" style="margin: 0 8px 8px 0;" />
+      </ui:VisualElement>
+
+      <ui:Label class="t-caps" text="BUTTON ROLES (MEDIUM) AND COMPACT BUTTONS" />
+      <ui:VisualElement style="flex-direction: row; flex-wrap: wrap; margin: 4px 0;">
+        <ui:Button class="btn btn--primary" text="Primary" style="margin: 0 8px 8px 0;" />
+        <ui:Button class="btn btn--secondary" text="Secondary" style="margin: 0 8px 8px 0;" />
+        <ui:Button class="btn btn--quiet" text="Quiet" style="margin: 0 8px 8px 0;" />
+        <ui:Button class="btn btn--gold" text="Gold" style="margin: 0 8px 8px 0;" />
+        <ui:Button class="btn btn--danger" text="Danger" style="margin: 0 8px 8px 0;" />
+        <ui:Button class="btn btn--primary" text="Disabled" enabled="false" style="margin: 0 8px 8px 0;" />
+      </ui:VisualElement>
+      <ui:VisualElement style="flex-direction: row; flex-wrap: wrap; align-items: center; margin-bottom: 8px;">
+        <ui:Button class="btn btn--sm btn--primary" text="Fulfil" style="margin-right: 8px;" />
+        <ui:Button class="btn btn--sm btn--quiet" text="Send" style="margin-right: 8px;" />
+        <ui:Button class="btn btn--sm btn--danger" text="Dismiss" style="margin-right: 8px;" />
+        <ui:Button class="btn btn--round glyph glyph-close" text="" style="margin-right: 8px;" />
+        <ui:VisualElement>
+          <ui:Button class="btn btn--secondary" text="Orders" />
+          <ui:Label class="badge" text="3" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+
+      <ui:Label class="t-caps" text="TEXT" />
+      <ui:Label class="t-title" text="Title (t-title)" />
+      <ui:Label class="t-heading" text="Heading (t-heading)" />
+      <ui:Label class="t-body" text="Body text that the player reads (t-body)." />
+      <ui:Label class="t-small" text="Small text, a detail (t-small)." />
+      <ui:Label class="t-note" text="A warning note (t-note)." />
+      <ui:VisualElement style="flex-direction: row; align-items: center; margin: 4px 0 8px 0;">
+        <ui:Label class="ribbon" text="ERA I" style="margin-right: 8px;" />
+        <ui:Label class="pill pill--go" text="Working" style="margin-right: 4px;" />
+        <ui:Label class="pill pill--warn" text="Paused" style="margin-right: 4px;" />
+        <ui:Label class="pill pill--stop" text="Short" style="margin-right: 4px;" />
+        <ui:Label class="pill pill--info" text="Courier" style="margin-right: 4px;" />
+        <ui:Label class="t-small" text="Goals" />
+        <ui:Label class="badge badge--inline" text="2" />
+      </ui:VisualElement>
+
+      <ui:Label class="t-caps" text="CARDS" />
+      <ui:VisualElement style="flex-direction: row; flex-wrap: wrap; margin: 4px 0 8px 0;">
+        <ui:VisualElement class="card" style="margin: 0 8px 8px 0;">
+          <ui:VisualElement class="card__head">
+            <ui:VisualElement class="icon-lg glyph glyph-makes" />
+            <ui:Label class="t-heading" text="Card" />
+          </ui:VisualElement>
+          <ui:Instance template="GoodsRow">
+            <ui:AttributeOverrides element-name="kit-name" text="Logs" />
+            <ui:AttributeOverrides element-name="kit-amount" text="12 / 10" />
+          </ui:Instance>
+          <ui:VisualElement class="goods-row goods-row--short">
+            <ui:VisualElement class="goods-row__icon glyph glyph-time" />
+            <ui:Label class="goods-row__name" text="Planks" />
+            <ui:Label class="goods-row__amount" text="2 / 8" />
+          </ui:VisualElement>
+          <ui:VisualElement class="card__actions">
+            <ui:Button class="btn btn--sm btn--primary" text="Fulfil" />
+            <ui:Button class="btn btn--sm btn--quiet" text="Dismiss" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="card card--active" style="margin: 0 8px 8px 0;">
+          <ui:Label class="t-heading" text="Active card" />
+          <ui:VisualElement class="progress progress--gold" style="margin: 8px 0;">
+            <ui:VisualElement class="progress__fill" style="width: 60%;" />
+          </ui:VisualElement>
+          <ui:Label class="t-small" text="Research, 60 %" />
+        </ui:VisualElement>
+        <ui:VisualElement class="card card--locked" style="margin: 0 8px 8px 0;">
+          <ui:VisualElement class="card__head">
+            <ui:VisualElement class="icon-md glyph glyph-lock" />
+            <ui:Label class="t-heading" text="Locked card" />
+          </ui:VisualElement>
+          <ui:VisualElement class="progress" style="margin: 8px 0;">
+            <ui:VisualElement name="kit-fill" class="progress__fill" style="width: 30%;" />
+          </ui:VisualElement>
+          <ui:VisualElement class="icon-sm glyph glyph-done" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+
+      <ui:Label class="t-caps" text="STEPPER, BOXES, CHIPS" />
+      <ui:VisualElement style="flex-direction: row; flex-wrap: wrap; align-items: center; margin: 4px 0 8px 0;">
+        <ui:VisualElement class="box" style="margin: 0 8px 8px 0;">
+          <ui:Instance template="Stepper" />
+        </ui:VisualElement>
+        <ui:VisualElement class="box box--light" style="margin: 0 8px 8px 0;">
+          <ui:Label class="t-body" text="A light box" />
+        </ui:VisualElement>
+        <ui:VisualElement class="chip-dark" style="margin: 0 8px 8px 0; padding-left: 12px;">
+          <ui:Label text="Coins 120" style="color: rgb(255, 246, 227);" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+
+      <ui:Label class="t-caps" text="EMPTY STATE" />
+      <ui:VisualElement class="panel-parchment" style="margin: 4px 0 8px 0;">
+        <ui:Instance template="EmptyState">
+          <ui:AttributeOverrides element-name="kit-text" text="No orders yet. A merchant comes when a Trading Post stands." />
+          <ui:AttributeOverrides element-name="kit-action" text="Build" />
+        </ui:Instance>
+      </ui:VisualElement>
+
+      <ui:Label class="t-caps" text="ACTION BAR (OVER THE MAP, AT THE BOTTOM)" />
+      <ui:VisualElement class="action-bar panel-parchment" style="margin: 4px 0 8px 0;">
+        <ui:VisualElement class="action-bar__texts">
+          <ui:Label class="t-body" text="Tap where the road goes" />
+          <ui:Label class="t-small" text="5 Coins a tile" />
+          <ui:Label class="t-note" text="Not enough Coins" />
+        </ui:VisualElement>
+        <ui:VisualElement class="action-bar__buttons">
+          <ui:Button class="btn btn--quiet" text="Cancel" />
+          <ui:Button class="btn btn--primary" text="Build road" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+
+      <ui:Label class="t-caps" text="DIALOG (IN THE MIDDLE, OVER A SHADE)" />
+      <ui:VisualElement class="scrim" style="padding: 12px; margin: 4px 0 8px 0;">
+        <ui:VisualElement class="dialog panel-parchment">
+          <ui:Label class="ribbon" text="COURIERS ARE TIRED" />
+          <ui:Label class="t-body" text="Your couriers are resting. Re-energize them to send this now?" />
+          <ui:VisualElement class="divider" />
+          <ui:VisualElement class="dialog__buttons">
+            <ui:Button class="btn btn--quiet" text="Not now" />
+            <ui:Button class="btn btn--gold" text="Re-energize" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+      </ui:VisualElement>
+
+      <ui:Label class="t-caps" text="WOOD PANEL (HUD, BUILD TRAY)" />
+      <ui:VisualElement class="panel-wood" style="flex-direction: row; margin: 4px 0 8px 0;">
+        <ui:Button class="btn btn--primary" text="Build" style="margin-right: 8px;" />
+        <ui:Button class="btn btn--gold" text="Research" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+  </ui:ScrollView>
+</ui:UXML>

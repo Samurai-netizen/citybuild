@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <!-- Kit: a progress bar (CR-0014; a build, a research, a goal): the track and its fill, set by UiKit.SetProgress. Add the gold variant for
+       research and the era. UiKit names the part (kit-fill). Style: Common.uss (progress). -->
+  <ui:VisualElement class="progress">
+    <ui:VisualElement name="kit-fill" class="progress__fill" />
+  </ui:VisualElement>
+</ui:UXML>
