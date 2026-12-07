@@ -158,6 +158,23 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Orders
             Assert.That((board.Slots[0].FulfilEnabled, board.Slots[0].DismissEnabled, board.Slots[0].FulfilNote), Is.EqualTo((false, false, OrderBoardModel.SendingAwayText)));
         }
 
+        /// <summary>
+        /// Only a card whose fulfil or dismiss is on its way is busy, so the screen shows its note as news, not in the warning red of a short
+        /// card or a refused connection.
+        /// </summary>
+        [Test]
+        public void Create_ACommandOnItsWay_MarksOnlyThatCardBusy()
+        {
+            CityState city = City(TradingPost(Post, logs: 16, planks: 40));
+
+            OrderBoardModel board = Create(Board(), city, pending: new[] { CommandIntent.DismissOrder(0, 1) });
+            OrderBoardModel offline = Create(Board(), city, availability: CommandAvailability.For(ConnectionState.Offline));
+
+            Assert.That(board.Slots.Select(card => card.IsBusy), Is.EqualTo(new[] { true, false, false }));
+            Assert.That((board.Slots[1].FulfilNote, board.Caravan!.IsBusy), Is.EqualTo(("Not enough Logs", false)));
+            Assert.That(offline.Slots.Select(card => card.IsBusy), Is.All.False);
+        }
+
         /// <summary>While the connection forbids commands every button is off with its reason; the HUD still counts the ready cards.</summary>
         [Test]
         public void Create_Offline_TurnsEveryButtonOffWithTheReason()

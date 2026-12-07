@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using CityBuilder.Client.Core;
@@ -136,6 +137,82 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(_screen.FulfilButton(1)!.enabledSelf, Is.True);
             _screen.SetOpen(false);
             Assert.That(Q<VisualElement>(OrdersScreen.PanelName).ClassListContains("orders-panel--hidden"), Is.True);
+        }
+
+        /// <summary>The Orders button says Close while the sheet is open, as Build and Research do, and Orders again when it closes.</summary>
+        [Test]
+        public void TheToggle_SaysCloseWhileTheSheetIsOpen()
+        {
+            Button toggle = Q<Button>(OrdersScreen.ToggleName);
+
+            _screen.SetOpen(true);
+            string open = toggle.text;
+            _screen.SetOpen(false);
+
+            Assert.That((open, toggle.text), Is.EqualTo(("Close", "Orders")));
+        }
+
+        /// <summary>
+        /// The owner's review of the board (text and buttons crossed the cards' edges): in the running screen every card fits the sheet's
+        /// height (scaled down when it is lower, owner directive OD-17), every shown part of a card lies inside the card, and every word fits
+        /// the box it is written in (a button's word stays clear of its icon).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TheCards_FitTheSheet_AndNothingCrossesACardsEdge()
+        {
+            _screen.SetOpen(true);
+            yield return null;
+            yield return null;
+            yield return null;
+
+            var scroll = Q<ScrollView>(OrdersScreen.CardsName);
+            VisualElement row = Q<VisualElement>(OrdersScreen.RowName);
+            Assert.That(row.worldBound.height, Is.GreaterThan(0f), "the row is laid out");
+            Assert.That(row.worldBound.yMax, Is.LessThanOrEqualTo(scroll.contentViewport.worldBound.yMax + Slack), "the cards fit the sheet's height");
+            List<VisualElement> cards = row.Query<VisualElement>(OrdersScreen.CardName).ToList();
+            Assert.That(cards.Count, Is.EqualTo(4));
+            foreach (VisualElement card in cards)
+            {
+                foreach (VisualElement part in card.Query<VisualElement>().ToList())
+                {
+                    if (part == card || !IsShown(part, card))
+                    {
+                        continue;
+                    }
+
+                    string where = part.name + " (" + string.Join(" ", part.GetClasses()) + ") in " + card.Q<Label>(OrdersScreen.CardMerchantName).text;
+                    Assert.That(Inside(part.worldBound, card.worldBound), Is.True, where + " crosses the card's edge: " + part.worldBound + " in " + card.worldBound);
+                    if (part is TextElement words && !string.IsNullOrEmpty(words.text))
+                    {
+                        Vector2 needed = words.MeasureTextSize(words.text, words.contentRect.width, VisualElement.MeasureMode.AtMost, 0f, VisualElement.MeasureMode.Undefined);
+                        Assert.That(needed.x, Is.LessThanOrEqualTo(words.contentRect.width + Slack), where + ": \"" + words.text + "\" is wider than its box");
+                        Assert.That(needed.y, Is.LessThanOrEqualTo(words.contentRect.height + Slack), where + ": \"" + words.text + "\" is taller than its box");
+                    }
+                }
+            }
+        }
+
+        /// <summary>How far, in panel units, a measured edge may pass another (rounding of the layout).</summary>
+        private const float Slack = 1f;
+
+        /// <summary>Whether <paramref name="part"/> and every parent up to <paramref name="card"/> are shown and have a size.</summary>
+        private static bool IsShown(VisualElement part, VisualElement card)
+        {
+            for (VisualElement? element = part; element != null && element != card; element = element.parent)
+            {
+                if (element.resolvedStyle.display == DisplayStyle.None)
+                {
+                    return false;
+                }
+            }
+
+            return part.worldBound.width > 0f && part.worldBound.height > 0f;
+        }
+
+        /// <summary>Whether <paramref name="inner"/> lies inside <paramref name="outer"/>, give or take <see cref="Slack"/>.</summary>
+        private static bool Inside(Rect inner, Rect outer)
+        {
+            return inner.xMin >= outer.xMin - Slack && inner.yMin >= outer.yMin - Slack && inner.xMax <= outer.xMax + Slack && inner.yMax <= outer.yMax + Slack;
         }
 
         /// <summary>

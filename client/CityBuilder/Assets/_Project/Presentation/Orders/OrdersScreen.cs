@@ -67,6 +67,9 @@ namespace CityBuilder.Client.Presentation.Orders
         /// <summary>The name of the row the cards go into.</summary>
         public const string CardsName = "orders-cards";
 
+        /// <summary>The name of the row of cards inside the scroll view, which is scaled down when the sheet is lower than a card.</summary>
+        public const string RowName = "orders-row";
+
         /// <summary>The name of the sheet's close button.</summary>
         public const string CloseName = "orders-close";
 

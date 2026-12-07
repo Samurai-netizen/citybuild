@@ -89,6 +89,9 @@ namespace CityBuilder.Client.Presentation.Orders
         /// <summary>Why Fulfil is off, such as <c>Not enough Planks</c>; empty when it works or the slot is empty.</summary>
         public string FulfilNote { get; }
 
+        /// <summary>Whether a fulfil or dismiss of this card is on its way: its note is news, not a warning.</summary>
+        public bool IsBusy => false;
+
         /// <summary>Whether the card shows a Dismiss button: a board order, never the caravan or an empty slot.</summary>
         public bool ShowsDismiss => !IsCaravan && !IsEmpty;
 
