@@ -7,9 +7,9 @@
 ## Resume point
 - **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** CR-0014-T2 every screen onto the UI kit · branch `task/CR-0014-T2-screens-on-kit` · log `docs/build-log/2026/2026-12-07-02-CR-0014-T2.md`
-- **Part / step:** A, B done (action bars; dialogs and banners, last green `5d3d49e0`); next C (inspector, order board), step 1, tests first. Parts A … F in the build log.
+- **Part / step:** A, B, C done (action bars; dialogs and banners; inspector and order board, last green `c0663c12`); next D (build menu, research, Chronicle, route editor), step 1, tests first. Parts A … F in the build log.
 - **Last completed:** CR-0014-T1 merged (PR #111). M1-05 merged (PR #110).
-- **Next step:** part C: red tests from the build log's part C test list (inspector on SheetHeader / Stepper / Progress, order card on card / GoodsRow / `btn--sm`), then the layouts and views. Focused Unity run: build log → Problems and surprises.
+- **Next step:** part D: red tests from the build log's part D test list (build, research, Chronicle and route editor on sheet header / card / progress / `hidden`, four stylesheets to zero size literals), then the layouts and views. Focused Unity run: build log → Problems and surprises.
 - **Open questions for the owner:** 13 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
