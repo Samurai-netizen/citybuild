@@ -27,6 +27,7 @@ One panel unit is about one dp on a phone (M0-59).
 |---|---|---|
 | `--touch` | 40 | every standard button (`btn`) |
 | `--touch-sm` | 32 | a compact button inside a card or a row (`btn--sm`, `btn--round`); nothing tappable is smaller |
+| `--touch-lg` | 48 | the one main action of a dialog or a whole screen (`btn--lg`) |
 | `--sp-1` … `--sp-4` | 4, 8, 12, 16 | gaps and padding; two tappable things sit at least `--sp-2` apart |
 | `--icon-sm`, `--icon-md`, `--icon-lg` | 16, 24, 40 | an icon in text, in a row or on a button, on a card (`icon-sm`, `icon-md`, `icon-lg`) |
 | `--row-height` | 32 | a goods row |
@@ -38,7 +39,7 @@ One panel unit is about one dp on a phone (M0-59).
 ## 3. The pieces
 | Piece | Classes or template | Notes |
 |---|---|---|
-| Button | `btn` + a role + an optional size | Roles: `btn--primary` (green, the main action), `btn--secondary` (wood, a second action), `btn--quiet` (cream, Cancel and Close), `btn--gold` (research, the era, a paid action), `btn--danger` (red, remove). Sizes: none (40), `btn--sm` (32), `btn--round` with `glyph glyph-close` (a 32 circle), `btn--dock` |
+| Button | `btn` + a role + an optional size | Roles: `btn--primary` (green, the main action), `btn--secondary` (wood, a second action), `btn--quiet` (cream, Cancel and Close), `btn--gold` (research, the era, a paid action), `btn--danger` (red, remove). Sizes: see **Button size** below; `btn--round` with `glyph glyph-close` (a 32 circle), `btn--dock` |
 | Text | `t-title`, `t-heading`, `t-body`, `t-small`, `t-note` (a warning), `t-caps`, `t-number`; `ribbon` | Fredoka for titles, buttons and numbers, Nunito for text |
 | Surfaces | `sheet`, `panel-parchment`, `panel-wood`, `box`, `box--light`, `chip-dark`, `scrim`, `divider` | Parchment is every panel the player reads, wood the HUD and the build tray |
 | Sheet header | template `SheetHeader`: `kit-title`, `kit-close` | One header for every sheet |
@@ -52,6 +53,14 @@ One panel unit is about one dp on a phone (M0-59).
 | Action bar | template `ActionBar`: `kit-prompt`, `kit-detail`, `kit-hint`, `kit-buttons` | Put Cancel (`btn--quiet`) before the main action |
 | Dialog | template `Dialog`: `kit-title`, `kit-text`, `kit-buttons` | The shade takes the pointer |
 | Hide | `hidden`; `UiKit.SetShown(element, shown)` | No screen needs a hidden class of its own |
+
+**Button size:** pick one of three, never a height of your own.
+
+| Size | Class | Height, word | Use it for |
+|---|---|---|---|
+| small | `btn--sm` | 32, `--font-md` | a button inside a card or a row: Fulfil, Dismiss, Send, stepper − and + |
+| medium | none (`btn` alone) | 40, `--font-lg` | everything else: sheet actions, bar buttons, dialog buttons, the dock |
+| large | `btn--lg` | 48, `--font-xl` | the one main action of a dialog or a whole screen (Collect, Retry, Sign in); at most one on a screen |
 
 The kit's own blocks are named block, block--variant, block__part; a screen's own classes start with the screen's name (`orders-…`).
 
@@ -69,5 +78,5 @@ part: write "the quiet button", not the class).
 
 ## 5. Checks
 `SharedLookTests` and `UiKitTests` (EditMode), and `python3 art/ui/preview/check-ui-rules.py` (instant, same rules): no colour, font size or
-new pixel size in a screen stylesheet; every kit class used is defined; every button is a `btn` and at least 32; every template has its
+new pixel size in a screen stylesheet; every kit class used is defined; every button is a `btn` and at least 32; the three button sizes are 32, 40 and 48; every template has its
 parts. How it looks is the owner's [MANUAL] check in the gallery (`client/README.md`).

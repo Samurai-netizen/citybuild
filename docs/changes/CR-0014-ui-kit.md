@@ -49,7 +49,8 @@ one page that every screen task reads instead of designing:
 - **Sizes as tokens:** button heights (`--touch`, `--touch-sm`), icon sizes (`--icon-sm` 16, `--icon-md` 24, `--icon-lg` 40), card width
   and gap, row height, bar height, badge size. A screen's stylesheet takes sizes from tokens like it already takes colours.
 - **Buttons:** `btn` + one role (`--primary`, `--secondary` defined at last, `--gold`, `--danger`, `--quiet`) + an optional size
-  (`--sm`, `--icon` square) + `--dock`.
+  (`--sm`, `--icon` square) + `--dock`. Added in T1 at the owner's request (2026-12-07): three sizes to pick from, small `btn--sm`
+  32, medium `btn` 40, large `btn--lg` 48 (`--touch-lg`, the one main action of a dialog or a screen).
 - **Surfaces:** `sheet` (bottom sheet), `dialog` (centred parchment over a scrim), `panel-wood`, `chip-dark`, `card` (one card shared by
   the build, order and research cards), `box`.
 - **Pieces:** `SheetHeader` (title and ×; every sheet the same), `Stepper` (− value +), `Progress` (bar with a fill and a time label),

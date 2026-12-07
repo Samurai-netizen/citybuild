@@ -81,7 +81,7 @@ updates the cards, that the sheet opens. Click a card with the component's `Tap`
 - [ ] Component thin: no rule, no `ApiClient`, no allocation per frame (refresh on events, not in `Update`).
 - [ ] A result needs no code of its own: a command's success or error is shown as a toast by `CommandFeedback` (`FeedbackMessages` holds the sentences); a screen shows an error line only when the player must see it next to the buttons, and then the same sentence, never the code or the server's text.
 - [ ] Hints are hints: the server's check decides; nothing is subtracted or spawned before it answers.
-- [ ] Built from the kit ([ui-kit.md](ui-kit.md)); touch targets 40 (`btn`) or, inside a card or a row, 32 (`btn--sm`), never smaller; the safe area respected, pointers over the screen kept from the ground.
+- [ ] Built from the kit ([ui-kit.md](ui-kit.md)); a button is one of three sizes: 40 (`btn`), 32 inside a card or a row (`btn--sm`), 48 for the one main action of a dialog or a screen (`btn--lg`), never smaller than 32; the safe area respected, pointers over the screen kept from the ground.
 - [ ] The layout imports `Common.uss` before its own stylesheet; every colour is a `var(--c-...)`, every font size a `var(--font-...)`, every size a token, every button has `btn`; a screen that sits under the HUD starts at `var(--hud-height)`; a look at the screen's screenshot at 2400 × 1080 and 1920 × 1080 (`client/README.md`).
 - [ ] Every type and member has an XML doc comment (the repository tests check it); new `.meta` files committed.
 - [ ] Docs: `09` (the built line and the screen's paragraph), `docs/modules/CityBuilder.Client.Presentation.md`, the test index.
