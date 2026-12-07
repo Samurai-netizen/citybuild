@@ -23,10 +23,27 @@ namespace CityBuilder.Client.Editor
 
         /// <summary>Opens a new scene (after asking to save the open one) with the gallery in it.</summary>
         [MenuItem("CityBuilder/UI kit gallery")]
-        public static void Open() => throw new System.NotImplementedException();
+        public static void Open()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                return;
+            }
+
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+            Selection.activeGameObject = Build(scene);
+        }
 
         /// <summary>Puts a game object with a UI document that shows the gallery into a scene, and returns it.</summary>
         /// <param name="scene">The scene to put it in.</param>
-        public static GameObject Build(Scene scene) => throw new System.NotImplementedException();
+        public static GameObject Build(Scene scene)
+        {
+            var gallery = new GameObject(ObjectName);
+            SceneManager.MoveGameObjectToScene(gallery, scene);
+            var document = gallery.AddComponent<UIDocument>();
+            document.panelSettings = Resources.Load<PanelSettings>("UI/PanelSettings");
+            document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(LayoutPath);
+            return gallery;
+        }
     }
 }
