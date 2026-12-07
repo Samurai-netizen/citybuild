@@ -283,7 +283,20 @@
   background-color: rgb(204, 82, 60);
 }
 
-/* A cream button framed in wood, for secondary actions (Cancel, Close). */
+/* The wood button, for a second action beside the main one (Roads, Pause, Routes): the look of a plain btn, named so a screen says what
+   it means (CR-0014; it was used before and defined nowhere). */
+.btn--secondary {
+  border-color: var(--c-wood-shadow);
+  background-color: var(--c-wood);
+  color: var(--c-cream);
+  -unity-background-image-tint-color: var(--c-cream);
+}
+
+.btn--secondary:hover {
+  background-color: var(--c-wood-light);
+}
+
+/* A cream button framed in wood, for the way out (Cancel, Close). */
 .btn--quiet {
   border-width: 3px;
   border-bottom-width: 5px;

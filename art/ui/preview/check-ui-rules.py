@@ -1,6 +1,6 @@
 """Checks visual v2's UI files against the rules the client's EditMode tests read from the files as text, so a broken rule shows up before
 anyone opens Unity: SharedLookTests (Common.uss imported, no colour or font-size literal in a screen stylesheet, every token defined, every
-button a .btn, touch targets of 40 and 32 and no button size under 32, CR-0014), MobileLayoutTests (one scroll direction, wide panels can shrink, the portrait HUD and dock
+button a .btn, touch targets of 40 and 32 and no button size under 32, every kit class defined, CR-0014), MobileLayoutTests (one scroll direction, wide panels can shrink, the portrait HUD and dock
 tokens) and the layout tests (every element name and type the views look up, the hidden classes, the pointer rules). It reads the names
 from the C# views of the Unity project, so a renamed element fails here too.
 
@@ -117,6 +117,20 @@ for n in files(".uss"):
 btn = re.search(r"\.btn\s*\{([^}]*)\}", common)
 if not btn or "min-height: var(--touch)" not in btn.group(1) or "min-width: var(--touch)" not in btn.group(1):
     fail(".btn is not at least the touch target")
+# Every class with a kit stem that a layout or a view uses is defined in Common.uss (CR-0014).
+KIT_STEMS = ("btn", "t", "panel", "sheet", "box", "chip", "ribbon", "scrim", "divider", "glyph", "themed-scroll")
+defined = set(re.findall(r"\.([a-zA-Z0-9_-]+)", re.sub(r"\{[^}]*\}", "{}", common)))
+used = set()
+for n in files(".uxml"):
+    for cls in re.findall(r'\bclass="([^"]*)"', read(n)):
+        used.update(cls.split())
+for root, _, names in os.walk(CODE):
+    for name in names:
+        if name.endswith(".cs"):
+            used.update(re.findall(r'\b(?:AddToClassList|EnableInClassList)\("([^"]+)"', open(os.path.join(root, name), encoding="utf-8").read()))
+for c in sorted(used):
+    if any(c == stem or c.startswith(stem + "-") for stem in KIT_STEMS) and c not in defined:
+        fail(f"{c} is a kit class that Common.uss does not define")
 for n, under in (("Toasts.uss", False), ("Inspector.uss", True), ("Research.uss", True), ("ConnectionBanner.uss", True)):
     t = no_comments(read(n))
     if under and "var(--hud-height)" not in t:
