@@ -77,6 +77,9 @@ namespace CityBuilder.Client.Presentation.Research
         /// <summary>The name of a node's progress ring.</summary>
         public const string NodeRingName = "research-node-ring";
 
+        /// <summary>The name of a node's progress bar: the kit's gold bar, shown while the node runs.</summary>
+        public const string NodeProgressName = "research-node-progress";
+
         /// <summary>The name of a node's effect label.</summary>
         public const string NodeEffectName = "research-node-effect";
 

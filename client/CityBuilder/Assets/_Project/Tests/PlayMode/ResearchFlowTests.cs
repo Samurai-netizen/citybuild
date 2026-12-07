@@ -137,17 +137,17 @@ namespace CityBuilder.Client.Tests.PlayMode
         {
             VisualElement panel = Q<VisualElement>(ResearchScreen.PanelName);
             Assert.That(_screen.IsOpen, Is.False);
-            Assert.That(panel.ClassListContains("research-panel--hidden"), Is.True);
+            Assert.That(panel.ClassListContains(UiKit.Hidden), Is.True);
 
             _screen.SetOpen(true);
 
             Assert.That(_screen.IsOpen, Is.True);
-            Assert.That(panel.ClassListContains("research-panel--hidden"), Is.False);
+            Assert.That(panel.ClassListContains(UiKit.Hidden), Is.False);
             Assert.That(Q<Button>(ResearchScreen.ToggleName).text, Is.EqualTo("Close"));
 
             _screen.SetOpen(false);
 
-            Assert.That(panel.ClassListContains("research-panel--hidden"), Is.True);
+            Assert.That(panel.ClassListContains(UiKit.Hidden), Is.True);
             Assert.That(Q<Button>(ResearchScreen.ToggleName).text, Is.EqualTo("Research"));
         }
 
@@ -184,7 +184,7 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(_screen.FinanceButton("frame_saw")!.enabledSelf, Is.False);
             Assert.That(In(nodes[3], ResearchScreen.NodeStatusName).text, Is.EqualTo("Requires: Sharpened Axes"));
             Assert.That(In(nodes[3], ResearchScreen.NodeNoteName).text, Is.EqualTo("Requires: Sharpened Axes"));
-            Assert.That(nodes[3].ClassListContains("research-node--locked"), Is.True);
+            Assert.That(nodes[3].ClassListContains("card--locked"), Is.True);
         }
 
         /// <summary>
@@ -243,7 +243,11 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             nodes = Nodes();
             Assert.That(In(nodes[2], ResearchScreen.NodeStatusName).text, Does.StartWith("In progress"));
-            Assert.That(nodes[2].ClassListContains("research-node--running"), Is.True);
+            Assert.That(nodes[2].ClassListContains("card--active"), Is.True);
+            VisualElement running = nodes[2].Q<VisualElement>(ResearchScreen.NodeProgressName);
+            Assert.That(running.ClassListContains(UiKit.Hidden), Is.False, "the running node shows its bar");
+            Assert.That(running.Q<VisualElement>(className: UiKit.FillClass).style.width.value.unit, Is.EqualTo(LengthUnit.Percent));
+            Assert.That(nodes[0].Q<VisualElement>(ResearchScreen.NodeProgressName).ClassListContains(UiKit.Hidden), Is.True, "only the running node");
             Assert.That(_screen.FinanceButton("trade_charter")!.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
             Assert.That(_screen.FinanceButton("sharp_axes")!.enabledSelf, Is.False);
             Assert.That(In(nodes[0], ResearchScreen.NodeNoteName).text, Is.EqualTo("Another research is running"));

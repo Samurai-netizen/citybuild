@@ -50,9 +50,9 @@ namespace CityBuilder.Client.Presentation.Ui
         public static readonly string[] Blocks =
         {
             "hidden", "layer", "layer--bottom", "layer--center", "sheet-header", "sheet-header__title", "dialog", "dialog__title",
-            "dialog__buttons", "card", "card--active", "card--locked", "card__head", "card__actions", "stepper", "stepper__value",
+            "dialog__buttons", "card", "card--active", "card--locked", "card--done", "card--ready", "card__head", "card__actions", "stepper", "stepper__value",
             "progress", "progress__fill", "progress--gold", "timer", "timer__text", "badge", "badge--inline", "pill", "pill--go", "pill--warn", "pill--stop",
-            "pill--info", "pill--dark", "goods-row", "goods-row__icon", "goods-row__name", "goods-row__amount", "goods-row--short",
+            "pill--info", "pill--dark", "pill--plain", "goods-row", "goods-row__icon", "goods-row__name", "goods-row__amount", "goods-row--short",
             "action-bar", "action-bar__texts", "action-bar__buttons", "empty-state", "icon-sm", "icon-md", "icon-lg", "icon-xl",
         };
 
