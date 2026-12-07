@@ -81,6 +81,47 @@ public sealed class CityRepositoryDatabaseTests(PostgresServer server) : Postgre
         Assert.Equal(Describe(Saved(Queued())), Describe(await LoadAsync()));
     }
 
+    /// <summary>The Chronicle sample city loads with its town name and its placed decorations (M1-06).</summary>
+    [Fact]
+    public async Task LoadForUpdateAsync_SavedChronicledCity_IsTheSameCity()
+    {
+        await AddPlayerAsync();
+
+        await SaveAsync(Chronicled(), [], receipt: null);
+
+        Assert.Equal(Describe(Saved(Chronicled())), Describe(await LoadAsync()));
+    }
+
+    /// <summary>A renamed town with a decoration put away and another placed is that city on the next load: the old placed row is deleted (M1-06).</summary>
+    [Fact]
+    public async Task SaveChangesAsync_RenamedTownAndDecorationsMoved_MergesTheRows()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await AddPlayerAsync();
+        await SaveAsync(Chronicled(), [], receipt: null);
+        CityAggregate changed = null!;
+
+        await InTransactionAsync(async services =>
+        {
+            CityAggregate loaded = await services.GetRequiredService<ICityRepository>().LoadForUpdateAsync(PlayerId, cancellationToken);
+            CityState before = loaded.State;
+            var state = new CityState(
+                before.Clock, before.Era, before.NextBuildingId, before.Purse, [], [], null, chronicle: before.Chronicle,
+                ownedDecorations: before.OwnedDecorations,
+                placedDecorations: [new PlacedDecoration(new DecorationId("flag"), 1, 2), new PlacedDecoration(new DecorationId("lamp"), 6, 6)],
+                townName: "Ashby");
+            changed = new CityAggregate(CityId, PlayerId, state, [], loaded.LastSettledUnixSec, loaded.StateVersion, loaded.ContentVersion);
+            services.GetRequiredService<ICityRepository>().Save(changed, [], receipt: null);
+            await services.GetRequiredService<IUnitOfWork>().SaveChangesAsync(cancellationToken);
+        });
+
+        Assert.Equal(Describe(Saved(changed)), Describe(await LoadAsync()));
+        await using CityBuilderDbContext db = Database.CreateContext();
+        Assert.Equal(
+            [((short)1, (short)2), ((short)6, (short)6)],
+            (await db.CityPlacedDecorations.OrderBy(row => row.X).ToListAsync(cancellationToken)).Select(row => (row.X, row.Y)));
+    }
+
     /// <summary>The blocked sample city (walkers that wait for a path, M1-03) loads with its blocked trips and couriers.</summary>
     [Fact]
     public async Task LoadForUpdateAsync_SavedBlockedCity_IsTheSameCity()

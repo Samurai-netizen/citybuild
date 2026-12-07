@@ -33,7 +33,8 @@ internal static class CityCopy
         city.NextQueuedOrder,
         Of(city.Chronicle),
         city.OwnedDecorations.ToArray(),
-        placedDecorations: city.PlacedDecorations);
+        placedDecorations: city.PlacedDecorations,
+        townName: city.TownName);
 
     /// <summary>A copy of the Chronicle (M1-04): every stored value, with new goal records (a claim changes one).</summary>
     public static ChronicleState Of(ChronicleState chronicle) => new(

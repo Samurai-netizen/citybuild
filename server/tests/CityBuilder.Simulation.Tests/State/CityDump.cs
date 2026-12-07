@@ -80,6 +80,11 @@ internal static class CityDump
             text.Append("\nplaced:").Append(string.Concat(city.PlacedDecorations.Select(placed => string.Create(CultureInfo.InvariantCulture, $" {placed.Id}@({placed.X},{placed.Y})"))));
         }
 
+        if (city.TownName is not null)
+        {
+            text.Append("\ntown: ").Append(city.TownName);
+        }
+
         if (city.Orders.IsOpen)
         {
             text.Append('\n').Append(OrdersLine(city.Orders));

@@ -10,6 +10,7 @@ using CityBuilder.Application.Commands.SetPaused;
 using CityBuilder.Application.Commands.SetRoute;
 using CityBuilder.Application.Commands.StartResearch;
 using CityBuilder.Application.Commands.StartTrip;
+using CityBuilder.Application.Commands.TownManagement;
 using CityBuilder.Application.Commands.UpgradeBuilding;
 using CityBuilder.Application.Tests.Cities;
 using CityBuilder.Simulation.State;
@@ -52,6 +53,16 @@ public sealed class CommandEventDetailTests
         // This city has no open order board; the merchant cases are FulfilOrderCommandTests' and DismissOrderCommandTests' (M1-05).
         ["fulfil-order no board"] = (new FulfilOrderCommand(_id, 1, 0, 1), null),
         ["dismiss-order no board"] = (new DismissOrderCommand(_id, 0, 1), null),
+        ["rename-city"] = (new RenameCityCommand(_id, "Ashby"), null),
+        ["move-building known"] = (new MoveBuildingCommand(_id, 3, 1, 1), "sawmill"),
+        ["move-building unknown"] = (new MoveBuildingCommand(_id, 99, 1, 1), null),
+        ["demolish-building known"] = (new DemolishBuildingCommand(_id, 3, false), "sawmill"),
+        ["demolish-building unknown"] = (new DemolishBuildingCommand(_id, 99, false), null),
+        ["place-decoration known"] = (new PlaceDecorationCommand(_id, "lamp", 1, 1), "lamp"),
+        ["place-decoration unknown"] = (new PlaceDecorationCommand(_id, "statue", 1, 1), null),
+        ["put-away-decoration"] = (new PutAwayDecorationCommand(_id, 1, 1), null),
+        ["cancel-research known"] = (new CancelResearchCommand(_id, "forestry"), "forestry"),
+        ["cancel-research unknown"] = (new CancelResearchCommand(_id, "alchemy"), null),
         ["place-roads"] = (new PlaceRoadsCommand(_id, [new CommandTile(1, 1)]), null),
         ["remove-roads"] = (new RemoveRoadsCommand(_id, [new CommandTile(1, 1)]), null),
         ["upgrade-roads"] = (new UpgradeRoadsCommand(_id, [new CommandTile(1, 1)]), null),

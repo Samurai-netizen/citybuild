@@ -35,7 +35,8 @@ public sealed class CityMappingTests
     /// <summary>
     /// The Chronicle sample city (M1-04) comes back from its rows with every value equal: the chapter and the counters in the <c>cities</c>
     /// row, one <c>city_goals</c> row per completed goal (claimed or not), one <c>city_chronicle_counters</c> row per produced item with its
-    /// baseline (0 without one), one <c>city_decorations</c> row per owned decoration.
+    /// baseline (0 without one), one <c>city_decorations</c> row per owned decoration; the town's name in the <c>cities</c> row and one
+    /// <c>city_placed_decorations</c> row per placed decoration, by tile (M1-06).
     /// </summary>
     [Fact]
     public void ToAggregate_OfToRows_GivesTheSameChronicle()
@@ -47,6 +48,8 @@ public sealed class CityMappingTests
         Assert.Equal([("g_hut", 100L, (long?)150), ("g_wood", 200L, null)], rows.Goals.Select(row => (row.GoalId, row.CompletedAt, row.ClaimedAt)));
         Assert.Equal([("logs", 12L, 9L), ("planks", 3L, 0L)], rows.ChronicleCounters.Select(row => (row.ItemId, row.Produced, row.Baseline)));
         Assert.Equal([("flag", 1L), ("lamp", 2L)], rows.Decorations.Select(row => (row.DecorationId, row.Count)));
+        Assert.Equal("Newford", rows.City.TownName);
+        Assert.Equal([("flag", (short)1, (short)2), ("lamp", (short)3, (short)4)], rows.PlacedDecorations.Select(row => (row.DecorationId, row.X, row.Y)));
     }
 
     /// <summary>A goal row claimed before it completed, or a decoration row with a count of 0, fails the load with the city named (M1-04).</summary>
@@ -155,6 +158,8 @@ public sealed class CityMappingTests
         Assert.Empty(rows.Goals);
         Assert.Empty(rows.ChronicleCounters);
         Assert.Empty(rows.Decorations);
+        Assert.Empty(rows.PlacedDecorations);
+        Assert.Null(rows.City.TownName);
     }
 
     /// <summary>The queued sample city (a queued construction and a queued upgrade, CR-0013) comes back from its rows with every value equal.</summary>
