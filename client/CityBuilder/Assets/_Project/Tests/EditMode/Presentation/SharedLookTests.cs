@@ -29,13 +29,13 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         /// <summary>The text of a stylesheet without its comments, which may name a colour or a size in words.</summary>
         private static string WithoutComments(string text) => Regex.Replace(text, @"/\*.*?\*/", string.Empty, RegexOptions.Singleline);
 
-        /// <summary>The names of the files with the given extension in the UI folder.</summary>
+        /// <summary>The paths, relative to the UI folder, of the files with the given extension in it and in its subfolders (the kit's templates in <c>Kit/</c>).</summary>
         private static List<string> Files(string extension)
         {
             var names = new List<string>();
-            foreach (string path in Directory.GetFiles(UiFolder, "*" + extension))
+            foreach (string path in Directory.GetFiles(UiFolder, "*" + extension, SearchOption.AllDirectories))
             {
-                names.Add(Path.GetFileName(path));
+                names.Add(path.Substring(UiFolder.Length + 1).Replace('\\', '/'));
             }
 
             names.Sort();
@@ -295,12 +295,29 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             Assert.That(kitClasses, Is.GreaterThan(15));
         }
 
-        /// <summary>Whether a class belongs to the kit: it is a kit stem, or a stem followed by a dash (<c>btn--sm</c>, <c>t-title</c>).</summary>
+        /// <summary>
+        /// The kit's blocks named block, block--variant and block__part (CR-0014): a class that is one of them or starts with one and <c>--</c> or
+        /// <c>__</c> belongs to <c>Common.uss</c>. (A screen's own <c>card-name</c> is not the kit's <c>card</c>.)
+        /// </summary>
+        private static readonly string[] KitBlocks =
+        {
+            "hidden", "layer", "dialog", "card", "stepper", "progress", "badge", "pill", "goods-row", "action-bar", "empty-state", "icon-sm", "icon-md", "icon-lg",
+        };
+
+        /// <summary>Whether a class belongs to the kit: a kit stem or a stem and a dash (<c>btn--sm</c>, <c>t-title</c>), or a kit block, its variant or its part.</summary>
         private static bool IsKitClass(string css)
         {
             foreach (string stem in KitStems)
             {
                 if (css == stem || css.StartsWith(stem + "-"))
+                {
+                    return true;
+                }
+            }
+
+            foreach (string block in KitBlocks)
+            {
+                if (css == block || css.StartsWith(block + "--") || css.StartsWith(block + "__"))
                 {
                     return true;
                 }

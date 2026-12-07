@@ -1,0 +1,110 @@
+#nullable enable
+
+using System;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace CityBuilder.Client.Presentation.Ui
+{
+    /// <summary>
+    /// The UI kit's names and helpers (CR-0014): the <c>Resources</c> paths of the kit templates in <c>UI/Kit/</c>, the names of the parts a view looks
+    /// up inside a cloned template, the shared <c>hidden</c> class, and the few things a view does to a kit piece in C# (show or hide it, set a progress
+    /// bar's fill, clone a template into a parent). The look itself is in <c>Common.uss</c>; the page <c>docs/how-to/ui-kit.md</c> says which piece to use
+    /// for what. Stateless helpers.
+    /// </summary>
+    public static class UiKit
+    {
+        /// <summary>The shared class that hides an element (<c>display: none</c>); a screen needs no hidden class of its own.</summary>
+        public const string Hidden = "hidden";
+
+        /// <summary>The template of a sheet's header: its title and the round close button.</summary>
+        public const string SheetHeader = "UI/Kit/SheetHeader";
+
+        /// <summary>The template of a bottom action bar over the map (placement, roads, trips): a prompt, a detail, a hint and a row of buttons.</summary>
+        public const string ActionBar = "UI/Kit/ActionBar";
+
+        /// <summary>The template of a centred dialog over a scrim: a title, a text, and a row of buttons.</summary>
+        public const string Dialog = "UI/Kit/Dialog";
+
+        /// <summary>The template of a stepper: minus, the value, plus.</summary>
+        public const string Stepper = "UI/Kit/Stepper";
+
+        /// <summary>The template of a progress bar: the track and its fill.</summary>
+        public const string Progress = "UI/Kit/Progress";
+
+        /// <summary>The template of a row of goods: icon, name, amount.</summary>
+        public const string GoodsRow = "UI/Kit/GoodsRow";
+
+        /// <summary>The template of an empty state: a line of text and an optional button.</summary>
+        public const string EmptyState = "UI/Kit/EmptyState";
+
+        /// <summary>Every kit template, for the tests and the gallery.</summary>
+        public static readonly string[] Templates = { SheetHeader, ActionBar, Dialog, Stepper, Progress, GoodsRow, EmptyState };
+
+        /// <summary>A title label (sheet header, dialog).</summary>
+        public const string TitleName = "kit-title";
+
+        /// <summary>The round close button of a sheet header.</summary>
+        public const string CloseName = "kit-close";
+
+        /// <summary>The main line of an action bar.</summary>
+        public const string PromptName = "kit-prompt";
+
+        /// <summary>The detail line of an action bar (a cost, a walk).</summary>
+        public const string DetailName = "kit-detail";
+
+        /// <summary>The hint line of an action bar (why it cannot go ahead).</summary>
+        public const string HintName = "kit-hint";
+
+        /// <summary>The row a screen puts its buttons into (action bar, dialog).</summary>
+        public const string ButtonsName = "kit-buttons";
+
+        /// <summary>The text of a dialog or an empty state.</summary>
+        public const string TextName = "kit-text";
+
+        /// <summary>The optional button of an empty state.</summary>
+        public const string ActionName = "kit-action";
+
+        /// <summary>The minus button of a stepper.</summary>
+        public const string MinusName = "kit-minus";
+
+        /// <summary>The value label of a stepper.</summary>
+        public const string ValueName = "kit-value";
+
+        /// <summary>The plus button of a stepper.</summary>
+        public const string PlusName = "kit-plus";
+
+        /// <summary>The fill of a progress bar; its width is the share done.</summary>
+        public const string FillName = "kit-fill";
+
+        /// <summary>The icon of a goods row.</summary>
+        public const string IconName = "kit-icon";
+
+        /// <summary>The name label of a goods row.</summary>
+        public const string NameName = "kit-name";
+
+        /// <summary>The amount label of a goods row.</summary>
+        public const string AmountName = "kit-amount";
+
+        /// <summary>Shows or hides an element by the shared <see cref="Hidden"/> class.</summary>
+        /// <param name="element">The element to show or hide.</param>
+        /// <param name="shown">Whether it is shown.</param>
+        public static void SetShown(VisualElement element, bool shown) => throw new NotImplementedException();
+
+        /// <summary>The whole percent of <paramref name="done"/> out of <paramref name="total"/>, from 0 to 100; 0 for a total of zero or less.</summary>
+        /// <param name="done">The part done, in any unit (seconds, goods).</param>
+        /// <param name="total">The whole, in the same unit.</param>
+        public static int Percent(long done, long total) => throw new NotImplementedException();
+
+        /// <summary>Sets the fill of a progress bar (a clone of <see cref="Progress"/>, or any element holding a <see cref="FillName"/>) to the share done.</summary>
+        /// <param name="progress">The progress bar.</param>
+        /// <param name="done">The part done.</param>
+        /// <param name="total">The whole.</param>
+        public static void SetProgress(VisualElement progress, long done, long total) => throw new NotImplementedException();
+
+        /// <summary>Clones a kit template into a parent and returns the template's own root (the element under the clone's container).</summary>
+        /// <param name="template">One of the template paths, such as <see cref="Stepper"/>.</param>
+        /// <param name="parent">The element the clone is added to.</param>
+        public static VisualElement Add(string template, VisualElement parent) => throw new NotImplementedException();
+    }
+}
