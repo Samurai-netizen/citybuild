@@ -18,6 +18,18 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The name of the cart's object.</summary>
         public const string RootName = "Caravan";
 
+        /// <summary>The path, under <c>Resources</c>, of the covered wagon (AR-M1-05).</summary>
+        public const string WagonPath = BuildingLooks.ModelsFolder + "/era1/caravan_wagon";
+
+        /// <summary>The path, under <c>Resources</c>, of the open barrel cart that follows it (AR-M1-05).</summary>
+        public const string SecondWagonPath = BuildingLooks.ModelsFolder + "/era1/caravan_wagon_b";
+
+        /// <summary>The name of the covered wagon's object under the cart.</summary>
+        public const string WagonName = "Wagon";
+
+        /// <summary>The name of the barrel cart's object under the cart.</summary>
+        public const string SecondWagonName = "WagonB";
+
         /// <summary>The sides tried in order: right, below, left, above.</summary>
         private static readonly (int X, int Y)[] Sides = { (1, 0), (0, -1), (-1, 0), (0, 1) };
 

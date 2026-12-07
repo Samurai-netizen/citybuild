@@ -86,6 +86,44 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
             }
         }
 
+        /// <summary>
+        /// The cart is the two delivered wagons of AR-M1-05 side by side on the tile: the covered wagon and the barrel cart, each a model (not a
+        /// primitive), without a collider and inside the tile.
+        /// </summary>
+        [Test]
+        public void Show_WithTheDeliveredModels_PutsBothWagonsInsideTheTile()
+        {
+            var parent = new GameObject("Test caravan parent");
+            try
+            {
+                var marker = new CaravanMarker(new CityGrid(10, 10), parent.transform);
+
+                marker.Show((5, 6));
+
+                Transform cart = parent.transform.Find(CaravanMarker.RootName);
+                foreach (string name in new[] { CaravanMarker.WagonName, CaravanMarker.SecondWagonName })
+                {
+                    Transform wagon = cart.Find(name);
+                    Assert.That(wagon, Is.Not.Null, name);
+                    Assert.That(wagon.GetComponentInChildren<MeshFilter>().sharedMesh.name, Does.Contain("caravan_wagon"), name + " is the delivered model");
+                    Assert.That(wagon.GetComponentInChildren<Collider>(), Is.Null, name);
+                    Bounds bounds = wagon.GetComponentInChildren<Renderer>().bounds;
+                    Vector3 centre = cart.position;
+                    Assert.That(bounds.min.x, Is.GreaterThanOrEqualTo(centre.x - 0.5f), name);
+                    Assert.That(bounds.max.x, Is.LessThanOrEqualTo(centre.x + 0.5f), name);
+                    Assert.That(bounds.min.z, Is.GreaterThanOrEqualTo(centre.z - 0.5f), name);
+                    Assert.That(bounds.max.z, Is.LessThanOrEqualTo(centre.z + 0.5f), name);
+                }
+
+                Assert.That(cart.childCount, Is.EqualTo(2), "no placeholder parts beside the models");
+                marker.Destroy();
+            }
+            finally
+            {
+                Object.DestroyImmediate(parent);
+            }
+        }
+
         /// <summary>A finished Trading Post at (<paramref name="x"/>, <paramref name="y"/>).</summary>
         private static Building Post(int id, int x, int y)
         {

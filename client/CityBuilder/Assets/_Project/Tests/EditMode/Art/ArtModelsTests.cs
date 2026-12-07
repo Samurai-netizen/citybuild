@@ -185,6 +185,26 @@ namespace CityBuilder.Client.Tests.EditMode.Art
         }
 
         /// <summary>
+        /// The caravan's models of AR-M1-05 exist (M1-05) and stand on a tile: each at most 1 × 1 across, centred on its pivot, its wheels on the
+        /// ground (y = 0).
+        /// </summary>
+        [Test]
+        public void TheCaravanModels_Exist_AndStandOnATile()
+        {
+            foreach (string path in new[] { CaravanMarker.WagonPath, CaravanMarker.SecondWagonPath })
+            {
+                GameObject? model = Resources.Load<GameObject>(path);
+                Assert.That(model, Is.Not.Null, path);
+                Bounds bounds = model!.GetComponentInChildren<MeshFilter>().sharedMesh.bounds;
+                Assert.That(bounds.size.x, Is.LessThanOrEqualTo(1f), path);
+                Assert.That(bounds.size.z, Is.LessThanOrEqualTo(1f), path);
+                Assert.That(bounds.center.x, Is.EqualTo(0f).Within(0.05f), path);
+                Assert.That(bounds.center.z, Is.EqualTo(0f).Within(0.05f), path);
+                Assert.That(bounds.min.y, Is.EqualTo(0f).Within(0.02f), path);
+            }
+        }
+
+        /// <summary>
         /// The terrain tiles sit edge to edge with the grass (AR-M1-03): a land tile's top is at y = 0 and a river's surface at y = -0.05, and
         /// each fills its tile (1 × 1, centred on its pivot).
         /// </summary>
