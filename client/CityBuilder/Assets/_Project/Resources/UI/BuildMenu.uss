@@ -48,13 +48,11 @@
   margin-top: var(--sp-1);
 }
 
-/* The cost as a cream pill on the card. */
+/* The cost: the kit's plain pill. */
 .card-cost {
   flex-shrink: 1;
   margin: 0 var(--sp-2) var(--sp-1) 0;
   white-space: normal;
-  background-color: var(--c-cream);
-  color: var(--c-ink);
 }
 
 /* The time and the lock carry their glyph at the left, at a line's icon size. */

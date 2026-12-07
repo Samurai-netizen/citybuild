@@ -43,13 +43,13 @@ One panel unit is about one dp on a phone (M0-59).
 | Text | `t-title`, `t-heading`, `t-body`, `t-small`, `t-note` (a warning), `t-caps`, `t-number`; `ribbon` | Fredoka for titles, buttons and numbers, Nunito for text |
 | Surfaces | `sheet`, `panel-parchment`, `panel-wood`, `box`, `box--light`, `chip-dark`, `scrim`, `divider` | Parchment is every panel the player reads, wood the HUD and the build tray |
 | Sheet header | template `SheetHeader`: `kit-title`, `kit-close` | One header for every sheet |
-| Card | `card`, `card--active`, `card--locked`, `card__head`, `card__actions` | Orders, buildings to build, research, goals |
+| Card | `card`, `card--active` (going on now), `card--ready` (can be acted on now), `card--done` (finished), `card--locked`, `card__head`, `card__actions` | Orders, buildings to build, research, goals |
 | Goods row | template `GoodsRow`: `kit-icon`, `kit-name`, `kit-amount`; `goods-row--short` | An order's goods, a store, a cost |
 | Stepper | template `Stepper`: `kit-minus`, `kit-value`, `kit-plus` | The workers of a building |
 | Progress bar | template `Progress`: `kit-fill`; `progress--gold` | Set it with `UiKit.SetProgress(bar, done, total)` |
 | Timer | template `Timer` (`timer`, `timer__text`): `kit-text`, `kit-fill` | The time left of a job over its progress bar (the inspector). Hide the whole timer while the job has no end. A screen's own bar keeps its names: `SetProgress` finds a fill by `progress__fill` |
 | Badge | `badge` (on a button's corner), `badge--inline` (after words) | A count |
-| Pill | `pill` + `pill--go`, `pill--warn`, `pill--stop`, `pill--info` | A status word |
+| Pill | `pill` + `pill--go`, `pill--warn`, `pill--stop`, `pill--info`; `pill--plain` (cream) | A status word; `pill--plain` a number on a card (a cost, a time) |
 | Empty state | template `EmptyState`: `kit-text`, `kit-action` | What is not there yet, and the way to get it |
 | Action bar | template `ActionBar`: `kit-prompt`, `kit-detail`, `kit-hint`, `kit-buttons` | Put Cancel (`btn--quiet`) before the main action |
 | Dialog | template `Dialog`: `kit-title`, `kit-text`, `kit-buttons` | The shade takes the pointer |

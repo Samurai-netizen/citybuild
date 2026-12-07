@@ -53,6 +53,7 @@
         <ui:Label class="pill pill--stop" text="Short" style="margin-right: 4px;" />
         <ui:Label class="pill pill--info" text="Courier" style="margin-right: 4px;" />
         <ui:Label class="pill pill--dark" text="Offline" style="margin-right: 4px;" />
+        <ui:Label class="pill pill--plain" text="50 Coins" style="margin-right: 4px;" />
         <ui:Label class="t-small" text="Goals" />
         <ui:Label class="badge badge--inline" text="2" />
       </ui:VisualElement>
@@ -94,6 +95,14 @@
             <ui:VisualElement name="kit-fill" class="progress__fill" style="width: 30%;" />
           </ui:VisualElement>
           <ui:VisualElement class="icon-sm glyph glyph-done" />
+        </ui:VisualElement>
+        <ui:VisualElement class="card card--ready" style="margin: 0 8px 8px 0;">
+          <ui:Label class="t-heading" text="Ready card" />
+          <ui:Label class="t-small" text="Ready to research" />
+        </ui:VisualElement>
+        <ui:VisualElement class="card card--done" style="margin: 0 8px 8px 0;">
+          <ui:Label class="t-heading" text="Done card" />
+          <ui:Label class="t-small" text="Researched" />
         </ui:VisualElement>
       </ui:VisualElement>
 

@@ -14,7 +14,7 @@ namespace CityBuilder.Client.Presentation.Research
     /// <summary>
     /// The research screen on the screen (M0-52): a thin component over a <see cref="ResearchScreenModel"/>. It loads <c>UI/Research</c> and
     /// <c>UI/ResearchNode</c> from <c>Resources</c>, makes one node element per node of the era and puts them in one row of cards in the model's order (prerequisites first; the MVP's tree is a plain list, and the model still works out each node's depth for the tree of later eras), writes the
-    /// model's words into the elements by name, draws the progress ring of the running node, and enables each Finance button by what the model
+    /// model's words into the elements by name, fills the kit's gold progress bar of the running node, and enables each Finance button by what the model
     /// allows. A press on Finance only raises <see cref="FinanceRequested"/> with the node's id: what is sent, and when, is the flow's, and
     /// nothing here decides or calls the server. A button at the bottom left opens and closes the panel; opening it raises
     /// <see cref="Opened"/> so the other menus close (<see cref="MenuGroup"/>). <c>GameRoot</c> creates it once the start has connected, with
@@ -37,9 +37,6 @@ namespace CityBuilder.Client.Presentation.Research
 
         /// <summary>Drawn over the inspector (0.8) and under the build menu (1), the placement bar (2) and the toasts (3); it is never open together with the first two.</summary>
         private const float SortingOrder = 0.9f;
-
-        /// <summary>The width of a node ring's stroke in panel units.</summary>
-        private const float RingWidth = 3f;
 
         /// <summary>The name of the root element in <c>Research.uxml</c>.</summary>
         public const string RootName = "research-root";
@@ -74,9 +71,6 @@ namespace CityBuilder.Client.Presentation.Research
         /// <summary>The name of a node's name label.</summary>
         public const string NodeNameName = "research-node-name";
 
-        /// <summary>The name of a node's progress ring.</summary>
-        public const string NodeRingName = "research-node-ring";
-
         /// <summary>The name of a node's progress bar: the kit's gold bar, shown while the node runs.</summary>
         public const string NodeProgressName = "research-node-progress";
 
@@ -99,16 +93,10 @@ namespace CityBuilder.Client.Presentation.Research
         public const string NodeFinanceName = "research-node-finance";
 
         /// <summary>The USS class of the panel while it is closed.</summary>
-        private const string HiddenClass = "research-panel--hidden";
+        private const string HiddenClass = UiKit.Hidden;
 
         /// <summary>The USS class of the rule line while the era leads nowhere (M0).</summary>
         private const string RuleOffClass = "research-rule--off";
-
-        /// <summary>The track of a node's ring.</summary>
-        private static readonly Color RingTrackColor = new Color(0.48f, 0.31f, 0.18f, 0.28f);
-
-        /// <summary>The finished part of a node's ring.</summary>
-        private static readonly Color RingProgressColor = new Color(0.23f, 0.49f, 0.20f, 1f);
 
         /// <summary>The node elements, in the order of the model's nodes.</summary>
         private readonly List<NodeElements> _nodes = new List<NodeElements>();
@@ -378,7 +366,7 @@ namespace CityBuilder.Client.Presentation.Research
                 Id = id,
                 Root = clone.Q<VisualElement>(NodeName),
                 Icon = clone.Q<VisualElement>(NodeIconName),
-                Ring = clone.Q<VisualElement>(NodeRingName),
+                Progress = clone.Q<VisualElement>(NodeProgressName),
                 Name = clone.Q<Label>(NodeNameName),
                 Effect = clone.Q<Label>(NodeEffectName),
                 Cost = clone.Q<Label>(NodeCostName),
@@ -392,11 +380,10 @@ namespace CityBuilder.Client.Presentation.Research
             UiIcons.Show(node.Icon, icon);
             node.Icon.style.display = icon == null ? DisplayStyle.None : DisplayStyle.Flex;
             node.Finance.clicked += () => PressFinance(id);
-            node.Ring.generateVisualContent += context => PaintRing(context, node.Permille);
             return node;
         }
 
-        /// <summary>Writes one node's words into its elements, marks its status (and whether the card can be tapped to finance it), and shows or hides the ring, the note and the button.</summary>
+        /// <summary>Writes one node's words into its elements, marks its status on the kit's card (and whether the card can be tapped to finance it), and shows or hides the progress bar, the note and the button.</summary>
         private static void Write(NodeElements node, ResearchNodeModel model)
         {
             node.Name.text = model.Name;
@@ -405,19 +392,14 @@ namespace CityBuilder.Client.Presentation.Research
             node.Time.text = model.TimeText;
             node.Status.text = model.StatusText;
             SetLine(node.Note, model.ButtonNote);
-            node.Root.EnableInClassList("research-node--locked", model.Status == ResearchStatus.Locked);
-            node.Root.EnableInClassList("research-node--available", model.Status == ResearchStatus.Available);
-            node.Root.EnableInClassList("research-node--running", model.Status == ResearchStatus.InProgress);
-            node.Root.EnableInClassList("research-node--done", model.Status == ResearchStatus.Done);
-            node.Root.EnableInClassList("research-node--ready", model.ShowsButton && model.ButtonEnabled);
+            node.Root.EnableInClassList("card--locked", model.Status == ResearchStatus.Locked);
+            node.Root.EnableInClassList("card--active", model.Status == ResearchStatus.InProgress);
+            node.Root.EnableInClassList("card--done", model.Status == ResearchStatus.Done);
+            node.Root.EnableInClassList("card--ready", model.ShowsButton && model.ButtonEnabled);
             node.Finance.style.display = model.ShowsButton ? DisplayStyle.Flex : DisplayStyle.None;
             node.Finance.SetEnabled(model.ButtonEnabled);
-            node.Ring.style.display = model.Status == ResearchStatus.InProgress ? DisplayStyle.Flex : DisplayStyle.None;
-            if (node.Permille != model.ProgressPermille)
-            {
-                node.Permille = model.ProgressPermille;
-                node.Ring.MarkDirtyRepaint();
-            }
+            UiKit.SetShown(node.Progress, model.Status == ResearchStatus.InProgress);
+            UiKit.SetProgress(node.Progress, model.ProgressPermille, IntegerMath.PermilleScale);
         }
 
         /// <summary>Sets a label's text and hides the label when the text is empty, so an empty line takes no room.</summary>
@@ -446,37 +428,6 @@ namespace CityBuilder.Client.Presentation.Research
             return null;
         }
 
-        /// <summary>Draws a node's ring: a faint full circle and, from the top, an arc of <paramref name="permille"/> thousandths of it.</summary>
-        private static void PaintRing(MeshGenerationContext context, int permille)
-        {
-            Rect rect = context.visualElement.contentRect;
-            float radius = Mathf.Min(rect.width, rect.height) / 2f - RingWidth;
-            if (radius <= 0f)
-            {
-                return;
-            }
-
-            var center = new Vector2(rect.width / 2f, rect.height / 2f);
-            Painter2D painter = context.painter2D;
-            painter.lineWidth = RingWidth;
-            painter.lineCap = LineCap.Butt;
-            painter.strokeColor = RingTrackColor;
-            painter.BeginPath();
-            painter.Arc(center, radius, 0f, 360f);
-            painter.Stroke();
-            if (permille <= 0)
-            {
-                return;
-            }
-
-            // A full circle needs an end just short of 360 degrees: an arc whose end equals its start draws nothing.
-            float sweep = Mathf.Min(permille * 360f / IntegerMath.PermilleScale, 359.9f);
-            painter.strokeColor = RingProgressColor;
-            painter.BeginPath();
-            painter.Arc(center, radius, -90f, -90f + sweep);
-            painter.Stroke();
-        }
-
         /// <summary>The elements of one node on the screen, found once when the node is made.</summary>
         private sealed class NodeElements
         {
@@ -486,17 +437,14 @@ namespace CityBuilder.Client.Presentation.Research
             /// <summary>The node's root element.</summary>
             public VisualElement Root = null!;
 
-            /// <summary>The node's picture and its progress ring.</summary>
-            public VisualElement Icon = null!, Ring = null!;
+            /// <summary>The node's picture and its progress bar (the kit's gold bar).</summary>
+            public VisualElement Icon = null!, Progress = null!;
 
             /// <summary>The labels the screen writes.</summary>
             public Label Name = null!, Effect = null!, Cost = null!, Time = null!, Status = null!, Note = null!;
 
             /// <summary>The Finance button.</summary>
             public Button Finance = null!;
-
-            /// <summary>The progress the ring was last drawn with, in permille.</summary>
-            public int Permille;
         }
 
         /// <summary>The elements of the screen layout the screen writes to, found by name once.</summary>

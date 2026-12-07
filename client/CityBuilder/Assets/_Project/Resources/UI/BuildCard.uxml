@@ -7,7 +7,7 @@
     <ui:VisualElement name="card-icon" class="card-icon icon-xl" />
     <ui:Label name="card-name" class="card-name t-heading" />
     <ui:VisualElement class="card-costs">
-      <ui:Label name="card-cost" class="card-cost pill" />
+      <ui:Label name="card-cost" class="card-cost pill pill--plain" />
       <ui:Label name="card-time" class="card-time t-small glyph-time" />
     </ui:VisualElement>
     <ui:Label name="card-workers" class="card-line t-small" />
