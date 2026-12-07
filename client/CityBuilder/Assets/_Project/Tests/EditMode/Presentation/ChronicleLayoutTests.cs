@@ -1,6 +1,7 @@
 #nullable enable
 
 using CityBuilder.Client.Presentation.Chronicle;
+using CityBuilder.Client.Presentation.Ui;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -31,8 +32,39 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
 
             Assert.That(root.Q<Button>(ChronicleScreen.CloseName), Is.Not.Null);
             Assert.That(root.Q<Button>(ChronicleScreen.TrackerName), Is.Not.Null);
-            Assert.That(root.Q<VisualElement>(ChronicleScreen.PanelName).ClassListContains("chronicle-panel--hidden"), Is.True);
+            Assert.That(root.Q<VisualElement>(ChronicleScreen.PanelName).ClassListContains(UiKit.Hidden), Is.True);
             Assert.That(root.Q<VisualElement>(ChronicleScreen.RootName).pickingMode, Is.EqualTo(PickingMode.Ignore));
+        }
+
+        /// <summary>
+        /// The Chronicle is the kit's sheet (CR-0014-T2): its root a layer, the title in the kit's sheet header with the round close beside it, and the
+        /// tracker's count the kit's inline badge.
+        /// </summary>
+        [Test]
+        public void Screen_IsAKitLayer_WithASheetHeaderAndAnInlineBadge()
+        {
+            VisualElement root = Layout("UI/Chronicle");
+
+            Assert.That(root.Q<VisualElement>(ChronicleScreen.RootName).ClassListContains("layer"), Is.True);
+            Label title = root.Q<Label>(ChronicleScreen.TitleName);
+            Assert.That(title.parent.ClassListContains("sheet-header__title"), Is.True);
+            Assert.That(title.ClassListContains("t-heading"), Is.True);
+            Button close = root.Q<Button>(ChronicleScreen.CloseName);
+            Assert.That(close.parent.ClassListContains("sheet-header"), Is.True, "the close button is not in a sheet header");
+            Assert.That(close.ClassListContains("btn--round"), Is.True);
+            Label badge = root.Q<Label>(ChronicleScreen.TrackerBadgeName);
+            Assert.That(badge.ClassListContains("badge") && badge.ClassListContains("badge--inline"), Is.True);
+        }
+
+        /// <summary>A goal is the kit's card across the sheet, its Claim the compact button of a card (CR-0014-T2).</summary>
+        [Test]
+        public void Goal_IsTheKitsCard_WithACompactClaim()
+        {
+            VisualElement goal = Layout("UI/ChronicleGoal");
+
+            Assert.That(goal.Q<VisualElement>(ChronicleScreen.GoalName).ClassListContains("card"), Is.True);
+            Button claim = goal.Q<Button>(ChronicleScreen.GoalClaimName);
+            Assert.That(claim.ClassListContains("btn--sm") && claim.ClassListContains("btn--primary"), Is.True);
         }
 
         /// <summary>The chapters and their goals scroll up and down only (owner directive OD-17): one list, no second direction.</summary>
