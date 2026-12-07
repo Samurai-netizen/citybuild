@@ -122,7 +122,7 @@ public sealed class GoldenScenario1HttpTests(PostgresServer server) : PostgresTe
             {
                 await player.GetCityAsync();
                 CityAggregate stored = await LoadAsync(server, player.PlayerId);
-                CityState engine = GoldenScenario1Http.Replay(content, time);
+                CityState engine = GoldenScenario1Http.Replay(content, time, OrderSeed.Of(stored.CityId), PostgresApiFactory.Start.ToUnixTimeSeconds());
                 var expected = new CityAggregate(
                     stored.CityId,
                     stored.PlayerId,

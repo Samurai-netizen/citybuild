@@ -73,10 +73,12 @@ internal static class GoldenScenario1Http
     /// </summary>
     /// <param name="content">The frozen content.</param>
     /// <param name="time">The city clock to stop at.</param>
+    /// <param name="orderSeed">The city's order seed (the server's <c>OrderSeed.Of</c> of the city id; 0 on the engine alone).</param>
+    /// <param name="clockOriginUnixSec">The Unix second of the city's clock 0 (the server's login second; 0 on the engine alone).</param>
     /// <returns>The city.</returns>
-    public static CityState Replay(GameContent content, long time)
+    public static CityState Replay(GameContent content, long time, long orderSeed = 0, long clockOriginUnixSec = 0)
     {
-        CityState city = CityFactory.CreateStarterCity(content);
+        CityState city = CityFactory.CreateStarterCity(content, orderSeed, clockOriginUnixSec);
         foreach (long actionTime in ActionTimes.Where(actionTime => actionTime <= time))
         {
             Simulator.Advance(city, content, actionTime - city.Clock);

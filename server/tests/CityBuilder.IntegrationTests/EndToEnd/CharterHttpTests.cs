@@ -72,7 +72,7 @@ public sealed class CharterHttpTests(PostgresServer server) : PostgresTest(serve
             Assert.Contains(CharterPlayer.Charter.Value, last["city"]!["research"]!["completed"]!.AsArray().Select(node => (string)node!));
 
             CityAggregate stored = await LoadAsync(Factory, player.PlayerId);
-            CityState engine = CharterPlayer.End;
+            CityState engine = CharterPlayer.EndFor(OrderSeed.Of(stored.CityId), PostgresApiFactory.Start.ToUnixTimeSeconds());
             long second = PostgresApiFactory.Start.ToUnixTimeSeconds() + engine.Clock;
             var expected = new CityAggregate(
                 stored.CityId, stored.PlayerId, engine, stored.ResearchCompletedAt, second, stored.StateVersion, CharterPlayer.Content.ContentVersion, second);

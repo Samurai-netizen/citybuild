@@ -64,7 +64,7 @@ internal static class CharterPlayer
     private static readonly (int X, int Y) _bridge = (12, 5);
 
     /// <summary>The script and the engine's city at its end, played once per test run.</summary>
-    private static readonly Lazy<(IReadOnlyList<(long Time, LoopAct[] Acts)> Steps, CityState End)> _played = new(Play);
+    private static readonly Lazy<(IReadOnlyList<(long Time, LoopAct[] Acts)> Steps, CityState End)> _played = new(() => Play());
 
     /// <summary>The server's Era I content, loaded as the server loads it.</summary>
     public static GameContent Content { get; } = ContentFileLoader.Load(ContentFiles.RealEra1ContentPath);
@@ -74,6 +74,15 @@ internal static class CharterPlayer
 
     /// <summary>The engine's city at the end of the script: the turn the Town Charter completed, or the limit.</summary>
     public static CityState End => _played.Value.End;
+
+    /// <summary>
+    /// The city at the end of the same play from a city with the server's order board: the player sends no order command, so the script is
+    /// the same and only the board differs from <see cref="End"/>.
+    /// </summary>
+    /// <param name="orderSeed">The city's order seed (the server's <c>OrderSeed.Of</c> of the city id; 0 on the engine alone).</param>
+    /// <param name="clockOriginUnixSec">The Unix second of the city's clock 0 (the server's login second; 0 on the engine alone).</param>
+    /// <returns>The city at the end.</returns>
+    public static CityState EndFor(long orderSeed, long clockOriginUnixSec) => Play(orderSeed, clockOriginUnixSec).End;
 
     /// <summary>
     /// Replays the script on the engine as the server runs it, up to the step at <paramref name="time"/>: each step settles the city to its
@@ -106,10 +115,12 @@ internal static class CharterPlayer
     /// limit is reached. A turn settles the city to its time (away from <see cref="GraceSeconds"/> after the last turn that sent a request),
     /// then tries the player's candidate acts one by one; an act the engine refuses is dropped (it changed nothing), an accepted one is kept.
     /// </summary>
+    /// <param name="orderSeed">The city's order seed (the server's <c>OrderSeed.Of</c> of the city id; 0 on the engine alone).</param>
+    /// <param name="clockOriginUnixSec">The Unix second of the city's clock 0 (the server's login second; 0 on the engine alone).</param>
     /// <returns>The kept acts per turn and the city at the end.</returns>
-    private static (IReadOnlyList<(long Time, LoopAct[] Acts)> Steps, CityState End) Play()
+    private static (IReadOnlyList<(long Time, LoopAct[] Acts)> Steps, CityState End) Play(long orderSeed = 0, long clockOriginUnixSec = 0)
     {
-        CityState city = CityFactory.CreateStarterCity(Content);
+        CityState city = CityFactory.CreateStarterCity(Content, orderSeed, clockOriginUnixSec);
         var steps = new List<(long Time, LoopAct[] Acts)>();
         long? lastRequest = null;
         for (long time = 0; time <= LimitSeconds && !city.CompletedResearch.Contains(Charter); time += TurnSeconds)

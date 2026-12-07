@@ -76,8 +76,13 @@ internal static class OrderFixture
         data.ContentVersion = "settle-test-orders-1";
         data.Buildings!.Add(new BuildingData
         {
-            Id = "market", Name = "Market", Kind = "warehouse", Era = 1, AvailableAtStart = true,
-            Cost = new() { ["coins"] = 10 }, BuildSeconds = SettleFixture.StartClock,
+            Id = "market",
+            Name = "Market",
+            Kind = "warehouse",
+            Era = 1,
+            AvailableAtStart = true,
+            Cost = new() { ["coins"] = 10 },
+            BuildSeconds = SettleFixture.StartClock,
             Levels = [new BuildingLevelData { Level = 1, Storage = new() { ["logs"] = 200, ["planks"] = 200 } }],
         });
         data.Orders = new OrdersData
@@ -107,7 +112,12 @@ internal static class OrderFixture
             ],
             Caravan = new CaravanData
             {
-                Merchant = "trader", Kinds = Range(2, 3), AmountFactor = 3, MarkupPermille = 2000, DecorationEvery = 2, Decorations = ["lamp"],
+                Merchant = "trader",
+                Kinds = Range(2, 3),
+                AmountFactor = 3,
+                MarkupPermille = 2000,
+                DecorationEvery = 2,
+                Decorations = ["lamp"],
             },
         };
         return SettleFixture.Build(data);
