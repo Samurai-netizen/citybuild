@@ -52,6 +52,7 @@
         <ui:Label class="pill pill--warn" text="Paused" style="margin-right: 4px;" />
         <ui:Label class="pill pill--stop" text="Short" style="margin-right: 4px;" />
         <ui:Label class="pill pill--info" text="Courier" style="margin-right: 4px;" />
+        <ui:Label class="pill pill--dark" text="Offline" style="margin-right: 4px;" />
         <ui:Label class="t-small" text="Goals" />
         <ui:Label class="badge badge--inline" text="2" />
       </ui:VisualElement>
@@ -73,8 +74,8 @@
             <ui:Label class="goods-row__amount" text="2 / 8" />
           </ui:VisualElement>
           <ui:VisualElement class="card__actions">
-            <ui:Button class="btn btn--sm btn--primary" text="Fulfil" />
-            <ui:Button class="btn btn--sm btn--quiet" text="Dismiss" />
+            <ui:Button class="btn btn--sm btn--primary btn--picture glyph-done" text="Fulfil" />
+            <ui:Button class="btn btn--sm btn--quiet btn--picture glyph-close" text="Dismiss" style="margin-left: 8px;" />
           </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement class="card card--active" style="margin: 0 8px 8px 0;">
@@ -94,6 +95,23 @@
           </ui:VisualElement>
           <ui:VisualElement class="icon-sm glyph glyph-done" />
         </ui:VisualElement>
+      </ui:VisualElement>
+
+      <ui:Label class="t-caps" text="PANEL HEADER (SHEET HEADER WITH A PICTURE: THE INSPECTOR)" />
+      <ui:VisualElement class="panel-parchment" style="margin: 4px 0 8px 0;">
+        <ui:VisualElement class="sheet-header">
+          <ui:VisualElement class="icon-xl glyph glyph-makes" style="margin-right: 8px;" />
+          <ui:VisualElement class="sheet-header__title">
+            <ui:Label class="t-title" text="Sawmill" />
+            <ui:Label class="t-small" text="Level 2" />
+          </ui:VisualElement>
+          <ui:Button class="btn btn--round glyph glyph-close" text="" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+
+      <ui:Label class="t-caps" text="ALERT (A BANNER THAT WARNS)" />
+      <ui:VisualElement class="panel-parchment panel-parchment--alert" style="margin: 4px 0 8px 0;">
+        <ui:Label class="t-body" text="Connection lost. Trying again." />
       </ui:VisualElement>
 
       <ui:Label class="t-caps" text="STEPPER, BOXES, CHIPS" />
@@ -133,7 +151,7 @@
       <ui:Label class="t-caps" text="DIALOG (IN THE MIDDLE, OVER A SHADE)" />
       <ui:VisualElement class="scrim" style="padding: 12px; margin: 4px 0 8px 0;">
         <ui:VisualElement class="dialog panel-parchment">
-          <ui:Label class="ribbon" text="COURIERS ARE TIRED" />
+          <ui:Label class="ribbon dialog__title" text="COURIERS ARE TIRED" />
           <ui:Label class="t-body" text="Your couriers are resting. Re-energize them to send this now?" />
           <ui:VisualElement class="divider" />
           <ui:VisualElement class="dialog__buttons">

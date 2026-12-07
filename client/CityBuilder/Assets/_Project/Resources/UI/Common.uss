@@ -83,10 +83,12 @@
   --icon-sm: 16px; /* an icon inside a line of text */
   --icon-md: 24px; /* an icon in a row or on a button */
   --icon-lg: 40px; /* the picture of a card */
+  --icon-xl: 72px; /* the picture in a panel's header (the inspector's building, CR-0014-T2) */
   --row-height: 32px; /* a goods row: the height of a compact button, so a row with Send keeps its height */
   --card-width: 184px; /* a card in a row of cards (order, build, research) */
   --bar-width: 360px; /* an action bar over the map */
   --dialog-width: 400px; /* a dialog; it also shrinks to the screen */
+  --wide-width: 1080px; /* the widest a panel in the middle of the screen grows (the inspector, CR-0014-T2) */
   --badge-size: 20px; /* a count on a button's corner */
   --progress-height: 8px; /* a progress bar's track */
   --hud-height: 52px; /* the HUD's row (40) and the gap under it (Hud.uss): every screen that sits below the HUD starts here */
@@ -352,6 +354,17 @@
   margin-top: 2px;
 }
 
+/* A compact button with a picture left of its word (Fulfil, Dismiss): the screen's stylesheet names the picture (CR-0014-T2). */
+.btn--picture {
+  padding-left: 26px;
+  padding-right: var(--sp-1);
+  background-size: 20px 20px;
+  background-repeat: no-repeat no-repeat;
+  background-position-x: left 4px;
+  background-position-y: center;
+  -unity-text-align: middle-left;
+}
+
 /* A large button, the one main action of a dialog or a whole screen (Collect, Retry, Sign in): the large touch target, a bigger word and edge. At
    most one on a screen. */
 .btn--lg {
@@ -573,7 +586,7 @@
   background-color: var(--c-card);
 }
 
-/* The card that is going on now (the research being studied, the order a Trading Post can pay). */
+/* The card that is going on now or stands out (the research being studied, the caravan on the order board). */
 .card--active {
   border-color: var(--c-gold-line);
   background-color: var(--c-gold-soft);
@@ -789,6 +802,13 @@
 .icon-lg {
   width: var(--icon-lg);
   height: var(--icon-lg);
+  flex-shrink: 0;
+  -unity-background-scale-mode: scale-to-fit;
+}
+
+.icon-xl {
+  width: var(--icon-xl);
+  height: var(--icon-xl);
   flex-shrink: 0;
   -unity-background-scale-mode: scale-to-fit;
 }

@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text;
 using CityBuilder.Client.Core;
 using CityBuilder.Client.Presentation.Ui;
+using CityBuilder.Simulation;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -33,12 +34,6 @@ namespace CityBuilder.Client.Presentation.Orders
 
         /// <summary>The calm portrait's ending (AR-M1-05 names <c>calm</c> and <c>glad</c>).</summary>
         private const string PortraitPathSuffix = "_calm";
-
-        /// <summary>The class that hides the sheet.</summary>
-        private const string HiddenClass = "orders-panel--hidden";
-
-        /// <summary>The class that hides the Orders button while a building's menu is open.</summary>
-        private const string ToggleHiddenClass = "orders-toggle--hidden";
 
         /// <summary>The padding around the screen before the safe area is added.</summary>
         private const float BasePadding = 8f;
@@ -232,7 +227,7 @@ namespace CityBuilder.Client.Presentation.Orders
             IsOpen = open;
             if (_elements != null)
             {
-                _elements.Panel.EnableInClassList(HiddenClass, !open);
+                UiKit.SetShown(_elements.Panel, open);
                 _elements.Toggle.text = open ? CloseText : ToggleText;
             }
 
@@ -251,7 +246,10 @@ namespace CityBuilder.Client.Presentation.Orders
         public void SetDockHidden(bool hidden)
         {
             IsDockHidden = hidden;
-            _elements?.Toggle.EnableInClassList(ToggleHiddenClass, hidden);
+            if (_elements != null)
+            {
+                UiKit.SetShown(_elements.Toggle, !hidden);
+            }
         }
 
         /// <summary>The player pressed Fulfil on the card at <paramref name="index"/> (slots, then the caravan). Does nothing unless the model allows it.</summary>
@@ -370,7 +368,8 @@ namespace CityBuilder.Client.Presentation.Orders
             }
 
             SetLine(e.Badge, model.ReadyCount > 0 ? model.ReadyCount.ToString(CultureInfo.InvariantCulture) : string.Empty);
-            SetLine(e.Closed, model.ClosedText);
+            e.Closed.text = model.ClosedText;
+            UiKit.SetShown(e.ClosedState, model.ClosedText.Length > 0);
             SetLine(e.NextCaravan, model.NextCaravanText);
             string structure = StructureOf(model);
             if (structure != _structure)
@@ -443,20 +442,17 @@ namespace CityBuilder.Client.Presentation.Orders
             for (int good = 0; good < model.Goods.Count; good++)
             {
                 int line = good;
-                var row = new VisualElement();
-                row.AddToClassList("orders-good");
-                var text = new Label();
-                text.AddToClassList("orders-good-text");
+                VisualElement row = UiKit.Add(UiKit.GoodsRow, card.Goods);
+                UiIcons.Show(row.Q<VisualElement>(UiKit.IconName), UiIcons.ForItem(new ItemId(model.Goods[good].ItemId)));
                 var send = new Button(() => PressSendGoods(index, line)) { text = SendText };
                 send.AddToClassList("btn");
                 send.AddToClassList("btn--quiet");
                 send.AddToClassList("btn--sm");
                 send.AddToClassList("orders-good-send");
-                row.Add(text);
                 row.Add(send);
-                card.Goods.Add(row);
                 card.GoodRows.Add(row);
-                card.GoodTexts.Add(text);
+                card.GoodNames.Add(row.Q<Label>(UiKit.NameName));
+                card.GoodAmounts.Add(row.Q<Label>(UiKit.AmountName));
                 card.GoodSends.Add(send);
             }
 
@@ -508,7 +504,8 @@ namespace CityBuilder.Client.Presentation.Orders
         /// <summary>Writes one card's words, marks its kind, and shows its buttons as the model says.</summary>
         private static void Write(CardElements card, OrderCardModel model)
         {
-            card.Root.EnableInClassList("orders-card--caravan", model.IsCaravan);
+            card.Root.EnableInClassList("card--active", model.IsCaravan);
+            card.Root.EnableInClassList("card--locked", model.IsEmpty);
             card.Root.EnableInClassList("orders-card--empty", model.IsEmpty);
             SetLine(card.Merchant, model.MerchantName);
             SetLine(card.Price, model.PriceText);
@@ -516,11 +513,12 @@ namespace CityBuilder.Client.Presentation.Orders
             SetLine(card.Refill, model.RefillText);
             SetLine(card.Note, model.IsEmpty ? string.Empty : model.FulfilNote);
             card.Note.EnableInClassList(BusyNoteClass, model.IsBusy);
-            for (int good = 0; good < card.GoodTexts.Count && good < model.Goods.Count; good++)
+            for (int good = 0; good < card.GoodNames.Count && good < model.Goods.Count; good++)
             {
                 OrderGoodModel line = model.Goods[good];
-                card.GoodTexts[good].text = line.Text;
-                card.GoodRows[good].EnableInClassList("orders-good--short", line.IsShort);
+                card.GoodNames[good].text = line.Name;
+                card.GoodAmounts[good].text = line.AmountText;
+                card.GoodRows[good].EnableInClassList("goods-row--short", line.IsShort);
                 card.GoodSends[good].style.display = line.CanSendGoods ? DisplayStyle.Flex : DisplayStyle.None;
             }
 
@@ -549,11 +547,14 @@ namespace CityBuilder.Client.Presentation.Orders
             /// <summary>The card's buttons.</summary>
             public Button Fulfil = null!, Dismiss = null!;
 
-            /// <summary>One row, text and Send button per good, in the card's order.</summary>
+            /// <summary>One kit goods row (icon, name, amount) with its Send button per good, in the card's order.</summary>
             public readonly List<VisualElement> GoodRows = new List<VisualElement>();
 
-            /// <summary>The goods' texts.</summary>
-            public readonly List<Label> GoodTexts = new List<Label>();
+            /// <summary>The goods' names.</summary>
+            public readonly List<Label> GoodNames = new List<Label>();
+
+            /// <summary>The goods' amounts, held against asked.</summary>
+            public readonly List<Label> GoodAmounts = new List<Label>();
 
             /// <summary>The goods' Send buttons.</summary>
             public readonly List<Button> GoodSends = new List<Button>();
@@ -562,8 +563,8 @@ namespace CityBuilder.Client.Presentation.Orders
         /// <summary>The elements of the screen layout the screen writes to, found by name once.</summary>
         private sealed class Elements
         {
-            /// <summary>The sheet that is shown and hidden, and the row the cards go into.</summary>
-            public VisualElement Panel = null!, Row = null!;
+            /// <summary>The sheet that is shown and hidden, the row the cards go into, and the empty state shown while the board is closed.</summary>
+            public VisualElement Panel = null!, Row = null!, ClosedState = null!;
 
             /// <summary>The scroll view the row scrolls sideways in.</summary>
             public ScrollView Scroll = null!;
@@ -581,6 +582,7 @@ namespace CityBuilder.Client.Presentation.Orders
                 {
                     Panel = root.Q<VisualElement>(PanelName),
                     Row = root.Q<VisualElement>(RowName),
+                    ClosedState = root.Q<VisualElement>(ClosedStateName),
                     Scroll = root.Q<ScrollView>(CardsName),
                     Title = root.Q<Label>(TitleName),
                     Closed = root.Q<Label>(ClosedName),
@@ -589,7 +591,7 @@ namespace CityBuilder.Client.Presentation.Orders
                     Toggle = root.Q<Button>(ToggleName),
                     Close = root.Q<Button>(CloseName),
                 };
-                bool complete = found.Panel != null && found.Row != null && found.Scroll != null && found.Title != null && found.Closed != null
+                bool complete = found.Panel != null && found.Row != null && found.ClosedState != null && found.Scroll != null && found.Title != null && found.Closed != null
                     && found.NextCaravan != null && found.Badge != null && found.Toggle != null && found.Close != null;
                 return complete ? found : null;
             }

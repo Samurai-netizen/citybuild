@@ -53,6 +53,6 @@ namespace CityBuilder.Client.Presentation.Orders
         public string Text => Held + " / " + Asked + " " + Name;
 
         /// <summary>The amount held against asked, for the goods row beside the name: <c>10 / 17</c>.</summary>
-        public string AmountText => string.Empty;
+        public string AmountText => Held + " / " + Asked;
     }
 }

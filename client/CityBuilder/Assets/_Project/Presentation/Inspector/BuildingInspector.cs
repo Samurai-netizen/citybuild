@@ -89,7 +89,7 @@ namespace CityBuilder.Client.Presentation.Inspector
         public const string QueueCancelClass = "inspector-queue-cancel";
 
         /// <summary>Every class of a delivery line's Cancel button: a compact quiet kit button in the line's row.</summary>
-        public static readonly IReadOnlyList<string> QueueCancelClasses = new[] { "btn", "btn--quiet", QueueCancelClass };
+        public static readonly IReadOnlyList<string> QueueCancelClasses = new[] { "btn", "btn--sm", "btn--quiet", QueueCancelClass };
 
         /// <summary>The USS class of a courier's Cancel all button.</summary>
         public const string QueueCancelAllClass = "inspector-queue-cancel-all";
@@ -157,9 +157,6 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>The name of the close button.</summary>
         public const string CloseName = "inspector-close";
 
-        /// <summary>The USS class of the panel while there is nothing to show.</summary>
-        private const string HiddenClass = "inspector-panel--hidden";
-
         /// <summary>The UI document of the inspector; null before <see cref="Create"/> made it.</summary>
         private UIDocument? _document;
 
@@ -218,7 +215,7 @@ namespace CityBuilder.Client.Presentation.Inspector
         public BuildingInspectorModel? Model => _model;
 
         /// <summary>Whether the panel is shown: there is a model and the elements exist.</summary>
-        public bool IsShown => _elements != null && !_elements.Panel.ClassListContains(HiddenClass);
+        public bool IsShown => _elements != null && !_elements.Panel.ClassListContains(UiKit.Hidden);
 
         /// <summary>
         /// Makes the inspector: a child object of <paramref name="parent"/> with a <see cref="UIDocument"/> of the shared panel settings. The
@@ -434,15 +431,15 @@ namespace CityBuilder.Client.Presentation.Inspector
             }
 
             BuildingInspectorModel? model = _model;
-            if (model != null && (model.BuildingId != _shownBuildingId || e.Panel.ClassListContains(HiddenClass)))
+            if (model != null && (model.BuildingId != _shownBuildingId || e.Panel.ClassListContains(UiKit.Hidden)))
             {
                 // Another building, or the panel opening: its body starts at the top, so its first boxes and buttons are in view.
                 e.Scroll.scrollOffset = Vector2.zero;
             }
 
             _shownBuildingId = model?.BuildingId ?? 0;
-            bool wasHidden = e.Panel.ClassListContains(HiddenClass);
-            e.Panel.EnableInClassList(HiddenClass, model == null);
+            bool wasHidden = e.Panel.ClassListContains(UiKit.Hidden);
+            UiKit.SetShown(e.Panel, model != null);
             if (model == null)
             {
                 if (!wasHidden)
@@ -527,9 +524,11 @@ namespace CityBuilder.Client.Presentation.Inspector
                     text.AddToClassList("t-small");
                     row.Add(text);
                     var cancel = new Button(() => PressCancelLine(slot, lineId)) { text = "Cancel" };
-                    cancel.AddToClassList("btn");
-                    cancel.AddToClassList("btn--quiet");
-                    cancel.AddToClassList(QueueCancelClass);
+                    foreach (string css in QueueCancelClasses)
+                    {
+                        cancel.AddToClassList(css);
+                    }
+
                     row.Add(cancel);
                     box.Add(row);
                 }
