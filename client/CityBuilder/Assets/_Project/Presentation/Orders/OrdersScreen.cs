@@ -64,7 +64,7 @@ namespace CityBuilder.Client.Presentation.Orders
         /// <summary>The name of the next caravan's countdown.</summary>
         public const string NextCaravanName = "orders-next-caravan";
 
-        /// <summary>The name of the row the cards go into.</summary>
+        /// <summary>The name of the scroll view the row of cards scrolls sideways in.</summary>
         public const string CardsName = "orders-cards";
 
         /// <summary>The name of the row of cards inside the scroll view, which is scaled down when the sheet is lower than a card.</summary>
