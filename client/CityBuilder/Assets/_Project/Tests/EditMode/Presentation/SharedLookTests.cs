@@ -218,7 +218,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
 
         /// <summary>
         /// Nothing tappable is smaller than the compact touch target: every pixel size a screen stylesheet gives to a class that a layout puts on a
-        /// button (its own classes, not the shared ones) is at least <c>--touch-sm</c> (CR-0014; before it, the order card's Send was 26).
+        /// button (its own classes, not the shared ones) is at least <c>--touch-sm</c> (CR-0014; before it, the order card's Send was 26). A size
+        /// written as a token of <c>Common.uss</c> is read as the token's value (CR-0014-T2: the screens now write their sizes as tokens).
         /// </summary>
         [Test]
         public void EveryButtonSize_InAScreenStylesheet_IsAtLeastTheCompactTouchTarget()
@@ -252,10 +253,11 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
                         continue;
                     }
 
-                    foreach (Match size in Regex.Matches(rule.Groups[2].Value, @"(?<![-\w])(min-)?(width|height)\s*:\s*(\d+)px"))
+                    foreach (Match size in Regex.Matches(rule.Groups[2].Value, @"(?<![-\w])(min-)?(width|height)\s*:\s*(?:(\d+)px|var\((--[a-z0-9-]+)\))"))
                     {
                         checkedSizes++;
-                        Assert.That(int.Parse(size.Groups[3].Value), Is.GreaterThanOrEqualTo(floor), name + " " + rule.Groups[1].Value.Trim() + ": " + size.Value);
+                        int pixels = size.Groups[3].Success ? int.Parse(size.Groups[3].Value) : Token(size.Groups[4].Value);
+                        Assert.That(pixels, Is.GreaterThanOrEqualTo(floor), name + " " + rule.Groups[1].Value.Trim() + ": " + size.Value);
                     }
                 }
             }

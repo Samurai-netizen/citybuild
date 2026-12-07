@@ -1,32 +1,23 @@
 /* The courier route editor (CR-0008-T2 part C; a side panel since CR-0008-T3; compact since M0-C, smoke test S8): a parchment panel down
    the left side from under the HUD to the bottom in landscape, a sheet at the bottom in portrait, so most of the map stays free for the
    taps that add stops. The header, the summary line and the footer are as low as the touch floor allows, so the stop list (it scrolls up and
-   down only) gets the height left. Every button in the list is compact (.route-compact: 48 units, body-size words). The dock's buttons are
-   hidden while it is open, so it reaches the bottom. Colours and sizes come from Common.uss. */
+   down only) gets the height left. The dock's buttons are hidden while it is open, so it reaches the bottom. The kit (CR-0014-T2) draws the
+   layer, the sheet header and the buttons (every one compact, a glyph alone on a round one); this file says where they sit, with sizes from
+   Common.uss. */
 .route-root {
-  position: absolute;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  padding: var(--sp-2); /* replaced by the safe area in code */
   flex-direction: row;
   align-items: stretch;
 }
 
 /* Half of the landscape screen at most, so the map keeps the rest for the taps that add stops (also on a 4:3 tablet, about 533 units wide,
-   where an action row still fits: its three buttons share what the remove button leaves); never wider than 460 units. */
+   where an action row still fits: its three buttons share what the remove button leaves); never wider than --side-width. */
 .route-panel {
   width: 50%;
-  max-width: 460px;
+  max-width: var(--side-width);
   margin-top: var(--hud-height);
   padding: var(--sp-2) var(--sp-3) var(--sp-3);
   flex-shrink: 1;
   flex-direction: column;
-}
-
-.route-panel--hidden {
-  display: none;
 }
 
 /* Every text of the editor wraps inside its row instead of running into the next one (CR-0008 D22). */
@@ -34,33 +25,9 @@
   white-space: normal;
 }
 
-/* A button of the stop list and of the footer: the touch floor, body-size words, little padding. */
-.route-compact {
-  min-width: 48px;
-  min-height: 48px;
-  height: 48px;
-  padding: 0 var(--sp-2);
-  border-bottom-width: 4px;
-  font-size: var(--font-md);
-}
-
-.route-compact.glyph {
-  width: 48px;
-  padding: 0;
-}
-
-.route-header {
-  flex-direction: row;
-  align-items: center;
-  flex-shrink: 0;
-}
-
 /* The title takes one line; a long one ends in an ellipsis instead of running under the summary. */
 .route-panel .route-title {
-  flex-grow: 1;
-  flex-shrink: 1;
   min-width: 0;
-  margin-right: var(--sp-2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -79,14 +46,13 @@
 .route-note {
   flex-shrink: 0;
   margin-top: var(--sp-1);
-  color: var(--c-stop-ink);
 }
 
 /* The list takes every unit the header and the footer leave; it never collapses below one action row. */
 .route-scroll {
   flex-grow: 1;
   flex-shrink: 1;
-  min-height: 120px;
+  min-height: var(--list-min-height);
   margin-top: var(--sp-2);
 }
 
@@ -180,7 +146,6 @@
 
 .route-hint {
   margin-bottom: var(--sp-1);
-  color: var(--c-stop-ink);
 }
 
 .route-footer-buttons {

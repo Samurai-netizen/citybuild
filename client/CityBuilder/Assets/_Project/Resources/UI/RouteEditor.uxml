@@ -4,27 +4,28 @@
        tap on a building there adds it as a stop. From the top: the title alone with the close button; the summary (stops and the lap time);
        the last refused edit; the list of stop cards that scrolls up and down only and takes the height left
        (RouteStop.uxml is one stop, RouteAction.uxml one action in it; RouteEditorScreen makes them from RouteEditorModel, OD-17); the footer
-       with the note on locked amounts and the reason Save is off over the courier slot button, Revert and Save. Style: Common.uss and RouteEditor.uss. -->
+       with the note on locked amounts and the reason Save is off over the courier slot button, Revert and Save. On the kit (CR-0014-T2): a
+       layer, the sheet header, compact buttons (a glyph alone on a round one), hidden by the kit's hidden. Style: Common.uss and RouteEditor.uss. -->
   <Style src="Common.uss" />
   <Style src="RouteEditor.uss" />
-  <ui:VisualElement name="route-root" class="route-root" picking-mode="Ignore">
-    <ui:VisualElement name="route-panel" class="route-panel panel-parchment route-panel--hidden">
-      <ui:VisualElement class="route-header">
-        <ui:Label name="route-title" class="route-title t-heading" />
-        <ui:Button name="route-close" class="route-close btn btn--round glyph glyph-close" text="" />
+  <ui:VisualElement name="route-root" class="layer route-root" picking-mode="Ignore">
+    <ui:VisualElement name="route-panel" class="route-panel panel-parchment hidden">
+      <ui:VisualElement class="sheet-header">
+        <ui:Label name="route-title" class="route-title sheet-header__title t-heading" />
+        <ui:Button name="route-close" class="btn btn--round glyph glyph-close" text="" />
       </ui:VisualElement>
       <ui:Label name="route-summary" class="route-summary t-small" />
-      <ui:Label name="route-note" class="route-note t-note" />
+      <ui:Label name="route-note" class="route-note t-error" />
       <ui:ScrollView name="route-scroll" class="route-scroll themed-scroll" mode="Vertical" horizontal-scroller-visibility="Hidden">
         <ui:VisualElement name="route-stops" class="route-stops" />
       </ui:ScrollView>
       <ui:VisualElement class="route-footer">
         <ui:Label name="route-amount-note" class="route-amount-note t-note" />
-        <ui:Label name="route-hint" class="route-hint t-note" />
+        <ui:Label name="route-hint" class="route-hint t-error" />
         <ui:VisualElement class="route-footer-buttons">
-          <ui:Button name="route-slot" class="route-slot route-compact btn btn--quiet" text="Next courier" />
-          <ui:Button name="route-revert" class="route-footer-button route-compact btn btn--quiet" text="Revert" />
-          <ui:Button name="route-confirm" class="route-footer-button route-footer-button--main route-compact btn btn--primary" text="Save route" />
+          <ui:Button name="route-slot" class="route-slot btn btn--sm btn--quiet" text="Next courier" />
+          <ui:Button name="route-revert" class="route-footer-button btn btn--sm btn--quiet" text="Revert" />
+          <ui:Button name="route-confirm" class="route-footer-button route-footer-button--main btn btn--sm btn--primary" text="Save route" />
         </ui:VisualElement>
       </ui:VisualElement>
     </ui:VisualElement>

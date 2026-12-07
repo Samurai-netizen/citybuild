@@ -88,6 +88,8 @@
   --card-width: 184px; /* a card in a row of cards (order, build, research) */
   --bar-width: 360px; /* an action bar over the map */
   --chip-width: 260px; /* the widest a chip over the map grows (the Chronicle tracker, CR-0014-T2) */
+  --side-width: 460px; /* the widest a panel down the side of the screen grows (the route editor, CR-0014-T2) */
+  --list-min-height: 120px; /* the least a list in a panel keeps when the panel is short (the route editor's stops, CR-0014-T2) */
   --dialog-width: 400px; /* a dialog; it also shrinks to the screen */
   --wide-width: 1080px; /* the widest a panel in the middle of the screen grows (the inspector, CR-0014-T2) */
   --badge-size: 20px; /* a count on a button's corner */
