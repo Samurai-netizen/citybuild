@@ -1,6 +1,7 @@
 #nullable enable
 
 using CityBuilder.Client.Presentation.Build;
+using CityBuilder.Client.Presentation.Ui;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -28,7 +29,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
 
             Assert.That(root.Q<Button>(PlacementBar.PlaceName), Is.Not.Null);
             Assert.That(root.Q<Button>(PlacementBar.CancelName), Is.Not.Null);
-            Assert.That(root.Q<VisualElement>(PlacementBar.PanelName).ClassListContains("placement-panel--hidden"), Is.True);
+            Assert.That(root.Q<VisualElement>(PlacementBar.PanelName).ClassListContains(UiKit.Hidden), Is.True);
         }
 
         /// <summary>The root takes no pointer itself, so only the panel blocks the ground and the empty screen still pans and taps.</summary>

@@ -503,7 +503,7 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             Assert.That(_inspector.IsShown, Is.False, "inspector hides so the player can tap a target on the map");
             Assert.That(_trips.Phase, Is.EqualTo(TripPhase.PickingTarget));
-            Assert.That(_tripBar.Root!.Q<VisualElement>(TripBar.BarName).ClassListContains("trip-bar--hidden"), Is.False);
+            Assert.That(_tripBar.Root!.Q<VisualElement>(TripBar.BarName).ClassListContains(UiKit.Hidden), Is.False);
 
             // Tap woodcutter at (4, 0) — stores logs, 1 tile between (2, 0) and (4, 0).
             TapTile(4, 0);
@@ -526,7 +526,7 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             Assert.That(_trips.Phase, Is.EqualTo(TripPhase.Idle));
             Assert.That(_world.Ground.ShownPath, Is.Empty);
-            Assert.That(_tripBar.Root.Q<VisualElement>(TripBar.BarName).ClassListContains("trip-bar--hidden"), Is.True);
+            Assert.That(_tripBar.Root.Q<VisualElement>(TripBar.BarName).ClassListContains(UiKit.Hidden), Is.True);
         }
 
         /// <summary>
@@ -541,7 +541,7 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             Assert.That(_menu.IsOpen, Is.False);
             Assert.That(_roads.Phase, Is.EqualTo(RoadPhase.PickingTiles));
-            Assert.That(_roadBar.Root!.Q<VisualElement>(RoadBar.BarName).ClassListContains("road-bar--hidden"), Is.False);
+            Assert.That(_roadBar.Root!.Q<VisualElement>(RoadBar.BarName).ClassListContains(UiKit.Hidden), Is.False);
 
             TapTile(1, 1);
             TapTile(3, 1);
@@ -566,7 +566,7 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(_roads.Phase, Is.EqualTo(RoadPhase.Idle));
             Assert.That(_world.Ground.ShownPath, Is.Empty);
             Assert.That(_world.Ground.ShownRoadPreview, Is.Empty);
-            Assert.That(_roadBar.Root.Q<VisualElement>(RoadBar.BarName).ClassListContains("road-bar--hidden"), Is.True);
+            Assert.That(_roadBar.Root.Q<VisualElement>(RoadBar.BarName).ClassListContains(UiKit.Hidden), Is.True);
         }
     }
 }

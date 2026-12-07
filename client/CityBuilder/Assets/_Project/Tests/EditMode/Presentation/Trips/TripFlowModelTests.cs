@@ -312,7 +312,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Trips
             VisualElement root = asset.Instantiate();
 
             Assert.That(root.Q<VisualElement>(TripBar.RootName).pickingMode, Is.EqualTo(PickingMode.Ignore));
-            Assert.That(root.Q<VisualElement>(TripBar.BarName).ClassListContains("trip-bar--hidden"), Is.True);
+            Assert.That(root.Q<VisualElement>(TripBar.BarName).ClassListContains(UiKit.Hidden), Is.True);
             foreach (string label in new[] { TripBar.PromptName, TripBar.DetailName, TripBar.HintName })
             {
                 Assert.That(root.Q<Label>(label), Is.Not.Null, label);

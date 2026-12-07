@@ -173,15 +173,15 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         }
 
         /// <summary>
-        /// In portrait the placement bar sits above the dock instead of beside it (it would cover the Research button), and the toasts stack up
-        /// from higher than in landscape, above the build tray and the bar.
+        /// In portrait the action bars (placement, roads, a trip; the kit's <c>action-bar</c>, CR-0014-T2) sit above the dock instead of beside
+        /// it (they would cover the Research button), and the toasts stack up from higher than in landscape, above the build tray and the bar.
         /// </summary>
         [Test]
-        public void InPortrait_ThePlacementBarSitsAboveTheDock_AndTheToastsAboveIt()
+        public void InPortrait_TheActionBarSitsAboveTheDock_AndTheToastsAboveIt()
         {
             string rootTokens = Rule("Common.uss", ":root");
 
-            Assert.That(Rule("PlacementBar.uss", ".portrait .placement-panel"), Does.Contain("margin-bottom: var(--dock-lift)"));
+            Assert.That(Rule("Common.uss", ".portrait .action-bar"), Does.Contain("margin-bottom: var(--dock-lift)"));
             Assert.That(Pixels(rootTokens, "--dock-lift"), Is.EqualTo(Pixels(rootTokens, "--touch") + Pixels(rootTokens, "--sp-2")));
             Assert.That(Pixels(Rule("Common.uss", ".portrait"), "--toast-lift"), Is.GreaterThan(Pixels(rootTokens, "--toast-lift")));
         }

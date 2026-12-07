@@ -375,7 +375,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         private static readonly Dictionary<string, int> SizeLiteralsLeft = new Dictionary<string, int>
         {
             ["BuildMenu.uss"] = 8, ["Chronicle.uss"] = 3, ["ConnectionBanner.uss"] = 3, ["ConnectionStatus.uss"] = 0, ["FatalError.uss"] = 0,
-            ["Hud.uss"] = 16, ["Inspector.uss"] = 4, ["Orders.uss"] = 9, ["PlacementBar.uss"] = 1, ["ReenergizePrompt.uss"] = 1,
+            ["Hud.uss"] = 16, ["Inspector.uss"] = 4, ["Orders.uss"] = 9, ["PlacementBar.uss"] = 0, ["ReenergizePrompt.uss"] = 1,
             ["Research.uss"] = 8, ["RoadBar.uss"] = 0, ["RouteEditor.uss"] = 6, ["Toasts.uss"] = 1, ["TripBar.uss"] = 0, ["WelcomeBack.uss"] = 1,
         };
 
