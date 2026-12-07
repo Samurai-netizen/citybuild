@@ -3,7 +3,6 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
-using CityBuilder.Client.Editor;
 using CityBuilder.Client.Presentation.Ui;
 using NUnit.Framework;
 using UnityEditor;
@@ -19,6 +18,23 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Ui
     /// </summary>
     public sealed class KitGalleryTests
     {
+        /// <summary>
+        /// The gallery's Editor class, found by name: the EditMode tests reference only the simulation and the three runtime assemblies (an architecture
+        /// rule, <c>ClientAssemblyTests</c>), so they reach the Editor assembly by reflection.
+        /// </summary>
+        private static System.Type GalleryType()
+        {
+            System.Type? type = System.Type.GetType("CityBuilder.Client.Editor.KitGallery, CityBuilder.Client.Editor");
+            Assert.That(type, Is.Not.Null, "CityBuilder.Client.Editor.KitGallery is missing");
+            return type!;
+        }
+
+        /// <summary>The value of a string constant of the gallery's Editor class.</summary>
+        private static string Constant(string name) => (string)GalleryType().GetField(name)!.GetRawConstantValue();
+
+        /// <summary>The gallery's layout path, <c>LayoutPath</c>.</summary>
+        private static string LayoutPath => Constant("LayoutPath");
+
         /// <summary>The gallery game object holds a UI document with the gallery's layout and the game's panel settings.</summary>
         [Test]
         public void Build_PutsADocumentWithTheGalleryIntoTheScene()
@@ -27,13 +43,13 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Ui
             GameObject? gallery = null;
             try
             {
-                gallery = KitGallery.Build(scene);
+                gallery = (GameObject)GalleryType().GetMethod("Build")!.Invoke(null, new object[] { scene });
 
                 Assert.That(gallery.scene, Is.EqualTo(scene));
-                Assert.That(gallery.name, Is.EqualTo(KitGallery.ObjectName));
+                Assert.That(gallery.name, Is.EqualTo(Constant("ObjectName")));
                 var document = gallery.GetComponent<UIDocument>();
                 Assert.That(document, Is.Not.Null);
-                Assert.That(document.visualTreeAsset, Is.EqualTo(AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(KitGallery.LayoutPath)));
+                Assert.That(document.visualTreeAsset, Is.EqualTo(AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(LayoutPath)));
                 Assert.That(document.visualTreeAsset, Is.Not.Null);
                 Assert.That(document.panelSettings, Is.EqualTo(Resources.Load<PanelSettings>("UI/PanelSettings")));
             }
@@ -84,7 +100,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Ui
         [Test]
         public void TheGallery_ImportsTheSharedStylesheet()
         {
-            string text = File.ReadAllText(Path.Combine(Path.GetDirectoryName(Application.dataPath)!, KitGallery.LayoutPath));
+            string text = File.ReadAllText(Path.Combine(Path.GetDirectoryName(Application.dataPath)!, LayoutPath));
 
             Assert.That(Regex.IsMatch(text, @"<Style src=""[^""]*Resources/UI/Common\.uss"""), Is.True);
         }
@@ -92,8 +108,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Ui
         /// <summary>Loads the gallery's layout and builds its tree.</summary>
         private static VisualElement Gallery()
         {
-            var asset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(KitGallery.LayoutPath);
-            Assert.That(asset, Is.Not.Null, KitGallery.LayoutPath + " is missing");
+            var asset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(LayoutPath);
+            Assert.That(asset, Is.Not.Null, LayoutPath + " is missing");
             return asset.Instantiate();
         }
     }
