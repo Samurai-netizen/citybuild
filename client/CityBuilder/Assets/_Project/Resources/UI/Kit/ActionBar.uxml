@@ -5,9 +5,9 @@
   <ui:VisualElement class="layer layer--bottom" picking-mode="Ignore">
     <ui:VisualElement class="action-bar panel-parchment hidden">
       <ui:VisualElement class="action-bar__texts">
-        <ui:Label name="kit-prompt" class="t-body" />
+        <ui:Label name="kit-prompt" class="t-heading" />
         <ui:Label name="kit-detail" class="t-small" />
-        <ui:Label name="kit-hint" class="t-note" />
+        <ui:Label name="kit-hint" class="t-error" />
       </ui:VisualElement>
       <ui:VisualElement name="kit-buttons" class="action-bar__buttons" />
     </ui:VisualElement>

@@ -139,6 +139,14 @@
   white-space: normal;
 }
 
+/* Why an action is refused, or the last error (CR-0014-T2: the bars' hint and the placement error). */
+.t-error {
+  -unity-font-definition: url("Fonts/Nunito-ExtraBold.ttf");
+  color: var(--c-stop-ink);
+  font-size: var(--font-sm);
+  white-space: normal;
+}
+
 .t-number {
   -unity-font-definition: url("Fonts/Fredoka-SemiBold.ttf");
 }

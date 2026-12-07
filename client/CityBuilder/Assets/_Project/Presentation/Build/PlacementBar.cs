@@ -51,9 +51,6 @@ namespace CityBuilder.Client.Presentation.Build
         /// <summary>The name of the Cancel button.</summary>
         public const string CancelName = "placement-cancel";
 
-        /// <summary>The USS class of the panel while no card is picked.</summary>
-        private const string HiddenClass = "placement-panel--hidden";
-
         /// <summary>The model the screen shows; null before <see cref="Create"/>.</summary>
         private PlacementFlowModel? _model;
 
@@ -88,7 +85,7 @@ namespace CityBuilder.Client.Presentation.Build
         public VisualElement? Root => _document == null ? null : _document.rootVisualElement;
 
         /// <summary>Whether the panel is shown: a card is picked or a command is on its way.</summary>
-        public bool IsShown => _panel != null && !_panel.ClassListContains(HiddenClass);
+        public bool IsShown => _panel != null && !_panel.ClassListContains(UiKit.Hidden);
 
         /// <summary>
         /// Makes the bar: a child object of <paramref name="parent"/> with a <see cref="UIDocument"/> of the shared panel settings. The
@@ -192,7 +189,7 @@ namespace CityBuilder.Client.Presentation.Build
                 return;
             }
 
-            _panel.EnableInClassList(HiddenClass, _model.Phase == PlacementPhase.Idle);
+            UiKit.SetShown(_panel, _model.Phase != PlacementPhase.Idle);
             _prompt.text = _model.PromptText;
             SetLine(_hint, _model.HintText);
             SetLine(_error, _model.ErrorText);

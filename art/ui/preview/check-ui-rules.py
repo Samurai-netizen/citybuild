@@ -180,8 +180,8 @@ if px(bar, "height") + 12 != px(root_tokens, "--hud-height"):
     fail("--hud-height is not the HUD's height and 12")
 if px(portrait_bar, "height") + 12 != px(portrait_tokens, "--hud-height"):
     fail("the portrait --hud-height is not the portrait HUD's height and 12")
-if "margin-bottom: var(--dock-lift)" not in rule("PlacementBar.uss", ".portrait .placement-panel"):
-    fail("the portrait placement bar does not sit above the dock")
+if "margin-bottom: var(--dock-lift)" not in rule("Common.uss", ".portrait .action-bar"):
+    fail("the portrait action bar does not sit above the dock")
 if px(root_tokens, "--dock-lift") != px(root_tokens, "--touch") + px(root_tokens, "--sp-2"):
     fail("--dock-lift is not the touch target and one gap")
 if px(portrait_tokens, "--toast-lift") <= px(root_tokens, "--toast-lift"):
@@ -212,7 +212,7 @@ for kind, name in sorted(looked_up):
         fail(f"{name} must be a {kind}, it is a {elements[name][0]}")
 for name, cls in (("build-panel", "build-panel--hidden"), ("inspector-panel", "inspector-panel--hidden"),
                   ("research-panel", "research-panel--hidden"), ("welcome-scrim", "welcome-scrim--hidden"),
-                  ("placement-panel", "placement-panel--hidden"), ("connection-banner", "connection-banner--hidden"),
+                  ("placement-panel", "hidden"), ("road-bar", "hidden"), ("trip-bar", "hidden"), ("connection-banner", "connection-banner--hidden"),
                   ("connection-blocker", "connection-blocker--hidden")):
     if name in elements and cls not in elements[name][1]:
         fail(f"{name} does not start hidden ({cls})")
