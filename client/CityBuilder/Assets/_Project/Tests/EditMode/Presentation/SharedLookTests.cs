@@ -11,8 +11,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
 {
     /// <summary>
     /// The shared look of the UI (CR-0007), held by its rules: every layout that has a stylesheet imports <c>Common.uss</c>; no screen stylesheet writes a
-    /// colour or a font size of its own (they come from the tokens of <c>Common.uss</c>); every button uses the shared button classes; the touch target
-    /// is 48 and the positions under the HUD come from one token; the panel scale is the one the sizes are written for. The files are read as text, so a
+    /// colour or a font size of its own (they come from the tokens of <c>Common.uss</c>); every button uses the shared button classes; the touch targets
+    /// are 40 and 32 (CR-0014) and the positions under the HUD come from one token; the panel scale is the one the sizes are written for. The files are read as text, so a
     /// change to a stylesheet that breaks the look fails here before anyone opens the Editor.
     /// </summary>
     public sealed class SharedLookTests
@@ -138,18 +138,103 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             Assert.That(buttons, Is.GreaterThanOrEqualTo(13));
         }
 
-        /// <summary>The touch target is 48 (units are dp, see <c>PanelSettings</c>) and the shared button is never lower or narrower than it (<c>09</c>: touch targets of at least 48 dp).</summary>
-        [Test]
-        public void TheSharedButton_IsAtLeastTheTouchTarget()
+        /// <summary>The number of pixels of a token of the <c>:root</c> of <c>Common.uss</c>, such as <c>--touch</c>.</summary>
+        private static int Token(string token)
         {
-            string common = WithoutComments(Read(CommonFile));
-            Match touch = Regex.Match(common, @"--touch\s*:\s*(\d+)px");
-            Assert.That(touch.Success, Is.True);
-            Assert.That(int.Parse(touch.Groups[1].Value), Is.GreaterThanOrEqualTo(48));
-            Match button = Regex.Match(common, @"\.btn\s*\{[^}]*\}");
-            Assert.That(button.Success, Is.True);
-            Assert.That(button.Value, Does.Contain("min-height: var(--touch)"));
-            Assert.That(button.Value, Does.Contain("min-width: var(--touch)"));
+            Match match = Regex.Match(WithoutComments(Read(CommonFile)), Regex.Escape(token) + @"\s*:\s*(\d+)px");
+            Assert.That(match.Success, Is.True, token + " is not a pixel token of Common.uss");
+            return int.Parse(match.Groups[1].Value);
+        }
+
+        /// <summary>The body of the first rule of a stylesheet whose selector is exactly the given one.</summary>
+        private static string Rule(string stylesheet, string selector)
+        {
+            Match match = Regex.Match(WithoutComments(stylesheet), @"(^|\})\s*" + Regex.Escape(selector) + @"\s*\{([^}]*)\}");
+            Assert.That(match.Success, Is.True, "no rule " + selector);
+            return match.Groups[2].Value;
+        }
+
+        /// <summary>
+        /// The touch targets are 40 for a standard button and 32 for a compact one inside a card or a row (CR-0014, units are dp, see <c>PanelSettings</c>),
+        /// and the shared buttons are never lower or narrower than theirs: <c>btn</c> the standard, <c>btn--sm</c> and the round close button the compact.
+        /// </summary>
+        [Test]
+        public void TheTouchTargets_Are40And32_AndTheSharedButtonsKeepThem()
+        {
+            Assert.That(Token("--touch"), Is.EqualTo(40));
+            Assert.That(Token("--touch-sm"), Is.EqualTo(32));
+
+            string common = Read(CommonFile);
+            Assert.That(Rule(common, ".btn"), Does.Contain("min-height: var(--touch);").And.Contain("min-width: var(--touch);"));
+            Assert.That(Rule(common, ".btn--sm"), Does.Contain("min-height: var(--touch-sm);").And.Contain("min-width: var(--touch-sm);"));
+            string round = Rule(common, ".btn--round");
+            foreach (string side in new[] { "width", "height", "min-width", "min-height" })
+            {
+                Assert.That(round, Does.Match(@"(^|[^-])" + side + @": var\(--touch-sm\);"), ".btn--round " + side);
+            }
+        }
+
+        /// <summary>
+        /// Nothing tappable is smaller than the compact touch target: every pixel size a screen stylesheet gives to a class that a layout puts on a
+        /// button (its own classes, not the shared ones) is at least <c>--touch-sm</c> (CR-0014; before it, the order card's Send was 26).
+        /// </summary>
+        [Test]
+        public void EveryButtonSize_InAScreenStylesheet_IsAtLeastTheCompactTouchTarget()
+        {
+            var buttonClasses = new HashSet<string>();
+            foreach (string name in Files(".uxml"))
+            {
+                foreach (Match button in Regex.Matches(Read(name), @"<ui:Button\b[^>]*\bclass=""([^""]*)"""))
+                {
+                    foreach (string css in button.Groups[1].Value.Split(' '))
+                    {
+                        if (css.Length > 0 && !css.StartsWith("btn") && !css.StartsWith("glyph"))
+                        {
+                            buttonClasses.Add(css);
+                        }
+                    }
+                }
+            }
+
+            Assert.That(buttonClasses.Count, Is.GreaterThan(10));
+            int floor = Token("--touch-sm");
+            int checkedSizes = 0;
+            foreach (string name in ScreenStylesheets())
+            {
+                foreach (Match rule in Regex.Matches(WithoutComments(Read(name)), @"([^{}]+)\{([^}]*)\}"))
+                {
+                    if (!SelectsAny(rule.Groups[1].Value, buttonClasses))
+                    {
+                        continue;
+                    }
+
+                    foreach (Match size in Regex.Matches(rule.Groups[2].Value, @"(?<![-\w])(min-)?(width|height)\s*:\s*(\d+)px"))
+                    {
+                        checkedSizes++;
+                        Assert.That(int.Parse(size.Groups[3].Value), Is.GreaterThanOrEqualTo(floor), name + " " + rule.Groups[1].Value.Trim() + ": " + size.Value);
+                    }
+                }
+            }
+
+            Assert.That(checkedSizes, Is.GreaterThan(0));
+        }
+
+        /// <summary>Whether a selector's last part (the element the rule styles) names one of the classes.</summary>
+        private static bool SelectsAny(string selector, HashSet<string> classes)
+        {
+            foreach (string one in selector.Split(','))
+            {
+                string[] parts = one.Trim().Split(' ');
+                foreach (Match css in Regex.Matches(parts[parts.Length - 1], @"\.([a-z0-9_-]+)"))
+                {
+                    if (classes.Contains(css.Groups[1].Value))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -174,7 +259,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
 
         /// <summary>
         /// The panel's short side is 400 units in both turns (Expand at 400 by 400, M0-59; before it, 880 by 400 matched on height), so a unit is about
-        /// one dp on a phone and 48 is a 48 dp touch target. <see cref="MobileLayoutTests"/> works out the panel sizes this gives.
+        /// one dp on a phone and 40 is a 40 dp touch target. <see cref="MobileLayoutTests"/> works out the panel sizes this gives.
         /// </summary>
         [Test]
         public void ThePanel_HasAShortSideOf400_AtTheReferenceTheSizesAreWrittenFor()
