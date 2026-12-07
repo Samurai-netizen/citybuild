@@ -7,9 +7,9 @@
 ## Resume point
 - **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** CR-0014-T1 UI kit (branch `task/CR-0014-T1-ui-kit`, log `docs/build-log/2026/2026-12-07-01-CR-0014-T1.md`); parts A sizes · B class checks · C components · D gallery · E docs
-- **Part / step:** A done (last green commit: feat touch targets 40 and 32); B (class checks), red step
+- **Part / step:** A, B done (last green commit: feat btn--secondary defined); C (components and templates), red step
 - **Last completed:** M1-05 Merchant orders and the daily caravan (PR #110, merged 2026-12-07). CR-0014 approved 2026-12-07.
-- **Next step:** part B: its test list in the build log entry (SharedLookTests), then `btn--secondary` in `Common.uss`. After T1: CR-0014-T2, then `/start-task M1-06`.
+- **Next step:** part C: its test list in the build log entry (a new `KitTemplateTests`), then the classes and `UI/Kit/*.uxml`. After T1: CR-0014-T2, then `/start-task M1-06`.
 - **Open questions for the owner:** 13 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
