@@ -447,6 +447,7 @@ namespace CityBuilder.Client.Presentation.Orders
                 var send = new Button(() => PressSendGoods(index, line)) { text = SendText };
                 send.AddToClassList("btn");
                 send.AddToClassList("btn--quiet");
+                send.AddToClassList("btn--sm");
                 send.AddToClassList("orders-good-send");
                 row.Add(text);
                 row.Add(send);

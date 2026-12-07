@@ -196,6 +196,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
                 }
             }
 
+            AddClassesOfButtonsMadeInCode(buttonClasses);
+            Assert.That(buttonClasses, Does.Contain("orders-good-send"), "the buttons a view makes in C# are read too");
             Assert.That(buttonClasses.Count, Is.GreaterThan(10));
             int floor = Token("--touch-sm");
             int checkedSizes = 0;
@@ -217,6 +219,31 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             }
 
             Assert.That(checkedSizes, Is.GreaterThan(0));
+        }
+
+        /// <summary>
+        /// Adds the classes that the views of <c>Presentation</c> put on the buttons they make in C# (<c>var send = new Button(...)</c>, then
+        /// <c>send.AddToClassList("orders-good-send")</c>), except the shared <c>btn</c> and <c>glyph</c> ones.
+        /// </summary>
+        private static void AddClassesOfButtonsMadeInCode(HashSet<string> classes)
+        {
+            string presentation = Path.Combine(Application.dataPath, "_Project", "Presentation");
+            foreach (string path in Directory.GetFiles(presentation, "*.cs", SearchOption.AllDirectories))
+            {
+                string code = File.ReadAllText(path);
+                foreach (Match button in Regex.Matches(code, @"\b(?:var|Button)\s+(\w+)\s*=\s*new\s+Button\b"))
+                {
+                    string variable = Regex.Escape(button.Groups[1].Value);
+                    foreach (Match css in Regex.Matches(code, @"\b" + variable + @"\.AddToClassList\(""([^""]+)""\)"))
+                    {
+                        string name = css.Groups[1].Value;
+                        if (!name.StartsWith("btn") && !name.StartsWith("glyph"))
+                        {
+                            classes.Add(name);
+                        }
+                    }
+                }
+            }
         }
 
         /// <summary>Whether a selector's last part (the element the rule styles) names one of the classes.</summary>

@@ -4,7 +4,8 @@
    Every layout imports this file; a screen's own stylesheet says where things sit and uses these tokens, never a colour or a font size of
    its own (SharedLookTests). The fonts are referenced by url() relative to this folder.
    SCALE: the panel settings expand from 400 x 400 (M0-59), so the short side of the screen is 400 units in both turns, one panel unit is
-   about one dp, and a 52 unit button is a 52 dp touch target (phones from the iPhone XR on, OD-18). What does not fit is scaled to fit
+   about one dp, and a 40 unit button is a 40 dp touch target (phones from the iPhone XR on, OD-18). TOUCH (CR-0014): a standard button
+   is 40 (--touch), a compact one inside a card or a row 32 (--touch-sm, btn--sm); nothing tappable is smaller, and two sit 8 apart. What does not fit is scaled to fit
    (OD-17, ScaleToFit).
    PORTRAIT: every screen root gets the class "portrait" while it is taller than wide (UiRoot.PadBySafeArea); a screen's stylesheet uses it
    to rearrange for the 400 unit width. */
@@ -72,13 +73,14 @@
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 22px;
-  --touch: 52px;
+  --touch: 40px; /* a standard button (CR-0014) */
+  --touch-sm: 32px; /* a compact button inside a card or a row, and the floor for anything tappable (CR-0014) */
   --chip-height: 40px;
   --hud-height: 52px; /* the HUD's row (40) and the gap under it (Hud.uss): every screen that sits below the HUD starts here */
   --dock-width: 140px; /* the Build button; the Research button sits right of it */
   --dock-next: 148px; /* where the button after Build starts: the dock width and one gap */
-  --dock-lift: 60px; /* the 52 high dock buttons and one gap: what sits above the dock starts here */
-  --toast-lift: 64px; /* the toasts stack up from above the dock */
+  --dock-lift: 48px; /* the dock buttons (--touch) and one gap: what sits above the dock starts here */
+  --toast-lift: 52px; /* the toasts stack up from above the dock (--touch and a wider gap) */
 }
 
 /* Portrait (M0-59), set on each screen root by UiRoot.PadBySafeArea: the HUD is two rows (Hud.uss), so every screen under it starts lower;
@@ -212,7 +214,7 @@
   background-color: var(--c-card-edge);
 }
 
-/* Buttons: one height (52, the touch target), round corners and a darker bottom edge; the variant sets the colours. A pressed button
+/* Buttons: one height (--touch, 40; btn--sm --touch-sm, 32), round corners and a darker bottom edge; the variant sets the colours. A pressed button
    sinks into its edge. */
 .btn {
   -unity-font-definition: url("Fonts/Fredoka-SemiBold.ttf");
@@ -295,15 +297,31 @@
   background-color: var(--c-card);
 }
 
-/* A round icon button (close): the glyph is its background, tinted by the variant. */
+/* A compact button inside a card or a row (Fulfil, Dismiss, Send): the compact touch target, a smaller word and edge (CR-0014). */
+.btn--sm {
+  min-width: var(--touch-sm);
+  min-height: var(--touch-sm);
+  padding: 0 var(--sp-3);
+  border-bottom-width: 4px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-md);
+}
+
+.btn--sm:active {
+  border-bottom-width: 2px;
+  margin-top: 2px;
+}
+
+/* A round icon button (close): the compact touch target; the glyph is its background, tinted by the variant. */
 .btn--round {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
+  width: var(--touch-sm);
+  height: var(--touch-sm);
+  min-width: var(--touch-sm);
+  min-height: var(--touch-sm);
   padding: 0;
-  border-width: 3px;
-  border-radius: 22px;
+  border-width: 2px;
+  border-bottom-width: 3px;
+  border-radius: 16px;
   border-color: var(--c-wood);
   background-color: var(--c-card);
   -unity-background-image-tint-color: var(--c-wood-shadow);
@@ -315,6 +333,11 @@
   background-repeat: no-repeat no-repeat;
   background-position-x: center;
   background-position-y: center;
+}
+
+/* The glyph of a round button is smaller, so it keeps a margin inside the 32 unit circle. */
+.btn--round.glyph {
+  background-size: 18px 18px;
 }
 
 .glyph-close {
@@ -347,8 +370,8 @@
 
 /* A dock button with a picture on its left: the icon is set by USS (Build, Research). */
 .btn--dock {
-  padding-left: 46px;
-  background-size: 38px 38px;
+  padding-left: 40px;
+  background-size: 30px 30px;
   background-repeat: no-repeat no-repeat;
   background-position-x: left 6px;
   background-position-y: center;
@@ -358,9 +381,9 @@
 
 /* A portrait dock button is a third of the dock (M1-05): a smaller icon and word, so "Research" fits 120 units. */
 .portrait .btn--dock {
-  padding-left: 36px;
+  padding-left: 32px;
   padding-right: var(--sp-1);
-  background-size: 28px 28px;
+  background-size: 24px 24px;
   background-position-x: left 5px;
   font-size: var(--font-md);
 }

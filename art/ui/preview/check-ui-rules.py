@@ -1,6 +1,6 @@
 """Checks visual v2's UI files against the rules the client's EditMode tests read from the files as text, so a broken rule shows up before
 anyone opens Unity: SharedLookTests (Common.uss imported, no colour or font-size literal in a screen stylesheet, every token defined, every
-button a .btn, a touch target of at least 48), MobileLayoutTests (one scroll direction, wide panels can shrink, the portrait HUD and dock
+button a .btn, touch targets of 40 and 32 and no button size under 32, CR-0014), MobileLayoutTests (one scroll direction, wide panels can shrink, the portrait HUD and dock
 tokens) and the layout tests (every element name and type the views look up, the hidden classes, the pointer rules). It reads the names
 from the C# views of the Unity project, so a renamed element fails here too.
 
@@ -81,8 +81,39 @@ if buttons < 13:
     fail(f"only {buttons} buttons")
 common = no_comments(read("Common.uss"))
 touch = re.search(r"--touch\s*:\s*(\d+)px", common)
-if not touch or int(touch.group(1)) < 48:
-    fail("--touch is below 48")
+if not touch or int(touch.group(1)) != 40:
+    fail("--touch is not 40 (CR-0014)")
+touch_sm = re.search(r"--touch-sm\s*:\s*(\d+)px", common)
+if not touch_sm or int(touch_sm.group(1)) != 32:
+    fail("--touch-sm is not 32 (CR-0014)")
+floor = int(touch_sm.group(1)) if touch_sm else 32
+# The classes a layout puts on a button (not the shared btn and glyph ones): every pixel size a screen stylesheet gives them is at least the floor.
+button_classes = set()
+for n in files(".uxml"):
+    for cls in re.findall(r'<ui:Button\b[^>]*\bclass="([^"]*)"', read(n)):
+        button_classes.update(c for c in cls.split() if not c.startswith(("btn", "glyph")))
+# The buttons a view makes in C# (var send = new Button(...); send.AddToClassList("orders-good-send")).
+for root, _, names in os.walk(CODE):
+    for name in names:
+        if not name.endswith(".cs"):
+            continue
+        code = open(os.path.join(root, name), encoding="utf-8").read()
+        for var in re.findall(r"\b(?:var|Button)\s+(\w+)\s*=\s*new\s+Button\b", code):
+            for c in re.findall(r"\b" + re.escape(var) + r'\.AddToClassList\("([^"]+)"\)', code):
+                if not c.startswith(("btn", "glyph")):
+                    button_classes.add(c)
+if "orders-good-send" not in button_classes:
+    fail("the buttons made in C# were not read")
+for n in files(".uss"):
+    if n == "Common.uss":
+        continue
+    for selector, body in re.findall(r"([^{}]+)\{([^}]*)\}", no_comments(read(n))):
+        last = [part.strip().split(" ")[-1] for part in selector.split(",")]
+        if not any(c in button_classes for part in last for c in re.findall(r"\.([a-z0-9_-]+)", part)):
+            continue
+        for size in re.findall(r"(?<![-\w])((?:min-)?(?:width|height)\s*:\s*(\d+)px)", body):
+            if int(size[1]) < floor:
+                fail(f"{n} {selector.strip()}: {size[0]} is under the compact touch target {floor}")
 btn = re.search(r"\.btn\s*\{([^}]*)\}", common)
 if not btn or "min-height: var(--touch)" not in btn.group(1) or "min-width: var(--touch)" not in btn.group(1):
     fail(".btn is not at least the touch target")
