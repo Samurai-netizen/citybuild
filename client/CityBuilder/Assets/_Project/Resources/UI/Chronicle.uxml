@@ -2,21 +2,24 @@
   <!-- The Chronicle that ChronicleScreen shows (M1-04): the goal tracker under the HUD on the left (the first unfinished goal of the open
        chapter, its progress and a badge with the rewards ready to claim) is the button that opens a parchment sheet with the chapters, each
        with its title and status and, once opened, its goals (ChronicleGoal.uxml is one goal; ChronicleScreen makes one per goal). The sheet
-       scrolls up and down only (OD-17). Placeholder look (flat cards) until AR-M1-04's pictures arrive. Style: Common.uss and Chronicle.uss. -->
+       scrolls up and down only (OD-17). Placeholder look (flat cards) until AR-M1-04's pictures arrive. On the kit (CR-0014-T2): a layer, the
+       sheet header, the tracker's count the inline badge, hidden by the kit's hidden. Style: Common.uss and Chronicle.uss. -->
   <Style src="Common.uss" />
   <Style src="Chronicle.uss" />
-  <ui:VisualElement name="chronicle-root" class="chronicle-root" picking-mode="Ignore">
+  <ui:VisualElement name="chronicle-root" class="layer chronicle-root" picking-mode="Ignore">
     <ui:Button name="chronicle-tracker" class="chronicle-tracker btn btn--quiet">
       <ui:VisualElement class="chronicle-tracker-words" picking-mode="Ignore">
         <ui:Label name="chronicle-tracker-title" class="chronicle-tracker-title" picking-mode="Ignore" />
         <ui:Label name="chronicle-tracker-progress" class="chronicle-tracker-progress t-small" picking-mode="Ignore" />
       </ui:VisualElement>
-      <ui:Label name="chronicle-tracker-badge" class="chronicle-tracker-badge" picking-mode="Ignore" />
+      <ui:Label name="chronicle-tracker-badge" class="badge badge--inline" picking-mode="Ignore" />
     </ui:Button>
-    <ui:VisualElement name="chronicle-panel" class="chronicle-panel panel-parchment chronicle-panel--hidden">
-      <ui:VisualElement class="chronicle-header">
-        <ui:Label name="chronicle-title" class="chronicle-title t-title" />
-        <ui:Button name="chronicle-close" class="chronicle-close btn btn--round glyph glyph-close" text="" />
+    <ui:VisualElement name="chronicle-panel" class="chronicle-panel panel-parchment hidden">
+      <ui:VisualElement class="sheet-header">
+        <ui:VisualElement class="sheet-header__title">
+          <ui:Label name="chronicle-title" class="t-heading" />
+        </ui:VisualElement>
+        <ui:Button name="chronicle-close" class="btn btn--round glyph glyph-close" text="" />
       </ui:VisualElement>
       <ui:ScrollView name="chronicle-scroll" class="chronicle-scroll themed-scroll" mode="Vertical">
         <ui:VisualElement name="chronicle-chapters" class="chronicle-chapters" />
