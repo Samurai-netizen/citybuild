@@ -246,6 +246,96 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             }
         }
 
+        /// <summary>The stems of the kit's classes (CR-0014): a class that is one of them, or starts with one and a dash, belongs to <c>Common.uss</c>.</summary>
+        private static readonly string[] KitStems = { "btn", "t", "panel", "sheet", "box", "chip", "ribbon", "scrim", "divider", "glyph", "themed-scroll" };
+
+        /// <summary>
+        /// Every class with a kit stem that a layout or a view uses is defined in <c>Common.uss</c>, so no screen uses a shared class that draws as
+        /// nothing (before CR-0014, <c>btn--secondary</c> was used on twelve buttons and defined nowhere).
+        /// </summary>
+        [Test]
+        public void EveryKitClassUsed_IsDefinedInTheSharedStylesheet()
+        {
+            var defined = new HashSet<string>();
+            foreach (Match css in Regex.Matches(Regex.Replace(WithoutComments(Read(CommonFile)), @"\{[^}]*\}", "{}"), @"\.([a-zA-Z0-9_-]+)"))
+            {
+                defined.Add(css.Groups[1].Value);
+            }
+
+            var used = new SortedSet<string>();
+            foreach (string name in Files(".uxml"))
+            {
+                foreach (Match attribute in Regex.Matches(Read(name), @"\bclass=""([^""]*)"""))
+                {
+                    used.UnionWith(attribute.Groups[1].Value.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries));
+                }
+            }
+
+            string presentation = Path.Combine(Application.dataPath, "_Project", "Presentation");
+            foreach (string path in Directory.GetFiles(presentation, "*.cs", SearchOption.AllDirectories))
+            {
+                foreach (Match call in Regex.Matches(File.ReadAllText(path), @"\b(?:AddToClassList|EnableInClassList)\(""([^""]+)"""))
+                {
+                    used.Add(call.Groups[1].Value);
+                }
+            }
+
+            int kitClasses = 0;
+            foreach (string css in used)
+            {
+                if (!IsKitClass(css))
+                {
+                    continue;
+                }
+
+                kitClasses++;
+                Assert.That(defined, Does.Contain(css), css + " is a kit class that Common.uss does not define");
+            }
+
+            Assert.That(kitClasses, Is.GreaterThan(15));
+        }
+
+        /// <summary>Whether a class belongs to the kit: it is a kit stem, or a stem followed by a dash (<c>btn--sm</c>, <c>t-title</c>).</summary>
+        private static bool IsKitClass(string css)
+        {
+            foreach (string stem in KitStems)
+            {
+                if (css == stem || css.StartsWith(stem + "-"))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// The pixel sizes (width, height and their min and max) that each screen stylesheet still writes of its own on 2026-12-07; CR-0014-T2 moves
+        /// them to the kit's tokens, lowering each count to zero. A count may only go down.
+        /// </summary>
+        private static readonly Dictionary<string, int> SizeLiteralsLeft = new Dictionary<string, int>
+        {
+            ["BuildMenu.uss"] = 8, ["Chronicle.uss"] = 3, ["ConnectionBanner.uss"] = 3, ["ConnectionStatus.uss"] = 0, ["FatalError.uss"] = 0,
+            ["Hud.uss"] = 16, ["Inspector.uss"] = 4, ["Orders.uss"] = 9, ["PlacementBar.uss"] = 1, ["ReenergizePrompt.uss"] = 1,
+            ["Research.uss"] = 8, ["RoadBar.uss"] = 0, ["RouteEditor.uss"] = 6, ["Toasts.uss"] = 1, ["TripBar.uss"] = 0, ["WelcomeBack.uss"] = 1,
+        };
+
+        /// <summary>
+        /// A screen stylesheet writes no more pixel sizes of its own than it had when the kit came (CR-0014): a new screen and a new rule take their
+        /// sizes from the tokens of <c>Common.uss</c>, as they take their colours. A new stylesheet starts at zero.
+        /// </summary>
+        [Test]
+        public void ScreenStylesheets_WriteNoNewSizeLiteral()
+        {
+            var literal = new Regex(@"(?<![-\w])(?:min-|max-)?(?:width|height)\s*:\s*\d+px");
+            foreach (string name in ScreenStylesheets())
+            {
+                int count = literal.Matches(WithoutComments(Read(name))).Count;
+                int allowed = SizeLiteralsLeft.TryGetValue(name, out int left) ? left : 0;
+                Assert.That(count, Is.LessThanOrEqualTo(allowed), name + " writes " + count + " pixel sizes; use a size token of Common.uss");
+            }
+        }
+
         /// <summary>Whether a selector's last part (the element the rule styles) names one of the classes.</summary>
         private static bool SelectsAny(string selector, HashSet<string> classes)
         {
