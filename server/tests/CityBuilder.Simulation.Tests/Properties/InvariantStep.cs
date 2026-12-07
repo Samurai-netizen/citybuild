@@ -46,7 +46,7 @@ internal enum Invariant
     /// Nothing is orphaned (M1-06): every trip, delivery line, courier, route stop and load names buildings that exist, and a placed decoration
     /// shares its tile with no building or road.
     /// </summary>
-    NoOrphans = 18,
+    NoOrphans = 23,
 }
 
 /// <summary>

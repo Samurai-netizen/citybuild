@@ -15,7 +15,9 @@
 | Building levels | 1–3; level 3 needs a research (`MaxLevelBonus`), except the Town Hall (3 from the start) |
 | Terrain needs | `woodcutter`: a forest tile beside it · `quarry`: a rock tile beside it · `farm`: stands on fertile soil (`22`, G43) |
 | Reference prices (coins per unit, for orders, `29` → Orders) | logs 2 · planks 5 · stone 3 · cut_stone 9 · grain 2 · flour 5 · bread 8 |
-| Demolish refund / cancel research refund | 500 ‰ of the coins paid / 500 ‰ of the coins paid (rounded down; G39, G41) |
+| Demolish refund / cancel research refund | 500 ‰ of the coins paid / 500 ‰ of the coins paid (rounded down; G39, G41); content `rules.demolishRefundPermille`, `rules.cancelResearchRefundPermille` |
+| Town name (M1-06) | 3–24 characters: letters, digits, single spaces, hyphens, apostrophes; deny list in content `townName.deny` (`22` → Ownership) |
+| Move | free (`22` → Ownership); the Town Hall can't be demolished (`demolishable: false`) |
 | Everything else | as `23` → Global rules (walking, trips, routes, amount presets, minimum cycle, max labor reduction) |
 
 ## Items

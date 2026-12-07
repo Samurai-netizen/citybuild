@@ -62,7 +62,7 @@ internal sealed class InvariantChecks
     }
 
     /// <summary>
-    /// Invariant 18 (M1-06): every trip's source and target, every line's station, source and target, every courier's station, every route's
+    /// Invariant 23 (M1-06): every trip's source and target, every line's station, source and target, every courier's station, every route's
     /// station and stops and every load's origin is a building of the city; a placed decoration's tile holds no building or road.
     /// </summary>
     private static string? Orphans(CityState city)

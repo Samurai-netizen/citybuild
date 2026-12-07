@@ -197,6 +197,15 @@ table. Decisions: build log `docs/build-log/2026/2026-10-19-06-M0-16.md`, decisi
 - **Settlement:** `OrderBoardSource`, the last event source of `Advance`: the board opens at the second the first order building is
   finished, slots refill at their second, a caravan arrives at each day start.
 
+### Town management (M1-06)
+- **Content:** `GameRules.DemolishRefundPermille`, `.CancelResearchRefundPermille` (0 when left out), `BuildingDefinition.Demolishable`,
+  `GameContent.TownName` (`TownNameDefinition`: `MinLength`, `MaxLength`, `Deny`; null without the `townName` section). Content rule 19.
+- **State:** `CityState.PlacedDecorations` (`PlacedDecoration`: id, tile; one per tile), `TryGetDecorationAt`, `TileContent.Decoration`;
+  `Building.X`/`Y` change with a move; `ChronicleState.TownNamed` is set by `NameTown`.
+- **Rules:** `CityRules.MoveBuilding`, `.DemolishBuilding` (its preview and effect in `Rules.Demolition`, `DemolitionPreview` for the
+  client's confirmation), `.CancelResearch`, `.NameTown`; `DecorationRules.PlaceDecoration`, `.PutAwayDecoration`; `TownNameRules.Check`
+  (`TownNameError`), the same on the server and in the client. A placed decoration is crossed like a building (`Map.PathFinder`).
+
 ## Rules and invariants
 `.claude/rules/simulation.md` is the binding list (integers only, `CeilDiv` for durations, no `DateTime` or randomness, no iteration
 order that matters, `checked` arithmetic, results instead of exceptions for business rules). What is specific to this module:
@@ -358,6 +367,9 @@ too, but guards the Unity client's asmdefs and manifest, not the engine (see `do
 - Merchant orders (M1-05): `ContentOrderTests` (rule 18, the section's values), `Era1OrdersTests` (the Era I tables and a day at the
   fastest pace per tier), `Rules/OrderGeneratorTests` (fixed vectors, unlocked goods, ranges, band, tiers, no repeat, caravan, day start),
   `Settlement/OrderBoardAdvanceTests` (opening, refills, caravans, split invariance).
+- Town management (M1-06): `Rules/DemolishBuildingTests`, `MoveBuildingTests`, `DecorationTests`, `CancelResearchTests`, `TownNameTests`
+  (also content rule 19 and the `townNamed` check); `Properties/TownManagementPropertyTests` (histories with moves, demolitions and cancels
+  keep every invariant, invariant 23 "nothing orphaned" in `InvariantChecks`).
 
 ## Known limitations
 - The `.meta` files that Unity writes for this mutable local package are committed (M0-04, `09`); a new source file or folder needs its `.meta`
@@ -370,4 +382,4 @@ too, but guards the Unity client's asmdefs and manifest, not the engine (see `do
   depend on `Dictionary` or `HashSet` order (`04` §9).
 - Content error messages are English text for content authors; only `ContentErrorCode` and `Path` are stable.
 
-Last updated: M1-05
+Last updated: M1-06

@@ -5,7 +5,7 @@ namespace CityBuilder.Simulation.Tests.Properties;
 /// <summary>
 /// The acceptance property of M1-06: histories that also move and demolish buildings and cancel research (<see cref="CityGenerator.Generate"/>
 /// with town management) keep every invariant of <c>04</c> section 10 on every step, and leave no worker, courier or good orphaned (invariant
-/// 18). Fewer seeds than the plain property run: each history is replayed step by step.
+/// 23). Fewer seeds than the plain property run: each history is replayed step by step.
 /// </summary>
 /// <param name="output">Receives how many moves, demolitions and cancellations the seeds applied.</param>
 public sealed class TownManagementPropertyTests(ITestOutputHelper output)

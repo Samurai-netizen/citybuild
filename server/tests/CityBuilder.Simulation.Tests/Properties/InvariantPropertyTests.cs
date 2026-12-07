@@ -89,7 +89,7 @@ public sealed class InvariantPropertyTests(ITestOutputHelper output)
     public void Observe_EveryStep_StartsQueuedOrdersInOrderWhenABuilderFrees(string contentName) =>
         Holds(contentName, Invariant.BuilderQueue);
 
-    /// <summary>Invariant 18 (M1-06): no trip, line, courier, route stop or load names a missing building.</summary>
+    /// <summary>Invariant 23 (M1-06): no trip, line, courier, route stop or load names a missing building.</summary>
     /// <param name="contentName">The content the seeds run with.</param>
     [Theory]
     [MemberData(nameof(PropertyContent.Names), MemberType = typeof(PropertyContent))]

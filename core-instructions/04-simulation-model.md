@@ -146,6 +146,12 @@ once per advance and kept (§17).
 | ClaimGoalReward(goal) | a goal of the content's Chronicle (`UNKNOWN_GOAL`), completed (`GOAL_NOT_COMPLETED`: open, or of a chapter not opened yet), not claimed (`GOAL_ALREADY_CLAIMED`) (M1-04, §20) | the goal is claimed at the clock; its coins go into the purse (named as refunded currency, the ledger's `REWARD_GOAL`), its decoration, if any, into the owned decorations; nothing is paid |
 | FulfilOrder(building, slot, number) | the slot holds the order with that number (`ORDER_NOT_FOUND`), the building is a finished building of the content's order building, the Trading Post (`ORDER_BUILDING_MISSING`), not paused (`ORDER_BUILDING_PAUSED`), its store holds every good of the order (`ORDER_GOODS_SHORT`) (M1-05, §21) | the goods leave that store (spent), the price goes into the purse (named as refunded currency, the ledger's `ORDER_PAYMENT`; the goods are `ORDER_GOODS`), the slot is empty until the clock plus the open chapter's tier's refill wait, the Chronicle counts one order fulfilled |
 | FulfilCaravan(building, number) | the caravan in town has that number (`ORDER_NOT_FOUND`), then the building checks of FulfilOrder (M1-05, §21) | as FulfilOrder; its decoration, if any, goes into the owned decorations, the caravan leaves (the next one keeps its day start) and the Chronicle counts one caravan fulfilled |
+| MoveBuilding(building, x, y) (M1-06) | exists (`BUILDING_NOT_FOUND`), not Constructing, Queued or Upgrading (`BUILDING_BUSY`), then the tile checks of PlaceBuilding: in bounds (`OUT_OF_BOUNDS`), terrain and site (`TERRAIN_BLOCKED`, `NEEDS_…`), open land (`LAND_CLOSED`), no building (its own tile included), road or decoration (`TILE_OCCUPIED`) | the building stands on the new tile with its level, store, workers, cycle, pause and projects; nothing is paid. Walks under way keep their arrival; every later walk uses the new tile (§17) |
+| DemolishBuilding(building, confirmLoss) (M1-06) | exists (`BUILDING_NOT_FOUND`), finished and not Upgrading, without an upgrade waiting or queued (`BUILDING_BUSY`), its type `demolishable` (`NOT_DEMOLISHABLE`: the Town Hall), a house's workers ≤ the free workers (`INSUFFICIENT_WORKERS`), the science building with no research in the slot (`RESEARCH_IN_PROGRESS`), a station's couriers' loads all fit back (`COURIER_BUSY`), nothing lost or `confirmLoss` (`GOODS_INSIDE`) | `demolishRefundPermille` of the coins paid (its cost's and each upgrade's coins up to its level, rounded down) go into the purse (refunded). Lost (spent): its store, a running cycle's inputs (refunded first), the loads of trips from it, what trips to it can't put back into their sources, courier loads taken from it. Trips naming it end (a trip to it puts its load back at once); lines naming it go; route stops at it go (a route left with < 2 stops or one building twice in a row is cleared); a courier whose work changed stops working (§19); a station's couriers give their loads back and go with its routes and lines; its workers are free |
+| PlaceDecoration(decoration, x, y) (M1-06) | known (`UNKNOWN_DECORATION`), one owned and not placed (`DECORATION_NOT_OWNED`), in bounds (`OUT_OF_BOUNDS`), grass or fertile soil (`TERRAIN_BLOCKED`), open land (`LAND_CLOSED`), the tile free of buildings, roads and decorations (`TILE_OCCUPIED`) | one owned decoration stands on the tile; nothing is paid. It produces nothing, needs no workers and is crossed like a building (§17) |
+| PutAwayDecoration(x, y) (M1-06) | a decoration stands there (`DECORATION_NOT_FOUND`) | it leaves the tile and is owned again; nothing is paid |
+| CancelResearch(research) (M1-06) | the slot holds that research (`RESEARCH_NOT_RUNNING`) | `cancelResearchRefundPermille` of its cost's coins (rounded down) go into the purse (refunded); goods already delivered stay spent; the slot is free at once |
+| NameTown (M1-06) | — (the server checks the name first: `TownNameRules`, `05`) | the town is named for the Chronicle's `townNamed` goal; the text is the server's |
 | DismissOrder(slot, number) | the slot holds the order with that number (`ORDER_NOT_FOUND`) (M1-05, §21) | the slot is empty until the clock plus the refill wait; nothing is paid, moved or counted. The caravan can't be dismissed |
 
 **Starting an upgrade** (at once, or when its last good arrives): a running cycle (frozen or not) ends without output and its inputs go back
@@ -205,6 +211,8 @@ frozen cycle counts as running (its inputs are refunded). Workers on a house, a 
     the seed, its number and the city at its second.
 22. **Orders inside the content:** an order asks only for goods the city can make, each amount inside its tier's range and at most the
     largest finished order store's limit, at a price inside its band; no card repeats within its tier's order space.
+23. **Nothing orphaned** (M1-06): every trip, delivery line, courier, route stop and load names buildings the city has, after any sequence
+    of placing, moving and demolishing; a placed decoration shares its tile with no building or road.
 
 Which tests hold each invariant, error code and threat: `docs/testing/COVERAGE-MATRIX.md` (M0-81).
 
@@ -289,7 +297,11 @@ The **graph rules** (M0-70) run only when every rule above passed, so they never
     item, research node and decoration a goal names exists (`UnknownReference`); a count and a `minLevel` are > 0 (`NotPositive`), coins ≥ 0;
     and something can satisfy every goal (`GoalUnreachable`): a level ≤ the type's last level, a count ≤ its `maxPerCity`, an item some
     recipe makes, a bridge only with a `bridge`, a route only with a courier station, a type at the level for `everyTypeAtLevel`. A name,
-    orders and caravans are not checked until M1-06 and M1-05 build what meets them.
+    orders and caravans are not checked until M1-06 and M1-05 build what meets them. A `townNamed` goal needs the `townName` section
+    (`GoalUnreachable`, M1-06).
+19. **Town management** (M1-06): `rules.demolishRefundPermille` and `rules.cancelResearchRefundPermille` are optional, 0..1000 (absent: 0);
+    a building's `demolishable` is optional (absent: true); the optional `townName` section has `minLength` > 0 (`NotPositive`),
+    `maxLength` from `minLength` to 40 (`InvalidValue`) and a `deny` list of lower-case words (`InvalidValue`).
 18. **Merchant orders** (M1-05, §21): optional (`orders`); checked with the graph rules. The order building, every good, merchant and
     decoration named exists (`UnknownReference`); a good is not the currency (`InvalidCurrencyUse`); merchant ids are unique, and so are a
     tier's merchants (`DuplicateId`); a reference price is ≥ 1 (`NotPositive`); a good is in one merchant's kind only and has a price, the
@@ -334,7 +346,8 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
 - A new city has coins only (CR-0008 D2); the science building is one per city (§14 rule 10).
 
 ## 17. The map: tiles, roads and walks (CR-0008)
-- A tile holds nothing, a building or a **road** (with a level). Roads are built, upgraded and removed by mutations (§8), never on a building.
+- A tile holds nothing, a building, a **road** (with a level) or a placed **decoration** (M1-06). Roads are built, upgraded and removed by
+  mutations (§8), never on a building or a decoration. A decoration's tile counts as a building's for walks (a crossing).
 - **Tile time** (milliseconds, content): a road tile its level's time; another building's tile `CeilDiv(ground × 1000, crossingSpeedPermille)`
   (25 s at 20 %, a **crossing**); every other tile, and the walk's own start and end buildings, the ground time (5 s).
 - A **walk** steps from tile centre to tile centre in four directions (every turn 90°), inside the grid. A step costs half of the tile it
