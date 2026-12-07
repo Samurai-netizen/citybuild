@@ -241,7 +241,7 @@ internal static class ContentFixture
     /// </summary>
     public static void AddChronicle(GameContentData data)
     {
-        data.TownName = new TownNameData { MinLength = 3, MaxLength = 12, Deny = ["admin"] };
+        data.TownName = new TownNameData { MinLength = 3, MaxLength = 12, Deny = ["admin"], DefaultName = "Newford" };
         data.Decorations =
         [
             new DecorationData { Id = "lamp", Name = "Lamp" },

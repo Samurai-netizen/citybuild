@@ -55,16 +55,50 @@ public sealed class TownNameTests
     [Fact]
     public void Check_ContentWithoutRules_IsUnavailable() => Assert.Equal(TownNameError.Unavailable, TownNameRules.Check(TestContent, "Newford"));
 
-    /// <summary>Naming the town marks it named (the Chronicle's <c>townNamed</c> goal); again is Ok.</summary>
+    /// <summary>Naming the town keeps the name in the city and marks it named (the Chronicle's <c>townNamed</c> goal); naming it again is Ok.</summary>
     [Fact]
-    public void NameTown_MarksTheTownNamed()
+    public void NameTown_ValidName_KeepsTheNameAndMarksTheTownNamed()
     {
         CityState city = City();
 
-        RulesAssert.Ok(CityRules.NameTown(city));
-        RulesAssert.Ok(CityRules.NameTown(city));
+        RulesAssert.Ok(CityRules.NameTown(city, ChronicleContent, "Ashby"));
+        RulesAssert.Ok(CityRules.NameTown(city, ChronicleContent, "Newford"));
 
+        Assert.Equal("Newford", city.TownName);
         Assert.True(city.Chronicle.TownNamed);
+    }
+
+    /// <summary>A name the rules refuse is <c>INVALID_ARGUMENT</c> in the engine (the server refuses it before the lock) and changes nothing.</summary>
+    [Fact]
+    public void NameTown_RefusedName_IsInvalidArgumentAndChangesNothing()
+    {
+        CityState city = City();
+
+        RulesAssert.Rejected(MutationErrorCode.InvalidArgument, city, c => CityRules.NameTown(c, ChronicleContent, "admin town"));
+
+        Assert.Null(city.TownName);
+        Assert.False(city.Chronicle.TownNamed);
+    }
+
+    /// <summary>A restored city keeps its name; a new city has none, so it shows the content's default.</summary>
+    [Fact]
+    public void CityState_TownName_IsRestored()
+    {
+        var restored = new CityState(0, 1, 1, 0, [], [], null, townName: "Newford");
+
+        Assert.Equal("Newford", restored.TownName);
+        Assert.Null(City().TownName);
+    }
+
+    /// <summary>The content's default name is read, and a default the town-name rules refuse is refused.</summary>
+    [Fact]
+    public void Content_DefaultName_IsReadAndMustPassTheRules()
+    {
+        Assert.Equal("Newford", ChronicleContent.TownName!.DefaultName);
+        ContentAssert.SingleError(
+            ContentFixture.ValidWith(data => data.TownName = new TownNameData { MinLength = 3, MaxLength = 12, Deny = ["admin"], DefaultName = "Admintown" }),
+            ContentErrorCode.InvalidValue,
+            "townName.defaultName");
     }
 
     /// <summary>The content reads the town-name section; a minimum above the maximum or below 1 is refused.</summary>
@@ -73,11 +107,11 @@ public sealed class TownNameTests
     {
         Assert.Equal((3, 12, "admin"), (ChronicleContent.TownName!.MinLength, ChronicleContent.TownName.MaxLength, string.Join(",", ChronicleContent.TownName.Deny)));
         ContentAssert.SingleError(
-            ContentFixture.ValidWith(data => data.TownName = new TownNameData { MinLength = 5, MaxLength = 4, Deny = [] }),
+            ContentFixture.ValidWith(data => data.TownName = new TownNameData { MinLength = 5, MaxLength = 4, Deny = [], DefaultName = "Newford" }),
             ContentErrorCode.InvalidValue,
             "townName.maxLength");
         ContentAssert.SingleError(
-            ContentFixture.ValidWith(data => data.TownName = new TownNameData { MinLength = 0, MaxLength = 4, Deny = [] }),
+            ContentFixture.ValidWith(data => data.TownName = new TownNameData { MinLength = 0, MaxLength = 4, Deny = [], DefaultName = "Abc" }),
             ContentErrorCode.NotPositive,
             "townName.minLength");
     }
