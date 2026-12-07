@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
 using CityBuilder.Client.Presentation.Orders;
+using CityBuilder.Client.Presentation.Ui;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -34,7 +35,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             VisualElement screen = Layout("UI/Orders");
             VisualElement card = Layout("UI/OrderCard");
 
-            foreach (string name in new[] { OrdersScreen.RootName, OrdersScreen.PanelName, OrdersScreen.CardsName, OrdersScreen.RowName })
+            foreach (string name in new[] { OrdersScreen.RootName, OrdersScreen.PanelName, OrdersScreen.CardsName, OrdersScreen.RowName, OrdersScreen.ClosedStateName })
             {
                 Assert.That(screen.Q<VisualElement>(name), Is.Not.Null, name);
             }
@@ -44,7 +45,57 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
                 Assert.That(card.Q<VisualElement>(name), Is.Not.Null, name);
             }
 
-            Assert.That(screen.Q<VisualElement>(OrdersScreen.PanelName).ClassListContains("orders-panel--hidden"), Is.True);
+            Assert.That(screen.Q<VisualElement>(OrdersScreen.PanelName).ClassListContains(UiKit.Hidden), Is.True);
+        }
+
+        /// <summary>
+        /// The board is a kit layer with a parchment sheet whose header is the kit's sheet header (CR-0014-T2): the title and the next caravan's
+        /// countdown as the header's title, then the round close button.
+        /// </summary>
+        [Test]
+        public void Sheet_IsAKitLayer_WithTheKitsSheetHeader()
+        {
+            VisualElement screen = Layout("UI/Orders");
+
+            Assert.That(screen.Q<VisualElement>(OrdersScreen.RootName).ClassListContains("layer"), Is.True);
+            Assert.That(screen.Q<VisualElement>(OrdersScreen.PanelName).ClassListContains("panel-parchment"), Is.True);
+            Button close = screen.Q<Button>(OrdersScreen.CloseName);
+            Assert.That(close.ClassListContains("btn--round") && close.ClassListContains("glyph-close"), Is.True);
+            Assert.That(close.parent.ClassListContains("sheet-header"), Is.True, "the close button is not in a sheet header");
+            Assert.That(screen.Q<Label>(OrdersScreen.TitleName).parent.ClassListContains("sheet-header__title"), Is.True);
+        }
+
+        /// <summary>A closed board says so in the kit's empty state, which starts hidden (the screen shows it while the board is closed).</summary>
+        [Test]
+        public void ClosedBoard_IsTheKitsEmptyState()
+        {
+            VisualElement state = Layout("UI/Orders").Q<VisualElement>(OrdersScreen.ClosedStateName);
+
+            Assert.That(state.ClassListContains("empty-state") && state.ClassListContains(UiKit.Hidden), Is.True);
+            Assert.That(state.Q<Label>(OrdersScreen.ClosedName), Is.Not.Null);
+        }
+
+        /// <summary>
+        /// A card is the kit's card: the merchant in the card's head with the portrait at the card's icon size, Fulfil and Dismiss compact buttons
+        /// with a picture in the card's actions, and the note the kit's error text.
+        /// </summary>
+        [Test]
+        public void Card_IsTheKitsCard_WithCompactFulfilAndDismiss()
+        {
+            VisualElement card = Layout("UI/OrderCard");
+
+            Assert.That(card.Q<VisualElement>(OrdersScreen.CardName).ClassListContains("card"), Is.True);
+            VisualElement portrait = card.Q<VisualElement>(OrdersScreen.CardPortraitName);
+            Assert.That(portrait.ClassListContains("icon-lg") && portrait.parent.ClassListContains("card__head"), Is.True);
+            foreach (string name in new[] { OrdersScreen.CardFulfilName, OrdersScreen.CardDismissName })
+            {
+                Button button = card.Q<Button>(name);
+                Assert.That(button.ClassListContains("btn--sm") && button.ClassListContains("btn--picture"), Is.True, name);
+                Assert.That(button.parent.ClassListContains("card__actions"), Is.True, name);
+            }
+
+            Assert.That(card.Q<Button>(OrdersScreen.CardDismissName).ClassListContains("btn--quiet"), Is.True);
+            Assert.That(card.Q<Label>(OrdersScreen.CardNoteName).ClassListContains("t-error"), Is.True);
         }
 
         /// <summary>
@@ -64,11 +115,16 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             Assert.That(Rule("Orders.uss", ".orders-toggle"), Does.Contain("width: var(--dock-width)"));
         }
 
-        /// <summary>The badge sits on the Orders button's corner, out of the flow, so it never lies over the button's word.</summary>
+        /// <summary>
+        /// The badge is the kit's badge, which sits on the button's corner, out of the flow, so it never lies over the button's word (CR-0014-T2:
+        /// the same requirement, now on the kit's class).
+        /// </summary>
         [Test]
-        public void Badge_SitsOnTheButtonsCorner()
+        public void Badge_IsTheKitsBadge_OnTheButtonsCorner()
         {
-            string badge = Rule("Orders.uss", ".orders-badge");
+            VisualElement badgeElement = Layout("UI/Orders").Q<Label>(OrdersScreen.BadgeName);
+            Assert.That(badgeElement.ClassListContains("badge") && badgeElement.parent.name == OrdersScreen.ToggleName, Is.True);
+            string badge = Rule("Common.uss", ".badge");
 
             Assert.That(badge, Does.Contain("position: absolute"));
             Assert.That(badge, Does.Contain("top:").And.Contain("right:"));

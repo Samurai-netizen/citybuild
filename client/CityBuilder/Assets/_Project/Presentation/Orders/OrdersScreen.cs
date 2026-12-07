@@ -61,6 +61,9 @@ namespace CityBuilder.Client.Presentation.Orders
         /// <summary>The name of the closed board's words.</summary>
         public const string ClosedName = "orders-closed";
 
+        /// <summary>The name of the kit's empty state around the closed board's words, shown while the board is closed.</summary>
+        public const string ClosedStateName = "orders-closed-state";
+
         /// <summary>The name of the next caravan's countdown.</summary>
         public const string NextCaravanName = "orders-next-caravan";
 

@@ -48,6 +48,15 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Orders
             Assert.That(first.Goods.Select(good => good.Text), Is.EqualTo(new[] { "20 / 15 Logs", "10 / 17 Planks" }));
         }
 
+        /// <summary>A goods row shows the good's name and its amount held against asked apart (the kit's goods row, CR-0014-T2).</summary>
+        [Test]
+        public void Create_OpenBoard_EachGoodHasItsNameAndAmountApart()
+        {
+            OrderBoardModel board = Create(Board(), City(TradingPost(Post, logs: 20, planks: 10)));
+
+            Assert.That(board.Slots[0].Goods.Select(good => (good.Name, good.AmountText)), Is.EqualTo(new[] { ("Logs", "20 / 15"), ("Planks", "10 / 17") }));
+        }
+
         /// <summary>
         /// Fulfil works only for a card whose every good the store holds; a short card says which good is missing, and only the missing good
         /// offers "send goods" to the Trading Post.

@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Collections.Generic;
 using CityBuilder.Client.Core;
 using CityBuilder.Client.Presentation.Ui;
 using UnityEngine;
@@ -86,6 +87,9 @@ namespace CityBuilder.Client.Presentation.Inspector
 
         /// <summary>The USS class of a delivery line's Cancel button.</summary>
         public const string QueueCancelClass = "inspector-queue-cancel";
+
+        /// <summary>Every class of a delivery line's Cancel button: a compact quiet kit button in the line's row.</summary>
+        public static readonly IReadOnlyList<string> QueueCancelClasses = new[] { "btn", "btn--quiet", QueueCancelClass };
 
         /// <summary>The USS class of a courier's Cancel all button.</summary>
         public const string QueueCancelAllClass = "inspector-queue-cancel-all";
