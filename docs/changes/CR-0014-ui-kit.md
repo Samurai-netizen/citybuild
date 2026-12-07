@@ -113,8 +113,8 @@ Split by `16` (approved with the CR):
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0014-T1 | The kit: size tokens and 40 / 32 touch sizes, `btn--secondary`, the components and templates, the tests, the kit page, `KitGallery` | O | In review |
-| CR-0014-T2 | Every existing screen moved onto the kit (one screen per step), size literals gone, [MANUAL] owner look | S | Todo |
+| CR-0014-T1 | The kit: size tokens and 40 / 32 touch sizes, `btn--secondary`, the components and templates, the tests, the kit page, `KitGallery` | O | Done |
+| CR-0014-T2 | Every existing screen moved onto the kit (one screen per step), size literals gone, [MANUAL] owner look | S | In progress |
 
 ## Owner approval
 - Approved on: 2026-12-07, the owner: "approve and start CR-0014" (the proposed 40 / 32 touch sizes and the two tasks as written).
