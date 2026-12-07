@@ -30,7 +30,7 @@ M1-01 wrote one per `[ASSETS]` task of M1 (2026-11-23). AR-M1-03 and AR-M1-04 ar
 | `requests/AR-M1-03.md` | terrain tiles, bridge, mist, survey stake | 17 | complete |
 | `requests/AR-M1-04.md` | chapter cards, Chronicle icons | 12 | complete |
 | `requests/AR-M1-05.md` | merchant portraits, caravan, order icons | 18 | complete |
-| `requests/AR-M1-06.md` | decorations and their icons | 18 | outline |
+| `requests/AR-M1-06.md` | decorations and their icons | 18 | delivered (models wait for M1-06) |
 | `requests/AR-M1-07.md` | UI skin, glyphs, a display font with Cyrillic | 28 | outline |
 | `requests/AR-M1-08.md` | music, ambience, sound effects, effect textures, townsfolk | 63 | outline |
 | `requests/AR-M1-09.md` | Era I buildings and levels, fills, stockpiles, loads, icons | 84 | outline |
