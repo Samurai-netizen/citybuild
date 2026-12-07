@@ -55,6 +55,12 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>The name of the time label.</summary>
         public const string TimeName = "inspector-time";
 
+        /// <summary>The name of the timer: the time label over the progress bar, shown while the building's job has an end.</summary>
+        public const string TimerName = "inspector-timer";
+
+        /// <summary>The name of the timer's progress bar.</summary>
+        public const string ProgressName = "inspector-progress";
+
         /// <summary>The name of the recipe label.</summary>
         public const string RecipeName = "inspector-recipe";
 

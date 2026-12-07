@@ -47,6 +47,9 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>The time to the next event, such as <c>Next batch in 12s</c>; empty when nothing is scheduled (idle, or a frozen cycle).</summary>
         public string TimeText { get; private set; } = string.Empty;
 
+        /// <summary>How far the job <see cref="TimeText"/> counts down to has come, 0 to 1000 (permille); null when there is no time to show.</summary>
+        public int? ProgressPermille { get; private set; }
+
         /// <summary>What the building makes, such as <c>2 Logs → 1 Planks</c>, or what a house provides; empty for a type with neither.</summary>
         public string RecipeText { get; private set; } = string.Empty;
 

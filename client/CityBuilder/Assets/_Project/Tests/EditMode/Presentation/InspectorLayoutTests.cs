@@ -50,6 +50,29 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         }
 
         /// <summary>
+        /// The job's time is the kit's timer (CR-0014-T2, owner 2026-12-07): the time label over the kit's progress bar and its fill, in the
+        /// status box under the status; the timer starts hidden until a job with an end shows.
+        /// </summary>
+        [Test]
+        public void Time_IsTheKitsTimer_WithAProgressBar()
+        {
+            VisualElement root = Layout();
+
+            VisualElement timer = root.Q<VisualElement>(BuildingInspector.TimerName);
+            Assert.That(timer, Is.Not.Null);
+            Assert.That(timer.ClassListContains("timer"), Is.True);
+            Assert.That(timer.ClassListContains(UiKit.Hidden), Is.True);
+            Label time = root.Q<Label>(BuildingInspector.TimeName);
+            Assert.That(time.parent, Is.SameAs(timer));
+            Assert.That(time.ClassListContains("timer__text"), Is.True);
+            VisualElement progress = root.Q<VisualElement>(BuildingInspector.ProgressName);
+            Assert.That(progress.parent, Is.SameAs(timer));
+            Assert.That(progress.ClassListContains("progress"), Is.True);
+            Assert.That(progress.Q(className: "progress__fill"), Is.Not.Null);
+            Assert.That(timer.parent, Is.SameAs(root.Q<Label>(BuildingInspector.StatusName).parent));
+        }
+
+        /// <summary>
         /// The inspector is the kit's centred layer with a parchment panel, and its header is the kit's sheet header (CR-0014-T2): the building's
         /// picture at the kit's largest icon size, the name and level as the header's title, then the round close button.
         /// </summary>

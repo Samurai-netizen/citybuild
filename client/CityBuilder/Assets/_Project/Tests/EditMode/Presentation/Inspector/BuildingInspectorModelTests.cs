@@ -124,6 +124,31 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Inspector
             Assert.That(model.TimeText, Is.EqualTo("Next batch in 15s"));
         }
 
+        /// <summary>
+        /// The progress bar follows the job the time counts down to: the worker-seconds of a cycle (3 workers for 45 s of 180), the seconds of
+        /// a construction (20 of 120) and of an upgrade (100 of 200).
+        /// </summary>
+        [Test]
+        public void ProgressPermille_FollowsTheTimedJob()
+        {
+            var site = new Building(1, new BuildingTypeId("sawmill"), 0, 0, 1, 0, BuildingPhase.Constructing, 0, 120, 0, 0, 0, 0);
+            var upgrading = new Building(1, new BuildingTypeId("woodcutter"), 0, 0, 1, 2, BuildingPhase.Upgrading, 0, 200, 2, 0, 0, 0);
+
+            Assert.That(Model(new[] { BusySawmill(), Cottage() }, clock: 45).ProgressPermille, Is.EqualTo(750));
+            Assert.That(Model(new[] { site, Cottage() }, clock: 20).ProgressPermille, Is.EqualTo(166));
+            Assert.That(Model(new[] { upgrading, Cottage() }, clock: 100).ProgressPermille, Is.EqualTo(500));
+        }
+
+        /// <summary>With no time to show there is no bar: an idle producer, and a frozen cycle (no workers).</summary>
+        [Test]
+        public void ProgressPermille_WithoutAnEnd_IsNull()
+        {
+            var frozen = new Building(1, new BuildingTypeId("sawmill"), 0, 0, 1, 0, BuildingPhase.Producing, 0, null, 0, 180, 180, 0);
+
+            Assert.That(Model(new[] { Idle("sawmill", 3), Cottage() }, logs: 1).ProgressPermille, Is.Null);
+            Assert.That(Model(new[] { frozen, Cottage() }).ProgressPermille, Is.Null);
+        }
+
         /// <summary>A producer with no input has no "Uses" part and says "Nothing" on the left of the arrow.</summary>
         [Test]
         public void Woodcutter_HasNoInputsAndNoUsesPart()

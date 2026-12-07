@@ -247,6 +247,28 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(_inspector.Root!.Q<VisualElement>(BuildingInspector.StepperName).style.display.value, Is.EqualTo(DisplayStyle.Flex));
         }
 
+        /// <summary>
+        /// A producing building shows its time over the kit's progress bar, its fill set by the view (owner, 2026-12-07); a cottage,
+        /// with no job to time, shows no timer.
+        /// </summary>
+        [Test]
+        public void AProducingBuilding_ShowsItsTimerWithTheBarFilled()
+        {
+            TapTile(2, 0);
+
+            VisualElement timer = _inspector.Root!.Q<VisualElement>(BuildingInspector.TimerName);
+            Assert.That(timer.ClassListContains(UiKit.Hidden), Is.False);
+            Assert.That(LabelOf(BuildingInspector.TimeName).text, Does.StartWith("Next batch in"));
+            VisualElement fill = _inspector.Root!.Q<VisualElement>(BuildingInspector.ProgressName).Q(className: "progress__fill");
+            // The share itself is the model's (BuildingInspectorModelTests); here the view has set the fill's width in percent.
+            Assert.That(fill.style.width.keyword, Is.EqualTo(StyleKeyword.Undefined));
+            Assert.That(fill.style.width.value.unit, Is.EqualTo(LengthUnit.Percent));
+
+            TapTile(0, 0);
+
+            Assert.That(timer.ClassListContains(UiKit.Hidden), Is.True);
+        }
+
         /// <summary>A tile with no building shows nothing; a cottage shows its inspector without the stepper and without the stepper's box.</summary>
         [Test]
         public void AnEmptyTileShowsNothing_AndACottageHasNoStepper()

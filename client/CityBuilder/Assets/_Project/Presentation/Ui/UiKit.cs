@@ -31,6 +31,9 @@ namespace CityBuilder.Client.Presentation.Ui
         /// <summary>The template of a progress bar: the track and its fill.</summary>
         public const string Progress = "UI/Kit/Progress";
 
+        /// <summary>The template of a timer: the time left over a progress bar (a building's job in the inspector).</summary>
+        public const string Timer = "UI/Kit/Timer";
+
         /// <summary>The template of a row of goods: icon, name, amount.</summary>
         public const string GoodsRow = "UI/Kit/GoodsRow";
 
@@ -38,7 +41,7 @@ namespace CityBuilder.Client.Presentation.Ui
         public const string EmptyState = "UI/Kit/EmptyState";
 
         /// <summary>Every kit template, for the tests and the gallery.</summary>
-        public static readonly string[] Templates = { SheetHeader, ActionBar, Dialog, Stepper, Progress, GoodsRow, EmptyState };
+        public static readonly string[] Templates = { SheetHeader, ActionBar, Dialog, Stepper, Progress, Timer, GoodsRow, EmptyState };
 
         /// <summary>
         /// The kit's own blocks, their variants and parts that <c>Common.uss</c> defines (named block, block--variant, block__part), for the tests and the
@@ -48,7 +51,7 @@ namespace CityBuilder.Client.Presentation.Ui
         {
             "hidden", "layer", "layer--bottom", "layer--center", "sheet-header", "sheet-header__title", "dialog", "dialog__title",
             "dialog__buttons", "card", "card--active", "card--locked", "card__head", "card__actions", "stepper", "stepper__value",
-            "progress", "progress__fill", "progress--gold", "badge", "badge--inline", "pill", "pill--go", "pill--warn", "pill--stop",
+            "progress", "progress__fill", "progress--gold", "timer", "timer__text", "badge", "badge--inline", "pill", "pill--go", "pill--warn", "pill--stop",
             "pill--info", "pill--dark", "goods-row", "goods-row__icon", "goods-row__name", "goods-row__amount", "goods-row--short",
             "action-bar", "action-bar__texts", "action-bar__buttons", "empty-state", "icon-sm", "icon-md", "icon-lg", "icon-xl",
         };
