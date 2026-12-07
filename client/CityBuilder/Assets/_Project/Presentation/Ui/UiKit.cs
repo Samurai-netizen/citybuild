@@ -1,6 +1,5 @@
 #nullable enable
 
-using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -89,22 +88,49 @@ namespace CityBuilder.Client.Presentation.Ui
         /// <summary>Shows or hides an element by the shared <see cref="Hidden"/> class.</summary>
         /// <param name="element">The element to show or hide.</param>
         /// <param name="shown">Whether it is shown.</param>
-        public static void SetShown(VisualElement element, bool shown) => throw new NotImplementedException();
+        public static void SetShown(VisualElement element, bool shown) => element.EnableInClassList(Hidden, !shown);
 
         /// <summary>The whole percent of <paramref name="done"/> out of <paramref name="total"/>, from 0 to 100; 0 for a total of zero or less.</summary>
         /// <param name="done">The part done, in any unit (seconds, goods).</param>
         /// <param name="total">The whole, in the same unit.</param>
-        public static int Percent(long done, long total) => throw new NotImplementedException();
+        public static int Percent(long done, long total)
+        {
+            if (total <= 0 || done <= 0)
+            {
+                return 0;
+            }
+
+            // decimal holds done * 100 exactly for every long, so the share never overflows and rounds down.
+            return done >= total ? 100 : (int)((decimal)done * 100 / total);
+        }
 
         /// <summary>Sets the fill of a progress bar (a clone of <see cref="Progress"/>, or any element holding a <see cref="FillName"/>) to the share done.</summary>
         /// <param name="progress">The progress bar.</param>
         /// <param name="done">The part done.</param>
         /// <param name="total">The whole.</param>
-        public static void SetProgress(VisualElement progress, long done, long total) => throw new NotImplementedException();
+        public static void SetProgress(VisualElement progress, long done, long total)
+        {
+            VisualElement? fill = progress.Q(FillName);
+            if (fill != null)
+            {
+                fill.style.width = Length.Percent(Percent(done, total));
+            }
+        }
 
         /// <summary>Clones a kit template into a parent and returns the template's own root (the element under the clone's container).</summary>
         /// <param name="template">One of the template paths, such as <see cref="Stepper"/>.</param>
         /// <param name="parent">The element the clone is added to.</param>
-        public static VisualElement Add(string template, VisualElement parent) => throw new NotImplementedException();
+        public static VisualElement Add(string template, VisualElement parent)
+        {
+            var asset = Resources.Load<VisualTreeAsset>(template);
+            if (asset == null)
+            {
+                throw new System.ArgumentException("No kit template at Resources/" + template + ".uxml", nameof(template));
+            }
+
+            int before = parent.childCount;
+            asset.CloneTree(parent);
+            return parent[before];
+        }
     }
 }

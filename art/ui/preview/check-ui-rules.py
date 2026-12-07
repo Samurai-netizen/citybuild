@@ -29,7 +29,11 @@ def no_comments(text):
 
 
 def files(ext):
-    return sorted(n for n in os.listdir(UI) if n.endswith(ext))
+    """The paths, relative to UI, of its files with the extension, the kit's templates in Kit/ included (CR-0014)."""
+    found = []
+    for root, _, names in os.walk(UI):
+        found += [os.path.relpath(os.path.join(root, n), UI).replace(os.sep, "/") for n in names if n.endswith(ext)]
+    return sorted(found)
 
 
 def rule(name, selector):
@@ -117,6 +121,11 @@ for n in files(".uss"):
 btn = re.search(r"\.btn\s*\{([^}]*)\}", common)
 if not btn or "min-height: var(--touch)" not in btn.group(1) or "min-width: var(--touch)" not in btn.group(1):
     fail(".btn is not at least the touch target")
+# XML forbids -- inside a comment; Unity then reads the layout only in part (CR-0014).
+for n in files(".uxml"):
+    for c in re.findall(r"<!--(.*?)-->", read(n), flags=re.S):
+        if "--" in c:
+            fail(f"{n}: -- inside a comment")
 # Every class with a kit stem that a layout or a view uses is defined in Common.uss (CR-0014).
 KIT_STEMS = ("btn", "t", "panel", "sheet", "box", "chip", "ribbon", "scrim", "divider", "glyph", "themed-scroll")
 defined = set(re.findall(r"\.([a-zA-Z0-9_-]+)", re.sub(r"\{[^}]*\}", "{}", common)))

@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <!-- Kit: an action bar over the map while a flow runs (CR-0014; placement, roads, a trip): the prompt, a detail line, a hint of why it
+       cannot go ahead, and the row the screen puts its buttons into (the main action last, Cancel as the quiet button before it). It starts
+       hidden. UiKit names the parts (kit-prompt, kit-detail, kit-hint, kit-buttons). Style: Common.uss (layer, action-bar). -->
+  <ui:VisualElement class="layer layer--bottom" picking-mode="Ignore">
+    <ui:VisualElement class="action-bar panel-parchment hidden">
+      <ui:VisualElement class="action-bar__texts">
+        <ui:Label name="kit-prompt" class="t-body" />
+        <ui:Label name="kit-detail" class="t-small" />
+        <ui:Label name="kit-hint" class="t-note" />
+      </ui:VisualElement>
+      <ui:VisualElement name="kit-buttons" class="action-bar__buttons" />
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

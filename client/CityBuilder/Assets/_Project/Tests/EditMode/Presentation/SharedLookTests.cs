@@ -78,6 +78,22 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             Assert.That(withStyle, Is.GreaterThanOrEqualTo(9));
         }
 
+        /// <summary>
+        /// No layout has <c>--</c> inside a comment: XML forbids it, and Unity then reads the layout only in part (a kit template whose comment named
+        /// <c>btn--quiet</c> lost its elements, CR-0014). Write "the quiet button" in a comment, not the class.
+        /// </summary>
+        [Test]
+        public void EveryLayout_HasNoDoubleDashInAComment()
+        {
+            foreach (string name in Files(".uxml"))
+            {
+                foreach (Match comment in Regex.Matches(Read(name), @"<!--(.*?)-->", RegexOptions.Singleline))
+                {
+                    Assert.That(comment.Groups[1].Value, Does.Not.Contain("--"), name);
+                }
+            }
+        }
+
         /// <summary>No screen stylesheet writes a colour: they use the tokens (<c>var(--c-...)</c>) or <c>transparent</c>.</summary>
         [Test]
         public void ScreenStylesheets_WriteNoColourLiteral()

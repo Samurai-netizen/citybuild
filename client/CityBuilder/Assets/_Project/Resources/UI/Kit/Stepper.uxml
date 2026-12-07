@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <!-- Kit: a stepper (CR-0014; the workers of a building): minus, the value, plus, as compact buttons. UiKit names the parts (kit-minus,
+       kit-value, kit-plus). Style: Common.uss (stepper, the compact button). -->
+  <ui:VisualElement class="stepper">
+    <ui:Button name="kit-minus" class="btn btn--sm btn--danger glyph glyph-minus" text="" />
+    <ui:Label name="kit-value" class="stepper__value" text="0" />
+    <ui:Button name="kit-plus" class="btn btn--sm btn--primary glyph glyph-plus" text="" />
+  </ui:VisualElement>
+</ui:UXML>
