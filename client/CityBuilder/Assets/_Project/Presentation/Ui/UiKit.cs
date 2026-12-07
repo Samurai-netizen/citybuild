@@ -40,6 +40,19 @@ namespace CityBuilder.Client.Presentation.Ui
         /// <summary>Every kit template, for the tests and the gallery.</summary>
         public static readonly string[] Templates = { SheetHeader, ActionBar, Dialog, Stepper, Progress, GoodsRow, EmptyState };
 
+        /// <summary>
+        /// The kit's own blocks, their variants and parts that <c>Common.uss</c> defines (named block, block--variant, block__part), for the tests and the
+        /// gallery. The older shared classes (<c>btn</c>, <c>t-*</c>, <c>panel-*</c>, <c>box</c>, <c>chip-dark</c>, <c>ribbon</c>, ...) are kit too.
+        /// </summary>
+        public static readonly string[] Blocks =
+        {
+            "hidden", "layer", "layer--bottom", "layer--center", "sheet-header", "sheet-header__title", "dialog", "dialog__buttons", "card",
+            "card--active", "card--locked", "card__head", "card__actions", "stepper", "stepper__value", "progress", "progress__fill", "progress--gold",
+            "badge", "badge--inline", "pill", "pill--go", "pill--warn", "pill--stop", "pill--info", "goods-row", "goods-row__icon", "goods-row__name",
+            "goods-row__amount", "goods-row--short", "action-bar", "action-bar__texts", "action-bar__buttons", "empty-state", "icon-sm", "icon-md",
+            "icon-lg",
+        };
+
         /// <summary>A title label (sheet header, dialog).</summary>
         public const string TitleName = "kit-title";
 

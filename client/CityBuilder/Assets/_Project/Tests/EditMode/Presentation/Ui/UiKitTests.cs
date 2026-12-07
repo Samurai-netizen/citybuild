@@ -32,16 +32,6 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Ui
             [UiKit.EmptyState] = new[] { (UiKit.TextName, typeof(Label)), (UiKit.ActionName, typeof(Button)) },
         };
 
-        /// <summary>The kit's blocks (named block, block--variant, block__part) that <c>Common.uss</c> must define.</summary>
-        private static readonly string[] Blocks =
-        {
-            "hidden", "layer", "layer--bottom", "layer--center", "sheet-header", "sheet-header__title", "dialog", "dialog__buttons", "card",
-            "card--active", "card--locked", "card__head", "card__actions", "stepper", "stepper__value", "progress", "progress__fill", "progress--gold",
-            "badge", "badge--inline", "pill", "pill--go", "pill--warn", "pill--stop", "pill--info", "goods-row", "goods-row__icon", "goods-row__name",
-            "goods-row__amount", "goods-row--short", "action-bar", "action-bar__texts", "action-bar__buttons", "empty-state", "icon-sm", "icon-md",
-            "icon-lg",
-        };
-
         /// <summary>The size tokens of the kit that <c>Common.uss</c> must define, so a screen takes its sizes from them.</summary>
         private static readonly string[] SizeTokens =
         {
@@ -91,7 +81,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Ui
                 defined.Add(css.Groups[1].Value);
             }
 
-            foreach (string block in Blocks)
+            foreach (string block in UiKit.Blocks)
             {
                 Assert.That(defined, Does.Contain(block), "Common.uss defines no ." + block);
             }
