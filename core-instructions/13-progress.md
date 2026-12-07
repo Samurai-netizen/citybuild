@@ -5,11 +5,11 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** — (M1-05 in review: branch `task/M1-05-merchant-orders`, log `docs/build-log/2026/2026-12-02-01-M1-05.md`)
-- **Part / step:** —
-- **Last completed:** M1-05 Merchant orders and the daily caravan (PR #110, in review; the owner's order board review fixed 2026-12-07; [MANUAL] order board check in `client/README.md`).
-- **Next step:** after the owner merges M1-05: `/start-task M1-06` (Town management; AR-M1-06 finished, its nine models wait in `docs/assets/ready-assets/AR-M1-06-models`).
+- **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
+- **Task:** CR-0014-T1 UI kit (branch `task/CR-0014-T1-ui-kit`, log `docs/build-log/2026/2026-12-07-01-CR-0014-T1.md`); parts A sizes · B class checks · C components · D gallery · E docs
+- **Part / step:** A (touch sizes 40 / 32), red step
+- **Last completed:** M1-05 Merchant orders and the daily caravan (PR #110, merged 2026-12-07). CR-0014 approved 2026-12-07.
+- **Next step:** part A: the test list in the build log entry, then the tokens in `Common.uss`. After T1: CR-0014-T2, then `/start-task M1-06`.
 - **Open questions for the owner:** 13 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
