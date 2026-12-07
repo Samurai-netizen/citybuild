@@ -36,7 +36,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Ui
         /// <summary>The size tokens of the kit that <c>Common.uss</c> must define, so a screen takes its sizes from them.</summary>
         private static readonly string[] SizeTokens =
         {
-            "--icon-sm", "--icon-md", "--icon-lg", "--row-height", "--card-width", "--bar-width", "--chip-width", "--dialog-width", "--badge-size", "--progress-height",
+            "--icon-sm", "--icon-md", "--icon-lg", "--row-height", "--card-width", "--bar-width", "--chip-width", "--side-width", "--list-min-height", "--dialog-width", "--badge-size", "--progress-height",
         };
 
         /// <summary>Every template loads from <c>Resources</c>, clones, and holds each part it promises with its type.</summary>

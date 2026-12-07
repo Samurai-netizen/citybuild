@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
 using CityBuilder.Client.Presentation.Routes;
+using CityBuilder.Client.Presentation.Ui;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -13,16 +14,11 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
     /// <summary>
     /// The layouts <see cref="RouteEditorScreen"/> loads by name (<c>RouteEditor</c>, <c>RouteStop</c>, <c>RouteAction</c>) hold the elements it
     /// looks up, and keep the compact layout of the M0-C rework (smoke test S8, issue M0-C-1): the title alone on its row, a stop's tools on its
-    /// title row, the walk between the cards, list buttons that read at body size, and a panel of half the landscape screen at most.
+    /// title row, the walk between the cards, list buttons that read at body size, and a panel of half the landscape screen at most; on the kit
+    /// since CR-0014-T2 (a layer, the sheet header, the kit's compact buttons).
     /// </summary>
     public sealed class RouteEditorLayoutTests
     {
-        /// <summary>The smallest a list button may be, the touch floor of the UI rules.</summary>
-        private const int MinButtonSize = 48;
-
-        /// <summary>The class every button in the stop list carries.</summary>
-        private const string CompactClass = "route-compact";
-
         /// <summary>The editor layout has every element the screen looks up, the panel starts hidden and the root takes no pointer.</summary>
         [Test]
         public void Layout_HasEveryElementTheScreenLooksUp_AndStartsHidden()
@@ -49,7 +45,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             }
 
             Assert.That(root.Q<ScrollView>(RouteEditorScreen.ScrollName), Is.Not.Null);
-            Assert.That(root.Q<VisualElement>(RouteEditorScreen.PanelName).ClassListContains("route-panel--hidden"), Is.True);
+            Assert.That(root.Q<VisualElement>(RouteEditorScreen.PanelName).ClassListContains(UiKit.Hidden), Is.True);
             Assert.That(root.Q<VisualElement>(RouteEditorScreen.RootName).pickingMode, Is.EqualTo(PickingMode.Ignore));
         }
 
@@ -122,19 +118,42 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             Assert.That(title.parent.parent.ClassListContains("box"), Is.True, "the title row is in the card box");
         }
 
-        /// <summary>Every button in the stop list is compact, and the compact rule keeps the touch floor and body-size words.</summary>
+        /// <summary>
+        /// The editor is the kit's panel (CR-0014-T2): its root a layer, the title the kit's sheet header title, alone on the header's row with the
+        /// round close.
+        /// </summary>
         [Test]
-        public void ListButtons_AreCompact_AtBodySizeAndTheTouchFloor()
+        public void Header_IsTheKitsSheetHeader()
         {
-            foreach (string layout in new[] { "RouteStop", "RouteAction" })
-            {
-                Load(layout).Query<Button>().ForEach(button => Assert.That(button.ClassListContains(CompactClass), Is.True, layout + " " + button.name));
-            }
+            VisualElement root = Load("RouteEditor");
+            Label title = root.Q<Label>(RouteEditorScreen.TitleName);
 
-            string rule = Rule("." + CompactClass);
-            Assert.That(rule, Does.Contain("font-size: var(--font-md)"));
-            Assert.That(Pixels(rule, "min-width"), Is.GreaterThanOrEqualTo(MinButtonSize));
-            Assert.That(Pixels(rule, "min-height"), Is.GreaterThanOrEqualTo(MinButtonSize));
+            Assert.That(root.Q<VisualElement>(RouteEditorScreen.RootName).ClassListContains("layer"), Is.True);
+            Assert.That(title.ClassListContains("sheet-header__title"), Is.True);
+            Assert.That(title.parent.ClassListContains("sheet-header"), Is.True);
+            Assert.That(root.Q<Button>(RouteEditorScreen.CloseName).ClassListContains("btn--round"), Is.True);
+        }
+
+        /// <summary>
+        /// Every button of the stop list and of the footer is the kit's compact button (body-size words at the compact touch target, CR-0014-T2;
+        /// it was the editor's own 48 unit button); a button with only a glyph is the kit's round one.
+        /// </summary>
+        [Test]
+        public void ListAndFooterButtons_AreTheKitsCompactButtons()
+        {
+            foreach (string layout in new[] { "RouteStop", "RouteAction", "RouteEditor" })
+            {
+                Load(layout).Query<Button>().ForEach(button =>
+                {
+                    if (button.name == RouteEditorScreen.CloseName)
+                    {
+                        return;
+                    }
+
+                    Assert.That(button.ClassListContains("btn--sm"), Is.True, layout + " " + button.name);
+                    Assert.That(button.ClassListContains("btn--round"), Is.EqualTo(button.ClassListContains("glyph")), layout + " " + button.name + " round");
+                });
+            }
         }
 
         /// <summary>
@@ -169,14 +188,6 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             Match match = Regex.Match(text, @"(^|\})\s*" + Regex.Escape(selector) + @"\s*\{([^}]*)\}");
             Assert.That(match.Success, Is.True, "RouteEditor.uss has no rule " + selector);
             return match.Groups[2].Value;
-        }
-
-        /// <summary>The number of pixels of <paramref name="property"/> in a rule body; fails when it is not there.</summary>
-        private static int Pixels(string ruleBody, string property)
-        {
-            Match match = Regex.Match(ruleBody, @"(^|[;\s])" + Regex.Escape(property) + @"\s*:\s*(\d+)px");
-            Assert.That(match.Success, Is.True, property + " in { " + ruleBody + " }");
-            return int.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture);
         }
     }
 }

@@ -376,7 +376,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         {
             ["BuildMenu.uss"] = 0, ["Chronicle.uss"] = 0, ["ConnectionBanner.uss"] = 0, ["ConnectionStatus.uss"] = 0, ["FatalError.uss"] = 0,
             ["Hud.uss"] = 16, ["Inspector.uss"] = 0, ["Orders.uss"] = 0, ["PlacementBar.uss"] = 0, ["ReenergizePrompt.uss"] = 0,
-            ["Research.uss"] = 0, ["RoadBar.uss"] = 0, ["RouteEditor.uss"] = 6, ["Toasts.uss"] = 1, ["TripBar.uss"] = 0, ["WelcomeBack.uss"] = 0,
+            ["Research.uss"] = 0, ["RoadBar.uss"] = 0, ["RouteEditor.uss"] = 0, ["Toasts.uss"] = 1, ["TripBar.uss"] = 0, ["WelcomeBack.uss"] = 0,
         };
 
         /// <summary>
