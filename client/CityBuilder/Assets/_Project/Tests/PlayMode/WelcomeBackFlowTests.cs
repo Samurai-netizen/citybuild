@@ -123,7 +123,7 @@ namespace CityBuilder.Client.Tests.PlayMode
         /// <summary>Whether the scrim is shown.</summary>
         private bool ScrimShown()
         {
-            return !_panel.Root!.Q<VisualElement>(WelcomeBackPanel.ScrimName).ClassListContains("welcome-scrim--hidden");
+            return !_panel.Root!.Q<VisualElement>(WelcomeBackPanel.ScrimName).ClassListContains(UiKit.Hidden);
         }
 
         /// <summary>The snapshot the store held before the flow existed (the startup answer) is reported: the panel opens with the real numbers.</summary>

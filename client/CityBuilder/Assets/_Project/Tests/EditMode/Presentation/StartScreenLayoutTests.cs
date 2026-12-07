@@ -34,6 +34,17 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             Assert.That(statusRoot.Q<Label>(ConnectionStatusView.StatusLabelName), Is.Not.Null);
         }
 
+        /// <summary>The status root is a kit layer and the label the kit's dark pill (CR-0014-T2).</summary>
+        [Test]
+        public void ConnectionStatusLayout_IsTheKitsDarkPill_OnAKitLayer()
+        {
+            VisualElement root = Layout("UI/ConnectionStatus");
+
+            Assert.That(root.Q<VisualElement>(ConnectionStatusView.StatusRootName).ClassListContains("layer"), Is.True);
+            Label label = root.Q<Label>(ConnectionStatusView.StatusLabelName);
+            Assert.That(label.ClassListContains("pill") && label.ClassListContains("pill--dark"), Is.True);
+        }
+
         /// <summary>The fatal error layout has the full-screen panel that is padded by the safe area, with the title and the lines in it.</summary>
         [Test]
         public void FatalErrorLayout_HasASafeAreaPanel_AroundItsLabels()

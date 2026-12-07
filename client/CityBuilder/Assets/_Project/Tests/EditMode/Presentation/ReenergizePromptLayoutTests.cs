@@ -1,6 +1,7 @@
 #nullable enable
 
 using CityBuilder.Client.Presentation.Feedback;
+using CityBuilder.Client.Presentation.Ui;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -23,7 +24,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             Assert.That(root.Q<VisualElement>(ReenergizePrompt.ScrimName), Is.Not.Null);
             Assert.That(root.Q<Label>(ReenergizePrompt.TitleName), Is.Not.Null);
             Assert.That(root.Q<Label>(ReenergizePrompt.MessageName), Is.Not.Null);
-            Assert.That(root.Q<VisualElement>(ReenergizePrompt.ScrimName).ClassListContains(ReenergizePrompt.HiddenClass), Is.True);
+            Assert.That(root.Q<VisualElement>(ReenergizePrompt.ScrimName).ClassListContains(UiKit.Hidden), Is.True);
             Assert.That(root.Q<VisualElement>(ReenergizePrompt.RootName).pickingMode, Is.EqualTo(PickingMode.Ignore));
             foreach (string name in new[] { ReenergizePrompt.ReenergizeName, ReenergizePrompt.NotNowName })
             {
