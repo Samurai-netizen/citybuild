@@ -5,7 +5,8 @@
    its own (SharedLookTests). The fonts are referenced by url() relative to this folder.
    SCALE: the panel settings expand from 400 x 400 (M0-59), so the short side of the screen is 400 units in both turns, one panel unit is
    about one dp, and a 40 unit button is a 40 dp touch target (phones from the iPhone XR on, OD-18). TOUCH (CR-0014): a standard button
-   is 40 (--touch), a compact one inside a card or a row 32 (--touch-sm, btn--sm); nothing tappable is smaller, and two sit 8 apart. What does not fit is scaled to fit
+   is 40 (--touch), a compact one inside a card or a row 32 (--touch-sm, btn--sm), a large one 48 (--touch-lg, btn--lg); nothing tappable is
+   smaller than 32, and two sit 8 apart. What does not fit is scaled to fit
    (OD-17, ScaleToFit).
    PORTRAIT: every screen root gets the class "portrait" while it is taller than wide (UiRoot.PadBySafeArea); a screen's stylesheet uses it
    to rearrange for the 400 unit width. */
@@ -75,6 +76,7 @@
   --radius-lg: 22px;
   --touch: 40px; /* a standard button (CR-0014) */
   --touch-sm: 32px; /* a compact button inside a card or a row, and the floor for anything tappable (CR-0014) */
+  --touch-lg: 48px; /* a large button: the one main action of a dialog or a whole screen (owner, 2026-12-07) */
   --chip-height: 40px;
 
   /* Kit sizes (CR-0014): a screen takes its sizes from these, as it takes its colours */
@@ -225,8 +227,8 @@
   background-color: var(--c-card-edge);
 }
 
-/* Buttons: one height (--touch, 40; btn--sm --touch-sm, 32), round corners and a darker bottom edge; the variant sets the colours. A pressed button
-   sinks into its edge. */
+/* Buttons: three sizes, small btn--sm (--touch-sm, 32), medium with no size class (--touch, 40) and large btn--lg (--touch-lg, 48); round
+   corners and a darker bottom edge; the variant sets the colours. A pressed button sinks into its edge. */
 .btn {
   -unity-font-definition: url("Fonts/Fredoka-SemiBold.ttf");
   min-width: var(--touch);
@@ -334,6 +336,15 @@
 .btn--sm:active {
   border-bottom-width: 2px;
   margin-top: 2px;
+}
+
+/* A large button, the one main action of a dialog or a whole screen (Collect, Retry, Sign in): the large touch target, a bigger word and edge. At
+   most one on a screen. */
+.btn--lg {
+  min-width: var(--touch-lg);
+  min-height: var(--touch-lg);
+  border-bottom-width: 6px;
+  font-size: var(--font-xl);
 }
 
 /* A round icon button (close): the compact touch target; the glyph is its background, tinted by the variant. */

@@ -13,7 +13,14 @@
         <ui:AttributeOverrides element-name="kit-title" text="UI kit (sheet header)" />
       </ui:Instance>
 
-      <ui:Label class="t-caps" text="BUTTONS: 40 (STANDARD) AND 32 (COMPACT)" />
+      <ui:Label class="t-caps" text="BUTTON SIZES: SMALL 32, MEDIUM 40, LARGE 48" />
+      <ui:VisualElement style="flex-direction: row; flex-wrap: wrap; align-items: flex-end; margin: 4px 0;">
+        <ui:Button class="btn btn--sm btn--primary" text="Small" style="margin: 0 8px 8px 0;" />
+        <ui:Button class="btn btn--primary" text="Medium" style="margin: 0 8px 8px 0;" />
+        <ui:Button class="btn btn--lg btn--primary" text="Large" style="margin: 0 8px 8px 0;" />
+      </ui:VisualElement>
+
+      <ui:Label class="t-caps" text="BUTTON ROLES (MEDIUM) AND COMPACT BUTTONS" />
       <ui:VisualElement style="flex-direction: row; flex-wrap: wrap; margin: 4px 0;">
         <ui:Button class="btn btn--primary" text="Primary" style="margin: 0 8px 8px 0;" />
         <ui:Button class="btn btn--secondary" text="Secondary" style="margin: 0 8px 8px 0;" />
