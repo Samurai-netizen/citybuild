@@ -191,6 +191,32 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         }
 
         /// <summary>
+        /// The button sizes are a set of three (owner, 2026-12-07): small <c>btn--sm</c> (32), medium <c>btn</c> with no size class (40), large
+        /// <c>btn--lg</c> (48), each with its own touch token, and the word grows with the size.
+        /// </summary>
+        [Test]
+        public void TheButtonSizes_AreSmallMediumAndLarge_AndGrowInOrder()
+        {
+            Assert.That(Token("--touch-lg"), Is.EqualTo(48));
+
+            string common = Read(CommonFile);
+            Assert.That(Rule(common, ".btn--lg"), Does.Contain("min-height: var(--touch-lg);").And.Contain("min-width: var(--touch-lg);"));
+
+            string[] fonts = { FontOf(Rule(common, ".btn--sm")), FontOf(Rule(common, ".btn")), FontOf(Rule(common, ".btn--lg")) };
+            Assert.That(Token(fonts[0]), Is.LessThan(Token(fonts[1])), "small and medium words");
+            Assert.That(Token(fonts[1]), Is.LessThan(Token(fonts[2])), "medium and large words");
+        }
+
+        /// <summary>The font size token a rule uses, such as <c>--font-lg</c>.</summary>
+        /// <param name="rule">The body of one rule.</param>
+        private static string FontOf(string rule)
+        {
+            Match match = Regex.Match(rule, @"font-size: var\((--font-[a-z]+)\);");
+            Assert.That(match.Success, Is.True, "a button size without a font size token");
+            return match.Groups[1].Value;
+        }
+
+        /// <summary>
         /// Nothing tappable is smaller than the compact touch target: every pixel size a screen stylesheet gives to a class that a layout puts on a
         /// button (its own classes, not the shared ones) is at least <c>--touch-sm</c> (CR-0014; before it, the order card's Send was 26).
         /// </summary>

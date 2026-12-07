@@ -1,6 +1,6 @@
 """Checks visual v2's UI files against the rules the client's EditMode tests read from the files as text, so a broken rule shows up before
 anyone opens Unity: SharedLookTests (Common.uss imported, no colour or font-size literal in a screen stylesheet, every token defined, every
-button a .btn, touch targets of 40 and 32 and no button size under 32, every kit class defined, CR-0014), MobileLayoutTests (one scroll direction, wide panels can shrink, the portrait HUD and dock
+button a .btn, touch targets of 40 and 32 (48 for btn--lg) and no button size under 32, every kit class defined, CR-0014), MobileLayoutTests (one scroll direction, wide panels can shrink, the portrait HUD and dock
 tokens) and the layout tests (every element name and type the views look up, the hidden classes, the pointer rules). It reads the names
 from the C# views of the Unity project, so a renamed element fails here too.
 
@@ -91,6 +91,12 @@ touch_sm = re.search(r"--touch-sm\s*:\s*(\d+)px", common)
 if not touch_sm or int(touch_sm.group(1)) != 32:
     fail("--touch-sm is not 32 (CR-0014)")
 floor = int(touch_sm.group(1)) if touch_sm else 32
+touch_lg = re.search(r"--touch-lg\s*:\s*(\d+)px", common)
+if not touch_lg or int(touch_lg.group(1)) != 48:
+    fail("--touch-lg is not 48 (the large button, owner 2026-12-07)")
+btn_lg = re.search(r"\.btn--lg\s*\{([^}]*)\}", common)
+if not btn_lg or "min-height: var(--touch-lg)" not in btn_lg.group(1):
+    fail(".btn--lg is not the large touch target")
 # The classes a layout puts on a button (not the shared btn and glyph ones): every pixel size a screen stylesheet gives them is at least the floor.
 button_classes = set()
 for n in files(".uxml"):
