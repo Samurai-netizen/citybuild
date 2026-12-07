@@ -162,11 +162,14 @@ for n in files(".uxml"):
             fail(f"{n}: a scroll view without one direction: {sv}")
 if views < 3:
     fail(f"only {views} scroll views")
+# A width is a number or a size token of Common.uss (CR-0014-T2: the panels take their widths from tokens).
+width_tokens = {t: int(v) for t, v in re.findall(r"(--[a-z0-9-]+)\s*:\s*(\d+)px", no_comments(read("Common.uss")))}
 wide = 0
 for n in files(".uss"):
     for sel, body in re.findall(r"([^{}]+)\{([^}]*)\}", no_comments(read(n))):
-        m = re.search(r"(^|[;\s])width\s*:\s*(\d+)px", body)
-        if m and int(m.group(2)) > 300:
+        m = re.search(r"(^|[;\s])width\s*:\s*(?:(\d+)px|var\((--[a-z0-9-]+)\))", body)
+        width = (int(m.group(2)) if m.group(2) else width_tokens.get(m.group(3), 0)) if m else 0
+        if width > 300:
             wide += 1
             if "max-width: 100%" not in body:
                 fail(f"{n}: {sel.strip()} is wider than 300 without max-width: 100%")
@@ -211,9 +214,9 @@ for kind, name in sorted(looked_up):
     elif kind in ("Label", "Button", "ScrollView") and elements[name][0] != kind:
         fail(f"{name} must be a {kind}, it is a {elements[name][0]}")
 for name, cls in (("build-panel", "build-panel--hidden"), ("inspector-panel", "inspector-panel--hidden"),
-                  ("research-panel", "research-panel--hidden"), ("welcome-scrim", "welcome-scrim--hidden"),
-                  ("placement-panel", "hidden"), ("road-bar", "hidden"), ("trip-bar", "hidden"), ("connection-banner", "connection-banner--hidden"),
-                  ("connection-blocker", "connection-blocker--hidden")):
+                  ("research-panel", "research-panel--hidden"), ("welcome-scrim", "hidden"), ("reenergize-scrim", "hidden"),
+                  ("placement-panel", "hidden"), ("road-bar", "hidden"), ("trip-bar", "hidden"), ("connection-banner", "hidden"),
+                  ("connection-blocker", "hidden")):
     if name in elements and cls not in elements[name][1]:
         fail(f"{name} does not start hidden ({cls})")
 for name in ("hud-root", "build-root", "inspector-root", "research-root", "welcome-root", "placement-root", "toast-root",

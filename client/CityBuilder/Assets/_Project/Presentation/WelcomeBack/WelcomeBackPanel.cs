@@ -56,14 +56,17 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
         /// <summary>The name of the Re-energize couriers button, shown only when the report offers it.</summary>
         public const string ReenergizeName = "welcome-reenergize";
 
-        /// <summary>The USS class of a section's heading.</summary>
+        /// <summary>The USS class that marks a section's heading (the panel's own name for it; WelcomeBack.uss spaces it).</summary>
         public const string HeadingClass = "welcome-heading";
 
-        /// <summary>The USS class of a section's line.</summary>
+        /// <summary>The USS class that marks a section's line (the panel's own name for it; WelcomeBack.uss spaces it).</summary>
         public const string LineClass = "welcome-line";
 
-        /// <summary>The USS class of the scrim while the panel is closed.</summary>
-        private const string HiddenClass = "welcome-scrim--hidden";
+        /// <summary>The classes of a section's heading: its own name and the kit's small capitals (CR-0014-T2).</summary>
+        public static readonly IReadOnlyList<string> HeadingClasses = new[] { HeadingClass, "t-caps" };
+
+        /// <summary>The classes of a section's line: its own name and the kit's body text (CR-0014-T2).</summary>
+        public static readonly IReadOnlyList<string> LineClasses = new[] { LineClass, "t-body" };
 
         /// <summary>The UI document of the panel; null before <see cref="Create"/> made it.</summary>
         private UIDocument? _document;
@@ -221,7 +224,7 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
                 return;
             }
 
-            e.Scrim.EnableInClassList(HiddenClass, !IsOpen);
+            UiKit.SetShown(e.Scrim, IsOpen);
             WelcomeBackModel? model = _model;
             if (model == null)
             {
@@ -232,25 +235,31 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
             e.Sections.Clear();
             foreach (WelcomeBackSection section in model.Sections)
             {
-                e.Sections.Add(MakeLabel(HeadingClass, section.Heading));
+                e.Sections.Add(MakeLabel(HeadingClasses, section.Heading));
                 foreach (string line in section.Lines)
                 {
-                    e.Sections.Add(MakeLabel(LineClass, line));
+                    e.Sections.Add(MakeLabel(LineClasses, line));
                 }
             }
 
-            e.Reenergize.style.display = model.CanReenergize ? DisplayStyle.Flex : DisplayStyle.None;
+            UiKit.SetShown(e.Reenergize, model.CanReenergize);
             e.Reenergize.SetEnabled(!ReenergizeBusy);
+            // One main action: Continue is the large primary button unless Re-energize is shown, which then is, and Continue turns quiet.
             e.Continue.EnableInClassList("btn--primary", !model.CanReenergize);
+            e.Continue.EnableInClassList("btn--lg", !model.CanReenergize);
             e.Continue.EnableInClassList("btn--quiet", model.CanReenergize);
             SetLine(e.Empty, model.IsEmpty ? WelcomeBackModel.NothingHappenedText : string.Empty);
         }
 
-        /// <summary>A label with a USS class and a text.</summary>
-        private static Label MakeLabel(string className, string text)
+        /// <summary>A label with its USS classes and a text.</summary>
+        private static Label MakeLabel(IReadOnlyList<string> classNames, string text)
         {
             var label = new Label(text);
-            label.AddToClassList(className);
+            foreach (string className in classNames)
+            {
+                label.AddToClassList(className);
+            }
+
             return label;
         }
 

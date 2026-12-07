@@ -169,6 +169,12 @@
   background-color: var(--c-parchment);
 }
 
+/* A parchment that warns: a red edge on the left (the connection banner, CR-0014-T2). */
+.panel-parchment--alert {
+  border-left-width: 8px;
+  border-left-color: var(--c-stop);
+}
+
 /* A bottom sheet: parchment rising from the bottom of the screen, a wood edge on top, round top corners. */
 .sheet {
   padding: var(--sp-3) var(--sp-4) var(--sp-4);
@@ -532,13 +538,28 @@
   width: var(--dialog-width);
   max-width: 100%;
   max-height: 100%;
+  margin-top: var(--sp-4); /* room for the title's ribbon over the top edge */
+  padding-top: var(--sp-2);
   border-width: 4px;
   border-bottom-width: 7px;
 }
 
+/* A dialog's title: its ribbon sits over the card's top edge (CR-0014-T2, as the welcome-back report had it). */
+.dialog__title {
+  flex-shrink: 0;
+  align-self: center;
+  margin: -24px 0 var(--sp-2) 0;
+  padding: var(--sp-1) var(--sp-4);
+  font-size: var(--font-xl);
+  letter-spacing: 0;
+}
+
 .dialog__buttons {
   flex-direction: row;
+  flex-wrap: wrap;
+  flex-shrink: 0;
   justify-content: flex-end;
+  align-items: center;
   margin-top: var(--sp-3);
 }
 
@@ -667,6 +688,12 @@
 .pill--info {
   background-color: var(--c-cream);
   color: var(--c-info);
+}
+
+/* A status word over the map, on the HUD's dark wood (the connection status, CR-0014-T2). */
+.pill--dark {
+  background-color: var(--c-hud);
+  color: var(--c-hud-caption);
 }
 
 /* A row of goods: icon, name, amount (held / asked); a short good is red. */

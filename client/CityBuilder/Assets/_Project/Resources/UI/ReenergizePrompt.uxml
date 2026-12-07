@@ -1,17 +1,18 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!-- The re-energize popup that ReenergizePrompt shows (M0-C-5): when the player sends a delivery or saves a route that needs a resting
-       courier, a small parchment card in the middle of a dark scrim says so, with Re-energize couriers and Not now. The scrim takes the
-       pointer while it is shown, so the map and the bars under it wait; the delivery bar and the route editor stay as they were. Style:
-       Common.uss and ReenergizePrompt.uss. -->
+       courier, the kit's dialog (CR-0014-T2) says so over a shade, with Not now and the one main action, Re-energize couriers. The shade
+       takes the pointer while it is shown, so the map and the bars under it wait; the delivery bar and the route editor stay as they were.
+       Style: Common.uss only (layer, scrim, dialog). -->
   <Style src="Common.uss" />
-  <Style src="ReenergizePrompt.uss" />
-  <ui:VisualElement name="reenergize-root" class="reenergize-root" picking-mode="Ignore">
-    <ui:VisualElement name="reenergize-scrim" class="reenergize-scrim scrim reenergize-scrim--hidden">
-      <ui:VisualElement name="reenergize-card" class="reenergize-card panel-parchment">
-        <ui:Label name="reenergize-title" class="reenergize-title ribbon" text="Couriers are resting" />
-        <ui:Label name="reenergize-message" class="reenergize-message t-body" />
-        <ui:Button name="reenergize-confirm" class="reenergize-button btn btn--primary" text="Re-energize couriers" />
-        <ui:Button name="reenergize-not-now" class="reenergize-button btn btn--quiet" text="Not now" />
+  <ui:VisualElement name="reenergize-root" class="layer" picking-mode="Ignore">
+    <ui:VisualElement name="reenergize-scrim" class="layer layer--center scrim hidden">
+      <ui:VisualElement name="reenergize-card" class="dialog panel-parchment">
+        <ui:Label name="reenergize-title" class="ribbon dialog__title" text="Couriers are resting" />
+        <ui:Label name="reenergize-message" class="t-body" />
+        <ui:VisualElement class="dialog__buttons">
+          <ui:Button name="reenergize-not-now" class="btn btn--quiet" text="Not now" />
+          <ui:Button name="reenergize-confirm" class="btn btn--primary btn--lg" text="Re-energize couriers" />
+        </ui:VisualElement>
       </ui:VisualElement>
     </ui:VisualElement>
   </ui:VisualElement>

@@ -57,12 +57,6 @@ namespace CityBuilder.Client.Presentation.Connection
         /// <summary>The name of the blocking screen's button.</summary>
         public const string BlockerActionName = "connection-blocker-action";
 
-        /// <summary>The USS class of the banner while it is hidden.</summary>
-        private const string BannerHiddenClass = "connection-banner--hidden";
-
-        /// <summary>The USS class of the blocker while it is hidden.</summary>
-        private const string BlockerHiddenClass = "connection-blocker--hidden";
-
         /// <summary>The UI document; null before <see cref="Create"/> made it.</summary>
         private UIDocument? _document;
 
@@ -182,8 +176,8 @@ namespace CityBuilder.Client.Presentation.Connection
                 return;
             }
 
-            e.Banner.EnableInClassList(BannerHiddenClass, !model.IsBannerShown);
-            e.Blocker.EnableInClassList(BlockerHiddenClass, !model.IsBlocking);
+            UiKit.SetShown(e.Banner, model.IsBannerShown);
+            UiKit.SetShown(e.Blocker, model.IsBlocking);
             e.Message.text = model.Message;
             e.Synced.text = model.SyncedText;
             e.Action.text = model.IsBannerShown ? model.ActionText : e.Action.text;

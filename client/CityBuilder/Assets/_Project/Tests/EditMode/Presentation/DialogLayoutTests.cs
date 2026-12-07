@@ -95,8 +95,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
 
             Assert.That(scroll, Is.Not.Null);
             Assert.That(scroll!.ClassListContains("box") && scroll.ClassListContains("box--light"), Is.True);
-            Assert.That(WelcomeBackPanel.HeadingClass, Is.EqualTo("t-caps"));
-            Assert.That(WelcomeBackPanel.LineClass, Is.EqualTo("t-body"));
+            Assert.That(WelcomeBackPanel.HeadingClasses, Is.EqualTo(new[] { WelcomeBackPanel.HeadingClass, "t-caps" }));
+            Assert.That(WelcomeBackPanel.LineClasses, Is.EqualTo(new[] { WelcomeBackPanel.LineClass, "t-body" }));
         }
 
         /// <summary>The fatal error is the kit's centred layer over its shade with a dialog: the title on the dialog's ribbon, the details in body text.</summary>

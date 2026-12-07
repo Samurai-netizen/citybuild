@@ -128,14 +128,24 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         [Test]
         public void EveryPanelWiderThan300_CanShrinkToTheScreen()
         {
+            // A width is a number or a size token of Common.uss (CR-0014-T2: the panels take their widths from the kit's tokens).
+            var tokens = new Dictionary<string, int>();
+            foreach (Match token in Regex.Matches(WithoutComments(File.ReadAllText(Path.Combine(UiFolder, "Common.uss"))), @"(--[a-z0-9-]+)\s*:\s*(\d+)px"))
+            {
+                tokens[token.Groups[1].Value] = int.Parse(token.Groups[2].Value, CultureInfo.InvariantCulture);
+            }
+
             int wide = 0;
             foreach (string path in Directory.GetFiles(UiFolder, "*.uss"))
             {
                 string name = Path.GetFileName(path);
                 foreach (Match rule in Regex.Matches(WithoutComments(File.ReadAllText(path)), @"([^{}]+)\{([^}]*)\}"))
                 {
-                    Match width = Regex.Match(rule.Groups[2].Value, @"(^|[;\s])width\s*:\s*(\d+)px");
-                    if (!width.Success || int.Parse(width.Groups[2].Value, CultureInfo.InvariantCulture) <= 300)
+                    Match width = Regex.Match(rule.Groups[2].Value, @"(^|[;\s])width\s*:\s*(?:(\d+)px|var\((--[a-z0-9-]+)\))");
+                    int units = !width.Success ? 0
+                        : width.Groups[2].Success ? int.Parse(width.Groups[2].Value, CultureInfo.InvariantCulture)
+                        : tokens.TryGetValue(width.Groups[3].Value, out int value) ? value : 0;
+                    if (units <= 300)
                     {
                         continue;
                     }
