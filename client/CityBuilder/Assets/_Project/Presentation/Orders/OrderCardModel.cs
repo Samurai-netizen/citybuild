@@ -26,7 +26,8 @@ namespace CityBuilder.Client.Presentation.Orders
             bool canFulfil,
             bool fulfilEnabled,
             string fulfilNote,
-            bool dismissEnabled)
+            bool dismissEnabled,
+            bool isBusy)
         {
             Slot = slot;
             Number = number;
@@ -42,6 +43,7 @@ namespace CityBuilder.Client.Presentation.Orders
             FulfilEnabled = fulfilEnabled;
             FulfilNote = fulfilNote;
             DismissEnabled = dismissEnabled;
+            IsBusy = isBusy;
         }
 
         /// <summary>The board slot a command names; null for the caravan.</summary>
@@ -90,7 +92,7 @@ namespace CityBuilder.Client.Presentation.Orders
         public string FulfilNote { get; }
 
         /// <summary>Whether a fulfil or dismiss of this card is on its way: its note is news, not a warning.</summary>
-        public bool IsBusy => false;
+        public bool IsBusy { get; }
 
         /// <summary>Whether the card shows a Dismiss button: a board order, never the caravan or an empty slot.</summary>
         public bool ShowsDismiss => !IsCaravan && !IsEmpty;

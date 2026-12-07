@@ -175,6 +175,23 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Orders
             Assert.That(offline.Slots.Select(card => card.IsBusy), Is.All.False);
         }
 
+        /// <summary>
+        /// Without a finished Trading Post, or opened for a building that is no finished Trading Post (one demolished under the open sheet),
+        /// Fulfil is off with the server's sentence, a short good offers no Send, and nothing is ready (M1-05 edge-case review).
+        /// </summary>
+        [Test]
+        public void Create_NoFinishedTradingPost_TurnsFulfilOffWithTheReason()
+        {
+            CityState city = City(TradingPost(Post, logs: 40, planks: 40), Producer(5, "sawmill", planks: 30));
+
+            foreach (OrderBoardModel board in new[] { Create(Board(), City(Producer(5, "sawmill", planks: 30))), Create(Board(), city, tradingPostId: 5) })
+            {
+                Assert.That(board.Slots.Take(2).Select(card => (card.FulfilEnabled, card.FulfilNote, card.TradingPostId)), Is.All.EqualTo((false, OrderBoardModel.NoTradingPostText, (int?)null)));
+                Assert.That(board.Slots[0].Goods.Any(good => good.CanSendGoods), Is.False);
+                Assert.That(board.ReadyCount, Is.EqualTo(0));
+            }
+        }
+
         /// <summary>While the connection forbids commands every button is off with its reason; the HUD still counts the ready cards.</summary>
         [Test]
         public void Create_Offline_TurnsEveryButtonOffWithTheReason()

@@ -478,6 +478,30 @@ namespace CityBuilder.Client.Tests.EditMode.Net
         }
 
         /// <summary>
+        /// An order slot that holds an order and waits to refill, or does neither, is refused as an invalid answer (M1-05 edge-case review):
+        /// the board never shows a card without both an order and a countdown, or with neither.
+        /// </summary>
+        [Test]
+        public void ToSnapshot_AnOrderSlotWithBothOrNeither_IsRefused()
+        {
+            const string empty = "{\"slot\":2,\"order\":null,\"refillAt\":6526}";
+            string json = Fixtures.Read("snapshot-command-fulfil-order.json");
+            Assert.That(json, Does.Contain(empty), "the fixture changed: update this test");
+            string neither = json.Replace(empty, "{\"slot\":2,\"order\":null,\"refillAt\":null}");
+            string both = json.Replace(
+                empty,
+                "{\"slot\":2,\"order\":{\"number\":3,\"merchantId\":\"woodmonger\",\"goods\":{\"logs\":4},\"price\":20,\"createdAt\":4336,\"decorationId\":null},\"refillAt\":6526}");
+
+            foreach (string broken in new[] { neither, both })
+            {
+                ApiResult<CitySnapshot> result = SnapshotMapper.ToSnapshot(new ApiJson().Deserialize<CitySnapshotDto>(broken)!);
+
+                Assert.That(result.IsSuccess, Is.False);
+                Assert.That(result.Error!.Code, Is.EqualTo(ApiErrorCodes.ClientInvalidResponse));
+            }
+        }
+
+        /// <summary>
         /// The order board of the answer (M1-05) is kept as the server sent it, beside the engine's city: open, each slot's order with its
         /// merchant, goods, price and second, the caravan, the next caravan's second and the caravans so far; a fulfilled slot is empty with its
         /// refill second.

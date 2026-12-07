@@ -149,7 +149,7 @@ namespace CityBuilder.Client.Presentation.Orders
         {
             string text = refillAt > clock ? "New order in " + DurationText.Format(refillAt - clock) : RefillDueText;
             return new OrderCardModel(
-                slot, 0, string.Empty, string.Empty, string.Empty, Array.Empty<OrderGoodModel>(), string.Empty, string.Empty, text, null, false, false, string.Empty, false);
+                slot, 0, string.Empty, string.Empty, string.Empty, Array.Empty<OrderGoodModel>(), string.Empty, string.Empty, text, null, false, false, string.Empty, false, false);
         }
 
         /// <summary>The card of a board order (<paramref name="slot"/> set) or of the caravan (null).</summary>
@@ -199,7 +199,8 @@ namespace CityBuilder.Client.Presentation.Orders
                 canFulfil,
                 buttonsOn && canFulfil,
                 note,
-                buttonsOn && slot != null);
+                buttonsOn && slot != null,
+                onItsWay != null);
         }
 
         /// <summary>The Trading Post a card is compared with: the first not paused that holds all of it, else the first; null when none stands.</summary>

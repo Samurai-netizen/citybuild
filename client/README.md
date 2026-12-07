@@ -300,11 +300,14 @@ here is saved or committed.
 1. Start the server and the database as in `docs/testing/LOCAL-E2E.md`, sign in as `devtest` (it has goods, CR-0006), open the
    **Bootstrap** scene and press **Play**. Research and build a **Trading Post** and let it finish.
 2. A gold **Orders** button with the order-board icon sits at the bottom right of the dock. In portrait and in landscape it does not cover the
-   Build or Research buttons; it hides while a building's menu is open.
+   Build or Research buttons (in portrait the three share the width and every word fits its button); it hides while a building's menu is
+   open. Its red badge sits on its top right corner, not over the word.
 3. Tap **Orders**: a parchment sheet opens, any other open menu closes. Three cards and the caravan's card sit in a row that scrolls
    sideways only. Each card shows the merchant's portrait and name, one line per good (`held / asked Planks`, red when short), the price,
    and **Fulfil** and **Dismiss** with their icons; the caravan's card has no Dismiss and shows its decoration (`+ Bench`). Under the title,
-   the caravan icon and `Next caravan in …` count down.
+   the caravan icon and `Next caravan in …` count down. The button now says **Close**. No word, picture or button crosses a card's edge or
+   another part: on a landscape phone the cards get smaller as a whole until they fit the sheet; in portrait the sheet is as tall as its
+   cards. While a fulfil is on its way its note `Fulfilling…` is grey.
 4. When the Trading Post holds a card's goods, the Orders button shows a badge with the number of such cards. Tap **Fulfil**: the toast
    says **Order fulfilled**, the purse goes up by the price, the slot shows `New order in …`.
 5. On a short good tap **Send**: the sheet closes and the delivery bar asks to confirm a trip from the building with the most of that good to

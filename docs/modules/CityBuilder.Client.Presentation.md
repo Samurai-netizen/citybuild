@@ -112,8 +112,11 @@ field to assign them to: `PanelSettings.asset` (the owner's; its theme is `Asset
   decoration (`+ Bench`) and an empty slot's refill countdown on the display clock. Each card is compared with the inspector's Trading Post,
   else the first unpaused one holding all its goods, else the first finished one; Fulfil's note says why it is off (pending, connection, no
   post, paused, `Not enough Planks`). A short good offers Send from the building that holds the most of it. `ReadyCount` is the badge.
-- `OrdersScreen` (`UI/Orders`, `UI/OrderCard`, sort order 0.85): the Orders button at the bottom right with the badge, and the sheet of cards
-  (portrait `UI/Portraits/por_<merchant>_calm`, else the initials on a circle); in the menu group (OD-16), hidden while a building's menu is open.
+- `OrdersScreen` (`UI/Orders`, `UI/OrderCard`, sort order 0.85): the Orders button at the bottom right with the badge on its corner (it says
+  Close while the sheet is open), and the sheet of compact cards in `orders-row`, scaled down to the sheet's height (`ScaleToFit`, OD-17)
+  (portrait `UI/Portraits/por_<merchant>_calm`, else the initials on a circle; a busy card's note grey, `OrderCardModel.IsBusy`); in the
+  menu group (OD-16), hidden while a building's menu is open. `OrdersLayoutTests` (EditMode) and `OrdersFlowTests` (PlayMode: nothing crosses
+  a card's edge) hold the layout.
 - `OrdersFlow` follows the city store, the display city and the sender: Fulfil sends `FulfilOrder` or `FulfilCaravan`, Dismiss `DismissOrder`;
   `OpenFor(buildingId)` is the inspector's **Order board** button (`BuildingInspectorModel.HasOrderBoard`). Send hands
   `TripFlowModel.StartDelivery(source, post, item)` the delivery, ready to confirm.

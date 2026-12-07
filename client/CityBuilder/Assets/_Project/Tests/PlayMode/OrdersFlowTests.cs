@@ -139,6 +139,23 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(Q<VisualElement>(OrdersScreen.PanelName).ClassListContains("orders-panel--hidden"), Is.True);
         }
 
+        /// <summary>
+        /// A press on a card or a good that is not there (a stale index after the board was made again) sends nothing (M1-05 edge-case review).
+        /// </summary>
+        [Test]
+        public void Presses_OnACardOrGoodThatIsNotThere_SendNothing()
+        {
+            int raised = 0;
+            _screen.FulfilRequested += (_, _, _) => raised++;
+            _screen.DismissRequested += (_, _) => raised++;
+            _screen.SendGoodsRequested += (_, _, _) => raised++;
+
+            bool[] pressed = { _screen.PressFulfil(4), _screen.PressFulfil(-1), _screen.PressDismiss(9), _screen.PressSendGoods(0, 2), _screen.PressSendGoods(7, 0) };
+
+            Assert.That(pressed, Is.All.False);
+            Assert.That((raised, _transport.Requests.Count), Is.EqualTo((0, 0)));
+        }
+
         /// <summary>The Orders button says Close while the sheet is open, as Build and Research do, and Orders again when it closes.</summary>
         [Test]
         public void TheToggle_SaysCloseWhileTheSheetIsOpen()

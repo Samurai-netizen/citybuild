@@ -15,7 +15,7 @@ const OUT = path.join(__dirname, 'shots');
 const TOWN = path.join(REPO, 'art', 'previews', 'town_closeup.jpg');
 
 // The screens in the order the game stacks them (later ones on top).
-const LAYERS = ['ConnectionStatus', 'Hud', 'Toasts', 'PlacementBar', 'BuildMenu', 'Research', 'Inspector', 'RouteEditor', 'ConnectionBanner', 'WelcomeBack'];
+const LAYERS = ['ConnectionStatus', 'Hud', 'Toasts', 'PlacementBar', 'BuildMenu', 'Research', 'Inspector', 'Orders', 'RouteEditor', 'ConnectionBanner', 'WelcomeBack'];
 
 // The file URL of an icon by name.
 function icon(name) {
@@ -148,6 +148,30 @@ window.fillRoute = (T) => {
         text('route-action-kind', k, r); text('route-action-item', i, r); text('route-action-amount', a, r); });
     });
 };
+window.fillOrders = (T, open) => {
+  text('orders-badge', '1'); text('orders-title', 'Merchant Orders'); text('orders-closed', ''); text('orders-next-caravan', 'Next caravan in 7h 58m 25s');
+  const row = $('orders-row');
+  [['HW', 1, 'Hob the Woodmonger', [['20 / 20 Logs', 0], ['15 / 30 Planks', 1]], '163 Coins', '', '', 'Not enough Planks', ''],
+   ['MB', 2, 'Marta the Builder', [['20 / 10 Logs', 0], ['15 / 10 Planks', 0]], '110 Coins', '', '', '', ''],
+   ['', 0, '', [], '', '', 'New order in 12m 5s', '', 'empty'],
+   ['YR', 4, 'Ysolde, River Trader', [['20 / 40 Logs', 1], ['15 / 40 Planks', 1], ['0 / 10 Charcoal Bundles', 1]], '560 Coins', '+ Bench', '', 'Not enough Logs, Planks, Charcoal Bundles', 'caravan']]
+    .forEach(([ini, colour, name, goods, price, deco, refill, note, kind]) => {
+      const c = add(row, T.order);
+      text('orders-card-initials', ini, c); text('orders-card-merchant', name, c); text('orders-card-price', price, c);
+      text('orders-card-decoration', deco, c); text('orders-card-refill', refill, c); text('orders-card-note', note, c);
+      $('orders-card-portrait', c).classList.add('orders-card-portrait--' + colour);
+      if (kind === 'empty') { c.classList.add('orders-card--empty'); $('orders-card-portrait', c).style.display = 'none';
+        $('orders-card-fulfil', c).style.display = 'none'; $('orders-card-dismiss', c).style.display = 'none'; }
+      if (kind === 'caravan') { c.classList.add('orders-card--caravan'); $('orders-card-dismiss', c).style.display = 'none'; }
+      if (note) $('orders-card-fulfil', c).classList.add('disabled');
+      goods.forEach(([t, short]) => {
+        const g = add($('orders-card-goods', c), '<div class="ve orders-good"><div class="ve unity-label unity-text-element orders-good-text"></div>'
+          + '<div class="ve unity-button unity-text-element btn btn--quiet orders-good-send">Send</div></div>');
+        g.firstElementChild.textContent = t; if (short) g.classList.add('orders-good--short'); else g.lastElementChild.style.display = 'none';
+      });
+    });
+  if (open) { $('orders-panel').classList.remove('orders-panel--hidden'); $('orders-toggle').firstChild.textContent = 'Close'; }
+};
 window.finish = () => {
   document.querySelectorAll('.ve').forEach((e) => { if (getComputedStyle(e).getPropertyValue('--glyph').trim()) e.classList.add('glyphed'); });
 };
@@ -161,6 +185,8 @@ const SCENARIOS = {
   welcome: () => `fillHud(T, I); fillBuild(T, I, false); fillResearch(T, I, false); fillWelcome();`,
   placement: () => `fillHud(T, I); fillBuild(T, I, false); fillResearch(T, I, false); fillPlacement(); fillToasts([['No free workers: build a Cottage', 'error']]);`,
   route: () => `fillHud(T, I); fillBuild(T, I, false); fillResearch(T, I, false); fillRoute(T);`,
+  orders: () => `fillHud(T, I); fillBuild(T, I, false); fillResearch(T, I, false); fillOrders(T, true);`,
+  dock: () => `fillHud(T, I); fillBuild(T, I, false); fillResearch(T, I, false); fillOrders(T, false);`,
   offline: () => `fillHud(T, I); fillBuild(T, I, false); fillResearch(T, I, false); fillBanner();`,
 };
 
@@ -178,7 +204,7 @@ async function main() {
       const tab = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
       await tab.goto('file://' + file);
       await tab.evaluate(FILL);
-      const templates = { chip: template('HudChip'), card: template('BuildCard'), node: template('ResearchNode'), stop: template('RouteStop'), action: template('RouteAction') };
+      const templates = { chip: template('HudChip'), card: template('BuildCard'), node: template('ResearchNode'), stop: template('RouteStop'), action: template('RouteAction'), order: template('OrderCard') };
       await tab.evaluate(({ portraitMode, templates: T, icons, body }) => {
         if (portraitMode) document.querySelectorAll('.doc').forEach((r) => r.classList.add('portrait'));
         // The CSS url() of an icon by name, as UiIcons finds it.

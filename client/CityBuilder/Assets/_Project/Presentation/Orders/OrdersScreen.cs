@@ -115,6 +115,15 @@ namespace CityBuilder.Client.Presentation.Orders
         /// <summary>The sheet's title.</summary>
         public const string TitleText = "Merchant Orders";
 
+        /// <summary>The Orders button's word while the sheet is closed.</summary>
+        public const string ToggleText = "Orders";
+
+        /// <summary>The Orders button's word while the sheet is open, as Build and Research say.</summary>
+        public const string CloseText = "Close";
+
+        /// <summary>The class of a note that is news (a command on its way), not a warning.</summary>
+        private const string BusyNoteClass = "orders-card-note--busy";
+
         /// <summary>The words of a good's Send button.</summary>
         public const string SendText = "Send";
 
@@ -212,13 +221,18 @@ namespace CityBuilder.Client.Presentation.Orders
             Refresh();
         }
 
-        /// <summary>Opens or closes the sheet. Opening a closed sheet raises <see cref="Opened"/>, closing an open one <see cref="Closed"/>.</summary>
+        /// <summary>Opens or closes the sheet; the Orders button says Close while it is open. Opening a closed sheet raises <see cref="Opened"/>, closing an open one <see cref="Closed"/>.</summary>
         public void SetOpen(bool open)
         {
             bool opens = open && !IsOpen;
             bool closes = !open && IsOpen;
             IsOpen = open;
-            _elements?.Panel.EnableInClassList(HiddenClass, !open);
+            if (_elements != null)
+            {
+                _elements.Panel.EnableInClassList(HiddenClass, !open);
+                _elements.Toggle.text = open ? CloseText : ToggleText;
+            }
+
             if (opens)
             {
                 Opened?.Invoke();
@@ -308,9 +322,21 @@ namespace CityBuilder.Client.Presentation.Orders
             elements.Toggle.clicked += () => SetOpen(!IsOpen);
             elements.Close.clicked += () => SetOpen(false);
             root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
+            elements.Scroll.RegisterCallback<GeometryChangedEvent>(_ => FitCards(elements));
+            elements.Row.RegisterCallback<GeometryChangedEvent>(_ => FitCards(elements));
             SetOpen(IsOpen);
             SetDockHidden(IsDockHidden);
             Refresh();
+        }
+
+        /// <summary>
+        /// Scales the row of cards down until it fits the scroll view's height (owner directive OD-17, as the research cards): the cards scroll
+        /// sideways only, so a sheet lower than a card, as on a landscape phone, gets smaller cards instead of parts that cross the cards' edges.
+        /// The row is as tall as its tallest card (<c>align-self: flex-start</c>), so its own height is what the cards need.
+        /// </summary>
+        private static void FitCards(Elements e)
+        {
+            ScaleToFit.Height(e.Row, e.Row.layout.size, e.Scroll.contentViewport.layout.height);
         }
 
         /// <summary>The card at <paramref name="index"/> of the model (slots, then the caravan), or null.</summary>
@@ -380,13 +406,13 @@ namespace CityBuilder.Client.Presentation.Orders
         /// <summary>Empties the row and makes one card element per slot and one for the caravan.</summary>
         private void Build(Elements e, OrderBoardModel model)
         {
-            e.Cards.Clear();
+            e.Row.Clear();
             _cards.Clear();
             int count = model.Slots.Count + (model.Caravan == null ? 0 : 1);
             for (int index = 0; index < count; index++)
             {
                 CardElements card = MakeCard(index, CardAt(index)!);
-                e.Cards.Add(card.Root);
+                e.Row.Add(card.Root);
                 _cards.Add(card);
             }
         }
@@ -420,7 +446,7 @@ namespace CityBuilder.Client.Presentation.Orders
                 text.AddToClassList("orders-good-text");
                 var send = new Button(() => PressSendGoods(index, line)) { text = SendText };
                 send.AddToClassList("btn");
-                send.AddToClassList("btn--secondary");
+                send.AddToClassList("btn--quiet");
                 send.AddToClassList("orders-good-send");
                 row.Add(text);
                 row.Add(send);
@@ -485,6 +511,7 @@ namespace CityBuilder.Client.Presentation.Orders
             SetLine(card.Decoration, model.DecorationText);
             SetLine(card.Refill, model.RefillText);
             SetLine(card.Note, model.IsEmpty ? string.Empty : model.FulfilNote);
+            card.Note.EnableInClassList(BusyNoteClass, model.IsBusy);
             for (int good = 0; good < card.GoodTexts.Count && good < model.Goods.Count; good++)
             {
                 OrderGoodModel line = model.Goods[good];
@@ -532,7 +559,10 @@ namespace CityBuilder.Client.Presentation.Orders
         private sealed class Elements
         {
             /// <summary>The sheet that is shown and hidden, and the row the cards go into.</summary>
-            public VisualElement Panel = null!, Cards = null!;
+            public VisualElement Panel = null!, Row = null!;
+
+            /// <summary>The scroll view the row scrolls sideways in.</summary>
+            public ScrollView Scroll = null!;
 
             /// <summary>The sheet's title, the closed board's words, the next caravan's countdown and the badge.</summary>
             public Label Title = null!, Closed = null!, NextCaravan = null!, Badge = null!;
@@ -546,7 +576,8 @@ namespace CityBuilder.Client.Presentation.Orders
                 var found = new Elements
                 {
                     Panel = root.Q<VisualElement>(PanelName),
-                    Cards = root.Q<VisualElement>(CardsName),
+                    Row = root.Q<VisualElement>(RowName),
+                    Scroll = root.Q<ScrollView>(CardsName),
                     Title = root.Q<Label>(TitleName),
                     Closed = root.Q<Label>(ClosedName),
                     NextCaravan = root.Q<Label>(NextCaravanName),
@@ -554,7 +585,7 @@ namespace CityBuilder.Client.Presentation.Orders
                     Toggle = root.Q<Button>(ToggleName),
                     Close = root.Q<Button>(CloseName),
                 };
-                bool complete = found.Panel != null && found.Cards != null && found.Title != null && found.Closed != null
+                bool complete = found.Panel != null && found.Row != null && found.Scroll != null && found.Title != null && found.Closed != null
                     && found.NextCaravan != null && found.Badge != null && found.Toggle != null && found.Close != null;
                 return complete ? found : null;
             }
