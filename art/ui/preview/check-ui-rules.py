@@ -213,7 +213,7 @@ for kind, name in sorted(looked_up):
         fail(f"the views look up {name}, which no layout has")
     elif kind in ("Label", "Button", "ScrollView") and elements[name][0] != kind:
         fail(f"{name} must be a {kind}, it is a {elements[name][0]}")
-for name, cls in (("build-panel", "build-panel--hidden"), ("inspector-panel", "hidden"), ("orders-panel", "hidden"),
+for name, cls in (("build-panel", "hidden"), ("inspector-panel", "hidden"), ("orders-panel", "hidden"),
                   ("research-panel", "research-panel--hidden"), ("welcome-scrim", "hidden"), ("reenergize-scrim", "hidden"),
                   ("placement-panel", "hidden"), ("road-bar", "hidden"), ("trip-bar", "hidden"), ("connection-banner", "hidden"),
                   ("connection-blocker", "hidden")):

@@ -38,7 +38,7 @@ of `Tests/Fixtures/content.json` (`Tests/EditMode/Presentation/Build/`): every s
 **3. The layout.** `BuildMenu.uxml` is a root (`picking-mode="Ignore"`, so empty space passes taps to the ground), a closed sheet with a
 horizontal `ScrollView` and a "Build" button. `BuildCard.uxml` is one card whose labels are found by name. `BuildMenu.uss` styles both.
 Sizes are in panel units: one unit is about one dp on a phone (the panel expands from 400 × 400, so the short side is 400 units in either turn, M0-59), so a `btn` (`--touch`, 40) is a 40 dp touch target and a `btn--sm` (`--touch-sm`, 32) the smallest allowed. Import `Common.uss` and use the kit's pieces (`btn`, `card`, `t-body`, the templates of `Kit/`, ...): a screen's own stylesheet places things and writes no colour, no font size and no pixel size (`SharedLookTests`). A state is a USS class
-(`build-card--locked`, `build-card--selected`) switched with `EnableInClassList`; hide with the kit's `hidden` (`UiKit.SetShown`).
+(the kit's `card--locked`, `card--active`) switched with `EnableInClassList`; hide with the kit's `hidden` (`UiKit.SetShown`).
 Add a layout test (`BuildMenuLayoutTests`): it loads the UXML and checks that every name the component looks up exists. A renamed
 element then fails a test, not a player.
 
