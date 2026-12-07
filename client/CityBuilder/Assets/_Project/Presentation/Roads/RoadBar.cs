@@ -55,12 +55,6 @@ namespace CityBuilder.Client.Presentation.Roads
         /// <summary>The name of the Cancel button.</summary>
         public const string CancelButtonName = "road-cancel";
 
-        /// <summary>The USS class that hides the bar while <see cref="RoadPhase.Idle"/>.</summary>
-        private const string HiddenClass = "road-bar--hidden";
-
-        /// <summary>The USS class that hides the hint label while empty.</summary>
-        private const string HintHiddenClass = "road-hint--hidden";
-
         /// <summary>The UI document of the bar.</summary>
         private UIDocument? _document;
 
@@ -128,7 +122,7 @@ namespace CityBuilder.Client.Presentation.Roads
             }
 
             bool hidden = model.Phase == RoadPhase.Idle;
-            e.Bar.EnableInClassList(HiddenClass, hidden);
+            UiKit.SetShown(e.Bar, !hidden);
             if (hidden)
             {
                 return;
@@ -138,7 +132,7 @@ namespace CityBuilder.Client.Presentation.Roads
             e.Detail.text = model.DetailText;
             e.Detail.style.display = model.DetailText.Length == 0 ? DisplayStyle.None : DisplayStyle.Flex;
             e.Hint.text = model.HintText;
-            e.Hint.EnableInClassList(HintHiddenClass, model.HintText.Length == 0);
+            UiKit.SetShown(e.Hint, model.HintText.Length > 0);
 
             e.Place.style.display = model.ShowsPlace ? DisplayStyle.Flex : DisplayStyle.None;
             e.Place.SetEnabled(model.CanPlace);

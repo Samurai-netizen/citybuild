@@ -41,6 +41,9 @@ namespace CityBuilder.Client.Presentation.Build
         /// <summary>The name of the sheet that holds the cards.</summary>
         public const string PanelName = "build-panel";
 
+        /// <summary>The name of the sheet's title in its header.</summary>
+        public const string TitleName = "build-title";
+
         /// <summary>The name of the scroll view the cards are put in.</summary>
         public const string CardsName = "build-cards";
 
@@ -57,13 +60,13 @@ namespace CityBuilder.Client.Presentation.Build
         public const string CardName = "card";
 
         /// <summary>The USS class of the sheet while it is closed.</summary>
-        private const string HiddenClass = "build-panel--hidden";
+        private const string HiddenClass = UiKit.Hidden;
 
-        /// <summary>The USS class of the selected card.</summary>
-        private const string SelectedClass = "build-card--selected";
+        /// <summary>The USS class of the selected card: the kit's card that stands out.</summary>
+        private const string SelectedClass = "card--active";
 
-        /// <summary>The USS class of a locked card.</summary>
-        private const string LockedClass = "build-card--locked";
+        /// <summary>The USS class of a locked card: the kit's locked card.</summary>
+        private const string LockedClass = "card--locked";
 
         /// <summary>The labels of one card, by the names in <c>BuildCard.uxml</c>, in the order of the cards in the model.</summary>
         private sealed class CardElements

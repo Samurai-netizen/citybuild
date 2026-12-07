@@ -28,6 +28,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Ui
             [UiKit.Dialog] = new[] { (UiKit.TitleName, typeof(Label)), (UiKit.TextName, typeof(Label)), (UiKit.ButtonsName, typeof(VisualElement)) },
             [UiKit.Stepper] = new[] { (UiKit.MinusName, typeof(Button)), (UiKit.ValueName, typeof(Label)), (UiKit.PlusName, typeof(Button)) },
             [UiKit.Progress] = new[] { (UiKit.FillName, typeof(VisualElement)) },
+            [UiKit.Timer] = new[] { (UiKit.TextName, typeof(Label)), (UiKit.FillName, typeof(VisualElement)) },
             [UiKit.GoodsRow] = new[] { (UiKit.IconName, typeof(VisualElement)), (UiKit.NameName, typeof(Label)), (UiKit.AmountName, typeof(Label)) },
             [UiKit.EmptyState] = new[] { (UiKit.TextName, typeof(Label)), (UiKit.ActionName, typeof(Button)) },
         };
@@ -35,7 +36,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Ui
         /// <summary>The size tokens of the kit that <c>Common.uss</c> must define, so a screen takes its sizes from them.</summary>
         private static readonly string[] SizeTokens =
         {
-            "--icon-sm", "--icon-md", "--icon-lg", "--row-height", "--card-width", "--bar-width", "--dialog-width", "--badge-size", "--progress-height",
+            "--icon-sm", "--icon-md", "--icon-lg", "--row-height", "--card-width", "--bar-width", "--chip-width", "--side-width", "--list-min-height", "--chip-min-width", "--dot-size", "--toast-width", "--dialog-width", "--badge-size", "--progress-height",
         };
 
         /// <summary>Every template loads from <c>Resources</c>, clones, and holds each part it promises with its type.</summary>
@@ -130,6 +131,38 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Ui
             UiKit.SetProgress(bar, 1, 4);
 
             Assert.That(bar.Q(UiKit.FillName).style.width.value, Is.EqualTo(Length.Percent(25)));
+        }
+
+        /// <summary>
+        /// A screen's own progress bar keeps the screen's names (CR-0014-T2, decision 1): its fill is found by the kit's class, so the helper
+        /// sets it too.
+        /// </summary>
+        [Test]
+        public void SetProgress_FindsAScreensFillByTheKitsClass()
+        {
+            var bar = new VisualElement();
+            bar.AddToClassList("progress");
+            var fill = new VisualElement { name = "screen-fill" };
+            fill.AddToClassList("progress__fill");
+            bar.Add(fill);
+
+            UiKit.SetProgress(bar, 3, 4);
+
+            Assert.That(fill.style.width.value, Is.EqualTo(Length.Percent(75)));
+        }
+
+        /// <summary>A timer is the kit's time line over the kit's progress bar, in that order.</summary>
+        [Test]
+        public void Timer_IsTheTimeOverAProgressBar()
+        {
+            VisualElement timer = UiKit.Add(UiKit.Timer, new VisualElement());
+
+            Assert.That(timer.ClassListContains("timer"), Is.True);
+            Assert.That(timer.childCount, Is.EqualTo(2));
+            Assert.That(timer[0].name, Is.EqualTo(UiKit.TextName));
+            Assert.That(timer[0].ClassListContains("timer__text"), Is.True);
+            Assert.That(timer[1].ClassListContains("progress"), Is.True);
+            Assert.That(timer[1].Q(UiKit.FillName), Is.Not.Null);
         }
 
         /// <summary>Adding a template puts its own root, with the template's class, under the parent.</summary>

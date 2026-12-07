@@ -125,18 +125,40 @@ namespace CityBuilder.Client.Tests.PlayMode
         public void TheBadge_CountsTheReadyCards_AndTheSheetShowsEveryCard()
         {
             Assert.That(_screen.BadgeText, Is.EqualTo("2"));
-            Assert.That(Q<VisualElement>(OrdersScreen.PanelName).ClassListContains("orders-panel--hidden"), Is.True);
+            Assert.That(Q<VisualElement>(OrdersScreen.PanelName).ClassListContains(UiKit.Hidden), Is.True);
 
             _screen.SetOpen(true);
 
-            Assert.That(Q<VisualElement>(OrdersScreen.PanelName).ClassListContains("orders-panel--hidden"), Is.False);
+            Assert.That(Q<VisualElement>(OrdersScreen.PanelName).ClassListContains(UiKit.Hidden), Is.False);
             Assert.That(Q<Label>(OrdersScreen.TitleName).text, Is.EqualTo(OrdersScreen.TitleText));
             Assert.That(Q<VisualElement>(OrdersScreen.CardsName).Query<VisualElement>(OrdersScreen.CardName).ToList().Count, Is.EqualTo(4));
             Assert.That(Q<Label>(OrdersScreen.NextCaravanName).text, Does.StartWith("Next caravan in "));
             Assert.That(_screen.FulfilButton(0)!.enabledSelf, Is.False, "card 0 lacks planks");
             Assert.That(_screen.FulfilButton(1)!.enabledSelf, Is.True);
             _screen.SetOpen(false);
-            Assert.That(Q<VisualElement>(OrdersScreen.PanelName).ClassListContains("orders-panel--hidden"), Is.True);
+            Assert.That(Q<VisualElement>(OrdersScreen.PanelName).ClassListContains(UiKit.Hidden), Is.True);
+        }
+
+        /// <summary>
+        /// The running board's cards are kit cards (the caravan the active one) and each good is the kit's goods row: icon, name and amount, a short
+        /// good marked short, its Send a compact button in the row (CR-0014-T2).
+        /// </summary>
+        [Test]
+        public void TheCards_AreKitCards_WithKitGoodsRows()
+        {
+            _screen.SetOpen(true);
+            List<VisualElement> cards = Q<VisualElement>(OrdersScreen.CardsName).Query<VisualElement>(OrdersScreen.CardName).ToList();
+
+            Assert.That(cards.TrueForAll(card => card.ClassListContains("card")), Is.True);
+            Assert.That(cards[3].ClassListContains("card--active"), Is.True, "the caravan");
+            List<VisualElement> rows = cards[0].Q<VisualElement>(OrdersScreen.CardGoodsName).Query<VisualElement>(className: "goods-row").ToList();
+            Assert.That(rows.Count, Is.EqualTo(2));
+            VisualElement shortRow = rows.Find(row => row.ClassListContains("goods-row--short"));
+            Assert.That(shortRow, Is.Not.Null, "card 0 lacks planks");
+            Assert.That(shortRow.Q<Label>(UiKit.AmountName).text, Does.Match(@"^\d+ / \d+$"));
+            Assert.That(shortRow.Q<Label>(UiKit.NameName).text, Is.Not.Empty);
+            Button send = shortRow.Q<Button>(className: "orders-good-send");
+            Assert.That(send.ClassListContains("btn--sm"), Is.True);
         }
 
         /// <summary>

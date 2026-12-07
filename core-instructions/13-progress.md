@@ -6,10 +6,10 @@
 
 ## Resume point
 - **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** — (CR-0014-T1 in review, PR #111: branch `task/CR-0014-T1-ui-kit`, log `docs/build-log/2026/2026-12-07-01-CR-0014-T1.md`)
+- **Task:** — (last: CR-0014-T2, log `docs/build-log/2026/2026-12-07-02-CR-0014-T2.md`, in review)
 - **Part / step:** —
-- **Last completed:** CR-0014-T1 the UI kit and touch targets 40 / 32 (in review; [MANUAL] gallery check in `client/README.md`). M1-05 merged (PR #110).
-- **Next step:** after the owner merges CR-0014-T1: `/start-task CR-0014-T2` (every screen onto the kit), then `/start-task M1-06`.
+- **Last completed:** CR-0014-T2 every screen onto the UI kit (PR in review; the owner's [MANUAL] look, `client/README.md` → UI kit gallery). CR-0014-T1 merged (PR #111).
+- **Next step:** M1-06 town management (`bash scripts/dev/show-task.sh M1-06`; [O], [ASSETS]); its screens read `docs/how-to/ui-kit.md`. Its finish runs the full `quality.sh` (not run at CR-0014-T2's finish, decision 25).
 - **Open questions for the owner:** 13 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with

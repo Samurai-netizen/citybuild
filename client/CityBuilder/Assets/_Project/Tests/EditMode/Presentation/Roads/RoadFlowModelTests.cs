@@ -159,7 +159,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Roads
             VisualElement root = asset.Instantiate();
 
             Assert.That(root.Q<VisualElement>(RoadBar.RootName).pickingMode, Is.EqualTo(PickingMode.Ignore));
-            Assert.That(root.Q<VisualElement>(RoadBar.BarName).ClassListContains("road-bar--hidden"), Is.True);
+            Assert.That(root.Q<VisualElement>(RoadBar.BarName).ClassListContains(UiKit.Hidden), Is.True);
             foreach (string label in new[] { RoadBar.PromptName, RoadBar.DetailName, RoadBar.HintName })
             {
                 Assert.That(root.Q<Label>(label), Is.Not.Null, label);

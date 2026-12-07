@@ -193,7 +193,7 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(_inspector.IsShown, Is.False, "the inspector leaves the map free for the taps");
             Assert.That(_routes.Phase, Is.EqualTo(RouteEditorPhase.Editing));
             Assert.That(_screen.IsOpen, Is.True);
-            Assert.That(PanelOf().ClassListContains("route-panel--hidden"), Is.False);
+            Assert.That(PanelOf().ClassListContains(UiKit.Hidden), Is.False);
 
             TapTile(2, 0);
             TapTile(4, 0);
@@ -218,7 +218,7 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             Assert.That(_routes.Phase, Is.EqualTo(RouteEditorPhase.Idle));
             Assert.That(_screen.IsOpen, Is.False);
-            Assert.That(PanelOf().ClassListContains("route-panel--hidden"), Is.True);
+            Assert.That(PanelOf().ClassListContains(UiKit.Hidden), Is.True);
             Assert.That(_world.Ground.ShownPath, Is.Empty);
         }
 

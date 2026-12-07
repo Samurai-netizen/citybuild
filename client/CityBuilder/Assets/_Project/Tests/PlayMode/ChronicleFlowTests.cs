@@ -97,6 +97,12 @@ namespace CityBuilder.Client.Tests.PlayMode
             return File.ReadAllText(Path.Combine(Application.dataPath, "_Project/Tests/Fixtures", name));
         }
 
+        /// <summary>The card of the goal <paramref name="goalId"/>: its Claim button sits in the card's side column.</summary>
+        private VisualElement GoalCard(string goalId)
+        {
+            return _screen.ClaimButton(goalId)!.parent.parent;
+        }
+
         /// <summary>The element called <paramref name="name"/> in the screen.</summary>
         private T Q<T>(string name) where T : VisualElement
         {
@@ -124,9 +130,11 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             _screen.SetOpen(true);
 
-            Assert.That(Q<VisualElement>(ChronicleScreen.PanelName).ClassListContains("chronicle-panel--hidden"), Is.False);
+            Assert.That(Q<VisualElement>(ChronicleScreen.PanelName).ClassListContains(UiKit.Hidden), Is.False);
             Assert.That(_screen.ClaimButton("c1_cottage")!.enabledSelf, Is.True);
             Assert.That(_screen.ClaimButton("c1_logs")!.style.display.value, Is.EqualTo(DisplayStyle.None));
+            Assert.That(GoalCard("c1_cottage").ClassListContains("card--done"), Is.True, "a goal met is the kit's done card");
+            Assert.That(GoalCard("c1_logs").ClassListContains("card--done"), Is.False);
         }
 
         /// <summary>
@@ -152,6 +160,7 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             Assert.That(_screen.Model!.Chapters[0].Goals[1].Status, Is.EqualTo(GoalStatus.Claimed));
             Assert.That(_screen.ClaimButton("c1_cottage")!.style.display.value, Is.EqualTo(DisplayStyle.None));
+            Assert.That(GoalCard("c1_cottage").ClassListContains("card--done"), Is.True, "a claimed goal stays done");
             Assert.That((_hooks.Effects, _hooks.Sounds), Is.EqualTo((1, 1)));
             Assert.That(Q<Label>(ChronicleScreen.TrackerBadgeName).style.display.value, Is.EqualTo(DisplayStyle.None));
         }

@@ -31,6 +31,9 @@ namespace CityBuilder.Client.Presentation.Ui
         /// <summary>The template of a progress bar: the track and its fill.</summary>
         public const string Progress = "UI/Kit/Progress";
 
+        /// <summary>The template of a timer: the time left over a progress bar (a building's job in the inspector).</summary>
+        public const string Timer = "UI/Kit/Timer";
+
         /// <summary>The template of a row of goods: icon, name, amount.</summary>
         public const string GoodsRow = "UI/Kit/GoodsRow";
 
@@ -38,7 +41,7 @@ namespace CityBuilder.Client.Presentation.Ui
         public const string EmptyState = "UI/Kit/EmptyState";
 
         /// <summary>Every kit template, for the tests and the gallery.</summary>
-        public static readonly string[] Templates = { SheetHeader, ActionBar, Dialog, Stepper, Progress, GoodsRow, EmptyState };
+        public static readonly string[] Templates = { SheetHeader, ActionBar, Dialog, Stepper, Progress, Timer, GoodsRow, EmptyState };
 
         /// <summary>
         /// The kit's own blocks, their variants and parts that <c>Common.uss</c> defines (named block, block--variant, block__part), for the tests and the
@@ -46,11 +49,11 @@ namespace CityBuilder.Client.Presentation.Ui
         /// </summary>
         public static readonly string[] Blocks =
         {
-            "hidden", "layer", "layer--bottom", "layer--center", "sheet-header", "sheet-header__title", "dialog", "dialog__buttons", "card",
-            "card--active", "card--locked", "card__head", "card__actions", "stepper", "stepper__value", "progress", "progress__fill", "progress--gold",
-            "badge", "badge--inline", "pill", "pill--go", "pill--warn", "pill--stop", "pill--info", "goods-row", "goods-row__icon", "goods-row__name",
-            "goods-row__amount", "goods-row--short", "action-bar", "action-bar__texts", "action-bar__buttons", "empty-state", "icon-sm", "icon-md",
-            "icon-lg",
+            "hidden", "layer", "layer--bottom", "layer--center", "sheet-header", "sheet-header__title", "dialog", "dialog__title",
+            "dialog__buttons", "card", "card--active", "card--locked", "card--done", "card--ready", "card__head", "card__actions", "stepper", "stepper__value",
+            "progress", "progress__fill", "progress--gold", "timer", "timer__text", "badge", "badge--inline", "pill", "pill--go", "pill--warn", "pill--stop",
+            "pill--info", "pill--dark", "pill--plain", "dot", "dot--go", "dot--warn", "dot--stop", "toast", "toast--success", "toast--error", "goods-row", "goods-row__icon", "goods-row__name", "goods-row__amount", "goods-row--short",
+            "action-bar", "action-bar__texts", "action-bar__buttons", "empty-state", "icon-sm", "icon-md", "icon-lg", "icon-xl",
         };
 
         /// <summary>A title label (sheet header, dialog).</summary>
@@ -89,6 +92,9 @@ namespace CityBuilder.Client.Presentation.Ui
         /// <summary>The fill of a progress bar; its width is the share done.</summary>
         public const string FillName = "kit-fill";
 
+        /// <summary>The class of a progress bar's fill: how <see cref="SetProgress"/> finds the fill of a screen's own bar, which keeps the screen's names.</summary>
+        public const string FillClass = "progress__fill";
+
         /// <summary>The icon of a goods row.</summary>
         public const string IconName = "kit-icon";
 
@@ -117,13 +123,16 @@ namespace CityBuilder.Client.Presentation.Ui
             return done >= total ? 100 : (int)((decimal)done * 100 / total);
         }
 
-        /// <summary>Sets the fill of a progress bar (a clone of <see cref="Progress"/>, or any element holding a <see cref="FillName"/>) to the share done.</summary>
+        /// <summary>
+        /// Sets the fill of a progress bar (a clone of <see cref="Progress"/> or <see cref="Timer"/>, or a screen's own bar whose fill has the
+        /// <see cref="FillClass"/>) to the share done.
+        /// </summary>
         /// <param name="progress">The progress bar.</param>
         /// <param name="done">The part done.</param>
         /// <param name="total">The whole.</param>
         public static void SetProgress(VisualElement progress, long done, long total)
         {
-            VisualElement? fill = progress.Q(FillName);
+            VisualElement? fill = progress.Q(FillName) ?? progress.Q(className: FillClass);
             if (fill != null)
             {
                 fill.style.width = Length.Percent(Percent(done, total));

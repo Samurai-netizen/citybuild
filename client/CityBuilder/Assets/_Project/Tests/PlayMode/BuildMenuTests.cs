@@ -152,10 +152,10 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(LabelAt(post, "card-lock").text, Is.EqualTo("Requires: Trade Charter"));
             Assert.That(LabelAt(post, "card-lock").style.display.value, Is.EqualTo(DisplayStyle.Flex));
             Assert.That(CardAt(post).enabledSelf, Is.False);
-            Assert.That(CardAt(post).ClassListContains("build-card--locked"), Is.True);
+            Assert.That(CardAt(post).ClassListContains("card--locked"), Is.True);
             Assert.That(_menu.Tap(new BuildingTypeId("trading_post")), Is.False);
             Assert.That(_menu.Model!.Selected, Is.Null);
-            Assert.That(CardAt(post).ClassListContains("build-card--selected"), Is.False);
+            Assert.That(CardAt(post).ClassListContains("card--active"), Is.False);
         }
 
         /// <summary>A tap on an open card selects it and marks it; a second tap clears the mark.</summary>
@@ -166,11 +166,11 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             Assert.That(_menu.Tap(new BuildingTypeId("sawmill")), Is.True);
             Assert.That(_menu.Model!.Selected, Is.EqualTo(new BuildingTypeId("sawmill")));
-            Assert.That(CardAt(sawmill).ClassListContains("build-card--selected"), Is.True);
-            Assert.That(CardAt(IndexOf("house")).ClassListContains("build-card--selected"), Is.False);
+            Assert.That(CardAt(sawmill).ClassListContains("card--active"), Is.True);
+            Assert.That(CardAt(IndexOf("house")).ClassListContains("card--active"), Is.False);
 
             _menu.Tap(new BuildingTypeId("sawmill"));
-            Assert.That(CardAt(sawmill).ClassListContains("build-card--selected"), Is.False);
+            Assert.That(CardAt(sawmill).ClassListContains("card--active"), Is.False);
         }
 
         /// <summary>A new city updates the cards: a finished research opens the lock; spent coins show a hint that does not block selecting.</summary>
@@ -197,15 +197,15 @@ namespace CityBuilder.Client.Tests.PlayMode
             VisualElement panel = _menu.Root!.Q<VisualElement>(BuildMenu.PanelName);
             Button toggle = _menu.Root.Q<Button>(BuildMenu.ToggleName);
             Assert.That(_menu.IsOpen, Is.False);
-            Assert.That(panel.ClassListContains("build-panel--hidden"), Is.True);
+            Assert.That(panel.ClassListContains(UiKit.Hidden), Is.True);
             Assert.That(toggle.text, Is.EqualTo("Build"));
 
             _menu.SetOpen(true);
-            Assert.That(panel.ClassListContains("build-panel--hidden"), Is.False);
+            Assert.That(panel.ClassListContains(UiKit.Hidden), Is.False);
             Assert.That(toggle.text, Is.EqualTo("Close"));
 
             _menu.SetOpen(false);
-            Assert.That(panel.ClassListContains("build-panel--hidden"), Is.True);
+            Assert.That(panel.ClassListContains(UiKit.Hidden), Is.True);
         }
 
         /// <summary>

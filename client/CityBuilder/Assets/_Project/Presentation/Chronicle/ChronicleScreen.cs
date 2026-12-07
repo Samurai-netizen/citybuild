@@ -89,10 +89,10 @@ namespace CityBuilder.Client.Presentation.Chronicle
         public const string GoalClaimName = "chronicle-goal-claim";
 
         /// <summary>The USS class of the sheet while it is closed.</summary>
-        private const string HiddenClass = "chronicle-panel--hidden";
+        private const string HiddenClass = UiKit.Hidden;
 
         /// <summary>The USS class of the tracker while it is hidden.</summary>
-        private const string TrackerHiddenClass = "chronicle-tracker--hidden";
+        private const string TrackerHiddenClass = UiKit.Hidden;
 
         /// <summary>The goal elements, in the order of the model's chapters and goals.</summary>
         private readonly List<GoalElements> _goals = new List<GoalElements>();
@@ -379,8 +379,10 @@ namespace CityBuilder.Client.Presentation.Chronicle
                 heading.EnableInClassList("chronicle-chapter--locked", chapter.Status == ChapterStatus.Locked);
                 var title = new Label(chapter.Title);
                 title.AddToClassList("chronicle-chapter-title");
+                title.AddToClassList("t-heading");
                 var status = new Label(chapter.StatusText);
                 status.AddToClassList("chronicle-chapter-status");
+                status.AddToClassList("t-small");
                 heading.Add(title);
                 heading.Add(status);
                 e.Chapters.Add(heading);
@@ -419,7 +421,7 @@ namespace CityBuilder.Client.Presentation.Chronicle
             SetLine(goal.Reward, model.RewardText);
             SetLine(goal.Progress, model.ProgressText);
             SetLine(goal.Note, model.ClaimNote);
-            goal.Root.EnableInClassList("chronicle-goal--completed", model.Status == GoalStatus.Completed);
+            goal.Root.EnableInClassList("card--done", model.Status == GoalStatus.Completed || model.Status == GoalStatus.Claimed);
             goal.Root.EnableInClassList("chronicle-goal--claimed", model.Status == GoalStatus.Claimed);
             goal.Claim.style.display = model.ShowsClaim ? DisplayStyle.Flex : DisplayStyle.None;
             goal.Claim.SetEnabled(model.ClaimEnabled);

@@ -9,9 +9,9 @@ using CityBuilder.Simulation.State;
 namespace CityBuilder.Client.Presentation.Hud
 {
     /// <summary>
-    /// The research ring of the HUD as plain values: how far the running research has come (permille, from
-    /// <c>ProgressDisplay.ResearchProgressPermille</c> at the displayed city's clock), its name and the time left. With no research running it says so
-    /// and the ring is empty. Immutable; two rings that say the same compare equal.
+    /// The research of the HUD as plain values (still called a ring: the HUD drew a ring until CR-0014-T2, now the kit's gold progress bar):
+    /// how far the running research has come (permille, from <c>ProgressDisplay.ResearchProgressPermille</c> at the displayed city's clock), its
+    /// name and the time left. With no research running it says so and the bar is hidden. Immutable; two rings that say the same compare equal.
     /// </summary>
     public sealed class ResearchRingModel : IEquatable<ResearchRingModel>
     {

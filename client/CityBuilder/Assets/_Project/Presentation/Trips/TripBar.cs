@@ -66,12 +66,6 @@ namespace CityBuilder.Client.Presentation.Trips
         /// <summary>The name of the Cancel button.</summary>
         public const string CancelButtonName = "trip-cancel";
 
-        /// <summary>The USS class that hides the bar while <see cref="TripPhase.Idle"/>.</summary>
-        private const string HiddenClass = "trip-bar--hidden";
-
-        /// <summary>The USS class that hides the hint label while empty.</summary>
-        private const string HintHiddenClass = "trip-hint--hidden";
-
         /// <summary>The UI document of the bar.</summary>
         private UIDocument? _document;
 
@@ -142,7 +136,7 @@ namespace CityBuilder.Client.Presentation.Trips
             }
 
             bool hidden = model.Phase == TripPhase.Idle;
-            e.Bar.EnableInClassList(HiddenClass, hidden);
+            UiKit.SetShown(e.Bar, !hidden);
             if (hidden)
             {
                 return;
@@ -152,7 +146,7 @@ namespace CityBuilder.Client.Presentation.Trips
             e.Detail.text = model.DetailText;
             e.Detail.style.display = model.DetailText.Length == 0 ? DisplayStyle.None : DisplayStyle.Flex;
             e.Hint.text = model.HintText;
-            e.Hint.EnableInClassList(HintHiddenClass, model.HintText.Length == 0);
+            UiKit.SetShown(e.Hint, model.HintText.Length > 0);
 
             bool interactive = model.Phase != TripPhase.Sending;
             e.Item.text = model.ItemButtonText;

@@ -3,6 +3,7 @@
 using System.Collections;
 using CityBuilder.Client.Core;
 using CityBuilder.Client.Presentation.Connection;
+using CityBuilder.Client.Presentation.Ui;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -46,10 +47,10 @@ namespace CityBuilder.Client.Tests.PlayMode
         }
 
         /// <summary>Whether the banner strip is shown (not hidden by its class).</summary>
-        private bool BannerShown() => !Element(ConnectionBanner.BannerName).ClassListContains("connection-banner--hidden");
+        private bool BannerShown() => !Element(ConnectionBanner.BannerName).ClassListContains(UiKit.Hidden);
 
         /// <summary>Whether the blocking screen is shown.</summary>
-        private bool BlockerShown() => !Element(ConnectionBanner.BlockerName).ClassListContains("connection-blocker--hidden");
+        private bool BlockerShown() => !Element(ConnectionBanner.BlockerName).ClassListContains(UiKit.Hidden);
 
         /// <summary>An element of the tree by name.</summary>
         private VisualElement Element(string name) => _banner.Root!.Q<VisualElement>(name);

@@ -128,14 +128,24 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         [Test]
         public void EveryPanelWiderThan300_CanShrinkToTheScreen()
         {
+            // A width is a number or a size token of Common.uss (CR-0014-T2: the panels take their widths from the kit's tokens).
+            var tokens = new Dictionary<string, int>();
+            foreach (Match token in Regex.Matches(WithoutComments(File.ReadAllText(Path.Combine(UiFolder, "Common.uss"))), @"(--[a-z0-9-]+)\s*:\s*(\d+)px"))
+            {
+                tokens[token.Groups[1].Value] = int.Parse(token.Groups[2].Value, CultureInfo.InvariantCulture);
+            }
+
             int wide = 0;
             foreach (string path in Directory.GetFiles(UiFolder, "*.uss"))
             {
                 string name = Path.GetFileName(path);
                 foreach (Match rule in Regex.Matches(WithoutComments(File.ReadAllText(path)), @"([^{}]+)\{([^}]*)\}"))
                 {
-                    Match width = Regex.Match(rule.Groups[2].Value, @"(^|[;\s])width\s*:\s*(\d+)px");
-                    if (!width.Success || int.Parse(width.Groups[2].Value, CultureInfo.InvariantCulture) <= 300)
+                    Match width = Regex.Match(rule.Groups[2].Value, @"(^|[;\s])width\s*:\s*(?:(\d+)px|var\((--[a-z0-9-]+)\))");
+                    int units = !width.Success ? 0
+                        : width.Groups[2].Success ? int.Parse(width.Groups[2].Value, CultureInfo.InvariantCulture)
+                        : tokens.TryGetValue(width.Groups[3].Value, out int value) ? value : 0;
+                    if (units <= 300)
                     {
                         continue;
                     }
@@ -173,15 +183,15 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         }
 
         /// <summary>
-        /// In portrait the placement bar sits above the dock instead of beside it (it would cover the Research button), and the toasts stack up
-        /// from higher than in landscape, above the build tray and the bar.
+        /// In portrait the action bars (placement, roads, a trip; the kit's <c>action-bar</c>, CR-0014-T2) sit above the dock instead of beside
+        /// it (they would cover the Research button), and the toasts stack up from higher than in landscape, above the build tray and the bar.
         /// </summary>
         [Test]
-        public void InPortrait_ThePlacementBarSitsAboveTheDock_AndTheToastsAboveIt()
+        public void InPortrait_TheActionBarSitsAboveTheDock_AndTheToastsAboveIt()
         {
             string rootTokens = Rule("Common.uss", ":root");
 
-            Assert.That(Rule("PlacementBar.uss", ".portrait .placement-panel"), Does.Contain("margin-bottom: var(--dock-lift)"));
+            Assert.That(Rule("Common.uss", ".portrait .action-bar"), Does.Contain("margin-bottom: var(--dock-lift)"));
             Assert.That(Pixels(rootTokens, "--dock-lift"), Is.EqualTo(Pixels(rootTokens, "--touch") + Pixels(rootTokens, "--sp-2")));
             Assert.That(Pixels(Rule("Common.uss", ".portrait"), "--toast-lift"), Is.GreaterThan(Pixels(rootTokens, "--toast-lift")));
         }

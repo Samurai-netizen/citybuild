@@ -1,15 +1,17 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!-- One goal of the Chronicle (M1-04), cloned by ChronicleScreen once per goal of an opened chapter: what to do and what it pays on the
-       left, the progress (or Ready to claim, Claimed) and the green Claim button with its note on the right. Styled by Chronicle.uss. -->
-  <ui:VisualElement name="chronicle-goal" class="chronicle-goal">
+       left, the progress (or Ready to claim, Claimed) and the green Claim button with its note on the right. On the kit (CR-0014-T2): the
+       kit's card across the sheet (its done variant once the goal is met, set by ChronicleScreen), Claim the compact button of a card.
+       Style: Common.uss and Chronicle.uss. -->
+  <ui:VisualElement name="chronicle-goal" class="card chronicle-goal">
     <ui:VisualElement class="chronicle-goal-words">
-      <ui:Label name="chronicle-goal-text" class="chronicle-goal-text" />
-      <ui:Label name="chronicle-goal-reward" class="chronicle-goal-reward t-small" />
+      <ui:Label name="chronicle-goal-text" class="t-body" />
+      <ui:Label name="chronicle-goal-reward" class="t-small" />
     </ui:VisualElement>
     <ui:VisualElement class="chronicle-goal-side">
-      <ui:Label name="chronicle-goal-progress" class="chronicle-goal-progress t-small" />
-      <ui:Button name="chronicle-goal-claim" class="chronicle-goal-claim btn btn--primary" text="Claim" />
-      <ui:Label name="chronicle-goal-note" class="chronicle-goal-note t-note" />
+      <ui:Label name="chronicle-goal-progress" class="t-small" />
+      <ui:Button name="chronicle-goal-claim" class="chronicle-goal-claim btn btn--sm btn--primary" text="Claim" />
+      <ui:Label name="chronicle-goal-note" class="t-note" />
     </ui:VisualElement>
   </ui:VisualElement>
 </ui:UXML>

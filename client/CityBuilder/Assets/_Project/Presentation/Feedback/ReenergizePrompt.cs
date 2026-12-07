@@ -39,9 +39,6 @@ namespace CityBuilder.Client.Presentation.Feedback
         /// <summary>The name of the Not now button.</summary>
         public const string NotNowName = "reenergize-not-now";
 
-        /// <summary>The USS class of the scrim while the popup is closed.</summary>
-        public const string HiddenClass = "reenergize-scrim--hidden";
-
         /// <summary>The layout (UXML), loaded by name from <c>Assets/_Project/Resources</c>.</summary>
         private const string LayoutPath = "UI/ReenergizePrompt";
 
@@ -170,7 +167,7 @@ namespace CityBuilder.Client.Presentation.Feedback
                 return;
             }
 
-            _elements.Scrim.EnableInClassList(HiddenClass, !IsOpen);
+            UiKit.SetShown(_elements.Scrim, IsOpen);
             _elements.Reenergize.SetEnabled(!Busy);
         }
 

@@ -247,6 +247,28 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(_inspector.Root!.Q<VisualElement>(BuildingInspector.StepperName).style.display.value, Is.EqualTo(DisplayStyle.Flex));
         }
 
+        /// <summary>
+        /// A producing building shows its time over the kit's progress bar, its fill set by the view (owner, 2026-12-07); a cottage,
+        /// with no job to time, shows no timer.
+        /// </summary>
+        [Test]
+        public void AProducingBuilding_ShowsItsTimerWithTheBarFilled()
+        {
+            TapTile(2, 0);
+
+            VisualElement timer = _inspector.Root!.Q<VisualElement>(BuildingInspector.TimerName);
+            Assert.That(timer.ClassListContains(UiKit.Hidden), Is.False);
+            Assert.That(LabelOf(BuildingInspector.TimeName).text, Does.StartWith("Next batch in"));
+            VisualElement fill = _inspector.Root!.Q<VisualElement>(BuildingInspector.ProgressName).Q(className: "progress__fill");
+            // The share itself is the model's (BuildingInspectorModelTests); here the view has set the fill's width in percent.
+            Assert.That(fill.style.width.keyword, Is.EqualTo(StyleKeyword.Undefined));
+            Assert.That(fill.style.width.value.unit, Is.EqualTo(LengthUnit.Percent));
+
+            TapTile(0, 0);
+
+            Assert.That(timer.ClassListContains(UiKit.Hidden), Is.True);
+        }
+
         /// <summary>A tile with no building shows nothing; a cottage shows its inspector without the stepper and without the stepper's box.</summary>
         [Test]
         public void AnEmptyTileShowsNothing_AndACottageHasNoStepper()
@@ -503,7 +525,7 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             Assert.That(_inspector.IsShown, Is.False, "inspector hides so the player can tap a target on the map");
             Assert.That(_trips.Phase, Is.EqualTo(TripPhase.PickingTarget));
-            Assert.That(_tripBar.Root!.Q<VisualElement>(TripBar.BarName).ClassListContains("trip-bar--hidden"), Is.False);
+            Assert.That(_tripBar.Root!.Q<VisualElement>(TripBar.BarName).ClassListContains(UiKit.Hidden), Is.False);
 
             // Tap woodcutter at (4, 0) — stores logs, 1 tile between (2, 0) and (4, 0).
             TapTile(4, 0);
@@ -526,7 +548,7 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             Assert.That(_trips.Phase, Is.EqualTo(TripPhase.Idle));
             Assert.That(_world.Ground.ShownPath, Is.Empty);
-            Assert.That(_tripBar.Root.Q<VisualElement>(TripBar.BarName).ClassListContains("trip-bar--hidden"), Is.True);
+            Assert.That(_tripBar.Root.Q<VisualElement>(TripBar.BarName).ClassListContains(UiKit.Hidden), Is.True);
         }
 
         /// <summary>
@@ -541,7 +563,7 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             Assert.That(_menu.IsOpen, Is.False);
             Assert.That(_roads.Phase, Is.EqualTo(RoadPhase.PickingTiles));
-            Assert.That(_roadBar.Root!.Q<VisualElement>(RoadBar.BarName).ClassListContains("road-bar--hidden"), Is.False);
+            Assert.That(_roadBar.Root!.Q<VisualElement>(RoadBar.BarName).ClassListContains(UiKit.Hidden), Is.False);
 
             TapTile(1, 1);
             TapTile(3, 1);
@@ -566,7 +588,7 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(_roads.Phase, Is.EqualTo(RoadPhase.Idle));
             Assert.That(_world.Ground.ShownPath, Is.Empty);
             Assert.That(_world.Ground.ShownRoadPreview, Is.Empty);
-            Assert.That(_roadBar.Root.Q<VisualElement>(RoadBar.BarName).ClassListContains("road-bar--hidden"), Is.True);
+            Assert.That(_roadBar.Root.Q<VisualElement>(RoadBar.BarName).ClassListContains(UiKit.Hidden), Is.True);
         }
     }
 }

@@ -47,6 +47,9 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>The time to the next event, such as <c>Next batch in 12s</c>; empty when nothing is scheduled (idle, or a frozen cycle).</summary>
         public string TimeText { get; private set; } = string.Empty;
 
+        /// <summary>How far the job <see cref="TimeText"/> counts down to has come, 0 to 1000 (permille); null when there is no time to show.</summary>
+        public int? ProgressPermille { get; private set; }
+
         /// <summary>What the building makes, such as <c>2 Logs → 1 Planks</c>, or what a house provides; empty for a type with neither.</summary>
         public string RecipeText { get; private set; } = string.Empty;
 
@@ -223,6 +226,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             bool routesUnlocked = CityQueries.AreRoutesUnlocked(city, content);
             model.CanEditRoutes = model.HasRouteEditor && routesUnlocked;
             model.RoutesNote = model.HasRouteEditor && !routesUnlocked ? RoutesLockedNote(content) : string.Empty;
+            model.ProgressPermille = model.TimeText.Length > 0 ? ProgressDisplay.ProgressPermille(building, city.Clock) : (int?)null;
             model.FillPause(content, city, building, definition, pending.Pause, availability);
             model.FillStepper(content, city, building, level, pendingTarget, availability);
             model.FillUpgrade(content, city, building, definition, upgradePending, availability);
@@ -239,6 +243,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                 && LevelText == other.LevelText
                 && StatusText == other.StatusText
                 && TimeText == other.TimeText
+                && ProgressPermille == other.ProgressPermille
                 && RecipeText == other.RecipeText
                 && RatesText == other.RatesText
                 && StoreText == other.StoreText

@@ -11,10 +11,11 @@ namespace CityBuilder.Client.Presentation.Hud
 {
     /// <summary>
     /// The top HUD on the screen (M0-49): a thin component over a <see cref="HudModel"/>. It loads <c>UI/Hud</c> and <c>UI/HudChip</c> from
-    /// <c>Resources</c>, makes one chip per <see cref="ItemChipModel"/> and writes the model's texts into the labels by name. The research ring is
-    /// drawn with a painter from the ring's permille. It refreshes only when the model says something changed (at most once a second, with the
-    /// displayed city), never in <c>Update</c>, and it takes no pointer: a drag that starts on the HUD still pans the ground. It decides nothing and
-    /// sends nothing. <c>GameRoot</c> creates it once the start has connected, with <see cref="Create"/>.
+    /// <c>Resources</c>, makes one chip per <see cref="ItemChipModel"/> and writes the model's texts into the labels by name. The running research
+    /// fills the kit's gold progress bar from its permille (CR-0014-T2; it was a ring drawn with a painter). It refreshes only when the model says
+    /// something changed (at most once a second, with the displayed city), never in <c>Update</c>, and it takes no pointer: a drag that starts on
+    /// the HUD still pans the ground. It decides nothing and sends nothing. <c>GameRoot</c> creates it once the start has connected, with
+    /// <see cref="Create"/>.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class HudView : MonoBehaviour
@@ -33,9 +34,6 @@ namespace CityBuilder.Client.Presentation.Hud
 
         /// <summary>Drawn under the build menu (sort order 1), the placement bar (2) and the toasts (3).</summary>
         private const float SortingOrder = 0.5f;
-
-        /// <summary>The width of the ring's stroke in panel units.</summary>
-        private const float RingWidth = 3.5f;
 
         /// <summary>The name of the root element in <c>Hud.uxml</c>.</summary>
         public const string RootName = "hud-root";
@@ -64,11 +62,11 @@ namespace CityBuilder.Client.Presentation.Hud
         /// <summary>The name of the notice's text.</summary>
         public const string RestingName = "hud-resting";
 
-        /// <summary>The name of the research icon in the middle of the ring.</summary>
-        public const string RingIconName = "hud-ring-icon";
+        /// <summary>The name of the research's picture.</summary>
+        public const string ResearchIconName = "hud-research-icon";
 
-        /// <summary>The name of the element the research ring is drawn on.</summary>
-        public const string RingName = "hud-ring";
+        /// <summary>The name of the running research's progress: the kit's gold bar, hidden while no research runs.</summary>
+        public const string ResearchProgressName = "hud-research-progress";
 
         /// <summary>The name of the label with the running research's name.</summary>
         public const string ResearchNameName = "hud-research-name";
@@ -113,19 +111,13 @@ namespace CityBuilder.Client.Presentation.Hud
         public const string RateFallingClass = "hud-rate--falling";
 
         /// <summary>The USS class of the connection dot while connected.</summary>
-        public const string DotOkClass = "hud-dot--ok";
+        public const string DotOkClass = "dot--go";
 
         /// <summary>The USS class of the connection dot while starting.</summary>
-        public const string DotPendingClass = "hud-dot--pending";
+        public const string DotPendingClass = "dot--warn";
 
         /// <summary>The USS class of the connection dot while the connection is down.</summary>
-        public const string DotProblemClass = "hud-dot--problem";
-
-        /// <summary>The colour of the ring's track: the cream of the wood bar, see through (a painter cannot read the stylesheet's tokens, CR-0007).</summary>
-        private static readonly Color RingTrackColor = new Color(0.98f, 0.95f, 0.87f, 0.25f);
-
-        /// <summary>The colour of the ring's progress: the palette's gold.</summary>
-        private static readonly Color RingProgressColor = new Color(0.95f, 0.76f, 0.19f, 1f);
+        public const string DotProblemClass = "dot--stop";
 
         /// <summary>The model the screen shows; null before <see cref="Create"/>.</summary>
         private HudModel? _model;
@@ -154,8 +146,8 @@ namespace CityBuilder.Client.Presentation.Hud
         /// <summary>The box around the resting notice.</summary>
         private VisualElement? _restingBox;
 
-        /// <summary>The element the ring is drawn on.</summary>
-        private VisualElement? _ring;
+        /// <summary>The running research's gold progress bar.</summary>
+        private VisualElement? _researchProgress;
 
         /// <summary>The research name label.</summary>
         private Label? _researchName;
@@ -171,9 +163,6 @@ namespace CityBuilder.Client.Presentation.Hud
 
         /// <summary>The connection word.</summary>
         private Label? _connectionText;
-
-        /// <summary>The ring's progress as last written, in permille; the painter reads it.</summary>
-        private int _ringPermille;
 
         /// <summary>The model the screen shows (<c>09</c> HUD); null before <see cref="Create"/>.</summary>
         public HudModel? Model => _model;
@@ -228,18 +217,18 @@ namespace CityBuilder.Client.Presentation.Hud
             _resting = root?.Q<Label>(RestingName);
             _restingBox = root?.Q<VisualElement>(RestingBoxName);
             VisualElement? restingIcon = root?.Q<VisualElement>(RestingIconName);
-            _ring = root?.Q<VisualElement>(RingName);
+            _researchProgress = root?.Q<VisualElement>(ResearchProgressName);
             VisualElement? workersIcon = root?.Q<VisualElement>(WorkersIconName);
             VisualElement? buildersIcon = root?.Q<VisualElement>(BuildersIconName);
-            VisualElement? ringIcon = root?.Q<VisualElement>(RingIconName);
+            VisualElement? researchIcon = root?.Q<VisualElement>(ResearchIconName);
             _researchName = root?.Q<Label>(ResearchNameName);
             _researchTime = root?.Q<Label>(ResearchTimeName);
             _era = root?.Q<Label>(EraName);
             _connectionDot = root?.Q<VisualElement>(ConnectionDotName);
             _connectionText = root?.Q<Label>(ConnectionTextName);
-            if (_model == null || root == null || _chipList == null || _workers == null || _builders == null || _ring == null
+            if (_model == null || root == null || _chipList == null || _workers == null || _builders == null || _researchProgress == null
                 || _researchName == null || _researchTime == null || _era == null || _connectionDot == null || _connectionText == null
-                || workersIcon == null || buildersIcon == null || ringIcon == null || _resting == null || _restingBox == null || restingIcon == null)
+                || workersIcon == null || buildersIcon == null || researchIcon == null || _resting == null || _restingBox == null || restingIcon == null)
             {
                 ClientLog.Error("HudView: the layout lacks one of its named elements (see the names in HudView).");
                 return;
@@ -247,9 +236,8 @@ namespace CityBuilder.Client.Presentation.Hud
 
             ShowFixedIcon(workersIcon, UiIcons.Workers);
             ShowFixedIcon(buildersIcon, UiIcons.Builders);
-            ShowFixedIcon(ringIcon, UiIcons.Research);
+            ShowFixedIcon(researchIcon, UiIcons.Research);
             ShowFixedIcon(restingIcon, UiIcons.Couriers);
-            _ring.generateVisualContent += PaintRing;
             root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
             _model.Changed += Refresh;
             Refresh();
@@ -259,7 +247,7 @@ namespace CityBuilder.Client.Presentation.Hud
         private static void ShowFixedIcon(VisualElement element, Texture2D? icon)
         {
             UiIcons.Show(element, icon);
-            element.style.display = icon == null ? DisplayStyle.None : DisplayStyle.Flex;
+            UiKit.SetShown(element, icon != null);
         }
 
         /// <summary>Unity calls it when the object is destroyed: the model no longer reports to a screen that is gone.</summary>
@@ -271,10 +259,10 @@ namespace CityBuilder.Client.Presentation.Hud
             }
         }
 
-        /// <summary>Writes the model into the elements: the chips, the two counters, the ring, the era and the connection.</summary>
+        /// <summary>Writes the model into the elements: the chips, the counters, the research and its bar, the era and the connection.</summary>
         private void Refresh()
         {
-            if (_model == null || _chipList == null || _workers == null || _builders == null || _ring == null || _researchName == null
+            if (_model == null || _chipList == null || _workers == null || _builders == null || _researchProgress == null || _researchName == null
                 || _researchTime == null || _era == null || _connectionDot == null || _connectionText == null)
             {
                 return;
@@ -286,14 +274,15 @@ namespace CityBuilder.Client.Presentation.Hud
             if (_resting != null && _restingBox != null)
             {
                 _resting.text = _model.RestingText;
-                _restingBox.style.display = _model.RestingText.Length == 0 ? DisplayStyle.None : DisplayStyle.Flex;
+                UiKit.SetShown(_restingBox, _model.RestingText.Length > 0);
             }
 
             _researchName.text = _model.Research.Name;
             _researchTime.text = _model.Research.TimeLeftText;
-            _researchTime.style.display = _model.Research.TimeLeftText.Length == 0 ? DisplayStyle.None : DisplayStyle.Flex;
-            _ringPermille = _model.Research.Permille;
-            _ring.MarkDirtyRepaint();
+            bool running = _model.Research.TimeLeftText.Length > 0;
+            UiKit.SetShown(_researchTime, running);
+            UiKit.SetShown(_researchProgress, running);
+            UiKit.SetProgress(_researchProgress, _model.Research.Permille, IntegerMath.PermilleScale);
             _era.text = _model.EraName;
             _connectionText.text = _model.ConnectionText;
             _connectionDot.EnableInClassList(DotOkClass, _model.ConnectionLevel == ConnectionLevel.Ok);
@@ -320,37 +309,6 @@ namespace CityBuilder.Client.Presentation.Hud
             {
                 _chips[index].Show(models[index]);
             }
-        }
-
-        /// <summary>Draws the ring on its element: a faint full circle and, from the top and clockwise, the progress.</summary>
-        private void PaintRing(MeshGenerationContext context)
-        {
-            Rect rect = context.visualElement.contentRect;
-            float radius = Mathf.Min(rect.width, rect.height) / 2f - RingWidth;
-            if (radius <= 0f)
-            {
-                return;
-            }
-
-            var center = new Vector2(rect.width / 2f, rect.height / 2f);
-            Painter2D painter = context.painter2D;
-            painter.lineWidth = RingWidth;
-            painter.lineCap = LineCap.Butt;
-            painter.strokeColor = RingTrackColor;
-            painter.BeginPath();
-            painter.Arc(center, radius, 0f, 360f);
-            painter.Stroke();
-            if (_ringPermille <= 0)
-            {
-                return;
-            }
-
-            // A full circle needs an end just short of 360 degrees: an arc whose end equals its start draws nothing.
-            float sweep = Mathf.Min(_ringPermille * 360f / IntegerMath.PermilleScale, 359.9f);
-            painter.strokeColor = RingProgressColor;
-            painter.BeginPath();
-            painter.Arc(center, radius, -90f, -90f + sweep);
-            painter.Stroke();
         }
 
         /// <summary>The elements of one chip on the screen, found once when the chip is made.</summary>
@@ -402,7 +360,7 @@ namespace CityBuilder.Client.Presentation.Hud
                 Icon.text = picture != null || chip.Name.Length == 0 ? string.Empty : chip.Name.Substring(0, 1);
                 Stock.text = chip.StockText;
                 Cap.text = chip.CapText.Length == 0 ? string.Empty : "/ " + chip.CapText;
-                Cap.style.display = chip.CapText.Length == 0 ? DisplayStyle.None : DisplayStyle.Flex;
+                UiKit.SetShown(Cap, chip.CapText.Length > 0);
                 Rate.text = chip.RateText;
                 Rate.EnableInClassList(RateRisingClass, chip.Trend == RateTrend.Rising);
                 Rate.EnableInClassList(RateFallingClass, chip.Trend == RateTrend.Falling);

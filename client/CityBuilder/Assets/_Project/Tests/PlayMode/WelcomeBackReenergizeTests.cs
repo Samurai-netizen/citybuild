@@ -6,6 +6,7 @@ using System.IO;
 using System.Threading;
 using CityBuilder.Client.Core;
 using CityBuilder.Client.Net;
+using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Client.Presentation.WelcomeBack;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
@@ -96,7 +97,9 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(_panel.IsOpen, Is.True);
             Assert.That(_panel.ShowsReenergize, Is.True);
             Button button = _panel.Root!.Q<Button>(WelcomeBackPanel.ReenergizeName);
-            Assert.That(button.style.display.value, Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(button.ClassListContains(UiKit.Hidden), Is.False);
+            Button proceed = _panel.Root!.Q<Button>(WelcomeBackPanel.ContinueName);
+            Assert.That(proceed.ClassListContains("btn--quiet") && !proceed.ClassListContains("btn--lg"), Is.True, "one large button: Re-energize");
             yield return null;
         }
 

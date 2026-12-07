@@ -1,6 +1,7 @@
 #nullable enable
 
 using CityBuilder.Client.Presentation.Connection;
+using CityBuilder.Client.Presentation.Ui;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -47,8 +48,24 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         {
             VisualElement root = Layout();
 
-            Assert.That(root.Q<VisualElement>(ConnectionBanner.BannerName).ClassListContains("connection-banner--hidden"), Is.True);
-            Assert.That(root.Q<VisualElement>(ConnectionBanner.BlockerName).ClassListContains("connection-blocker--hidden"), Is.True);
+            Assert.That(root.Q<VisualElement>(ConnectionBanner.BannerName).ClassListContains(UiKit.Hidden), Is.True);
+            Assert.That(root.Q<VisualElement>(ConnectionBanner.BlockerName).ClassListContains(UiKit.Hidden), Is.True);
+        }
+
+        /// <summary>
+        /// The banner is the kit's parchment with the kit's alert edge on a kit layer, and writes in the kit's text (CR-0014-T2); the blocker is
+        /// the kit's dialog (<see cref="DialogLayoutTests"/>).
+        /// </summary>
+        [Test]
+        public void Banner_IsTheKitsAlertParchment_WithKitText()
+        {
+            VisualElement root = Layout();
+
+            Assert.That(root.Q<VisualElement>(ConnectionBanner.RootName).ClassListContains("layer"), Is.True);
+            VisualElement banner = root.Q<VisualElement>(ConnectionBanner.BannerName);
+            Assert.That(banner.ClassListContains("panel-parchment") && banner.ClassListContains("panel-parchment--alert"), Is.True);
+            Assert.That(root.Q<Label>(ConnectionBanner.MessageName).ClassListContains("t-body"), Is.True);
+            Assert.That(root.Q<Label>(ConnectionBanner.SyncedName).ClassListContains("t-note"), Is.True);
         }
 
         /// <summary>Loads the layout by its <c>Resources</c> path and builds its tree.</summary>

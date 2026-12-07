@@ -1,29 +1,21 @@
-/* The Chronicle (M1-04): the goal tracker under the HUD on the left, a dark chip like the HUD's with a gold badge, and a parchment sheet
-   under the HUD with the chapters as headings and the goals as flat cream cards (placeholders until AR-M1-04): an open goal plain, a
-   completed one on green with its Claim button, a claimed one faded, a locked chapter greyed. Colours and sizes come from Common.uss. */
+/* The Chronicle (M1-04): the goal tracker under the HUD on the left, a dark chip like the HUD's with the kit's inline badge, and a
+   parchment sheet under the HUD with the chapters as headings and the goals as the kit's cards across it (placeholders until AR-M1-04):
+   an open goal plain, a met one done with its Claim button, a claimed one done and faded, a locked chapter greyed. The kit (CR-0014-T2)
+   draws the layer, the sheet header, the badge and the cards; this file says where they sit, with sizes from Common.uss. */
 .chronicle-root {
-  position: absolute;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  padding: var(--sp-2); /* replaced by the safe area in code */
   flex-direction: column;
   align-items: flex-start;
 }
 
+/* The tracker: a quiet button on the HUD's dark wood. */
 .chronicle-tracker {
   margin-top: var(--hud-height);
-  max-width: 260px;
+  max-width: var(--chip-width);
   padding: var(--sp-1) var(--sp-2);
   flex-direction: row;
   align-items: center;
   border-color: var(--c-hud-inner);
   background-color: var(--c-hud);
-}
-
-.chronicle-tracker--hidden {
-  display: none;
 }
 
 .chronicle-tracker-words {
@@ -45,17 +37,6 @@
   -unity-text-align: middle-left;
 }
 
-.chronicle-tracker-badge {
-  min-width: 22px;
-  height: 22px;
-  margin-left: var(--sp-2);
-  border-radius: 11px;
-  background-color: var(--c-gold);
-  color: var(--c-ink);
-  font-size: var(--font-sm);
-  -unity-text-align: middle-center;
-}
-
 .chronicle-panel {
   align-self: stretch;
   flex-grow: 1;
@@ -63,22 +44,8 @@
   margin-bottom: var(--sp-2);
 }
 
-.chronicle-panel--hidden {
-  display: none;
-}
-
-.chronicle-header {
-  flex-direction: row;
-  align-items: center;
-}
-
-.chronicle-title {
-  flex-grow: 1;
-}
-
 .chronicle-scroll {
   flex-grow: 1;
-  margin-top: var(--sp-2);
 }
 
 .chronicle-chapters {
@@ -95,33 +62,18 @@
 .chronicle-chapter-title {
   flex-grow: 1;
   flex-shrink: 1;
-  color: var(--c-ink);
-  font-size: var(--font-lg);
-}
-
-.chronicle-chapter-status {
-  color: var(--c-ink-soft);
-  font-size: var(--font-sm);
 }
 
 .chronicle-chapter--locked .chronicle-chapter-title {
   color: var(--c-off-ink);
 }
 
+/* A goal: the kit's card across the sheet, its words left and its progress and Claim right. */
 .chronicle-goal {
+  width: auto;
   flex-direction: row;
   align-items: center;
   margin-bottom: var(--sp-2);
-  padding: var(--sp-2);
-  border-width: 2px;
-  border-radius: var(--radius-md);
-  border-color: var(--c-card-edge);
-  background-color: var(--c-cream);
-}
-
-.chronicle-goal--completed {
-  border-color: var(--c-go);
-  background-color: var(--c-go-soft);
 }
 
 .chronicle-goal--claimed {
@@ -132,12 +84,6 @@
   flex-grow: 1;
   flex-shrink: 1;
   flex-direction: column;
-}
-
-.chronicle-goal-text {
-  color: var(--c-ink);
-  font-size: var(--font-md);
-  white-space: normal;
 }
 
 .chronicle-goal-side {

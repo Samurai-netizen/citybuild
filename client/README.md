@@ -107,7 +107,7 @@ The tests compare textures; only a person can say the pictures look right and si
 new: if your open Editor shows new `.meta` files under it, they are the committed ones.)
 1. Start the server and the database as in `docs/testing/LOCAL-E2E.md`, then open the project in the Editor, open the **Bootstrap** scene and press **Play**.
 2. The top bar: the chips for coins, logs and planks each show their picture (a gold coin pile, a stack of logs, a stack of planks) instead of a letter. Under them,
-   workers and builders have a small picture beside the number, and the research ring has a book in its middle.
+   workers and builders have a picture beside the number, and the research chip has a book beside its name, with a gold bar under it while a research runs.
 3. Open **Build**: each card shows its building (cottage, sawmill, trading post, woodcutter's hut) beside the name. Resize the Game view to a narrow phone shape:
    the chips wrap and the name stays readable next to the picture.
 4. Tell the AI coder "icons look right", or what looks wrong (too big, too small, the wrong picture). Stop Play mode without saving the scene.
@@ -225,7 +225,7 @@ The tests hold the rules of the look (the shared stylesheet, the sizes, the touc
 1920 × 1080, but only you can say it looks decent. Nothing here is saved or committed. Set the Game view to a landscape phone: **Free Aspect** off, choose
 **2400 × 1080** (add it with the + button of the Game view's size menu; also try **1920 × 1080**), or use the Device Simulator. Use the server of
 `docs/testing/LOCAL-E2E.md`, press **Play** and look at, one at a time:
-1. The HUD: one dark wood bar across the top with the item chips, workers, builders, the research ring, the era badge and the green dot. Nothing is cut off or touching.
+1. The HUD: one dark wood bar across the top with the item chips, workers, builders, the research chip (its gold bar while a research runs), the era badge and the green dot. Nothing is cut off or touching.
 2. **Build**: a wooden tray of cream cards opens above the button. Pick a card: the bar at the bottom right asks "Build ... at (x, y)?" with **Cancel** and a green **Place**.
 3. Tap a building: the inspector opens at the right under the HUD in two columns (status, recipe and the worker stepper on the left, the upgrade on the right), and fits on the screen.
 4. **Research**: a cream panel with the nodes as one row of cards (name, a big picture, the text lines; time and cost as chips on the picture), a green border on a card you can tap to finance, a thin scrollbar at the bottom edge. Scroll it sideways.
@@ -241,7 +241,7 @@ for, owner directive OD-18): the narrowest, an iPhone 12 or 13 mini, and one wit
 each in landscape and in portrait. On each, look at:
 1. **Safe area.** The HUD, the Build and Research buttons, the status label, the inspector, the placement bar, the toasts and the banner keep clear of
    the notch, the rounded corners and the home bar, in both turns.
-2. **HUD.** Landscape: one row. Portrait: two rows, the chips on top and the workers, builders, research ring and name, era and connection under
+2. **HUD.** Landscape: one row. Portrait: two rows, the chips on top and the workers, builders, research (name, time and gold bar), era and connection under
    them; no text runs into another or off the bar.
 3. **Under the HUD.** Open the inspector (tap a building): in portrait it is as wide as the screen and starts below the two-row HUD; the − and +
    buttons and their count fit on one line.
@@ -325,8 +325,22 @@ new sizes. Nothing here is saved or committed.
 2. In the **Game** view (or the **Simulator**, an iPhone XR and a 20:9 Android, both turns) the page shows: the buttons in five roles at 40
    high and the compact ones at 32 (Fulfil, Send, Dismiss, the round ×, a badge on Orders); the text styles, the ribbon, four pills; three
    cards (a normal one with two goods rows, one short in red, and compact buttons; a gold one with a progress bar; a locked one); a
-   stepper in a box; the empty state; an action bar; a dialog over a shade; a wood panel. It scrolls up and down.
+   stepper in a box; the empty state; an action bar; a dialog over a shade; a wood panel; a timer; over the map, a dark pill with the
+   four status dots, a gold bar and three toasts. It scrolls up and down.
 3. Every word fits its button; the × sits in the middle of its circle; two buttons side by side never touch; a 32 button is still easy to
    hit with a thumb on a phone.
 4. Tell the AI coder "kit gallery looks right", or what looks wrong. Close the scene without saving.
-5. Also look at the screens you know (Build, Research, the order board, a building's inspector): their buttons are now 40 high (52 before).
+5. Every screen is now built from the kit (CR-0014-T2). Press **Play** in the **Bootstrap** scene and, in the **Simulator** (an iPhone XR
+   and a 20:9 Android, both turns), look at each:
+   - the HUD: every chip's picture the same size (40), the research's gold bar under its name only while a research runs, the
+     connection a dark pill with a green, gold or red dot;
+   - the placement, road and trip bars: Cancel (cream) first, the main action last, the trip's choices compact;
+   - re-energize, welcome back, the connection blocker and the fatal error: one dialog look, the ribbon title over the card's edge;
+     the connection banner a parchment with a red edge;
+   - the inspector: its 32 stepper buttons, the timer bar while a building is built, upgraded or runs a batch;
+   - the order board: the cards' colours (the caravan gold, an empty slot locked), the goods rows with their icons, Fulfil and
+     Dismiss compact with a picture, the count badge on Orders;
+   - Build (the cards, their 72 pictures), Research (its cards and gold bar), the Chronicle (its goal cards, the tracker's count) and
+     the route editor (its 32 buttons);
+   - a toast (send a courier).
+   Tell the AI coder "screens look right", or which screen looks wrong and how.

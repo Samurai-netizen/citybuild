@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Collections.Generic;
 using CityBuilder.Client.Core;
 using CityBuilder.Client.Presentation.Ui;
 using UnityEngine;
@@ -54,6 +55,12 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>The name of the time label.</summary>
         public const string TimeName = "inspector-time";
 
+        /// <summary>The name of the timer: the time label over the progress bar, shown while the building's job has an end.</summary>
+        public const string TimerName = "inspector-timer";
+
+        /// <summary>The name of the timer's progress bar.</summary>
+        public const string ProgressName = "inspector-progress";
+
         /// <summary>The name of the recipe label.</summary>
         public const string RecipeName = "inspector-recipe";
 
@@ -86,6 +93,9 @@ namespace CityBuilder.Client.Presentation.Inspector
 
         /// <summary>The USS class of a delivery line's Cancel button.</summary>
         public const string QueueCancelClass = "inspector-queue-cancel";
+
+        /// <summary>Every class of a delivery line's Cancel button: a compact quiet kit button in the line's row.</summary>
+        public static readonly IReadOnlyList<string> QueueCancelClasses = new[] { "btn", "btn--sm", "btn--quiet", QueueCancelClass };
 
         /// <summary>The USS class of a courier's Cancel all button.</summary>
         public const string QueueCancelAllClass = "inspector-queue-cancel-all";
@@ -153,9 +163,6 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>The name of the close button.</summary>
         public const string CloseName = "inspector-close";
 
-        /// <summary>The USS class of the panel while there is nothing to show.</summary>
-        private const string HiddenClass = "inspector-panel--hidden";
-
         /// <summary>The UI document of the inspector; null before <see cref="Create"/> made it.</summary>
         private UIDocument? _document;
 
@@ -214,7 +221,7 @@ namespace CityBuilder.Client.Presentation.Inspector
         public BuildingInspectorModel? Model => _model;
 
         /// <summary>Whether the panel is shown: there is a model and the elements exist.</summary>
-        public bool IsShown => _elements != null && !_elements.Panel.ClassListContains(HiddenClass);
+        public bool IsShown => _elements != null && !_elements.Panel.ClassListContains(UiKit.Hidden);
 
         /// <summary>
         /// Makes the inspector: a child object of <paramref name="parent"/> with a <see cref="UIDocument"/> of the shared panel settings. The
@@ -430,15 +437,15 @@ namespace CityBuilder.Client.Presentation.Inspector
             }
 
             BuildingInspectorModel? model = _model;
-            if (model != null && (model.BuildingId != _shownBuildingId || e.Panel.ClassListContains(HiddenClass)))
+            if (model != null && (model.BuildingId != _shownBuildingId || e.Panel.ClassListContains(UiKit.Hidden)))
             {
                 // Another building, or the panel opening: its body starts at the top, so its first boxes and buttons are in view.
                 e.Scroll.scrollOffset = Vector2.zero;
             }
 
             _shownBuildingId = model?.BuildingId ?? 0;
-            bool wasHidden = e.Panel.ClassListContains(HiddenClass);
-            e.Panel.EnableInClassList(HiddenClass, model == null);
+            bool wasHidden = e.Panel.ClassListContains(UiKit.Hidden);
+            UiKit.SetShown(e.Panel, model != null);
             if (model == null)
             {
                 if (!wasHidden)
@@ -453,7 +460,9 @@ namespace CityBuilder.Client.Presentation.Inspector
             e.Name.text = model.Name;
             e.Level.text = model.LevelText;
             SetLine(e.Status, model.StatusText);
-            SetLine(e.Time, model.TimeText);
+            e.Time.text = model.TimeText;
+            UiKit.SetShown(e.Timer, model.ProgressPermille.HasValue);
+            UiKit.SetProgress(e.Progress, model.ProgressPermille ?? 0, 1000);
             SetLine(e.Recipe, model.RecipeText);
             SetLine(e.Rates, model.RatesText);
             SetLine(e.Store, model.StoreText);
@@ -523,9 +532,11 @@ namespace CityBuilder.Client.Presentation.Inspector
                     text.AddToClassList("t-small");
                     row.Add(text);
                     var cancel = new Button(() => PressCancelLine(slot, lineId)) { text = "Cancel" };
-                    cancel.AddToClassList("btn");
-                    cancel.AddToClassList("btn--quiet");
-                    cancel.AddToClassList(QueueCancelClass);
+                    foreach (string css in QueueCancelClasses)
+                    {
+                        cancel.AddToClassList(css);
+                    }
+
                     row.Add(cancel);
                     box.Add(row);
                 }
@@ -561,6 +572,9 @@ namespace CityBuilder.Client.Presentation.Inspector
             /// <summary>The scroll view around the body.</summary>
             public ScrollView Scroll = null!;
 
+            /// <summary>The timer (the time over the bar) and its progress bar.</summary>
+            public VisualElement Timer = null!, Progress = null!;
+
             /// <summary>The courier station's column, and the element that holds the couriers' deliveries.</summary>
             public VisualElement CourierColumn = null!, Queues = null!;
 
@@ -589,6 +603,8 @@ namespace CityBuilder.Client.Presentation.Inspector
                     Level = root.Q<Label>(LevelName),
                     Status = root.Q<Label>(StatusName),
                     Time = root.Q<Label>(TimeName),
+                    Timer = root.Q<VisualElement>(TimerName),
+                    Progress = root.Q<VisualElement>(ProgressName),
                     Recipe = root.Q<Label>(RecipeName),
                     Rates = root.Q<Label>(RatesName),
                     Store = root.Q<Label>(StoreName),
@@ -615,7 +631,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                     Close = root.Q<Button>(CloseName),
                 };
                 bool complete = found.Panel != null && found.Icon != null && found.Stepper != null && found.Name != null && found.Level != null
-                    && found.Status != null && found.Time != null && found.Recipe != null && found.Rates != null && found.Store != null
+                    && found.Status != null && found.Time != null && found.Timer != null && found.Progress != null && found.Recipe != null && found.Rates != null && found.Store != null
                     && found.Needs != null && found.Trips != null && found.Couriers != null && found.Workers != null && found.Preview != null && found.StepperNote != null
                     && found.UpgradeTitle != null && found.UpgradeCost != null && found.UpgradeTime != null && found.UpgradeGain != null
                     && found.UpgradeNote != null && found.Minus != null && found.Plus != null && found.Upgrade != null

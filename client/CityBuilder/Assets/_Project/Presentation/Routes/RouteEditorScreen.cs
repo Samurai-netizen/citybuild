@@ -115,7 +115,7 @@ namespace CityBuilder.Client.Presentation.Routes
         public const string ActionRemoveName = "route-action-remove";
 
         /// <summary>The USS class that hides the sheet.</summary>
-        private const string HiddenClass = "route-panel--hidden";
+        private const string HiddenClass = UiKit.Hidden;
 
         /// <summary>The stop layout; null before <see cref="Create"/>.</summary>
         private VisualTreeAsset? _stopLayout;

@@ -59,7 +59,7 @@ namespace CityBuilder.Client.Presentation.Hud
         /// <summary>The busy builders out of the builder slots, such as <c>1 / 2</c>.</summary>
         public string BuildersText { get; private set; }
 
-        /// <summary>The research ring.</summary>
+        /// <summary>The running research: its name, time left and progress (the HUD's research chip and its gold bar).</summary>
         public ResearchRingModel Research { get; private set; }
 
         /// <summary>The name of the city's era, such as <c>Early Middle Ages</c>.</summary>

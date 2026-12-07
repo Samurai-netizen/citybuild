@@ -35,7 +35,7 @@ namespace CityBuilder.Client.Presentation.Feedback
         /// <summary>The name of the element the toasts are added to.</summary>
         public const string ListName = "toast-list";
 
-        /// <summary>The USS class of every toast label.</summary>
+        /// <summary>The kit's toast class of every toast label (Common.uss, CR-0014-T2).</summary>
         public const string ToastClass = "toast";
 
         /// <summary>The USS class of a success toast.</summary>

@@ -1,6 +1,6 @@
 # CR-0014 — UI kit: one set of components for every screen, and smaller touch targets
 
-- **Status:** In progress
+- **Status:** Done
 - **Type:** Design change
 - **Requested by:** owner · **Date:** 2026-12-07
 - **Milestone / era:** M1 (between M1-05 and M1-06, before the M1-07 skin) / Era I
@@ -68,18 +68,18 @@ How this saves tokens: a screen task reads one kit page (about 100 lines) and co
 designing; the M1-07 skin (AR-M1-07: 9-slice panels and buttons) then dresses the kit's ten or so components once, not every screen.
 
 ## Acceptance criteria
-- [ ] `--touch` is 40 and `--touch-sm` 32 (or the owner's numbers), every `btn` is at least `--touch-sm` high, and the derived HUD and
+- [x] `--touch` is 40 and `--touch-sm` 32 (or the owner's numbers), every `btn` is at least `--touch-sm` high, and the derived HUD and
       dock offsets follow (`SharedLookTests`, `MobileLayoutTests`, `check-ui-rules.py`).
-- [ ] Every class a layout or a C# view adds that starts with a kit prefix (`btn`, `card`, `sheet`, `dialog`, `t-`, ...) is defined in
+- [x] Every class a layout or a C# view adds that starts with a kit prefix (`btn`, `card`, `sheet`, `dialog`, `t-`, ...) is defined in
       `Common.uss` (a new test; it fails today for `btn--secondary`).
-- [ ] Screen stylesheets write no size literal for height, width, min and max sizes (a new test, like the colour test; an allow-list
+- [x] Screen stylesheets write no size literal for height, width, min and max sizes (a new test, like the colour test; an allow-list
       only for the dock and HUD layout numbers it names).
-- [ ] The kit components and the four screen templates exist, and every existing screen is built from them (no screen-local copy of a
+- [x] The kit components and the four screen templates exist, and every existing screen is built from them (no screen-local copy of a
       header, card, stepper, progress bar, badge or action bar).
-- [ ] One kit page in the handbook; `docs/how-to/add-ui-screen.md` starts from it; `09`, `docs/assets/STYLE.md`, decision 048 (now
+- [x] One kit page in the handbook; `docs/how-to/add-ui-screen.md` starts from it; `09`, `docs/assets/STYLE.md`, decision 048 (now
       superseded) and the `Common.uss` header say the new touch sizes.
 - [ ] [MANUAL] The owner looks at `KitGallery` and at every screen in the Device Simulator (both turns, iPhone XR and a 20:9 Android).
-- [ ] No behaviour changes: the existing Unity EditMode and PlayMode suites pass unchanged except for the size numbers they check.
+- [x] No behaviour changes: the existing Unity EditMode and PlayMode suites pass unchanged except for the size numbers they check.
 
 ## Out of scope
 - The medieval skin (9-slice art, AR-M1-07) and Russian text: M1-07, which then styles the kit.
@@ -113,8 +113,8 @@ Split by `16` (approved with the CR):
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0014-T1 | The kit: size tokens and 40 / 32 touch sizes, `btn--secondary`, the components and templates, the tests, the kit page, `KitGallery` | O | In review |
-| CR-0014-T2 | Every existing screen moved onto the kit (one screen per step), size literals gone, [MANUAL] owner look | S | Todo |
+| CR-0014-T1 | The kit: size tokens and 40 / 32 touch sizes, `btn--secondary`, the components and templates, the tests, the kit page, `KitGallery` | O | Done |
+| CR-0014-T2 | Every existing screen moved onto the kit (one screen per step), size literals gone, [MANUAL] owner look | S | Done (this PR; the [MANUAL] look in its review) |
 
 ## Owner approval
 - Approved on: 2026-12-07, the owner: "approve and start CR-0014" (the proposed 40 / 32 touch sizes and the two tasks as written).

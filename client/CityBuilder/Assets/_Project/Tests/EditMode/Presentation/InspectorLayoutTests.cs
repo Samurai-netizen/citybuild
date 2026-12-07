@@ -1,6 +1,7 @@
 #nullable enable
 
 using CityBuilder.Client.Presentation.Inspector;
+using CityBuilder.Client.Presentation.Ui;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -45,7 +46,85 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
                 Assert.That(root.Q<Button>(name), Is.Not.Null, name);
             }
 
-            Assert.That(root.Q<VisualElement>(BuildingInspector.PanelName).ClassListContains("inspector-panel--hidden"), Is.True);
+            Assert.That(root.Q<VisualElement>(BuildingInspector.PanelName).ClassListContains(UiKit.Hidden), Is.True);
+        }
+
+        /// <summary>
+        /// The job's time is the kit's timer (CR-0014-T2, owner 2026-12-07): the time label over the kit's progress bar and its fill, in the
+        /// status box under the status; the timer starts hidden until a job with an end shows.
+        /// </summary>
+        [Test]
+        public void Time_IsTheKitsTimer_WithAProgressBar()
+        {
+            VisualElement root = Layout();
+
+            VisualElement timer = root.Q<VisualElement>(BuildingInspector.TimerName);
+            Assert.That(timer, Is.Not.Null);
+            Assert.That(timer.ClassListContains("timer"), Is.True);
+            Assert.That(timer.ClassListContains(UiKit.Hidden), Is.True);
+            Label time = root.Q<Label>(BuildingInspector.TimeName);
+            Assert.That(time.parent, Is.SameAs(timer));
+            Assert.That(time.ClassListContains("timer__text"), Is.True);
+            VisualElement progress = root.Q<VisualElement>(BuildingInspector.ProgressName);
+            Assert.That(progress.parent, Is.SameAs(timer));
+            Assert.That(progress.ClassListContains("progress"), Is.True);
+            Assert.That(progress.Q(className: "progress__fill"), Is.Not.Null);
+            Assert.That(timer.parent, Is.SameAs(root.Q<Label>(BuildingInspector.StatusName).parent));
+        }
+
+        /// <summary>
+        /// The inspector is the kit's centred layer with a parchment panel, and its header is the kit's sheet header (CR-0014-T2): the building's
+        /// picture at the kit's largest icon size, the name and level as the header's title, then the round close button.
+        /// </summary>
+        [Test]
+        public void Layout_IsTheKitsCentredLayer_WithTheKitsSheetHeader()
+        {
+            VisualElement root = Layout();
+
+            VisualElement layer = root.Q<VisualElement>(BuildingInspector.RootName);
+            Assert.That(layer.ClassListContains("layer") && layer.ClassListContains("layer--center"), Is.True);
+            Assert.That(root.Q<VisualElement>(BuildingInspector.PanelName).ClassListContains("panel-parchment"), Is.True);
+            Button close = root.Q<Button>(BuildingInspector.CloseName);
+            Assert.That(close.ClassListContains("btn--round") && close.ClassListContains("glyph-close"), Is.True);
+            Assert.That(close.parent.ClassListContains("sheet-header"), Is.True, "the close button is not in a sheet header");
+            Assert.That(root.Q<Label>(BuildingInspector.NameName).parent.ClassListContains("sheet-header__title"), Is.True);
+            Assert.That(root.Q<VisualElement>(BuildingInspector.IconName).ClassListContains("icon-xl"), Is.True);
+        }
+
+        /// <summary>The worker row is the kit's stepper: compact red minus and green plus buttons around the kit's value.</summary>
+        [Test]
+        public void Workers_AreTheKitsStepper()
+        {
+            VisualElement root = Layout();
+
+            Assert.That(root.Q<VisualElement>(BuildingInspector.StepperName).ClassListContains("stepper"), Is.True);
+            Assert.That(root.Q<Label>(BuildingInspector.WorkersName).ClassListContains("stepper__value"), Is.True);
+            foreach (string name in new[] { BuildingInspector.MinusName, BuildingInspector.PlusName })
+            {
+                Assert.That(root.Q<Button>(name).ClassListContains("btn--sm"), Is.True, name);
+            }
+        }
+
+        /// <summary>The notes that say why something cannot happen are the kit's error text; the upgrade cost is a kit number.</summary>
+        [Test]
+        public void Notes_AreTheKitsErrorText_AndTheCostAKitNumber()
+        {
+            VisualElement root = Layout();
+
+            foreach (string name in new[] { BuildingInspector.PauseNoteName, BuildingInspector.RoutesNoteName, BuildingInspector.UpgradeNoteName })
+            {
+                Assert.That(root.Q<Label>(name).ClassListContains("t-error"), Is.True, name);
+            }
+
+            Label cost = root.Q<Label>(BuildingInspector.UpgradeCostName);
+            Assert.That(cost.ClassListContains("t-body") && cost.ClassListContains("t-number"), Is.True);
+        }
+
+        /// <summary>A delivery line's Cancel is a compact quiet button in its row (the kit's size for a button inside a row).</summary>
+        [Test]
+        public void QueueCancel_IsACompactQuietButton()
+        {
+            Assert.That(BuildingInspector.QueueCancelClasses, Is.EquivalentTo(new[] { "btn", "btn--sm", "btn--quiet", BuildingInspector.QueueCancelClass }));
         }
 
         /// <summary>The root takes no pointer itself, so only the panel blocks the ground and the empty screen still pans and taps.</summary>
