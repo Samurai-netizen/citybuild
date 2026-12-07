@@ -7,9 +7,9 @@
 ## Resume point
 - **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** CR-0014-T2 every screen onto the UI kit · branch `task/CR-0014-T2-screens-on-kit` · log `docs/build-log/2026/2026-12-07-02-CR-0014-T2.md`
-- **Part / step:** A, B, C, C2, D done (action bars; dialogs and banners; inspector and order board; the kit's `Timer` in the inspector; build menu, research, Chronicle, route editor; last green `81f399d3`); next E (HUD, chip, toasts, size-literal allow-list, `check-ui-rules.py` reads template instances), step 1, tests first. Parts A … F in the build log.
+- **Part / step:** A, B, C, C2, D done; E coded and green (HUD, toasts, size allow-list, `check-ui-rules.py` templates; red `81f17883`, green `8ea54076`), its checkpoint not yet run. Parts A … F in the build log.
 - **Last completed:** CR-0014-T1 merged (PR #111). M1-05 merged (PR #110).
-- **Next step:** part E: red tests from the build log's part E test list (HUD and toasts on kit chips / `hidden`, `Hud.uss` and `Toasts.uss` to zero or a named allow-list, `SizeLiteralsLeft` → that allow-list, `check-ui-rules.py` and template instances), then the layouts and views. Focused Unity run: build log → Problems and surprises.
+- **Next step:** checkpoint part E: Unity EditMode `…EditMode.Presentation` and the PlayMode flows (HUD, toasts and the earlier screens), build log Done E and verification row E; then part F (docs: the Follow-ups list, the kit page, then `/finish-task`).
 - **Open questions for the owner:** 13 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
