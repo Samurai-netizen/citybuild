@@ -69,7 +69,8 @@ public static class CitySnapshotMapper
                     .ToArray(),
                 ToChronicle(state, content),
                 new SortedDictionary<string, long>(
-                    state.OwnedDecorations.ToDictionary(pair => pair.Key.Value, pair => pair.Value, StringComparer.Ordinal), StringComparer.Ordinal)),
+                    state.OwnedDecorations.ToDictionary(pair => pair.Key.Value, pair => pair.Value, StringComparer.Ordinal), StringComparer.Ordinal),
+                ToOrders(state.Orders)),
             new SnapshotSettlement(
                 settlement.ElapsedSeconds,
                 ToAmounts(settlement.Produced),
@@ -84,6 +85,32 @@ public static class CitySnapshotMapper
                 settlement.CompletedGoals.Select(id => id.Value).Order(StringComparer.Ordinal).ToArray(),
                 settlement.EraChanged));
     }
+
+    /// <summary>
+    /// The order board as the snapshot shows it (M1-05): its slots in slot order, the caravan and its times; never the seed or the clock
+    /// origin.
+    /// </summary>
+    /// <param name="board">The city's board.</param>
+    /// <returns>The <c>orders</c> object.</returns>
+    private static SnapshotOrders ToOrders(OrderBoard board) =>
+        new(
+            board.IsOpen,
+            board.Slots.Select((slot, index) => new SnapshotOrderSlot(index, slot.Order is null ? null : ToOrder(slot.Order), slot.RefillAt)).ToArray(),
+            board.Caravan is null ? null : ToOrder(board.Caravan),
+            board.NextCaravanAt,
+            board.CaravansArrived);
+
+    /// <summary>One order or caravan as the snapshot shows it: its goods by item id.</summary>
+    /// <param name="order">The order.</param>
+    /// <returns>The order object.</returns>
+    private static SnapshotOrder ToOrder(MerchantOrder order) =>
+        new(
+            order.Number,
+            order.Merchant.Value,
+            new SortedDictionary<string, long>(order.Goods.ToDictionary(good => good.Item.Value, good => good.Quantity, StringComparer.Ordinal), StringComparer.Ordinal),
+            order.Price,
+            order.CreatedAt,
+            order.Decoration?.Value);
 
     /// <summary>
     /// The Chronicle as the snapshot shows it (M1-04): every goal of every opened chapter, by chapter, then in the content's order, with its

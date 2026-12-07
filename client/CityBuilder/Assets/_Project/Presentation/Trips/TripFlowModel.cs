@@ -194,6 +194,33 @@ namespace CityBuilder.Client.Presentation.Trips
             return true;
         }
 
+        /// <summary>
+        /// Starts a delivery with everything chosen (an order card's "send goods", M1-05): from <paramref name="sourceBuildingId"/> to
+        /// <paramref name="targetBuildingId"/> with <paramref name="item"/> and All, straight to <see cref="TripPhase.Confirming"/>.
+        /// </summary>
+        /// <returns>True when the source holds the good and the target is another building of the city; otherwise nothing starts.</returns>
+        public bool StartDelivery(int sourceBuildingId, int targetBuildingId, ItemId item)
+        {
+            if (_city == null || targetBuildingId == sourceBuildingId || !_city.TryGetBuilding(targetBuildingId, out _)
+                || !_city.TryGetBuilding(sourceBuildingId, out Building? source) || source!.GetStock(item) <= 0 || !StartFrom(sourceBuildingId))
+            {
+                return false;
+            }
+
+            if (!_items.Contains(item))
+            {
+                Cancel();
+                return false;
+            }
+
+            Item = item;
+            TargetId = targetBuildingId;
+            Phase = TripPhase.Confirming;
+            Rebuild();
+            Changed?.Invoke();
+            return true;
+        }
+
         /// <summary>Picks the target building at <paramref name="tile"/> on the map (or clears the target if the tile has no other building).</summary>
         public void SelectTile(GridCoordinate? tile)
         {

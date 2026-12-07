@@ -1,3 +1,4 @@
+using CityBuilder.Application.Cities;
 using CityBuilder.Infrastructure.Persistence;
 using CityBuilder.IntegrationTests.Postgres;
 using Microsoft.AspNetCore.Hosting;
@@ -27,7 +28,7 @@ public sealed class MigrationDatabaseTests(PostgresServer server) : PostgresTest
     private static readonly string[] _tables =
     [
         "__EFMigrationsHistory", "cities", "city_buildings", "city_chronicle_counters", "city_courier_loads", "city_couriers", "city_decorations",
-        "city_delivery_lines", "city_goals", "city_project_needs", "city_research", "city_research_needs", "city_roads",
+        "city_delivery_lines", "city_goals", "city_order_goods", "city_orders", "city_project_needs", "city_research", "city_research_needs", "city_roads",
         "city_route_actions", "city_stores", "city_trips", "command_receipts", "ledger_entries", "player_events", "players",
     ];
 
@@ -203,6 +204,35 @@ public sealed class MigrationDatabaseTests(PostgresServer server) : PostgresTest
             "('91a7e400-0000-4000-8000-000000000003', 'session.start', 0, now());",
             cancellationToken);
         Assert.Equal(1, await db.PlayerEvents.CountAsync(cancellationToken));
+    }
+
+    /// <summary>
+    /// <c>AddMerchantOrders</c> (M1-05, decisions 1 and 2) gives a city stored before it the order seed of its id (the last 16 hex digits of
+    /// the id as a signed 64-bit number, as <see cref="OrderSeed.Of"/> computes it) and the clock origin of its last settle (the Unix second
+    /// at which its clock was 0: last settled − clock), with the board closed: the next settle opens it if the city has a Trading Post.
+    /// </summary>
+    [Fact]
+    public async Task Migrate_AddMerchantOrders_SeedsFromTheIdAndOriginFromTheClock()
+    {
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        await using CityBuilderDbContext db = Database.CreateContext();
+        IMigrator migrator = db.GetService<IMigrator>();
+        await migrator.MigrateAsync("20261201162600_AddChronicle", cancellationToken: cancellationToken);
+        await db.Database.ExecuteSqlRawAsync(
+            "INSERT INTO players (id, dev_name, created_at) VALUES ('91a7e400-0000-4000-8000-000000000005', 'dev5', now()); " +
+            "INSERT INTO cities (id, player_id, era, clock_seconds, last_settled_unix, last_seen_unix, next_building_id, purse, next_trip_id, " +
+            "state_version, content_version, created_at, updated_at) VALUES ('c17e0000-0000-4000-8000-0000000000a5', " +
+            "'91a7e400-0000-4000-8000-000000000005', 1, 600, 1790000123, 1790000123, 2, 800, 1, 3, 'era1-3', now(), now());",
+            cancellationToken);
+
+        await migrator.MigrateAsync(cancellationToken: cancellationToken);
+
+        var city = await db.Cities.AsNoTracking()
+            .Select(row => new { row.OrderSeed, row.ClockOriginUnix, row.OrdersOpen, row.NextOrderNumber, row.NextCaravanAt, row.CaravansArrived })
+            .SingleAsync(cancellationToken);
+        Assert.Equal(OrderSeed.Of(new Guid("c17e0000-0000-4000-8000-0000000000a5")), city.OrderSeed);
+        Assert.Equal(unchecked((long)0x80000000000000A5UL), city.OrderSeed);
+        Assert.Equal((1_789_999_523L, false, 1L, (long?)null, 0L), (city.ClockOriginUnix, city.OrdersOpen, city.NextOrderNumber, city.NextCaravanAt, city.CaravansArrived));
     }
 
     /// <summary>Migrating a database a second time applies nothing: the migrations run once.</summary>

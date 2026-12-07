@@ -37,7 +37,7 @@ public sealed class HttpEndToEndTests(PostgresServer server) : PostgresTest(serv
         await PlayAsync(server, afterStep: async (time, player) =>
         {
             CityAggregate stored = await LoadAsync(server, player.PlayerId);
-            CityState engine = EraOneLoop.Replay(time);
+            CityState engine = EraOneLoop.Replay(time, OrderSeed.Of(stored.CityId), PostgresApiFactory.Start.ToUnixTimeSeconds());
             long second = PostgresApiFactory.Start.ToUnixTimeSeconds() + time;
             var expected = new CityAggregate(
                 stored.CityId, stored.PlayerId, engine, stored.ResearchCompletedAt, second, stored.StateVersion, EraOneLoop.Content.ContentVersion, second);

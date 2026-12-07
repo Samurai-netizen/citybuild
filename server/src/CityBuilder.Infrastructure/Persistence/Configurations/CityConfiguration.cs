@@ -20,6 +20,12 @@ public sealed class CityConfiguration : IEntityTypeConfiguration<CityRow>
             table.HasCheckConstraint("ck_cities_chronicle_chapter", "chronicle_chapter >= 0");
             table.HasCheckConstraint("ck_cities_orders_fulfilled", "orders_fulfilled >= 0");
             table.HasCheckConstraint("ck_cities_caravans_fulfilled", "caravans_fulfilled >= 0");
+            table.HasCheckConstraint("ck_cities_next_order_number", "next_order_number >= 1");
+            table.HasCheckConstraint("ck_cities_caravans_arrived", "caravans_arrived >= 0");
+            // An open board knows its next caravan; a closed one has its counters at their start (M1-05, OrderBoard).
+            table.HasCheckConstraint(
+                "ck_cities_orders_open",
+                "(orders_open and next_caravan_at >= 0) or (not orders_open and next_order_number = 1 and caravans_arrived = 0 and next_caravan_at is null)");
         });
 
         builder.HasKey(c => c.Id).HasName("pk_cities");
@@ -38,6 +44,12 @@ public sealed class CityConfiguration : IEntityTypeConfiguration<CityRow>
         builder.Property(c => c.OrdersFulfilled).HasColumnName("orders_fulfilled");
         builder.Property(c => c.CaravansFulfilled).HasColumnName("caravans_fulfilled");
         builder.Property(c => c.TownNamed).HasColumnName("town_named");
+        builder.Property(c => c.OrderSeed).HasColumnName("order_seed");
+        builder.Property(c => c.ClockOriginUnix).HasColumnName("clock_origin_unix");
+        builder.Property(c => c.OrdersOpen).HasColumnName("orders_open");
+        builder.Property(c => c.NextOrderNumber).HasColumnName("next_order_number");
+        builder.Property(c => c.NextCaravanAt).HasColumnName("next_caravan_at");
+        builder.Property(c => c.CaravansArrived).HasColumnName("caravans_arrived");
         builder.Property(c => c.ResearchId).HasColumnName("research_id");
         builder.Property(c => c.ResearchStartedAt).HasColumnName("research_started_at");
         builder.Property(c => c.ResearchEndsAt).HasColumnName("research_ends_at");

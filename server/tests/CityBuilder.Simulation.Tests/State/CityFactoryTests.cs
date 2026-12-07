@@ -28,6 +28,20 @@ public sealed class CityFactoryTests
         Assert.Null(city.ActiveResearch);
     }
 
+    /// <summary>
+    /// A new city keeps the order seed and clock origin it is given, its order board closed (M1-05, decisions 1 and 2); without them both
+    /// are 0.
+    /// </summary>
+    [Fact]
+    public void CreateStarterCity_SeedAndOrigin_ClosedBoardWithThem()
+    {
+        OrderBoard given = CityFactory.CreateStarterCity(TestContent, orderSeed: -7, clockOriginUnixSec: 1_790_000_000).Orders;
+        OrderBoard none = CityFactory.CreateStarterCity(TestContent).Orders;
+
+        Assert.Equal((-7L, 1_790_000_000L, false), (given.Seed, given.ClockOriginUnixSec, given.IsOpen));
+        Assert.Equal((0L, 0L, false), (none.Seed, none.ClockOriginUnixSec, none.IsOpen));
+    }
+
     /// <summary>Null content is a programmer error and throws.</summary>
     [Fact]
     public void CreateStarterCity_NullContent_Throws()

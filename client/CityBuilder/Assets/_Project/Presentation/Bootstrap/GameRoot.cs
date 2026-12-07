@@ -9,6 +9,7 @@ using CityBuilder.Client.Presentation.Connection;
 using CityBuilder.Client.Presentation.Feedback;
 using CityBuilder.Client.Presentation.Hud;
 using CityBuilder.Client.Presentation.Inspector;
+using CityBuilder.Client.Presentation.Orders;
 using CityBuilder.Client.Presentation.Chronicle;
 using CityBuilder.Client.Presentation.Research;
 using CityBuilder.Client.Presentation.Roads;
@@ -34,6 +35,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
     /// The menus the player opens and closes (the build menu's sheet, the inspector, the research screen, the welcome-back report) are one <see cref="MenuGroup"/>: opening one closes the others.
     /// It also shows the building inspector (<see cref="BuildingInspector"/>) for the building on the tapped tile and joins it to the command sender (<see cref="InspectorFlow"/>).
     /// It also shows the research screen (<see cref="ResearchScreen"/>) for the city's era and joins it to the command sender (<see cref="ResearchFlow"/>); it is one more member of the menu group.
+    /// It also shows the order board (<see cref="OrdersScreen"/>, <see cref="OrdersFlow"/>, M1-05): the Orders button with its badge and the sheet of merchant cards; a Trading Post's inspector opens it, and it is one more member of the menu group.
     /// It also shows the Chronicle (<see cref="ChronicleScreen"/>, <see cref="ChronicleFlow"/>, M1-04): the goal tracker under the HUD and the sheet of chapters and goals with their Claim buttons; it is one more member of the menu group.
     /// It also shows the welcome-back report (<see cref="WelcomeBackPanel"/>, <see cref="WelcomeBackFlow"/>) for any snapshot that settled five minutes or more, the first one included; the panel is one more member of the menu group.
     /// It also drives the connection monitor: it polls the city, goes quiet while the app is paused, and the status view says how the connection stands.
@@ -139,6 +141,12 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>Joins the city store, the command sender and the Chronicle (M1-04); null until the start has connected, or when the screen is missing.</summary>
         private ChronicleFlow? _chronicleFlow;
 
+        /// <summary>The order board's sheet and the Orders button (M1-05); null until the start has connected, or when its assets are missing.</summary>
+        private OrdersScreen? _ordersScreen;
+
+        /// <summary>Joins the city store, the command sender and the order board (M1-05); null until the start has connected, or when the screen is missing.</summary>
+        private OrdersFlow? _ordersFlow;
+
         /// <summary>The welcome-back report; null until the start has connected, or when its assets are missing.</summary>
         private WelcomeBackPanel? _welcomePanel;
 
@@ -228,6 +236,12 @@ namespace CityBuilder.Client.Presentation.Bootstrap
 
         /// <summary>The Chronicle's flow (M1-04); null until the start has connected, or when the screen is missing.</summary>
         internal ChronicleFlow? ChronicleFlow => _chronicleFlow;
+
+        /// <summary>The order board (<c>09</c> Order board, M1-05); null until the start has connected, or when its assets are missing.</summary>
+        internal OrdersScreen? OrdersScreen => _ordersScreen;
+
+        /// <summary>The order board's flow (M1-05); null until the start has connected, or when the screen is missing.</summary>
+        internal OrdersFlow? OrdersFlow => _ordersFlow;
 
         /// <summary>The welcome-back panel (<c>09</c> Welcome-back report); null until the start has connected, or when its assets are missing.</summary>
         internal WelcomeBackPanel? WelcomePanel => _welcomePanel;
@@ -341,6 +355,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             CreateInspector(content);
             CreateResearchScreen(content);
             CreateChronicle(content);
+            CreateOrders(content);
             CreateWelcomeBack(content, timeScale);
             ShowBuildings();
             // The label and the buttons follow the monitor's state; before the monitor exists (the start) this does nothing.
@@ -362,6 +377,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _inspectorFlow?.Dispose();
             _researchFlow?.Dispose();
             _chronicleFlow?.Dispose();
+            _ordersFlow?.Dispose();
             _welcomeFlow?.Dispose();
             _reenergizeFlow?.Dispose();
             if (_displayCity != null)
@@ -379,6 +395,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             DestroyView(_inspector);
             DestroyView(_researchScreen);
             DestroyView(_chronicleScreen);
+            DestroyView(_ordersScreen);
             DestroyView(_welcomePanel);
             DestroyView(_reenergizePrompt);
             _placement = null;
@@ -394,6 +411,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _inspectorFlow = null;
             _researchFlow = null;
             _chronicleFlow = null;
+            _ordersFlow = null;
             _welcomeFlow = null;
             _reenergizePrompt = null;
             _reenergizeFlow = null;
@@ -404,6 +422,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _inspector = null;
             _researchScreen = null;
             _chronicleScreen = null;
+            _ordersScreen = null;
             _welcomePanel = null;
             _menus = new MenuGroup();
             _content = null;
@@ -478,6 +497,11 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             if (city != null)
             {
                 _world!.ShowCity(city, _content);
+                if (_content != null)
+                {
+                    _world.ShowCaravan(CaravanMarker.TileFor(city, _content, _cityStore.Snapshot?.Orders?.Caravan != null));
+                }
+
                 _hud?.Model?.Update(city, _monitor?.State ?? ConnectionState.Connected);
                 _buildMenu?.Model?.Update(city);
                 _placement?.Update(city);
@@ -486,6 +510,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 _roads?.Update(city);
                 _inspectorFlow?.Update(city);
                 _researchFlow?.Update(city);
+                _ordersFlow?.SetDisplayCity(city);
                 _connectionFlow?.Update();
             }
         }
@@ -665,6 +690,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _buildMenu?.SetDockHidden(hidden);
             _researchScreen?.SetDockHidden(hidden);
             _chronicleScreen?.SetDockHidden(hidden);
+            _ordersScreen?.SetDockHidden(hidden);
         }
 
         /// <summary>
@@ -710,6 +736,43 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             var flow = _chronicleFlow = new ChronicleFlow(content, _commandSender, _cityStore, _chronicleScreen, new PlaceholderClaimHooks(), destroyCancellationToken);
             _chronicleScreen.Opened += _menus.Join(flow.Close).NotifyOpened;
             _world!.IsPointerOverUi = IsOverUi;
+        }
+
+        /// <summary>
+        /// Shows the order board (M1-05), joins it to the command sender, the city store and the menu group (OD-16), lets the inspector of a
+        /// Trading Post open it for that post, and makes a Send on a missing good start a delivery to the Trading Post in the trip flow (the board
+        /// closes so the trip bar shows). Does nothing when there is no command sender yet; the screen logs an error and stays null when its
+        /// assets are missing.
+        /// </summary>
+        private void CreateOrders(GameContent content)
+        {
+            if (_commandSender == null)
+            {
+                return;
+            }
+
+            _ordersScreen = OrdersScreen.Create(transform);
+            if (_ordersScreen == null)
+            {
+                return;
+            }
+
+            var flow = _ordersFlow = new OrdersFlow(content, _commandSender, _cityStore, _ordersScreen, destroyCancellationToken);
+            _ordersScreen.Opened += _menus.Join(flow.Close).NotifyOpened;
+            _ordersScreen.SendGoodsRequested += StartOrderDelivery;
+            if (_inspector != null)
+            {
+                _inspector.OrderBoardRequested += flow.OpenFor;
+            }
+
+            _world!.IsPointerOverUi = IsOverUi;
+        }
+
+        /// <summary>A Send on an order card's missing good (M1-05): the board closes and the trip flow opens ready to confirm the delivery.</summary>
+        private void StartOrderDelivery(int sourceId, int targetId, string itemId)
+        {
+            _ordersFlow?.Close();
+            _trips?.StartDelivery(sourceId, targetId, new CityBuilder.Simulation.ItemId(itemId));
         }
 
         /// <summary>
@@ -760,6 +823,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 || (_inspector != null && _inspector.IsOverUi(screenPosition))
                 || (_researchScreen != null && _researchScreen.IsOverUi(screenPosition))
                 || (_chronicleScreen != null && _chronicleScreen.IsOverUi(screenPosition))
+                || (_ordersScreen != null && _ordersScreen.IsOverUi(screenPosition))
                 || (_welcomePanel != null && _welcomePanel.IsOverUi(screenPosition))
                 || (_reenergizePrompt != null && _reenergizePrompt.IsOverUi(screenPosition))
                 || (_connectionBanner != null && _connectionBanner.IsOverUi(screenPosition));
@@ -797,6 +861,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _inspectorFlow?.SetCommandAvailability(availability);
             _researchFlow?.SetCommandAvailability(availability);
             _chronicleFlow?.SetCommandAvailability(availability);
+            _ordersFlow?.SetCommandAvailability(availability);
             CityState? city = _displayCity?.Current;
             if (city != null)
             {

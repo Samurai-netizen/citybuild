@@ -65,6 +65,9 @@ of 1 or more that the city doesn't have. `AssignWorkersCommand` (M0-32) pays and
 its ledger reasons are `null`; its `ValidateShape` checks two values (an id below 1, a negative count) and names the first one that is wrong. `StartResearchCommand`
 (M0-33) pays `COST_RESEARCH` and checks its `researchId` with `ContentIds` as PlaceBuilding checks its type id; its request has no number,
 so it carries `Disallow` and `JsonRequired` only (step 3).
+`FulfilOrderCommand` (M1-05) has a field whose `null` means something: `slot` is `int?` and `null` names the caravan. The request still
+marks it `JsonRequired`, so the client must send `"slot": null` and a body without `slot` is refused; the canonical payload writes the
+`null`, so its hash differs from any slot's (pinned in a test). `DismissOrderCommand`, whose `slot` can't be the caravan, takes an `int`.
 The rule for every command is owner directive OD-13 (`core-instructions/15-change-control.md`): a
 value that no city and no content could make valid (an id below 1, a negative coordinate or count, text that can't be a content id) is
 refused in `ValidateShape` or the binding, before the lock, with a test that the lock was never taken; whatever depends on the city or the
@@ -112,6 +115,9 @@ its rows in `CommandErrorMappingTests` and `ErrorCatalogueTests`, which fail unt
 - Add the command to the ledger audit's random game (`CityBuilder.IntegrationTests/Audit/RandomHttpPlayer.cs`: `Commands`, `_weights` and
   a body in `BodyOf` drawn from the last snapshot), so `LedgerAuditDatabaseTests` reaches its write path (M0-64). If it writes a new ledger
   reason, add the reason to that test's `_reachedReasons`.
+  If the command only succeeds with goods in a place the random game rarely fills (an order needs the goods in a Trading Post), give the
+  player a step that fills it, as a player would (`OrderTrip`, M1-05), and check the margin over a few runs: anything that comes from a
+  city id (the order seed) differs from run to run.
 - Mutate the code once (a wrong ledger reason, swapped coordinates) and see a test fail; restore it.
 
 **7. The client half.** (A new command also needs its success sentence in `FeedbackMessages.ForSuccess`, and a new error code its sentence in `FeedbackMessages`; `CommandFeedback` shows both, so no screen writes a toast of its own.) In `CityBuilder.Client.Net`: the request DTO (the server's member order, a round-trip test), the endpoint method on `ApiClient`, a

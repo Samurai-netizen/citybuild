@@ -186,6 +186,25 @@ public static class ErrorCatalogue
     public static readonly ApiError GoalAlreadyClaimed = new(
         "GOAL_ALREADY_CLAIMED", StatusCodes.Status409Conflict, "Goal already claimed", "The goal's reward was claimed before.");
 
+    /// <summary>
+    /// The slot holds no order with that number, or the caravan in town isn't the one with that number: fulfilled, dismissed or replaced
+    /// since, or never there (M1-05).
+    /// </summary>
+    public static readonly ApiError OrderNotFound = new(
+        "ORDER_NOT_FOUND", StatusCodes.Status404NotFound, "Order not found", "No such order is on the board; it may have been replaced.");
+
+    /// <summary>The Trading Post's store holds less of a good than the order asks (M1-05).</summary>
+    public static readonly ApiError OrderGoodsShort = new(
+        "ORDER_GOODS_SHORT", StatusCodes.Status422UnprocessableEntity, "Goods short", "The Trading Post doesn't hold every good the order asks.");
+
+    /// <summary>The Trading Post is paused; a paused one trades nothing (M1-05).</summary>
+    public static readonly ApiError OrderBuildingPaused = new(
+        "ORDER_BUILDING_PAUSED", StatusCodes.Status409Conflict, "Trading Post paused", "The Trading Post is paused.");
+
+    /// <summary>The city has no finished Trading Post with that id: unknown, another type, under construction or queued (M1-05).</summary>
+    public static readonly ApiError OrderBuildingMissing = new(
+        "ORDER_BUILDING_MISSING", StatusCodes.Status422UnprocessableEntity, "No Trading Post", "The building is not a finished Trading Post.");
+
     /// <summary>A request id that was used before with another command or payload.</summary>
     public static readonly ApiError IdempotencyConflict = new(
         "IDEMPOTENCY_CONFLICT", StatusCodes.Status409Conflict, "Request id already used",
@@ -234,7 +253,7 @@ public static class ErrorCatalogue
         AuthenticationRequired, InvalidArgument, UnknownBuildingType, BuildingLocked, OutOfBounds, TileOccupied, InsufficientResource,
         InsufficientWorkers, WorkerLimit, NoFreeBuilder, BuildingNotFound, BuildingBusy, MaxLevel, UnknownResearch, ResearchLocked,
         ResearchInProgress, ResearchCompleted, RoadNotFound, BuildingLimit, NoScienceBuilding, UnknownItem, AmountModeLocked, ItemNotAccepted,
-        NothingToCarry, InvalidRoute, NoFreeCourier, DeliveryQueueFull, RoutesLocked, CourierBusy, DeliveryNotFound, TerrainBlocked, LandClosed, NeedsForest, NeedsRock, NeedsFertileSoil, BridgeLocked, NoPath, UnknownGoal, GoalNotCompleted, GoalAlreadyClaimed, IdempotencyConflict, RateLimited, ConcurrencyConflict, InternalError, NotFound, MethodNotAllowed, UnsupportedMediaType,
+        NothingToCarry, InvalidRoute, NoFreeCourier, DeliveryQueueFull, RoutesLocked, CourierBusy, DeliveryNotFound, TerrainBlocked, LandClosed, NeedsForest, NeedsRock, NeedsFertileSoil, BridgeLocked, NoPath, UnknownGoal, GoalNotCompleted, GoalAlreadyClaimed, OrderNotFound, OrderGoodsShort, OrderBuildingPaused, OrderBuildingMissing, IdempotencyConflict, RateLimited, ConcurrencyConflict, InternalError, NotFound, MethodNotAllowed, UnsupportedMediaType,
         UnsupportedClientVersion,
     ];
 
@@ -284,6 +303,10 @@ public static class ErrorCatalogue
         MutationErrorCode.UnknownGoal => UnknownGoal,
         MutationErrorCode.GoalNotCompleted => GoalNotCompleted,
         MutationErrorCode.GoalAlreadyClaimed => GoalAlreadyClaimed,
+        MutationErrorCode.OrderNotFound => OrderNotFound,
+        MutationErrorCode.OrderGoodsShort => OrderGoodsShort,
+        MutationErrorCode.OrderBuildingPaused => OrderBuildingPaused,
+        MutationErrorCode.OrderBuildingMissing => OrderBuildingMissing,
         _ => throw new InvalidOperationException($"No API error for the engine code {code}."),
     };
 }

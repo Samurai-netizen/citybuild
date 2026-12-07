@@ -302,6 +302,63 @@ namespace CityBuilder.Client.Tests.EditMode.Net
                 Is.EqualTo(((SnapshotChronicleDto)null, (Dictionary<string, long>)null, (List<string>)null)));
         }
 
+        /// <summary>
+        /// An open board (M1-05) reads its three slots in slot order, each with its order's number, merchant, goods, price and second, no
+        /// refill second while it holds an order; the caravan in town with its own number; the next caravan's second and the caravans so far.
+        /// </summary>
+        [Test]
+        public void OrdersOpen_ShowsTheSlotsAndTheCaravan()
+        {
+            SnapshotOrdersDto orders = _json.Deserialize<CitySnapshotDto>(Fixtures.Read("snapshot-city-orders-open.json")).City.Orders!;
+
+            Assert.That((orders.Open, orders.NextCaravanAt, orders.CaravansArrived), Is.EqualTo((true, (long?)33_315, 1L)));
+            Assert.That(orders.Slots.ConvertAll(slot => (slot.Slot, slot.Order!.Number, slot.RefillAt)), Is.EqualTo(new[]
+            {
+                (0, 1L, (long?)null), (1, 2L, (long?)null), (2, 3L, (long?)null),
+            }));
+            SnapshotOrderDto first = orders.Slots[0].Order!;
+            Assert.That(
+                (first.MerchantId, first.Goods["logs"], first.Goods["planks"], first.Price, first.CreatedAt, first.DecorationId),
+                Is.EqualTo(("woodmonger", 15L, 17L, 163L, 4336L, (string)null)));
+            SnapshotOrderDto caravan = orders.Caravan!;
+            Assert.That((caravan.Number, caravan.MerchantId, caravan.Goods.Count, caravan.Price), Is.EqualTo((1L, "river_trader", 2, 560L)));
+        }
+
+        /// <summary>A dismiss's answer (M1-05) shows the dismissed slot empty with its refill second, beside the slot a fulfil emptied before.</summary>
+        [Test]
+        public void DismissOrder_ShowsTheEmptySlotsWithTheirRefillSeconds()
+        {
+            SnapshotOrdersDto orders = _json.Deserialize<CitySnapshotDto>(Fixtures.Read("snapshot-command-dismiss-order.json")).City.Orders!;
+
+            Assert.That(orders.Slots.ConvertAll(slot => (slot.Slot, slot.Order?.Number, slot.RefillAt)), Is.EqualTo(new[]
+            {
+                (0, (long?)1, (long?)null), (1, (long?)null, (long?)6533), (2, (long?)null, (long?)6526),
+            }));
+        }
+
+        /// <summary>A start city's board (M1-05) is closed: no slots, no caravan, no next caravan.</summary>
+        [Test]
+        public void OrdersClosed_HasNoSlotsAndNoCaravan()
+        {
+            const string closed = "\"orders\":{\"open\":false,\"slots\":[],\"caravan\":null,\"nextCaravanAt\":null,\"caravansArrived\":0}";
+            string text = Fixtures.Read("snapshot-command-claim-goal-reward.json");
+            Assert.That(text, Does.Not.Contain("\"orders\""), "the fixture changed: update this test");
+            string withBoard = text.Replace("\"decorations\":{}", "\"decorations\":{}," + closed);
+
+            CitySnapshotDto snapshot = _json.Deserialize<CitySnapshotDto>(withBoard);
+
+            SnapshotOrdersDto orders = snapshot.City.Orders!;
+            Assert.That((orders.Open, orders.Slots.Count, orders.Caravan, orders.NextCaravanAt, orders.CaravansArrived), Is.EqualTo((false, 0, (SnapshotOrderDto)null, (long?)null, 0L)));
+            Assert.That(_json.Serialize(snapshot), Is.EqualTo(withBoard));
+        }
+
+        /// <summary>An answer from before the orders (M1-05) has no board: it reads as <c>null</c> and is left out when written back.</summary>
+        [Test]
+        public void AnAnswerBeforeTheOrders_HasNoBoard()
+        {
+            Assert.That(_json.Deserialize<CitySnapshotDto>(Fixtures.Read("snapshot-command-place-roads.json")).City.Orders, Is.Null);
+        }
+
         /// <summary>A phase the enum lacks fails the answer: a guess would show a wrong building state.</summary>
         [Test]
         public void AnUnknownPhase_IsRefused()

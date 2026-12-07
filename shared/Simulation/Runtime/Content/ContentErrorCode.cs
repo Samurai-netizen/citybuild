@@ -188,5 +188,12 @@ namespace CityBuilder.Simulation.Content
         /// an item no recipe makes, a bridge without a bridge in the content, a route without a courier station (rule 17, M1-04).
         /// </summary>
         GoalUnreachable,
+
+        /// <summary>
+        /// The merchant orders don't fit together (rule 18, M1-05): a good in two merchants' kinds or without a reference price, a tier whose
+        /// amounts are not exactly its merchants' goods, a mixer or caravan merchant with goods, a tier merchant without, or an order good the
+        /// order building's store doesn't hold.
+        /// </summary>
+        OrderMismatch,
     }
 }

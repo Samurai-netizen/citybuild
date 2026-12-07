@@ -93,6 +93,36 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Trips
             Assert.That(model.CanConfirm, Is.False);
         }
 
+        /// <summary>
+        /// "Send goods" from an order card (M1-05) starts a delivery with the source, the target and the good already chosen: it goes straight to
+        /// Confirming with the path, and the good is the asked one, not the source's first.
+        /// </summary>
+        [Test]
+        public void StartDelivery_SourceTargetAndGood_GoesStraightToConfirming()
+        {
+            var model = new TripFlowModel(_content, _grid);
+            model.Update(TestCity(sawmillLogs: 3, sawmillPlanks: 6));
+
+            Assert.That(model.StartDelivery(1, 2, new ItemId("planks")), Is.True);
+
+            Assert.That((model.Phase, model.SourceId, model.TargetId, model.Item), Is.EqualTo((TripPhase.Confirming, (int?)1, (int?)2, new ItemId("planks"))));
+            Assert.That(model.PromptText, Is.EqualTo("Send 6 Planks to Warehouse"));
+            Assert.That(model.CanConfirm, Is.True);
+        }
+
+        /// <summary>A delivery the source can't make (it holds none of the good, or the target is the source or missing) doesn't start.</summary>
+        [Test]
+        public void StartDelivery_SourceWithoutTheGoodOrNoTarget_DoesNotStart()
+        {
+            var model = new TripFlowModel(_content, _grid);
+            model.Update(TestCity(sawmillLogs: 3, sawmillPlanks: 0));
+
+            Assert.That(model.StartDelivery(1, 2, new ItemId("planks")), Is.False);
+            Assert.That(model.StartDelivery(1, 1, new ItemId("logs")), Is.False);
+            Assert.That(model.StartDelivery(1, 9, new ItemId("logs")), Is.False);
+            Assert.That((model.Phase, model.SourceId), Is.EqualTo((TripPhase.Idle, (int?)null)));
+        }
+
         /// <summary>Selecting a valid target building computes the PathFinder route and walk duration and enables Confirm.</summary>
         [Test]
         public void SelectTile_ValidTarget_ComputesPathAndEnablesConfirm()

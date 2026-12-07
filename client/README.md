@@ -292,3 +292,28 @@ and fits. The look is a placeholder (flat cards, no pictures) until AR-M1-04 arr
 5. Close the game for more than five minutes of server time (or use the dev time scale) while a goal completes: the welcome-back report has a
    **Chronicle** section, such as `Produce 10 Logs — reward ready`.
 6. Tell the AI coder "Chronicle looks right", or what looks wrong. Stop Play mode without saving the scene.
+
+## [MANUAL] Look at the order board (M1-05)
+The tests check the cards, the notes, the badge, that one fulfil or dismiss is sent and where the caravan's cart stands; only a person can
+say the board reads well and fits. The portraits, icons and the caravan's two wagons are the delivered ones (AR-M1-05). Nothing
+here is saved or committed.
+1. Start the server and the database as in `docs/testing/LOCAL-E2E.md`, sign in as `devtest` (it has goods, CR-0006), open the
+   **Bootstrap** scene and press **Play**. Research and build a **Trading Post** and let it finish.
+2. A gold **Orders** button with the order-board icon sits at the bottom right of the dock. In portrait and in landscape it does not cover the
+   Build or Research buttons (in portrait the three share the width and every word fits its button); it hides while a building's menu is
+   open. Its red badge sits on its top right corner, not over the word.
+3. Tap **Orders**: a parchment sheet opens, any other open menu closes. Three cards and the caravan's card sit in a row that scrolls
+   sideways only. Each card shows the merchant's portrait and name, one line per good (`held / asked Planks`, red when short), the price,
+   and **Fulfil** and **Dismiss** with their icons; the caravan's card has no Dismiss and shows its decoration (`+ Bench`). Under the title,
+   the caravan icon and `Next caravan in …` count down. The button now says **Close**. No word, picture or button crosses a card's edge or
+   another part: on a landscape phone the cards get smaller as a whole until they fit the sheet; in portrait the sheet is as tall as its
+   cards. While a fulfil is on its way its note `Fulfilling…` is grey.
+4. When the Trading Post holds a card's goods, the Orders button shows a badge with the number of such cards. Tap **Fulfil**: the toast
+   says **Order fulfilled**, the purse goes up by the price, the slot shows `New order in …`.
+5. On a short good tap **Send**: the sheet closes and the delivery bar asks to confirm a trip from the building with the most of that good to
+   the Trading Post.
+6. Tap the Trading Post, then **Order board** in its inspector: the same sheet opens, comparing the cards with that Trading Post. Tap
+   **Dismiss** on a card: the toast says **Order sent away**, the slot counts down.
+7. While the caravan is in town, its two wagons (the covered wagon with the horse, the barrel cart with the goat) stand side by side on
+   a free tile next to the Trading Post: they sit inside the tile, on the ground, and face the same way.
+8. Tell the AI coder "order board looks right", or what looks wrong. Stop Play mode without saving the scene.

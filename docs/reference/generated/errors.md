@@ -48,6 +48,10 @@ Every error is Problem Details with the code in its `code` extension (`core-inst
 | `UNKNOWN_GOAL` | 422 | Unknown goal | The goal is not in the content's Chronicle. | `urn:citybuilder:error:unknown-goal` |
 | `GOAL_NOT_COMPLETED` | 422 | Goal not completed | The goal is not completed yet. | `urn:citybuilder:error:goal-not-completed` |
 | `GOAL_ALREADY_CLAIMED` | 409 | Goal already claimed | The goal's reward was claimed before. | `urn:citybuilder:error:goal-already-claimed` |
+| `ORDER_NOT_FOUND` | 404 | Order not found | No such order is on the board; it may have been replaced. | `urn:citybuilder:error:order-not-found` |
+| `ORDER_GOODS_SHORT` | 422 | Goods short | The Trading Post doesn't hold every good the order asks. | `urn:citybuilder:error:order-goods-short` |
+| `ORDER_BUILDING_PAUSED` | 409 | Trading Post paused | The Trading Post is paused. | `urn:citybuilder:error:order-building-paused` |
+| `ORDER_BUILDING_MISSING` | 422 | No Trading Post | The building is not a finished Trading Post. | `urn:citybuilder:error:order-building-missing` |
 | `IDEMPOTENCY_CONFLICT` | 409 | Request id already used | This requestId was used before with another command or payload; a new command needs a new requestId. | `urn:citybuilder:error:idempotency-conflict` |
 | `RATE_LIMITED` | 429 | Too many requests | Too many requests; wait for the number of seconds in the Retry-After header and try again. | `urn:citybuilder:error:rate-limited` |
 | `CONCURRENCY_CONFLICT` | 409 | Request conflict | Another request got in the way of this one and nothing was committed; send it again with the same requestId. | `urn:citybuilder:error:concurrency-conflict` |

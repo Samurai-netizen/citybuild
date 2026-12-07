@@ -58,10 +58,12 @@ internal static class GoldenScenario2Http
     /// <param name="content">The frozen content.</param>
     /// <param name="time">The city clock to stop at; one of <see cref="RequestTimes"/>.</param>
     /// <param name="withReenergizing">Whether the re-energizing at 25000 has been sent by <paramref name="time"/>.</param>
+    /// <param name="orderSeed">The city's order seed (the server's <c>OrderSeed.Of</c> of the city id; 0 on the engine alone).</param>
+    /// <param name="clockOriginUnixSec">The Unix second of the city's clock 0 (the server's login second; 0 on the engine alone).</param>
     /// <returns>The city.</returns>
-    public static CityState Replay(GameContent content, long time, bool withReenergizing)
+    public static CityState Replay(GameContent content, long time, bool withReenergizing, long orderSeed = 0, long clockOriginUnixSec = 0)
     {
-        CityState city = CityFactory.CreateStarterCity(content);
+        CityState city = CityFactory.CreateStarterCity(content, orderSeed, clockOriginUnixSec);
         long? lastRequest = null;
         foreach (long requestTime in RequestTimes.Where(requestTime => requestTime <= time))
         {

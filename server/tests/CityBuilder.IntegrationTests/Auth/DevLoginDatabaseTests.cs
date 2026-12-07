@@ -101,6 +101,22 @@ public sealed class DevLoginDatabaseTests(PostgresServer server) : PostgresTest(
             (await db.Cities.Select(city => city.PlayerId).ToListAsync(TestContext.Current.CancellationToken)).Order());
     }
 
+    /// <summary>
+    /// A new city gets the order seed of its id and its clock origin at the creation second (M1-05, decisions 1 and 2), the order board
+    /// closed until a Trading Post is finished.
+    /// </summary>
+    [Fact]
+    public async Task PostDevLogin_NewName_StoresTheOrderSeedOfTheIdAndTheClockOrigin()
+    {
+        await LoginAsync("dev1");
+
+        await using CityBuilderDbContext db = Database.CreateContext();
+        CityRow city = await db.Cities.SingleAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(
+            (OrderSeed.Of(city.Id), PostgresApiFactory.Start.ToUnixTimeSeconds(), false),
+            (city.OrderSeed, city.ClockOriginUnix, city.OrdersOpen));
+    }
+
     /// <summary>The token the dev login returns lets its bearer act as that player, and only that player.</summary>
     [Fact]
     public async Task PostDevLogin_ReturnedToken_ActsForThePlayer()

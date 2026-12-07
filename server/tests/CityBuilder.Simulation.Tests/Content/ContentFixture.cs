@@ -229,8 +229,6 @@ internal static class ContentFixture
             Goals =
             [
                 Goal("g_named", "scribe", new() { Kind = "townNamed" }),
-                Goal("g_order", "merchant", new() { Kind = "ordersFulfilled", Count = 1 }),
-                Goal("g_caravan", "merchant", new() { Kind = "caravansFulfilled", Count = 1 }),
                 Goal("g_all2", "builder", new() { Kind = "everyTypeAtLevel", MinLevel = 2 }, decoration: "flag"),
                 Goal("g_boards", "builder", new() { Kind = "produced", Item = "boards", Count = 2 }),
             ],
@@ -254,6 +252,80 @@ internal static class ContentFixture
         AddChronicle(data);
         change?.Invoke(data);
     });
+
+    /// <summary>
+    /// The fixture's merchant orders (M1-05): the depot fills them; 3 slots; a day of 86 400 s starting at 3 600; prices wood 2, boards 5;
+    /// merchants <c>forester</c> (wood), <c>joiner</c> (boards), the mixer <c>steward</c> and the caravan's <c>trader</c>; tier 1 (from chapter
+    /// 1): both merchants, 1–2 kinds, wood 10–30, boards 5–15, 1 300–1 500 ‰, refill 1 200 s; tier 3 (from chapter 3): 2 kinds, wood 20–40,
+    /// boards 10–20, 1 400–1 600 ‰, refill 2 400 s; the caravan: 2–3 kinds, 3 × the amounts, 2 000 ‰, every second one brings the flag,
+    /// then the lamp; a shape budget of 4 096. It needs the Chronicle's decorations (<see cref="AddChronicle"/>).
+    /// </summary>
+    public static OrdersData Orders() => new()
+    {
+        Building = "depot",
+        Slots = 3,
+        DaySeconds = 86_400,
+        DayStartSecond = 3_600,
+        Prices = new() { ["wood"] = 2, ["boards"] = 5 },
+        ShapeBudget = 4096,
+        Merchants =
+        [
+            new MerchantData { Id = "forester", Name = "Forester", Items = ["wood"] },
+            new MerchantData { Id = "joiner", Name = "Joiner", Items = ["boards"] },
+            new MerchantData { Id = "steward", Name = "Steward" },
+            new MerchantData { Id = "trader", Name = "Trader" },
+        ],
+        Mixer = "steward",
+        Tiers =
+        [
+            new OrderTierData
+            {
+                FromChapter = 1, Merchants = ["forester", "joiner"], Kinds = Range(1, 2),
+                Amounts = new() { ["wood"] = Range(10, 30), ["boards"] = Range(5, 15) }, MarkupPermille = Range(1300, 1500), RefillSeconds = 1200,
+            },
+            new OrderTierData
+            {
+                FromChapter = 3, Merchants = ["forester", "joiner"], Kinds = Range(2, 2),
+                Amounts = new() { ["wood"] = Range(20, 40), ["boards"] = Range(10, 20) }, MarkupPermille = Range(1400, 1600), RefillSeconds = 2400,
+            },
+        ],
+        Caravan = new CaravanData
+        {
+            Merchant = "trader",
+            Kinds = Range(2, 3),
+            AmountFactor = 3,
+            MarkupPermille = 2000,
+            DecorationEvery = 2,
+            Decorations = ["flag", "lamp"],
+        },
+    };
+
+    /// <summary>
+    /// The valid fixture with its Chronicle and its orders (<see cref="Orders"/>), then <paramref name="change"/> applied. Chapter 3 also asks
+    /// for an order (<c>g_order</c>) and a caravan (<c>g_caravan</c>) after <c>g_named</c>: content without orders refuses those goals (rule 17).
+    /// </summary>
+    public static GameContentData ValidWithOrders(Action<GameContentData>? change = null) => ValidWithChronicle(data =>
+    {
+        data.Orders = Orders();
+        Chapter(data, 3).Goals!.InsertRange(1, OrderGoals());
+        change?.Invoke(data);
+    });
+
+    /// <summary>The goals that need merchant orders: one order fulfilled (<c>g_order</c>) and one caravan fulfilled (<c>g_caravan</c>).</summary>
+    public static GoalData[] OrderGoals() =>
+    [
+        Goal("g_order", "merchant", new() { Kind = "ordersFulfilled", Count = 1 }),
+        Goal("g_caravan", "merchant", new() { Kind = "caravansFulfilled", Count = 1 }),
+    ];
+
+    /// <summary>A range of the content data.</summary>
+    public static RangeData Range(long min, long max) => new() { Min = min, Max = max };
+
+    /// <summary>A tier of the data's orders by its first chapter.</summary>
+    public static OrderTierData Tier(GameContentData data, int fromChapter) => data.Orders!.Tiers!.Single(tier => tier!.FromChapter == fromChapter)!;
+
+    /// <summary>A merchant of the data's orders by id.</summary>
+    public static MerchantData Merchant(GameContentData data, string id) => data.Orders!.Merchants!.Single(merchant => merchant!.Id == id)!;
 
     /// <summary>One goal of the fixture's Chronicle.</summary>
     public static GoalData Goal(string id, string advisor, GoalConditionData condition, long? coins = null, string? decoration = null) =>

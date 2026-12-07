@@ -42,8 +42,10 @@ namespace CityBuilder.Simulation.Content
             MapDefinition? map = null,
             BridgeDefinition? bridge = null,
             IEnumerable<DecorationDefinition>? decorations = null,
-            IEnumerable<ChapterDefinition>? chapters = null)
+            IEnumerable<ChapterDefinition>? chapters = null,
+            OrdersDefinition? orders = null)
         {
+            Orders = orders;
             Decorations = ReadOnlyLists.Sorted(decorations ?? Array.Empty<DecorationDefinition>(), (left, right) => left.Id.CompareTo(right.Id));
             Chapters = ReadOnlyLists.Sorted(chapters ?? Array.Empty<ChapterDefinition>(), (left, right) => left.Number.CompareTo(right.Number));
             Map = map;
@@ -96,6 +98,12 @@ namespace CityBuilder.Simulation.Content
                 }
             }
         }
+
+        /// <summary>
+        /// The merchant orders and the daily caravan (M1-05, <c>04</c> section 21), or <see langword="null"/> for content without them: then
+        /// the board never opens.
+        /// </summary>
+        public OrdersDefinition? Orders { get; }
 
         /// <summary>The map (M1-03), or <see langword="null"/> for content without one: then every tile is grass and open.</summary>
         public MapDefinition? Map { get; }

@@ -66,5 +66,9 @@ namespace CityBuilder.Client.Net
         /// <summary>The Chronicle's chapters by number (M1-04); <c>null</c> when the answer has none, and then left out.</summary>
         [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
         public List<ContentChapterDto>? Chapters { get; private set; }
+
+        /// <summary>The merchant orders (M1-05); <c>null</c> when the answer has none (content without an order board), and then left out.</summary>
+        [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
+        public ContentOrdersDto? Orders { get; private set; }
     }
 }

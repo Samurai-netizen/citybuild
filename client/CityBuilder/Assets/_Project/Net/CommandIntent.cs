@@ -33,7 +33,8 @@ namespace CityBuilder.Client.Net
             IReadOnlyList<RoadTileRequestDto>? tiles = null,
             int slot = 0,
             IReadOnlyList<RouteStopRequestDto>? stops = null,
-            int lineId = 0)
+            int lineId = 0,
+            long orderNumber = 0)
         {
             Kind = kind;
             ContentId = contentId;
@@ -47,6 +48,7 @@ namespace CityBuilder.Client.Net
             Slot = slot;
             Stops = stops ?? EmptyStops;
             LineId = lineId;
+            OrderNumber = orderNumber;
         }
 
         /// <summary>Which command it is.</summary>
@@ -61,7 +63,7 @@ namespace CityBuilder.Client.Net
         /// <summary>The tile's row of a place-building intent; 0 for the others.</summary>
         public int Y { get; }
 
-        /// <summary>The building of an upgrade or assign-workers intent, or the source building of a start-trip intent; 0 for the others.</summary>
+        /// <summary>The building of an upgrade or assign-workers intent, the source building of a start-trip intent, or the Trading Post of a fulfil-order one (M1-05); 0 for the others.</summary>
         public int BuildingId { get; }
 
         /// <summary>The absolute worker target of an assign-workers intent, 1 or 0 for a set-paused one (<see cref="Paused"/>); 0 for the others.</summary>
@@ -79,8 +81,14 @@ namespace CityBuilder.Client.Net
         /// <summary>The delivery line of a cancel-delivery intent, or 0 to cancel all of the courier's lines and its route; 0 for the others.</summary>
         public int LineId { get; }
 
-        /// <summary>The courier slot of a set-route or cancel-delivery intent; 0 for the others.</summary>
+        /// <summary>The courier slot of a set-route or cancel-delivery intent, the order slot of a fulfil-order or dismiss-order one (−1 for the caravan); 0 for the others.</summary>
         public int Slot { get; }
+
+        /// <summary>The order slot a fulfil-order or dismiss-order intent names, or null for the caravan and the other kinds (M1-05).</summary>
+        public int? OrderSlot => (Kind == CommandKind.FulfilOrder || Kind == CommandKind.DismissOrder) && Slot >= 0 ? Slot : (int?)null;
+
+        /// <summary>The order number of a fulfil-order or dismiss-order intent (M1-05); 0 for the others.</summary>
+        public long OrderNumber { get; }
 
         /// <summary>The stops of a set-route intent (empty clears the route); empty for the others.</summary>
         public IReadOnlyList<RouteStopRequestDto> Stops { get; }
@@ -182,6 +190,28 @@ namespace CityBuilder.Client.Net
             return new CommandIntent(CommandKind.ClaimGoalReward, RequireId(goalId, nameof(goalId)), 0, 0, 0, 0);
         }
 
+        /// <summary>Fulfil order <paramref name="orderNumber"/> in board slot <paramref name="slot"/> from the Trading Post <paramref name="buildingId"/> (M1-05).</summary>
+        /// <exception cref="ArgumentOutOfRangeException">The slot is negative or the number below 1: no card has them.</exception>
+        public static CommandIntent FulfilOrder(int buildingId, int slot, long orderNumber)
+        {
+            return new CommandIntent(
+                CommandKind.FulfilOrder, null, 0, 0, buildingId, 0, slot: RequireSlot(slot), orderNumber: RequireOrderNumber(orderNumber));
+        }
+
+        /// <summary>Fulfil caravan <paramref name="orderNumber"/> from the Trading Post <paramref name="buildingId"/> (M1-05); the request's slot is null.</summary>
+        /// <exception cref="ArgumentOutOfRangeException">The number is below 1: no caravan has it.</exception>
+        public static CommandIntent FulfilCaravan(int buildingId, long orderNumber)
+        {
+            return new CommandIntent(CommandKind.FulfilOrder, null, 0, 0, buildingId, 0, slot: -1, orderNumber: RequireOrderNumber(orderNumber));
+        }
+
+        /// <summary>Send away order <paramref name="orderNumber"/> in board slot <paramref name="slot"/> (M1-05); the caravan can't be sent away.</summary>
+        /// <exception cref="ArgumentOutOfRangeException">The slot is negative or the number below 1: no card has them.</exception>
+        public static CommandIntent DismissOrder(int slot, long orderNumber)
+        {
+            return new CommandIntent(CommandKind.DismissOrder, null, 0, 0, 0, 0, slot: RequireSlot(slot), orderNumber: RequireOrderNumber(orderNumber));
+        }
+
         /// <summary>Give every courier its full stamina again (CR-0008); it has no argument.</summary>
         public static CommandIntent ReenergizeCouriers()
         {
@@ -193,7 +223,8 @@ namespace CityBuilder.Client.Net
         {
             return other != null && Kind == other.Kind && ContentId == other.ContentId && X == other.X && Y == other.Y
                 && BuildingId == other.BuildingId && Workers == other.Workers && TargetId == other.TargetId && Amount == other.Amount
-                && SameTiles(Tiles, other.Tiles) && Slot == other.Slot && SameStops(Stops, other.Stops) && LineId == other.LineId;
+                && SameTiles(Tiles, other.Tiles) && Slot == other.Slot && SameStops(Stops, other.Stops) && LineId == other.LineId
+                && OrderNumber == other.OrderNumber;
         }
 
         /// <inheritdoc/>
@@ -211,7 +242,7 @@ namespace CityBuilder.Client.Net
                 tilesHash = HashCode.Combine(tilesHash, Tiles[i]);
             }
 
-            return HashCode.Combine(Kind, ContentId, X, Y, BuildingId, Workers, TargetId, HashCode.Combine(Amount, tilesHash, Slot, Stops.Count, LineId));
+            return HashCode.Combine(Kind, ContentId, X, Y, BuildingId, Workers, TargetId, HashCode.Combine(Amount, tilesHash, Slot, Stops.Count, LineId, OrderNumber));
         }
 
         /// <summary>A one-line form for logs, for example <c>AssignWorkers(building 3, workers 2)</c>.</summary>
@@ -243,6 +274,10 @@ namespace CityBuilder.Client.Net
                     return "SetPaused(building " + BuildingId + ", " + (Paused ? "pause" : "resume") + ")";
                 case CommandKind.ClaimGoalReward:
                     return "ClaimGoalReward(" + ContentId + ")";
+                case CommandKind.FulfilOrder:
+                    return "FulfilOrder(building " + BuildingId + ", " + (OrderSlot == null ? "caravan" : "slot " + Slot) + ", order " + OrderNumber + ")";
+                case CommandKind.DismissOrder:
+                    return "DismissOrder(slot " + Slot + ", order " + OrderNumber + ")";
                 default:
                     return "StartResearch(" + ContentId + ")";
             }
@@ -278,9 +313,35 @@ namespace CityBuilder.Client.Net
                     return api.SetPausedAsync(new SetPausedRequestDto(requestId, BuildingId, Paused), cancellationToken);
                 case CommandKind.ClaimGoalReward:
                     return api.ClaimGoalRewardAsync(new ClaimGoalRewardRequestDto(requestId, ContentId!), cancellationToken);
+                case CommandKind.FulfilOrder:
+                    return api.FulfilOrderAsync(new FulfilOrderRequestDto(requestId, BuildingId, OrderSlot, OrderNumber), cancellationToken);
+                case CommandKind.DismissOrder:
+                    return api.DismissOrderAsync(new DismissOrderRequestDto(requestId, Slot, OrderNumber), cancellationToken);
                 default:
                     return api.StartResearchAsync(new StartResearchRequestDto(requestId, ContentId!), cancellationToken);
             }
+        }
+
+        /// <summary>The order slot, or an exception when it is negative: no board has such a slot (M1-05).</summary>
+        private static int RequireSlot(int slot)
+        {
+            if (slot < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(slot), slot, "An order slot is 0 or more.");
+            }
+
+            return slot;
+        }
+
+        /// <summary>The order number, or an exception when it is below 1: orders count from 1 (M1-05).</summary>
+        private static long RequireOrderNumber(long orderNumber)
+        {
+            if (orderNumber < 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(orderNumber), orderNumber, "An order number is 1 or more.");
+            }
+
+            return orderNumber;
         }
 
         /// <summary>The id, or an exception when it is null or blank: no content has such an id, so no request is worth making.</summary>

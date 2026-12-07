@@ -91,10 +91,10 @@ namespace CityBuilder.Simulation.State
         public IReadOnlyDictionary<ItemId, long> Baseline => _baseline;
 
         /// <summary>The merchant orders fulfilled since the city began (M1-05 raises it).</summary>
-        public long OrdersFulfilled { get; }
+        public long OrdersFulfilled { get; private set; }
 
         /// <summary>The caravans fulfilled since the city began (M1-05 raises it).</summary>
-        public long CaravansFulfilled { get; }
+        public long CaravansFulfilled { get; private set; }
 
         /// <summary>Whether the town has a name (M1-06 sets it).</summary>
         public bool TownNamed { get; }
@@ -125,6 +125,12 @@ namespace CityBuilder.Simulation.State
                 _produced.Set(output.Item, checked(_produced.Get(output.Item) + output.Quantity));
             }
         }
+
+        /// <summary>Counts one more board order fulfilled (<see cref="Rules.MerchantRules.FulfilOrder"/>); the counter never goes down.</summary>
+        internal void CountOrderFulfilled() => OrdersFulfilled = checked(OrdersFulfilled + 1);
+
+        /// <summary>Counts one more caravan fulfilled (<see cref="Rules.MerchantRules.FulfilCaravan"/>); the counter never goes down.</summary>
+        internal void CountCaravanFulfilled() => CaravansFulfilled = checked(CaravansFulfilled + 1);
 
         /// <summary>Opens a chapter: its <c>Produced</c> goals count from the counters of now.</summary>
         internal void OpenChapterNumber(int number)

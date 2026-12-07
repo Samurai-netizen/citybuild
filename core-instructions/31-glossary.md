@@ -100,9 +100,9 @@ Use these names in code, docs and UI text. Consistent words keep Claude and the 
 | Goal | A condition the engine checks from the city, with a one-time reward the player claims | *(planned, M1)* `GoalDefinition`, `ClaimGoal` |
 | Reward | What a claimed goal gives: coins, a decoration or a story line; never goods | *(planned, M1)* `GoalReward` |
 | Town Charter | The last research of Era I; it completes the era and the Chronicle (`25`) | *(planned, M1)* `GrantCharter` |
-| Merchant order | An NPC request at the Trading Post's order board: one to three goods for a price above the recipe. Not a market "Order" | *(planned, M1)* `MerchantOrder`, `FulfilOrder`, `DismissOrder` |
-| Order board | The Trading Post's three merchant order slots and the caravan | *(planned, M1)* |
-| Caravan | One bigger merchant order a day; it stays until the next one arrives | *(planned, M1)* |
+| Merchant order | An NPC request at the Trading Post's order board: one to six goods (one to three kinds) for a price above the recipe. Not a market "Order" | `MerchantOrder`, `FulfilOrder`, `DismissOrder` |
+| Order board | The Trading Post's three merchant order slots and the caravan | `OrderSlot`, `OrdersSnapshot`, `OrderBoardModel` |
+| Caravan | One bigger merchant order a day; it stays until the next one arrives | `FulfilCaravan`, `CaravanMarker` |
 | Terrain | A tile's ground: grass, forest, rock, fertile soil or water, from the content map | *(planned, M1)* `Terrain` |
 | Mist | Map land beyond the city's border: visible, not usable until Land Survey opens it | *(planned, M1)* |
 | Bridge | A road kind that crosses water, unlocked by research | *(planned, M1)* |

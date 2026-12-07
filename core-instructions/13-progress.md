@@ -6,12 +6,12 @@
 
 ## Resume point
 - **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** — (M1-04 in review, PR #107: branch `task/M1-04-chronicle`, log `docs/build-log/2026/2026-12-01-01-M1-04.md`)
+- **Task:** — (M1-05 in review: branch `task/M1-05-merchant-orders`, log `docs/build-log/2026/2026-12-02-01-M1-05.md`)
 - **Part / step:** —
-- **Last completed:** M1-04 The Chronicle: goals, chapters, rewards (PR #107 open; the owner's [MANUAL] Chronicle check in `client/README.md`).
-- **Next step:** after M1-04 is merged: `/start-task M1-05` (Merchant orders and the daily caravan; [PLAN]: write ahead, then wait for the plan's approval).
+- **Last completed:** M1-05 Merchant orders and the daily caravan (PR #110, in review; the owner's order board review fixed 2026-12-07; [MANUAL] order board check in `client/README.md`).
+- **Next step:** after the owner merges M1-05: `/start-task M1-06` (Town management; AR-M1-06 finished, its nine models wait in `docs/assets/ready-assets/AR-M1-06-models`).
 - **Open questions for the owner:** 13 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
-- **Known broken / do not touch:**   the owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
+- **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
   `git update-index --skip-worktree` in the owner's clone (undo: `--no-skip-worktree`). The untracked `docs/assets/ready-assets/` (asset
   deliveries for M1-03 … M1-17): leave it, never `git add docs` whole (owner, 2026-11-24).

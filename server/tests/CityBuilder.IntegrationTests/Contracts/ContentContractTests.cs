@@ -39,8 +39,21 @@ public sealed class ContentContractTests(ApiFactory factory) : IClassFixture<Api
         JsonShape.AssertObject(
             content,
             "contentVersion:string rules:object startingCity:object eras:array items:array buildings:array research:array roads:array amountPresets:array map:object bridge:object " +
-            "decorations:array chapters:array",
+            "decorations:array chapters:array orders:object",
             "$");
+        JsonNode orders = content["orders"]!;
+        JsonShape.AssertObject(
+            orders,
+            "building:string slots:int daySeconds:int dayStartSecond:int shapeBudget:int prices:object merchants:array mixer:string tiers:array caravan:object",
+            "$.orders");
+        AssertEach(orders["merchants"], "id:string name:string items:array", "$.orders.merchants");
+        AssertEach(
+            orders["tiers"], "fromChapter:int merchants:array kinds:object amounts:object markupPermille:object refillSeconds:int", "$.orders.tiers");
+        JsonShape.AssertObject(
+            orders["caravan"],
+            "merchant:string kinds:object amountFactor:int markupPermille:int decorationEvery:int decorations:array",
+            "$.orders.caravan");
+        JsonShape.AssertObject(orders["caravan"]!["kinds"], "min:int max:int", "$.orders.caravan.kinds");
         JsonShape.AssertObject(content["map"], "id:string startArea:string roughTileMillis:int tiles:array areas:array", "$.map");
         JsonShape.AssertObject(content["bridge"], "name:string tileMillis:int cost:object", "$.bridge");
         JsonShape.AssertObject(
@@ -251,6 +264,43 @@ public sealed class ContentContractTests(ApiFactory factory) : IClassFixture<Api
             epilogue["condition"]!.ToJsonString());
         Assert.Equal("bench", (string)epilogue["decoration"]!);
     }
+
+    /// <summary>
+    /// The merchant orders survive the client's way back (M1-05): the content rebuilt from the response has the same order building, day,
+    /// prices, merchants, tiers and caravan, and they are written in their content-file form (the first merchant, the first tier).
+    /// </summary>
+    [Fact]
+    public async Task Get_Orders_IsTheContentFilesAndRebuildsThroughTheFactory()
+    {
+        ApiResponse response = await ApiClient.GetAsync(factory, "/api/v1/content", _playerId);
+
+        GameContent rebuilt = ContentFromResponse.Rebuild(response.Body);
+        GameContent server = DatabaseCities.ContentOf(factory);
+        Assert.NotNull(rebuilt.Orders);
+        Assert.Equal(Orders(server.Orders!), Orders(rebuilt.Orders));
+        JsonNode orders = response.Json()["orders"]!;
+        Assert.Equal(
+            """{"id":"woodmonger","name":"Hob the Woodmonger","items":["logs","planks"]}""",
+            orders["merchants"]![0]!.ToJsonString());
+        Assert.Equal(
+            """{"fromChapter":1,"merchants":["woodmonger"],"kinds":{"min":1,"max":1},"amounts":{"logs":{"min":10,"max":30},"planks":{"min":10,"max":30}},"markupPermille":""" +
+            """{"min":1300,"max":1500},"refillSeconds":1200}""",
+            orders["tiers"]![0]!.ToJsonString());
+    }
+
+    /// <summary>The orders as text with every value, so two contents compare by what they hold.</summary>
+    /// <param name="orders">The orders.</param>
+    /// <returns>Their text.</returns>
+    private static string Orders(OrdersDefinition orders) =>
+        $"{orders.Building} {orders.Slots} {orders.DaySeconds} {orders.DayStartSecond} {orders.ShapeBudget} mixer {orders.Mixer}; prices " +
+        string.Join(",", orders.Prices.Select(price => $"{price.Item}={price.Quantity}")) + "; merchants " +
+        string.Join(",", orders.Merchants.Select(merchant => $"{merchant.Id} {merchant.Name} [{string.Join(" ", merchant.Items)}]")) + "; tiers " +
+        string.Join(",", orders.Tiers.Select(tier =>
+            $"{tier.FromChapter} [{string.Join(" ", tier.Merchants)}] {tier.Kinds.Min}-{tier.Kinds.Max} " +
+            string.Join(" ", tier.Amounts.Select(amount => $"{amount.Item}={amount.Range.Min}-{amount.Range.Max}")) +
+            $" {tier.MarkupPermille.Min}-{tier.MarkupPermille.Max} {tier.RefillSeconds}")) +
+        $"; caravan {orders.Caravan.Merchant} {orders.Caravan.Kinds.Min}-{orders.Caravan.Kinds.Max} {orders.Caravan.AmountFactor} " +
+        $"{orders.Caravan.MarkupPermille} {orders.Caravan.DecorationEvery} [{string.Join(" ", orders.Caravan.Decorations)}]";
 
     /// <summary>A chapter as text with every goal, its condition and its reward, so two contents compare by what they hold.</summary>
     /// <param name="chapter">The chapter.</param>

@@ -106,6 +106,22 @@ field to assign them to: `PanelSettings.asset` (the owner's; its theme is `Asset
   per goal a new snapshot shows claimed (`PlaceholderClaimHooks` log until M1-08). `WelcomeBackModel` adds a `Chronicle` section (`Build a
   Cottage — reward ready`) for the settlement's completed goals.
 
+### Merchant orders (M1-05)
+- `Orders.OrderBoardModel.Create(content, orders, city, tradingPostId, pending, availability)`: one `OrderCardModel` per slot and one for the
+  caravan; a card's merchant (name, initials, id), goods (`OrderGoodModel`: `held / asked Name`, short or not), price (`163 Coins`),
+  decoration (`+ Bench`) and an empty slot's refill countdown on the display clock. Each card is compared with the inspector's Trading Post,
+  else the first unpaused one holding all its goods, else the first finished one; Fulfil's note says why it is off (pending, connection, no
+  post, paused, `Not enough Planks`). A short good offers Send from the building that holds the most of it. `ReadyCount` is the badge.
+- `OrdersScreen` (`UI/Orders`, `UI/OrderCard`, sort order 0.85): the Orders button at the bottom right with the badge on its corner (it says
+  Close while the sheet is open), and the sheet of compact cards in `orders-row`, scaled down to the sheet's height (`ScaleToFit`, OD-17)
+  (portrait `UI/Portraits/por_<merchant>_calm`, else the initials on a circle; a busy card's note grey, `OrderCardModel.IsBusy`); in the
+  menu group (OD-16), hidden while a building's menu is open. `OrdersLayoutTests` (EditMode) and `OrdersFlowTests` (PlayMode: nothing crosses
+  a card's edge) hold the layout.
+- `OrdersFlow` follows the city store, the display city and the sender: Fulfil sends `FulfilOrder` or `FulfilCaravan`, Dismiss `DismissOrder`;
+  `OpenFor(buildingId)` is the inspector's **Order board** button (`BuildingInspectorModel.HasOrderBoard`). Send hands
+  `TripFlowModel.StartDelivery(source, post, item)` the delivery, ready to confirm.
+- `City.CaravanMarker`: the caravan's two wagons (AR-M1-05; a cart of primitives without them) on the first free tile beside the first finished Trading Post while a caravan is in town.
+
 ## Rules and invariants
 - References Core, Net, Simulation (for `GameContent` in the outcome) and the Input System package (`03` and `09`); the asmdef is not auto-referenced, and `overrideReferences` is on
   with no precompiled DLL listed, so it cannot use Newtonsoft (only Net does). `ClientAssemblyTests` checks the references.
@@ -167,4 +183,4 @@ Those two are **not** tests: both need a second scene asset that a test can load
 - The research screen (M0-52) was checked by tests only, not looked at in the Editor or on a device: the panel's size against the HUD above and the buttons below (its top starts at the `--hud-height` token), the Research button's offset to the right of Build (the `--dock-next` token, which assumes the Build button's width), the width of a column on a narrow screen and how the horizontal scroll feels need a look by hand ([MANUAL], `client/README.md`). The nodes are one row of cards without arrows between them; a locked node names its missing prerequisites instead. The percent of a labor reduction shows one decimal at most, which the fixture content (whole tens) does not test.
 - The connection banner (M0-55) was checked by tests only, not looked at in the Editor or on a device: its position under the HUD (it starts at the `--hud-height` token) and how it sits next to the inspector at the right and the toasts at the top centre, its wrapping on a narrow screen, and the blocking card. A command's buttons also stay on until the sender has given up (up to its repeats and timeouts), because only then does the monitor hear of the lost connection.
 
-Last updated: M1-04
+Last updated: M1-05

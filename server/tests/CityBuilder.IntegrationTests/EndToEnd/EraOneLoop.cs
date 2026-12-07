@@ -85,10 +85,12 @@ internal static partial class EraOneLoop
     /// step's time with the player away from <see cref="GraceSeconds"/> after the step before; each accepted act is applied with the
     /// zero-length advance after it; a refused act must be refused with its code and changes nothing.</summary>
     /// <param name="time">The city clock to stop at; one of the steps' times.</param>
+    /// <param name="orderSeed">The city's order seed (the server's <c>OrderSeed.Of</c> of the city id; 0 on the engine alone).</param>
+    /// <param name="clockOriginUnixSec">The Unix second of the city's clock 0 (the server's login second; 0 on the engine alone).</param>
     /// <returns>The city.</returns>
-    public static CityState Replay(long time)
+    public static CityState Replay(long time, long orderSeed = 0, long clockOriginUnixSec = 0)
     {
-        CityState city = CityFactory.CreateStarterCity(Content);
+        CityState city = CityFactory.CreateStarterCity(Content, orderSeed, clockOriginUnixSec);
         long? lastRequest = null;
         foreach ((long stepTime, LoopAct[] acts) in Steps.Where(step => step.Time <= time))
         {

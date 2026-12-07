@@ -21,7 +21,7 @@ content or code, it is never deployed, and its strategies are heuristics, not a 
    every step.
 
 ## Strategies
-Every step of a check-in runs, in order: research, builds and upgrades, workers, logistics. The parts the strategies share:
+Every step of a check-in runs, in order: research, builds and upgrades, workers, logistics, merchant orders. The parts the strategies share:
 - **Content, not ids** (`ContentChain`): the coin chain is the producers whose recipe makes the currency, then the producers of their
   inputs, raw first (M0: Woodcutter's Hut, Sawmill, Trading Post). Houses, the science building and courier stations are found by kind.
 - **Basic city** (`Construction.NextBasic`): the science building (if research is wanted), one of every chain type, then a courier
@@ -39,6 +39,8 @@ Every step of a check-in runs, in order: research, builds and upgrades, workers,
   deliveries, and couriers are re-energized at every check-in. Projects and producers no route serves get deliveries (by courier, or by
   hand before a station exists) from the building with the most stock, in the cheapest amount the city may use (`DeliveryAmount`). No
   roads are built.
+- **Merchant orders** (`Orders`, M1-05): each board card in slot order, then the caravan, is fulfilled from the first finished, unpaused
+  Trading Post (by id) that holds all its goods. Orders are never dismissed, and no goods are carried for an order.
 
 | Strategy | Research | Builds |
 |---|---|---|
@@ -52,7 +54,8 @@ Every step of a check-in runs, in order: research, builds and upgrades, workers,
 - `summary.md`: the settings; milestones (first research, first coins, each research started and done, all research, each building type
   first built and first at its max level, every type at max level); coins produced (per hour and per day) and spent (placements,
   upgrades, research); goods produced, used, delivered and moved; workers (average, idle share); producer time by state (running,
-  upgrading, each stall reason of `04` §4); logistics; the city at the end; rejected actions (none expected).
+  upgrading, each stall reason of `04` §4); logistics; merchant orders (board orders and caravans fulfilled, coins from them); the city at
+  the end; rejected actions (none expected).
 - `timeline.csv`: a row every `--sample-minutes` (15), at every check-in start and at the end: time, presence, purse, coins earned and
   per hour, stock per good, count and levels per building type, builders, workers provided / assigned / free, couriers, research, and
   how many producers run or stall per reason. Item and building columns follow the content, so content changes need no code change.
@@ -75,7 +78,7 @@ Every step of a check-in runs, in order: research, builds and upgrades, workers,
 `tools/BalanceSim.Tests` is in the server's solution, so the fast suite runs it:
 `dotnet test server/CityBuilder.slnx --filter "Category!=Integration"`. It covers the check-in patterns, the check-in list, the
 timeline rows, every strategy with every default pattern (research starts and coins arrive in the first check-in, the engine rejects no
-action), ResearchRush finishing all research, Balanced with a larger purse still earning coins in the first check-in (`ConstructionTests`), the chain read from the real content, the command line and its errors, and byte-identical
+action), ResearchRush finishing all research, Balanced with a larger purse still earning coins in the first check-in (`ConstructionTests`), the chain read from the real content, merchant orders fulfilled when a Trading Post holds the goods (`OrdersTests`), the command line and its errors, and byte-identical
 output for the same arguments.
 
 ## Known limitations
@@ -86,4 +89,4 @@ output for the same arguments.
 - No roads, no warehouses, no pausing; one row-major layout.
 - `RepositoryRoot` repeats DocTools' ten lines: the tools share no project.
 
-Last updated: M0-A (M0-68)
+Last updated: M1-05

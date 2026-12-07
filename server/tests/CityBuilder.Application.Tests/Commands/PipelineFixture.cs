@@ -3,6 +3,7 @@ using CityBuilder.Application.Cities;
 using CityBuilder.Application.Commands;
 using CityBuilder.Application.Tests.Cities;
 using CityBuilder.Simulation;
+using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
 using static CityBuilder.Application.Tests.Cities.SettleFixture;
 
@@ -25,10 +26,13 @@ internal static class PipelineFixture
 
     /// <summary>
     /// The pipeline over the repository (also its unit of work and receipts), the fixture's content and the clock. Each call is a request of
-    /// its own, with a new <see cref="CityTransactionRunner"/>, so a test can send commands again and again.
+    /// its own, with a new <see cref="CityTransactionRunner"/>, so a test can send commands again and again. <paramref name="content"/> replaces
+    /// the fixture's content (the orders' <see cref="OrderFixture.Content"/>, M1-05).
     /// </summary>
-    public static CommandPipeline Pipeline(InMemoryCityRepository repository, TimeProvider clock) =>
-        new(new RunnerPerRequest(repository), repository, new FixedContent(SettleFixture.Content), clock, SettleFixture.Presence, SettleFixture.Sessions);
+    public static CommandPipeline Pipeline(InMemoryCityRepository repository, TimeProvider clock, GameContent? content = null) =>
+        new(
+            new RunnerPerRequest(repository), repository, new FixedContent(content ?? SettleFixture.Content), clock, SettleFixture.Presence,
+            SettleFixture.Sessions);
 
     /// <summary>
     /// A response writer that records <c>respond</c> and writes the request id, the new state version, the city clock, the server second

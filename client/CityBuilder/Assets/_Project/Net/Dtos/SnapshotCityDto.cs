@@ -88,5 +88,9 @@ namespace CityBuilder.Client.Net
         /// </summary>
         [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
         public Dictionary<string, long>? Decorations { get; private set; }
+
+        /// <summary>The city's order board and caravan (M1-05); <c>null</c> in an answer without it, and then left out.</summary>
+        [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
+        public SnapshotOrdersDto? Orders { get; private set; }
     }
 }

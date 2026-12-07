@@ -34,6 +34,8 @@ The focused rule tests below are the readable examples of the same rule.
 | 17 | Builder queue: within its length, no free builder while an order waits, orders start in order (CR-0013) | `Observe_EveryStep_StartsQueuedOrdersInOrderWhenABuilderFrees` | `EngineRules/BuilderQueueRuleTests`, `Content/ContentBuilderQueueTests`; HTTP `BuilderQueueContractTests` |
 | 19 | Chronicle timing: a goal completes at the first second it is met, once, however time is split (M1-04) | `SplitInvariancePropertyTests`, `DeterminismPropertyTests` (content `fixture-m1` carries the fixture's Chronicle) | `Settlement/ChronicleAdvanceTests` (every condition kind, mid-absence, split pieces, at a mutation) |
 | 20 | Chapters in order; counters never decrease (M1-04) | none (focused) | `Settlement/ChronicleAdvanceTests` (next chapter at the second, unopened chapter, counters through an upgrade), `Content/Era1ChronicleTests` (the walk through every Era I chapter), `Content/ContentChronicleTests` (rule 17) |
+| 21 | Order timing: the board opens, slots refill and caravans arrive at their exact seconds, however time is split (M1-05) | none (focused) | `Settlement/OrderBoardAdvanceTests` (opening mid-absence, refill second, day starts, split pieces), `Rules/OrderGeneratorTests` (fixed vectors, day start) |
+| 22 | Orders inside the content: unlocked goods, tier ranges, store cap, band; no repeated card within the space (M1-05) | none (focused) | `Rules/OrderGeneratorTests`, `Content/Era1OrdersTests` (a day at the fastest pace per tier), `Content/ContentOrderTests` (rule 18) |
 
 ## Error codes (`05` → Errors)
 Every code is held to the table and its shape by `Errors/ErrorCatalogueTests`, every engine code to its API code and status by
@@ -76,6 +78,10 @@ and the answer over HTTP (`CityBuilder.IntegrationTests`; `…DatabaseTests` run
 | `UNKNOWN_GOAL` | `ClaimGoalRewardTests` | `ClaimGoalRewardContractTests` (M1-04) |
 | `GOAL_NOT_COMPLETED` | `ClaimGoalRewardTests` | `ClaimGoalRewardContractTests`, `ClaimGoalRewardDatabaseTests` (another player's goal) |
 | `GOAL_ALREADY_CLAIMED` | `ClaimGoalRewardTests` | `ClaimGoalRewardContractTests`, `ClaimGoalRewardDatabaseTests` (two and 50 claims at once) |
+| `ORDER_NOT_FOUND` | `FulfilOrderTests` | `FulfilOrderContractTests`, `DismissOrderContractTests`, `FulfilOrderDatabaseTests` (two and 50 fulfils at once), `DismissOrderDatabaseTests` (M1-05) |
+| `ORDER_GOODS_SHORT` | `FulfilOrderTests` | `FulfilOrderContractTests`, `FulfilOrderDatabaseTests` (M1-05) |
+| `ORDER_BUILDING_PAUSED` | `FulfilOrderTests` | `FulfilOrderContractTests`, `FulfilOrderDatabaseTests` (M1-05) |
+| `ORDER_BUILDING_MISSING` | `FulfilOrderTests` | `FulfilOrderContractTests`, `FulfilOrderDatabaseTests` (M1-05) |
 | `IDEMPOTENCY_CONFLICT` | — | Application and PostgreSQL pipeline tests (`07`), every command's `Post_SameRequestAgain_…` |
 | `RATE_LIMITED` | — | `RateLimits/RateLimitTests`, `AttackTests` |
 | `CONCURRENCY_CONFLICT` | — | `CommandConflictDatabaseTests`; the client's retry in `CommandSender` tests |
@@ -99,6 +105,7 @@ Every test `07` names was checked to exist (M0-81: 81 of 81). The rows below say
 | Another player's building, goods or route | `Security_AnotherPlayersBuildingId_…` per command, `ApiAttackDatabaseTests` |
 | Outside the grid; huge or malformed bodies; huge routes and tile lists | the `Security_…Is400BeforeTheCityIsLocked` tests per command, `ApiAttackContractTests` |
 | A goal's reward claimed twice, racing, or another player's (M1-04) | `ClaimGoalRewardDatabaseTests` (`Security_TwoClaimsRacing_…`, `Security_FiftyClaimsAtOnce_…`, `Security_AnotherPlayersCompletedGoal_…`); the ledger audit's random player claims too |
+| An order fulfilled twice, racing, another player's, or a price sent (M1-05) | `FulfilOrderDatabaseTests` (`Security_TwoFulfilsRacing_…`, `Security_FiftyCaravanFulfilsAtOnce_…`), `DismissOrderDatabaseTests.Security_TwoDismissesRacing_…`, `FulfilOrderContractTests.Security_AnotherPlayersOrder_…`; the ledger audit's random player fulfils and dismisses too |
 | Spam and settle storms | `RateLimits/RateLimitTests` |
 | Set goods by hand | `ServerPanel/GoodsPanelScriptTests`, `server-panel/test-goods.sh` |
 | Dev login, OpenAPI, dev time scale in production | `Auth/*`, `OpenApiEndpointTests`, `Time/DevTimeScaleTests` |

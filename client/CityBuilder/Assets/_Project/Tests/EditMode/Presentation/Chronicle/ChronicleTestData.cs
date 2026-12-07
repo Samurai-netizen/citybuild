@@ -14,7 +14,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Chronicle
     /// </summary>
     public static class ChronicleTestData
     {
-        /// <summary>The real content of the fixtures (<c>content.json</c>, <c>era1-3</c>).</summary>
+        /// <summary>The real content of the fixtures (<c>content.json</c>, <c>era1-4</c>).</summary>
         public static GameContent Content()
         {
             return CityTestData.Content();

@@ -186,6 +186,18 @@ namespace CityBuilder.Client.Net
             return SendAsync<CitySnapshotDto>("POST", "/commands/claim-goal-reward", request, true, cancellationToken);
         }
 
+        /// <summary><c>POST /commands/fulfil-order</c> (M1-05).</summary>
+        public Task<ApiResult<CitySnapshotDto>> FulfilOrderAsync(FulfilOrderRequestDto request, CancellationToken cancellationToken)
+        {
+            return SendAsync<CitySnapshotDto>("POST", "/commands/fulfil-order", request, true, cancellationToken);
+        }
+
+        /// <summary><c>POST /commands/dismiss-order</c> (M1-05).</summary>
+        public Task<ApiResult<CitySnapshotDto>> DismissOrderAsync(DismissOrderRequestDto request, CancellationToken cancellationToken)
+        {
+            return SendAsync<CitySnapshotDto>("POST", "/commands/dismiss-order", request, true, cancellationToken);
+        }
+
         /// <summary><c>POST /commands/reenergize-couriers</c> (CR-0008).</summary>
         public Task<ApiResult<CitySnapshotDto>> ReenergizeCouriersAsync(ReenergizeCouriersRequestDto request, CancellationToken cancellationToken)
         {

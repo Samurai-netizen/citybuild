@@ -2,6 +2,7 @@ using CityBuilder.Application.Commands;
 using CityBuilder.Application.Commands.AssignWorkers;
 using CityBuilder.Application.Commands.CancelDelivery;
 using CityBuilder.Application.Commands.ClaimGoalReward;
+using CityBuilder.Application.Commands.MerchantOrders;
 using CityBuilder.Application.Commands.PlaceBuilding;
 using CityBuilder.Application.Commands.ReenergizeCouriers;
 using CityBuilder.Application.Commands.Roads;
@@ -48,6 +49,9 @@ public sealed class CommandEventDetailTests
         ["set-route"] = (new SetRouteCommand(_id, 1, 0, []), null),
         ["cancel-delivery"] = (new CancelDeliveryCommand(_id, 1, 0, null), null),
         ["reenergize-couriers"] = (new ReenergizeCouriersCommand(_id), null),
+        // This city has no open order board; the merchant cases are FulfilOrderCommandTests' and DismissOrderCommandTests' (M1-05).
+        ["fulfil-order no board"] = (new FulfilOrderCommand(_id, 1, 0, 1), null),
+        ["dismiss-order no board"] = (new DismissOrderCommand(_id, 0, 1), null),
         ["place-roads"] = (new PlaceRoadsCommand(_id, [new CommandTile(1, 1)]), null),
         ["remove-roads"] = (new RemoveRoadsCommand(_id, [new CommandTile(1, 1)]), null),
         ["upgrade-roads"] = (new UpgradeRoadsCommand(_id, [new CommandTile(1, 1)]), null),

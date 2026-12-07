@@ -104,9 +104,9 @@ public sealed class DevLogin(
         DateTimeOffset now = _timeProvider.GetUtcNow();
         GameContent content = _content.Content;
         var player = new Player(Guid.CreateVersion7(now), displayName);
-        CityState state = CityFactory.CreateStarterCity(content);
-        var city = new CityAggregate(
-            Guid.CreateVersion7(now), player.Id, state, [], now.ToUnixTimeSeconds(), stateVersion: 0, content.ContentVersion);
+        var cityId = Guid.CreateVersion7(now);
+        CityState state = CityFactory.CreateStarterCity(content, OrderSeed.Of(cityId), now.ToUnixTimeSeconds());
+        var city = new CityAggregate(cityId, player.Id, state, [], now.ToUnixTimeSeconds(), stateVersion: 0, content.ContentVersion);
         // A new city has coins only (CR-0008 D2): one row for its purse, none when it starts without coins.
         LedgerEntry[] startingGrant = state.Purse > 0
             ? [new LedgerEntry(content.Currency, state.Purse, state.Purse, LedgerReason.StartingGrant)]

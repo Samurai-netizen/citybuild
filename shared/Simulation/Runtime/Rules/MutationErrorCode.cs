@@ -137,5 +137,23 @@ namespace CityBuilder.Simulation.Rules
 
         /// <summary><c>GOAL_ALREADY_CLAIMED</c>: the goal's reward was claimed before; a reward is paid once (M1-04).</summary>
         GoalAlreadyClaimed,
+
+        /// <summary>
+        /// <c>ORDER_NOT_FOUND</c>: the slot doesn't hold an order with that number (empty, outside the board, refilled since, or no board),
+        /// or the caravan in town isn't the one with that number (M1-05).
+        /// </summary>
+        OrderNotFound,
+
+        /// <summary><c>ORDER_GOODS_SHORT</c>: the Trading Post's store holds less of a good than the order asks (M1-05).</summary>
+        OrderGoodsShort,
+
+        /// <summary><c>ORDER_BUILDING_PAUSED</c>: the Trading Post is paused; a paused one trades nothing (M1-05).</summary>
+        OrderBuildingPaused,
+
+        /// <summary>
+        /// <c>ORDER_BUILDING_MISSING</c>: the city has no finished order building with that id (unknown, another type, under construction or
+        /// waiting in the builder queue; M1-05).
+        /// </summary>
+        OrderBuildingMissing,
     }
 }

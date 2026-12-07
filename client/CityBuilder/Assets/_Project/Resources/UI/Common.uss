@@ -86,8 +86,8 @@
 .portrait {
   --hud-height: 122px;
   --toast-lift: 240px;
-  --dock-width: 188px;
-  --dock-next: 196px;
+  --dock-width: 120px; /* Build, Research and Orders side by side: three widths and two gaps fit 400 less the padding (M1-05) */
+  --dock-next: 128px;
 }
 
 /* Text */
@@ -354,6 +354,15 @@
   background-position-y: center;
   -unity-background-image-tint-color: var(--c-white);
   -unity-text-align: middle-left;
+}
+
+/* A portrait dock button is a third of the dock (M1-05): a smaller icon and word, so "Research" fits 120 units. */
+.portrait .btn--dock {
+  padding-left: 36px;
+  padding-right: var(--sp-1);
+  background-size: 28px 28px;
+  background-position-x: left 5px;
+  font-size: var(--font-md);
 }
 
 /* A label has no margin or padding of its own in this game: a screen sets what it needs. */

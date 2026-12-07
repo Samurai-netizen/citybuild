@@ -13,7 +13,7 @@ internal static class CityDump
     /// <summary>
     /// The city as text: a line with clock, era, next id and the purse, one per building (every stored field, its store and its needs), the
     /// completed research, the active research (with its needs), one per road and, once the city had a trip, the next trip id and one line per
-    /// trip under way (a city that never had one has next trip id 1; likewise the next queued order and a building's queued order, CR-0013), then one line per route and per courier (CR-0008-T1 part F), then the owned decorations when there are any and the Chronicle once a chapter opened (M1-04; content without chapters never opens one). Two cities
+    /// trip under way (a city that never had one has next trip id 1; likewise the next queued order and a building's queued order, CR-0013), then one line per route and per courier (CR-0008-T1 part F), then the owned decorations when there are any, the order board once it is open (M1-05: seed, origin, slots, caravan, numbers) and the Chronicle once a chapter opened (M1-04; content without chapters never opens one). Two cities
     /// with the same text have the same stored values.
     /// </summary>
     public static string Describe(CityState city)
@@ -75,6 +75,11 @@ internal static class CityDump
             text.Append("\ndecorations:").Append(string.Concat(city.OwnedDecorations.Select(pair => string.Create(CultureInfo.InvariantCulture, $" {pair.Key}={pair.Value}"))));
         }
 
+        if (city.Orders.IsOpen)
+        {
+            text.Append('\n').Append(OrdersLine(city.Orders));
+        }
+
         ChronicleState chronicle = city.Chronicle;
         if (chronicle.OpenChapter == 0 && chronicle.Produced.Count == 0)
         {
@@ -86,6 +91,26 @@ internal static class CityDump
         text.Append(" produced:").Append(Amounts(chronicle.Produced)).Append(" baseline:").Append(Amounts(chronicle.Baseline)).Append('\n');
         return text.ToString();
     }
+
+    /// <summary>
+    /// The order board as <see cref="Describe"/> writes it: seed, clock origin, each slot (an order's card or the refill second), the next
+    /// order number, the caravan's card, its next second and how many arrived.
+    /// </summary>
+    public static string OrdersLine(OrderBoard board)
+    {
+        string slots = string.Concat(board.Slots.Select(slot => slot.Order is null ? string.Create(CultureInfo.InvariantCulture, $" [empty@{slot.RefillAt}]") : " [" + OrderCard(slot.Order) + "]"));
+        string caravan = board.Caravan is null ? "none" : OrderCard(board.Caravan);
+        return string.Create(
+            CultureInfo.InvariantCulture,
+            $"orders seed={board.Seed} origin={board.ClockOriginUnixSec}{slots} next={board.NextOrderNumber} caravan=[{caravan}] next@{Time(board.NextCaravanAt)} arrived={board.CaravansArrived}");
+    }
+
+    /// <summary>One order as <see cref="OrdersLine"/> writes it: <c>#3 steward@950 boards=5 wood=10 60g flag</c>.</summary>
+    private static string OrderCard(MerchantOrder order) =>
+        string.Create(CultureInfo.InvariantCulture, $"#{order.Number} {order.Merchant}@{order.CreatedAt}")
+        + string.Concat(order.Goods.Select(good => string.Create(CultureInfo.InvariantCulture, $" {good.Item}={good.Quantity}")))
+        + string.Create(CultureInfo.InvariantCulture, $" {order.Price}g")
+        + (order.Decoration.HasValue ? " " + order.Decoration.Value : string.Empty);
 
     /// <summary>
     /// One courier as <see cref="Describe"/> writes it: <c>courier 4/1 Walking to=2 1000..1012 stamina=600 load: wood@2=3</c> (the stop only

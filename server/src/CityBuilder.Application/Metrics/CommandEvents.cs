@@ -60,6 +60,29 @@ public static class CommandEvents
         return ContentIds.IsValid(goalId) && content.TryGetGoal(new GoalId(goalId), out _) ? goalId : null;
     }
 
+    /// <summary>
+    /// The merchant of the order a command names (M1-05): the board order in <paramref name="slot"/>, or the caravan in town when the slot is
+    /// null, if it has the number <paramref name="orderNumber"/>; else <see langword="null"/>. Read before the mutation, so a fulfilled order is
+    /// still named.
+    /// </summary>
+    /// <param name="city">The settled city.</param>
+    /// <param name="slot">The board slot, or null for the caravan.</param>
+    /// <param name="orderNumber">The order's number.</param>
+    /// <returns>The merchant's content id, or <see langword="null"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="city"/> is null.</exception>
+    public static string? Merchant(CityState city, int? slot, long orderNumber)
+    {
+        ArgumentNullException.ThrowIfNull(city);
+        OrderBoard board = city.Orders;
+        MerchantOrder? order = slot switch
+        {
+            null => board.Caravan,
+            >= 0 when slot < board.Slots.Count => board.Slots[slot.Value].Order,
+            _ => null,
+        };
+        return order is not null && order.Number == orderNumber ? order.Merchant.Value : null;
+    }
+
     /// <summary>The item id when the content has that item, else <see langword="null"/>.</summary>
     /// <param name="content">The game content.</param>
     /// <param name="itemId">The id the command names.</param>

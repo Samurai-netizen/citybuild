@@ -1,0 +1,1 @@
+{"type":"urn:citybuilder:error:order-goods-short","title":"Goods short","status":422,"detail":"The Trading Post doesn't hold every good the order asks.","code":"ORDER_GOODS_SHORT","requestId":"6b3164aa-2eec-411f-aa2c-0c3232fe3bda","traceId":"00-a124cd73071c34d6214871fc28b7f356-c4d8571f863ee010-00"}

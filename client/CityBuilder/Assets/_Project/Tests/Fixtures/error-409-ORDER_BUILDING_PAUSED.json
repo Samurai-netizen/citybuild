@@ -1,0 +1,1 @@
+{"type":"urn:citybuilder:error:order-building-paused","title":"Trading Post paused","status":409,"detail":"The Trading Post is paused.","code":"ORDER_BUILDING_PAUSED","requestId":"20a6fa15-b2db-4739-bfdf-d3031406f6d9","traceId":"00-e6a870dac2e78404e773890d07bd454f-b64f21ae2fbb6aa4-00"}

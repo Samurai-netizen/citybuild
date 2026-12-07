@@ -54,6 +54,10 @@ public sealed class CommandErrorMappingTests
         { MutationErrorCode.UnknownGoal, "UNKNOWN_GOAL", 422 },
         { MutationErrorCode.GoalNotCompleted, "GOAL_NOT_COMPLETED", 422 },
         { MutationErrorCode.GoalAlreadyClaimed, "GOAL_ALREADY_CLAIMED", 409 },
+        { MutationErrorCode.OrderNotFound, "ORDER_NOT_FOUND", 404 },
+        { MutationErrorCode.OrderGoodsShort, "ORDER_GOODS_SHORT", 422 },
+        { MutationErrorCode.OrderBuildingPaused, "ORDER_BUILDING_PAUSED", 409 },
+        { MutationErrorCode.OrderBuildingMissing, "ORDER_BUILDING_MISSING", 422 },
     };
 
     /// <summary>Each engine code answers with the API code and status of the contract's table, and the type made from the code.</summary>

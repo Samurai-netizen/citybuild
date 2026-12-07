@@ -335,6 +335,80 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CityBuilder.Infrastructure.Persistence.Rows.CityOrderGoodRow", b =>
+                {
+                    b.Property<Guid>("CityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("city_id");
+
+                    b.Property<short>("Slot")
+                        .HasColumnType("smallint")
+                        .HasColumnName("slot");
+
+                    b.Property<string>("ItemId")
+                        .HasColumnType("text")
+                        .HasColumnName("item_id");
+
+                    b.Property<long>("Quantity")
+                        .HasColumnType("bigint")
+                        .HasColumnName("quantity");
+
+                    b.HasKey("CityId", "Slot", "ItemId")
+                        .HasName("pk_city_order_goods");
+
+                    b.ToTable("city_order_goods", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_city_order_goods_quantity", "quantity > 0");
+                        });
+                });
+
+            modelBuilder.Entity("CityBuilder.Infrastructure.Persistence.Rows.CityOrderRow", b =>
+                {
+                    b.Property<Guid>("CityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("city_id");
+
+                    b.Property<short>("Slot")
+                        .HasColumnType("smallint")
+                        .HasColumnName("slot");
+
+                    b.Property<long?>("CreatedAt")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DecorationId")
+                        .HasColumnType("text")
+                        .HasColumnName("decoration_id");
+
+                    b.Property<string>("MerchantId")
+                        .HasColumnType("text")
+                        .HasColumnName("merchant_id");
+
+                    b.Property<long?>("OrderNumber")
+                        .HasColumnType("bigint")
+                        .HasColumnName("order_number");
+
+                    b.Property<long?>("Price")
+                        .HasColumnType("bigint")
+                        .HasColumnName("price");
+
+                    b.Property<long?>("RefillAt")
+                        .HasColumnType("bigint")
+                        .HasColumnName("refill_at");
+
+                    b.HasKey("CityId", "Slot")
+                        .HasName("pk_city_orders");
+
+                    b.ToTable("city_orders", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_city_orders_decoration", "decoration_id is null or slot = -1");
+
+                            t.HasCheckConstraint("ck_city_orders_held", "(refill_at is null and order_number >= 1 and merchant_id is not null and price >= 0 and created_at >= 0) or (slot >= 0 and refill_at >= 0 and order_number is null and merchant_id is null and price is null and created_at is null and decoration_id is null)");
+
+                            t.HasCheckConstraint("ck_city_orders_slot", "slot >= -1");
+                        });
+                });
+
             modelBuilder.Entity("CityBuilder.Infrastructure.Persistence.Rows.CityProjectNeedRow", b =>
                 {
                     b.Property<Guid>("CityId")
@@ -505,6 +579,10 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<long>("CaravansArrived")
+                        .HasColumnType("bigint")
+                        .HasColumnName("caravans_arrived");
+
                     b.Property<long>("CaravansFulfilled")
                         .HasColumnType("bigint")
                         .HasColumnName("caravans_fulfilled");
@@ -512,6 +590,10 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                     b.Property<short>("ChronicleChapter")
                         .HasColumnType("smallint")
                         .HasColumnName("chronicle_chapter");
+
+                    b.Property<long>("ClockOriginUnix")
+                        .HasColumnType("bigint")
+                        .HasColumnName("clock_origin_unix");
 
                     b.Property<long>("ClockSeconds")
                         .HasColumnType("bigint")
@@ -542,9 +624,17 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("next_building_id");
 
+                    b.Property<long?>("NextCaravanAt")
+                        .HasColumnType("bigint")
+                        .HasColumnName("next_caravan_at");
+
                     b.Property<int>("NextLineId")
                         .HasColumnType("integer")
                         .HasColumnName("next_line_id");
+
+                    b.Property<long>("NextOrderNumber")
+                        .HasColumnType("bigint")
+                        .HasColumnName("next_order_number");
 
                     b.Property<int>("NextQueuedOrder")
                         .HasColumnType("integer")
@@ -554,9 +644,17 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("next_trip_id");
 
+                    b.Property<long>("OrderSeed")
+                        .HasColumnType("bigint")
+                        .HasColumnName("order_seed");
+
                     b.Property<long>("OrdersFulfilled")
                         .HasColumnType("bigint")
                         .HasColumnName("orders_fulfilled");
+
+                    b.Property<bool>("OrdersOpen")
+                        .HasColumnType("boolean")
+                        .HasColumnName("orders_open");
 
                     b.Property<Guid>("PlayerId")
                         .HasColumnType("uuid")
@@ -600,6 +698,8 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
 
                     b.ToTable("cities", null, t =>
                         {
+                            t.HasCheckConstraint("ck_cities_caravans_arrived", "caravans_arrived >= 0");
+
                             t.HasCheckConstraint("ck_cities_caravans_fulfilled", "caravans_fulfilled >= 0");
 
                             t.HasCheckConstraint("ck_cities_chronicle_chapter", "chronicle_chapter >= 0");
@@ -608,11 +708,15 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_cities_next_line_id", "next_line_id >= 1");
 
+                            t.HasCheckConstraint("ck_cities_next_order_number", "next_order_number >= 1");
+
                             t.HasCheckConstraint("ck_cities_next_queued_order", "next_queued_order >= 1");
 
                             t.HasCheckConstraint("ck_cities_next_trip_id", "next_trip_id >= 1");
 
                             t.HasCheckConstraint("ck_cities_orders_fulfilled", "orders_fulfilled >= 0");
+
+                            t.HasCheckConstraint("ck_cities_orders_open", "(orders_open and next_caravan_at >= 0) or (not orders_open and next_order_number = 1 and caravans_arrived = 0 and next_caravan_at is null)");
 
                             t.HasCheckConstraint("ck_cities_purse", "purse >= 0");
                         });
@@ -935,6 +1039,26 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_city_goals_cities_city_id");
+                });
+
+            modelBuilder.Entity("CityBuilder.Infrastructure.Persistence.Rows.CityOrderGoodRow", b =>
+                {
+                    b.HasOne("CityBuilder.Infrastructure.Persistence.Rows.CityOrderRow", null)
+                        .WithMany()
+                        .HasForeignKey("CityId", "Slot")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_city_order_goods_city_orders_slot");
+                });
+
+            modelBuilder.Entity("CityBuilder.Infrastructure.Persistence.Rows.CityOrderRow", b =>
+                {
+                    b.HasOne("CityBuilder.Infrastructure.Persistence.Rows.CityRow", null)
+                        .WithMany()
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_city_orders_cities_city_id");
                 });
 
             modelBuilder.Entity("CityBuilder.Infrastructure.Persistence.Rows.CityProjectNeedRow", b =>

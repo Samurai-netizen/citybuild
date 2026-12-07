@@ -51,6 +51,24 @@ public sealed class CityRow
     /// <summary><c>town_named</c>: whether the player has named the town, for the Chronicle (M1-04; M1-06 names it).</summary>
     public bool TownNamed { get; set; }
 
+    /// <summary><c>order_seed</c>: the seed of the city's merchant orders, from its id (M1-05, decision 1).</summary>
+    public long OrderSeed { get; set; }
+
+    /// <summary><c>clock_origin_unix</c>: the Unix second at which the city clock was 0, for the caravan's daily hour (M1-05, decision 2).</summary>
+    public long ClockOriginUnix { get; set; }
+
+    /// <summary><c>orders_open</c>: whether the order board has opened (the first Trading Post was finished, M1-05).</summary>
+    public bool OrdersOpen { get; set; }
+
+    /// <summary><c>next_order_number</c>: the number the next board order gets, 1 or more (M1-05).</summary>
+    public long NextOrderNumber { get; set; } = 1;
+
+    /// <summary><c>next_caravan_at</c>: the city second the next caravan arrives; set exactly when the board is open (M1-05).</summary>
+    public long? NextCaravanAt { get; set; }
+
+    /// <summary><c>caravans_arrived</c>: how many caravans have arrived, 0 or more (M1-05).</summary>
+    public long CaravansArrived { get; set; }
+
     /// <summary><c>research_id</c>: the research being done, or <see langword="null"/> when none is active.</summary>
     public string? ResearchId { get; set; }
 

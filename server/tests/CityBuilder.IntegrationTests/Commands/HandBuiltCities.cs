@@ -110,6 +110,48 @@ internal static class HandBuiltCities
         PostgresApiFactory factory, TestDatabase database, long coins, params Building[] buildings)
     {
         (Guid player, Guid city) = await StoreCityAsync(factory, "racer", coins, buildings);
+        await GrantStoredTotalsAsync(database, city);
+        return (player, city);
+    }
+
+    /// <summary>
+    /// Stores <see cref="Contracts.OrderCity"/> (M1-05) for a new player, last settled at <see cref="PostgresApiFactory.Start"/>, with a
+    /// <c>STARTING_GRANT</c> ledger row for each of its stored totals as <see cref="StoreAuditedCityAsync"/> does. An open board is made
+    /// canonical first (the zero-length advance a command ends with); a closed one is stored as the migration leaves a city with a Trading
+    /// Post, so the next settle opens it.
+    /// </summary>
+    /// <param name="factory">The server on the test's database.</param>
+    /// <param name="database">The test's database.</param>
+    /// <param name="name">The player's dev name.</param>
+    /// <param name="store">The Trading Post's goods (<see cref="Contracts.OrderCity.Create"/>'s default when null).</param>
+    /// <param name="paused">Whether the Trading Post is paused.</param>
+    /// <param name="open">Whether the board is open (its orders and caravan) or closed (nothing on it yet).</param>
+    /// <returns>The player and their city.</returns>
+    public static async Task<(Guid Player, Guid City)> StoreOrderCityAsync(
+        PostgresApiFactory factory, TestDatabase database, string name = "trader", (string Item, long Quantity)[]? store = null, bool paused = false, bool open = true)
+    {
+        GameContent content = ContentOf(factory);
+        (Guid player, Guid city) = (Guid.NewGuid(), Guid.NewGuid());
+        CityAggregate aggregate = Contracts.OrderCity.Create(city, player, PostgresApiFactory.Start, content.ContentVersion, store, paused, open: open);
+        if (open)
+        {
+            Simulator.Advance(aggregate.State, content, 0);
+        }
+
+        await StoreAsync(factory, new Player(player, name), aggregate);
+        await GrantStoredTotalsAsync(database, city);
+        return (player, city);
+    }
+
+    /// <summary>
+    /// Writes a <c>STARTING_GRANT</c> ledger row for each of the stored city's positive totals, as the first rows of its ledger, so the
+    /// auditor can audit it like a city a login created (M0-B decision 7).
+    /// </summary>
+    /// <param name="database">The test's database.</param>
+    /// <param name="city">The stored city.</param>
+    /// <returns>A task that completes when the rows are written.</returns>
+    private static async Task GrantStoredTotalsAsync(TestDatabase database, Guid city)
+    {
         Dictionary<string, long> totals = await StoredTotalsAsync(database, city, new ItemId("coins"));
         await using CityBuilderDbContext db = database.CreateContext();
         db.LedgerEntries.AddRange(totals.Where(total => total.Value > 0).OrderBy(total => total.Key, StringComparer.Ordinal).Select(total => new LedgerEntryRow
@@ -122,7 +164,6 @@ internal static class HandBuiltCities
             CreatedAt = PostgresApiFactory.Start,
         }));
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);
-        return (player, city);
     }
 
     /// <summary>A completed, idle house (4 workers at level 1, 6 at level 2) on row 0.</summary>

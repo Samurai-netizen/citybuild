@@ -47,6 +47,12 @@ public sealed class CityBuilderDbContext(DbContextOptions<CityBuilderDbContext> 
     /// <summary>The <c>city_decorations</c> table: the decorations each city owns and has not placed (M1-04).</summary>
     public DbSet<CityDecorationRow> CityDecorations => Set<CityDecorationRow>();
 
+    /// <summary>The <c>city_orders</c> table: each city's order board slots and the caravan in town (M1-05).</summary>
+    public DbSet<CityOrderRow> CityOrders => Set<CityOrderRow>();
+
+    /// <summary>The <c>city_order_goods</c> table: the goods each order asks (M1-05).</summary>
+    public DbSet<CityOrderGoodRow> CityOrderGoods => Set<CityOrderGoodRow>();
+
     /// <summary><c>city_route_actions</c>: the routes, an action per row (CR-0008).</summary>
     public DbSet<CityRouteActionRow> CityRouteActions => Set<CityRouteActionRow>();
 
@@ -90,6 +96,8 @@ public sealed class CityBuilderDbContext(DbContextOptions<CityBuilderDbContext> 
         modelBuilder.ApplyConfiguration(new CityGoalConfiguration());
         modelBuilder.ApplyConfiguration(new CityChronicleCounterConfiguration());
         modelBuilder.ApplyConfiguration(new CityDecorationConfiguration());
+        modelBuilder.ApplyConfiguration(new CityOrderConfiguration());
+        modelBuilder.ApplyConfiguration(new CityOrderGoodConfiguration());
         modelBuilder.ApplyConfiguration(new CommandReceiptConfiguration());
         modelBuilder.ApplyConfiguration(new LedgerEntryConfiguration());
         modelBuilder.ApplyConfiguration(new PlayerEventConfiguration());

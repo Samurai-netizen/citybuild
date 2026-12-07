@@ -107,5 +107,48 @@ namespace CityBuilder.Simulation
             long rest = labor % PermilleScale;
             return checked((wholeThousands * remainingPermille) + CeilDiv(rest * remainingPermille, PermilleScale));
         }
+
+        /// <summary>
+        /// Scales a value by a permille and rounds down: <c>floor(value × permille / 1000)</c> (M1-05: an order's price is its goods' reference
+        /// value times its markup, <c>04</c> section 21). The product is computed with <c>checked</c> arithmetic.
+        /// </summary>
+        /// <param name="value">The value, for example coins. It must not be negative.</param>
+        /// <param name="permille">The factor in permille, for example 1 450 for 145 %. It must not be negative.</param>
+        /// <returns>The scaled value, rounded down.</returns>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> or <paramref name="permille"/> is negative (the value is named first).</exception>
+        /// <exception cref="OverflowException">The product doesn't fit in a <see cref="long"/>.</exception>
+        public static long ApplyPermille(long value, int permille)
+        {
+            if (value < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), value, "The value must not be negative.");
+            }
+
+            if (permille < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(permille), permille, "The permille must not be negative.");
+            }
+
+            return checked(value * permille) / PermilleScale;
+        }
+
+        /// <summary>
+        /// The remainder of a division rounded towards minus infinity, always from 0 to <paramref name="divisor"/> − 1, also for a negative
+        /// <paramref name="value"/> (M1-05: the second of the caravan's day, <c>04</c> section 21).
+        /// </summary>
+        /// <param name="value">The value; it may be negative.</param>
+        /// <param name="divisor">The divisor. It must be greater than zero.</param>
+        /// <returns>The remainder, from 0 to <paramref name="divisor"/> − 1.</returns>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="divisor"/> is zero or negative.</exception>
+        public static long FloorMod(long value, long divisor)
+        {
+            if (divisor <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(divisor), divisor, "The divisor must be greater than zero.");
+            }
+
+            long remainder = value % divisor;
+            return remainder < 0 ? remainder + divisor : remainder;
+        }
     }
 }

@@ -169,6 +169,18 @@ namespace CityBuilder.Client.Presentation.Feedback
                 case ApiErrorCodes.GoalAlreadyClaimed:
                     message = "That reward is already yours";
                     return true;
+                case ApiErrorCodes.OrderNotFound:
+                    message = "That order is gone. Look at the board again";
+                    return true;
+                case ApiErrorCodes.OrderGoodsShort:
+                    message = "The Trading Post doesn't hold all the goods yet";
+                    return true;
+                case ApiErrorCodes.OrderBuildingPaused:
+                    message = "Resume the Trading Post to trade";
+                    return true;
+                case ApiErrorCodes.OrderBuildingMissing:
+                    message = "Only a finished Trading Post can trade";
+                    return true;
                 case ApiErrorCodes.IdempotencyConflict:
                     message = "That command was already used. Try again";
                     return true;
@@ -237,6 +249,10 @@ namespace CityBuilder.Client.Presentation.Feedback
                     return "Pause changed";
                 case CommandKind.ClaimGoalReward:
                     return "Reward claimed";
+                case CommandKind.FulfilOrder:
+                    return "Order fulfilled";
+                case CommandKind.DismissOrder:
+                    return "Order sent away";
                 default:
                     return "Done";
             }
