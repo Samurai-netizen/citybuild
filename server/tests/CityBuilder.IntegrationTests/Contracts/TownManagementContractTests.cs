@@ -46,6 +46,21 @@ public sealed class TownManagementContractTests(ApiFactory factory) : IClassFixt
         Assert.Equal("[]", city["placedDecorations"]!.ToJsonString());
     }
 
+    /// <summary>
+    /// The content answer names which building types can be demolished (M1-06): every Era I type but the Town Hall, so the client can say
+    /// so before the player asks.
+    /// </summary>
+    [Fact]
+    public async Task GetContent_NamesWhichTypesCanBeDemolished()
+    {
+        (FakeCityStore _, WebApplicationFactory<Program> server) = Serve();
+        await using WebApplicationFactory<Program> _ = server;
+
+        JsonArray buildings = (JsonArray)(await ApiClient.GetAsync(server, "/api/v1/content", _playerId)).Json()["buildings"]!;
+
+        Assert.All(buildings, building => Assert.Equal((string?)building!["id"] != "town_hall", (bool)building!["demolishable"]!));
+    }
+
     /// <summary>Renaming: the snapshot and a later <c>GET /city</c> show the new name.</summary>
     [Fact]
     public async Task Post_RenameCity_ShowsTheNewName()

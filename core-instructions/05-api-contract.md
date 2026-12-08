@@ -87,7 +87,7 @@ One document, the same for every player: `contentVersion`; `rules` (`gridWidth`,
 (a building type id, or `null` when routes need none), `timeScale`); `startingCity` (`era`,
 `purse`); `eras`; `items` (`id`, `name`, `era`, `currency`, `tradable`); `buildings` (`id`, `name`, `kind`, `era`, `availableAtStart`,
 `unlockedBy`, `maxPerCity`, `cost`, `buildSeconds`, `baseMaxLevel`: the highest level without research, M1-02, `site`: `nearForest`,
-`nearRock`, `fertileSoil` or `null` for anywhere, M1-03), each with its `levels` (`maxWorkers`, `workersProvided`, `recipe` with `inputs`,
+`nearRock`, `fertileSoil` or `null` for anywhere, M1-03, `demolishable`: false for the Town Hall, M1-06), each with its `levels` (`maxWorkers`, `workersProvided`, `recipe` with `inputs`,
 `outputs` and `labor`, `storage`, `carryLimit`, `staminaSeconds`, `upgradeCost`, `upgradeSeconds`); `research` (`cost`,
 `durationSeconds`, `prerequisites`, `effects`); `roads` (`level`, `name`, `tileMillis`, `cost`: to place at level 1, to upgrade to it
 above); `amountPresets` (`id`, `name`, `percent`); `map` (M1-03: `id`, `startArea`, `roughTileMillis`, `tiles` and `areas`, one string

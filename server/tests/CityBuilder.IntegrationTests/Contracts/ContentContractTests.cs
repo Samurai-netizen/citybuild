@@ -85,7 +85,7 @@ public sealed class ContentContractTests(ApiFactory factory) : IClassFixture<Api
         AssertEach(content["items"], "id:string name:string era:int currency:bool tradable:bool", "$.items");
         AssertEach(
             content["buildings"],
-            "id:string name:string kind:string era:int availableAtStart:bool unlockedBy:string? maxPerCity:int? cost:object buildSeconds:int baseMaxLevel:int site:string? levels:array",
+            "id:string name:string kind:string era:int availableAtStart:bool unlockedBy:string? maxPerCity:int? cost:object buildSeconds:int baseMaxLevel:int site:string? demolishable:bool levels:array",
             "$.buildings");
         AssertEach(
             content["research"],

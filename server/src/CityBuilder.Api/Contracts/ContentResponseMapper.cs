@@ -155,6 +155,7 @@ public static class ContentResponseMapper
             BuildingSite.FertileSoil => "fertileSoil",
             _ => throw new InvalidOperationException($"Building site {building.Site} has no wire name; add it to the contract."),
         },
+        building.Demolishable,
         building.Levels.Select(ToLevel).ToArray());
 
     /// <summary>Maps the map back to the content file's rows: one terrain letter and one area letter per tile, row by row from y = 0.</summary>
