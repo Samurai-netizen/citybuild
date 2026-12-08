@@ -110,7 +110,7 @@ flat object per condition with the kind's fields, the others null, so the client
 the two seconds) and `decorations`; `settlement.completedGoals` names the goals the settlement completed. `ErrorCatalogue` adds
 `UNKNOWN_GOAL` (422), `GOAL_NOT_COMPLETED` (422) and `GOAL_ALREADY_CLAIMED` (409). Tests: `ClaimGoalRewardContractTests` (in memory) and
 `Commands/ClaimGoalRewardDatabaseTests` (PostgreSQL: stored rows, replay, another player's goal, two and 50 claims at once); the charter
-player claims every chapter-1 reward over HTTP (`CharterHttpTests`, the M1-04 acceptance).
+player claims every chapter-1 reward over HTTP (`CharterHttpTests`, the M1-04 acceptance; every reward of chapters 1 to 5 since M1-06).
 
 ### Town management (M1-06)
 `Endpoints/TownCommandEndpoints` (a part of `CommandEndpoints`) maps `POST /rename-city`, `/move-building`, `/demolish-building`,

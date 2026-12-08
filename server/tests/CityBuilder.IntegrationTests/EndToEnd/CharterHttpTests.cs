@@ -15,9 +15,10 @@ namespace CityBuilder.IntegrationTests.EndToEnd;
 /// <summary>
 /// The M1-02 acceptance over HTTP: the scripted player of <see cref="CharterPlayer"/> plays the server's Era I content (the default
 /// <c>Content:FilePath</c>) through the real API and PostgreSQL with a fake clock, from the first login to the Town Charter. Every act is
-/// accepted, the stored city at the end is the engine's, the era's whole tree is complete, every chapter-1 goal of the Chronicle but the
-/// town's name is completed and its reward claimed once (M1-04), and the ledger auditor finds no mismatch. The
-/// player logs in again before its token expires (12 hours).
+/// accepted, the stored city at the end is the engine's, the era's whole tree is complete, every goal of the Chronicle's chapters 1 to 5 is
+/// completed and its reward claimed once (M1-04; all five chapters since M1-06), and the ledger auditor finds no mismatch. The script is
+/// played for the stored city's order seed, since the player fulfils the merchants' cards. The player logs in again before its token
+/// expires (12 hours).
 /// </summary>
 /// <param name="server">The run's PostgreSQL server; the test gets a fresh database on it.</param>
 [Trait("Category", "Integration")]
@@ -31,18 +32,21 @@ public sealed class CharterHttpTests(PostgresServer server) : PostgresTest(serve
 
     /// <summary>
     /// The player sends the script over HTTP: each act answers 200; at the end the stored city equals the engine's, the Town Charter and
-    /// every other node of the era are complete, and the city's ledger reconciles.
+    /// every other node of the era are complete, chapters 1 to 5 are finished and their rewards paid once, and the city's ledger reconciles.
     /// </summary>
     /// <returns>A task that completes when the run is checked.</returns>
     [Fact]
-    public async Task Play_CharterScriptOverHttp_ReachesTheTownCharterWithTheEnginesCity()
+    public async Task Play_CharterScriptOverHttp_FinishesChaptersOneToFiveWithTheEnginesCity()
     {
         GoldenHttpPlayer player = await GoldenHttpPlayer.LoginAsync(Factory, _name);
         try
         {
+            Guid cityId = (await LoadAsync(Factory, player.PlayerId)).CityId;
+            (IReadOnlyList<(long Time, LoopAct[] Acts)> script, CityState engine) =
+                CharterPlayer.PlayFor(OrderSeed.Of(cityId), PostgresApiFactory.Start.ToUnixTimeSeconds());
             long clock = 0;
             long loggedInAt = 0;
-            foreach ((long time, LoopAct[] acts) in CharterPlayer.Script)
+            foreach ((long time, LoopAct[] acts) in script)
             {
                 Factory.Clock.Advance(TimeSpan.FromSeconds(time - clock));
                 clock = time;
@@ -61,8 +65,8 @@ public sealed class CharterHttpTests(PostgresServer server) : PostgresTest(serve
                 }
             }
 
-            Factory.Clock.Advance(TimeSpan.FromSeconds(CharterPlayer.End.Clock - clock));
-            if (CharterPlayer.End.Clock - loggedInAt >= _loginSeconds)
+            Factory.Clock.Advance(TimeSpan.FromSeconds(engine.Clock - clock));
+            if (engine.Clock - loggedInAt >= _loginSeconds)
             {
                 player.Dispose();
                 player = await GoldenHttpPlayer.LoginAsync(Factory, _name);
@@ -72,29 +76,37 @@ public sealed class CharterHttpTests(PostgresServer server) : PostgresTest(serve
             Assert.Contains(CharterPlayer.Charter.Value, last["city"]!["research"]!["completed"]!.AsArray().Select(node => (string)node!));
 
             CityAggregate stored = await LoadAsync(Factory, player.PlayerId);
-            CityState engine = CharterPlayer.EndFor(OrderSeed.Of(stored.CityId), PostgresApiFactory.Start.ToUnixTimeSeconds());
             long second = PostgresApiFactory.Start.ToUnixTimeSeconds() + engine.Clock;
             var expected = new CityAggregate(
                 stored.CityId, stored.PlayerId, engine, stored.ResearchCompletedAt, second, stored.StateVersion, CharterPlayer.Content.ContentVersion, second);
             Assert.Equal(SampleCities.Describe(expected), SampleCities.Describe(stored));
             Assert.Equal(CharterPlayer.Content.Research.Select(node => node.Id).Order(), stored.State.CompletedResearch.Order());
 
-            // M1-04 acceptance (decision 7): every chapter-1 goal but the town's name is completed, and each reward is claimed once.
+            // M1-06 acceptance (from M1-04): every goal of chapters 1 to 5 is completed, the epilogue is open, and each reward is claimed once.
             JsonNode chronicle = last["city"]!["chronicle"]!;
-            Assert.Equal(1, (int)chronicle["openChapter"]!);
-            Assert.Equal(["c1_name_town"], chronicle["goals"]!.AsArray().Where(goal => goal!["completedAt"] is null).Select(goal => (string)goal!["id"]!));
+            Assert.Equal(6, (int)chronicle["openChapter"]!);
+            GoalDefinition[] goals = [.. CharterPlayer.Content.Chapters.Take(5).SelectMany(chapter => chapter.Goals)];
             long purse = (long)last["city"]!["purse"]!;
             long rewards = 0;
-            foreach (GoalDefinition goal in CharterPlayer.Content.Chapters[0].Goals.Where(goal => goal.Id.Value != "c1_name_town"))
+            var decorations = engine.OwnedDecorations.ToDictionary(pair => pair.Key.Value, pair => pair.Value);
+            foreach (GoalDefinition goal in goals)
             {
                 (HttpStatusCode status, JsonNode? body) = await player.SendAsync("claim-goal-reward", new { requestId = Guid.NewGuid(), goalId = goal.Id.Value });
                 Assert.True(status == HttpStatusCode.OK, $"claim {goal.Id}: {(int)status} {body?.ToJsonString()}");
                 rewards += goal.Coins;
+                if (goal.Decoration is { } decoration)
+                {
+                    decorations[decoration.Value] = decorations.GetValueOrDefault(decoration.Value) + 1;
+                }
+
                 last = body!;
             }
 
             Assert.Equal(purse + rewards, (long)last["city"]!["purse"]!);
-            Assert.Equal("""{"well":1}""", last["city"]!["decorations"]!.ToJsonString());
+            Assert.Equal(
+                decorations.Where(pair => pair.Value > 0).OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => $"{pair.Key}={pair.Value}"),
+                last["city"]!["decorations"]!.AsObject().OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => $"{pair.Key}={(long)pair.Value!}"));
+            Assert.Equal("Ashby on Lea", (string?)last["city"]!["townName"]);
 
             await using AsyncServiceScope scope = Factory.Services.CreateAsyncScope();
             LedgerAuditReport report = await scope.ServiceProvider.GetRequiredService<LedgerAuditor>().AuditAllAsync(TestContext.Current.CancellationToken);

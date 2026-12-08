@@ -1,3 +1,4 @@
+using CityBuilder.IntegrationTests.Postgres;
 using CityBuilder.Simulation.Settlement;
 using CityBuilder.Simulation.State;
 
@@ -42,6 +43,23 @@ public sealed class CharterPlayerScriptTests
                 .Select(goal => goal.Id.Value));
         Assert.Equal(6, chronicle.OpenChapter);
         Assert.True(chronicle.TownNamed);
+    }
+
+    /// <summary>
+    /// The server's cities have order seeds from their ids, so the HTTP run's cards are any seed's: on several seeds, with the tests' server
+    /// clock origin, the player still finishes chapters 1 to 5 within its limit (M1-06).
+    /// </summary>
+    /// <param name="orderSeed">The order seed.</param>
+    [Theory]
+    [InlineData(1L)]
+    [InlineData(-7_046_029_254_386_353_131L)]
+    [InlineData(4_611_686_018_427_387_904L)]
+    [InlineData(123_456_789L)]
+    public void Play_AnyOrderSeed_FinishesChaptersOneToFive(long orderSeed)
+    {
+        CityState end = CharterPlayer.PlayFor(orderSeed, PostgresApiFactory.Start.ToUnixTimeSeconds()).End;
+
+        Assert.True(end.Chronicle.OpenChapter == CharterPlayer.Content.Chapters.Count, $"seed {orderSeed}\n{EraOneLoop.Describe(end)}");
     }
 
     /// <summary>Replaying the kept acts alone, as the server would receive them, gives the city the player ended with.</summary>

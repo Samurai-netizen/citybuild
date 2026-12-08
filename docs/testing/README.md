@@ -116,6 +116,10 @@ flowchart LR
   each of the 13 types places and completes, each producer produces and each type with a second level upgrades. `EndToEnd/CharterPlayer`
   is a scripted player who researches the whole Era I tree up to the Town Charter: `CharterPlayerScriptTests` plays it on the engine
   alone, and `CharterHttpTests` plays it over HTTP with `FakeTimeProvider` and compares the stored city with the replay; the ledger auditor finds no mismatch.
+- The Chronicle (M1-06, from M1-04): the charter player also plays every goal of chapters 1 to 5 (it names the town, stands up a Courier
+  Station for chapter 2's route and demolishes it, upgrades, lays roads, fulfils cards and caravans, sends stale cards away), until the
+  epilogue opens. Its cards depend on the order seed, so `CharterPlayer.PlayFor(seed, origin)` plays it for a city: `CharterHttpTests`
+  plays the stored city's seed and claims every reward once; `CharterPlayerScriptTests` checks seed 0 and four other seeds on the engine.
 - The map (M1-03): the charter player bridges the river and farms the east bank; `EndToEnd/CharterBudgetTests` replays its first 7 days,
   in which every expansion (`land_survey`, `open_fields`, `bridge_building`) completes, and holds every advance to the CI limit of `04` §12.
   OD-13 refusals before the lock (a tile past the map, a building where its type can never stand, a road on forest or rock) are in

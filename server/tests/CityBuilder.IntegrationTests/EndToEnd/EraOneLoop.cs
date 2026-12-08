@@ -131,6 +131,10 @@ internal static partial class EraOneLoop
         PauseAct pause => ("set-paused", new { requestId, buildingId = pause.BuildingId, paused = pause.Paused }),
         ReenergizeAct => ("reenergize-couriers", new { requestId }),
         RoadAct road => ("place-roads", new { requestId, tiles = new[] { new { x = road.X, y = road.Y } } }),
+        RenameAct rename => ("rename-city", new { requestId, name = rename.Name }),
+        DismissAct dismiss => ("dismiss-order", new { requestId, slot = dismiss.Slot, orderNumber = dismiss.OrderNumber }),
+        DemolishAct demolish => ("demolish-building", new { requestId, buildingId = demolish.BuildingId, confirmLoss = demolish.ConfirmLoss }),
+        FulfilAct fulfil => ("fulfil-order", new { requestId, buildingId = fulfil.BuildingId, slot = fulfil.Slot, orderNumber = fulfil.OrderNumber }),
         _ => throw new ArgumentOutOfRangeException(nameof(act), act, "Not a command."),
     };
 
@@ -189,6 +193,11 @@ internal static partial class EraOneLoop
         PauseAct pause => CityRules.SetPaused(city, content, pause.BuildingId, pause.Paused),
         ReenergizeAct => CourierRules.ReenergizeCouriers(city, Content),
         RoadAct road => RoadRules.PlaceRoads(city, content, [(road.X, road.Y)]),
+        RenameAct rename => CityRules.NameTown(city, content, rename.Name),
+        DismissAct dismiss => MerchantRules.DismissOrder(city, content, dismiss.Slot, dismiss.OrderNumber),
+        DemolishAct demolish => CityRules.DemolishBuilding(city, content, demolish.BuildingId, demolish.ConfirmLoss),
+        FulfilAct { Slot: int slot } fulfil => MerchantRules.FulfilOrder(city, content, fulfil.BuildingId, slot, fulfil.OrderNumber),
+        FulfilAct fulfil => MerchantRules.FulfilCaravan(city, content, fulfil.BuildingId, fulfil.OrderNumber),
         _ => throw new ArgumentOutOfRangeException(nameof(act), act, "Not a command."),
     };
 
@@ -255,6 +264,26 @@ internal sealed record PauseAct(int BuildingId, bool Paused) : LoopAct;
 /// <param name="X">The tile's column.</param>
 /// <param name="Y">The tile's row.</param>
 internal sealed record RoadAct(int X, int Y) : LoopAct;
+
+/// <summary>Names the town (M1-06).</summary>
+/// <param name="Name">The name.</param>
+internal sealed record RenameAct(string Name) : LoopAct;
+
+/// <summary>Sends a merchant's card away from the board (M1-05).</summary>
+/// <param name="Slot">The board slot, from 0.</param>
+/// <param name="OrderNumber">The order's number.</param>
+internal sealed record DismissAct(int Slot, long OrderNumber) : LoopAct;
+
+/// <summary>Demolishes a building (M1-06).</summary>
+/// <param name="BuildingId">The building.</param>
+/// <param name="ConfirmLoss">Whether the goods inside may be lost.</param>
+internal sealed record DemolishAct(int BuildingId, bool ConfirmLoss) : LoopAct;
+
+/// <summary>Fulfils a merchant order from a Trading Post's store (M1-05): a board card, or the caravan when <paramref name="Slot"/> is null.</summary>
+/// <param name="BuildingId">The Trading Post.</param>
+/// <param name="Slot">The board slot, from 0; null for the caravan.</param>
+/// <param name="OrderNumber">The order's number.</param>
+internal sealed record FulfilAct(int BuildingId, int? Slot, long OrderNumber) : LoopAct;
 
 /// <summary>Refill every courier's stamina.</summary>
 internal sealed record ReenergizeAct : LoopAct;
