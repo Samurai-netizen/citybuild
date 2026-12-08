@@ -19,6 +19,10 @@ namespace CityBuilder.Api.Contracts;
 /// <param name="MaxDeliveryLines">The most delivery lines one courier may have queued, JSON <c>maxDeliveryLines</c> (CR-0008 amendment 1).</param>
 /// <param name="RouteBuilding">The building type a city must have built before a courier gets a route, JSON <c>routeBuilding</c>; null when
 /// routes need none (CR-0008 D15).</param>
+/// <param name="DemolishRefundPermille">The share of a demolished building's coins that comes back, JSON <c>demolishRefundPermille</c>, 0 to
+/// 1000 (M1-06; 0 for content without it).</param>
+/// <param name="CancelResearchRefundPermille">The share of a cancelled research's coins that comes back, JSON
+/// <c>cancelResearchRefundPermille</c>, 0 to 1000 (M1-06; 0 for content without it).</param>
 /// <param name="TimeScale">How many city-clock seconds pass per server second, JSON <c>timeScale</c>; always 1 outside Development. The client's
 /// display clock is <c>city.clock + secondsSinceSnapshotReceived × timeScale</c> (<c>05</c>, snapshot).</param>
 public sealed record ContentRules(
@@ -38,4 +42,6 @@ public sealed record ContentRules(
     int MaxStopActions,
     int MaxDeliveryLines,
     string? RouteBuilding,
+    int DemolishRefundPermille,
+    int CancelResearchRefundPermille,
     int TimeScale);

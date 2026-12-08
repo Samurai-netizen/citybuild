@@ -30,7 +30,7 @@ namespace CityBuilder.Api.Endpoints;
 /// <see cref="ICityCommand"/> and hands it to <see cref="CommandPipeline"/>, which locks, settles, applies and stores it (ADR-0003, ADR-0004);
 /// none writes anything itself.
 /// </summary>
-public static class CommandEndpoints
+public static partial class CommandEndpoints
 {
     /// <summary>
     /// Maps the commands on a <c>/commands</c> group of the <c>/api/v1</c> group, which requires an access token. Each declares its 200 body,
@@ -56,6 +56,7 @@ public static class CommandEndpoints
         commands.MapPost("/claim-goal-reward", ClaimGoalRewardAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/fulfil-order", FulfilOrderAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/dismiss-order", DismissOrderAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
+        MapTownCommands(commands);
         return commands;
     }
 

@@ -7,15 +7,14 @@
 ## Resume point
 - **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** M1-06 town management · branch `task/M1-06-town-management` · log `docs/build-log/2026/2026-12-07-03-M1-06.md`
-- **Part / step:** A (engine) done and checkpointed; next B (server) of A–C
-- **Last completed:** M1-06 part A: engine demolish, move, decorations, cancel research, town-name rules, invariant 23, property test (sim 1913 green).
-- **Next step:** part B tests first (test list in the build log): the town name into `CityState` (decision 9), commands rename-city,
-  move-building, demolish-building, place-decoration, put-away-decoration, cancel-research (`docs/how-to/add-command.md`), migration, 05/06/07.
-  Client fixtures still pin content `era1-4` (part C regenerates them). The full `quality.sh` runs at this task's finish.
+- **Part / step:** B (server) all but the five-chapter HTTP player, saved; then C (client) of A–C
+- **Last completed:** M1-06 part B server: six town commands, endpoints, codes, ledger reasons, snapshot/content fields, migration
+  `AddTownManagement`, 05/06/07 (app 419, int 1189, int-db 373 green).
+- **Next step:** the scripted player that finishes Chronicle chapters 1–5 over HTTP (test list in the build log, Session 2): extend
+  `EndToEnd/CharterPlayer` with the missing acts. Then part C. Client fixtures still pin content `era1-4` (part C regenerates them).
+  The full `quality.sh` runs at this task's finish.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
-- **Known broken / do not touch:** Part A checkpoint (`test.sh changed`): int has 6 failures that part B fixes first: the engine codes
-  NotDemolishable … ResearchNotRunning have no API error yet (CommandErrorMappingTests, ErrorCatalogueTests ×2), and the content DTO
-  lacks `townName`, so ContentContractTests ×3 rebuild content that fails GoalUnreachable. sim, app, repo, doctools green. The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
+- **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
   `git update-index --skip-worktree` in the owner's clone (undo: `--no-skip-worktree`). The untracked `docs/assets/ready-assets/` (asset
   deliveries for M1-03 … M1-17): leave it, never `git add docs` whole (owner, 2026-11-24).

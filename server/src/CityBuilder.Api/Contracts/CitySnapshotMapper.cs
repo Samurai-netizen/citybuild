@@ -70,7 +70,9 @@ public static class CitySnapshotMapper
                 ToChronicle(state, content),
                 new SortedDictionary<string, long>(
                     state.OwnedDecorations.ToDictionary(pair => pair.Key.Value, pair => pair.Value, StringComparer.Ordinal), StringComparer.Ordinal),
-                ToOrders(state.Orders)),
+                ToOrders(state.Orders),
+                state.TownName ?? content.TownName?.DefaultName,
+                state.PlacedDecorations.Select(placed => new SnapshotPlacedDecoration(placed.Id.Value, placed.X, placed.Y)).ToArray()),
             new SnapshotSettlement(
                 settlement.ElapsedSeconds,
                 ToAmounts(settlement.Produced),

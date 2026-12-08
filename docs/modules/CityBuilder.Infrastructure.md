@@ -14,7 +14,8 @@
 > `AddLastSeen` (part H), `city_delivery_lines`, the trip's shuttle columns and `cities.next_line_id` with the migration
 > `AddDeliveryLines`, and `city_buildings.paused` with the migration `AddBuildingPaused` (CR-0008-T3), and the trip leg `Waiting` with the load-back
 > shapes of `ToSource` in the check `ck_city_trips_quantity`, migration `TripWaitingLeg` (M0-C-3), the Chronicle (M1-04, migration
-> `AddChronicle`), and the order board (M1-05, migration `AddMerchantOrders`).
+> `AddChronicle`), the order board (M1-05, migration `AddMerchantOrders`), and the town's name and placed decorations (M1-06, migration
+> `AddTownManagement`).
 
 ## Purpose
 The implementations of the Application ports: loading content JSON, EF Core persistence on PostgreSQL, row locks and
@@ -55,6 +56,11 @@ claim second), `city_chronicle_counters` (produced counter and the open chapter'
 placed) are new, each merged like the other child tables (`CityRepository.Save`). `CityMapping` writes a counter row per produced item with
 its baseline (0 for none) and refuses a baseline without a counter; a goal claimed before it completed fails the load. `LedgerMapping`
 knows `REWARD_GOAL`. Migration `AddChronicle` (`06`).
+
+### Town management (M1-06)
+`cities.town_name` (at most 40 characters, null until named) and `city_placed_decorations` (`CityPlacedDecorationRow`, key city and tile)
+are new; the placed rows are merged like the other child tables (key `X`, `Y`). `LedgerMapping` knows `REFUND_DEMOLISH`,
+`DEMOLISH_GOODS_LOST` and `REFUND_RESEARCH`. Migration `AddTownManagement` (`06`).
 
 ### Merchant orders (M1-05)
 `cities` gains the board's values (`order_seed`, `clock_origin_unix`, `orders_open`, `next_order_number`, `next_caravan_at`,
@@ -137,4 +143,4 @@ a ledger row planted by hand, with a `DEV_ADJUST` reason, found).
 - A deadlock (`40P01`) or a serialization failure isn't mapped to a conflict: with one row lock per transaction, taken first, neither can
   happen in M0. The market's lock ordering (M2, `06`) revisits it.
 
-Last updated: M1-05
+Last updated: M1-06

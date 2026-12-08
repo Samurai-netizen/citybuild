@@ -409,6 +409,34 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CityBuilder.Infrastructure.Persistence.Rows.CityPlacedDecorationRow", b =>
+                {
+                    b.Property<Guid>("CityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("city_id");
+
+                    b.Property<short>("X")
+                        .HasColumnType("smallint")
+                        .HasColumnName("x");
+
+                    b.Property<short>("Y")
+                        .HasColumnType("smallint")
+                        .HasColumnName("y");
+
+                    b.Property<string>("DecorationId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("decoration_id");
+
+                    b.HasKey("CityId", "X", "Y")
+                        .HasName("pk_city_placed_decorations");
+
+                    b.ToTable("city_placed_decorations", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_city_placed_decorations_tile", "x >= 0 AND y >= 0");
+                        });
+                });
+
             modelBuilder.Entity("CityBuilder.Infrastructure.Persistence.Rows.CityProjectNeedRow", b =>
                 {
                     b.Property<Guid>("CityId")
@@ -680,6 +708,11 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("bigint")
                         .HasColumnName("state_version");
+
+                    b.Property<string>("TownName")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("town_name");
 
                     b.Property<bool>("TownNamed")
                         .HasColumnType("boolean")
@@ -1059,6 +1092,16 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_city_orders_cities_city_id");
+                });
+
+            modelBuilder.Entity("CityBuilder.Infrastructure.Persistence.Rows.CityPlacedDecorationRow", b =>
+                {
+                    b.HasOne("CityBuilder.Infrastructure.Persistence.Rows.CityRow", null)
+                        .WithMany()
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_city_placed_decorations_cities_city_id");
                 });
 
             modelBuilder.Entity("CityBuilder.Infrastructure.Persistence.Rows.CityProjectNeedRow", b =>

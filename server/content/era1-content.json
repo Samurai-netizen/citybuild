@@ -23,7 +23,8 @@
   "townName": {
     "minLength": 3,
     "maxLength": 24,
-    "deny": ["admin", "moderator", "official", "fuck", "shit", "хуй", "пизд", "ебат", "бляд"]
+    "deny": ["admin", "moderator", "official", "fuck", "shit", "хуй", "пизд", "ебат", "бляд"],
+    "defaultName": "Newford"
   },
   "startingCity": { "era": 1, "purse": 1000 },
   "eras": [{ "number": 1, "id": "early_medieval", "name": "Early Middle Ages" }],

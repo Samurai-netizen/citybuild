@@ -52,6 +52,12 @@ Every error is Problem Details with the code in its `code` extension (`core-inst
 | `ORDER_GOODS_SHORT` | 422 | Goods short | The Trading Post doesn't hold every good the order asks. | `urn:citybuilder:error:order-goods-short` |
 | `ORDER_BUILDING_PAUSED` | 409 | Trading Post paused | The Trading Post is paused. | `urn:citybuilder:error:order-building-paused` |
 | `ORDER_BUILDING_MISSING` | 422 | No Trading Post | The building is not a finished Trading Post. | `urn:citybuilder:error:order-building-missing` |
+| `NOT_DEMOLISHABLE` | 422 | Can't demolish | This building can't be demolished. | `urn:citybuilder:error:not-demolishable` |
+| `GOODS_INSIDE` | 409 | Goods inside | The building still holds goods that demolishing would lose; confirm the loss to demolish anyway. | `urn:citybuilder:error:goods-inside` |
+| `UNKNOWN_DECORATION` | 422 | Unknown decoration | There is no such decoration. | `urn:citybuilder:error:unknown-decoration` |
+| `DECORATION_NOT_OWNED` | 422 | Decoration not owned | Every decoration of this kind you own is already placed. | `urn:citybuilder:error:decoration-not-owned` |
+| `DECORATION_NOT_FOUND` | 404 | Decoration not found | No decoration stands on this tile. | `urn:citybuilder:error:decoration-not-found` |
+| `RESEARCH_NOT_RUNNING` | 409 | Research not running | This research is not running. | `urn:citybuilder:error:research-not-running` |
 | `IDEMPOTENCY_CONFLICT` | 409 | Request id already used | This requestId was used before with another command or payload; a new command needs a new requestId. | `urn:citybuilder:error:idempotency-conflict` |
 | `RATE_LIMITED` | 429 | Too many requests | Too many requests; wait for the number of seconds in the Retry-After header and try again. | `urn:citybuilder:error:rate-limited` |
 | `CONCURRENCY_CONFLICT` | 409 | Request conflict | Another request got in the way of this one and nothing was committed; send it again with the same requestId. | `urn:citybuilder:error:concurrency-conflict` |

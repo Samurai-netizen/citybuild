@@ -69,6 +69,7 @@ namespace CityBuilder.Simulation.State
         /// <param name="placedDecorations">
         /// The decorations standing on the map (M1-06), in any order: one per tile, none on a building's or a road's tile; null for none.
         /// </param>
+        /// <param name="townName">The town's name (M1-06); null for a town its player has not named, which shows the content's default.</param>
         /// <exception cref="ArgumentNullException">A list or a building is null.</exception>
         /// <exception cref="ArgumentException">The values don't form a valid city; the message says which rule they break.</exception>
         public CityState(
@@ -90,8 +91,10 @@ namespace CityBuilder.Simulation.State
             ChronicleState? chronicle = null,
             IEnumerable<KeyValuePair<DecorationId, long>>? ownedDecorations = null,
             OrderBoard? orders = null,
-            IEnumerable<PlacedDecoration>? placedDecorations = null)
+            IEnumerable<PlacedDecoration>? placedDecorations = null,
+            string? townName = null)
         {
+            TownName = townName;
             Orders = orders ?? new OrderBoard();
             Chronicle = chronicle ?? new ChronicleState();
             _ownedDecorations = SortedDecorations(ownedDecorations ?? Array.Empty<KeyValuePair<DecorationId, long>>());
@@ -202,6 +205,16 @@ namespace CityBuilder.Simulation.State
 
         /// <summary>The decorations standing on the map, by tile: column, then row (M1-06). Owned ones not placed are in <see cref="OwnedDecorations"/>.</summary>
         public IReadOnlyList<PlacedDecoration> PlacedDecorations { get; }
+
+        /// <summary>
+        /// The town's name (M1-06 decision 9), or null while its player has not named it (the content's <c>townName.defaultName</c> shows).
+        /// The engine never reads it: it is kept here so it is saved with the city.
+        /// </summary>
+        public string? TownName { get; private set; }
+
+        /// <summary>Sets the town's name; <see cref="Rules.CityRules.NameTown"/> checks it first.</summary>
+        /// <param name="name">The checked name.</param>
+        internal void Rename(string name) => TownName = name;
 
         /// <summary>The city clock in seconds: how much game time the city has lived. It never decreases.</summary>
         public long Clock { get; private set; }

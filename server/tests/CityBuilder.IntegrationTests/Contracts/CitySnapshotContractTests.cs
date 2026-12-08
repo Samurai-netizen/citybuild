@@ -69,7 +69,8 @@ public sealed class CitySnapshotContractTests(ApiFactory factory) : IClassFixtur
         JsonShape.AssertObject(
             city,
             "clock:int era:int purse:int chartered:bool openAreas:array totals:object workers:object builders:object research:object buildings:array roads:array " +
-            "trips:array couriers:array routes:array deliveryLines:array chronicle:object decorations:object orders:object",
+            "trips:array couriers:array routes:array deliveryLines:array chronicle:object decorations:object orders:object townName:string? " +
+            "placedDecorations:array",
             "$.city");
         JsonShape.AssertObject(city["orders"], "open:bool slots:array caravan:object? nextCaravanAt:int? caravansArrived:int", "$.city.orders");
         JsonShape.AssertObject(city["workers"], "provided:int assigned:int onTrips:int free:int", "$.city.workers");
@@ -583,7 +584,9 @@ public sealed class CitySnapshotContractTests(ApiFactory factory) : IClassFixtur
             "deliveryLines": [{"id": 1, "stationId": 11, "slot": 1, "sourceId": 5, "targetId": 4, "itemId": "logs", "quantity": 3}],
             "chronicle": {"openChapter": 0, "goals": []},
             "decorations": {},
-            "orders": {"open": false, "slots": [], "caravan": null, "nextCaravanAt": null, "caravansArrived": 0}
+            "orders": {"open": false, "slots": [], "caravan": null, "nextCaravanAt": null, "caravansArrived": 0},
+            "townName": null,
+            "placedDecorations": []
           },
           "settlement": {"elapsedSeconds": 0, "produced": {}, "consumed": {}, "delivered": {}, "moved": {}, "refunded": {}, "courierSeconds": 0, "tiredCouriers": [], "completedBuildings": [], "completedResearch": [], "completedGoals": [], "eraChanged": false}
         }

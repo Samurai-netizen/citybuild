@@ -11,7 +11,8 @@
 > (M0-31), `AssignWorkersCommand` (M0-32) and `StartResearchCommand` (M0-33); the road commands `PlaceRoadsCommand`, `UpgradeRoadsCommand`
 > and `RemoveRoadsCommand` (CR-0008-T1 part D); `StartTripCommand` (part E), `SetRouteCommand` (part G); presence (`PresencePolicy`,
 > `CityAggregate.LastSeenUnixSec`) and `ReenergizeCouriersCommand` (part H); `CancelDeliveryCommand` and `SetPausedCommand` (CR-0008-T3);
-> `ClaimGoalRewardCommand` (M1-04); `FulfilOrderCommand`, `DismissOrderCommand` and `OrderSeed` (M1-05).
+> `ClaimGoalRewardCommand` (M1-04); `FulfilOrderCommand`, `DismissOrderCommand` and `OrderSeed` (M1-05); the town-management commands
+> (M1-06).
 
 ## Purpose
 The use cases (`SettleCity`, `DevLogin`, `PlaceBuilding`, `UpgradeBuilding`, `AssignWorkers`, `StartResearch`, the three road commands, `StartTrip`, `SetRoute`, `ReenergizeCouriers`, `CancelDelivery`, `SetPaused`), the ports they
@@ -65,6 +66,15 @@ need (`ICityRepository`, `IUnitOfWork`, `IContentProvider`, `ICommandReceiptRepo
 | `Cities/Settlement` | One settlement: the window's advance and the closing zero-length advance as one. Its `Id` (a UUID v7 per settlement), `Window`, `ClockBehindSeconds` (how far the server second was behind the last settled second; 0 unless `Window.IsClockBehind`), `ElapsedSeconds`, the totals of both advances (`Produced`, `Consumed`, `Delivered`, `Moved`, `Refunded`, `CompletedBuildings`, `CompletedResearch`, `EraChanged`), `CourierSeconds` (the larger of the two advances') and `TiredCouriers` (both, by station, slot and second), and `IsEmpty` (a tired courier makes it non-empty). `LedgerEntries(quantitiesBefore)` gives its ledger rows: per item in ordinal order `SETTLEMENT_PRODUCED`, `SETTLEMENT_REFUNDED`, `SETTLEMENT_CONSUMED` and `SETTLEMENT_DELIVERED` (the last two negative), each balance running on from the city total before; `ref_type` `settlement` (`LedgerRefType`), `ref_id` the id (`06`) |
 | `Audit/LedgerAuditor`, `Audit/ILedgerAuditSource` | The ledger audit (M0-64): `AuditAllAsync()` and `AuditCityAsync(cityId)` read each stored city with its ledger rows through the read-only port (no lock for update, no settle, no write) and give a `LedgerAuditReport` (`CitiesAudited`, `Mismatches`, `IsClean`). `Audit(AuditedCity, content)` is the pure check: the first row is `STARTING_GRANT`, each row's `balance_after` is the sum of the item's deltas up to it (from 0), and each item's delta sum is its city total (`CityQueries.Totals`; an item the content lacks counts against 0). A `LedgerMismatch` names the city, the `LedgerMismatchKind` (`MissingStartingGrant`, `BalanceChainBroken`, `TotalMismatch`), the item, the row and both numbers. `AuditedLedgerRow` is a row as stored, unchecked (reason null for one the server never writes, such as `DEV_ADJUST`). Registered by the Api with no endpoint; the source is `LedgerAuditSource` in Infrastructure. One city at a time; cross-player with the market (M2, `26`) |
 
+
+### Town management (M1-06)
+`Commands/TownManagement/` holds six commands, each applying one engine rule: `RenameCityCommand` (`rename-city`, `CityRules.NameTown`;
+`ValidateShape` refuses a missing name and one over 40 characters, `ValidateOnContent` the content's `TownNameRules` with the rule as a
+sentence, both before the lock; no event detail: the name is player text), `MoveBuildingCommand`, `DemolishBuildingCommand`
+(`DEMOLISH_GOODS_LOST` for what it spends, `REFUND_DEMOLISH` for what it gives back), `PlaceDecorationCommand`,
+`PutAwayDecorationCommand` and `CancelResearchCommand` (`REFUND_RESEARCH`). `TownManagementChecks.OffMap` is their shared "tile past the
+map" check. `CommandEvents.Decoration` names a decoration the content has. Tests: `TownManagementCommandTests` (shapes, pinned payloads,
+ledger reasons, one pipeline run each).
 
 ### The Chronicle (M1-04)
 `Settlement.CompletedGoals` joins the two advances' completed goals (ordinal order) and counts in `IsEmpty`. A city stored before M1-04
@@ -160,4 +170,4 @@ back in time, so a clock behind is a last settled second ahead of now. The conte
   PostgreSQL (`CityBuilder.IntegrationTests`, `Auth/DevLoginDatabaseTests`, also its CR-0009 events: two at the first login, none at a
   later one, two in total for two first logins at once, none from a lost race).
 
-Last updated: M1-05
+Last updated: M1-06

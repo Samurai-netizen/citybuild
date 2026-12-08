@@ -44,6 +44,7 @@ public sealed class CityConfiguration : IEntityTypeConfiguration<CityRow>
         builder.Property(c => c.OrdersFulfilled).HasColumnName("orders_fulfilled");
         builder.Property(c => c.CaravansFulfilled).HasColumnName("caravans_fulfilled");
         builder.Property(c => c.TownNamed).HasColumnName("town_named");
+        builder.Property(c => c.TownName).HasColumnName("town_name").HasMaxLength(40);
         builder.Property(c => c.OrderSeed).HasColumnName("order_seed");
         builder.Property(c => c.ClockOriginUnix).HasColumnName("clock_origin_unix");
         builder.Property(c => c.OrdersOpen).HasColumnName("orders_open");

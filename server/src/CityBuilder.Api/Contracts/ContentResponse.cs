@@ -20,6 +20,7 @@ namespace CityBuilder.Api.Contracts;
 /// <param name="Decorations">The decorations, JSON <c>decorations</c>, by id; empty for content without a Chronicle (M1-04).</param>
 /// <param name="Chapters">The Chronicle's chapters, JSON <c>chapters</c>, by number; empty for content without one (M1-04).</param>
 /// <param name="Orders">The merchant orders and the caravan, JSON <c>orders</c> (M1-05); <c>null</c> for content without them.</param>
+/// <param name="TownName">The town-name rules, JSON <c>townName</c> (M1-06); <c>null</c> for content where no town can be named.</param>
 public sealed record ContentResponse(
     string ContentVersion,
     ContentRules Rules,
@@ -34,4 +35,5 @@ public sealed record ContentResponse(
     ContentBridge? Bridge,
     IReadOnlyList<ContentDecoration> Decorations,
     IReadOnlyList<ContentChapter> Chapters,
-    ContentOrders? Orders);
+    ContentOrders? Orders,
+    ContentTownName? TownName);

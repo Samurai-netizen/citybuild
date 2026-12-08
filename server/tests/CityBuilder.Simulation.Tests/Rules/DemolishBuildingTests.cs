@@ -1,10 +1,7 @@
 using CityBuilder.Simulation.Content;
-using CityBuilder.Simulation.Content.Data;
 using CityBuilder.Simulation.Rules;
-using CityBuilder.Simulation.Settlement;
 using CityBuilder.Simulation.State;
 using CityBuilder.Simulation.Tests.Content;
-using CityBuilder.Simulation.Tests.State;
 using static CityBuilder.Simulation.Tests.State.CityFixture;
 
 namespace CityBuilder.Simulation.Tests.Rules;

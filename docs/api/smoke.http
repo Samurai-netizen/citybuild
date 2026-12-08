@@ -254,6 +254,49 @@ Content-Type: application/json
 
 { "requestId": "{{$guid}}", "slot": 1, "orderNumber": 2 }
 
+### Town management (M1-06): name the town. Too short, too long, a bad character or a denied word: 400 `INVALID_ARGUMENT` (the rule in
+# `detail`), before the lock
+POST {{baseUrl}}/api/v1/commands/rename-city
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "requestId": "{{$guid}}", "name": "Ashby on Lea" }
+
+### Move building 2 to (7,9); free. Water, forest or rock: 422 `TERRAIN_BLOCKED`; a taken tile: 409 `TILE_OCCUPIED`
+POST {{baseUrl}}/api/v1/commands/move-building
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "requestId": "{{$guid}}", "buildingId": 2, "x": 7, "y": 9 }
+
+### Demolish building 2. Goods inside and confirmLoss false: 409 `GOODS_INSIDE`; the Town Hall: 422 `NOT_DEMOLISHABLE`. Half its coins come back
+POST {{baseUrl}}/api/v1/commands/demolish-building
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "requestId": "{{$guid}}", "buildingId": 2, "confirmLoss": true }
+
+### Place an owned decoration (a goal or caravan reward). None left: 422 `DECORATION_NOT_OWNED`
+POST {{baseUrl}}/api/v1/commands/place-decoration
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "requestId": "{{$guid}}", "decorationId": "well", "x": 8, "y": 9 }
+
+### Put it away again. No decoration there: 404 `DECORATION_NOT_FOUND`
+POST {{baseUrl}}/api/v1/commands/put-away-decoration
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "requestId": "{{$guid}}", "x": 8, "y": 9 }
+
+### Cancel the running research; half its coins come back. Another or none running: 409 `RESEARCH_NOT_RUNNING`
+POST {{baseUrl}}/api/v1/commands/cancel-research
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "requestId": "{{$guid}}", "researchId": "trade_charter" }
+
 ### Replay: send this twice. The second answer is the first one, byte for byte (a fixed requestId; change it for a new command)
 POST {{baseUrl}}/api/v1/commands/assign-workers
 Authorization: Bearer {{token}}

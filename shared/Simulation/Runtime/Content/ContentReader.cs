@@ -118,7 +118,7 @@ namespace CityBuilder.Simulation.Content
                 version, rules, startingCity, eras, items, buildings, research, roadLevels, amountPresets, map, bridge, decorations, chapters, orders, townName);
         }
 
-        /// <summary>Reads the town-name rules (M1-06): both lengths and the deny list are required; a missing or empty word is reported.</summary>
+        /// <summary>Reads the town-name rules (M1-06): both lengths, the deny list and the default name are required; a missing or empty word is reported.</summary>
         private TownNameDefinition ReadTownName(TownNameData data, string path)
         {
             int minLength = _fields.RequireInt(data.MinLength, path + ".minLength");
@@ -136,7 +136,8 @@ namespace CityBuilder.Simulation.Content
                 }
             }
 
-            return new TownNameDefinition(minLength, maxLength, deny.AsReadOnly());
+            string defaultName = _fields.RequireText(data.DefaultName, path + ".defaultName");
+            return new TownNameDefinition(minLength, maxLength, deny.AsReadOnly(), defaultName);
         }
 
         /// <summary>Reports a missing required object (such as <c>rules</c>) and returns null for it.</summary>

@@ -36,6 +36,9 @@ public sealed class PlayerAndLedgerPersistenceTests
     [InlineData(LedgerReason.RewardGoal, "REWARD_GOAL")]
     [InlineData(LedgerReason.OrderGoods, "ORDER_GOODS")]
     [InlineData(LedgerReason.OrderPayment, "ORDER_PAYMENT")]
+    [InlineData(LedgerReason.RefundDemolish, "REFUND_DEMOLISH")]
+    [InlineData(LedgerReason.DemolishGoodsLost, "DEMOLISH_GOODS_LOST")]
+    [InlineData(LedgerReason.RefundResearch, "REFUND_RESEARCH")]
     public void ReasonText_EachReason_IsTheTextOfTheDataModel(LedgerReason reason, string text)
     {
         Assert.Equal(text, LedgerMapping.ReasonText(reason));
@@ -45,7 +48,7 @@ public sealed class PlayerAndLedgerPersistenceTests
     [Fact]
     public void ReasonText_TheTestedReasons_AreAllTheReasons()
     {
-        Assert.Equal(13, Enum.GetValues<LedgerReason>().Length);
+        Assert.Equal(16, Enum.GetValues<LedgerReason>().Length);
     }
 
     /// <summary>A receipt mapped to its row and back is the same receipt: request id, command type, hash and response text.</summary>

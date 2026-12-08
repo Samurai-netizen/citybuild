@@ -47,6 +47,12 @@ public sealed class ClientInputInventoryTests(ApiFactory factory) : IClassFixtur
             ["POST /api/v1/commands/fulfil-order"] = ["Body:requestId", "Body:buildingId", "Body:slot", "Body:orderNumber"],
             ["POST /api/v1/commands/dismiss-order"] = ["Body:requestId", "Body:slot", "Body:orderNumber"],
             ["POST /api/v1/commands/set-paused"] = ["Body:requestId", "Body:buildingId", "Body:paused"],
+            ["POST /api/v1/commands/rename-city"] = ["Body:requestId", "Body:name"],
+            ["POST /api/v1/commands/move-building"] = ["Body:requestId", "Body:buildingId", "Body:x", "Body:y"],
+            ["POST /api/v1/commands/demolish-building"] = ["Body:requestId", "Body:buildingId", "Body:confirmLoss"],
+            ["POST /api/v1/commands/place-decoration"] = ["Body:requestId", "Body:decorationId", "Body:x", "Body:y"],
+            ["POST /api/v1/commands/put-away-decoration"] = ["Body:requestId", "Body:x", "Body:y"],
+            ["POST /api/v1/commands/cancel-research"] = ["Body:requestId", "Body:researchId"],
         };
         using WebApplicationFactory<Program> server = factory.WithWebHostBuilder(_ => { });
         JsonSerializerOptions json = server.Services.GetRequiredService<IOptions<HttpJsonOptions>>().Value.SerializerOptions;
@@ -79,7 +85,7 @@ public sealed class ClientInputInventoryTests(ApiFactory factory) : IClassFixtur
             .Where(path => path.StartsWith("/api/v1/", StringComparison.Ordinal))
             .Order(StringComparer.Ordinal)];
 
-        Assert.Equal(18, routed.Length);
+        Assert.Equal(24, routed.Length);
         Assert.Equal(routed, described);
     }
 

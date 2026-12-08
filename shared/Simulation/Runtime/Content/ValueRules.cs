@@ -92,7 +92,7 @@ namespace CityBuilder.Simulation.Content
 
         /// <summary>
         /// The town-name rules (M1-06): the shortest name at least 1 character, the longest at least the shortest and at most
-        /// <see cref="_mostTownNameLength"/> (the database column), every denied word in lower case.
+        /// <see cref="_mostTownNameLength"/> (the database column), every denied word in lower case, and (when those hold) the default name passes the rules.
         /// </summary>
         private static void CheckTownName(TownNameDefinition? townName, ContentErrorList errors)
         {
@@ -101,6 +101,7 @@ namespace CityBuilder.Simulation.Content
                 return;
             }
 
+            int errorsBefore = errors.Count;
             Positive(townName.MinLength, "townName.minLength", errors);
             if (townName.MaxLength < townName.MinLength || townName.MaxLength > _mostTownNameLength)
             {
@@ -119,6 +120,16 @@ namespace CityBuilder.Simulation.Content
                         FormattableString.Invariant($"townName.deny[{index}]"),
                         "A denied word is written in lower case: names are compared in lower case.");
                 }
+            }
+
+            // The default name is checked only against rules that are themselves valid, so one mistake gives one error.
+            Rules.TownNameError? defaultError = errors.Count == errorsBefore ? Rules.TownNameRules.Check(townName, townName.DefaultName) : null;
+            if (defaultError.HasValue)
+            {
+                errors.Add(
+                    ContentErrorCode.InvalidValue,
+                    "townName.defaultName",
+                    FormattableString.Invariant($"The default name breaks the town-name rules: {defaultError.Value}."));
             }
         }
 

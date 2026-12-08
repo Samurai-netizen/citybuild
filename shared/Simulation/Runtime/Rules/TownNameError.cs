@@ -2,7 +2,7 @@
 
 namespace CityBuilder.Simulation.Rules
 {
-    /// <summary>Why a town name is refused (M1-06, <see cref="TownNameRules.Check"/>); the server maps each to <c>INVALID_TOWN_NAME</c> with a reason.</summary>
+    /// <summary>Why a town name is refused (M1-06, <see cref="TownNameRules.Check(Content.GameContent, string)"/>); the server refuses each before the lock as <c>INVALID_ARGUMENT</c>, the reason in the detail.</summary>
     public enum TownNameError
     {
         /// <summary>Fewer characters than the content's <c>townName.minLength</c>.</summary>

@@ -11,7 +11,7 @@ namespace CityBuilder.Simulation.Tests.Properties;
 public sealed class TownManagementPropertyTests(ITestOutputHelper output)
 {
     /// <summary>The seeds per content.</summary>
-    private const int Seeds = 120;
+    private const int _seeds = 120;
 
     /// <summary>Every invariant holds on every step of every seed's history, and the seeds really move, demolish and cancel.</summary>
     /// <param name="contentName">The content the seeds run with.</param>
@@ -24,7 +24,7 @@ public sealed class TownManagementPropertyTests(ITestOutputHelper output)
         int moves = 0;
         int demolitions = 0;
         int cancels = 0;
-        for (int seed = 0; seed < Seeds; seed++)
+        for (int seed = 0; seed < _seeds; seed++)
         {
             CityHistory history = CityGenerator.Generate(content, seed, townManagement: true);
             moves += history.Operations.Count(operation => operation is CityOperation.MoveBuilding);

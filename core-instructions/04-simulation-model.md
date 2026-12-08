@@ -151,7 +151,7 @@ once per advance and kept (§17).
 | PlaceDecoration(decoration, x, y) (M1-06) | known (`UNKNOWN_DECORATION`), one owned and not placed (`DECORATION_NOT_OWNED`), in bounds (`OUT_OF_BOUNDS`), grass or fertile soil (`TERRAIN_BLOCKED`), open land (`LAND_CLOSED`), the tile free of buildings, roads and decorations (`TILE_OCCUPIED`) | one owned decoration stands on the tile; nothing is paid. It produces nothing, needs no workers and is crossed like a building (§17) |
 | PutAwayDecoration(x, y) (M1-06) | a decoration stands there (`DECORATION_NOT_FOUND`) | it leaves the tile and is owned again; nothing is paid |
 | CancelResearch(research) (M1-06) | the slot holds that research (`RESEARCH_NOT_RUNNING`) | `cancelResearchRefundPermille` of its cost's coins (rounded down) go into the purse (refunded); goods already delivered stay spent; the slot is free at once |
-| NameTown (M1-06) | — (the server checks the name first: `TownNameRules`, `05`) | the town is named for the Chronicle's `townNamed` goal; the text is the server's |
+| NameTown(name) (M1-06) | the name passes `TownNameRules` (`INVALID_ARGUMENT`; the server refuses it before the lock, `05`) | `CityState.TownName` is the name (the engine never reads it) and the town is named for the Chronicle's `townNamed` goal |
 | DismissOrder(slot, number) | the slot holds the order with that number (`ORDER_NOT_FOUND`) (M1-05, §21) | the slot is empty until the clock plus the refill wait; nothing is paid, moved or counted. The caravan can't be dismissed |
 
 **Starting an upgrade** (at once, or when its last good arrives): a running cycle (frozen or not) ends without output and its inputs go back
@@ -301,7 +301,8 @@ The **graph rules** (M0-70) run only when every rule above passed, so they never
     (`GoalUnreachable`, M1-06).
 19. **Town management** (M1-06): `rules.demolishRefundPermille` and `rules.cancelResearchRefundPermille` are optional, 0..1000 (absent: 0);
     a building's `demolishable` is optional (absent: true); the optional `townName` section has `minLength` > 0 (`NotPositive`),
-    `maxLength` from `minLength` to 40 (`InvalidValue`) and a `deny` list of lower-case words (`InvalidValue`).
+    `maxLength` from `minLength` to 40 (`InvalidValue`), a `deny` list of lower-case words (`InvalidValue`) and a `defaultName` (required)
+    that passes those rules (`InvalidValue`, checked only when the others hold).
 18. **Merchant orders** (M1-05, §21): optional (`orders`); checked with the graph rules. The order building, every good, merchant and
     decoration named exists (`UnknownReference`); a good is not the currency (`InvalidCurrencyUse`); merchant ids are unique, and so are a
     tier's merchants (`DuplicateId`); a reference price is ≥ 1 (`NotPositive`); a good is in one merchant's kind only and has a price, the

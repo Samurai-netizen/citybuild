@@ -39,8 +39,9 @@ public sealed class ContentContractTests(ApiFactory factory) : IClassFixture<Api
         JsonShape.AssertObject(
             content,
             "contentVersion:string rules:object startingCity:object eras:array items:array buildings:array research:array roads:array amountPresets:array map:object bridge:object " +
-            "decorations:array chapters:array orders:object",
+            "decorations:array chapters:array orders:object townName:object",
             "$");
+        JsonShape.AssertObject(content["townName"], "minLength:int maxLength:int deny:array defaultName:string", "$.townName");
         JsonNode orders = content["orders"]!;
         JsonShape.AssertObject(
             orders,
@@ -60,7 +61,8 @@ public sealed class ContentContractTests(ApiFactory factory) : IClassFixture<Api
             content["rules"],
             "gridWidth:int gridHeight:int builderSlots:int builderQueueLength:int researchSlots:int " +
             "minCycleSeconds:int maxLaborReductionPermille:int groundTileMillis:int crossingSpeedPermille:int minWalkSeconds:int " +
-            "maxWalkBonusPermille:int tripCarryLimit:int maxRouteStops:int maxStopActions:int maxDeliveryLines:int routeBuilding:string? timeScale:int",
+            "maxWalkBonusPermille:int tripCarryLimit:int maxRouteStops:int maxStopActions:int maxDeliveryLines:int routeBuilding:string? demolishRefundPermille:int " +
+            "cancelResearchRefundPermille:int timeScale:int",
             "$.rules");
         JsonShape.AssertObject(content["startingCity"], "era:int purse:int", "$.startingCity");
         AssertEach(content["decorations"], "id:string name:string", "$.decorations");

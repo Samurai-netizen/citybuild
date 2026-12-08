@@ -151,6 +151,12 @@ public sealed class UnauthenticatedContractTests(ApiFactory factory) : IClassFix
     [InlineData("/api/v1/commands/fulfil-order", """{"requestId":"0199a1b2-c3d4-7e5f-8a9b-000000000015","buildingId":1,"slot":0,"orderNumber":1}""")]
     [InlineData("/api/v1/commands/dismiss-order", """{"requestId":"0199a1b2-c3d4-7e5f-8a9b-000000000016","slot":0,"orderNumber":1}""")]
     [InlineData("/api/v1/commands/set-paused", """{"requestId":"0199a1b2-c3d4-7e5f-8a9b-000000000013","buildingId":7,"paused":true}""")]
+    [InlineData("/api/v1/commands/rename-city", """{"requestId":"0199a1b2-c3d4-7e5f-8a9b-000000000017","name":"Ashby"}""")]
+    [InlineData("/api/v1/commands/move-building", """{"requestId":"0199a1b2-c3d4-7e5f-8a9b-000000000018","buildingId":1,"x":5,"y":5}""")]
+    [InlineData("/api/v1/commands/demolish-building", """{"requestId":"0199a1b2-c3d4-7e5f-8a9b-000000000019","buildingId":1,"confirmLoss":true}""")]
+    [InlineData("/api/v1/commands/place-decoration", """{"requestId":"0199a1b2-c3d4-7e5f-8a9b-00000000001a","decorationId":"well","x":5,"y":5}""")]
+    [InlineData("/api/v1/commands/put-away-decoration", """{"requestId":"0199a1b2-c3d4-7e5f-8a9b-00000000001b","x":5,"y":5}""")]
+    [InlineData("/api/v1/commands/cancel-research", """{"requestId":"0199a1b2-c3d4-7e5f-8a9b-00000000001c","researchId":"trade_charter"}""")]
     public async Task Post_LogisticsCommandWithoutToken_ReturnsAuthenticationRequiredProblem(string path, string body)
     {
         ApiResponse response = await ApiClient.PostAsync(factory, path, playerId: null, body);

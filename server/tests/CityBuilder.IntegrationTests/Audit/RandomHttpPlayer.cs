@@ -22,7 +22,8 @@ internal sealed class RandomHttpPlayer : IDisposable
     [
         "place-building", "upgrade-building", "assign-workers", "start-research", "place-roads", "upgrade-roads", "remove-roads",
         "start-trip", "set-route", "reenergize-couriers", "cancel-delivery", "set-paused", "claim-goal-reward",
-        "fulfil-order", "dismiss-order",
+        "fulfil-order", "dismiss-order", "rename-city", "move-building", "demolish-building", "place-decoration", "put-away-decoration",
+        "cancel-research",
     ];
 
     /// <summary>
@@ -34,7 +35,8 @@ internal sealed class RandomHttpPlayer : IDisposable
         ("place-building", 3), ("upgrade-building", 3), ("assign-workers", 3), ("start-research", 2), ("place-roads", 1),
         ("upgrade-roads", 1), ("remove-roads", 1), ("start-trip", 4), ("set-route", 1), ("reenergize-couriers", 1),
         ("cancel-delivery", 1), ("set-paused", 1), ("claim-goal-reward", 1),
-        ("fulfil-order", 3), ("dismiss-order", 1),
+        ("fulfil-order", 3), ("dismiss-order", 1), ("rename-city", 1), ("move-building", 1), ("demolish-building", 1),
+        ("place-decoration", 1), ("put-away-decoration", 1), ("cancel-research", 1),
     ];
 
     /// <summary>How many times an opening step is sent before the opening moves on without it (the clock moves between tries).</summary>
@@ -230,8 +232,37 @@ internal sealed class RandomHttpPlayer : IDisposable
             "claim-goal-reward" => new { requestId, goalId = GoalId() },
             "fulfil-order" => FulfilOrder(requestId),
             "dismiss-order" => DismissOrder(requestId),
+            "rename-city" => new { requestId, name = Pick(["Ashby", "Newford", "Lea Mill", "Old Ford"]) },
+            "move-building" => new { requestId, buildingId = BuildingId(), x = Coordinate(), y = Coordinate() },
+            "demolish-building" => new { requestId, buildingId = BuildingId(), confirmLoss = _random.Next(2) == 0 },
+            "place-decoration" => new { requestId, decorationId = OwnedDecoration(), x = Coordinate(), y = Coordinate() },
+            "put-away-decoration" => PutAwayDecoration(requestId),
+            "cancel-research" => new { requestId, researchId = _city["city"]!["research"]!["activeId"]?.GetValue<string>() ?? Pick(_content.Research) },
             _ => throw new ArgumentOutOfRangeException(nameof(command), command, "Not a command of the list."),
         };
+    }
+
+    /// <summary>A decoration the last snapshot says the city owns and has not placed (M1-06), or <c>well</c> while it owns none (refused).</summary>
+    /// <returns>The decoration id.</returns>
+    private string OwnedDecoration()
+    {
+        string[] owned = [.. _city["city"]!["decorations"]!.AsObject().Select(pair => pair.Key)];
+        return owned.Length == 0 ? "well" : Pick(owned);
+    }
+
+    /// <summary>A put-away-decoration body (M1-06): the tile of a decoration the last snapshot shows placed, or (4,4) while none is (refused).</summary>
+    /// <param name="requestId">The request id.</param>
+    /// <returns>The body.</returns>
+    private object PutAwayDecoration(Guid requestId)
+    {
+        JsonNode[] placed = [.. _city["city"]!["placedDecorations"]!.AsArray().Select(decoration => decoration!)];
+        if (placed.Length == 0)
+        {
+            return new { requestId, x = 4, y = 4 };
+        }
+
+        JsonNode tile = placed[_random.Next(placed.Length)];
+        return new { requestId, x = tile["x"]!.GetValue<int>(), y = tile["y"]!.GetValue<int>() };
     }
 
     /// <summary>
@@ -464,6 +495,10 @@ internal sealed class RandomHttpPlayer : IDisposable
         });
         yield return ("upgrade-building", requestId => new { requestId, buildingId = 1 });
         yield return ("assign-workers", requestId => new { requestId, buildingId = 5, workers = 0 });
+
+        // A random cancel rarely finds a research running, so the opening changes its mind once (M1-06): start Sharp Axes, then cancel it.
+        yield return ("start-research", requestId => new { requestId, researchId = "sharp_axes" });
+        yield return ("cancel-research", requestId => new { requestId, researchId = "sharp_axes" });
     }
 
     /// <summary>An opening step that places a building.</summary>

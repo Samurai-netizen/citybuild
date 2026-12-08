@@ -11,11 +11,12 @@ namespace CityBuilder.Simulation.Content
     public sealed class TownNameDefinition
     {
         /// <summary>Creates the rules from values the shape phase has read.</summary>
-        internal TownNameDefinition(int minLength, int maxLength, IReadOnlyList<string> deny)
+        internal TownNameDefinition(int minLength, int maxLength, IReadOnlyList<string> deny, string defaultName)
         {
             MinLength = minLength;
             MaxLength = maxLength;
             Deny = deny ?? throw new ArgumentNullException(nameof(deny));
+            DefaultName = defaultName ?? throw new ArgumentNullException(nameof(defaultName));
         }
 
         /// <summary>The fewest characters (UTF-16 code units) of a name, at least 1.</summary>
@@ -26,5 +27,8 @@ namespace CityBuilder.Simulation.Content
 
         /// <summary>Words, in lower case, that no name may contain in any case; in content order.</summary>
         public IReadOnlyList<string> Deny { get; }
+
+        /// <summary>The name a town has until its player names it (M1-06 decision 9); it passes these rules.</summary>
+        public string DefaultName { get; }
     }
 }

@@ -26,6 +26,12 @@ In the order the server maps them. "Bearer" means the request sends the access t
 | POST | `/api/v1/commands/claim-goal-reward` | Bearer | [ClaimGoalRewardRequest](#claimgoalrewardrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/fulfil-order` | Bearer | [FulfilOrderRequest](#fulfilorderrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/dismiss-order` | Bearer | [DismissOrderRequest](#dismissorderrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
+| POST | `/api/v1/commands/rename-city` | Bearer | [RenameCityRequest](#renamecityrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
+| POST | `/api/v1/commands/move-building` | Bearer | [MoveBuildingRequest](#movebuildingrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
+| POST | `/api/v1/commands/demolish-building` | Bearer | [DemolishBuildingRequest](#demolishbuildingrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
+| POST | `/api/v1/commands/place-decoration` | Bearer | [PlaceDecorationRequest](#placedecorationrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
+| POST | `/api/v1/commands/put-away-decoration` | Bearer | [PutAwayDecorationRequest](#putawaydecorationrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
+| POST | `/api/v1/commands/cancel-research` | Bearer | [CancelResearchRequest](#cancelresearchrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 
 ## Schemas
 
@@ -47,6 +53,13 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `stationId` | `int32` | yes | no |
 | `slot` | `int32` | yes | no |
 | `lineId` | `int32` | yes | yes |
+
+### CancelResearchRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `requestId` | `uuid` | yes | no |
+| `researchId` | `string` | yes | yes |
 
 ### CitySnapshot
 
@@ -280,6 +293,7 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `decorations` | [ContentDecoration](#contentdecoration)[] | yes | no |
 | `chapters` | [ContentChapter](#contentchapter)[] | yes | no |
 | `orders` | [ContentOrders](#contentorders) | yes | yes |
+| `townName` | [ContentTownName](#contenttownname) | yes | yes |
 
 ### ContentRoadLevel
 
@@ -310,6 +324,8 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `maxStopActions` | `int32` | yes | no |
 | `maxDeliveryLines` | `int32` | yes | no |
 | `routeBuilding` | `string` | yes | yes |
+| `demolishRefundPermille` | `int32` | yes | no |
+| `cancelResearchRefundPermille` | `int32` | yes | no |
 | `timeScale` | `int32` | yes | no |
 
 ### ContentStartingCity
@@ -318,6 +334,23 @@ The request and response bodies. The document types numbers as `integer` or `str
 |---|---|---|---|
 | `era` | `int32` | yes | no |
 | `purse` | `int64` | yes | no |
+
+### ContentTownName
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `minLength` | `int32` | yes | no |
+| `maxLength` | `int32` | yes | no |
+| `deny` | `string`[] | yes | no |
+| `defaultName` | `string` | yes | no |
+
+### DemolishBuildingRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `requestId` | `uuid` | yes | no |
+| `buildingId` | `int32` | yes | no |
+| `confirmLoss` | `boolean` | yes | no |
 
 ### DevLoginRequest
 
@@ -349,6 +382,15 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `slot` | `int32` | yes | yes |
 | `orderNumber` | `int64` | yes | no |
 
+### MoveBuildingRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `requestId` | `uuid` | yes | no |
+| `buildingId` | `int32` | yes | no |
+| `x` | `int32` | yes | no |
+| `y` | `int32` | yes | no |
+
 ### PlaceBuildingRequest
 
 | Property | Type | Required | Null |
@@ -358,11 +400,35 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `x` | `int32` | yes | no |
 | `y` | `int32` | yes | no |
 
+### PlaceDecorationRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `requestId` | `uuid` | yes | no |
+| `decorationId` | `string` | yes | yes |
+| `x` | `int32` | yes | no |
+| `y` | `int32` | yes | no |
+
+### PutAwayDecorationRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `requestId` | `uuid` | yes | no |
+| `x` | `int32` | yes | no |
+| `y` | `int32` | yes | no |
+
 ### ReenergizeCouriersRequest
 
 | Property | Type | Required | Null |
 |---|---|---|---|
 | `requestId` | `uuid` | yes | no |
+
+### RenameCityRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `requestId` | `uuid` | yes | no |
+| `name` | `string` | yes | yes |
 
 ### RoadTilesRequest
 
@@ -467,6 +533,8 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `chronicle` | [SnapshotChronicle](#snapshotchronicle) | yes | no |
 | `decorations` | map of `int64` | yes | no |
 | `orders` | [SnapshotOrders](#snapshotorders) | yes | no |
+| `townName` | `string` | yes | yes |
+| `placedDecorations` | [SnapshotPlacedDecoration](#snapshotplaceddecoration)[] | yes | no |
 
 ### SnapshotCourier
 
@@ -541,6 +609,14 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `caravan` | [SnapshotOrder](#snapshotorder) | yes | yes |
 | `nextCaravanAt` | `int64` | yes | yes |
 | `caravansArrived` | `int64` | yes | no |
+
+### SnapshotPlacedDecoration
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `id` | `string` | yes | no |
+| `x` | `int32` | yes | no |
+| `y` | `int32` | yes | no |
 
 ### SnapshotResearch
 

@@ -480,19 +480,24 @@ namespace CityBuilder.Simulation.Rules
         }
 
         /// <summary>
-        /// Marks the town named (M1-06; <c>22</c> → Ownership), for the Chronicle's <c>townNamed</c> goal. The name itself is the server's
-        /// (checked by <see cref="TownNameRules.Check"/>); naming it again is Ok and changes nothing here.
+        /// Names the town (M1-06; <c>22</c> → Ownership): keeps the name in the city and marks it named for the Chronicle's <c>townNamed</c>
+        /// goal. The name must pass <see cref="TownNameRules.Check(GameContent, string)"/> (the server refuses a bad one before the lock);
+        /// naming it again replaces the name. Costs nothing.
         /// </summary>
         /// <param name="city">The city.</param>
-        /// <returns>Always Ok.</returns>
-        /// <exception cref="ArgumentNullException"><paramref name="city"/> is null.</exception>
-        public static MutationResult NameTown(CityState city)
+        /// <param name="content">The game content, for the town-name rules.</param>
+        /// <param name="name">The new name, as given (nothing is trimmed).</param>
+        /// <returns>Ok, or <see cref="MutationErrorCode.InvalidArgument"/> for a name the rules refuse.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="city"/> or <paramref name="content"/> is null.</exception>
+        public static MutationResult NameTown(CityState city, GameContent content, string? name)
         {
-            if (city is null)
+            RequireArguments(city, content);
+            if (TownNameRules.Check(content, name).HasValue)
             {
-                throw new ArgumentNullException(nameof(city));
+                return MutationResult.Rejected(MutationErrorCode.InvalidArgument);
             }
 
+            city.Rename(name!);
             city.Chronicle.NameTown();
             return MutationResult.Ok;
         }

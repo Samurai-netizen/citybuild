@@ -23,6 +23,7 @@ namespace CityBuilder.Infrastructure.Persistence.Mapping;
 /// <param name="decorations">The <c>city_decorations</c> rows (M1-04); null for none.</param>
 /// <param name="orders">The <c>city_orders</c> rows (M1-05); null for none.</param>
 /// <param name="orderGoods">The <c>city_order_goods</c> rows (M1-05); null for none.</param>
+/// <param name="placedDecorations">The <c>city_placed_decorations</c> rows (M1-06); null for none.</param>
 public sealed class CityRows(
     CityRow city,
     IReadOnlyList<CityBuildingRow> buildings,
@@ -40,7 +41,8 @@ public sealed class CityRows(
     IReadOnlyList<CityChronicleCounterRow>? chronicleCounters = null,
     IReadOnlyList<CityDecorationRow>? decorations = null,
     IReadOnlyList<CityOrderRow>? orders = null,
-    IReadOnlyList<CityOrderGoodRow>? orderGoods = null)
+    IReadOnlyList<CityOrderGoodRow>? orderGoods = null,
+    IReadOnlyList<CityPlacedDecorationRow>? placedDecorations = null)
 {
     /// <summary>The <c>cities</c> row.</summary>
     public CityRow City { get; } = city ?? throw new ArgumentNullException(nameof(city));
@@ -92,4 +94,7 @@ public sealed class CityRows(
 
     /// <summary>The <c>city_order_goods</c> rows.</summary>
     public IReadOnlyList<CityOrderGoodRow> OrderGoods { get; } = orderGoods ?? [];
+
+    /// <summary>The <c>city_placed_decorations</c> rows.</summary>
+    public IReadOnlyList<CityPlacedDecorationRow> PlacedDecorations { get; } = placedDecorations ?? [];
 }

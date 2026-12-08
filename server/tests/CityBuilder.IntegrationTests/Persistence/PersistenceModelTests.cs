@@ -27,7 +27,7 @@ public sealed partial class PersistenceModelTests
             ("purse", "bigint", false),
             ("next_trip_id", "integer", false), ("next_line_id", "integer", false), ("next_queued_order", "integer", false),
             ("chronicle_chapter", "smallint", false), ("orders_fulfilled", "bigint", false), ("caravans_fulfilled", "bigint", false),
-            ("town_named", "boolean", false), ("order_seed", "bigint", false), ("clock_origin_unix", "bigint", false),
+            ("town_named", "boolean", false), ("town_name", "character varying(40)", true), ("order_seed", "bigint", false), ("clock_origin_unix", "bigint", false),
             ("orders_open", "boolean", false), ("next_order_number", "bigint", false), ("next_caravan_at", "bigint", true),
             ("caravans_arrived", "bigint", false), ("research_id", "text", true),
             ("research_started_at", "bigint", true), ("research_ends_at", "bigint", true), ("state_version", "bigint", false),
@@ -78,6 +78,7 @@ public sealed partial class PersistenceModelTests
         ["city_goals"] = [("city_id", "uuid", false), ("goal_id", "text", false), ("completed_at", "bigint", false), ("claimed_at", "bigint", true)],
         ["city_chronicle_counters"] = [("city_id", "uuid", false), ("item_id", "text", false), ("produced", "bigint", false), ("baseline", "bigint", false)],
         ["city_decorations"] = [("city_id", "uuid", false), ("decoration_id", "text", false), ("count", "bigint", false)],
+        ["city_placed_decorations"] = [("city_id", "uuid", false), ("x", "smallint", false), ("y", "smallint", false), ("decoration_id", "text", false)],
         ["city_orders"] =
         [
             ("city_id", "uuid", false), ("slot", "smallint", false), ("order_number", "bigint", true), ("merchant_id", "text", true),
@@ -167,6 +168,7 @@ public sealed partial class PersistenceModelTests
     [InlineData("city_goals", "city_id,goal_id")]
     [InlineData("city_chronicle_counters", "city_id,item_id")]
     [InlineData("city_decorations", "city_id,decoration_id")]
+    [InlineData("city_placed_decorations", "city_id,x,y")]
     [InlineData("city_orders", "city_id,slot")]
     [InlineData("city_order_goods", "city_id,slot,item_id")]
     [InlineData("command_receipts", "player_id,request_id")]
@@ -253,6 +255,7 @@ public sealed partial class PersistenceModelTests
                 ("city_orders", "ck_city_orders_decoration", "decoration_id is null or slot = -1"),
                 ("city_orders", "ck_city_orders_held", "(refill_at is null and order_number >= 1 and merchant_id is not null and price >= 0 and created_at >= 0) or (slot >= 0 and refill_at >= 0 and order_number is null and merchant_id is null and price is null and created_at is null and decoration_id is null)"),
                 ("city_orders", "ck_city_orders_slot", "slot >= -1"),
+                ("city_placed_decorations", "ck_city_placed_decorations_tile", "x >= 0 AND y >= 0"),
                 ("city_project_needs", "ck_city_project_needs_quantity", "quantity > 0"),
                 ("city_research_needs", "ck_city_research_needs_quantity", "quantity > 0"),
                 ("city_roads", "ck_city_roads_kind", "kind in ('road', 'bridge') and (kind = 'road' or level = 1)"),
@@ -293,6 +296,7 @@ public sealed partial class PersistenceModelTests
                 ("city_goals", "fk_city_goals_cities_city_id", "city_id", "cities", ReferentialAction.Cascade),
                 ("city_order_goods", "fk_city_order_goods_city_orders_slot", "city_id,slot", "city_orders", ReferentialAction.Cascade),
                 ("city_orders", "fk_city_orders_cities_city_id", "city_id", "cities", ReferentialAction.Cascade),
+                ("city_placed_decorations", "fk_city_placed_decorations_cities_city_id", "city_id", "cities", ReferentialAction.Cascade),
                 ("city_project_needs", "fk_city_project_needs_city_buildings_building_id", "city_id,building_id", "city_buildings", ReferentialAction.Cascade),
                 ("city_research", "fk_city_research_cities_city_id", "city_id", "cities", ReferentialAction.Cascade),
                 ("city_research_needs", "fk_city_research_needs_cities_city_id", "city_id", "cities", ReferentialAction.Cascade),

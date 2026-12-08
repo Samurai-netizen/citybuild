@@ -24,7 +24,15 @@ namespace CityBuilder.Simulation.Rules
                 throw new ArgumentNullException(nameof(content));
             }
 
-            TownNameDefinition? rules = content.TownName;
+            return Check(content.TownName, name);
+        }
+
+        /// <summary>The first rule the name breaks under these rules, or null when it passes; the content check of the default name uses it.</summary>
+        /// <param name="rules">The town-name rules; null when the content has none.</param>
+        /// <param name="name">The proposed name; null counts as empty.</param>
+        /// <returns>As <see cref="Check(GameContent, string)"/>.</returns>
+        public static TownNameError? Check(TownNameDefinition? rules, string? name)
+        {
             if (rules is null)
             {
                 return TownNameError.Unavailable;

@@ -28,7 +28,7 @@ public sealed class MigrationDatabaseTests(PostgresServer server) : PostgresTest
     private static readonly string[] _tables =
     [
         "__EFMigrationsHistory", "cities", "city_buildings", "city_chronicle_counters", "city_courier_loads", "city_couriers", "city_decorations",
-        "city_delivery_lines", "city_goals", "city_order_goods", "city_orders", "city_project_needs", "city_research", "city_research_needs", "city_roads",
+        "city_delivery_lines", "city_goals", "city_order_goods", "city_orders", "city_placed_decorations", "city_project_needs", "city_research", "city_research_needs", "city_roads",
         "city_route_actions", "city_stores", "city_trips", "command_receipts", "ledger_entries", "player_events", "players",
     ];
 

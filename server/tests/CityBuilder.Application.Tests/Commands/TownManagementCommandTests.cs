@@ -46,7 +46,7 @@ public sealed class TownManagementCommandTests
         Assert.Equal(shapeError, shape is not null);
         if (!shapeError)
         {
-            string? onContent = command.ValidateOnContent(Content);
+            string? onContent = command.ValidateOnContent(SettleFixture.Content);
             Assert.Equal(contentError is null, onContent is null);
             if (contentError is not null)
             {
@@ -65,17 +65,17 @@ public sealed class TownManagementCommandTests
     {
         Assert.NotNull(new MoveBuildingCommand(_requestId, 0, 1, 1).ValidateShape());
         Assert.NotNull(new MoveBuildingCommand(_requestId, 3, -1, 1).ValidateShape());
-        Assert.NotNull(new MoveBuildingCommand(_requestId, 3, 4, 1).ValidateOnContent(Content));
+        Assert.NotNull(new MoveBuildingCommand(_requestId, 3, 4, 1).ValidateOnContent(SettleFixture.Content));
         Assert.Null(new MoveBuildingCommand(_requestId, 3, 3, 3).ValidateShape());
-        Assert.Null(new MoveBuildingCommand(_requestId, 3, 3, 3).ValidateOnContent(Content));
+        Assert.Null(new MoveBuildingCommand(_requestId, 3, 3, 3).ValidateOnContent(SettleFixture.Content));
         Assert.NotNull(new DemolishBuildingCommand(_requestId, 0, false).ValidateShape());
         Assert.Null(new DemolishBuildingCommand(_requestId, 1, false).ValidateShape());
         Assert.NotNull(new PlaceDecorationCommand(_requestId, "Lamp!", 1, 1).ValidateShape());
         Assert.NotNull(new PlaceDecorationCommand(_requestId, "lamp", 1, -1).ValidateShape());
-        Assert.NotNull(new PlaceDecorationCommand(_requestId, "lamp", 1, 4).ValidateOnContent(Content));
+        Assert.NotNull(new PlaceDecorationCommand(_requestId, "lamp", 1, 4).ValidateOnContent(SettleFixture.Content));
         Assert.Null(new PlaceDecorationCommand(_requestId, "lamp", 1, 1).ValidateShape());
         Assert.NotNull(new PutAwayDecorationCommand(_requestId, -1, 0).ValidateShape());
-        Assert.NotNull(new PutAwayDecorationCommand(_requestId, 0, 4).ValidateOnContent(Content));
+        Assert.NotNull(new PutAwayDecorationCommand(_requestId, 0, 4).ValidateOnContent(SettleFixture.Content));
         Assert.NotNull(new CancelResearchCommand(_requestId, "Forestry").ValidateShape());
         Assert.Null(new CancelResearchCommand(_requestId, "forestry").ValidateShape());
     }

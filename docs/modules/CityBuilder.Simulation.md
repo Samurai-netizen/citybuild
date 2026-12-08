@@ -199,12 +199,13 @@ table. Decisions: build log `docs/build-log/2026/2026-10-19-06-M0-16.md`, decisi
 
 ### Town management (M1-06)
 - **Content:** `GameRules.DemolishRefundPermille`, `.CancelResearchRefundPermille` (0 when left out), `BuildingDefinition.Demolishable`,
-  `GameContent.TownName` (`TownNameDefinition`: `MinLength`, `MaxLength`, `Deny`; null without the `townName` section). Content rule 19.
+  `GameContent.TownName` (`TownNameDefinition`: `MinLength`, `MaxLength`, `Deny`, `DefaultName`; null without the `townName` section). Content rule 19.
 - **State:** `CityState.PlacedDecorations` (`PlacedDecoration`: id, tile; one per tile), `TryGetDecorationAt`, `TileContent.Decoration`;
-  `Building.X`/`Y` change with a move; `ChronicleState.TownNamed` is set by `NameTown`.
+  `Building.X`/`Y` change with a move; `CityState.TownName` (null until named; never read by the engine, kept so it is saved with the
+  city) and `ChronicleState.TownNamed` are set by `NameTown`.
 - **Rules:** `CityRules.MoveBuilding`, `.DemolishBuilding` (its preview and effect in `Rules.Demolition`, `DemolitionPreview` for the
   client's confirmation), `.CancelResearch`, `.NameTown`; `DecorationRules.PlaceDecoration`, `.PutAwayDecoration`; `TownNameRules.Check`
-  (`TownNameError`), the same on the server and in the client. A placed decoration is crossed like a building (`Map.PathFinder`).
+  (`TownNameError`; an overload takes the `TownNameDefinition`, for the content check of the default name), the same on the server and in the client. A placed decoration is crossed like a building (`Map.PathFinder`).
 
 ## Rules and invariants
 `.claude/rules/simulation.md` is the binding list (integers only, `CeilDiv` for durations, no `DateTime` or randomness, no iteration

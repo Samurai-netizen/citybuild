@@ -3,13 +3,12 @@ using CityBuilder.Simulation.Content.Data;
 using CityBuilder.Simulation.Rules;
 using CityBuilder.Simulation.State;
 using CityBuilder.Simulation.Tests.Content;
-using CityBuilder.Simulation.Tests.State;
 using static CityBuilder.Simulation.Tests.State.CityFixture;
 
 namespace CityBuilder.Simulation.Tests.Rules;
 
 /// <summary>
-/// The town's name (M1-06; <c>22</c> → Ownership): <see cref="TownNameRules.Check"/> applies the content's length and deny list and the
+/// The town's name (M1-06; <c>22</c> → Ownership): <see cref="TownNameRules.Check(GameContent, string)"/> applies the content's length and deny list and the
 /// character rule, the same on the server and in the client; <see cref="CityRules.NameTown"/> marks the town named for the Chronicle. The
 /// fixture's Chronicle content allows 3 to 12 characters and denies <c>admin</c>.
 /// </summary>

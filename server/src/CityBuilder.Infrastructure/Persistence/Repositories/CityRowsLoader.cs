@@ -36,7 +36,8 @@ internal static class CityRowsLoader
             await Of(db.CityChronicleCounters).Where(row => row.CityId == cityId).ToListAsync(cancellationToken),
             await Of(db.CityDecorations).Where(row => row.CityId == cityId).ToListAsync(cancellationToken),
             await Of(db.CityOrders).Where(row => row.CityId == cityId).ToListAsync(cancellationToken),
-            await Of(db.CityOrderGoods).Where(row => row.CityId == cityId).ToListAsync(cancellationToken));
+            await Of(db.CityOrderGoods).Where(row => row.CityId == cityId).ToListAsync(cancellationToken),
+            await Of(db.CityPlacedDecorations).Where(row => row.CityId == cityId).ToListAsync(cancellationToken));
 
         // The table as a query, tracked or not.
         IQueryable<TRow> Of<TRow>(DbSet<TRow> rows)

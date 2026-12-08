@@ -14,5 +14,8 @@ namespace CityBuilder.Simulation.Content.Data
 
         /// <summary>Required (may be empty). Words no name may contain, in any case; each lower case and not empty.</summary>
         public List<string?>? Deny { get; set; }
+
+        /// <summary>Required. The name a town has until its player names it; it must pass the rules above.</summary>
+        public string? DefaultName { get; set; }
     }
 }

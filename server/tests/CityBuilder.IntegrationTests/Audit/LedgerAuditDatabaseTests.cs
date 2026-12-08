@@ -28,7 +28,7 @@ public sealed class LedgerAuditDatabaseTests(PostgresServer server) : PostgresTe
     private static readonly string[] _reachedReasons =
     [
         "STARTING_GRANT", "COST_PLACE", "COST_UPGRADE", "COST_RESEARCH", "COST_ROAD", "SETTLEMENT_PRODUCED", "SETTLEMENT_CONSUMED",
-        "SETTLEMENT_DELIVERED", "REWARD_GOAL", "ORDER_GOODS", "ORDER_PAYMENT",
+        "SETTLEMENT_DELIVERED", "REWARD_GOAL", "ORDER_GOODS", "ORDER_PAYMENT", "REFUND_DEMOLISH", "REFUND_RESEARCH",
     ];
 
     /// <summary>How many turns each player plays.</summary>
@@ -67,18 +67,18 @@ public sealed class LedgerAuditDatabaseTests(PostgresServer server) : PostgresTe
 
             Assert.Equal(_seeds.Length, report.CitiesAudited);
             Assert.True(report.IsClean, string.Join(Environment.NewLine, report.Mismatches));
-            await using (var db = Database.CreateContext())
-            {
-                string[] reasons = await db.LedgerEntries.Select(row => row.Reason).Distinct().ToArrayAsync(TestContext.Current.CancellationToken);
-                string[] missing = [.. _reachedReasons.Except(reasons)];
-                Assert.True(missing.Length == 0, $"The game wrote no {string.Join(", ", missing)} row.");
-            }
-
             foreach (string command in RandomHttpPlayer.Commands)
             {
                 string refusals = string.Join(", ", players.SelectMany(player => player.Refused).Where(refusal => refusal.Key.Command == command)
                     .GroupBy(refusal => refusal.Key.Code).Select(group => $"{group.Key} {group.Sum(refusal => refusal.Value)}"));
                 Assert.True(players.Sum(player => player.Succeeded[command]) > 0, $"{command} never succeeded (refused: {refusals}).");
+            }
+
+            await using (var db = Database.CreateContext())
+            {
+                string[] reasons = await db.LedgerEntries.Select(row => row.Reason).Distinct().ToArrayAsync(TestContext.Current.CancellationToken);
+                string[] missing = [.. _reachedReasons.Except(reasons)];
+                Assert.True(missing.Length == 0, $"The game wrote no {string.Join(", ", missing)} row.");
             }
         }
         finally
