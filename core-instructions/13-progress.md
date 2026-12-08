@@ -7,12 +7,12 @@
 ## Resume point
 - **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** M1-06 town management · branch `task/M1-06-town-management` · log `docs/build-log/2026/2026-12-07-03-M1-06.md`
-- **Part / step:** B (server) all but the five-chapter HTTP player, saved; then C (client) of A–C
-- **Last completed:** M1-06 part B server: six town commands, endpoints, codes, ledger reasons, snapshot/content fields, migration
-  `AddTownManagement`, 05/06/07 (app 419, int 1189, int-db 373 green).
-- **Next step:** the scripted player that finishes Chronicle chapters 1–5 over HTTP (test list in the build log, Session 2): extend
-  `EndToEnd/CharterPlayer` with the missing acts. Then part C. Client fixtures still pin content `era1-4` (part C regenerates them).
-  The full `quality.sh` runs at this task's finish.
+- **Part / step:** C (client) of A–C, not started; A and B checkpointed
+- **Last completed:** M1-06 part B: six town commands over HTTP, migration `AddTownManagement`, the charter player finishing chapters 1–5
+  over HTTP (`487c8856`; sim 1916, app 419, int 1193, int-db 373 green).
+- **Next step:** part C, tests first: the EditMode test list in the build log (Session 2). Client fixtures still pin content `era1-4`
+  (regenerate for `era1-5`). Import the AR-M1-06 models from `docs/assets/ready-assets/AR-M1-06-models`. The full `quality.sh` runs at
+  this task's finish.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
