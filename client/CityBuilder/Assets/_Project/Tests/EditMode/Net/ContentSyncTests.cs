@@ -25,7 +25,7 @@ namespace CityBuilder.Client.Tests.EditMode.Net
         private const string HeldVersion = "mvp-2";
 
         /// <summary>The content version of <c>content.json</c>, recorded from the Era I server (M1-02; again with the Chronicle, M1-04); the tests give it the version they need.</summary>
-        private const string FixtureContentVersion = "era1-4";
+        private const string FixtureContentVersion = "era1-5";
 
         /// <summary>The version the server moves to in these tests.</summary>
         private const string NewVersion = "mvp-3";

@@ -95,6 +95,23 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Hud
             Assert.That(new HudModel(_content, city, ConnectionState.Connected).BuildersText, Is.EqualTo("2 / 2 · 1 queued"));
         }
 
+        /// <summary>
+        /// The HUD names the town (M1-06): the city's name from the snapshot, else the content's default; a rename in the next snapshot
+        /// changes it and says so.
+        /// </summary>
+        [Test]
+        public void TownName_IsTheCitysElseTheDefault()
+        {
+            var model = new HudModel(_content, new CityState(0, 1, 1, 500, new Building[0], new ResearchId[0], null), ConnectionState.Connected);
+            Assert.That(model.TownName, Is.EqualTo("Newford"));
+            int changed = 0;
+            model.Changed += () => changed++;
+
+            model.Update(new CityState(0, 1, 1, 500, new Building[0], new ResearchId[0], null, townName: "Ashby on Lea"), ConnectionState.Connected);
+
+            Assert.That((model.TownName, changed), Is.EqualTo(("Ashby on Lea", 1)));
+        }
+
         /// <summary>The era badge is the era's name from the content.</summary>
         [Test]
         public void EraName_IsFromTheContent()

@@ -1,0 +1,1 @@
+{"type":"urn:citybuilder:error:decoration-not-owned","title":"Decoration not owned","status":422,"detail":"Every decoration of this kind you own is already placed.","code":"DECORATION_NOT_OWNED","requestId":"3c9f2849-6a84-49e3-a0de-59b923ddae05","traceId":"00-070283a9fb7e7bbee075606f45c92747-afe8dee3329998a3-00"}

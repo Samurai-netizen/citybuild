@@ -1,0 +1,1 @@
+{"type":"urn:citybuilder:error:research-not-running","title":"Research not running","status":409,"detail":"This research is not running.","code":"RESEARCH_NOT_RUNNING","requestId":"f5a977fc-a517-450b-867b-3a14a707a288","traceId":"00-8cfb8107ca0406dd4667956a8af0ea88-2a97afc350c6d5ff-00"}

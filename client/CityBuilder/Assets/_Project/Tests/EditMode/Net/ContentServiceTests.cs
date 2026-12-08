@@ -82,7 +82,7 @@ namespace CityBuilder.Client.Tests.EditMode.Net
 
             GameContent content = (await _service.LoadAsync(CancellationToken.None)).Content!;
 
-            Assert.That(content.ContentVersion, Is.EqualTo("era1-4"));
+            Assert.That(content.ContentVersion, Is.EqualTo("era1-5"));
             Assert.That((content.Rules.GridWidth, content.Rules.GridHeight), Is.EqualTo((18, 14)));
             Assert.That(content.Rules.BuilderSlots, Is.EqualTo(2));
             Assert.That(content.Rules.TripCarryLimit, Is.EqualTo(10L));

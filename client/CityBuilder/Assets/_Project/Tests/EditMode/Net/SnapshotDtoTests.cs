@@ -359,6 +359,48 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             Assert.That(_json.Deserialize<CitySnapshotDto>(Fixtures.Read("snapshot-command-place-roads.json")).City.Orders, Is.Null);
         }
 
+        /// <summary>
+        /// A rename's answer (M1-06) shows the new town name and no placed decorations; a move's shows the building on its new tile; a
+        /// demolish's has no building left and half the house's 50 coins back in the purse (<c>demolishRefundPermille</c> 500).
+        /// </summary>
+        [Test]
+        public void TownCommands_ShowTheNameTheNewTileAndTheRefund()
+        {
+            CitySnapshotDto renamed = _json.Deserialize<CitySnapshotDto>(Fixtures.Read("snapshot-command-rename-city.json"));
+            CitySnapshotDto moved = _json.Deserialize<CitySnapshotDto>(Fixtures.Read("snapshot-command-move-building.json"));
+            CitySnapshotDto demolished = _json.Deserialize<CitySnapshotDto>(Fixtures.Read("snapshot-command-demolish-building.json"));
+
+            Assert.That((renamed.City.TownName, renamed.City.PlacedDecorations!.Count), Is.EqualTo(("Ashby on Lea", 0)));
+            Assert.That((moved.City.Buildings[0].X, moved.City.Buildings[0].Y, moved.City.Purse), Is.EqualTo((6, 5, 950L)));
+            Assert.That((demolished.City.Buildings.Count, demolished.City.Purse), Is.EqualTo((0, 975L)));
+        }
+
+        /// <summary>Placed decorations (M1-06) read with their id and tile, in the server's order, and write back to the same text.</summary>
+        [Test]
+        public void PlacedDecorations_ReadAndWriteBackToTheSameJson()
+        {
+            const string empty = "\"placedDecorations\":[]";
+            const string two = "\"placedDecorations\":[{\"id\":\"well\",\"x\":2,\"y\":7},{\"id\":\"bench\",\"x\":3,\"y\":1}]";
+            string text = Fixtures.Read("snapshot-command-rename-city.json");
+            Assert.That(text, Does.Contain(empty), "the fixture changed: update this test");
+            string placed = text.Replace(empty, two);
+
+            CitySnapshotDto snapshot = _json.Deserialize<CitySnapshotDto>(placed);
+
+            List<SnapshotPlacedDecorationDto> decorations = snapshot.City.PlacedDecorations!;
+            Assert.That(decorations.ConvertAll(d => d.Id + "@" + d.X + "," + d.Y), Is.EqualTo(new[] { "well@2,7", "bench@3,1" }));
+            Assert.That(_json.Serialize(snapshot), Is.EqualTo(placed));
+        }
+
+        /// <summary>An answer from before M1-06 has no town name and no placed decorations: both read as <c>null</c>.</summary>
+        [Test]
+        public void AnAnswerBeforeTownManagement_HasNoTownNameOrPlacedDecorations()
+        {
+            CitySnapshotDto snapshot = _json.Deserialize<CitySnapshotDto>(Fixtures.Read("snapshot-command-dismiss-order.json"));
+
+            Assert.That((snapshot.City.TownName, snapshot.City.PlacedDecorations), Is.EqualTo(((string)null, (List<SnapshotPlacedDecorationDto>)null)));
+        }
+
         /// <summary>A phase the enum lacks fails the answer: a guess would show a wrong building state.</summary>
         [Test]
         public void AnUnknownPhase_IsRefused()
