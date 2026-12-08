@@ -54,19 +54,26 @@ namespace CityBuilder.Client.Net
         /// <summary>Which command it is.</summary>
         public CommandKind Kind { get; }
 
-        /// <summary>The building type of a place-building intent, the research of a start-research one, the item id of a start-trip one, or the goal of a claim-goal-reward one (M1-04); null for the others.</summary>
+        /// <summary>
+        /// The building type of a place-building intent, the research of a start-research or cancel-research one, the item id of a start-trip
+        /// one, the goal of a claim-goal-reward one (M1-04), the name of a rename-city one or the decoration of a place-decoration one (M1-06);
+        /// null for the others.
+        /// </summary>
         public string? ContentId { get; }
 
-        /// <summary>The tile's column of a place-building intent; 0 for the others.</summary>
+        /// <summary>The tile's column of a place-building, move-building, place-decoration or put-away-decoration intent; 0 for the others.</summary>
         public int X { get; }
 
-        /// <summary>The tile's row of a place-building intent; 0 for the others.</summary>
+        /// <summary>The tile's row of a place-building, move-building, place-decoration or put-away-decoration intent; 0 for the others.</summary>
         public int Y { get; }
 
-        /// <summary>The building of an upgrade or assign-workers intent, the source building of a start-trip intent, or the Trading Post of a fulfil-order one (M1-05); 0 for the others.</summary>
+        /// <summary>The building of an upgrade, assign-workers, move or demolish intent, the source building of a start-trip intent, or the Trading Post of a fulfil-order one (M1-05); 0 for the others.</summary>
         public int BuildingId { get; }
 
-        /// <summary>The absolute worker target of an assign-workers intent, 1 or 0 for a set-paused one (<see cref="Paused"/>); 0 for the others.</summary>
+        /// <summary>
+        /// The absolute worker target of an assign-workers intent, 1 or 0 for a set-paused one (<see cref="Paused"/>) or a demolish one
+        /// (<see cref="ConfirmLoss"/>); 0 for the others.
+        /// </summary>
         public int Workers { get; }
 
         /// <summary>The target building of a start-trip intent; 0 for the others.</summary>
@@ -212,6 +219,51 @@ namespace CityBuilder.Client.Net
             return new CommandIntent(CommandKind.DismissOrder, null, 0, 0, 0, 0, slot: RequireSlot(slot), orderNumber: RequireOrderNumber(orderNumber));
         }
 
+        /// <summary>Name the town <paramref name="name"/>, as typed (M1-06); the name field checks the rules before this is made.</summary>
+        /// <exception cref="ArgumentNullException"><paramref name="name"/> is null.</exception>
+        public static CommandIntent RenameCity(string name)
+        {
+            return new CommandIntent(CommandKind.RenameCity, name ?? throw new ArgumentNullException(nameof(name)), 0, 0, 0, 0);
+        }
+
+        /// <summary>Move the finished building <paramref name="buildingId"/> to the tile (<paramref name="x"/>, <paramref name="y"/>) (M1-06).</summary>
+        public static CommandIntent MoveBuilding(int buildingId, int x, int y)
+        {
+            return new CommandIntent(CommandKind.MoveBuilding, null, x, y, buildingId, 0);
+        }
+
+        /// <summary>
+        /// Demolish the building <paramref name="buildingId"/> (M1-06); <paramref name="confirmLoss"/> says the player accepted losing the goods
+        /// inside. The flag is kept in <see cref="Workers"/> as 1 or 0, so the two are different intents.
+        /// </summary>
+        public static CommandIntent DemolishBuilding(int buildingId, bool confirmLoss)
+        {
+            return new CommandIntent(CommandKind.DemolishBuilding, null, 0, 0, buildingId, confirmLoss ? 1 : 0);
+        }
+
+        /// <summary>Whether a demolish intent accepts losing the goods inside; false for the other kinds.</summary>
+        public bool ConfirmLoss => Kind == CommandKind.DemolishBuilding && Workers != 0;
+
+        /// <summary>Place an owned <paramref name="decorationId"/> on the tile (<paramref name="x"/>, <paramref name="y"/>) (M1-06).</summary>
+        /// <exception cref="ArgumentException">The decoration id is null or blank.</exception>
+        public static CommandIntent PlaceDecoration(string decorationId, int x, int y)
+        {
+            return new CommandIntent(CommandKind.PlaceDecoration, RequireId(decorationId, nameof(decorationId)), x, y, 0, 0);
+        }
+
+        /// <summary>Put the decoration on the tile (<paramref name="x"/>, <paramref name="y"/>) away (M1-06).</summary>
+        public static CommandIntent PutAwayDecoration(int x, int y)
+        {
+            return new CommandIntent(CommandKind.PutAwayDecoration, null, x, y, 0, 0);
+        }
+
+        /// <summary>Cancel the running research <paramref name="researchId"/> (M1-06).</summary>
+        /// <exception cref="ArgumentException">The research id is null or blank.</exception>
+        public static CommandIntent CancelResearch(string researchId)
+        {
+            return new CommandIntent(CommandKind.CancelResearch, RequireId(researchId, nameof(researchId)), 0, 0, 0, 0);
+        }
+
         /// <summary>Give every courier its full stamina again (CR-0008); it has no argument.</summary>
         public static CommandIntent ReenergizeCouriers()
         {
@@ -278,6 +330,18 @@ namespace CityBuilder.Client.Net
                     return "FulfilOrder(building " + BuildingId + ", " + (OrderSlot == null ? "caravan" : "slot " + Slot) + ", order " + OrderNumber + ")";
                 case CommandKind.DismissOrder:
                     return "DismissOrder(slot " + Slot + ", order " + OrderNumber + ")";
+                case CommandKind.RenameCity:
+                    return "RenameCity(" + ContentId + ")";
+                case CommandKind.MoveBuilding:
+                    return "MoveBuilding(building " + BuildingId + " to " + X + "," + Y + ")";
+                case CommandKind.DemolishBuilding:
+                    return "DemolishBuilding(building " + BuildingId + (ConfirmLoss ? ", loss confirmed)" : ")");
+                case CommandKind.PlaceDecoration:
+                    return "PlaceDecoration(" + ContentId + " at " + X + "," + Y + ")";
+                case CommandKind.PutAwayDecoration:
+                    return "PutAwayDecoration(" + X + "," + Y + ")";
+                case CommandKind.CancelResearch:
+                    return "CancelResearch(" + ContentId + ")";
                 default:
                     return "StartResearch(" + ContentId + ")";
             }
@@ -317,6 +381,18 @@ namespace CityBuilder.Client.Net
                     return api.FulfilOrderAsync(new FulfilOrderRequestDto(requestId, BuildingId, OrderSlot, OrderNumber), cancellationToken);
                 case CommandKind.DismissOrder:
                     return api.DismissOrderAsync(new DismissOrderRequestDto(requestId, Slot, OrderNumber), cancellationToken);
+                case CommandKind.RenameCity:
+                    return api.RenameCityAsync(new RenameCityRequestDto(requestId, ContentId!), cancellationToken);
+                case CommandKind.MoveBuilding:
+                    return api.MoveBuildingAsync(new MoveBuildingRequestDto(requestId, BuildingId, X, Y), cancellationToken);
+                case CommandKind.DemolishBuilding:
+                    return api.DemolishBuildingAsync(new DemolishBuildingRequestDto(requestId, BuildingId, ConfirmLoss), cancellationToken);
+                case CommandKind.PlaceDecoration:
+                    return api.PlaceDecorationAsync(new PlaceDecorationRequestDto(requestId, ContentId!, X, Y), cancellationToken);
+                case CommandKind.PutAwayDecoration:
+                    return api.PutAwayDecorationAsync(new PutAwayDecorationRequestDto(requestId, X, Y), cancellationToken);
+                case CommandKind.CancelResearch:
+                    return api.CancelResearchAsync(new CancelResearchRequestDto(requestId, ContentId!), cancellationToken);
                 default:
                     return api.StartResearchAsync(new StartResearchRequestDto(requestId, ContentId!), cancellationToken);
             }

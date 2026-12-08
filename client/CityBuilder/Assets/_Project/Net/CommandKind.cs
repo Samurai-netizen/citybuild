@@ -1,6 +1,6 @@
 namespace CityBuilder.Client.Net
 {
-    /// <summary>The commands of M0 a player can give (<c>05</c> Commands); one member for each <c>POST /commands/*</c> endpoint.</summary>
+    /// <summary>The commands a player can give (<c>05</c> Commands); one member for each <c>POST /commands/*</c> endpoint.</summary>
     public enum CommandKind
     {
         /// <summary><c>place-building</c>: build a type on a tile.</summary>
@@ -47,5 +47,23 @@ namespace CityBuilder.Client.Net
 
         /// <summary><c>dismiss-order</c>: send a board order away; its slot refills later (M1-05).</summary>
         DismissOrder,
+
+        /// <summary><c>rename-city</c>: give the town a name (M1-06).</summary>
+        RenameCity,
+
+        /// <summary><c>move-building</c>: move a finished building to another tile, free (M1-06).</summary>
+        MoveBuilding,
+
+        /// <summary><c>demolish-building</c>: take a building down for a share of its coins (M1-06).</summary>
+        DemolishBuilding,
+
+        /// <summary><c>place-decoration</c>: put an owned decoration on a tile (M1-06).</summary>
+        PlaceDecoration,
+
+        /// <summary><c>put-away-decoration</c>: take a placed decoration back to the owned ones (M1-06).</summary>
+        PutAwayDecoration,
+
+        /// <summary><c>cancel-research</c>: stop the running research for a share of its coins (M1-06).</summary>
+        CancelResearch,
     }
 }

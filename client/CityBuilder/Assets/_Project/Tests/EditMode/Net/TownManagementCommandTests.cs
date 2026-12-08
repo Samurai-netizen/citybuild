@@ -3,6 +3,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using CityBuilder.Client.Core;
 using CityBuilder.Client.Net;
 using CityBuilder.Client.Presentation.Feedback;
 using NUnit.Framework;
@@ -36,7 +37,7 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             Assert.That(json.Serialize(new CancelResearchRequestDto(RequestId, "trade_charter")), Is.EqualTo(Id + ",\"researchId\":\"trade_charter\"}"));
         }
 
-        /// <summary>Each intent posts to its own path with the token, and the client reads the snapshot that comes back.</summary>
+        /// <summary>Each intent, sent by the command sender, posts to its own path with the token, and the snapshot that comes back is taken.</summary>
         [TestCase("rename", "rename-city")]
         [TestCase("move", "move-building")]
         [TestCase("demolish", "demolish-building")]
@@ -48,9 +49,11 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             FakeTransport transport = new FakeTransport().Answer(200, Fixtures.Read("snapshot-command-rename-city.json"));
             ApiClient client = NewClient(transport);
 
-            ApiResult<CitySnapshotDto> result = await IntentOf(intentName).SendAsync(client, RequestId, CancellationToken.None);
+            var sender = new CommandSender(client, new ClientCityStore(() => 0), CommandPolicy.Default);
 
-            Assert.That(result.IsSuccess, Is.True);
+            CommandOutcome outcome = await sender.SendAsync(IntentOf(intentName), CancellationToken.None);
+
+            Assert.That(outcome.IsSuccess, Is.True, outcome.Error?.ToString());
             Assert.That(
                 (transport.Requests[0].Method, transport.Requests[0].Url, transport.Requests[0].AccessToken),
                 Is.EqualTo(("POST", "http://localhost:8080/api/v1/commands/" + path, "tok")));

@@ -70,5 +70,9 @@ namespace CityBuilder.Client.Net
         /// <summary>The merchant orders (M1-05); <c>null</c> when the answer has none (content without an order board), and then left out.</summary>
         [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
         public ContentOrdersDto? Orders { get; private set; }
+
+        /// <summary>The town-name rules (M1-06); <c>null</c> when the answer has none (no town can be named), and then left out.</summary>
+        [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
+        public ContentTownNameDto? TownName { get; private set; }
     }
 }

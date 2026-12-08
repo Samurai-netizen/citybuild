@@ -54,6 +54,15 @@ namespace CityBuilder.Client.Net
                 Decorations = response.Decorations?.ConvertAll(decoration => (DecorationData?)new DecorationData { Id = decoration.Id, Name = decoration.Name }),
                 Chapters = response.Chapters?.ConvertAll(chapter => (ChapterData?)ToData(chapter)),
                 Orders = response.Orders == null ? null : ToData(response.Orders),
+                TownName = response.TownName == null
+                    ? null
+                    : new TownNameData
+                    {
+                        MinLength = response.TownName.MinLength,
+                        MaxLength = response.TownName.MaxLength,
+                        Deny = response.TownName.Deny.ConvertAll(word => (string?)word),
+                        DefaultName = response.TownName.DefaultName,
+                    },
             };
         }
 
@@ -185,6 +194,8 @@ namespace CityBuilder.Client.Net
                 MaxStopActions = rules.MaxStopActions,
                 MaxDeliveryLines = rules.MaxDeliveryLines,
                 RouteBuilding = rules.RouteBuilding,
+                DemolishRefundPermille = rules.DemolishRefundPermille,
+                CancelResearchRefundPermille = rules.CancelResearchRefundPermille,
             };
         }
 
@@ -209,6 +220,7 @@ namespace CityBuilder.Client.Net
                 BuildSeconds = building.BuildSeconds,
                 BaseMaxLevel = building.BaseMaxLevel,
                 Site = SiteText(building.Site),
+                Demolishable = building.Demolishable,
                 Levels = building.Levels.ConvertAll(level => (BuildingLevelData?)ToData(level)),
             };
         }

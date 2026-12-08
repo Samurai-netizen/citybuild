@@ -92,5 +92,16 @@ namespace CityBuilder.Client.Net
         /// <summary>The city's order board and caravan (M1-05); <c>null</c> in an answer without it, and then left out.</summary>
         [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
         public SnapshotOrdersDto? Orders { get; private set; }
+
+        /// <summary>
+        /// The town's name (M1-06): the player's, else the content's default; <c>null</c> in an answer without it (or for content where no
+        /// town can be named), and then left out.
+        /// </summary>
+        [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
+        public string? TownName { get; private set; }
+
+        /// <summary>The decorations standing on the map, by column, then row (M1-06); <c>null</c> in an answer without the member, and then left out.</summary>
+        [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
+        public List<SnapshotPlacedDecorationDto>? PlacedDecorations { get; private set; }
     }
 }

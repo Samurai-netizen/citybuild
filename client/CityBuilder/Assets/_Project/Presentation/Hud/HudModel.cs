@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Town;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
 
@@ -40,9 +41,13 @@ namespace CityBuilder.Client.Presentation.Hud
             RestingText = RestingTextFor(city);
             Research = ResearchRingModel.Create(content, city);
             EraName = EraNameFor(content, city);
+            TownName = TownNameFieldModel.DisplayName(content, city);
             ConnectionText = ConnectionTextFor(connection);
             ConnectionLevel = ConnectionLevelFor(connection);
         }
+
+        /// <summary>The town's name (M1-06): the city's from the snapshot, else the content's default, else empty.</summary>
+        public string TownName { get; private set; }
 
         /// <summary>Raised after any value changed; never when an update changes nothing.</summary>
         public event Action? Changed;
@@ -122,6 +127,13 @@ namespace CityBuilder.Client.Presentation.Hud
             if (!research.Equals(Research))
             {
                 Research = research;
+                changed = true;
+            }
+
+            string town = TownNameFieldModel.DisplayName(_content, city);
+            if (town != TownName)
+            {
+                TownName = town;
                 changed = true;
             }
 

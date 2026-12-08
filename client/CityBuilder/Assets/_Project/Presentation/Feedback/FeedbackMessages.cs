@@ -271,6 +271,18 @@ namespace CityBuilder.Client.Presentation.Feedback
                     return "Order fulfilled";
                 case CommandKind.DismissOrder:
                     return "Order sent away";
+                case CommandKind.RenameCity:
+                    return "Town renamed";
+                case CommandKind.MoveBuilding:
+                    return "Building moved";
+                case CommandKind.DemolishBuilding:
+                    return "Building demolished";
+                case CommandKind.PlaceDecoration:
+                    return "Decoration placed";
+                case CommandKind.PutAwayDecoration:
+                    return "Decoration put away";
+                case CommandKind.CancelResearch:
+                    return "Research cancelled";
                 default:
                     return "Done";
             }

@@ -264,7 +264,23 @@ namespace CityBuilder.Client.Net
                 highestLineId + 1,
                 NextQueuedOrder(buildings),
                 null,
-                ToDecorations(city.Decorations));
+                ToDecorations(city.Decorations),
+                null,
+                ToPlaced(city.PlacedDecorations),
+                city.TownName);
+        }
+
+        /// <summary>The answer's placed decorations as the engine's (M1-06); none for an answer without them.</summary>
+        /// <exception cref="ArgumentException">A tile is negative.</exception>
+        private static List<PlacedDecoration> ToPlaced(List<SnapshotPlacedDecorationDto>? placed)
+        {
+            var result = new List<PlacedDecoration>();
+            foreach (SnapshotPlacedDecorationDto decoration in placed ?? new List<SnapshotPlacedDecorationDto>())
+            {
+                result.Add(new PlacedDecoration(new DecorationId(decoration.Id), decoration.X, decoration.Y));
+            }
+
+            return result;
         }
 
         /// <summary>
