@@ -4,7 +4,7 @@ using CityBuilder.Simulation.State;
 namespace CityBuilder.IntegrationTests.EndToEnd;
 
 /// <summary>
-/// The Era I charter player (<see cref="CharterPlayer"/>, M1-02) on the engine alone, without a server or a database: on the server's Era I
+/// The Era I charter player (<see cref="CharterPlayer"/>, M1-02; the Chronicle's chapters 1 to 5 since M1-06) on the engine alone, without a server or a database: on the server's Era I
 /// content it reaches the last research, and its script replays to the same city, so a failure of <see cref="CharterHttpTests"/> points at
 /// the server, not at the player.
 /// </summary>
@@ -28,18 +28,20 @@ public sealed class CharterPlayerScriptTests
     }
 
     /// <summary>
-    /// The M1-04 acceptance on the engine (decision 7): the charter player's city has completed every chapter-1 goal of the Chronicle but
-    /// naming the town (M1-06 builds it), so chapter 1 is still the open one.
+    /// The M1-06 acceptance on the engine (moved from M1-04): the player finishes every goal of chapters 1 to 5 of the Chronicle, its town
+    /// named, so the epilogue, chapter 6, is the open one.
     /// </summary>
     [Fact]
-    public void Play_Era1Content_CompletesEveryChapterOneGoalButTheName()
+    public void Play_Era1Content_FinishesChaptersOneToFive()
     {
         ChronicleState chronicle = CharterPlayer.End.Chronicle;
 
-        Assert.Equal(1, chronicle.OpenChapter);
         Assert.Equal(
-            ["c1_name_town"],
-            CharterPlayer.Content.Chapters[0].Goals.Where(goal => !chronicle.TryGetGoal(goal.Id, out _)).Select(goal => goal.Id.Value));
+            [],
+            CharterPlayer.Content.Chapters.Take(5).SelectMany(chapter => chapter.Goals).Where(goal => !chronicle.TryGetGoal(goal.Id, out _))
+                .Select(goal => goal.Id.Value));
+        Assert.Equal(6, chronicle.OpenChapter);
+        Assert.True(chronicle.TownNamed);
     }
 
     /// <summary>Replaying the kept acts alone, as the server would receive them, gives the city the player ended with.</summary>
