@@ -25,6 +25,9 @@ namespace CityBuilder.Client.Presentation.Ui
         /// <summary>The prefix of a building icon's name.</summary>
         public const string BuildingPrefix = "bld_";
 
+        /// <summary>The prefix of a decoration icon's name (M1-06, AR-M1-06).</summary>
+        public const string DecorationPrefix = "deco_";
+
         /// <summary>The prefix of a research icon's name.</summary>
         public const string ResearchPrefix = "res_";
 
@@ -66,6 +69,9 @@ namespace CityBuilder.Client.Presentation.Ui
         /// <summary>The icon of a research node, or its initials tile when it has no picture.</summary>
         /// <param name="research">The research node's content id.</param>
         public static Texture2D ForResearch(ResearchId research) => FindOrPlaceholder(ResearchPrefix, research.Value);
+
+        /// <summary>The picture of a decoration (M1-06), or a placeholder tile with its initials when the file is missing.</summary>
+        public static Texture2D ForDecoration(DecorationId decoration) => FindOrPlaceholder(DecorationPrefix, decoration.Value);
 
         /// <summary>Whether an icon is an initials tile made in code (its picture has not arrived), not a file.</summary>
         /// <param name="icon">An icon this class gave.</param>

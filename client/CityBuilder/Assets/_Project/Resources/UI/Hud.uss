@@ -167,6 +167,11 @@
   font-size: var(--font-xs);
 }
 
+/* The town's name above the era (M1-06). */
+.hud-town {
+  margin-bottom: var(--sp-1);
+}
+
 /* The connection: the kit's dark pill holding the kit's status dot and the word. */
 .hud-connection {
   flex-direction: row;

@@ -110,6 +110,7 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `buildSeconds` | `int64` | yes | no |
 | `baseMaxLevel` | `int32` | yes | no |
 | `site` | `string` | yes | yes |
+| `demolishable` | `boolean` | yes | no |
 | `levels` | [ContentBuildingLevel](#contentbuildinglevel)[] | yes | no |
 
 ### ContentBuildingLevel

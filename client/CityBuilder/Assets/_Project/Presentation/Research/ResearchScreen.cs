@@ -59,6 +59,9 @@ namespace CityBuilder.Client.Presentation.Research
         /// <summary>The name of the panel's close button.</summary>
         public const string CloseName = "research-close";
 
+        /// <summary>The name of the Cancel research button, shown while a research runs (M1-06).</summary>
+        public const string CancelName = "research-cancel";
+
         /// <summary>The name of the scroll view the cards scroll sideways in; the row of cards is scaled to fit its height (owner directive OD-17, M0-59).</summary>
         public const string ScrollName = "research-scroll";
 
@@ -124,6 +127,12 @@ namespace CityBuilder.Client.Presentation.Research
 
         /// <summary>Raised when the panel goes from closed to open (never for a call that changes nothing), so the other menus can close (<see cref="MenuGroup"/>).</summary>
         public event Action? Opened;
+
+        /// <summary>Raised when the player presses Cancel research (M1-06).</summary>
+        public event Action? CancelResearchRequested;
+
+        /// <summary>Whether a research runs, so Cancel research is shown (M1-06).</summary>
+        public bool CanCancel { get; private set; }
 
         /// <summary>What the screen shows now; null before the first <see cref="Show"/>.</summary>
         public ResearchScreenModel? Model => _model;
@@ -260,6 +269,26 @@ namespace CityBuilder.Client.Presentation.Research
             return null;
         }
 
+        /// <summary>Shows Cancel research while a research runs (M1-06); the screen's owner calls it with each displayed city.</summary>
+        /// <param name="canCancel">Whether a research runs.</param>
+        public void SetCanCancel(bool canCancel)
+        {
+            if (CanCancel != canCancel)
+            {
+                CanCancel = canCancel;
+                Refresh();
+            }
+        }
+
+        /// <summary>The player pressed Cancel research: what a finger on the button does, as a call. Does nothing while none runs.</summary>
+        public void PressCancel()
+        {
+            if (CanCancel)
+            {
+                CancelResearchRequested?.Invoke();
+            }
+        }
+
         /// <summary>Unity calls it before the first frame: the document's tree exists now, so the elements are found and the model is shown.</summary>
         private void Start()
         {
@@ -275,6 +304,7 @@ namespace CityBuilder.Client.Presentation.Research
             elements.Toggle.clicked += () => SetOpen(!IsOpen);
             UiRoot.HideInDock(elements.Toggle, IsDockHidden);
             elements.Close.clicked += () => SetOpen(false);
+            elements.Cancel.clicked += PressCancel;
             root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
             elements.Scroll.RegisterCallback<GeometryChangedEvent>(_ => FitCards(elements));
             elements.Columns.RegisterCallback<GeometryChangedEvent>(_ => FitCards(elements));
@@ -314,6 +344,7 @@ namespace CityBuilder.Client.Presentation.Research
             }
 
             e.Era.text = model.HeaderText;
+            UiKit.SetShown(e.Cancel, CanCancel);
             e.Rule.text = ResearchScreenModel.RuleText;
             e.Rule.EnableInClassList(RuleOffClass, !model.RuleIsActive);
             string structure = StructureOf(model);
@@ -465,6 +496,9 @@ namespace CityBuilder.Client.Presentation.Research
             /// <summary>The button that opens and closes the panel, and the panel's close button.</summary>
             public Button Toggle = null!, Close = null!;
 
+            /// <summary>The Cancel research button (M1-06).</summary>
+            public Button Cancel = null!;
+
             /// <summary>Finds every element in <paramref name="root"/>; null when one is missing.</summary>
             public static Elements? Find(VisualElement root)
             {
@@ -477,9 +511,10 @@ namespace CityBuilder.Client.Presentation.Research
                     Rule = root.Q<Label>(RuleName),
                     Toggle = root.Q<Button>(ToggleName),
                     Close = root.Q<Button>(CloseName),
+                    Cancel = root.Q<Button>(CancelName),
                 };
                 bool complete = found.Panel != null && found.Columns != null && found.Scroll != null && found.Era != null && found.Rule != null
-                    && found.Toggle != null && found.Close != null;
+                    && found.Toggle != null && found.Close != null && found.Cancel != null;
                 return complete ? found : null;
             }
         }

@@ -205,6 +205,30 @@ namespace CityBuilder.Client.Tests.EditMode.Art
         }
 
         /// <summary>
+        /// Every decoration of the content has its AR-M1-06 model (M1-06), and each stands on one tile: inside the pivot's tile (±0.5; the bench's tree
+        /// sits to one side, so a model need not be centred), on the ground (y = 0), and lower than the level-1 cottage (0.8).
+        /// </summary>
+        [Test]
+        public void EveryDecoration_HasAModel_ThatStandsOnATile()
+        {
+            GameContent content = LoadContent();
+            Assert.That(content.Decorations, Is.Not.Empty);
+            foreach (DecorationDefinition decoration in content.Decorations)
+            {
+                string path = DecorationViews.ModelPath(decoration.Id);
+                GameObject? model = Resources.Load<GameObject>(path);
+                Assert.That(model, Is.Not.Null, path);
+                Bounds bounds = model!.GetComponentInChildren<MeshFilter>().sharedMesh.bounds;
+                Assert.That(bounds.min.x, Is.GreaterThanOrEqualTo(-0.5f), path);
+                Assert.That(bounds.max.x, Is.LessThanOrEqualTo(0.5f), path);
+                Assert.That(bounds.min.z, Is.GreaterThanOrEqualTo(-0.5f), path);
+                Assert.That(bounds.max.z, Is.LessThanOrEqualTo(0.5f), path);
+                Assert.That(bounds.min.y, Is.EqualTo(0f).Within(0.02f), path);
+                Assert.That(bounds.max.y, Is.LessThan(0.8f), path);
+            }
+        }
+
+        /// <summary>
         /// The terrain tiles sit edge to edge with the grass (AR-M1-03): a land tile's top is at y = 0 and a river's surface at y = -0.05, and
         /// each fills its tile (1 × 1, centred on its pivot).
         /// </summary>

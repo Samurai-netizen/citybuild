@@ -42,6 +42,9 @@ namespace CityBuilder.Client.Presentation.Build
         /// <summary>The name of the tile warning label.</summary>
         public const string HintName = "placement-hint";
 
+        /// <summary>The name of the cost line ("Free" for a move or a decoration, M1-06).</summary>
+        public const string CostName = "placement-cost";
+
         /// <summary>The name of the error label.</summary>
         public const string ErrorName = "placement-error";
 
@@ -65,6 +68,9 @@ namespace CityBuilder.Client.Presentation.Build
 
         /// <summary>The tile warning label.</summary>
         private Label? _hint;
+
+        /// <summary>The cost line (M1-06); null when the layout lacks it.</summary>
+        private Label? _cost;
 
         /// <summary>The error label.</summary>
         private Label? _error;
@@ -155,6 +161,7 @@ namespace CityBuilder.Client.Presentation.Build
             _panel = root?.Q<VisualElement>(PanelName);
             _prompt = root?.Q<Label>(PromptName);
             _hint = root?.Q<Label>(HintName);
+            _cost = root?.Q<Label>(CostName);
             _error = root?.Q<Label>(ErrorName);
             _place = root?.Q<Button>(PlaceName);
             _cancel = root?.Q<Button>(CancelName);
@@ -192,6 +199,12 @@ namespace CityBuilder.Client.Presentation.Build
             UiKit.SetShown(_panel, _model.Phase != PlacementPhase.Idle);
             _prompt.text = _model.PromptText;
             SetLine(_hint, _model.HintText);
+            if (_cost != null)
+            {
+                SetLine(_cost, _model.CostText);
+            }
+
+            _place.text = _model.MovingBuildingId.HasValue ? "Move here" : "Place";
             SetLine(_error, _model.ErrorText);
             _place.SetEnabled(_model.CanConfirm);
             _cancel.SetEnabled(_model.CanCancel);

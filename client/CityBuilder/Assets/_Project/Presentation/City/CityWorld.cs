@@ -36,6 +36,9 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The building views, or null before <see cref="ShowGrid"/>.</summary>
         private CityView? _buildings;
 
+        /// <summary>The placed decorations (M1-06); null before <see cref="ShowGrid"/>.</summary>
+        private DecorationViews? _decorations;
+
         /// <summary>The pending-building ghosts, or null before <see cref="ShowGrid"/>.</summary>
         private PlacementGhosts? _ghosts;
 
@@ -78,6 +81,9 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The building views; null before <see cref="ShowGrid"/>.</summary>
         public CityView? Buildings => _buildings;
 
+        /// <summary>The placed decorations' objects (M1-06); null before <see cref="ShowGrid"/>.</summary>
+        public DecorationViews? Decorations => _decorations;
+
         /// <summary>The ghosts of buildings on their way; null before <see cref="ShowGrid"/>.</summary>
         public PlacementGhosts? Ghosts => _ghosts;
 
@@ -118,6 +124,7 @@ namespace CityBuilder.Client.Presentation.City
             _ground?.Destroy();
             _mist?.Destroy();
             _buildings?.Destroy();
+            _decorations?.Destroy();
             _ghosts?.Destroy();
             _caravan?.Destroy();
             _walkers?.Destroy();
@@ -128,6 +135,7 @@ namespace CityBuilder.Client.Presentation.City
             _ground = new GroundTiles(grid, Selection, transform, map);
             _mist = new MistView(grid, transform);
             _buildings = new CityView(grid, transform, Camera.transform);
+            _decorations = new DecorationViews(grid, transform);
             _ghosts = new PlacementGhosts(grid, transform);
             _caravan = new CaravanMarker(grid, transform);
             Rig = new CityCameraRig(Camera, grid, Selection);
@@ -141,6 +149,7 @@ namespace CityBuilder.Client.Presentation.City
         {
             _ground?.ShowRoads(city.Roads);
             _buildings?.Show(city, content);
+            _decorations?.Show(city);
             _shownClock = city.Clock;
             if (_walkers == null && content != null && _buildings != null)
             {
@@ -230,6 +239,7 @@ namespace CityBuilder.Client.Presentation.City
             _ground?.Destroy();
             _mist?.Destroy();
             _buildings?.Destroy();
+            _decorations?.Destroy();
             _ghosts?.Destroy();
             _caravan?.Destroy();
             _walkers?.Destroy();

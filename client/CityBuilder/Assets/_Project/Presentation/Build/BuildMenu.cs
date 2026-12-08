@@ -53,6 +53,18 @@ namespace CityBuilder.Client.Presentation.Build
         /// <summary>The name of the button that starts road mode (CR-0008).</summary>
         public const string RoadsName = "build-roads";
 
+        /// <summary>The name of the button that opens the town's name field (M1-06).</summary>
+        public const string RenameName = "build-rename";
+
+        /// <summary>The name of the button that switches between the building cards and the decorations tab (M1-06).</summary>
+        public const string DecorationsName = "build-decorations";
+
+        /// <summary>The name of the scroll view of the decorations tab's cards (M1-06).</summary>
+        public const string DecorationCardsName = "build-decos";
+
+        /// <summary>The name of the line an empty decorations tab shows (M1-06).</summary>
+        public const string DecorationsEmptyName = "build-decos-empty";
+
         /// <summary>The name of a card's picture element in <c>BuildCard.uxml</c>.</summary>
         public const string CardIconName = "card-icon";
 
@@ -120,6 +132,33 @@ namespace CityBuilder.Client.Presentation.Build
         /// <summary>The button that starts road mode (CR-0008).</summary>
         private Button? _roads;
 
+        /// <summary>The decorations button (M1-06); null when the layout lacks it.</summary>
+        private Button? _decorations;
+
+        /// <summary>The scroll view of the building cards.</summary>
+        private ScrollView? _buildingCards;
+
+        /// <summary>The scroll view of the decorations tab (M1-06).</summary>
+        private ScrollView? _decorationCards;
+
+        /// <summary>The empty decorations tab's line (M1-06).</summary>
+        private Label? _decorationsEmpty;
+
+        /// <summary>The decorations tab shown, or null before <see cref="ShowDecorations"/>.</summary>
+        private DecorationsTabModel? _tab;
+
+        /// <summary>The decorations tab's counts as last drawn, so a city that changes nothing in it draws nothing.</summary>
+        private string _drawnTab = string.Empty;
+
+        /// <summary>Whether the sheet shows the decorations tab instead of the building cards (M1-06).</summary>
+        public bool ShowsDecorations { get; private set; }
+
+        /// <summary>Raised when the player presses Rename town (M1-06).</summary>
+        public event Action? RenameRequested;
+
+        /// <summary>Raised when the player picks a decoration to place (M1-06).</summary>
+        public event Action<DecorationId>? DecorationPicked;
+
         /// <summary>Whether the sheet of cards is open.</summary>
         public bool IsOpen { get; private set; }
 
@@ -185,6 +224,46 @@ namespace CityBuilder.Client.Presentation.Build
         public void PressRoads()
         {
             RoadsRequested?.Invoke();
+        }
+
+        /// <summary>The player pressed Rename town (M1-06): what a finger on the button does, as a call.</summary>
+        public void PressRename()
+        {
+            RenameRequested?.Invoke();
+        }
+
+        /// <summary>Switches the sheet between the building cards and the decorations tab (M1-06): what the Decorations button does, as a call.</summary>
+        public void PressDecorations()
+        {
+            ShowsDecorations = !ShowsDecorations;
+            RefreshTab();
+        }
+
+        /// <summary>A tap on a decoration's card (M1-06): raises <see cref="DecorationPicked"/> when one is left to place.</summary>
+        /// <param name="decoration">The decoration's id.</param>
+        public void PressDecoration(DecorationId decoration)
+        {
+            if (_tab == null)
+            {
+                return;
+            }
+
+            foreach (DecorationEntryModel entry in _tab.Entries)
+            {
+                if (entry.Id == decoration && entry.CanPlace)
+                {
+                    DecorationPicked?.Invoke(decoration);
+                    return;
+                }
+            }
+        }
+
+        /// <summary>Shows the decorations tab for the displayed city (M1-06); its cards are rebuilt only when a count changed.</summary>
+        /// <param name="tab">The tab.</param>
+        public void ShowDecorations(DecorationsTabModel tab)
+        {
+            _tab = tab ?? throw new ArgumentNullException(nameof(tab));
+            RefreshTab();
         }
 
         /// <summary>Opens or closes the sheet of cards. Opening a closed sheet raises <see cref="Opened"/>.</summary>
@@ -260,6 +339,10 @@ namespace CityBuilder.Client.Presentation.Build
             _panel = root?.Q<VisualElement>(PanelName);
             _toggle = root?.Q<Button>(ToggleName);
             _roads = root?.Q<Button>(RoadsName);
+            _decorations = root?.Q<Button>(DecorationsName);
+            _buildingCards = cards;
+            _decorationCards = root?.Q<ScrollView>(DecorationCardsName);
+            _decorationsEmpty = root?.Q<Label>(DecorationsEmptyName);
             if (model == null || cardLayout == null || root == null || cards == null || _panel == null || _toggle == null)
             {
                 ClientLog.Error($"BuildMenu: the layout lacks '{RootName}', '{PanelName}', '{CardsName}' or '{ToggleName}'.");
@@ -271,6 +354,17 @@ namespace CityBuilder.Client.Presentation.Build
             if (_roads != null)
             {
                 _roads.clicked += PressRoads;
+            }
+
+            if (_decorations != null)
+            {
+                _decorations.clicked += PressDecorations;
+            }
+
+            Button? rename = root.Q<Button>(RenameName);
+            if (rename != null)
+            {
+                rename.clicked += PressRename;
             }
             root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
             for (int index = 0; index < model.Cards.Count; index++)
@@ -286,6 +380,66 @@ namespace CityBuilder.Client.Presentation.Build
             SetOpen(false);
             RefreshCards();
             RefreshSelection();
+            RefreshTab();
+        }
+
+        /// <summary>
+        /// Shows the building cards or the decorations tab (M1-06), and rebuilds the tab's cards when its counts changed: one card per entry, its
+        /// picture, name and counts, off when none is left to place. Does nothing before the elements exist.
+        /// </summary>
+        private void RefreshTab()
+        {
+            if (_buildingCards == null || _decorationCards == null || _decorationsEmpty == null || _cardLayout == null)
+            {
+                return;
+            }
+
+            UiKit.SetShown(_buildingCards, !ShowsDecorations);
+            UiKit.SetShown(_decorationCards, ShowsDecorations && _tab != null && _tab.Entries.Count > 0);
+            UiKit.SetShown(_decorationsEmpty, ShowsDecorations && (_tab == null || _tab.Entries.Count == 0));
+            _decorationsEmpty.text = DecorationsTabModel.NoneText;
+            if (_decorations != null)
+            {
+                _decorations.text = ShowsDecorations ? "Buildings" : "Decorations";
+            }
+
+            string drawn = string.Empty;
+            foreach (DecorationEntryModel entry in _tab?.Entries ?? Array.Empty<DecorationEntryModel>())
+            {
+                drawn += entry.Id.Value + ":" + entry.CountText + ";";
+            }
+
+            if (drawn == _drawnTab)
+            {
+                return;
+            }
+
+            _drawnTab = drawn;
+            _decorationCards.Clear();
+            foreach (DecorationEntryModel entry in _tab?.Entries ?? Array.Empty<DecorationEntryModel>())
+            {
+                _decorationCards.Add(MakeDecorationCard(_cardLayout, entry));
+            }
+        }
+
+        /// <summary>Clones the card layout for a decoration (M1-06): its picture, name and counts; a tap calls <see cref="PressDecoration"/>.</summary>
+        private VisualElement MakeDecorationCard(VisualTreeAsset cardLayout, DecorationEntryModel entry)
+        {
+            VisualElement clone = cardLayout.Instantiate();
+            VisualElement root = clone.Q<VisualElement>(CardName);
+            UiIcons.Show(clone.Q<VisualElement>(CardIconName), UiIcons.ForDecoration(entry.Id));
+            clone.Q<Label>("card-name").text = entry.Name;
+            clone.Q<Label>("card-cost").text = "Free";
+            SetLine(clone.Q<Label>("card-time"), string.Empty);
+            SetLine(clone.Q<Label>("card-workers"), entry.CountText);
+            SetLine(clone.Q<Label>("card-recipe"), string.Empty);
+            SetLine(clone.Q<Label>("card-lock"), string.Empty);
+            SetLine(clone.Q<Label>("card-hint"), string.Empty);
+            root.EnableInClassList(LockedClass, !entry.CanPlace);
+            root.SetEnabled(entry.CanPlace);
+            DecorationId id = entry.Id;
+            root.AddManipulator(new Clickable(() => PressDecoration(id)));
+            return clone;
         }
 
         /// <summary>Clones the card layout for <paramref name="typeId"/> and makes a tap on it call <see cref="Tap"/>.</summary>

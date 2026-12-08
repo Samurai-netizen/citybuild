@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-  <!-- The bar of the placement flow that PlacementBar shows (M0-46; the kit's action bar, CR-0014-T2): what to do next, the tile's warning,
+  <!-- The bar of the placement flow that PlacementBar shows (M0-46; the kit's action bar, CR-0014-T2): what to do next, the cost line ("Free" for a move or a
+       decoration, M1-06), the tile's warning,
        the last error, and the Cancel and Place buttons. It sits at the bottom (above the dock in portrait) and is hidden while no card is
        picked. Style: Common.uss only (layer, action-bar). -->
   <Style src="Common.uss" />
@@ -7,6 +8,7 @@
     <ui:VisualElement name="placement-panel" class="action-bar panel-parchment hidden">
       <ui:VisualElement class="action-bar__texts">
         <ui:Label name="placement-prompt" class="t-heading" />
+        <ui:Label name="placement-cost" class="t-small" />
         <ui:Label name="placement-hint" class="t-note" />
         <ui:Label name="placement-error" class="t-error" />
       </ui:VisualElement>

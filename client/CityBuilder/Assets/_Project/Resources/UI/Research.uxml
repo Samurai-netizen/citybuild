@@ -4,7 +4,7 @@
        (ResearchNode.uxml is one node; ResearchScreen makes one per node of the era and puts them in the row in the model's order). The row
        scrolls sideways only; when the sheet is lower than a card, ResearchScreen scales the row down until it fits (OD-17, M0-59).
        On the kit (CR-0014-T2): a layer, the sheet header (its close button stays hidden: the gold Research button closes the screen, it
-       reads Close while it is open), hidden by the kit's hidden. Style: Common.uss and Research.uss. -->
+       reads Close while it is open), hidden by the kit's hidden. Style: Common.uss and Research.uss. A Cancel research button in the header while a research runs (M1-06). -->
   <Style src="Common.uss" />
   <Style src="Research.uss" />
   <ui:VisualElement name="research-root" class="layer research-root" picking-mode="Ignore">
@@ -14,6 +14,7 @@
           <ui:Label name="research-era" class="t-heading" />
           <ui:Label name="research-rule" class="research-rule t-small" />
         </ui:VisualElement>
+        <ui:Button name="research-cancel" class="btn btn--sm btn--danger hidden" text="Cancel research" />
         <ui:Button name="research-close" class="btn btn--round glyph glyph-close hidden" text="" />
       </ui:VisualElement>
       <ui:ScrollView name="research-scroll" class="research-scroll themed-scroll" mode="Horizontal">

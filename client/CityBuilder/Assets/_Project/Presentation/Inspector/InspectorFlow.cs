@@ -67,6 +67,12 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>Whether <see cref="Dispose"/> has run.</summary>
         private bool _disposed;
 
+        /// <summary>Raised when the player presses Demolish, with the building's id: the town dialog asks (M1-06).</summary>
+        public event Action<int>? DemolishAsked;
+
+        /// <summary>Raised when the player taps a tile with a decoration and nothing else is in progress: the town dialog offers to put it away (M1-06).</summary>
+        public event Action<GridCoordinate>? DecorationTapped;
+
         /// <summary>Starts listening to the ground, the sender, the placement and the screen.</summary>
         /// <param name="content">The game content.</param>
         /// <param name="world">The city's ground and tile selection; its grid must be shown already.</param>
@@ -104,7 +110,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                 throw new ArgumentException("The world must show its grid before the flow starts.", nameof(world));
             }
 
-            _world.Selection.Changed += Refresh;
+            _world.Selection.Changed += OnSelectionChanged;
             _sender.PendingChanged += Refresh;
             if (_placement != null)
             {
@@ -134,6 +140,8 @@ namespace CityBuilder.Client.Presentation.Inspector
             _inspector.CancelLineRequested += OnCancelLine;
             _inspector.CancelAllRequested += OnCancelAll;
             _inspector.CloseRequested += OnClose;
+            _inspector.MoveRequested += OnMove;
+            _inspector.DemolishRequested += OnDemolish;
         }
 
         /// <summary>The displayed city changed (a new snapshot, or a whole second of prediction): the screen follows it. Call it from the same place that updates the other screens.</summary>
@@ -181,7 +189,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             _disposed = true;
             if (_world != null && _world.Selection != null)
             {
-                _world.Selection.Changed -= Refresh;
+                _world.Selection.Changed -= OnSelectionChanged;
             }
 
             _sender.PendingChanged -= Refresh;
@@ -215,6 +223,53 @@ namespace CityBuilder.Client.Presentation.Inspector
                 _inspector.CancelLineRequested -= OnCancelLine;
                 _inspector.CancelAllRequested -= OnCancelAll;
                 _inspector.CloseRequested -= OnClose;
+                _inspector.MoveRequested -= OnMove;
+                _inspector.DemolishRequested -= OnDemolish;
+            }
+        }
+
+        /// <summary>
+        /// The selected tile changed: the inspector follows it, and a tile that holds a decoration (and no building) while nothing is in progress
+        /// is offered to the town dialog, then dropped (M1-06).
+        /// </summary>
+        private void OnSelectionChanged()
+        {
+            Refresh();
+            GridCoordinate? tile = _world.Selection!.Selected;
+            if (_disposed || !tile.HasValue || _city == null || !IsIdle() || !_city.TryGetDecorationAt(tile.Value.X, tile.Value.Y, out _))
+            {
+                return;
+            }
+
+            DecorationTapped?.Invoke(tile.Value);
+            _world.Selection.ClearSelection();
+        }
+
+        /// <summary>Whether no other flow owns the tiles now: no placement, trip, route or road building in progress.</summary>
+        private bool IsIdle()
+        {
+            return (_placement == null || _placement.Phase == PlacementPhase.Idle)
+                && (_trips == null || _trips.Phase == TripPhase.Idle)
+                && (_routes == null || _routes.Phase == RouteEditorPhase.Idle)
+                && (_roads == null || _roads.Phase == RoadPhase.Idle || !_roads.IsBuildMode);
+        }
+
+        /// <summary>Move was pressed (M1-06): the inspector closes and the placement flow moves the building.</summary>
+        private void OnMove(int buildingId)
+        {
+            if (_placement != null && _availability.IsAllowed)
+            {
+                _world.Selection!.ClearSelection();
+                _placement.StartMove(buildingId);
+            }
+        }
+
+        /// <summary>Demolish was pressed (M1-06): the town dialog asks, with the refund and the goods lost.</summary>
+        private void OnDemolish(int buildingId)
+        {
+            if (_availability.IsAllowed)
+            {
+                DemolishAsked?.Invoke(buildingId);
             }
         }
 
@@ -237,12 +292,7 @@ namespace CityBuilder.Client.Presentation.Inspector
         {
             GridCoordinate? tile = _world.Selection!.Selected;
             CityState? city = _city;
-            if (city == null
-                || !tile.HasValue
-                || (_placement != null && _placement.Phase != PlacementPhase.Idle)
-                || (_trips != null && _trips.Phase != TripPhase.Idle)
-                || (_routes != null && _routes.Phase != RouteEditorPhase.Idle)
-                || (_roads != null && _roads.Phase != RoadPhase.Idle && _roads.IsBuildMode))
+            if (city == null || !tile.HasValue || !IsIdle())
             {
                 return null;
             }

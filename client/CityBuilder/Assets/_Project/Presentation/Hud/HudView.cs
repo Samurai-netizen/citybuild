@@ -77,6 +77,9 @@ namespace CityBuilder.Client.Presentation.Hud
         /// <summary>The name of the era badge.</summary>
         public const string EraName = "hud-era";
 
+        /// <summary>The name of the town's name label (M1-06).</summary>
+        public const string TownName = "hud-town";
+
         /// <summary>The name of the connection indicator's dot.</summary>
         public const string ConnectionDotName = "hud-connection-dot";
 
@@ -158,6 +161,9 @@ namespace CityBuilder.Client.Presentation.Hud
         /// <summary>The era badge.</summary>
         private Label? _era;
 
+        /// <summary>The town's name label (M1-06); null when the layout lacks it.</summary>
+        private Label? _town;
+
         /// <summary>The connection dot.</summary>
         private VisualElement? _connectionDot;
 
@@ -224,6 +230,7 @@ namespace CityBuilder.Client.Presentation.Hud
             _researchName = root?.Q<Label>(ResearchNameName);
             _researchTime = root?.Q<Label>(ResearchTimeName);
             _era = root?.Q<Label>(EraName);
+            _town = root?.Q<Label>(TownName);
             _connectionDot = root?.Q<VisualElement>(ConnectionDotName);
             _connectionText = root?.Q<Label>(ConnectionTextName);
             if (_model == null || root == null || _chipList == null || _workers == null || _builders == null || _researchProgress == null
@@ -284,6 +291,11 @@ namespace CityBuilder.Client.Presentation.Hud
             UiKit.SetShown(_researchProgress, running);
             UiKit.SetProgress(_researchProgress, _model.Research.Permille, IntegerMath.PermilleScale);
             _era.text = _model.EraName;
+            if (_town != null)
+            {
+                _town.text = _model.TownName;
+                UiKit.SetShown(_town, _model.TownName.Length > 0);
+            }
             _connectionText.text = _model.ConnectionText;
             _connectionDot.EnableInClassList(DotOkClass, _model.ConnectionLevel == ConnectionLevel.Ok);
             _connectionDot.EnableInClassList(DotPendingClass, _model.ConnectionLevel == ConnectionLevel.Pending);
