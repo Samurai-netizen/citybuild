@@ -24,7 +24,7 @@
         <ui:VisualElement name="orders-row" class="orders-row" />
       </ui:ScrollView>
     </ui:VisualElement>
-    <ui:Button name="orders-toggle" class="orders-toggle btn btn--gold btn--dock" text="Orders">
+    <ui:Button name="orders-toggle" class="orders-toggle btn btn--gold btn--dock" text="@orders.title">
       <ui:Label name="orders-badge" class="badge" picking-mode="Ignore" />
     </ui:Button>
   </ui:VisualElement>

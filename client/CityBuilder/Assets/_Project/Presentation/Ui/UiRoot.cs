@@ -1,5 +1,6 @@
 #nullable enable
 
+using CityBuilder.Client.Presentation.Localization;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -57,6 +58,7 @@ namespace CityBuilder.Client.Presentation.Ui
             root.style.paddingTop = basePadding + insets.Top;
             root.style.paddingRight = basePadding + insets.Right;
             root.style.paddingBottom = basePadding + insets.Bottom;
+            UxmlLocalizer.Apply(root);
         }
     }
 }

@@ -2,32 +2,30 @@
 
 using System;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Localization;
 
 namespace CityBuilder.Client.Presentation.Ui
 {
     /// <summary>
-    /// Whether the player may give the server a command now, and when not, why (M0-55). It is the one rule behind every button that sends a
-    /// command: the stepper's − and +, Upgrade, Finance and Place. A command needs an answer from the server, so only
-    /// <see cref="ConnectionState.Connected"/> allows one; every other state switches the buttons off and names its reason on the screen, in the
-    /// same words everywhere. It is a hint for the player and nothing more: the server checks every command again, and a command already on its
-    /// way (the sender's pending list) is not touched by it. Pure code, so a test checks every state.
+    /// Whether the player may give the server a command now, and when not, why (M0-55, localized in M1-07). Only
+    /// <see cref="ConnectionState.Connected"/> allows one; every other state switches command buttons off and names its reason.
     /// </summary>
     public readonly struct CommandAvailability : IEquatable<CommandAvailability>
     {
-        /// <summary>The note of the buttons while the client is starting. Commands only exist once connected, so a player sees it for an instant at most.</summary>
-        public const string ConnectingReason = "Connecting…";
+        /// <summary>The note of the buttons while the client is starting.</summary>
+        public static string ConnectingReason => Loc.Get("conn.avail.connecting");
 
         /// <summary>The note of the buttons while the server cannot be reached.</summary>
-        public const string OfflineReason = "You are offline";
+        public static string OfflineReason => Loc.Get("conn.avail.offline");
 
         /// <summary>The note of the buttons while the server answers with a fault of its own.</summary>
-        public const string ServerErrorReason = "The server has a problem";
+        public static string ServerErrorReason => Loc.Get("conn.avail.server_error");
 
         /// <summary>The note of the buttons while the server does not accept the login.</summary>
-        public const string UnauthorizedReason = "Signed out";
+        public static string UnauthorizedReason => Loc.Get("conn.avail.unauthorized");
 
         /// <summary>The note of the buttons while this game does not fit the server.</summary>
-        public const string IncompatibleVersionReason = "Update needed";
+        public static string IncompatibleVersionReason => Loc.Get("conn.avail.incompatible");
 
         /// <summary>The reason, or null for the default value, which allows commands.</summary>
         private readonly string? _reason;
@@ -41,14 +39,13 @@ namespace CityBuilder.Client.Presentation.Ui
         /// <summary>Whether a command may be sent.</summary>
         public bool IsAllowed => Reason.Length == 0;
 
-        /// <summary>Why no command may be sent, such as <see cref="OfflineReason"/>; empty when <see cref="IsAllowed"/>.</summary>
+        /// <summary>Why no command may be sent; empty when <see cref="IsAllowed"/>.</summary>
         public string Reason => _reason ?? string.Empty;
 
-        /// <summary>The availability that allows a command: the state of a connected client, and the default of a screen that has not heard of the connection.</summary>
+        /// <summary>The availability that allows a command.</summary>
         public static CommandAvailability Allowed => new CommandAvailability(string.Empty);
 
         /// <summary>The availability for how the connection stands.</summary>
-        /// <param name="state">The monitor's connection state.</param>
         public static CommandAvailability For(ConnectionState state)
         {
             switch (state)

@@ -20,6 +20,6 @@
       </ui:VisualElement>
       <ui:Label name="research-node-note" class="research-node-note t-small" picking-mode="Ignore" />
     </ui:VisualElement>
-    <ui:Button name="research-node-finance" class="research-node-finance btn" text="Fund" />
+    <ui:Button name="research-node-finance" class="research-node-finance btn" text="@research.fund" />
   </ui:VisualElement>
 </ui:UXML>

@@ -83,5 +83,6 @@
   "advisor.scribe": "Brother Ambrose",
   "advisor.courier": "Wat Swiftfoot",
 
-  "era.1": "Early Middle Ages"
+  "era.1": "Early Middle Ages",
+  "town.default_name": "Newford"
 }

@@ -10,7 +10,7 @@
       <ui:Label name="connection-message" class="t-body" picking-mode="Ignore" />
       <ui:VisualElement class="connection-banner-row" picking-mode="Ignore">
         <ui:Label name="connection-synced" class="connection-synced t-note" picking-mode="Ignore" />
-        <ui:Button name="connection-action" class="btn btn--gold" text="Try again" />
+        <ui:Button name="connection-action" class="btn btn--gold" text="@common.retry" />
       </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="connection-blocker" class="layer layer--center scrim hidden">
@@ -18,7 +18,7 @@
         <ui:Label name="connection-blocker-title" class="ribbon dialog__title" />
         <ui:Label name="connection-blocker-message" class="t-body" />
         <ui:VisualElement class="dialog__buttons">
-          <ui:Button name="connection-blocker-action" class="btn btn--primary btn--lg" text="Check again" />
+          <ui:Button name="connection-blocker-action" class="btn btn--primary btn--lg" text="@conn.banner.check_again" />
         </ui:VisualElement>
       </ui:VisualElement>
     </ui:VisualElement>

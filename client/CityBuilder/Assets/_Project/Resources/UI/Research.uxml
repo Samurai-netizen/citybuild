@@ -14,13 +14,13 @@
           <ui:Label name="research-era" class="t-heading" />
           <ui:Label name="research-rule" class="research-rule t-small" />
         </ui:VisualElement>
-        <ui:Button name="research-cancel" class="btn btn--sm btn--danger hidden" text="Cancel research" />
+        <ui:Button name="research-cancel" class="btn btn--sm btn--danger hidden" text="@research.cancel" />
         <ui:Button name="research-close" class="btn btn--round glyph glyph-close hidden" text="" />
       </ui:VisualElement>
       <ui:ScrollView name="research-scroll" class="research-scroll themed-scroll" mode="Horizontal">
         <ui:VisualElement name="research-columns" class="research-columns" />
       </ui:ScrollView>
     </ui:VisualElement>
-    <ui:Button name="research-toggle" class="research-toggle btn btn--gold btn--dock" text="Research" />
+    <ui:Button name="research-toggle" class="research-toggle btn btn--gold btn--dock" text="@research.title" />
   </ui:VisualElement>
 </ui:UXML>

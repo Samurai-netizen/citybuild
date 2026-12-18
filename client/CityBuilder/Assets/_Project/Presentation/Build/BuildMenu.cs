@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
 using UnityEngine;
@@ -429,7 +430,7 @@ namespace CityBuilder.Client.Presentation.Build
             VisualElement root = clone.Q<VisualElement>(CardName);
             UiIcons.Show(clone.Q<VisualElement>(CardIconName), UiIcons.ForDecoration(entry.Id));
             clone.Q<Label>("card-name").text = entry.Name;
-            clone.Q<Label>("card-cost").text = "Free";
+            clone.Q<Label>("card-cost").text = Loc.Get("build.free");
             SetLine(clone.Q<Label>("card-time"), string.Empty);
             SetLine(clone.Q<Label>("card-workers"), entry.CountText);
             SetLine(clone.Q<Label>("card-recipe"), string.Empty);

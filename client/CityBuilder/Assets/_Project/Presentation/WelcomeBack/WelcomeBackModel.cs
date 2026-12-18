@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using CityBuilder.Client.Core;
 using CityBuilder.Client.Presentation.Chronicle;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Research;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
@@ -15,51 +16,45 @@ using CityBuilder.Simulation.State;
 namespace CityBuilder.Client.Presentation.WelcomeBack
 {
     /// <summary>
-    /// What the welcome-back report says (M0-53): the title <c>While you were away (7 h 12 m)</c>, what was produced and used per item, which
-    /// buildings were built or upgraded, and which research finished and what it does (the offline cap's note went with the cap, CR-0008-T1
-    /// part H; the couriers' lines are CR-0008-T2's). It is made from the settlement block of one snapshot and
-    /// from that snapshot's city, which names the buildings and their levels. <see cref="Create"/> gives nothing for a settlement shorter than
-    /// <see cref="ThresholdSeconds"/> of real time, so a routine poll never shows a report, also on a Development server whose clock runs faster. Pure code; no Unity objects, so EditMode tests check every sentence.
+    /// What the welcome-back report says (M0-53, localized in M1-07): the title, what was produced and used per item, which buildings
+    /// were built or upgraded, and which research finished and what it does.
     /// </summary>
     public sealed class WelcomeBackModel
     {
-        /// <summary>The shortest absence that is reported, in real seconds: five minutes. A routine poll (every 120 s) settles far less.</summary>
+        /// <summary>The shortest absence that is reported, in real seconds: five minutes.</summary>
         public const long ThresholdSeconds = 300;
 
         /// <summary>The line shown when nothing was produced, used or finished in the time away.</summary>
-        public const string NothingHappenedText = "Nothing was produced or finished.";
+        public static string NothingHappenedText => Loc.Get("welcome.nothing_happened");
 
         /// <summary>The heading of the items the city made.</summary>
-        public const string ProducedHeading = "Produced";
+        public static string ProducedHeading => Loc.Get("welcome.heading.produced");
 
         /// <summary>The heading of the items production took.</summary>
-        public const string UsedHeading = "Used";
+        public static string UsedHeading => Loc.Get("welcome.heading.used");
 
         /// <summary>The heading of the goods couriers and trip workers took out of stores.</summary>
-        public const string MovedHeading = "Moved";
+        public static string MovedHeading => Loc.Get("welcome.heading.moved");
 
         /// <summary>The heading of the goods couriers and trip workers put into buildings and projects.</summary>
-        public const string DeliveredHeading = "Delivered";
+        public static string DeliveredHeading => Loc.Get("welcome.heading.delivered");
 
         /// <summary>The heading of the couriers' working time and tiredness.</summary>
-        public const string CouriersHeading = "Couriers";
+        public static string CouriersHeading => Loc.Get("welcome.heading.couriers");
 
-        /// <summary>The text of the report's main button when couriers spent stamina (the <c>reenergize-couriers</c> command).</summary>
-        public const string ReenergizeText = "Re-energize couriers";
+        /// <summary>The text of the report's main button when couriers spent stamina.</summary>
+        public static string ReenergizeText => Loc.Get("courier.reenergize");
 
         /// <summary>The heading of the finished constructions and upgrades.</summary>
-        public const string BuildingsHeading = "Buildings";
+        public static string BuildingsHeading => Loc.Get("welcome.heading.buildings");
 
         /// <summary>The heading of the finished research.</summary>
-        public const string ResearchHeading = "Research";
+        public static string ResearchHeading => Loc.Get("welcome.heading.research");
 
-        /// <summary>The heading of the Chronicle goals completed while away (M1-04).</summary>
-        public const string ChronicleHeading = "Chronicle";
+        /// <summary>The heading of the Chronicle goals completed while away.</summary>
+        public static string ChronicleHeading => Loc.Get("welcome.heading.chronicle");
 
-        /// <summary>What follows a completed goal's sentence: its reward waits in the Chronicle.</summary>
-        private const string RewardReadySuffix = " — reward ready";
-
-        /// <summary>Seconds in a minute and in an hour: units of time, not game numbers.</summary>
+        /// <summary>Seconds in a minute: unit of time, not a game number.</summary>
         private const long SecondsPerMinute = 60;
 
         /// <summary>Seconds in an hour.</summary>
@@ -76,26 +71,16 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
         /// <summary>The title, such as <c>While you were away (7 h 12 m)</c>.</summary>
         public string Title { get; }
 
-        /// <summary>The blocks that have something to say, in the order produced, used, moved, delivered, couriers, buildings, research, Chronicle; empty when nothing happened.</summary>
+        /// <summary>The blocks that have something to say; empty when nothing happened.</summary>
         public IReadOnlyList<WelcomeBackSection> Sections { get; }
 
-        /// <summary>Whether the report offers <see cref="ReenergizeText"/>: a courier spent stamina or got tired while the player was away.</summary>
+        /// <summary>Whether the report offers <see cref="ReenergizeText"/>.</summary>
         public bool CanReenergize { get; }
 
         /// <summary>Whether there is no section: <see cref="NothingHappenedText"/> is shown instead.</summary>
         public bool IsEmpty => Sections.Count == 0;
 
-        /// <summary>
-        /// Makes the report of <paramref name="snapshot"/>, or returns null when there is nothing to report: the snapshot has no settlement, or the
-        /// settlement covers fewer than <see cref="ThresholdSeconds"/> real seconds: a settlement counts city seconds, and <paramref name="timeScale"/> of
-        /// them pass per real second (M0-54).
-        /// </summary>
-        /// <param name="content">The game content the names come from.</param>
-        /// <param name="snapshot">The snapshot the store took.</param>
-        /// <param name="timeScale">The <c>timeScale</c> of <c>GET /content</c>, at least 1: 1 except on a Development server with a dev time scale.</param>
-        /// <returns>The report, or null.</returns>
-        /// <exception cref="ArgumentNullException">The content or the snapshot is null.</exception>
-        /// <exception cref="ArgumentOutOfRangeException"><paramref name="timeScale"/> is below 1.</exception>
+        /// <summary>Makes the report of <paramref name="snapshot"/>, or returns null when there is nothing to report.</summary>
         public static WelcomeBackModel? Create(GameContent content, CitySnapshot snapshot, int timeScale)
         {
             if (content == null)
@@ -130,28 +115,29 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
             AddSection(sections, ResearchHeading, ResearchLines(content, settlement.CompletedResearch));
             AddSection(sections, ChronicleHeading, GoalLines(content, settlement.CompletedGoals));
             bool canReenergize = settlement.CourierSeconds > 0 || settlement.TiredCouriers.Count > 0;
-            return new WelcomeBackModel("While you were away (" + Duration(settlement.ElapsedSeconds) + ")", sections, canReenergize);
+            return new WelcomeBackModel(Loc.Format("welcome.title", Duration(settlement.ElapsedSeconds)), sections, canReenergize);
         }
 
-        /// <summary>
-        /// The couriers' lines: <c>Worked 6 h 40 m</c> for the longest working time, then <c>Courier 2 of Courier Station got tired after 3 h 12 m</c> for each
-        /// courier whose stamina ran out, counted from the start of the time away (the city clock now minus the time the settlement covered).
-        /// </summary>
+        /// <summary>The couriers' lines: longest working time and tired couriers.</summary>
         private static List<string> CourierLines(GameContent content, CityState city, SettlementSummary settlement, long clockNow)
         {
             var lines = new List<string>();
             if (settlement.CourierSeconds > 0)
             {
-                lines.Add("Worked " + Duration(settlement.CourierSeconds));
+                lines.Add(Loc.Format("welcome.couriers_worked", Duration(settlement.CourierSeconds)));
             }
 
             long start = clockNow - settlement.ElapsedSeconds;
             foreach (TiredCourier tired in settlement.TiredCouriers)
             {
-                string station = city.TryGetBuilding(tired.StationId, out Building? building) && content.TryGetBuilding(building.TypeId, out BuildingDefinition? definition)
-                    ? definition.Name
-                    : "station " + tired.StationId.ToString(CultureInfo.InvariantCulture);
-                lines.Add("Courier " + tired.Slot.ToString(CultureInfo.InvariantCulture) + " of " + station + " got tired after " + Duration(Math.Max(0, tired.At - start)));
+                string station = city.TryGetBuilding(tired.StationId, out Building? building)
+                    ? Loc.BuildingName(content, building.TypeId)
+                    : Loc.Format("welcome.station_fallback", tired.StationId.ToString(CultureInfo.InvariantCulture));
+                lines.Add(Loc.Format(
+                    "welcome.courier_tired",
+                    tired.Slot.ToString(CultureInfo.InvariantCulture),
+                    station,
+                    Duration(Math.Max(0, tired.At - start))));
             }
 
             return lines;
@@ -166,7 +152,7 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
             }
         }
 
-        /// <summary><c>960 Logs</c> for each item, in the order the server sent them (sorted by item id).</summary>
+        /// <summary><c>960 Logs</c> for each item, in the order the server sent them.</summary>
         private static List<string> Quantities(GameContent content, IReadOnlyList<KeyValuePair<ItemId, long>> items)
         {
             var lines = new List<string>(items.Count);
@@ -178,11 +164,7 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
             return lines;
         }
 
-        /// <summary>
-        /// <c>Sawmill built</c> or <c>Sawmill upgraded to level 2</c> for each completed building, by what the city shows: a construction completes
-        /// at level 1 and an upgrade at level 2 or more. The same sentence for several buildings is one line with a count (<c>Cottage built ×2</c>), in the
-        /// order its first building was listed. A building the city does not hold (it never happens in a real answer) is left out.
-        /// </summary>
+        /// <summary>Completed constructions and upgrades, grouped with ×N when identical.</summary>
         private static List<string> BuildingLines(GameContent content, CityState city, IReadOnlyList<int> completed)
         {
             var sentences = new List<string>();
@@ -194,10 +176,10 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
                     continue;
                 }
 
-                string name = content.TryGetBuilding(building.TypeId, out BuildingDefinition? definition) ? definition.Name : building.TypeId.Value;
+                string name = Loc.BuildingName(content, building.TypeId);
                 string sentence = building.Level <= 1
-                    ? name + " built"
-                    : name + " upgraded to level " + building.Level.ToString(CultureInfo.InvariantCulture);
+                    ? Loc.Format("welcome.building_built", name)
+                    : Loc.Format("welcome.building_upgraded", name, building.Level.ToString(CultureInfo.InvariantCulture));
                 if (counts.TryGetValue(sentence, out int count))
                 {
                     counts[sentence] = count + 1;
@@ -219,7 +201,7 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
             return lines;
         }
 
-        /// <summary><c>Sharpened Axes — Woodcutter's Hut: −20% labor</c> for each finished research; just the name when it has no effect with words.</summary>
+        /// <summary>Completed research lines with localized names and effects.</summary>
         private static List<string> ResearchLines(GameContent content, IReadOnlyList<ResearchId> completed)
         {
             var lines = new List<string>(completed.Count);
@@ -231,40 +213,42 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
                     continue;
                 }
 
+                string name = Loc.ResearchName(content, id);
                 string effect = ResearchEffectText.Of(content, definition);
-                lines.Add(effect.Length == 0 ? definition.Name : definition.Name + " — " + effect);
+                lines.Add(effect.Length == 0 ? name : name + " — " + effect);
             }
 
             return lines;
         }
 
-        /// <summary><c>Build a Cottage — reward ready</c> for each goal completed while away (M1-04); the id of a goal the content does not know.</summary>
+        /// <summary>Completed Chronicle goals with reward-ready suffix.</summary>
         private static List<string> GoalLines(GameContent content, IReadOnlyList<GoalId> completed)
         {
+            string suffix = Loc.Get("welcome.reward_ready_suffix");
             var lines = new List<string>(completed.Count);
             foreach (GoalId id in completed)
             {
-                lines.Add(content.TryGetGoal(id, out GoalDefinition? goal) ? GoalText.Of(content, goal) + RewardReadySuffix : id.Value);
+                lines.Add(content.TryGetGoal(id, out GoalDefinition? goal) ? GoalText.Of(content, goal) + suffix : id.Value);
             }
 
             return lines;
         }
 
-        /// <summary>
-        /// A span as hours and minutes with a space before the unit: <c>7 h 12 m</c>, <c>8 h</c>, <c>45 m</c>; the seconds are dropped from a span of a
-        /// minute or more, and a span under a minute is <c>30 s</c>. The largest unit is the hour, as in <c>DurationText</c>.
-        /// </summary>
+        /// <summary>A span as hours and minutes with a space before the unit (<c>7 h 12 m</c> / <c>7 ч 12 м</c>).</summary>
         private static string Duration(long seconds)
         {
+            string unitH = Loc.Get("time.unit.h");
+            string unitM = Loc.Get("time.unit.m");
+            string unitS = Loc.Get("time.unit.s");
             if (seconds < SecondsPerMinute)
             {
-                return Math.Max(0, seconds).ToString(CultureInfo.InvariantCulture) + " s";
+                return Math.Max(0, seconds).ToString(CultureInfo.InvariantCulture) + " " + unitS;
             }
 
             long hours = seconds / SecondsPerHour;
             long minutes = seconds % SecondsPerHour / SecondsPerMinute;
-            string hourText = hours > 0 ? hours.ToString(CultureInfo.InvariantCulture) + " h" : string.Empty;
-            string minuteText = minutes > 0 ? minutes.ToString(CultureInfo.InvariantCulture) + " m" : string.Empty;
+            string hourText = hours > 0 ? hours.ToString(CultureInfo.InvariantCulture) + " " + unitH : string.Empty;
+            string minuteText = minutes > 0 ? minutes.ToString(CultureInfo.InvariantCulture) + " " + unitM : string.Empty;
             return hourText.Length > 0 && minuteText.Length > 0 ? hourText + " " + minuteText : hourText + minuteText;
         }
     }

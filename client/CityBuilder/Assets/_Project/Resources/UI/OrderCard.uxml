@@ -17,8 +17,8 @@
     <ui:Label name="orders-card-decoration" class="orders-card-decoration t-small" />
     <ui:Label name="orders-card-refill" class="orders-card-refill t-small" />
     <ui:VisualElement class="card__actions">
-      <ui:Button name="orders-card-fulfil" class="orders-card-fulfil btn btn--sm btn--primary btn--picture" text="Fulfil" />
-      <ui:Button name="orders-card-dismiss" class="orders-card-dismiss btn btn--sm btn--quiet btn--picture" text="Dismiss" />
+      <ui:Button name="orders-card-fulfil" class="orders-card-fulfil btn btn--sm btn--primary btn--picture" text="@orders.fulfil" />
+      <ui:Button name="orders-card-dismiss" class="orders-card-dismiss btn btn--sm btn--quiet btn--picture" text="@orders.dismiss" />
     </ui:VisualElement>
     <ui:Label name="orders-card-note" class="orders-card-note t-error" />
   </ui:VisualElement>

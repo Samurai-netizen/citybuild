@@ -31,6 +31,41 @@ namespace CityBuilder.Client.Presentation.Localization
             }
         }
 
+        /// <summary>
+        /// Localizes <paramref name="root"/> immediately and re-applies (plus <paramref name="onLanguageChanged"/>) whenever
+        /// <see cref="Loc.LanguageChanged"/> fires, unsubscribing automatically when <paramref name="root"/> detaches from its panel.
+        /// </summary>
+        /// <returns>An unsubscribe action that may also be called from <c>OnDestroy</c>.</returns>
+        public static Action Bind(VisualElement root, Action? onLanguageChanged = null)
+        {
+            Apply(root);
+            bool active = true;
+            Action<Language> handler = _ =>
+            {
+                if (!active)
+                {
+                    return;
+                }
+
+                Apply(root);
+                onLanguageChanged?.Invoke();
+            };
+
+            Loc.LanguageChanged += handler;
+            Action unsubscribe = () =>
+            {
+                if (!active)
+                {
+                    return;
+                }
+
+                active = false;
+                Loc.LanguageChanged -= handler;
+            };
+            root.RegisterCallback<DetachFromPanelEvent>(_ => unsubscribe());
+            return unsubscribe;
+        }
+
         /// <summary>Localizes one element if it is a <see cref="TextElement"/> bound to a <c>@key</c>.</summary>
         private static void ApplyElement(VisualElement element)
         {

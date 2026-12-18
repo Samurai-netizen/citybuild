@@ -31,15 +31,15 @@
                   <ui:VisualElement class="progress__fill" />
                 </ui:VisualElement>
               </ui:VisualElement>
-              <ui:Button name="inspector-pause" class="inspector-action btn btn--secondary" text="Pause" />
+              <ui:Button name="inspector-pause" class="inspector-action btn btn--secondary" text="@inspector.pause" />
               <ui:Label name="inspector-pause-note" class="inspector-pause-note t-error" />
               <ui:Label name="inspector-needs" class="inspector-needs t-small" />
               <ui:Label name="inspector-store" class="inspector-store t-small" />
               <ui:Label name="inspector-trips" class="inspector-trips t-small" />
               <ui:Label name="inspector-recipe" class="t-body" />
               <ui:Label name="inspector-rates" class="t-small" />
-              <ui:Button name="inspector-send-trip" class="inspector-action btn btn--secondary" text="Send delivery" />
-              <ui:Button name="inspector-order-board" class="inspector-action btn btn--gold" text="Order board" />
+              <ui:Button name="inspector-send-trip" class="inspector-action btn btn--secondary" text="@inspector.send_delivery" />
+              <ui:Button name="inspector-order-board" class="inspector-action btn btn--gold" text="@inspector.order_board" />
             </ui:VisualElement>
             <ui:VisualElement name="inspector-workers-box" class="inspector-workers-box box box--light">
               <ui:VisualElement name="inspector-stepper" class="stepper">
@@ -53,11 +53,11 @@
           </ui:VisualElement>
           <ui:VisualElement name="inspector-courier-column" class="inspector-column inspector-courier-column">
             <ui:VisualElement class="inspector-courier-box box">
-              <ui:Label class="t-heading" text="Couriers" />
+              <ui:Label class="t-heading" text="@inspector.couriers_heading" />
               <ui:Label name="inspector-couriers" class="inspector-couriers t-small" />
-              <ui:Button name="inspector-edit-routes" class="inspector-action btn btn--secondary" text="Edit routes" />
+              <ui:Button name="inspector-edit-routes" class="inspector-action btn btn--secondary" text="@inspector.edit_routes" />
               <ui:Label name="inspector-routes-note" class="inspector-routes-note t-error" />
-              <ui:Button name="inspector-reenergize" class="inspector-action btn btn--secondary" text="Re-energize couriers" />
+              <ui:Button name="inspector-reenergize" class="inspector-action btn btn--secondary" text="@courier.reenergize" />
               <ui:VisualElement name="inspector-queues" class="inspector-queues" />
             </ui:VisualElement>
           </ui:VisualElement>
@@ -67,10 +67,10 @@
             <ui:Label name="inspector-upgrade-time" class="inspector-upgrade-time t-small glyph-time" />
             <ui:Label name="inspector-upgrade-gain" class="t-small" />
             <ui:Label name="inspector-upgrade-note" class="inspector-upgrade-note t-error" />
-            <ui:Button name="inspector-upgrade" class="inspector-upgrade-button btn btn--primary" text="Upgrade" />
+            <ui:Button name="inspector-upgrade" class="inspector-upgrade-button btn btn--primary" text="@inspector.upgrade" />
             <ui:VisualElement name="inspector-manage" class="inspector-manage">
-              <ui:Button name="inspector-move" class="btn btn--secondary" text="Move" />
-              <ui:Button name="inspector-demolish" class="btn btn--danger" text="Demolish" />
+              <ui:Button name="inspector-move" class="btn btn--secondary" text="@inspector.move" />
+              <ui:Button name="inspector-demolish" class="btn btn--danger" text="@inspector.demolish" />
             </ui:VisualElement>
           </ui:VisualElement>
         </ui:VisualElement>

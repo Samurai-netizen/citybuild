@@ -10,17 +10,17 @@
     <ui:VisualElement name="build-panel" class="build-panel panel-parchment hidden">
       <ui:VisualElement class="sheet-header">
         <ui:VisualElement class="sheet-header__title">
-          <ui:Label name="build-title" class="t-heading" text="Build" />
-          <ui:Label class="t-small" text="Pick a building, then a free tile" />
+          <ui:Label name="build-title" class="t-heading" text="@build.title" />
+          <ui:Label class="t-small" text="@build.hint" />
         </ui:VisualElement>
-        <ui:Button name="build-rename" class="btn btn--secondary" text="Rename town" />
-        <ui:Button name="build-decorations" class="btn btn--secondary" text="Decorations" />
-        <ui:Button name="build-roads" class="btn btn--secondary" text="Roads" />
+        <ui:Button name="build-rename" class="btn btn--secondary" text="@town.rename_button" />
+        <ui:Button name="build-decorations" class="btn btn--secondary" text="@build.decorations_button" />
+        <ui:Button name="build-roads" class="btn btn--secondary" text="@build.roads_button" />
       </ui:VisualElement>
       <ui:ScrollView name="build-cards" class="themed-scroll" mode="Horizontal" />
       <ui:ScrollView name="build-decos" class="themed-scroll hidden" mode="Horizontal" />
       <ui:Label name="build-decos-empty" class="t-small hidden" />
     </ui:VisualElement>
-    <ui:Button name="build-toggle" class="build-toggle btn btn--primary btn--dock" text="Build" />
+    <ui:Button name="build-toggle" class="build-toggle btn btn--primary btn--dock" text="@build.title" />
   </ui:VisualElement>
 </ui:UXML>

@@ -11,15 +11,15 @@
         <ui:Label name="trip-hint" class="t-error" />
       </ui:VisualElement>
       <ui:VisualElement class="action-bar__buttons">
-        <ui:Button name="trip-item" class="btn btn--sm btn--secondary" text="Logs" />
-        <ui:Button name="trip-all" class="btn btn--sm btn--secondary" text="All" />
-        <ui:Button name="trip-half" class="btn btn--sm btn--secondary" text="Half" />
-        <ui:Button name="trip-quarter" class="btn btn--sm btn--secondary" text="Quarter" />
-        <ui:Button name="trip-percent" class="btn btn--sm btn--secondary" text="50%" />
+        <ui:Button name="trip-item" class="btn btn--sm btn--secondary" text="" />
+        <ui:Button name="trip-all" class="btn btn--sm btn--secondary" text="@amount.all" />
+        <ui:Button name="trip-half" class="btn btn--sm btn--secondary" text="@amount.half" />
+        <ui:Button name="trip-quarter" class="btn btn--sm btn--secondary" text="@amount.quarter" />
+        <ui:Button name="trip-percent" class="btn btn--sm btn--secondary" text="" />
       </ui:VisualElement>
       <ui:VisualElement class="action-bar__buttons">
-        <ui:Button name="trip-cancel" class="btn btn--quiet" text="Cancel" />
-        <ui:Button name="trip-confirm" class="btn btn--primary" text="Send" />
+        <ui:Button name="trip-cancel" class="btn btn--quiet" text="@common.cancel" />
+        <ui:Button name="trip-confirm" class="btn btn--primary" text="@trip.send" />
       </ui:VisualElement>
     </ui:VisualElement>
   </ui:VisualElement>
