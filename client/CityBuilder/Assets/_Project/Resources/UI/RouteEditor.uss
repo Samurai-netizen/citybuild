@@ -76,7 +76,7 @@
 }
 
 .route-stop-title {
-  -unity-font-definition: url("Fonts/Fredoka-SemiBold.ttf");
+  -unity-font-definition: url("Fonts/font_display.ttf");
   flex-grow: 1;
   flex-shrink: 1;
   min-width: 0;

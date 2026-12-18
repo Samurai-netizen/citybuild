@@ -85,5 +85,35 @@
 | `Art/Resources/Models/era1/deco_hay_cart.fbx` | AR-M1-06 | OpenAI Codex and Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output |
 | `Art/Resources/Models/era1/deco_fountain.fbx` | AR-M1-06 | OpenAI Codex and Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output |
 | `Art/Resources/Models/era1/deco_duke_statue.fbx` | AR-M1-06 | OpenAI Codex and Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output |
+| `Resources/UI/Skin/skin_panel_parchment.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Skin/skin_panel_wood.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Skin/skin_card.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Skin/skin_button_go.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Skin/skin_button_plain.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Skin/skin_button_stop.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Skin/skin_button_off.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Skin/skin_tab_on.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Skin/skin_tab_off.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Skin/skin_chip.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Skin/skin_bar_frame.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Skin/skin_bar_fill.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Skin/skin_ribbon.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Skin/skin_seal.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Skin/skin_toast.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Icons/glyph_settings.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Icons/glyph_close.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Icons/glyph_back.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Icons/glyph_info.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Icons/glyph_lock.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Icons/glyph_check.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Icons/glyph_plus.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Icons/glyph_minus.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Icons/glyph_sound_on.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Icons/glyph_sound_off.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Icons/glyph_music.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Icons/glyph_language.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Fonts/font_display.ttf` | AR-M1-07 | OpenAI Codex with FontTools and Qt (Pogost Display Bold) | 2026-11-23 | SIL Open Font License 1.1 (`Resources/UI/Fonts/Pogost-Display-OFL.txt`) |
+| `Resources/UI/Fonts/Nunito-Bold.ttf` | AR-M1-07 (M1-01 D12) | The Nunito Project Authors | 2014 | SIL Open Font License 1.1 (`Resources/UI/Fonts/OFL-Nunito.txt`) |
+| `Resources/UI/Fonts/Nunito-ExtraBold.ttf` | AR-M1-07 (M1-01 D12) | The Nunito Project Authors | 2014 | SIL Open Font License 1.1 (`Resources/UI/Fonts/OFL-Nunito.txt`) |
 
 Paths are under `client/CityBuilder/Assets/_Project/`.

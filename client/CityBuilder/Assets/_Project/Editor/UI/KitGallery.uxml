@@ -206,6 +206,13 @@
         <ui:Button class="btn btn--primary" text="Build" style="margin-right: 8px;" />
         <ui:Button class="btn btn--gold" text="Research" />
       </ui:VisualElement>
+
+      <ui:Label class="t-caps" text="TABS AND SEAL (AR-M1-07)" />
+      <ui:VisualElement style="flex-direction: row; align-items: center; margin: 4px 0 8px 0;">
+        <ui:Button class="btn tab tab--active" text="Buildings" style="margin-right: 4px;" />
+        <ui:Button class="btn tab" text="Decorations" style="margin-right: 12px;" />
+        <ui:VisualElement class="seal" />
+      </ui:VisualElement>
     </ui:VisualElement>
   </ui:ScrollView>
 </ui:UXML>
