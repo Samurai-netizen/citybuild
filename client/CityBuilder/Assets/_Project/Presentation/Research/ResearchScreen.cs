@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
 using UnityEngine;
@@ -206,7 +207,7 @@ namespace CityBuilder.Client.Presentation.Research
             if (e != null)
             {
                 e.Panel.EnableInClassList(HiddenClass, !open);
-                e.Toggle.text = open ? "Close" : "Research";
+                e.Toggle.text = open ? Loc.Get("common.close") : Loc.Get("research.title");
             }
 
             if (opens)
@@ -392,6 +393,7 @@ namespace CityBuilder.Client.Presentation.Research
         private NodeElements MakeNode(string id)
         {
             VisualElement clone = _nodeLayout!.Instantiate();
+            UxmlLocalizer.Apply(clone);
             var node = new NodeElements
             {
                 Id = id,

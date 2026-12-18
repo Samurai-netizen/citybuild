@@ -2,6 +2,7 @@
 
 using System;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -19,7 +20,7 @@ namespace CityBuilder.Client.Presentation.Feedback
     public sealed class ReenergizePrompt : MonoBehaviour
     {
         /// <summary>The message, the owner's sentence.</summary>
-        public const string MessageText = "You need to re-energize your couriers to do that";
+        public static string MessageText => Loc.Get("courier.reenergize_message");
 
         /// <summary>The name of the root element in <c>ReenergizePrompt.uxml</c>.</summary>
         public const string RootName = "reenergize-root";

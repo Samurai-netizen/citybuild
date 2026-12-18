@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -565,7 +566,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                     text.AddToClassList("inspector-queue-text");
                     text.AddToClassList("t-small");
                     row.Add(text);
-                    var cancel = new Button(() => PressCancelLine(slot, lineId)) { text = "Cancel" };
+                    var cancel = new Button(() => PressCancelLine(slot, lineId)) { text = Loc.Get("common.cancel") };
                     foreach (string css in QueueCancelClasses)
                     {
                         cancel.AddToClassList(css);
@@ -575,7 +576,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                     box.Add(row);
                 }
 
-                var cancelAll = new Button(() => PressCancelAll(slot)) { text = queue.Lines.Count == 0 ? "Clear route" : "Cancel all" };
+                var cancelAll = new Button(() => PressCancelAll(slot)) { text = queue.Lines.Count == 0 ? Loc.Get("routes.clear") : Loc.Get("inspector.cancel_all") };
                 cancelAll.AddToClassList("btn");
                 cancelAll.AddToClassList("btn--danger");
                 cancelAll.AddToClassList(QueueCancelAllClass);

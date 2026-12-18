@@ -2,6 +2,7 @@
 using System;
 using System.Text;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -323,6 +324,7 @@ namespace CityBuilder.Client.Presentation.Routes
         private VisualElement MakeCard(int stop, RouteStopLine line)
         {
             VisualElement clone = _stopLayout!.Instantiate();
+            UxmlLocalizer.Apply(clone);
             VisualElement card = clone.Q<VisualElement>(StopName);
             clone.Q<Label>(StopTitleName).text = line.Title;
             SetLine(clone.Q<Label>(StopWalkName), line.WalkText);
@@ -343,6 +345,7 @@ namespace CityBuilder.Client.Presentation.Routes
         private VisualElement MakeAction(int stop, int action, RouteActionLine line)
         {
             VisualElement clone = _actionLayout!.Instantiate();
+            UxmlLocalizer.Apply(clone);
             VisualElement row = clone.Q<VisualElement>(ActionName);
             Button kind = clone.Q<Button>(ActionKindName);
             Button item = clone.Q<Button>(ActionItemName);

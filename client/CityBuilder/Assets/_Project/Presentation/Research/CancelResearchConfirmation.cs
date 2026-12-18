@@ -3,6 +3,7 @@
 using System;
 using System.Globalization;
 using CityBuilder.Client.Net;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
@@ -64,9 +65,8 @@ namespace CityBuilder.Client.Presentation.Research
             }
 
             long refund = IntegerMath.ApplyPermille(coins, content.Rules.CancelResearchRefundPermille);
-            string text = "You get " + refund.ToString(CultureInfo.InvariantCulture) + " " + ItemText.ItemName(content, content.Currency)
-                + " back. Goods already delivered stay spent.";
-            return new CancelResearchConfirmation("Cancel " + research.Name + "?", text, CommandIntent.CancelResearch(active.Id.Value));
+            string text = Loc.Format("research.cancel_refund", refund.ToString(CultureInfo.InvariantCulture), ItemText.ItemName(content, content.Currency));
+            return new CancelResearchConfirmation(Loc.Format("research.cancel_title", Loc.ResearchName(content, active.Id)), text, CommandIntent.CancelResearch(active.Id.Value));
         }
     }
 }

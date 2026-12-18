@@ -9,6 +9,7 @@ using CityBuilder.Client.Presentation.Connection;
 using CityBuilder.Client.Presentation.Feedback;
 using CityBuilder.Client.Presentation.Hud;
 using CityBuilder.Client.Presentation.Inspector;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Orders;
 using CityBuilder.Client.Presentation.Chronicle;
 using CityBuilder.Client.Presentation.Research;
@@ -21,6 +22,7 @@ using CityBuilder.Client.Presentation.WelcomeBack;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace CityBuilder.Client.Presentation.Bootstrap
 {
@@ -359,6 +361,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _world!.ShowGrid(new CityGrid(content.Rules.GridWidth, content.Rules.GridHeight), content.Map);
             _world.DisplayNow = () => displayClock.PreciseNow;
             _displayCity.Changed += ShowBuildings;
+            Loc.LanguageChanged += OnLanguageChanged;
             CreateHud(content);
             CreateBuildMenu(content);
             CreatePlacement(content);
@@ -483,6 +486,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _townFlow?.Dispose();
             _connectionFlow?.Dispose();
             _feedback?.Dispose();
+            Loc.LanguageChanged -= OnLanguageChanged;
             if (_displayCity != null)
             {
                 _displayCity.Changed -= ShowBuildings;
@@ -536,6 +540,19 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 _ordersFlow?.SetDisplayCity(city);
                 _connectionFlow?.Update();
             }
+        }
+
+        /// <summary>Re-localizes every active UI document and refreshes every view-model when the player switches language (M1-07).</summary>
+        private void OnLanguageChanged(Language _)
+        {
+            UIDocument[] docs = GetComponentsInChildren<UIDocument>(true);
+            for (int i = 0; i < docs.Length; i++)
+            {
+                UxmlLocalizer.Apply(docs[i].rootVisualElement);
+            }
+
+            ShowBuildings();
+            OnConnectionChanged();
         }
 
         /// <summary>

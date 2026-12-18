@@ -7,6 +7,7 @@ using System.Text;
 using CityBuilder.Client.Core;
 using CityBuilder.Client.Net;
 using CityBuilder.Client.Presentation.Build;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
@@ -24,25 +25,25 @@ namespace CityBuilder.Client.Presentation.Orders
     public sealed class OrderBoardModel
     {
         /// <summary>What a closed board (or an answer without one) says.</summary>
-        public const string ClosedBoardText = "Finish a Trading Post to receive merchant orders";
+        public static string ClosedBoardText => Loc.Get("orders.closed_board");
 
-        /// <summary>The countdown of an empty slot whose refill second has passed: the server's next answer brings the card.</summary>
-        public const string RefillDueText = "A new order is on its way";
+        /// <summary>The countdown of an empty slot whose refill second has passed.</summary>
+        public static string RefillDueText => Loc.Get("orders.refill_due");
 
         /// <summary>The countdown of a caravan whose second has passed.</summary>
-        public const string CaravanDueText = "The caravan is on its way";
+        public static string CaravanDueText => Loc.Get("orders.caravan_due");
 
         /// <summary>The note of the card whose fulfil is on its way.</summary>
-        public const string FulfillingText = "Fulfilling…";
+        public static string FulfillingText => Loc.Get("orders.fulfilling");
 
         /// <summary>The note of the card whose dismiss is on its way.</summary>
-        public const string SendingAwayText = "Sending away…";
+        public static string SendingAwayText => Loc.Get("orders.sending_away");
 
-        /// <summary>The note when no finished Trading Post stands (the server's <c>ORDER_BUILDING_MISSING</c> sentence).</summary>
-        public const string NoTradingPostText = "Only a finished Trading Post can trade";
+        /// <summary>The note when no finished Trading Post stands.</summary>
+        public static string NoTradingPostText => Loc.Get("error.order_building_missing");
 
-        /// <summary>The note when the compared Trading Post is paused (the server's <c>ORDER_BUILDING_PAUSED</c> sentence).</summary>
-        public const string PausedText = "Resume the Trading Post to trade";
+        /// <summary>The note when the compared Trading Post is paused.</summary>
+        public static string PausedText => Loc.Get("error.order_building_paused");
 
         /// <summary>Creates a model from its parts; use <see cref="Create"/>.</summary>
         private OrderBoardModel(bool isOpen, IReadOnlyList<OrderCardModel> slots, OrderCardModel? caravan, string nextCaravanText, int readyCount)
@@ -121,7 +122,7 @@ namespace CityBuilder.Client.Presentation.Orders
             ready += caravan != null && caravan.CanFulfil ? 1 : 0;
             string next = orders.NextCaravanAt == null
                 ? string.Empty
-                : orders.NextCaravanAt.Value > city.Clock ? "Next caravan in " + DurationText.Format(orders.NextCaravanAt.Value - city.Clock) : CaravanDueText;
+                : orders.NextCaravanAt.Value > city.Clock ? Loc.Format("orders.next_caravan_in", DurationText.Format(orders.NextCaravanAt.Value - city.Clock)) : CaravanDueText;
             return new OrderBoardModel(true, slots, caravan, next, ready);
         }
 
@@ -147,7 +148,7 @@ namespace CityBuilder.Client.Presentation.Orders
         /// <summary>The card of an empty slot: its countdown to the refill second, and no buttons.</summary>
         private static OrderCardModel EmptySlot(int slot, long refillAt, long clock)
         {
-            string text = refillAt > clock ? "New order in " + DurationText.Format(refillAt - clock) : RefillDueText;
+            string text = refillAt > clock ? Loc.Format("orders.new_order_in", DurationText.Format(refillAt - clock)) : RefillDueText;
             return new OrderCardModel(
                 slot, 0, string.Empty, string.Empty, string.Empty, Array.Empty<OrderGoodModel>(), string.Empty, string.Empty, text, null, false, false, string.Empty, false, false);
         }
@@ -172,19 +173,26 @@ namespace CityBuilder.Client.Presentation.Orders
                     : new OrderGoodModel(good.Item.Value, name, held, good.Quantity, null, null);
                 if (isShort)
                 {
-                    missing.Append(missing.Length == 0 ? "Not enough " : ", ").Append(name);
+                    if (missing.Length > 0)
+                    {
+                        missing.Append(", ");
+                    }
+
+                    missing.Append(name);
                 }
             }
 
             CommandKind? onItsWay = PendingKind(pending, slot, order.Number);
+            string missingText = missing.Length == 0 ? string.Empty : Loc.Format("build.hint.not_enough", missing.ToString());
             string note = onItsWay == CommandKind.FulfilOrder ? FulfillingText
                 : onItsWay == CommandKind.DismissOrder ? SendingAwayText
                 : !availability.IsAllowed ? availability.Reason
                 : post == null ? NoTradingPostText
                 : post.Paused ? PausedText
-                : missing.ToString();
+                : missingText;
             bool buttonsOn = onItsWay == null && availability.IsAllowed;
-            string merchantName = content.Orders!.TryGetMerchant(order.Merchant, out MerchantDefinition? merchant) ? merchant.Name : order.Merchant.Value;
+            string fallbackMerchant = content.Orders!.TryGetMerchant(order.Merchant, out MerchantDefinition? merchant) ? merchant.Name : order.Merchant.Value;
+            string merchantName = Loc.MerchantName(order.Merchant.Value, fallbackMerchant);
             return new OrderCardModel(
                 slot,
                 order.Number,
@@ -271,7 +279,7 @@ namespace CityBuilder.Client.Presentation.Orders
                 return string.Empty;
             }
 
-            return "+ " + (content.TryGetDecoration(decoration.Value, out DecorationDefinition? definition) ? definition.Name : decoration.Value.Value);
+            return "+ " + Loc.DecorationName(content, decoration.Value);
         }
 
         /// <summary>The placeholder portrait's initials: the first letters of the name's first and last words, upper case (<c>HW</c>).</summary>

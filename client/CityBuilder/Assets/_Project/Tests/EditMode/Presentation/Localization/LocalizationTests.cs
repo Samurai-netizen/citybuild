@@ -85,6 +85,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Localization
         public void SetLanguage_RaisesEventAndUpdatesUxmlLabelsLive()
         {
             Language? observed = null;
+            // Captures the new language raised by Loc.LanguageChanged.
             void Handler(Language lang) => observed = lang;
             Loc.LanguageChanged += Handler;
             try

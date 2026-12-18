@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation.Content;
 
@@ -19,22 +20,22 @@ namespace CityBuilder.Client.Presentation.Chronicle
     public sealed class ChronicleScreenModel : IEquatable<ChronicleScreenModel>
     {
         /// <summary>The screen's title.</summary>
-        public const string TitleText = "Chronicle";
+        public static string TitleText => Loc.Get("chronicle.title");
 
         /// <summary>The progress words of a completed goal whose reward waits.</summary>
-        public const string ReadyText = "Ready to claim";
+        public static string ReadyText => Loc.Get("chronicle.ready");
 
         /// <summary>The progress words of a goal whose reward was claimed.</summary>
-        public const string ClaimedText = "Claimed";
+        public static string ClaimedText => Loc.Get("chronicle.claimed");
 
         /// <summary>The note under the Claim button of the goal whose claim is on its way.</summary>
-        public const string ClaimingText = "Claiming…";
+        public static string ClaimingText => Loc.Get("chronicle.claiming");
 
         /// <summary>The status of a chapter whose goals are all completed.</summary>
-        public const string CompleteText = "Complete";
+        public static string CompleteText => Loc.Get("chronicle.complete");
 
         /// <summary>The status of a chapter not opened yet.</summary>
-        public const string LockedText = "Locked";
+        public static string LockedText => Loc.Get("chronicle.locked");
 
         /// <summary>Creates a model from its parts; use <see cref="Create"/>.</summary>
         private ChronicleScreenModel(IReadOnlyList<ChapterModel> chapters, int claimableCount)
@@ -69,7 +70,8 @@ namespace CityBuilder.Client.Presentation.Chronicle
             ordered.Sort((left, right) => left.Number.CompareTo(right.Number));
             foreach (ChapterDefinition chapter in ordered)
             {
-                string title = "Chapter " + chapter.Number.ToString(CultureInfo.InvariantCulture) + " · " + chapter.Name;
+                string chapterName = Loc.ChapterTitle(chapter.Number, chapter.Name);
+                string title = Loc.Format("chronicle.chapter_title", chapter.Number.ToString(CultureInfo.InvariantCulture), chapterName);
                 if (chronicle == null || chapter.Number > openChapter)
                 {
                     chapters.Add(new ChapterModel(chapter.Number, title, ChapterStatus.Locked, LockedText, Array.Empty<GoalCardModel>()));
@@ -89,7 +91,7 @@ namespace CityBuilder.Client.Presentation.Chronicle
                 bool done = completed == goals.Count;
                 string status = done
                     ? CompleteText
-                    : completed.ToString(CultureInfo.InvariantCulture) + " / " + goals.Count.ToString(CultureInfo.InvariantCulture) + " done";
+                    : Loc.Format("chronicle.chapter_done", completed.ToString(CultureInfo.InvariantCulture), goals.Count.ToString(CultureInfo.InvariantCulture));
                 chapters.Add(new ChapterModel(chapter.Number, title, done ? ChapterStatus.Done : ChapterStatus.Open, status, goals));
             }
 

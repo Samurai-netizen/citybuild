@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using CityBuilder.Client.Core;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
 using UnityEngine;
@@ -275,10 +276,10 @@ namespace CityBuilder.Client.Presentation.Localization
             }
         }
 
-        /// <summary>Default warning sink using Unity's console logger.</summary>
+        /// <summary>Default warning sink using the client's structured logger.</summary>
         private static void DefaultWarn(string message)
         {
-            Debug.LogWarning(message);
+            ClientLog.Warning(message);
         }
     }
 }

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
 using UnityEngine;
@@ -111,19 +112,19 @@ namespace CityBuilder.Client.Presentation.Orders
         public const string CardNoteName = "orders-card-note";
 
         /// <summary>The sheet's title.</summary>
-        public const string TitleText = "Merchant Orders";
+        public static string TitleText => Loc.Get("orders.screen_title");
 
         /// <summary>The Orders button's word while the sheet is closed.</summary>
-        public const string ToggleText = "Orders";
+        public static string ToggleText => Loc.Get("orders.title");
 
         /// <summary>The Orders button's word while the sheet is open, as Build and Research say.</summary>
-        public const string CloseText = "Close";
+        public static string CloseText => Loc.Get("common.close");
 
         /// <summary>The class of a note that is news (a command on its way), not a warning.</summary>
         private const string BusyNoteClass = "orders-card-note--busy";
 
         /// <summary>The words of a good's Send button.</summary>
-        public const string SendText = "Send";
+        public static string SendText => Loc.Get("trip.send");
 
         /// <summary>The card layout, cloned once per card.</summary>
         private VisualTreeAsset? _cardLayout;
@@ -423,6 +424,7 @@ namespace CityBuilder.Client.Presentation.Orders
         private CardElements MakeCard(int index, OrderCardModel model)
         {
             VisualElement clone = _cardLayout!.Instantiate();
+            UxmlLocalizer.Apply(clone);
             var card = new CardElements
             {
                 Root = clone.Q<VisualElement>(CardName),
