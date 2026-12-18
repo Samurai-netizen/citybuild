@@ -13,7 +13,7 @@ internal static class CityFixture
 {
     /// <summary>
     /// The valid fixture content (a 6 × 5 grid, two builders, a house <c>hut</c>, producers <c>lumber_camp</c> and, locked, <c>workshop</c>,
-    /// the warehouse <c>depot</c>, the courier station <c>post</c>, the science building <c>school</c>) with four additions for the rules: the
+    /// the warehouse <c>depot</c>, the courier station <c>post</c>, the science building <c>school</c>) with four additions for the rules (and the refund shares of M1-06, 500 ‰ each): the
     /// workshop gets a level 2 with 180 labor, up to 6 workers and a store of 40 wood and 160 boards for 30 gold (coins only, so it starts at
     /// once), so an upgrade can refund a cycle's inputs and raise the worker limit, and the spec's durations (180 labor: 4 workers 45 s, 5
     /// workers 36 s) run on it; the lumber camp's level 2 takes 4 workers, for the spec's example of 3 workers becoming 4, and costs 30 gold and
@@ -34,6 +34,8 @@ internal static class CityFixture
     public static void Extend(GameContentData data)
     {
         // "!" reaches into the valid fixture, which sets the building list and every building's levels (ContentFixture.Valid).
+        data.Rules!.DemolishRefundPermille = 500;
+        data.Rules.CancelResearchRefundPermille = 500;
         ContentFixture.Level(data, "lumber_camp", 2).MaxWorkers = 4;
         ContentFixture.Level(data, "lumber_camp", 2).UpgradeCost = new() { ["gold"] = 30, ["boards"] = 2 };
         ContentFixture.Building(data, "workshop").Levels!.Add(new BuildingLevelData
@@ -72,7 +74,7 @@ internal static class CityFixture
     /// <summary>
     /// A city at <paramref name="clock"/> (default 1000) in era 1. The next building id defaults to one above the highest id, the next trip id
     /// to one above the highest trip's, the next line id to one above the highest line's, the next queued order to one above the highest
-    /// building's (CR-0013); the Chronicle to none opened and the owned decorations to none (M1-04); the order board to a closed one with seed 0 (M1-05); the purse to 0; the roads, trips, couriers, routes
+    /// building's (CR-0013); the Chronicle to none opened and the owned decorations to none (M1-04); the order board to a closed one with seed 0 (M1-05); the placed decorations to none (M1-06); the purse to 0; the roads, trips, couriers, routes
     /// and delivery lines to nothing. Goods live in the buildings' stores
     /// (the building helpers' <c>store</c>), on trips and with couriers.
     /// </summary>
@@ -93,7 +95,8 @@ internal static class CityFixture
         int? nextQueuedOrder = null,
         ChronicleState? chronicle = null,
         (string Id, long Count)[]? decorations = null,
-        OrderBoard? orders = null)
+        OrderBoard? orders = null,
+        (string Id, int X, int Y)[]? placed = null)
     {
         buildings ??= [];
         trips ??= [];
@@ -117,7 +120,8 @@ internal static class CityFixture
             nextQueuedOrder ?? (buildings.Length == 0 ? 1 : buildings.Max(building => building.QueuedOrder) + 1),
             chronicle,
             decorations?.Select(decoration => KeyValuePair.Create(new DecorationId(decoration.Id), decoration.Count)),
-            orders);
+            orders,
+            placed?.Select(decoration => new PlacedDecoration(new DecorationId(decoration.Id), decoration.X, decoration.Y)));
     }
 
     /// <summary>A delivery line of courier <paramref name="stationId"/>/<paramref name="slot"/>: up to <paramref name="quantity"/> of a good from one building to another.</summary>

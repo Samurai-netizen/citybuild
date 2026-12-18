@@ -205,6 +205,31 @@ public static class ErrorCatalogue
     public static readonly ApiError OrderBuildingMissing = new(
         "ORDER_BUILDING_MISSING", StatusCodes.Status422UnprocessableEntity, "No Trading Post", "The building is not a finished Trading Post.");
 
+    /// <summary>The building's type can never be demolished, such as the Town Hall (M1-06).</summary>
+    public static readonly ApiError NotDemolishable = new(
+        "NOT_DEMOLISHABLE", StatusCodes.Status422UnprocessableEntity, "Can't demolish", "This building can't be demolished.");
+
+    /// <summary>Demolishing would lose goods and the request did not confirm the loss (M1-06).</summary>
+    public static readonly ApiError GoodsInside = new(
+        "GOODS_INSIDE", StatusCodes.Status409Conflict, "Goods inside",
+        "The building still holds goods that demolishing would lose; confirm the loss to demolish anyway.");
+
+    /// <summary>The content has no decoration with that id (M1-06).</summary>
+    public static readonly ApiError UnknownDecoration = new(
+        "UNKNOWN_DECORATION", StatusCodes.Status422UnprocessableEntity, "Unknown decoration", "There is no such decoration.");
+
+    /// <summary>The city owns no unplaced decoration of that id (M1-06).</summary>
+    public static readonly ApiError DecorationNotOwned = new(
+        "DECORATION_NOT_OWNED", StatusCodes.Status422UnprocessableEntity, "Decoration not owned", "Every decoration of this kind you own is already placed.");
+
+    /// <summary>No decoration stands on the tile named (M1-06).</summary>
+    public static readonly ApiError DecorationNotFound = new(
+        "DECORATION_NOT_FOUND", StatusCodes.Status404NotFound, "Decoration not found", "No decoration stands on this tile.");
+
+    /// <summary>The research to cancel is not the one running (M1-06).</summary>
+    public static readonly ApiError ResearchNotRunning = new(
+        "RESEARCH_NOT_RUNNING", StatusCodes.Status409Conflict, "Research not running", "This research is not running.");
+
     /// <summary>A request id that was used before with another command or payload.</summary>
     public static readonly ApiError IdempotencyConflict = new(
         "IDEMPOTENCY_CONFLICT", StatusCodes.Status409Conflict, "Request id already used",
@@ -253,7 +278,8 @@ public static class ErrorCatalogue
         AuthenticationRequired, InvalidArgument, UnknownBuildingType, BuildingLocked, OutOfBounds, TileOccupied, InsufficientResource,
         InsufficientWorkers, WorkerLimit, NoFreeBuilder, BuildingNotFound, BuildingBusy, MaxLevel, UnknownResearch, ResearchLocked,
         ResearchInProgress, ResearchCompleted, RoadNotFound, BuildingLimit, NoScienceBuilding, UnknownItem, AmountModeLocked, ItemNotAccepted,
-        NothingToCarry, InvalidRoute, NoFreeCourier, DeliveryQueueFull, RoutesLocked, CourierBusy, DeliveryNotFound, TerrainBlocked, LandClosed, NeedsForest, NeedsRock, NeedsFertileSoil, BridgeLocked, NoPath, UnknownGoal, GoalNotCompleted, GoalAlreadyClaimed, OrderNotFound, OrderGoodsShort, OrderBuildingPaused, OrderBuildingMissing, IdempotencyConflict, RateLimited, ConcurrencyConflict, InternalError, NotFound, MethodNotAllowed, UnsupportedMediaType,
+        NothingToCarry, InvalidRoute, NoFreeCourier, DeliveryQueueFull, RoutesLocked, CourierBusy, DeliveryNotFound, TerrainBlocked, LandClosed, NeedsForest, NeedsRock, NeedsFertileSoil, BridgeLocked, NoPath, UnknownGoal, GoalNotCompleted, GoalAlreadyClaimed, OrderNotFound, OrderGoodsShort, OrderBuildingPaused, OrderBuildingMissing,
+        NotDemolishable, GoodsInside, UnknownDecoration, DecorationNotOwned, DecorationNotFound, ResearchNotRunning, IdempotencyConflict, RateLimited, ConcurrencyConflict, InternalError, NotFound, MethodNotAllowed, UnsupportedMediaType,
         UnsupportedClientVersion,
     ];
 
@@ -307,6 +333,12 @@ public static class ErrorCatalogue
         MutationErrorCode.OrderGoodsShort => OrderGoodsShort,
         MutationErrorCode.OrderBuildingPaused => OrderBuildingPaused,
         MutationErrorCode.OrderBuildingMissing => OrderBuildingMissing,
+        MutationErrorCode.NotDemolishable => NotDemolishable,
+        MutationErrorCode.GoodsInside => GoodsInside,
+        MutationErrorCode.UnknownDecoration => UnknownDecoration,
+        MutationErrorCode.DecorationNotOwned => DecorationNotOwned,
+        MutationErrorCode.DecorationNotFound => DecorationNotFound,
+        MutationErrorCode.ResearchNotRunning => ResearchNotRunning,
         _ => throw new InvalidOperationException($"No API error for the engine code {code}."),
     };
 }

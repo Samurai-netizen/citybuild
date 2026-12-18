@@ -14,6 +14,7 @@ using CityBuilder.Client.Presentation.Chronicle;
 using CityBuilder.Client.Presentation.Research;
 using CityBuilder.Client.Presentation.Roads;
 using CityBuilder.Client.Presentation.Routes;
+using CityBuilder.Client.Presentation.Town;
 using CityBuilder.Client.Presentation.Trips;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Client.Presentation.WelcomeBack;
@@ -159,6 +160,12 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>Opens the re-energize popup for the delivery and route flows and sends its command; null while the popup is missing.</summary>
         private ReenergizePromptFlow? _reenergizeFlow;
 
+        /// <summary>The town dialog (M1-06): demolish, cancel research, put away, name; null until the start has connected, or when its assets are missing.</summary>
+        private TownDialog? _townDialog;
+
+        /// <summary>Fills the town dialog and sends its commands (M1-06); null while the dialog is missing.</summary>
+        private TownFlow? _townFlow;
+
         /// <summary>The connection banner and the blocking screen; null until the start has connected, or when its assets are missing.</summary>
         private ConnectionBanner? _connectionBanner;
 
@@ -230,6 +237,9 @@ namespace CityBuilder.Client.Presentation.Bootstrap
 
         /// <summary>The research screen's flow (<c>09</c> Research screen); null until the start has connected, or when the screen is missing.</summary>
         internal ResearchFlow? ResearchFlow => _researchFlow;
+
+        /// <summary>The town dialog (M1-06), for tests; null while it is missing.</summary>
+        internal TownDialog? TownDialog => _townDialog;
 
         /// <summary>The Chronicle (<c>09</c> Chronicle, M1-04); null until the start has connected, or when its assets are missing.</summary>
         internal ChronicleScreen? ChronicleScreen => _chronicleScreen;
@@ -354,6 +364,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             CreatePlacement(content);
             CreateInspector(content);
             CreateResearchScreen(content);
+            CreateTown(content);
             CreateChronicle(content);
             CreateOrders(content);
             CreateWelcomeBack(content, timeScale);
@@ -380,6 +391,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _ordersFlow?.Dispose();
             _welcomeFlow?.Dispose();
             _reenergizeFlow?.Dispose();
+            _townFlow?.Dispose();
             if (_displayCity != null)
             {
                 _displayCity.Changed -= ShowBuildings;
@@ -398,6 +410,9 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             DestroyView(_ordersScreen);
             DestroyView(_welcomePanel);
             DestroyView(_reenergizePrompt);
+            DestroyView(_townDialog);
+            _townDialog = null;
+            _townFlow = null;
             _placement = null;
             _trips = null;
             _tripBar = null;
@@ -465,6 +480,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _chronicleFlow?.Dispose();
             _welcomeFlow?.Dispose();
             _reenergizeFlow?.Dispose();
+            _townFlow?.Dispose();
             _connectionFlow?.Dispose();
             _feedback?.Dispose();
             if (_displayCity != null)
@@ -510,6 +526,13 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 _roads?.Update(city);
                 _inspectorFlow?.Update(city);
                 _researchFlow?.Update(city);
+                _townFlow?.Update(city);
+                _researchScreen?.SetCanCancel(city.ActiveResearch != null);
+                if (_content != null)
+                {
+                    _buildMenu?.ShowDecorations(DecorationsTabModel.Create(_content, city));
+                }
+
                 _ordersFlow?.SetDisplayCity(city);
                 _connectionFlow?.Update();
             }
@@ -716,6 +739,52 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         }
 
         /// <summary>
+        /// Makes the town dialog and its flow (M1-06) and joins them to the screens that ask: the inspector's Demolish and a tap on a decoration,
+        /// the research screen's Cancel research, the build sheet's Rename town; the build menu's decorations start the placement's decoration mode. Does
+        /// nothing when there is no command sender yet; the dialog logs an error and stays null when its assets are missing.
+        /// </summary>
+        private void CreateTown(GameContent content)
+        {
+            if (_commandSender != null)
+            {
+                _townDialog = TownDialog.Create(transform);
+            }
+
+            if (_townDialog != null && _commandSender != null)
+            {
+                TownFlow flow = _townFlow = new TownFlow(content, _townDialog, _commandSender, destroyCancellationToken);
+                CityState? city = _displayCity?.Current;
+                if (city != null)
+                {
+                    flow.Update(city);
+                }
+
+                if (_inspectorFlow != null)
+                {
+                    _inspectorFlow.DemolishAsked += flow.AskDemolish;
+                    _inspectorFlow.DecorationTapped += tile => flow.AskPutAway(tile);
+                }
+
+                if (_researchScreen != null)
+                {
+                    _researchScreen.CancelResearchRequested += flow.AskCancelResearch;
+                }
+
+                if (_buildMenu != null)
+                {
+                    _buildMenu.RenameRequested += flow.AskRename;
+                }
+            }
+
+            if (_buildMenu != null)
+            {
+                _buildMenu.DecorationPicked += decoration => _placement?.StartDecoration(decoration);
+            }
+
+            _world!.IsPointerOverUi = IsOverUi;
+        }
+
+        /// <summary>
         /// Shows the Chronicle (M1-04), joins it to the command sender, the city store and the menu group (OD-16), and makes the ground leave a
         /// press on it to it. The claim moment plays placeholders until M1-08. Does nothing when there is no command sender yet; the screen logs
         /// an error and stays null when its assets are missing.
@@ -826,6 +895,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 || (_ordersScreen != null && _ordersScreen.IsOverUi(screenPosition))
                 || (_welcomePanel != null && _welcomePanel.IsOverUi(screenPosition))
                 || (_reenergizePrompt != null && _reenergizePrompt.IsOverUi(screenPosition))
+                || (_townDialog != null && _townDialog.IsOverUi(screenPosition))
                 || (_connectionBanner != null && _connectionBanner.IsOverUi(screenPosition));
         }
 

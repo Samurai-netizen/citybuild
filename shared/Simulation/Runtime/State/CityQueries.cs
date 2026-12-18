@@ -577,6 +577,11 @@ namespace CityBuilder.Simulation.State
                 return TileContent.Building;
             }
 
+            if (city.TryGetDecorationAt(x, y, out _))
+            {
+                return TileContent.Decoration;
+            }
+
             return city.TryGetRoad(x, y, out _) ? TileContent.Road : TileContent.Ground;
         }
 

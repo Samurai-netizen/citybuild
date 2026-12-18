@@ -281,6 +281,12 @@ public sealed class RateLimitTests(ApiFactory factory, DefaultRateLimitsApiFacto
             ["/api/v1/commands/fulfil-order"] = RateLimitClass.Commands,
             ["/api/v1/commands/dismiss-order"] = RateLimitClass.Commands,
             ["/api/v1/commands/set-paused"] = RateLimitClass.Commands,
+            ["/api/v1/commands/rename-city"] = RateLimitClass.Commands,
+            ["/api/v1/commands/move-building"] = RateLimitClass.Commands,
+            ["/api/v1/commands/demolish-building"] = RateLimitClass.Commands,
+            ["/api/v1/commands/place-decoration"] = RateLimitClass.Commands,
+            ["/api/v1/commands/put-away-decoration"] = RateLimitClass.Commands,
+            ["/api/v1/commands/cancel-research"] = RateLimitClass.Commands,
         };
         using WebApplicationFactory<Program> server = factory.WithWebHostBuilder(_ => { });
 

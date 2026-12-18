@@ -9,10 +9,15 @@ namespace CityBuilder.IntegrationTests.EndToEnd;
 
 /// <summary>
 /// A scripted player that plays the server's Era I content (<c>server/content/era1-content.json</c>, M1-02) from a new city to the last
-/// research, the Town Charter. It looks at the city every <see cref="TurnSeconds"/> and decides from the engine's state alone, so it is
-/// deterministic: it starts the next research of <see cref="_researchOrder"/> it can, places the next building of <see cref="_buildPlan"/>
-/// it can, bridges the river once it may, staffs producers, and sends workers' trips (no courier station, so presence never matters) with the goods of every project
-/// (constructions and research), with each producer's inputs, and with full producers' outputs to the warehouse. <see cref="Script"/> plays
+/// research, the Town Charter, and (M1-06) through every goal of the Chronicle's chapters 1 to 5, until the epilogue opens. It looks at the
+/// city every <see cref="TurnSeconds"/> and decides from the engine's state alone, so it is deterministic: it names the town, starts the
+/// next research of <see cref="_researchOrder"/> it can, places the next building of <see cref="_buildPlan"/> it can, upgrades along
+/// <see cref="_upgradePlan"/>, bridges the river once it may, lays <see cref="_roadTiles"/>, staffs producers,
+/// fulfils the merchant cards and caravans its Trading Post holds the goods of (and sends a card away after a day), and sends workers' trips with the goods of every project
+/// (constructions, upgrades and research), of the merchants' cards, with each producer's inputs, and with full producers' outputs to the
+/// warehouse. In chapter 2 it places a Courier Station, sets one route and demolishes the station once the chapter's two courier goals are
+/// complete: while a station stands, trips are its couriers' delivery lines, and couriers rest while the player is away. The cards depend
+/// on the city's order seed, so the script does too (<see cref="PlayFor"/>). <see cref="Script"/> plays
 /// it on the engine once and keeps every accepted act with its time; <see cref="CharterHttpTests"/> sends the same acts over HTTP.
 /// The player chooses ids and tiles; every number it acts on (costs, workers, limits, recipes) comes from the content.
 /// </summary>
@@ -21,14 +26,20 @@ internal static class CharterPlayer
     /// <summary>Seconds between two looks of the player at the city.</summary>
     public const long TurnSeconds = 600;
 
-    /// <summary>The longest the script may play before it counts as stuck: 14 days.</summary>
-    public const long LimitSeconds = 14 * 24 * 3600;
+    /// <summary>The longest the script may play before it counts as stuck: 21 days.</summary>
+    public const long LimitSeconds = 21 * 24 * 3600;
 
-    /// <summary>The presence grace of the tests' server in seconds (<c>04</c> §2); only couriers care, and the player builds none.</summary>
+    /// <summary>The presence grace of the tests' server in seconds (<c>04</c> §2); only couriers care (the one station's).</summary>
     public const long GraceSeconds = 300;
 
     /// <summary>The last research of the era, the one the script plays to.</summary>
     public static readonly ResearchId Charter = new("town_charter");
+
+    /// <summary>How long a card may wait on the board before the player sends it away: a day (the Trading Post eats planks it was given).</summary>
+    private const long _cardPatienceSeconds = 24 * 3600;
+
+    /// <summary>The name the player gives the town (M1-06).</summary>
+    private const string _townName = "Ashby on Lea";
 
     /// <summary>The free workers the player keeps for trips when it staffs producers.</summary>
     private const long _tripWorkers = 6;
@@ -53,9 +64,26 @@ internal static class CharterPlayer
     private static readonly (string Type, int X, int Y)[] _buildPlan =
     [
         ("scriptorium", 4, 4), ("woodcutter", 4, 2), ("sawmill", 5, 2), ("trading_post", 6, 3), ("warehouse", 6, 4), ("woodcutter", 4, 3),
-        ("sawmill", 5, 3), ("woodcutter", 4, 5), ("sawmill", 5, 5), ("quarry", 8, 3), ("stonemason", 7, 4), ("stonemason", 8, 4),
-        ("farm", 13, 3), ("windmill", 10, 5), ("bakery", 9, 5),
+        ("sawmill", 5, 3), ("woodcutter", 4, 5), ("sawmill", 5, 5), ("quarry", 8, 3), ("stonemason", 7, 4),
+        ("stonemason", 8, 4), ("farm", 13, 3), ("farm", 13, 4), ("windmill", 10, 5), ("bakery", 9, 5), ("town_hall", 10, 8),
     ];
+
+    /// <summary>
+    /// The upgrades the player makes, each to its level on its tile, the first that is ready first: the Chronicle's levels (a Woodcutter and
+    /// a Sawmill at 2, a building at 3, the Town Hall at 3), the Trading Post's room for the caravans' goods and the Warehouse's room for
+    /// the overflow, so the Bakery keeps baking for chapter 5 (M1-06).
+    /// </summary>
+    private static readonly (int X, int Y, int Level)[] _upgradePlan =
+        [(4, 2, 2), (6, 3, 2), (5, 2, 2), (2, 7, 2), (2, 7, 3), (6, 3, 3), (6, 4, 2), (10, 8, 2), (10, 8, 3)];
+
+    /// <summary>The road tiles the player lays for the Chronicle's road goal: row 6 of area A, west to east (M1-06).</summary>
+    private static readonly (int X, int Y)[] _roadTiles = [.. Enumerable.Range(2, 8).Select(x => (x, 6))];
+
+    /// <summary>The tile of the Courier Station the player stands up for chapter 2's courier goals (M1-06).</summary>
+    private static readonly (int X, int Y) _station = (7, 2);
+
+    /// <summary>The Chronicle goals the Courier Station is there for; once both are complete the player demolishes it.</summary>
+    private static readonly GoalId[] _courierGoals = [new("c2_courier_station"), new("c2_route")];
 
     /// <summary>The tiles of the houses, in the order the player uses them: rows 7 and 8 of area A, from column 2.</summary>
     private static readonly (int X, int Y)[] _houseTiles = [.. Enumerable.Range(0, 16).Select(index => (2 + (index % 8), 7 + (index / 8)))];
@@ -64,25 +92,16 @@ internal static class CharterPlayer
     private static readonly (int X, int Y) _bridge = (12, 5);
 
     /// <summary>The script and the engine's city at its end, played once per test run.</summary>
-    private static readonly Lazy<(IReadOnlyList<(long Time, LoopAct[] Acts)> Steps, CityState End)> _played = new(() => Play());
+    private static readonly Lazy<(IReadOnlyList<(long Time, LoopAct[] Acts)> Steps, CityState End)> _played = new(() => PlayFor(0, 0));
 
     /// <summary>The server's Era I content, loaded as the server loads it.</summary>
     public static GameContent Content { get; } = ContentFileLoader.Load(ContentFiles.RealEra1ContentPath);
 
-    /// <summary>The turns with at least one accepted act: city-clock second → the acts, in the order they were accepted.</summary>
+    /// <summary>The turns with at least one accepted act on a city of order seed 0: city-clock second → the acts, in the order they were accepted.</summary>
     public static IReadOnlyList<(long Time, LoopAct[] Acts)> Script => _played.Value.Steps;
 
-    /// <summary>The engine's city at the end of the script: the turn the Town Charter completed, or the limit.</summary>
+    /// <summary>The engine's city at the end of <see cref="Script"/>: the turn the epilogue opened, or the limit.</summary>
     public static CityState End => _played.Value.End;
-
-    /// <summary>
-    /// The city at the end of the same play from a city with the server's order board: the player sends no order command, so the script is
-    /// the same and only the board differs from <see cref="End"/>.
-    /// </summary>
-    /// <param name="orderSeed">The city's order seed (the server's <c>OrderSeed.Of</c> of the city id; 0 on the engine alone).</param>
-    /// <param name="clockOriginUnixSec">The Unix second of the city's clock 0 (the server's login second; 0 on the engine alone).</param>
-    /// <returns>The city at the end.</returns>
-    public static CityState EndFor(long orderSeed, long clockOriginUnixSec) => Play(orderSeed, clockOriginUnixSec).End;
 
     /// <summary>
     /// Replays the script on the engine as the server runs it, up to the step at <paramref name="time"/>: each step settles the city to its
@@ -111,19 +130,19 @@ internal static class CharterPlayer
     }
 
     /// <summary>
-    /// Plays the player on the engine from a new city, a turn every <see cref="TurnSeconds"/>, until the Town Charter is complete or the
-    /// limit is reached. A turn settles the city to its time (away from <see cref="GraceSeconds"/> after the last turn that sent a request),
+    /// Plays the player on the engine from a new city, a turn every <see cref="TurnSeconds"/>, until the Chronicle's last chapter, the
+    /// epilogue, is open (so chapters 1 to 5 and with them the Town Charter are complete) or the limit is reached. A turn settles the city to its time (away from <see cref="GraceSeconds"/> after the last turn that sent a request),
     /// then tries the player's candidate acts one by one; an act the engine refuses is dropped (it changed nothing), an accepted one is kept.
     /// </summary>
     /// <param name="orderSeed">The city's order seed (the server's <c>OrderSeed.Of</c> of the city id; 0 on the engine alone).</param>
     /// <param name="clockOriginUnixSec">The Unix second of the city's clock 0 (the server's login second; 0 on the engine alone).</param>
     /// <returns>The kept acts per turn and the city at the end.</returns>
-    private static (IReadOnlyList<(long Time, LoopAct[] Acts)> Steps, CityState End) Play(long orderSeed = 0, long clockOriginUnixSec = 0)
+    public static (IReadOnlyList<(long Time, LoopAct[] Acts)> Steps, CityState End) PlayFor(long orderSeed, long clockOriginUnixSec)
     {
         CityState city = CityFactory.CreateStarterCity(Content, orderSeed, clockOriginUnixSec);
         var steps = new List<(long Time, LoopAct[] Acts)>();
         long? lastRequest = null;
-        for (long time = 0; time <= LimitSeconds && !city.CompletedResearch.Contains(Charter); time += TurnSeconds)
+        for (long time = 0; time <= LimitSeconds && city.Chronicle.OpenChapter < Content.Chapters.Count; time += TurnSeconds)
         {
             Simulator.Advance(city, Content, time - city.Clock, lastRequest + GraceSeconds);
             var accepted = new List<LoopAct>();
@@ -148,17 +167,30 @@ internal static class CharterPlayer
         return (steps, city);
     }
 
-    /// <summary>The acts the player would like to send now, most wanted first: research, staffing, project goods, inputs, overflow, building, the bridge.</summary>
+    /// <summary>
+    /// The acts the player would like to send now, most wanted first: the town's name, the cards it can fulfil, research, staffing, project
+    /// goods, inputs, the cards' goods, overflow, building, upgrading, the bridge, roads, the route.
+    /// </summary>
     /// <param name="city">The city, settled to the turn's time.</param>
     /// <returns>The candidates; the engine may refuse any of them.</returns>
     private static IEnumerable<LoopAct> Candidates(CityState city)
     {
+        if (!city.Chronicle.TownNamed)
+        {
+            yield return new RenameAct(_townName);
+        }
+
+        foreach (LoopAct act in Fulfils(city).Concat(CourierGoals(city)))
+        {
+            yield return act;
+        }
+
         if (city.ActiveResearch is null && NextResearch(city) is { } research)
         {
             yield return new ResearchAct(research.Id.Value);
         }
 
-        foreach (LoopAct act in Staffing(city).Concat(ProjectTrips(city)).Concat(InputTrips(city)).Concat(OverflowTrips(city)))
+        foreach (LoopAct act in Staffing(city).Concat(ProjectTrips(city)).Concat(InputTrips(city)).Concat(OrderTrips(city)).Concat(OverflowTrips(city)))
         {
             yield return act;
         }
@@ -171,6 +203,187 @@ internal static class CharterPlayer
         if (CityQueries.IsBridgeUnlocked(city, Content) && !city.TryGetRoad(_bridge.X, _bridge.Y, out _) && city.Purse >= Coins(Content.Bridge!.Cost))
         {
             yield return new RoadAct(_bridge.X, _bridge.Y);
+        }
+
+        if (NextUpgrade(city) is { } upgrade)
+        {
+            yield return upgrade;
+        }
+
+        foreach (LoopAct act in Roads(city))
+        {
+            yield return act;
+        }
+    }
+
+    /// <summary>
+    /// A fulfil for each card of the board and for the caravan whose every good the finished Trading Post holds; a dismissal for each other
+    /// card that has waited longer than <see cref="_cardPatienceSeconds"/>.
+    /// </summary>
+    /// <param name="city">The city.</param>
+    /// <returns>The fulfils and dismissals, board slots first.</returns>
+    private static IEnumerable<LoopAct> Fulfils(CityState city)
+    {
+        if (TradingPost(city) is not { } post)
+        {
+            yield break;
+        }
+
+        foreach ((int? slot, MerchantOrder order) in HeldOrders(city))
+        {
+            if (order.Goods.All(good => post.Store.GetValueOrDefault(good.Item) >= good.Quantity))
+            {
+                yield return new FulfilAct(post.Id, slot, order.Number);
+            }
+            else if (slot is int boardSlot && city.Clock - order.CreatedAt > _cardPatienceSeconds)
+            {
+                yield return new DismissAct(boardSlot, order.Number);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Trips with the goods of the cards the Trading Post can hold (each good within its limit): per good, the cards' total up to that limit,
+    /// beyond its store and what is on its way.
+    /// </summary>
+    /// <param name="city">The city.</param>
+    /// <returns>The trips.</returns>
+    private static IEnumerable<LoopAct> OrderTrips(CityState city)
+    {
+        if (TradingPost(city) is not { } post)
+        {
+            yield break;
+        }
+
+        var wanted = new SortedDictionary<string, long>(StringComparer.Ordinal);
+        foreach ((_, MerchantOrder order) in HeldOrders(city))
+        {
+            if (order.Goods.All(good => CityQueries.TryGetEffectiveLimit(city, Content, post, good.Item, out long limit) && good.Quantity <= limit))
+            {
+                foreach (ItemQuantity good in order.Goods)
+                {
+                    wanted[good.Item.Value] = wanted.GetValueOrDefault(good.Item.Value) + good.Quantity;
+                }
+            }
+        }
+
+        foreach ((string id, long total) in wanted)
+        {
+            var item = new ItemId(id);
+            CityQueries.TryGetEffectiveLimit(city, Content, post, item, out long limit);
+            long missing = Math.Min(total, limit) - post.Store.GetValueOrDefault(item) - OnTheWay(city, post.Id, item);
+            if (missing > 0 && Trip(city, post, item, missing) is { } trip)
+            {
+                yield return trip;
+            }
+        }
+    }
+
+    /// <summary>The cards the board holds, by slot from 0, then the caravan (slot null) when it is in town.</summary>
+    /// <param name="city">The city.</param>
+    /// <returns>The slot and order of each.</returns>
+    private static IEnumerable<(int? Slot, MerchantOrder Order)> HeldOrders(CityState city)
+    {
+        for (int slot = 0; slot < city.Orders.Slots.Count; slot++)
+        {
+            if (city.Orders.Slots[slot].Order is { } order)
+            {
+                yield return (slot, order);
+            }
+        }
+
+        if (city.Orders.Caravan is { } caravan)
+        {
+            yield return (null, caravan);
+        }
+    }
+
+    /// <summary>Whether the caravan is in town, fits <paramref name="post"/>'s limits and wants one of its recipe's inputs.</summary>
+    /// <param name="city">The city.</param>
+    /// <param name="post">The Trading Post.</param>
+    /// <returns>True when the post should stop working until the caravan is served.</returns>
+    private static bool HoldsCaravanInputs(CityState city, Building post) =>
+        city.Orders.Caravan is { } caravan
+        && caravan.Goods.All(good => CityQueries.TryGetEffectiveLimit(city, Content, post, good.Item, out long limit) && good.Quantity <= limit)
+        && caravan.Goods.Any(good => Recipe(post).Inputs.Any(input => input.Item == good.Item));
+
+    /// <summary>The city's first finished Trading Post (the content's order building), or null.</summary>
+    /// <param name="city">The city.</param>
+    /// <returns>The building.</returns>
+    private static Building? TradingPost(CityState city) =>
+        city.Buildings.FirstOrDefault(building => building.TypeId == Content.Orders!.Building && building.IsBuilt);
+
+    /// <summary>
+    /// The first upgrade of <see cref="_upgradePlan"/> not made whose building stands finished and working one level below, which the
+    /// research allows and whose coins the purse holds on top of the next planned building's.
+    /// </summary>
+    /// <param name="city">The city.</param>
+    /// <returns>The upgrade, or null.</returns>
+    private static UpgradeAct? NextUpgrade(CityState city)
+    {
+        long reserve = NextPlanned(city) is { } planned ? Coins(planned.Cost) : 0;
+        foreach ((int x, int y, int level) in _upgradePlan)
+        {
+            Building? building = city.Buildings.FirstOrDefault(candidate => candidate.X == x && candidate.Y == y);
+            bool ready = building is { Phase: BuildingPhase.Idle or BuildingPhase.Producing } && building.Level == level - 1
+                && CityQueries.MaxLevel(city, Content, building.TypeId) >= level
+                && city.Purse >= Coins(Definition(building).GetLevel(level).UpgradeCost) + reserve;
+            if (ready)
+            {
+                return new UpgradeAct(building!.Id);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The next road of <see cref="_roadTiles"/>, once the Warehouse is placed (the economy runs by then).</summary>
+    /// <param name="city">The city.</param>
+    /// <returns>The road, or nothing.</returns>
+    private static IEnumerable<LoopAct> Roads(CityState city)
+    {
+        bool started = city.Buildings.Any(building => Definition(building).Kind == BuildingKind.Warehouse);
+        foreach ((int x, int y) in _roadTiles.Where(tile => started && !city.TryGetRoad(tile.X, tile.Y, out _)).Take(1))
+        {
+            yield return new RoadAct(x, y);
+        }
+    }
+
+    /// <summary>
+    /// Chapter 2's courier goals: once the chapter is open, a Courier Station at <see cref="_station"/>, then, as soon as it is finished and
+    /// before any trip becomes a delivery line of its couriers, a route on slot 1 (the first Woodcutter's logs to the first Sawmill); once
+    /// both goals are complete, the station's demolition.
+    /// </summary>
+    /// <param name="city">The city.</param>
+    /// <returns>The acts, or nothing.</returns>
+    private static IEnumerable<LoopAct> CourierGoals(CityState city)
+    {
+        Building? station = city.Buildings.FirstOrDefault(building => building.X == _station.X && building.Y == _station.Y);
+        bool done = _courierGoals.All(goal => city.Chronicle.TryGetGoal(goal, out _));
+        if (done)
+        {
+            if (station is { IsBuilt: true })
+            {
+                yield return new DemolishAct(station.Id, ConfirmLoss: true);
+            }
+
+            yield break;
+        }
+
+        if (city.Chronicle.OpenChapter < 2)
+        {
+            yield break;
+        }
+
+        Building? from = city.Buildings.FirstOrDefault(building => building.TypeId.Value == "woodcutter");
+        Building? to = city.Buildings.FirstOrDefault(building => building.TypeId.Value == "sawmill");
+        if (station is null)
+        {
+            yield return new PlaceAct("courier_station", _station.X, _station.Y);
+        }
+        else if (station.IsBuilt && city.Routes.Count == 0 && from is not null && to is not null)
+        {
+            yield return new RouteAct(station.Id, 1, from.Id, to.Id, "logs");
         }
     }
 
@@ -242,7 +455,10 @@ internal static class CharterPlayer
         return CityQueries.IsUnlocked(city, Content, next.Id) && city.Purse >= Coins(next.Cost) ? new PlaceAct(type, planX, planY) : null;
     }
 
-    /// <summary>Workers for each producer short of its level's maximum, keeping <see cref="_tripWorkers"/> free for trips.</summary>
+    /// <summary>
+    /// Workers for each producer short of its level's maximum, keeping <see cref="_tripWorkers"/> free for trips; none for the Trading Post
+    /// while a caravan it can hold wants one of its recipe's inputs (it would eat the caravan's goods, M1-06).
+    /// </summary>
     /// <param name="city">The city.</param>
     /// <returns>The assignments.</returns>
     private static IEnumerable<LoopAct> Staffing(CityState city)
@@ -250,6 +466,16 @@ internal static class CharterPlayer
         long spare = CityQueries.WorkersProvided(city, Content) - CityQueries.WorkersAssigned(city) - _tripWorkers;
         foreach (Building building in Producers(city).Where(building => building.Phase is BuildingPhase.Idle or BuildingPhase.Producing))
         {
+            if (building.TypeId == Content.Orders!.Building && HoldsCaravanInputs(city, building))
+            {
+                if (building.AssignedWorkers > 0)
+                {
+                    yield return new AssignAct(building.Id, 0);
+                }
+
+                continue;
+            }
+
             int max = Definition(building).GetLevel(building.Level).MaxWorkers;
             if (spare > 0 && building.AssignedWorkers < max)
             {

@@ -134,6 +134,12 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>Whether the Pause / Resume button can be pressed: commands are allowed and none of its own is on its way.</summary>
         public bool CanPause { get; private set; }
 
+        /// <summary>Whether Move is on (M1-06): the building is finished, not upgrading, and a command may be sent.</summary>
+        public bool CanMove { get; private set; }
+
+        /// <summary>Whether Demolish is on (M1-06): a command may be sent; the confirmation says when the server would refuse.</summary>
+        public bool CanDemolish { get; private set; }
+
         /// <summary>
         /// What the pause does now (D23, D24): a paused station's wait, <c>Couriers home in 0:42</c> or <c>All couriers are home</c>; a paused
         /// producer still running its cycle, <c>Stops after this batch</c>; <c>Pausing…</c> or <c>Resuming…</c> while the command is on its way;
@@ -222,6 +228,8 @@ namespace CityBuilder.Client.Presentation.Inspector
                 CanSendTrip = hasGoods && availability.IsAllowed,
                 IsWorkersPending = pendingTarget.HasValue,
                 IsUpgradePending = upgradePending,
+                CanMove = building.IsBuilt && building.Phase != BuildingPhase.Upgrading && availability.IsAllowed,
+                CanDemolish = availability.IsAllowed,
             };
             bool routesUnlocked = CityQueries.AreRoutesUnlocked(city, content);
             model.CanEditRoutes = model.HasRouteEditor && routesUnlocked;
@@ -277,7 +285,9 @@ namespace CityBuilder.Client.Presentation.Inspector
                 && IsPaused == other.IsPaused
                 && PauseText == other.PauseText
                 && CanPause == other.CanPause
-                && PauseNote == other.PauseNote;
+                && PauseNote == other.PauseNote
+                && CanMove == other.CanMove
+                && CanDemolish == other.CanDemolish;
         }
 
         /// <summary>See <see cref="Equals(BuildingInspectorModel?)"/>.</summary>

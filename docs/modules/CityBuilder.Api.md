@@ -110,7 +110,17 @@ flat object per condition with the kind's fields, the others null, so the client
 the two seconds) and `decorations`; `settlement.completedGoals` names the goals the settlement completed. `ErrorCatalogue` adds
 `UNKNOWN_GOAL` (422), `GOAL_NOT_COMPLETED` (422) and `GOAL_ALREADY_CLAIMED` (409). Tests: `ClaimGoalRewardContractTests` (in memory) and
 `Commands/ClaimGoalRewardDatabaseTests` (PostgreSQL: stored rows, replay, another player's goal, two and 50 claims at once); the charter
-player claims every chapter-1 reward over HTTP (`CharterHttpTests`, the M1-04 acceptance).
+player claims every chapter-1 reward over HTTP (`CharterHttpTests`, the M1-04 acceptance; every reward of chapters 1 to 5 since M1-06).
+
+### Town management (M1-06)
+`Endpoints/TownCommandEndpoints` (a part of `CommandEndpoints`) maps `POST /rename-city`, `/move-building`, `/demolish-building`,
+`/place-decoration`, `/put-away-decoration` and `/cancel-research`, each with its strict body (`RenameCityRequest`, `MoveBuildingRequest`,
+`DemolishBuildingRequest`, `PlaceDecorationRequest`, `PutAwayDecorationRequest`, `CancelResearchRequest`). `GET /content` carries
+`townName` (`ContentTownName`) and the rules' `demolishRefundPermille` and `cancelResearchRefundPermille`; the snapshot's `city` carries
+`townName` (the player's or the content's default) and `placedDecorations` (`SnapshotPlacedDecoration`). `ErrorCatalogue` adds
+`NOT_DEMOLISHABLE` (422), `GOODS_INSIDE` (409), `UNKNOWN_DECORATION` (422), `DECORATION_NOT_OWNED` (422), `DECORATION_NOT_FOUND` (404) and
+`RESEARCH_NOT_RUNNING` (409). Tests: `TownManagementContractTests` (in memory) and `Commands/TownManagementDatabaseTests` (PostgreSQL);
+the ledger audit's random player plays all six.
 
 ### Merchant orders (M1-05)
 `GET /content` carries `orders` (`ContentOrders`, `ContentMerchant`, `ContentOrderTier`, `ContentCaravan`, `ContentRange`), in the content
@@ -241,4 +251,4 @@ player, city and starting grant, the same name again, two names, the token, two 
 - The rate limits are in memory, per process, in fixed windows (`07` → Known limitations).
 - A failed start is reported by the runtime as an unhandled exception in plain text on stderr, not as a JSON log line.
 
-Last updated: M1-05
+Last updated: M1-06

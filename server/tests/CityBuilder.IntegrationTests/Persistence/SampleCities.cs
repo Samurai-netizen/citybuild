@@ -237,7 +237,7 @@ internal static class SampleCities
     /// <summary>
     /// A city with a Chronicle (M1-04): chapter 2 open, goals <c>g_hut</c> completed at 100 and claimed at 150, <c>g_wood</c> completed at
     /// 200 and not claimed; 12 logs and 3 planks produced, with the baseline of chapter 2 at 9 logs; 3 orders and 1 caravan fulfilled; the town
-    /// named; and the decorations <c>flag</c> (1) and <c>lamp</c> (2) owned.
+    /// named Newford; the decorations <c>flag</c> (1) and <c>lamp</c> (2) owned, and <c>lamp</c> at (3,4) and <c>flag</c> at (1,2) placed (M1-06).
     /// </summary>
     public static CityAggregate Chronicled()
     {
@@ -251,7 +251,9 @@ internal static class SampleCities
             townNamed: true);
         var state = new CityState(
             Clock, 1, 1, 40, [], [], activeResearch: null, chronicle: chronicle,
-            ownedDecorations: [KeyValuePair.Create(new DecorationId("lamp"), 2L), KeyValuePair.Create(new DecorationId("flag"), 1L)]);
+            ownedDecorations: [KeyValuePair.Create(new DecorationId("lamp"), 2L), KeyValuePair.Create(new DecorationId("flag"), 1L)],
+            placedDecorations: [new PlacedDecoration(new DecorationId("lamp"), 3, 4), new PlacedDecoration(new DecorationId("flag"), 1, 2)],
+            townName: "Newford");
         return new CityAggregate(CityId, PlayerId, state, [], 1_790_000_000, 4, "content-1");
     }
 
@@ -323,6 +325,8 @@ internal static class SampleCities
                 $"named {state.Chronicle.TownNamed} produced {Text(state.Chronicle.Produced)} baseline {Text(state.Chronicle.Baseline)}",
             "goals " + string.Join(", ", state.Chronicle.Goals.Select(goal => $"{goal.Id}@{goal.CompletedAt}/{goal.ClaimedAt}")),
             "decorations " + string.Join(", ", state.OwnedDecorations.Select(pair => $"{pair.Key}={pair.Value}")),
+            "placed " + string.Join(", ", state.PlacedDecorations.Select(placed => $"{placed.Id}@({placed.X},{placed.Y})")),
+            $"town name {state.TownName ?? "(none)"}",
             $"orders seed {state.Orders.Seed} origin {state.Orders.ClockOriginUnixSec} open {state.Orders.IsOpen} next {state.Orders.NextOrderNumber} " +
                 $"caravan next {state.Orders.NextCaravanAt} arrived {state.Orders.CaravansArrived}",
             .. state.Orders.Slots.Select((slot, index) => $"slot {index} " + (slot.Order is null ? $"empty until {slot.RefillAt}" : Card(slot.Order))),

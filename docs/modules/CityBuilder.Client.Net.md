@@ -55,6 +55,11 @@ an order and a refill second (`CLIENT_INVALID_RESPONSE`). `CommandIntent.FulfilO
 `/commands/dismiss-order`. M1-05 recorded `content.json` (`era1-4`), the open board, the fulfil and dismiss answers and the four order errors
 from a real API (decision 21 of the M1-05 build log).
 
+### Town management (M1-06)
+`CommandIntent.RenameCity`, `MoveBuilding`, `DemolishBuilding` (`confirmLoss`), `PlaceDecoration`, `PutAwayDecoration`, `CancelResearch` and
+their `ApiClient` calls; the snapshot's `townName` and `placedDecorations`, and the content's `townName`, refund rules and `demolishable`,
+all optional, so older fixtures still read. Fixtures were recorded again for content `era1-5` with the three new answers and four errors.
+
 ## Rules and invariants
 - Networking lives only in this assembly. It references `CityBuilder.Client.Core`, `CityBuilder.Simulation` (the content factory; asmdef references are not transitive) and Newtonsoft, nothing else of the project.
 - The asmdef sets `overrideReferences` and lists `Newtonsoft.Json.dll` under `precompiledReferences`. The package's DLL is
@@ -142,4 +147,4 @@ captured from the real server, and the round-trip test. A new error code: add it
   matching builds.
 - The real transport was walked against a running server once (M0-37 build log); it is not in CI (Unity tests are not).
 
-Last updated: M1-05
+Last updated: M1-06

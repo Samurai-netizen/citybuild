@@ -170,6 +170,16 @@ OD-17); their small buttons are Fulfil and Dismiss 44 and Send at the compact 32
 on its corner and the button says **Close** while the sheet is open; in portrait the dock's three buttons share the width (`--dock-width`
 120). A note of a command on its way is grey, a warning red.
 
+## Town management (M1-06)
+A finished building's inspector has **Move** and **Demolish** (off while it is busy or the city is out of reach). Move closes the inspector
+and starts the placement bar in move mode: the allowed tiles from the engine's rules, the cost line **Free**, **Move here**. Demolish opens
+the town dialog with the refund (content `demolishRefundPermille`) and the goods that would be lost, or why it can't go (the Town Hall is
+`demolishable: false`). The build sheet's **Decorations** swaps the cards for one card per decoration the town has (to place against
+placed, AR-M1-06 pictures); a card starts the placement's decoration mode, and a tap on a placed decoration offers to put it away. The
+HUD shows the town's name (else the content's default); the build sheet's **Rename town** opens the name field, whose note gives the
+broken rule as the player types (the shared `TownNameRules`). The research screen has **Cancel research** with its refund. Placed
+decorations stand on the map as the AR-M1-06 models. All texts come from view-models over the displayed city; nothing is predicted.
+
 ## UX rules
 - **One menu at a time (owner directive OD-16, `15`).** The screens the player opens and closes (the build menu's sheet, the building inspector, the research screen, the Chronicle, the order board, the welcome-back report, and every later one) are one `MenuGroup`: when one opens, the others close. A menu joins the group in `GameRoot` with the action that closes it, and tells the group when it goes from closed to open (an `Opened` event). Its close action must be safe when the menu is already closed, and must not drop state that belongs to another flow (the inspector closes by dropping the tile only while it is shown, because the placement flow owns the tile while it runs). The placement bar and the toasts are not menus: they belong to a flow or to a result.
 - No optimistic economy: never subtract resources, change worker counts or spawn a finished building

@@ -8,7 +8,7 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 
 | Table | Columns | Primary key | References |
 |---|---|---|---|
-| `cities` | 28 | `id` | `players` |
+| `cities` | 29 | `id` | `players` |
 | `city_buildings` | 16 | `city_id`, `building_id` | `cities` |
 | `city_chronicle_counters` | 4 | `city_id`, `item_id` | `cities` |
 | `city_courier_loads` | 6 | `city_id`, `station_id`, `slot`, `item_id`, `from_building_id` | `city_couriers` |
@@ -18,6 +18,7 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | `city_goals` | 4 | `city_id`, `goal_id` | `cities` |
 | `city_order_goods` | 4 | `city_id`, `slot`, `item_id` | `city_orders` |
 | `city_orders` | 8 | `city_id`, `slot` | `cities` |
+| `city_placed_decorations` | 4 | `city_id`, `x`, `y` | `cities` |
 | `city_project_needs` | 4 | `city_id`, `building_id`, `item_id` | `city_buildings` |
 | `city_research` | 3 | `city_id`, `research_id` | `cities` |
 | `city_research_needs` | 3 | `city_id`, `item_id` | `cities` |
@@ -60,6 +61,7 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | `research_id` | `text` | yes | — |
 | `research_started_at` | `bigint` | yes | — |
 | `state_version` | `bigint` | no | — |
+| `town_name` | `character varying(40)` | yes | — |
 | `town_named` | `boolean` | no | — |
 | `updated_at` | `timestamp with time zone` | no | — |
 
@@ -257,6 +259,21 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | `ck_city_orders_decoration` | check | `decoration_id is null or slot = -1` |
 | `ck_city_orders_held` | check | `(refill_at is null and order_number >= 1 and merchant_id is not null and price >= 0 and created_at >= 0) or (slot >= 0 and refill_at >= 0 and order_number is null and merchant_id is null and price is null and created_at is null and decoration_id is null)` |
 | `ck_city_orders_slot` | check | `slot >= -1` |
+
+## city_placed_decorations
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| `city_id` | `uuid` | no | — |
+| `x` | `smallint` | no | — |
+| `y` | `smallint` | no | — |
+| `decoration_id` | `text` | no | — |
+
+| Constraint or index | Kind | Definition |
+|---|---|---|
+| `pk_city_placed_decorations` | primary key | `city_id`, `x`, `y` |
+| `fk_city_placed_decorations_cities_city_id` | foreign key | `city_id` → `cities` (`id`), on delete `Cascade` |
+| `ck_city_placed_decorations_tile` | check | `x >= 0 AND y >= 0` |
 
 ## city_project_needs
 
@@ -471,3 +488,4 @@ In the order they apply (`server/src/CityBuilder.Infrastructure/Persistence/Migr
 | 13 | `20261124203323_BlockedWalkers` |
 | 14 | `20261201162600_AddChronicle` |
 | 15 | `20261206213947_AddMerchantOrders` |
+| 16 | `20261207234125_AddTownManagement` |

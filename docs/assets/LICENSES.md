@@ -76,5 +76,14 @@
 | `Art/Resources/Models/common/survey_stake.fbx` | AR-M1-03 | OpenAI Codex and Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output |
 | `Art/Resources/Models/era1/caravan_wagon.fbx` | AR-M1-05 | OpenAI Codex (GPT-6) and Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output |
 | `Art/Resources/Models/era1/caravan_wagon_b.fbx` | AR-M1-05 | OpenAI Codex (GPT-6) and Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output |
+| `Art/Resources/Models/era1/deco_well.fbx` | AR-M1-06 | OpenAI Codex and Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output |
+| `Art/Resources/Models/era1/deco_signpost.fbx` | AR-M1-06 | OpenAI Codex and Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output |
+| `Art/Resources/Models/era1/deco_banner.fbx` | AR-M1-06 | OpenAI Codex and Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output |
+| `Art/Resources/Models/era1/deco_market_cross.fbx` | AR-M1-06 | OpenAI Codex and Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output |
+| `Art/Resources/Models/era1/deco_flower_bed.fbx` | AR-M1-06 | OpenAI Codex and Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output |
+| `Art/Resources/Models/era1/deco_bench.fbx` | AR-M1-06 | OpenAI Codex and Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output |
+| `Art/Resources/Models/era1/deco_hay_cart.fbx` | AR-M1-06 | OpenAI Codex and Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output |
+| `Art/Resources/Models/era1/deco_fountain.fbx` | AR-M1-06 | OpenAI Codex and Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output |
+| `Art/Resources/Models/era1/deco_duke_statue.fbx` | AR-M1-06 | OpenAI Codex and Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output |
 
 Paths are under `client/CityBuilder/Assets/_Project/`.

@@ -21,6 +21,9 @@ namespace CityBuilder.Client.Presentation.Build
     /// building; <see cref="TryConfirm"/> only makes the <see cref="CommandIntent"/> that the caller gives the <see cref="CommandSender"/>.
     /// While the connection does not allow a command (<see cref="SetCommandAvailability"/>, M0-55) Place is off and <see cref="HintText"/> gives the
     /// reason; the picks stay, so the player can go on choosing a tile and place when the connection is back.
+    /// Two more modes (M1-06): <see cref="StartMove"/> moves a finished building (its type is the ghost and its site rules the tiles, Place
+    /// sends <c>move-building</c>, the cost line says "Free"), and <see cref="StartDecoration"/> places an owned decoration (grass or soil
+    /// only, Place sends <c>place-decoration</c>). A placed decoration takes its tile in every mode.
     /// </summary>
     public sealed class PlacementFlowModel
     {
@@ -66,6 +69,15 @@ namespace CityBuilder.Client.Presentation.Build
         /// <summary>The type picked, or null when none is.</summary>
         public BuildingTypeId? TypeId { get; private set; }
 
+        /// <summary>The building being moved (M1-06), or null when the flow places a new building or a decoration.</summary>
+        public int? MovingBuildingId { get; private set; }
+
+        /// <summary>The decoration being placed (M1-06), or null when the flow places or moves a building.</summary>
+        public DecorationId? Decoration { get; private set; }
+
+        /// <summary>The cost line of the bar: "Free" for a move or a decoration (M1-06); empty for a new building, whose card shows its cost.</summary>
+        public string CostText => MovingBuildingId.HasValue || Decoration.HasValue ? "Free" : string.Empty;
+
         /// <summary>The tile picked, or null when none is.</summary>
         public GridCoordinate? Tile { get; private set; }
 
@@ -82,7 +94,7 @@ namespace CityBuilder.Client.Presentation.Build
                     return PlacementPhase.Sending;
                 }
 
-                if (!TypeId.HasValue)
+                if (!TypeId.HasValue && !Decoration.HasValue)
                 {
                     return PlacementPhase.Idle;
                 }
@@ -118,6 +130,16 @@ namespace CityBuilder.Client.Presentation.Build
             get
             {
                 string name = NameOfType();
+                if (MovingBuildingId.HasValue)
+                {
+                    return MovePrompt(name);
+                }
+
+                if (Decoration.HasValue)
+                {
+                    return DecorationPrompt();
+                }
+
                 switch (Phase)
                 {
                     case PlacementPhase.PickingTile:
@@ -129,6 +151,36 @@ namespace CityBuilder.Client.Presentation.Build
                     default:
                         return string.Empty;
                 }
+            }
+        }
+
+        /// <summary>The prompt of a move (M1-06), by phase.</summary>
+        /// <param name="name">The moving building's type name.</param>
+        private string MovePrompt(string name)
+        {
+            switch (Phase)
+            {
+                case PlacementPhase.PickingTile:
+                    return "Move " + name + ": tap a tile";
+                case PlacementPhase.Confirming:
+                    return "Move " + name + " to " + Tile + "?";
+                default:
+                    return "Moving " + name + "…";
+            }
+        }
+
+        /// <summary>The prompt of a decoration's placement (M1-06), by phase.</summary>
+        private string DecorationPrompt()
+        {
+            string name = _content.TryGetDecoration(Decoration!.Value, out DecorationDefinition? definition) ? definition.Name : Decoration.Value.Value;
+            switch (Phase)
+            {
+                case PlacementPhase.PickingTile:
+                    return name + ": tap a tile to place it";
+                case PlacementPhase.Confirming:
+                    return "Place " + name + " at " + Tile + "?";
+                default:
+                    return "Placing " + name + " at " + SendingTile() + "…";
             }
         }
 
@@ -166,22 +218,73 @@ namespace CityBuilder.Client.Presentation.Build
 
         /// <summary>
         /// Sets the picked type (from the build menu's selection); null clears it, and with it the tile and the error. Does nothing when the
-        /// type is the one already picked, and while a command is on its way: what was confirmed stays what it was until it ends.
+        /// type is the one already picked, and while a command is on its way: what was confirmed stays what it was until it ends. A new type
+        /// ends a move or a decoration's placement.
         /// </summary>
         public void SetType(BuildingTypeId? typeId)
         {
-            if (_sending != null || TypeId == typeId)
+            if (_sending != null || (TypeId == typeId && !MovingBuildingId.HasValue && !Decoration.HasValue))
             {
                 return;
             }
 
             TypeId = typeId;
+            MovingBuildingId = null;
+            Decoration = null;
             ErrorText = string.Empty;
             if (!typeId.HasValue)
             {
                 Tile = null;
             }
 
+            if (_city != null)
+            {
+                MakeHints(_city);
+            }
+
+            Changed?.Invoke();
+        }
+
+        /// <summary>
+        /// Starts moving the building <paramref name="buildingId"/> (M1-06, from the inspector): its type is the ghost and rules the tiles, its own
+        /// tile counts as taken. Does nothing while a command is on its way, before the first <see cref="Update"/>, and for a building the city
+        /// doesn't have or one that is not finished or is upgrading (the server would refuse it as busy).
+        /// </summary>
+        /// <param name="buildingId">The building's id.</param>
+        public void StartMove(int buildingId)
+        {
+            if (_sending != null || _city == null || !_city.TryGetBuilding(buildingId, out Building? building)
+                || !building.IsBuilt || building.Phase == BuildingPhase.Upgrading)
+            {
+                return;
+            }
+
+            TypeId = building.TypeId;
+            MovingBuildingId = buildingId;
+            Decoration = null;
+            Tile = null;
+            ErrorText = string.Empty;
+            MakeHints(_city);
+            Changed?.Invoke();
+        }
+
+        /// <summary>
+        /// Starts placing an owned decoration (M1-06, from the decorations tab): only grass or soil on open land is free. Does nothing while a
+        /// command is on its way.
+        /// </summary>
+        /// <param name="decoration">The decoration's id.</param>
+        public void StartDecoration(DecorationId decoration)
+        {
+            if (_sending != null)
+            {
+                return;
+            }
+
+            TypeId = null;
+            MovingBuildingId = null;
+            Decoration = decoration;
+            Tile = null;
+            ErrorText = string.Empty;
             if (_city != null)
             {
                 MakeHints(_city);
@@ -270,13 +373,26 @@ namespace CityBuilder.Client.Presentation.Build
                 }
             }
 
+            for (int index = 0; index < city.PlacedDecorations.Count; index++)
+            {
+                PlacedDecoration placed = city.PlacedDecorations[index];
+                if (_grid.Contains(new GridCoordinate(placed.X, placed.Y)))
+                {
+                    _scratch[placed.Y * _grid.Width + placed.X] = TileHint.Occupied;
+                }
+            }
+
             BuildingDefinition? definition = null;
             if (TypeId.HasValue)
             {
                 _content.TryGetBuilding(TypeId.Value, out definition);
             }
 
-            if (definition != null)
+            if (Decoration.HasValue)
+            {
+                MakeDecorationHints(city);
+            }
+            else if (definition != null)
             {
                 for (int y = 0; y < _grid.Height; y++)
                 {
@@ -309,6 +425,27 @@ namespace CityBuilder.Client.Presentation.Build
             _hints = _scratch;
             _scratch = old;
             return true;
+        }
+
+        /// <summary>Marks the tiles a decoration can't use (M1-06, <c>DecorationRules.PlaceDecoration</c>): not grass or soil is blocked, mist closed.</summary>
+        /// <param name="city">The displayed city.</param>
+        private void MakeDecorationHints(CityState city)
+        {
+            for (int y = 0; y < _grid.Height; y++)
+            {
+                for (int x = 0; x < _grid.Width; x++)
+                {
+                    Terrain terrain = _content.TerrainAt(x, y);
+                    if (terrain != Terrain.Grass && terrain != Terrain.Soil)
+                    {
+                        _scratch[y * _grid.Width + x] = TileHint.Blocked;
+                    }
+                    else if (!CityQueries.IsLandOpen(city, _content, x, y))
+                    {
+                        _scratch[y * _grid.Width + x] = TileHint.Closed;
+                    }
+                }
+            }
         }
 
         /// <summary>The code the server would refuse the picked type on the blocked tile <paramref name="tile"/> with: the terrain or the unmet site.</summary>
@@ -357,7 +494,19 @@ namespace CityBuilder.Client.Presentation.Build
             }
 
             GridCoordinate tile = Tile!.Value;
-            intent = _sending = CommandIntent.PlaceBuilding(TypeId!.Value.Value, tile.X, tile.Y);
+            if (MovingBuildingId.HasValue)
+            {
+                intent = _sending = CommandIntent.MoveBuilding(MovingBuildingId.Value, tile.X, tile.Y);
+            }
+            else if (Decoration.HasValue)
+            {
+                intent = _sending = CommandIntent.PlaceDecoration(Decoration.Value.Value, tile.X, tile.Y);
+            }
+            else
+            {
+                intent = _sending = CommandIntent.PlaceBuilding(TypeId!.Value.Value, tile.X, tile.Y);
+            }
+
             ErrorText = string.Empty;
             Changed?.Invoke();
             return true;
@@ -412,6 +561,8 @@ namespace CityBuilder.Client.Presentation.Build
         {
             _sending = null;
             TypeId = null;
+            MovingBuildingId = null;
+            Decoration = null;
             Tile = null;
             ErrorText = string.Empty;
             Changed?.Invoke();

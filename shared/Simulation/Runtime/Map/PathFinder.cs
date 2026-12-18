@@ -30,7 +30,7 @@ namespace CityBuilder.Simulation.Map
         private readonly int _height;
         /// <summary>Each tile's time in milliseconds as open ground or road, by tile index <c>y × width + x</c>; a building's tile holds ground.</summary>
         private readonly long[] _tileMillis;
-        /// <summary>Whether a building stands on each tile, by tile index.</summary>
+        /// <summary>Whether a building or a placed decoration (M1-06) stands on each tile, by tile index: walkers cross it slowly.</summary>
         private readonly bool[] _hasBuilding;
 
         /// <summary>Whether a walker may step onto each tile, by tile index: open land that is not water, or a bridge (M1-03).</summary>
@@ -144,6 +144,13 @@ namespace CityBuilder.Simulation.Map
             for (int index = 0; index < buildings.Count; index++)
             {
                 _hasBuilding[IndexOf(buildings[index].X, buildings[index].Y)] = true;
+            }
+
+            // A placed decoration is crossed like a building (M1-06): walkers go around it when that is quicker.
+            IReadOnlyList<PlacedDecoration> decorations = city.PlacedDecorations;
+            for (int index = 0; index < decorations.Count; index++)
+            {
+                _hasBuilding[IndexOf(decorations[index].X, decorations[index].Y)] = true;
             }
 
             _loaded = true;

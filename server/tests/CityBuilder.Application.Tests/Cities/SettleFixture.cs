@@ -195,7 +195,8 @@ internal static class SettleFixture
     /// The fixture's content: a 4 × 4 grid, three builder slots, two houses (cottage and manor), the woodcutter (a store of 1 000 logs), the
     /// sawmill (2 logs into 1 plank; stores of 1 000 each; a level 2 for 10 coins and 60 s, for the upgrade tests), the study (the science
     /// building, one per city), the courier station (2 couriers carrying 10 with 14 400 s of stamina; CR-0008-T1 part G), coins as the currency (100 to start), the preset <c>all</c>, trips of up to 1 000, and the research
-    /// <c>forestry</c> (−100 ‰ on the woodcutter's labor); a Chronicle (M1-04) of two chapters: 1 has <c>g_cottage</c> (a cottage,
+    /// <c>forestry</c> (−100 ‰ on the woodcutter's labor); half the coins back on a demolish or a cancelled research and town names of 3 to 24
+    /// characters without <c>admin</c> (M1-06); a Chronicle (M1-04) of two chapters: 1 has <c>g_cottage</c> (a cottage,
     /// <see cref="GoalCoins"/> coins and the lamp) and <c>g_forestry</c> (15 coins), 2 has <c>g_manor</c> (5 coins). Invalid content fails the test with every error.
     /// </summary>
     private static GameContent CreateContent() => Build(ContentData());
@@ -215,6 +216,8 @@ internal static class SettleFixture
                 ResearchSlots = 1,
                 MinCycleSeconds = 10,
                 MaxLaborReductionPermille = 500,
+                DemolishRefundPermille = 500,
+                CancelResearchRefundPermille = 500,
                 GroundTileMillis = 5000,
                 CrossingSpeedPermille = 200,
                 MinWalkSeconds = 2,
@@ -299,6 +302,7 @@ internal static class SettleFixture
                 },
             ],
             Decorations = [new DecorationData { Id = "lamp", Name = "Lamp" }],
+            TownName = new TownNameData { MinLength = 3, MaxLength = 24, Deny = ["admin"], DefaultName = "Newford" },
             Chapters =
             [
                 new ChapterData

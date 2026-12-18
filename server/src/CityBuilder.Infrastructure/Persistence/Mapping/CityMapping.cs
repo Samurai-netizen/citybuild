@@ -78,6 +78,7 @@ public static class CityMapping
             OrdersFulfilled = state.Chronicle.OrdersFulfilled,
             CaravansFulfilled = state.Chronicle.CaravansFulfilled,
             TownNamed = state.Chronicle.TownNamed,
+            TownName = state.TownName,
             OrderSeed = state.Orders.Seed,
             ClockOriginUnix = state.Orders.ClockOriginUnixSec,
             OrdersOpen = state.Orders.IsOpen,
@@ -219,10 +220,19 @@ public static class CityMapping
             .ToList();
 
         (List<CityOrderRow> orders, List<CityOrderGoodRow> orderGoods) = ToOrderRows(city.CityId, state.Orders);
+        var placed = state.PlacedDecorations
+            .Select(decoration => new CityPlacedDecorationRow
+            {
+                CityId = city.CityId,
+                X = checked((short)decoration.X),
+                Y = checked((short)decoration.Y),
+                DecorationId = decoration.Id.Value,
+            })
+            .ToList();
 
         return new CityRows(
             cityRow, buildings, stores, projectNeeds, research, researchNeeds, roads, trips, couriers, courierLoads, routeActions, deliveryLines,
-            goals, counters, decorations, orders, orderGoods);
+            goals, counters, decorations, orders, orderGoods, placed);
     }
 
     /// <summary>The city the rows describe, with its engine state built from them.</summary>
@@ -260,7 +270,9 @@ public static class CityMapping
                 city.NextQueuedOrder,
                 ToChronicle(rows),
                 rows.Decorations.Select(row => new KeyValuePair<DecorationId, long>(new DecorationId(row.DecorationId), row.Count)),
-                ToOrderBoard(rows));
+                ToOrderBoard(rows),
+                rows.PlacedDecorations.Select(row => new PlacedDecoration(new DecorationId(row.DecorationId), row.X, row.Y)),
+                city.TownName);
             IEnumerable<KeyValuePair<ResearchId, long>> completedAt =
                 rows.Research.Select(row => new KeyValuePair<ResearchId, long>(new ResearchId(row.ResearchId), row.CompletedAt));
 
@@ -673,6 +685,7 @@ public static class CityMapping
             && rows.Goals.All(row => row.CityId == cityId)
             && rows.ChronicleCounters.All(row => row.CityId == cityId)
             && rows.Decorations.All(row => row.CityId == cityId)
+            && rows.PlacedDecorations.All(row => row.CityId == cityId)
             && rows.Orders.All(row => row.CityId == cityId)
             && rows.OrderGoods.All(row => row.CityId == cityId);
         if (!allOwn)

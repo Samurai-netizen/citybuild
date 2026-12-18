@@ -51,6 +51,9 @@ public sealed class CityRow
     /// <summary><c>town_named</c>: whether the player has named the town, for the Chronicle (M1-04; M1-06 names it).</summary>
     public bool TownNamed { get; set; }
 
+    /// <summary><c>town_name</c>: the town's name, at most 40 characters; null until the player names it (M1-06).</summary>
+    public string? TownName { get; set; }
+
     /// <summary><c>order_seed</c>: the seed of the city's merchant orders, from its id (M1-05, decision 1).</summary>
     public long OrderSeed { get; set; }
 

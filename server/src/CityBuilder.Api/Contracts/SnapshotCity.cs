@@ -24,6 +24,9 @@ namespace CityBuilder.Api.Contracts;
 /// <param name="Decorations">The decorations the city owns and has not placed, JSON <c>decorations</c>: decoration id to count, by id (M1-04;
 /// M1-06 places them).</param>
 /// <param name="Orders">The order board and the caravan, JSON <c>orders</c> (M1-05).</param>
+/// <param name="TownName">The town's name, JSON <c>townName</c> (M1-06): the player's, else the content's <c>townName.defaultName</c>;
+/// <c>null</c> for content where no town can be named.</param>
+/// <param name="PlacedDecorations">The decorations standing on the map, JSON <c>placedDecorations</c>, by column, then row (M1-06).</param>
 public sealed record SnapshotCity(
     long Clock,
     int Era,
@@ -42,4 +45,6 @@ public sealed record SnapshotCity(
     IReadOnlyList<SnapshotDeliveryLine> DeliveryLines,
     SnapshotChronicle Chronicle,
     IReadOnlyDictionary<string, long> Decorations,
-    SnapshotOrders Orders);
+    SnapshotOrders Orders,
+    string? TownName,
+    IReadOnlyList<SnapshotPlacedDecoration> PlacedDecorations);

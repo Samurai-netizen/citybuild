@@ -2,7 +2,8 @@
   <!-- The top HUD that HudView shows (M0-49; visual v2, CR-0008-T2; on the kit, CR-0014-T2): the kit's "chips over the map", a layer of dark
        chips. The chip row holds one HudChip per item; the state row holds the free workers, the builders, the resting couriers and the
        running research, each a chip-dark with its picture at the kit's icon-lg; the research shows its name, its time and the kit's gold
-       progress bar (hidden while none runs). The era's gold ribbon and the connection (a dark pill with the kit's status dot) lead.
+       progress bar (hidden while none runs). The town's name (M1-06; renamed from the build sheet's Rename town), the era's gold ribbon and the connection (a dark pill with the
+       kit's status dot) lead.
        HudView writes the HudModel's texts into the labels by name and sets the icons (UiIcons). Nothing here takes the pointer, so a drag
        that starts on the HUD still pans the ground. Style: Common.uss and Hud.uss. Era, chips and state sit side by side in landscape and
        are three rows in portrait, the ribbon on top (M0-59). -->
@@ -11,6 +12,7 @@
   <ui:VisualElement name="hud-root" class="hud-root layer" picking-mode="Ignore">
     <ui:VisualElement name="hud-panel" class="hud-panel" picking-mode="Ignore">
       <ui:VisualElement class="hud-meta" picking-mode="Ignore">
+        <ui:Label name="hud-town" class="hud-town hud-caption" picking-mode="Ignore" />
         <ui:Label name="hud-era" class="hud-era ribbon" picking-mode="Ignore" />
         <ui:VisualElement class="hud-connection pill pill--dark" picking-mode="Ignore">
           <ui:VisualElement name="hud-connection-dot" class="dot" picking-mode="Ignore" />

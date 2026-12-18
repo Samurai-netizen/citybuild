@@ -109,6 +109,24 @@ namespace CityBuilder.Client.Presentation.Build
             _model.Update(city);
         }
 
+        /// <summary>
+        /// The player picked a decoration in the build menu's tab (M1-06): the card pick and the tile are dropped, the sheet closes so the ground
+        /// can be seen, and the model waits for a tile.
+        /// </summary>
+        /// <param name="decoration">The decoration to place.</param>
+        public void StartDecoration(DecorationId decoration)
+        {
+            if (_disposed || _model.Phase == PlacementPhase.Sending)
+            {
+                return;
+            }
+
+            _world.Selection!.ClearSelection();
+            SetMenuPick(null);
+            _model.StartDecoration(decoration);
+            _closeMenu();
+        }
+
         /// <summary>Stops listening to everything it listened to. Safe to call twice.</summary>
         public void Dispose()
         {
@@ -246,6 +264,13 @@ namespace CityBuilder.Client.Presentation.Build
         private void AfterFailure()
         {
             _world.Selection!.ClearSelection();
+
+            // A move or a decoration (M1-06) has no card in the menu: nothing to put back.
+            if (_model.MovingBuildingId.HasValue || _model.Decoration.HasValue)
+            {
+                return;
+            }
+
             if (_model.TypeId != _menu.Selected)
             {
                 SetMenuPick(_model.TypeId);

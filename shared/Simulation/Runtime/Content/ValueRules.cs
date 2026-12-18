@@ -16,6 +16,9 @@ namespace CityBuilder.Simulation.Content
         /// </summary>
         private const int _supportedResearchSlots = 1;
 
+        /// <summary>The longest town name the server stores (the <c>cities.town_name</c> column, <c>06</c>; M1-06).</summary>
+        private const int _mostTownNameLength = 40;
+
         /// <summary>A route goes somewhere and back: at least 2 stops (<c>04</c> section 19).</summary>
         private const int _leastRouteStops = 2;
 
@@ -38,6 +41,7 @@ namespace CityBuilder.Simulation.Content
         public static void Check(ContentDraft draft, ContentErrorList errors)
         {
             CheckRules(draft.Rules, errors);
+            CheckTownName(draft.TownName, errors);
             AtLeastZero(draft.StartingCity.Purse, "startingCity.purse", errors);
             CheckAmountPresets(draft, errors);
             foreach (BuildingDefinition building in draft.Buildings)
@@ -80,6 +84,53 @@ namespace CityBuilder.Simulation.Content
             InRange(rules.MaxRouteStops, _leastRouteStops, _apiRouteStops, "rules.maxRouteStops", errors);
             InRange(rules.MaxStopActions, 1, _apiStopActions, "rules.maxStopActions", errors);
             InRange(rules.MaxDeliveryLines, 1, _mostDeliveryLines, "rules.maxDeliveryLines", errors);
+            AtLeastZero(rules.DemolishRefundPermille, "rules.demolishRefundPermille", errors);
+            AtMostOneThousand(rules.DemolishRefundPermille, "rules.demolishRefundPermille", errors);
+            AtLeastZero(rules.CancelResearchRefundPermille, "rules.cancelResearchRefundPermille", errors);
+            AtMostOneThousand(rules.CancelResearchRefundPermille, "rules.cancelResearchRefundPermille", errors);
+        }
+
+        /// <summary>
+        /// The town-name rules (M1-06): the shortest name at least 1 character, the longest at least the shortest and at most
+        /// <see cref="_mostTownNameLength"/> (the database column), every denied word in lower case, and (when those hold) the default name passes the rules.
+        /// </summary>
+        private static void CheckTownName(TownNameDefinition? townName, ContentErrorList errors)
+        {
+            if (townName is null)
+            {
+                return;
+            }
+
+            int errorsBefore = errors.Count;
+            Positive(townName.MinLength, "townName.minLength", errors);
+            if (townName.MaxLength < townName.MinLength || townName.MaxLength > _mostTownNameLength)
+            {
+                errors.Add(
+                    ContentErrorCode.InvalidValue,
+                    "townName.maxLength",
+                    FormattableString.Invariant($"Must be from minLength ({townName.MinLength}) to {_mostTownNameLength}, but is {townName.MaxLength}."));
+            }
+
+            for (int index = 0; index < townName.Deny.Count; index++)
+            {
+                if (!string.Equals(townName.Deny[index], townName.Deny[index].ToLowerInvariant(), StringComparison.Ordinal))
+                {
+                    errors.Add(
+                        ContentErrorCode.InvalidValue,
+                        FormattableString.Invariant($"townName.deny[{index}]"),
+                        "A denied word is written in lower case: names are compared in lower case.");
+                }
+            }
+
+            // The default name is checked only against rules that are themselves valid, so one mistake gives one error.
+            Rules.TownNameError? defaultError = errors.Count == errorsBefore ? Rules.TownNameRules.Check(townName, townName.DefaultName) : null;
+            if (defaultError.HasValue)
+            {
+                errors.Add(
+                    ContentErrorCode.InvalidValue,
+                    "townName.defaultName",
+                    FormattableString.Invariant($"The default name breaks the town-name rules: {defaultError.Value}."));
+            }
         }
 
         /// <summary>

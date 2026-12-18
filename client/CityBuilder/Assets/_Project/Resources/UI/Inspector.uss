@@ -80,6 +80,13 @@
   margin-top: var(--sp-2);
 }
 
+/* Move and Demolish side by side under the upgrade (M1-06). */
+.inspector-manage {
+  flex-direction: row;
+  justify-content: space-between;
+  margin-top: var(--sp-2);
+}
+
 /* What the pause does now (a paused courier station's wait, a producer finishing its batch, CR-0008 D23, D24) and why routes cannot be edited. */
 .inspector-pause-note,
 .inspector-routes-note {

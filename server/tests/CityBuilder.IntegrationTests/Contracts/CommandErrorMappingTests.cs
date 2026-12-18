@@ -58,6 +58,12 @@ public sealed class CommandErrorMappingTests
         { MutationErrorCode.OrderGoodsShort, "ORDER_GOODS_SHORT", 422 },
         { MutationErrorCode.OrderBuildingPaused, "ORDER_BUILDING_PAUSED", 409 },
         { MutationErrorCode.OrderBuildingMissing, "ORDER_BUILDING_MISSING", 422 },
+        { MutationErrorCode.NotDemolishable, "NOT_DEMOLISHABLE", 422 },
+        { MutationErrorCode.GoodsInside, "GOODS_INSIDE", 409 },
+        { MutationErrorCode.UnknownDecoration, "UNKNOWN_DECORATION", 422 },
+        { MutationErrorCode.DecorationNotOwned, "DECORATION_NOT_OWNED", 422 },
+        { MutationErrorCode.DecorationNotFound, "DECORATION_NOT_FOUND", 404 },
+        { MutationErrorCode.ResearchNotRunning, "RESEARCH_NOT_RUNNING", 409 },
     };
 
     /// <summary>Each engine code answers with the API code and status of the contract's table, and the type made from the code.</summary>

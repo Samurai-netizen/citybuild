@@ -6,11 +6,13 @@
 
 ## Resume point
 - **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** — (last: CR-0014-T2, log `docs/build-log/2026/2026-12-07-02-CR-0014-T2.md`, in review)
+- **Task:** — (last: M1-06 town management, PR open, log `docs/build-log/2026/2026-12-07-03-M1-06.md`)
 - **Part / step:** —
-- **Last completed:** CR-0014-T2 every screen onto the UI kit (PR in review; the owner's [MANUAL] look, `client/README.md` → UI kit gallery). CR-0014-T1 merged (PR #111).
-- **Next step:** M1-06 town management (`bash scripts/dev/show-task.sh M1-06`; [O], [ASSETS]); its screens read `docs/how-to/ui-kit.md`. Its finish runs the full `quality.sh` (not run at CR-0014-T2's finish, decision 25).
-- **Open questions for the owner:** 13 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
+- **Last completed:** M1-06: rename, move, demolish, decorations, cancel research in engine, server and client; the charter player
+  finishes five chapters over HTTP; the nine AR-M1-06 models on the map. Full run green but two load/seed flakes (build log, Verification).
+- **Next step:** after the owner merges the M1-06 PR: `/start-task M1-07`. The owner files one CR for fixes 1A + 2A (`/change-request`,
+  M1-06 build log, Owner input); once approved, it can run before M1-07.
+- **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
   `git update-index --skip-worktree` in the owner's clone (undo: `--no-skip-worktree`). The untracked `docs/assets/ready-assets/` (asset

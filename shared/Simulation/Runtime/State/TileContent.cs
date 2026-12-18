@@ -13,5 +13,8 @@ namespace CityBuilder.Simulation.State
 
         /// <summary>A building, in any phase.</summary>
         Building,
+
+        /// <summary>A placed decoration (M1-06, <see cref="PlacedDecoration"/>).</summary>
+        Decoration,
     }
 }

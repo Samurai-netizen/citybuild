@@ -198,6 +198,42 @@ namespace CityBuilder.Client.Net
             return SendAsync<CitySnapshotDto>("POST", "/commands/dismiss-order", request, true, cancellationToken);
         }
 
+        /// <summary><c>POST /commands/rename-city</c> (M1-06).</summary>
+        public Task<ApiResult<CitySnapshotDto>> RenameCityAsync(RenameCityRequestDto request, CancellationToken cancellationToken)
+        {
+            return SendAsync<CitySnapshotDto>("POST", "/commands/rename-city", request, true, cancellationToken);
+        }
+
+        /// <summary><c>POST /commands/move-building</c> (M1-06).</summary>
+        public Task<ApiResult<CitySnapshotDto>> MoveBuildingAsync(MoveBuildingRequestDto request, CancellationToken cancellationToken)
+        {
+            return SendAsync<CitySnapshotDto>("POST", "/commands/move-building", request, true, cancellationToken);
+        }
+
+        /// <summary><c>POST /commands/demolish-building</c> (M1-06).</summary>
+        public Task<ApiResult<CitySnapshotDto>> DemolishBuildingAsync(DemolishBuildingRequestDto request, CancellationToken cancellationToken)
+        {
+            return SendAsync<CitySnapshotDto>("POST", "/commands/demolish-building", request, true, cancellationToken);
+        }
+
+        /// <summary><c>POST /commands/place-decoration</c> (M1-06).</summary>
+        public Task<ApiResult<CitySnapshotDto>> PlaceDecorationAsync(PlaceDecorationRequestDto request, CancellationToken cancellationToken)
+        {
+            return SendAsync<CitySnapshotDto>("POST", "/commands/place-decoration", request, true, cancellationToken);
+        }
+
+        /// <summary><c>POST /commands/put-away-decoration</c> (M1-06).</summary>
+        public Task<ApiResult<CitySnapshotDto>> PutAwayDecorationAsync(PutAwayDecorationRequestDto request, CancellationToken cancellationToken)
+        {
+            return SendAsync<CitySnapshotDto>("POST", "/commands/put-away-decoration", request, true, cancellationToken);
+        }
+
+        /// <summary><c>POST /commands/cancel-research</c> (M1-06).</summary>
+        public Task<ApiResult<CitySnapshotDto>> CancelResearchAsync(CancelResearchRequestDto request, CancellationToken cancellationToken)
+        {
+            return SendAsync<CitySnapshotDto>("POST", "/commands/cancel-research", request, true, cancellationToken);
+        }
+
         /// <summary><c>POST /commands/reenergize-couriers</c> (CR-0008).</summary>
         public Task<ApiResult<CitySnapshotDto>> ReenergizeCouriersAsync(ReenergizeCouriersRequestDto request, CancellationToken cancellationToken)
         {

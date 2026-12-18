@@ -119,7 +119,7 @@ namespace CityBuilder.Client.Core
             return new CityState(
                 _city.Clock, _city.Era, _city.NextBuildingId, _city.Purse, buildings, _city.CompletedResearch, researchCopy, _city.Roads, trips,
                 _city.NextTripId, couriers, _city.Routes, _city.DeliveryLines, _city.NextLineId, _city.NextQueuedOrder, null,
-                _city.OwnedDecorations);
+                _city.OwnedDecorations, null, _city.PlacedDecorations, _city.TownName);
         }
     }
 }

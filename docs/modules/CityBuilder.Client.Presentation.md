@@ -123,6 +123,17 @@ field to assign them to: `PanelSettings.asset` (the owner's; its theme is `Asset
   `TripFlowModel.StartDelivery(source, post, item)` the delivery, ready to confirm.
 - `City.CaravanMarker`: the caravan's two wagons (AR-M1-05; a cart of primitives without them) on the first free tile beside the first finished Trading Post while a caravan is in town.
 
+### Town management (M1-06)
+- `Inspector.DemolishConfirmation.Create(content, city, id)`: the title, the refund line, the goods lost, or the refusal sentence, and the
+  intent (`ConfirmLoss` when goods would be lost). `BuildingInspectorModel.CanMove` / `CanDemolish` turn the inspector's buttons on.
+- `Build.PlacementFlowModel.StartMove(id)` / `StartDecoration(id)`: the placement's move and decoration modes (`CostText` "Free"; prompts
+  name the building or decoration); `PlacementFlow.StartDecoration` drops the card pick and closes the sheet.
+- `Build.DecorationsTabModel` (`DecorationEntryModel` per owned or placed decoration, `TryPutAway`) drawn by `BuildMenu`'s decorations tab.
+- `Town.TownNameFieldModel` (the note per `TownNameError`, `DisplayName`), `Research.CancelResearchConfirmation`, `HudModel.TownName`.
+- `Town.TownDialog` (`UI/TownDialog`, sort order 2.6) and `Town.TownFlow`: one dialog for demolish, cancel research, put away and the
+  name; success closes it, a refusal keeps it open (the toast says why). `City.DecorationViews` draws placed decorations
+  (`Models/era1/deco_<id>`, a tinted box when missing); a moved building's view follows its tile.
+
 ## Rules and invariants
 - References Core, Net, Simulation (for `GameContent` in the outcome) and the Input System package (`03` and `09`); the asmdef is not auto-referenced, and `overrideReferences` is on
   with no precompiled DLL listed, so it cannot use Newtonsoft (only Net does). `ClientAssemblyTests` checks the references.
@@ -184,4 +195,4 @@ Those two are **not** tests: both need a second scene asset that a test can load
 - The research screen (M0-52) was checked by tests only, not looked at in the Editor or on a device: the panel's size against the HUD above and the buttons below (its top starts at the `--hud-height` token), the Research button's offset to the right of Build (the `--dock-next` token, which assumes the Build button's width), the width of a column on a narrow screen and how the horizontal scroll feels need a look by hand ([MANUAL], `client/README.md`). The nodes are one row of cards without arrows between them; a locked node names its missing prerequisites instead. The percent of a labor reduction shows one decimal at most, which the fixture content (whole tens) does not test.
 - The connection banner (M0-55) was checked by tests only, not looked at in the Editor or on a device: its position under the HUD (it starts at the `--hud-height` token) and how it sits next to the inspector at the right and the toasts at the top centre, its wrapping on a narrow screen, and the blocking card. A command's buttons also stay on until the sender has given up (up to its repeats and timeouts), because only then does the monitor hear of the lost connection.
 
-Last updated: CR-0014-T2
+Last updated: M1-06

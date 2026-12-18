@@ -39,7 +39,10 @@ public static class ContentResponseMapper
                 chapter.Name,
                 chapter.Goals.Select(goal => new ContentGoal(
                     goal.Id.Value, goal.Advisor, ToCondition(goal.Condition), goal.Coins, goal.Decoration?.Value)).ToArray())).ToArray(),
-            content.Orders is null ? null : ToOrders(content.Orders));
+            content.Orders is null ? null : ToOrders(content.Orders),
+            content.TownName is null
+                ? null
+                : new ContentTownName(content.TownName.MinLength, content.TownName.MaxLength, content.TownName.Deny.ToArray(), content.TownName.DefaultName));
     }
 
     /// <summary>The merchant orders in their content-file form (M1-05): lists in the content's order, item maps by item id.</summary>
@@ -118,6 +121,8 @@ public static class ContentResponseMapper
         rules.MaxStopActions,
         rules.MaxDeliveryLines,
         rules.RouteBuilding?.Value,
+        rules.DemolishRefundPermille,
+        rules.CancelResearchRefundPermille,
         timeScale);
 
     /// <summary>Maps a building type with its levels.</summary>
@@ -150,6 +155,7 @@ public static class ContentResponseMapper
             BuildingSite.FertileSoil => "fertileSoil",
             _ => throw new InvalidOperationException($"Building site {building.Site} has no wire name; add it to the contract."),
         },
+        building.Demolishable,
         building.Levels.Select(ToLevel).ToArray());
 
     /// <summary>Maps the map back to the content file's rows: one terrain letter and one area letter per tile, row by row from y = 0.</summary>

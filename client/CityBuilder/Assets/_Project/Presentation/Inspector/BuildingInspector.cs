@@ -118,6 +118,12 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>The name of the Order board button of a Trading Post (M1-05).</summary>
         public const string OrderBoardName = "inspector-order-board";
 
+        /// <summary>The name of the Move button (M1-06).</summary>
+        public const string MoveName = "inspector-move";
+
+        /// <summary>The name of the Demolish button (M1-06).</summary>
+        public const string DemolishName = "inspector-demolish";
+
         /// <summary>The name of the row that holds the worker stepper.</summary>
         public const string StepperName = "inspector-stepper";
 
@@ -207,6 +213,12 @@ namespace CityBuilder.Client.Presentation.Inspector
 
         /// <summary>Raised when the player presses the close button.</summary>
         public event Action? CloseRequested;
+
+        /// <summary>Raised when the player presses Move, with the shown building's id (M1-06).</summary>
+        public event Action<int>? MoveRequested;
+
+        /// <summary>Raised when the player presses Demolish, with the shown building's id (M1-06).</summary>
+        public event Action<int>? DemolishRequested;
 
         /// <summary>Raised when the panel goes from hidden to shown (not when a shown panel gets another model), so the other menus can close (<see cref="MenuGroup"/>).</summary>
         public event Action? Opened;
@@ -304,6 +316,24 @@ namespace CityBuilder.Client.Presentation.Inspector
             if (_model != null && _model.HasOrderBoard)
             {
                 OrderBoardRequested?.Invoke(_model.BuildingId);
+            }
+        }
+
+        /// <summary>The player pressed Move: what a finger on the button does, as a call. Does nothing unless the model allows it (M1-06).</summary>
+        public void PressMove()
+        {
+            if (_model != null && _model.CanMove)
+            {
+                MoveRequested?.Invoke(_model.BuildingId);
+            }
+        }
+
+        /// <summary>The player pressed Demolish: what a finger on the button does, as a call. Does nothing unless the model allows it (M1-06).</summary>
+        public void PressDemolish()
+        {
+            if (_model != null && _model.CanDemolish)
+            {
+                DemolishRequested?.Invoke(_model.BuildingId);
             }
         }
 
@@ -423,6 +453,8 @@ namespace CityBuilder.Client.Presentation.Inspector
             elements.Reenergize.clicked += PressReenergize;
             elements.Pause.clicked += PressPause;
             elements.Close.clicked += PressClose;
+            elements.Move.clicked += PressMove;
+            elements.Demolish.clicked += PressDemolish;
             root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
             Refresh();
         }
@@ -496,6 +528,8 @@ namespace CityBuilder.Client.Presentation.Inspector
             SetLine(e.UpgradeGain, model.UpgradeGainText);
             SetLine(e.UpgradeNote, model.UpgradeNote);
             e.Upgrade.SetEnabled(model.CanUpgrade);
+            e.Move.SetEnabled(model.CanMove);
+            e.Demolish.SetEnabled(model.CanDemolish);
             // At the highest level there is nothing to press: the title says so.
             e.Upgrade.style.display = model.UpgradeCostText.Length == 0 ? DisplayStyle.None : DisplayStyle.Flex;
             if (wasHidden)
@@ -584,7 +618,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                 UpgradeGain = null!, UpgradeNote = null!, PauseNote = null!;
 
             /// <summary>The buttons.</summary>
-            public Button Minus = null!, Plus = null!, Upgrade = null!, SendTrip = null!, OrderBoard = null!, EditRoutes = null!, Reenergize = null!, Pause = null!, Close = null!;
+            public Button Minus = null!, Plus = null!, Upgrade = null!, SendTrip = null!, OrderBoard = null!, EditRoutes = null!, Reenergize = null!, Pause = null!, Close = null!, Move = null!, Demolish = null!;
 
             /// <summary>Finds every element in <paramref name="root"/>; null when one is missing.</summary>
             public static Elements? Find(VisualElement root)
@@ -629,6 +663,8 @@ namespace CityBuilder.Client.Presentation.Inspector
                     Pause = root.Q<Button>(PauseName),
                     PauseNote = root.Q<Label>(PauseNoteName),
                     Close = root.Q<Button>(CloseName),
+                    Move = root.Q<Button>(MoveName),
+                    Demolish = root.Q<Button>(DemolishName),
                 };
                 bool complete = found.Panel != null && found.Icon != null && found.Stepper != null && found.Name != null && found.Level != null
                     && found.Status != null && found.Time != null && found.Timer != null && found.Progress != null && found.Recipe != null && found.Rates != null && found.Store != null
@@ -636,6 +672,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                     && found.UpgradeTitle != null && found.UpgradeCost != null && found.UpgradeTime != null && found.UpgradeGain != null
                     && found.UpgradeNote != null && found.Minus != null && found.Plus != null && found.Upgrade != null
                     && found.SendTrip != null && found.OrderBoard != null && found.EditRoutes != null && found.Reenergize != null && found.Pause != null && found.PauseNote != null && found.Close != null
+                    && found.Move != null && found.Demolish != null
                     && found.CourierColumn != null && found.Queues != null && found.RoutesNote != null && found.WorkersBox != null && found.Scroll != null;
                 return complete ? found : null;
             }

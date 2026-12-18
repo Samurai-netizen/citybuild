@@ -5,7 +5,7 @@
        the Pause / Resume button and its note (a paused courier station's wait, CR-0008 D23 and D24), store, recipe and rates, the Send delivery button and a Trading Post's Order board button (M1-05), and a box with the worker stepper (red minus, the count, green plus; hidden with its box for a building that
        takes no workers); the courier station's box with its couriers, the route buttons first (so they stay in view on a small screen), then
        each courier's deliveries (a Cancel per line and Cancel all, made by BuildingInspector from the model);
-       and a box with the upgrade and its button. The root lets presses through, so the map around the panel stays tappable. Hidden while no
+       and a box with the upgrade and its button, then Move and Demolish (M1-06). The root lets presses through, so the map around the panel stays tappable. Hidden while no
        building is selected. On the kit (CR-0014-T2): a centred layer, the sheet header, the stepper, the kit's text, hidden by the kit's
        hidden. Style: Common.uss and Inspector.uss. -->
   <Style src="Common.uss" />
@@ -68,6 +68,10 @@
             <ui:Label name="inspector-upgrade-gain" class="t-small" />
             <ui:Label name="inspector-upgrade-note" class="inspector-upgrade-note t-error" />
             <ui:Button name="inspector-upgrade" class="inspector-upgrade-button btn btn--primary" text="Upgrade" />
+            <ui:VisualElement name="inspector-manage" class="inspector-manage">
+              <ui:Button name="inspector-move" class="btn btn--secondary" text="Move" />
+              <ui:Button name="inspector-demolish" class="btn btn--danger" text="Demolish" />
+            </ui:VisualElement>
           </ui:VisualElement>
         </ui:VisualElement>
       </ui:ScrollView>

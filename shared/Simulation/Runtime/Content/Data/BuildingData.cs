@@ -27,6 +27,9 @@ namespace CityBuilder.Simulation.Content.Data
         /// <summary>Optional. The most buildings of the type one city may have, at least 1; absent: no limit (the science building has 1).</summary>
         public int? MaxPerCity { get; set; }
 
+        /// <summary>Optional. False for a type that can never be demolished, such as the Town Hall (M1-06, G41); absent: true.</summary>
+        public bool? Demolishable { get; set; }
+
         /// <summary>Required (may be empty). What placing the building costs, keyed by item id.</summary>
         public Dictionary<string, long?>? Cost { get; set; }
 

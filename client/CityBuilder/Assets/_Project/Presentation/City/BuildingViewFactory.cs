@@ -92,6 +92,14 @@ namespace CityBuilder.Client.Presentation.City
 
             bool changed = false;
             string typeId = building.TypeId.Value;
+
+            // A moved building (M1-06) keeps its id and its view; the view follows it to the new tile.
+            Vector3 position = _grid.ToWorldCenter(new GridCoordinate(building.X, building.Y));
+            if (view.transform.localPosition != position)
+            {
+                view.transform.localPosition = position;
+                changed = true;
+            }
             bool site = BuildingLooks.ShowsConstructionSite(building.Phase);
             if (view.Body == null
                 || view.Era != era

@@ -38,7 +38,7 @@ namespace CityBuilder.Client.Tests.EditMode.Net
         {
             ContentResponseDto content = _json.Deserialize<ContentResponseDto>(Fixtures.Read("content.json"));
 
-            Assert.That(content.ContentVersion, Is.EqualTo("era1-4"));
+            Assert.That(content.ContentVersion, Is.EqualTo("era1-5"));
             Assert.That((content.Rules.GridWidth, content.Rules.GridHeight), Is.EqualTo((18, 14)));
             Assert.That(content.Rules.TimeScale, Is.EqualTo(1));
             Assert.That(content.Rules.TripCarryLimit, Is.EqualTo(10L));
@@ -266,6 +266,25 @@ namespace CityBuilder.Client.Tests.EditMode.Net
                 (caravan.Merchant, caravan.Kinds.Min, caravan.Kinds.Max, caravan.AmountFactor, caravan.MarkupPermille, caravan.DecorationEvery),
                 Is.EqualTo(("river_trader", 2L, 3L, 3L, 2000, 3)));
             Assert.That(caravan.Decorations, Is.EqualTo(new[] { "bench", "flower_bed", "hay_cart" }));
+        }
+
+        /// <summary>
+        /// The town-name rules (M1-06): the lengths, the deny list and the default name; the two refund shares of the rules; and only the Town
+        /// Hall can't be demolished. The M0 answer has no town-name rules, no refunds and no <c>demolishable</c> member.
+        /// </summary>
+        [Test]
+        public void TheTownNameAndTheRefunds_AreRead()
+        {
+            ContentResponseDto content = _json.Deserialize<ContentResponseDto>(Fixtures.Read("content.json"));
+            ContentResponseDto m0 = _json.Deserialize<ContentResponseDto>(Fixtures.Read("content-mvp-2.json"));
+
+            ContentTownNameDto townName = content.TownName!;
+            Assert.That((townName.MinLength, townName.MaxLength, townName.DefaultName), Is.EqualTo((3, 24, "Newford")));
+            Assert.That(townName.Deny, Does.Contain("admin"));
+            Assert.That((content.Rules.DemolishRefundPermille, content.Rules.CancelResearchRefundPermille), Is.EqualTo((500, 500)));
+            Assert.That((m0.TownName, m0.Rules.DemolishRefundPermille, m0.Rules.CancelResearchRefundPermille), Is.EqualTo(((ContentTownNameDto)null, 0, 0)));
+            Assert.That(content.Buildings.FindAll(building => building.Demolishable == false).ConvertAll(building => building.Id), Is.EqualTo(new[] { "town_hall" }));
+            Assert.That(m0.Buildings.TrueForAll(building => building.Demolishable == null), Is.True, "an answer without the member reads null: every type can go");
         }
 
         /// <summary>The M0 answer has no merchant orders: they read as <c>null</c>.</summary>

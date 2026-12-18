@@ -115,6 +115,20 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Inspector
             Assert.That(model.WorkersText, Is.EqualTo("3 / 3"));
         }
 
+        /// <summary>
+        /// Move and Demolish (M1-06): a finished building can be moved; one under construction can't (the server would call it busy), but
+        /// Demolish stays on, and its confirmation says why it is refused.
+        /// </summary>
+        [Test]
+        public void MoveAndDemolish_FollowWhetherTheBuildingIsFinished()
+        {
+            BuildingInspectorModel finished = Model(new[] { BusySawmill(), Cottage() });
+            BuildingInspectorModel site = Model(new[] { HudTestData.Constructing(1, 0), Cottage() });
+
+            Assert.That((finished.CanMove, finished.CanDemolish), Is.EqualTo((true, true)));
+            Assert.That((site.CanMove, site.CanDemolish), Is.EqualTo((false, true)));
+        }
+
         /// <summary>The time to the next batch follows the clock the screen shows.</summary>
         [Test]
         public void TimeText_FollowsTheDisplayedClock()

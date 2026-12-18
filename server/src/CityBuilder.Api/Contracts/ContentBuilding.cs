@@ -15,6 +15,7 @@ namespace CityBuilder.Api.Contracts;
 /// <param name="BaseMaxLevel">The highest level without research, JSON <c>baseMaxLevel</c>; <c>maxLevelBonus</c> effects raise it (M1-02).</param>
 /// <param name="Site">Where the type may stand on the map, JSON <c>site</c>: <c>nearForest</c> (beside a forest tile), <c>nearRock</c> (beside a
 /// rock tile), <c>fertileSoil</c> (on fertile soil), or <see langword="null"/> for any open grass or soil tile (M1-03).</param>
+/// <param name="Demolishable">Whether a building of the type can be demolished, JSON <c>demolishable</c>: false for the Town Hall (M1-06).</param>
 /// <param name="Levels">The levels, JSON <c>levels</c>, by ascending level from 1; the last one is the max level.</param>
 public sealed record ContentBuilding(
     string Id,
@@ -28,4 +29,5 @@ public sealed record ContentBuilding(
     long BuildSeconds,
     int BaseMaxLevel,
     string? Site,
+    bool Demolishable,
     IReadOnlyList<ContentBuildingLevel> Levels);

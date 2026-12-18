@@ -1,10 +1,11 @@
+using CityBuilder.IntegrationTests.Postgres;
 using CityBuilder.Simulation.Settlement;
 using CityBuilder.Simulation.State;
 
 namespace CityBuilder.IntegrationTests.EndToEnd;
 
 /// <summary>
-/// The Era I charter player (<see cref="CharterPlayer"/>, M1-02) on the engine alone, without a server or a database: on the server's Era I
+/// The Era I charter player (<see cref="CharterPlayer"/>, M1-02; the Chronicle's chapters 1 to 5 since M1-06) on the engine alone, without a server or a database: on the server's Era I
 /// content it reaches the last research, and its script replays to the same city, so a failure of <see cref="CharterHttpTests"/> points at
 /// the server, not at the player.
 /// </summary>
@@ -28,18 +29,37 @@ public sealed class CharterPlayerScriptTests
     }
 
     /// <summary>
-    /// The M1-04 acceptance on the engine (decision 7): the charter player's city has completed every chapter-1 goal of the Chronicle but
-    /// naming the town (M1-06 builds it), so chapter 1 is still the open one.
+    /// The M1-06 acceptance on the engine (moved from M1-04): the player finishes every goal of chapters 1 to 5 of the Chronicle, its town
+    /// named, so the epilogue, chapter 6, is the open one.
     /// </summary>
     [Fact]
-    public void Play_Era1Content_CompletesEveryChapterOneGoalButTheName()
+    public void Play_Era1Content_FinishesChaptersOneToFive()
     {
         ChronicleState chronicle = CharterPlayer.End.Chronicle;
 
-        Assert.Equal(1, chronicle.OpenChapter);
         Assert.Equal(
-            ["c1_name_town"],
-            CharterPlayer.Content.Chapters[0].Goals.Where(goal => !chronicle.TryGetGoal(goal.Id, out _)).Select(goal => goal.Id.Value));
+            [],
+            CharterPlayer.Content.Chapters.Take(5).SelectMany(chapter => chapter.Goals).Where(goal => !chronicle.TryGetGoal(goal.Id, out _))
+                .Select(goal => goal.Id.Value));
+        Assert.Equal(6, chronicle.OpenChapter);
+        Assert.True(chronicle.TownNamed);
+    }
+
+    /// <summary>
+    /// The server's cities have order seeds from their ids, so the HTTP run's cards are any seed's: on several seeds, with the tests' server
+    /// clock origin, the player still finishes chapters 1 to 5 within its limit (M1-06).
+    /// </summary>
+    /// <param name="orderSeed">The order seed.</param>
+    [Theory]
+    [InlineData(1L)]
+    [InlineData(-7_046_029_254_386_353_131L)]
+    [InlineData(4_611_686_018_427_387_904L)]
+    [InlineData(123_456_789L)]
+    public void Play_AnyOrderSeed_FinishesChaptersOneToFive(long orderSeed)
+    {
+        CityState end = CharterPlayer.PlayFor(orderSeed, PostgresApiFactory.Start.ToUnixTimeSeconds()).End;
+
+        Assert.True(end.Chronicle.OpenChapter == CharterPlayer.Content.Chapters.Count, $"seed {orderSeed}\n{EraOneLoop.Describe(end)}");
     }
 
     /// <summary>Replaying the kept acts alone, as the server would receive them, gives the city the player ended with.</summary>

@@ -40,7 +40,9 @@ Ledger reasons in M0: `STARTING_GRANT`, `SETTLEMENT_PRODUCED`, `SETTLEMENT_CONSU
 `REFUND_UPGRADE`, `COST_RESEARCH`; CR-0008 adds `COST_ROAD` (part D), `SETTLEMENT_DELIVERED` and `SETTLEMENT_REFUNDED` (part E; below);
 M1-04 adds `REWARD_GOAL` (a claimed Chronicle goal's coins, positive, `ref_type` `command`, `ref_id` the request id); M1-05 adds
 `ORDER_GOODS` (a fulfilled order's or caravan's goods, negative, per item) and `ORDER_PAYMENT` (its price, positive), both `ref_type`
-`command`, `ref_id` the request id. `DEV_ADJUST` is written only by the developer's goods script of the server panel (`server-panel/goods.sql`, CR-0006) on the dev database,
+`command`, `ref_id` the request id; M1-06 adds `REFUND_DEMOLISH` (a demolished building's share of coins and a running cycle's inputs,
+positive), `DEMOLISH_GOODS_LOST` (the goods lost with it, negative, per item) and `REFUND_RESEARCH` (a cancelled research's share of coins,
+positive), all `ref_type` `command`. `DEV_ADJUST` is written only by the developer's goods script of the server panel (`server-panel/goods.sql`, CR-0006) on the dev database,
 never by the server (`ref_type` `dev-panel`, `ref_id` the mode: add, remove or set); the delta is the change really made. Later: `MARKET_ESCROW`, `MARKET_PROCEEDS`, `MARKET_FEE`, `MAILBOX_DELIVERY`, `ERA_CHARTER`.
 A settlement writes, per item in ordinal order, one `SETTLEMENT_PRODUCED` row (its total output), one `SETTLEMENT_REFUNDED` row (inputs
 given back when an upgrade started at its last delivery), one `SETTLEMENT_CONSUMED` row (its total input, negative) and one
@@ -67,6 +69,8 @@ labor, city totals, a building's project.
 | `city_goals` (built, M1-04) | `(city_id, goal_id) pk`, `completed_at bigint`, `claimed_at bigint null` | `completed_at >= 0`, `claimed_at is null or claimed_at >= completed_at`; one row per completed goal, never deleted; `claimed_at` is set once, by `claim-goal-reward`; FK to `cities`, cascade |
 | `city_chronicle_counters` (built, M1-04) | `(city_id, item_id) pk`, `produced bigint`, `baseline bigint` | `produced >= 1`, `baseline >= 0 and baseline <= produced`; what the city's cycles made of the item since the Chronicle began, and that counter when the open chapter opened; a row only for an item made; FK to `cities`, cascade |
 | `city_decorations` (built, M1-04) | `(city_id, decoration_id) pk`, `count bigint` | `count >= 1`; the decorations the city owns and has not placed (M1-06 places them); FK to `cities`, cascade |
+| `cities.town_name` (built, M1-06) | `town_name varchar(40) null` | the town's name, null until the player names it (the snapshot shows the content's `townName.defaultName`); checked by the shared `TownNameRules` before it is stored (migration `AddTownManagement`) |
+| `city_placed_decorations` (built, M1-06) | `(city_id, x, y) pk`, `decoration_id text` | `x >= 0 AND y >= 0` (`ck_city_placed_decorations_tile`); one decoration standing on a tile, none on a building's or a road's tile (the engine's check); FK to `cities`, cascade |
 | `cities` + order board columns (built, M1-05) | `order_seed bigint`, `clock_origin_unix bigint`, `orders_open boolean`, `next_order_number bigint` (default 1), `next_caravan_at bigint null`, `caravans_arrived bigint` | `next_order_number >= 1`, `caravans_arrived >= 0`; open: `next_caravan_at >= 0`; closed: `next_order_number = 1`, `caravans_arrived = 0`, `next_caravan_at` null (`ck_cities_orders_open`). The seed and the clock origin (the Unix second of city clock 0) feed the generator (`04` §21) and are never sent to a client; migration `AddMerchantOrders` sets them for stored cities in SQL (the seed from the id's last 16 hex digits, as `OrderSeed.Of`; the origin `last_settled_unix - clock_seconds`) with the board closed, so the next settle opens it when the city has a Trading Post |
 | `city_orders` (built, M1-05) | `(city_id, slot) pk`, `order_number bigint null`, `merchant_id text null`, `price bigint null`, `created_at bigint null`, `decoration_id text null`, `refill_at bigint null` | one row per board slot, slots from 0 without a gap, and the caravan in town as slot −1 (`slot >= -1`); a row holds an order (`refill_at` null, `order_number >= 1`, merchant, `price >= 0`, `created_at >= 0`) or is an empty slot (`slot >= 0`, `refill_at >= 0`, the rest null) (`ck_city_orders_held`); only the caravan has a decoration (`ck_city_orders_decoration`); FK to `cities`, cascade; the caravan's row goes when it is fulfilled or leaves |
 | `city_order_goods` (built, M1-05) | `(city_id, slot, item_id) pk`, `quantity bigint` | `quantity > 0`; the goods of the order held in the slot (−1 the caravan); FK `(city_id, slot)` to `city_orders`, cascade; the mapping refuses goods of an empty slot |
@@ -103,7 +107,7 @@ A column without `null` in the table is `NOT NULL`; `ledger_entries.ref_type` an
 reference). `players.id` and `cities.id` are set by the application; `ledger_entries.id` and `player_events.id` are the only identities.
 
 **Foreign keys:** `cities.player_id` → `players`; `city_buildings`, `city_research`, `city_research_needs`, `city_roads`, `city_trips`,
-`city_goals`, `city_chronicle_counters`, `city_decorations` and `city_orders` →
+`city_goals`, `city_chronicle_counters`, `city_decorations`, `city_placed_decorations` and `city_orders` →
 `cities`, `city_stores`, `city_project_needs`, `city_couriers` and `city_route_actions` → `city_buildings`, `city_courier_loads` and
 `city_delivery_lines` → `city_couriers`, `city_order_goods` → `city_orders`, with `ON DELETE CASCADE`
 (the city owns its state); `ledger_entries.city_id` → `cities` and `command_receipts.player_id` → `players` with `ON DELETE RESTRICT` (the audit
@@ -121,7 +125,7 @@ BEGIN
   (command) SELECT receipt → replay or conflict, then ROLLBACK
   load city_buildings, city_stores, city_project_needs, city_research, city_research_needs, city_roads, city_trips,
        city_couriers, city_courier_loads, city_route_actions, city_delivery_lines, city_goals, city_chronicle_counters, city_decorations,
-       city_orders, city_order_goods
+       city_orders, city_order_goods, city_placed_decorations
   settle → mutate (if command) → zero-length advance
   UPDATE cities SET …, state_version = state_version + 1 WHERE id = @c AND state_version = @v
   upsert buildings, upsert stores, merge needs, research needs, roads and trips (insert, update, delete), insert research completions,

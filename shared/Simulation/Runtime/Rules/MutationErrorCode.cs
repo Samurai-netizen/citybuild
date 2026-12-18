@@ -155,5 +155,26 @@ namespace CityBuilder.Simulation.Rules
         /// waiting in the builder queue; M1-05).
         /// </summary>
         OrderBuildingMissing,
+
+        /// <summary><c>NOT_DEMOLISHABLE</c>: the building's type can never be demolished, such as the Town Hall (M1-06, G41).</summary>
+        NotDemolishable,
+
+        /// <summary>
+        /// <c>GOODS_INSIDE</c>: demolishing would lose goods (its store, a running cycle's inputs, loads taken from it) and the loss was not
+        /// confirmed (M1-06).
+        /// </summary>
+        GoodsInside,
+
+        /// <summary><c>UNKNOWN_DECORATION</c>: the content has no decoration with that id (M1-06).</summary>
+        UnknownDecoration,
+
+        /// <summary><c>DECORATION_NOT_OWNED</c>: the city owns none of that decoration that is not already placed (M1-06).</summary>
+        DecorationNotOwned,
+
+        /// <summary><c>DECORATION_NOT_FOUND</c>: no decoration stands on that tile (M1-06).</summary>
+        DecorationNotFound,
+
+        /// <summary><c>RESEARCH_NOT_RUNNING</c>: the research to cancel is not the one in the research slot, or the slot is empty (M1-06).</summary>
+        ResearchNotRunning,
     }
 }

@@ -44,4 +44,13 @@ public enum LedgerReason
 
     /// <summary><c>ORDER_PAYMENT</c>: the coins a fulfilled merchant order or caravan paid into the purse, once (M1-05), positive.</summary>
     OrderPayment,
+
+    /// <summary><c>REFUND_DEMOLISH</c>: the content's share of a demolished building's coins, and a running cycle's inputs given back before they are lost (M1-06), positive.</summary>
+    RefundDemolish,
+
+    /// <summary><c>DEMOLISH_GOODS_LOST</c>: the goods a demolish lost with the building, confirmed by the player (M1-06), negative.</summary>
+    DemolishGoodsLost,
+
+    /// <summary><c>REFUND_RESEARCH</c>: the content's share of a cancelled research's coins (M1-06), positive.</summary>
+    RefundResearch,
 }

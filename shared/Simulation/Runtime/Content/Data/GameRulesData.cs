@@ -52,5 +52,11 @@ namespace CityBuilder.Simulation.Content.Data
 
         /// <summary>Optional. The building type that must be built before a courier may get a route (<c>04</c> section 19); absent: none.</summary>
         public string? RouteBuilding { get; set; }
+
+        /// <summary>Optional. The share of the coins paid for a building that demolishing it gives back, 0 to 1000 permille (M1-06); absent: none.</summary>
+        public int? DemolishRefundPermille { get; set; }
+
+        /// <summary>Optional. The share of a research's coins that cancelling it gives back, 0 to 1000 permille (M1-06); absent: none.</summary>
+        public int? CancelResearchRefundPermille { get; set; }
     }
 }

@@ -87,6 +87,13 @@ namespace CityBuilder.Client.Net
         /// <returns>Whether to write the member.</returns>
         public bool ShouldSerializeSite() => _hasSite;
 
+        /// <summary>
+        /// Whether a building of the type can be demolished (M1-06): false for the Town Hall; <c>null</c> in answers recorded before it (then
+        /// every type can), and left out when absent, so those answers read and write back unchanged.
+        /// </summary>
+        [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
+        public bool? Demolishable { get; private set; }
+
         /// <summary>The levels, by level.</summary>
         public List<ContentBuildingLevelDto> Levels { get; }
     }

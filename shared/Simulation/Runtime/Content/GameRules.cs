@@ -22,8 +22,12 @@ namespace CityBuilder.Simulation.Content
             int maxStopActions,
             int maxDeliveryLines,
             BuildingTypeId? routeBuilding,
-            int builderQueueLength)
+            int builderQueueLength,
+            int demolishRefundPermille = 0,
+            int cancelResearchRefundPermille = 0)
         {
+            DemolishRefundPermille = demolishRefundPermille;
+            CancelResearchRefundPermille = cancelResearchRefundPermille;
             GridWidth = gridWidth;
             GridHeight = gridHeight;
             BuilderSlots = builderSlots;
@@ -47,6 +51,15 @@ namespace CityBuilder.Simulation.Content
         /// queue: with every builder busy an order is refused.
         /// </summary>
         public int BuilderQueueLength { get; }
+
+        /// <summary>
+        /// The share of the coins paid for a building (its cost's and its upgrades' coins) that demolishing it gives back, 0 to 1000 permille,
+        /// rounded down (M1-06, G41); 0 when the content leaves it out.
+        /// </summary>
+        public int DemolishRefundPermille { get; }
+
+        /// <summary>The share of a research's coins that cancelling it gives back, 0 to 1000 permille, rounded down (M1-06, G39); 0 when left out.</summary>
+        public int CancelResearchRefundPermille { get; }
 
         /// <summary>The grid's width in tiles: x runs from 0 to <c>GridWidth − 1</c>.</summary>
         public int GridWidth { get; }

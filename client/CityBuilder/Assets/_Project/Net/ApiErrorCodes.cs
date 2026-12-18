@@ -139,6 +139,24 @@ namespace CityBuilder.Client.Net
         /// <summary>422: the building named is not a finished Trading Post of the city (M1-05).</summary>
         public const string OrderBuildingMissing = "ORDER_BUILDING_MISSING";
 
+        /// <summary>422: the building's type can never be demolished, such as the Town Hall (M1-06).</summary>
+        public const string NotDemolishable = "NOT_DEMOLISHABLE";
+
+        /// <summary>409: the building holds goods and the demolish didn't confirm their loss (M1-06).</summary>
+        public const string GoodsInside = "GOODS_INSIDE";
+
+        /// <summary>422: the decoration id is not in the content (M1-06).</summary>
+        public const string UnknownDecoration = "UNKNOWN_DECORATION";
+
+        /// <summary>422: every owned decoration of that kind is already placed (M1-06).</summary>
+        public const string DecorationNotOwned = "DECORATION_NOT_OWNED";
+
+        /// <summary>404: no decoration stands on that tile (M1-06).</summary>
+        public const string DecorationNotFound = "DECORATION_NOT_FOUND";
+
+        /// <summary>409: that research is not the one in the research slot (M1-06).</summary>
+        public const string ResearchNotRunning = "RESEARCH_NOT_RUNNING";
+
         /// <summary>409: the same request id was sent with a different command.</summary>
         public const string IdempotencyConflict = "IDEMPOTENCY_CONFLICT";
 

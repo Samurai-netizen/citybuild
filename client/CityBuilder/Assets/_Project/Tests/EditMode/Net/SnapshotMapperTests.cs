@@ -569,6 +569,49 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             Assert.That(city.OwnedDecorations.Select(pair => (pair.Key.Value, pair.Value)), Is.EqualTo(new[] { ("bench", 2L), ("well", 1L) }));
         }
 
+        /// <summary>
+        /// The placed decorations of the answer (M1-06) stand in the engine's city on their tiles, and the town name is the city's as the server
+        /// sent it (the content's default until the player names the town; the client's engine never judges the Chronicle, so that is harmless).
+        /// </summary>
+        [Test]
+        public void ToSnapshot_PlacedDecorationsAndTheTownName_ReachTheSnapshot()
+        {
+            const string recorded = "\"placedDecorations\":[]";
+            string text = Fixtures.Read("snapshot-command-rename-city.json");
+            Assert.That(text, Does.Contain(recorded), "the fixture changed: update this test");
+            CitySnapshotDto dto = new ApiJson().Deserialize<CitySnapshotDto>(
+                text.Replace(recorded, "\"placedDecorations\":[{\"id\":\"well\",\"x\":2,\"y\":7}]"))!;
+
+            CityState city = SnapshotMapper.ToSnapshot(dto).Value!.CopyCity();
+
+            Assert.That(city.TownName, Is.EqualTo("Ashby on Lea"));
+            Assert.That(city.PlacedDecorations.Select(placed => (placed.Id.Value, placed.X, placed.Y)), Is.EqualTo(new[] { ("well", 2, 7) }));
+        }
+
+        /// <summary>An answer from before M1-06 maps with no town name and no placed decorations.</summary>
+        [Test]
+        public void ToSnapshot_AnAnswerBeforeTownManagement_HasNoTownName()
+        {
+            CitySnapshotDto dto = new ApiJson().Deserialize<CitySnapshotDto>(Fixtures.Read("snapshot-command-dismiss-order.json"))!;
+
+            CityState city = SnapshotMapper.ToSnapshot(dto).Value!.CopyCity();
+
+            Assert.That((city.TownName, city.PlacedDecorations.Count), Is.EqualTo(((string?)null, 0)));
+        }
+
+        /// <summary>The content's town-name rules, refund shares and which types can be demolished (M1-06) reach the engine's content.</summary>
+        [Test]
+        public void ContentMapper_TheTownNameAndTheRefunds_ReachTheEngine()
+        {
+            GameContent content = CityTestData.Content();
+
+            Assert.That((content.TownName!.MinLength, content.TownName.MaxLength, content.TownName.DefaultName), Is.EqualTo((3, 24, "Newford")));
+            Assert.That((content.Rules.DemolishRefundPermille, content.Rules.CancelResearchRefundPermille), Is.EqualTo((500, 500)));
+            content.TryGetBuilding(new BuildingTypeId("town_hall"), out BuildingDefinition? townHall);
+            content.TryGetBuilding(new BuildingTypeId("house"), out BuildingDefinition? house);
+            Assert.That((townHall!.Demolishable, house!.Demolishable), Is.EqualTo((false, true)));
+        }
+
         /// <summary>Quantities as the answer writes them: item id to quantity; none for null.</summary>
         private static Dictionary<string, long> Amounts(IReadOnlyDictionary<ItemId, long>? amounts)
         {

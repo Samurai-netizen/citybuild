@@ -181,6 +181,24 @@ namespace CityBuilder.Client.Presentation.Feedback
                 case ApiErrorCodes.OrderBuildingMissing:
                     message = "Only a finished Trading Post can trade";
                     return true;
+                case ApiErrorCodes.NotDemolishable:
+                    message = "This building can't be demolished";
+                    return true;
+                case ApiErrorCodes.GoodsInside:
+                    message = "Goods are inside. Confirm to lose them";
+                    return true;
+                case ApiErrorCodes.UnknownDecoration:
+                    message = "That decoration doesn't exist";
+                    return true;
+                case ApiErrorCodes.DecorationNotOwned:
+                    message = "You have none of those left to place";
+                    return true;
+                case ApiErrorCodes.DecorationNotFound:
+                    message = "There's no decoration there";
+                    return true;
+                case ApiErrorCodes.ResearchNotRunning:
+                    message = "That research isn't running any more";
+                    return true;
                 case ApiErrorCodes.IdempotencyConflict:
                     message = "That command was already used. Try again";
                     return true;
@@ -253,6 +271,18 @@ namespace CityBuilder.Client.Presentation.Feedback
                     return "Order fulfilled";
                 case CommandKind.DismissOrder:
                     return "Order sent away";
+                case CommandKind.RenameCity:
+                    return "Town renamed";
+                case CommandKind.MoveBuilding:
+                    return "Building moved";
+                case CommandKind.DemolishBuilding:
+                    return "Building demolished";
+                case CommandKind.PlaceDecoration:
+                    return "Decoration placed";
+                case CommandKind.PutAwayDecoration:
+                    return "Decoration put away";
+                case CommandKind.CancelResearch:
+                    return "Research cancelled";
                 default:
                     return "Done";
             }

@@ -110,11 +110,18 @@ namespace CityBuilder.Simulation.State
         /// <summary>The building type.</summary>
         public BuildingTypeId TypeId { get; }
 
-        /// <summary>The tile column, from 0 to the grid width − 1. Every building takes one tile in M0.</summary>
-        public int X { get; }
+        /// <summary>The tile column, from 0 to the grid width − 1. Every building takes one tile in M0. A move changes it (M1-06).</summary>
+        public int X { get; private set; }
 
-        /// <summary>The tile row, from 0 to the grid height − 1.</summary>
-        public int Y { get; }
+        /// <summary>The tile row, from 0 to the grid height − 1. A move changes it (M1-06).</summary>
+        public int Y { get; private set; }
+
+        /// <summary>Puts the building on another tile (M1-06, a move); nothing else changes. The caller checks the tile.</summary>
+        internal void MoveTo(int x, int y)
+        {
+            X = x;
+            Y = y;
+        }
 
         /// <summary>The current level, from 1 to the type's max level. It rises when an upgrade completes.</summary>
         public int Level { get; private set; }
