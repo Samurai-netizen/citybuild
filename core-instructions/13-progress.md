@@ -5,13 +5,11 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** — (last: M1-06 town management, PR open, log `docs/build-log/2026/2026-12-07-03-M1-06.md`)
-- **Part / step:** —
-- **Last completed:** M1-06: rename, move, demolish, decorations, cancel research in engine, server and client; the charter player
-  finishes five chapters over HTTP; the nine AR-M1-06 models on the map. Full run green but two load/seed flakes (build log, Verification).
-- **Next step:** after the owner merges the M1-06 PR: `/start-task M1-07`. The owner files one CR for fixes 1A + 2A (`/change-request`,
-  M1-06 build log, Owner input); once approved, it can run before M1-07.
+- **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
+- **Task:** M1-07 — Russian localization, UI skin, settings · branch `task/M1-07-localization-skin-settings` · log `docs/build-log/2026/2026-12-18-01-M1-07.md`
+- **Part / step:** Part A (Strings) — starting red tests
+- **Last completed:** M1-06 merged (PR #116); M1-07 started (`chore(M1-07): start task`).
+- **Next step:** Part A red tests (localization lookup, Russian plurals, formatting, error codes, content names, key-exists & no-literals scan tests) in `Tests/EditMode/Presentation/Localization/`. Parts: A. Strings · B. Skin · C. Settings.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
