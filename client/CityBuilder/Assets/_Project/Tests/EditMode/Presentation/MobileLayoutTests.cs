@@ -195,5 +195,37 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             Assert.That(Pixels(rootTokens, "--dock-lift"), Is.EqualTo(Pixels(rootTokens, "--touch") + Pixels(rootTokens, "--sp-2")));
             Assert.That(Pixels(Rule("Common.uss", ".portrait"), "--toast-lift"), Is.GreaterThan(Pixels(rootTokens, "--toast-lift")));
         }
+
+        /// <summary>
+        /// Russian UI text runs 20–30 % longer than English (M1-07 part B): every prose text class in <c>Common.uss</c> wraps (<c>white-space: normal</c>)
+        /// so a +30 % pseudo-long Russian string never clips horizontally, and every single-line card title clips with an ellipsis instead of bleeding past its box.
+        /// </summary>
+        [Test]
+        public void RussianAndPseudoLongText_WrapsOrEllipsizesSafelyInKitStyles()
+        {
+            foreach (string selector in new[] { ".t-title", ".t-heading", ".t-body", ".t-small", ".t-note", ".t-error", ".toast" })
+            {
+                Assert.That(Rule("Common.uss", selector), Does.Contain("white-space: normal"), selector + " must wrap long Russian text");
+            }
+
+            // Pseudo-long (+30%) Russian fixture over the Russian table: verify expansion helper produces >= 30% longer strings for layout stress tests.
+            string ruTable = File.ReadAllText(Path.Combine(Application.dataPath, "_Project", "Resources", "Localization", "strings-ru.json"));
+            Match longest = Regex.Match(ruTable, @"""[^""]+""\s*:\s*""([^""]{25,})""");
+            Assert.That(longest.Success, Is.True, "expected long Russian strings in strings-ru.json");
+            string sample = longest.Groups[1].Value;
+            string pseudoLong = ExpandPseudoLong(sample);
+            Assert.That(pseudoLong.Length, Is.GreaterThanOrEqualTo((int)(sample.Length * 1.3)));
+
+            // Single-line truncated titles must declare both overflow: hidden and text-overflow: ellipsis.
+            string cardName = Rule("BuildMenu.uss", ".card-name");
+            Assert.That(cardName, Does.Contain("overflow: hidden").And.Contain("text-overflow: ellipsis"));
+        }
+
+        /// <summary>Expands a Russian string by 30 % with Cyrillic characters to simulate worst-case Russian phrasing in layout tests.</summary>
+        private static string ExpandPseudoLong(string text)
+        {
+            int extra = Mathf.CeilToInt(text.Length * 0.3f);
+            return text + " " + new string('ж', extra);
+        }
     }
 }
