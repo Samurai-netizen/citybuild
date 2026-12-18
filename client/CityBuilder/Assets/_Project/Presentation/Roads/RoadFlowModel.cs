@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using CityBuilder.Client.Net;
 using CityBuilder.Client.Presentation.City;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
@@ -26,25 +27,25 @@ namespace CityBuilder.Client.Presentation.Roads
         public const int MaxTilesPerCommand = 64;
 
         /// <summary>The reason shown when a picked tile already holds a building or a road in build mode.</summary>
-        public const string TileOccupiedReason = "Tile occupied";
+        public static string TileOccupiedReason => Loc.Get("roads.reason.occupied");
 
         /// <summary>The reason shown when a picked tile is outside the grid.</summary>
-        public const string OutOfBoundsReason = "Outside the city";
+        public static string OutOfBoundsReason => Loc.Get("roads.reason.out_of_bounds");
 
         /// <summary>The reason shown when a picked tile is forest or rock, where no road can be built (M1-03).</summary>
-        public const string TerrainBlockedReason = "No road on forest or rock";
+        public static string TerrainBlockedReason => Loc.Get("roads.reason.terrain_blocked");
 
         /// <summary>The reason shown when a picked tile is land under mist (M1-03).</summary>
-        public const string LandClosedReason = "Land not surveyed";
+        public static string LandClosedReason => Loc.Get("roads.reason.land_closed");
 
-        /// <summary>The reason shown when a picked tile is water and bridges are not researched yet: the server's words for <c>BRIDGE_LOCKED</c> (M1-03).</summary>
-        public const string BridgeLockedReason = "Research Bridge Building to build on water";
+        /// <summary>The reason shown when a picked tile is water and bridges are not researched yet.</summary>
+        public static string BridgeLockedReason => Loc.Get("error.bridge_locked");
 
         /// <summary>The reason shown when a picked tile has no road to upgrade or remove.</summary>
-        public const string NoRoadReason = "No road on tile";
+        public static string NoRoadReason => Loc.Get("roads.reason.no_road");
 
         /// <summary>The reason shown when a picked road tile is already at the highest road level.</summary>
-        public const string MaxLevelReason = "Already at highest level";
+        public static string MaxLevelReason => Loc.Get("roads.reason.max_level");
 
         /// <summary>The game content.</summary>
         private readonly GameContent _content;
@@ -519,25 +520,27 @@ namespace CityBuilder.Client.Presentation.Roads
         private void RebuildPlaceMode()
         {
             RoadLevelDefinition level1 = _content.GetRoadLevel(1);
+            string roadName = Loc.RoadName(1, level1.Name);
+            string coinsName = Loc.ItemName(_content, _content.Currency);
             long perTileCoins = CoinsOf(level1.Cost);
             if (_tiles.Count == 0)
             {
-                PromptText = level1.Name + ": tap or drag tiles to build roads";
-                DetailText = "Cost: " + perTileCoins.ToString(CultureInfo.InvariantCulture) + " Coins / tile · " + FormatSpeedMillis(level1.TileMillis);
+                PromptText = Loc.Format("roads.pick_prompt", roadName);
+                DetailText = Loc.Format("roads.cost_per_tile", perTileCoins.ToString(CultureInfo.InvariantCulture), coinsName, FormatSpeedMillis(level1.TileMillis));
                 return;
             }
 
             TotalCoins = PlaceCoins();
-            string tileWord = _tiles.Count == 1 ? "1 tile" : _tiles.Count.ToString(CultureInfo.InvariantCulture) + " tiles";
+            string tileWord = Loc.Plural("roads.tiles", _tiles.Count);
             if (Phase == RoadPhase.Sending)
             {
-                PromptText = "Building " + level1.Name + " (" + tileWord + ")…";
-                DetailText = "Cost: " + TotalCoins.ToString(CultureInfo.InvariantCulture) + " Coins";
+                PromptText = Loc.Format("roads.building", roadName, tileWord);
+                DetailText = Loc.Format("roads.cost_total", TotalCoins.ToString(CultureInfo.InvariantCulture), coinsName);
                 return;
             }
 
-            PromptText = "Build " + level1.Name + " (" + tileWord + ")?";
-            DetailText = "Cost: " + TotalCoins.ToString(CultureInfo.InvariantCulture) + " Coins · " + FormatSpeedMillis(level1.TileMillis);
+            PromptText = Loc.Format("roads.confirm_build", roadName, tileWord);
+            DetailText = Loc.Format("roads.cost_total_speed", TotalCoins.ToString(CultureInfo.InvariantCulture), coinsName, FormatSpeedMillis(level1.TileMillis));
             HintText = PlaceRefusalReason();
             CanPlace = HintText.Length == 0;
         }
@@ -555,31 +558,40 @@ namespace CityBuilder.Client.Presentation.Roads
             _city.TryGetRoad(_tiles[0].X, _tiles[0].Y, out RoadTile firstRoad);
             int level = firstRoad.Level > 0 ? firstRoad.Level : 1;
             RoadLevelDefinition currentDef = _content.GetRoadLevel(level);
+            string currentName = Loc.RoadName(level, currentDef.Name);
             string tileWord = _tiles.Count == 1
-                ? "at " + _tiles[0]
-                : "(" + _tiles.Count.ToString(CultureInfo.InvariantCulture) + " tiles)";
+                ? Loc.Format("roads.at_single", _tiles[0].ToString())
+                : "(" + Loc.Plural("roads.tiles", _tiles.Count) + ")";
 
             if (Phase == RoadPhase.Sending)
             {
-                PromptText = currentDef.Name + " " + tileWord + "…";
+                PromptText = currentName + " " + tileWord + "…";
                 DetailText = string.Empty;
                 return;
             }
 
-            string name = firstRoad.IsBridge && _content.Bridge != null ? _content.Bridge.Name : currentDef.Name;
-            PromptText = name + " · Level " + level.ToString(CultureInfo.InvariantCulture) + " " + tileWord;
+            string name = firstRoad.IsBridge && _content.Bridge != null
+                ? Loc.Content("road", "bridge", _content.Bridge.Name)
+                : currentName;
+            PromptText = Loc.Format("roads.level_prompt", name, level.ToString(CultureInfo.InvariantCulture), tileWord);
             string? upgradeRefusal = UpgradeRefusalReason(out long upgradeCoins, out RoadLevelDefinition? nextDef);
             TotalCoins = upgradeCoins;
             if (nextDef != null)
             {
-                DetailText = FormatSpeedMillis(currentDef.TileMillis)
-                    + " → Upgrade to " + nextDef.Name + " (" + FormatSpeedMillis(nextDef.TileMillis) + "): "
-                    + upgradeCoins.ToString(CultureInfo.InvariantCulture) + " Coins";
+                string nextName = Loc.RoadName(nextDef.Level, nextDef.Name);
+                string coinsName = Loc.ItemName(_content, _content.Currency);
+                DetailText = Loc.Format(
+                    "roads.upgrade_detail",
+                    FormatSpeedMillis(currentDef.TileMillis),
+                    nextName,
+                    FormatSpeedMillis(nextDef.TileMillis),
+                    upgradeCoins.ToString(CultureInfo.InvariantCulture),
+                    coinsName);
             }
             else
             {
                 long millis = firstRoad.IsBridge && _content.Bridge != null ? _content.Bridge.TileMillis : currentDef.TileMillis;
-                DetailText = FormatSpeedMillis(millis) + " · Highest road level";
+                DetailText = Loc.Format("roads.highest_detail", FormatSpeedMillis(millis));
             }
 
             HintText = upgradeRefusal ?? string.Empty;
@@ -622,7 +634,7 @@ namespace CityBuilder.Client.Presentation.Roads
                 GridCoordinate tile = _tiles[i];
                 if (!_grid.Contains(tile))
                 {
-                    return OutOfBoundsReason + " at " + tile;
+                    return Loc.Format("roads.reason.at_tile", OutOfBoundsReason, tile.ToString());
                 }
             }
 
@@ -633,7 +645,7 @@ namespace CityBuilder.Client.Presentation.Roads
                 Terrain terrain = _content.TerrainAt(tile.X, tile.Y);
                 if (terrain == Terrain.Forest || terrain == Terrain.Rock)
                 {
-                    return TerrainBlockedReason + " at " + tile;
+                    return Loc.Format("roads.reason.at_tile", TerrainBlockedReason, tile.ToString());
                 }
             }
 
@@ -642,7 +654,7 @@ namespace CityBuilder.Client.Presentation.Roads
                 GridCoordinate tile = _tiles[i];
                 if (!CityQueries.IsLandOpen(_city!, _content, tile.X, tile.Y))
                 {
-                    return LandClosedReason + " at " + tile;
+                    return Loc.Format("roads.reason.at_tile", LandClosedReason, tile.ToString());
                 }
             }
 
@@ -660,13 +672,13 @@ namespace CityBuilder.Client.Presentation.Roads
                 GridCoordinate tile = _tiles[i];
                 if (CityQueries.TileAt(_city!, tile.X, tile.Y) != TileContent.Ground)
                 {
-                    return TileOccupiedReason + " at " + tile;
+                    return Loc.Format("roads.reason.at_tile", TileOccupiedReason, tile.ToString());
                 }
             }
 
             if (_city!.Purse < TotalCoins)
             {
-                return "Not enough Coins";
+                return Loc.Get("roads.reason.not_enough_coins");
             }
 
             return string.Empty;
@@ -705,7 +717,7 @@ namespace CityBuilder.Client.Presentation.Roads
 
             if (_city!.Purse < upgradeCoins)
             {
-                return "Not enough Coins";
+                return Loc.Get("roads.reason.not_enough_coins");
             }
 
             return null;
@@ -719,7 +731,7 @@ namespace CityBuilder.Client.Presentation.Roads
                 GridCoordinate tile = _tiles[i];
                 if (!_city!.TryGetRoad(tile.X, tile.Y, out _))
                 {
-                    return NoRoadReason + " at " + tile;
+                    return Loc.Format("roads.reason.at_tile", NoRoadReason, tile.ToString());
                 }
             }
 
@@ -774,9 +786,10 @@ namespace CityBuilder.Client.Presentation.Roads
         {
             long whole = tileMillis / 1000;
             long tenths = (tileMillis % 1000) / 100;
-            return tenths == 0
-                ? whole.ToString(CultureInfo.InvariantCulture) + "s / tile"
-                : whole.ToString(CultureInfo.InvariantCulture) + "." + tenths.ToString(CultureInfo.InvariantCulture) + "s / tile";
+            string number = tenths == 0
+                ? whole.ToString(CultureInfo.InvariantCulture)
+                : whole.ToString(CultureInfo.InvariantCulture) + LocNumber.DecimalSeparator(Loc.CurrentLanguage) + tenths.ToString(CultureInfo.InvariantCulture);
+            return Loc.Format("roads.speed_per_tile", number, Loc.Get("time.unit.s"));
         }
     }
 }

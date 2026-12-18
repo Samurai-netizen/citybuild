@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
@@ -90,10 +91,10 @@ namespace CityBuilder.Client.Presentation.Build
             BuildHint hint = lockText.Length > 0 ? BuildHint.None : HintFor(content, city, definition);
             return new BuildCardModel(
                 definition.Id,
-                definition.Name,
-                "Cost: " + ItemText.Quantities(content, definition.Cost, ", "),
-                "Build time: " + DurationText.Format(definition.BuildSeconds),
-                level.MaxWorkers > 0 ? "Max workers: " + level.MaxWorkers.ToString(CultureInfo.InvariantCulture) : string.Empty,
+                Loc.BuildingName(content, definition.Id),
+                Loc.Format("build.cost", ItemText.Quantities(content, definition.Cost, ", ")),
+                Loc.Format("build.time", DurationText.Format(definition.BuildSeconds)),
+                level.MaxWorkers > 0 ? Loc.Format("build.max_workers", level.MaxWorkers.ToString(CultureInfo.InvariantCulture)) : string.Empty,
                 RecipeTextFor(content, city, definition, level),
                 lockText,
                 hint,
@@ -134,17 +135,18 @@ namespace CityBuilder.Client.Presentation.Build
 
             if (definition.Era > city.Era)
             {
-                string era = content.TryGetEra(definition.Era, out EraDefinition? eraDefinition)
+                string fallbackEra = content.TryGetEra(definition.Era, out EraDefinition? eraDefinition)
                     ? eraDefinition.Name
-                    : "Era " + definition.Era.ToString(CultureInfo.InvariantCulture);
-                return "Requires: " + era;
+                    : Loc.Format("conn.status.era_fallback", definition.Era.ToString(CultureInfo.InvariantCulture));
+                string era = Loc.Content("era", definition.Era.ToString(CultureInfo.InvariantCulture), fallbackEra);
+                return Loc.Format("build.requires", era);
             }
 
             ResearchId? research = definition.UnlockedByResearch;
-            string researchName = research.HasValue && content.TryGetResearch(research.Value, out ResearchDefinition? researchDefinition)
-                ? researchDefinition.Name
-                : (research.HasValue ? research.Value.Value : "research");
-            return "Requires: " + researchName;
+            string researchName = research.HasValue
+                ? Loc.ResearchName(content, research.Value)
+                : Loc.Get("build.requires_research_fallback");
+            return Loc.Format("build.requires", researchName);
         }
 
         /// <summary>
@@ -178,9 +180,9 @@ namespace CityBuilder.Client.Presentation.Build
             switch (hint)
             {
                 case BuildHint.NoFreeBuilder:
-                    return "All builders are busy";
+                    return Loc.Get("error.no_free_builder");
                 case BuildHint.Queued:
-                    return "Builders busy: it will wait in the queue";
+                    return Loc.Get("build.hint.queued");
                 case BuildHint.CannotAfford:
                     var missing = new StringBuilder();
                     IReadOnlyList<ItemQuantity> cost = definition.Cost;
@@ -191,10 +193,15 @@ namespace CityBuilder.Client.Presentation.Build
                             continue;
                         }
 
-                        missing.Append(missing.Length == 0 ? "Not enough " : ", ").Append(ItemText.ItemName(content, cost[index].Item));
+                        if (missing.Length > 0)
+                        {
+                            missing.Append(", ");
+                        }
+
+                        missing.Append(ItemText.ItemName(content, cost[index].Item));
                     }
 
-                    return missing.ToString();
+                    return missing.Length == 0 ? string.Empty : Loc.Format("build.hint.not_enough", missing.ToString());
                 default:
                     return string.Empty;
             }
@@ -210,14 +217,13 @@ namespace CityBuilder.Client.Presentation.Build
             if (recipe == null)
             {
                 return level.WorkersProvided > 0
-                    ? "Provides " + level.WorkersProvided.ToString(CultureInfo.InvariantCulture) + " workers"
+                    ? Loc.Plural("build.provides_workers", level.WorkersProvided)
                     : string.Empty;
             }
 
-            string inputs = recipe.Inputs.Count == 0 ? "Nothing" : ItemText.Quantities(content, recipe.Inputs, " + ");
+            string inputs = recipe.Inputs.Count == 0 ? Loc.Get("build.recipe_nothing") : ItemText.Quantities(content, recipe.Inputs, " + ");
             string outputs = ItemText.Quantities(content, recipe.Outputs, " + ");
-            return inputs + " → " + outputs + " · " + RatesText(content, city, definition, level.MaxWorkers) + " at "
-                + level.MaxWorkers.ToString(CultureInfo.InvariantCulture) + " workers";
+            return Loc.Plural("build.recipe_line", level.MaxWorkers, inputs, outputs, RatesText(content, city, definition, level.MaxWorkers));
         }
 
         /// <summary>
@@ -250,10 +256,10 @@ namespace CityBuilder.Client.Presentation.Build
             string number = whole.ToString(CultureInfo.InvariantCulture);
             if (part != 0)
             {
-                number += "." + part.ToString("D3", CultureInfo.InvariantCulture).TrimEnd('0');
+                number += LocNumber.DecimalSeparator(Loc.CurrentLanguage) + part.ToString("D3", CultureInfo.InvariantCulture).TrimEnd('0');
             }
 
-            return number + "/h";
+            return number + Loc.Get("time.per_hour");
         }
     }
 }

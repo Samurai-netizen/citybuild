@@ -1,6 +1,7 @@
 #nullable enable
 
 using System.Globalization;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Simulation;
 
 namespace CityBuilder.Client.Presentation.Build
@@ -37,8 +38,9 @@ namespace CityBuilder.Client.Presentation.Build
         public bool CanPlace => ToPlace > 0;
 
         /// <summary>The counts line, for example <c>2 to place · 1 placed</c>, or <c>All placed · 1 placed</c>.</summary>
-        public string CountText =>
-            (ToPlace > 0 ? ToPlace.ToString(CultureInfo.InvariantCulture) + " to place" : "All placed")
-            + " · " + Placed.ToString(CultureInfo.InvariantCulture) + " placed";
+        public string CountText => Loc.Format(
+            "deco.count_line",
+            ToPlace > 0 ? Loc.Format("deco.to_place", ToPlace.ToString(CultureInfo.InvariantCulture)) : Loc.Get("deco.all_placed"),
+            Placed.ToString(CultureInfo.InvariantCulture));
     }
 }

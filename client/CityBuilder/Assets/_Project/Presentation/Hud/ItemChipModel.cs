@@ -2,6 +2,7 @@
 
 using System;
 using System.Globalization;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.Display;
@@ -63,7 +64,7 @@ namespace CityBuilder.Client.Presentation.Hud
             long net = ProductionDisplay.NetPerHour(city, content, definition.Id);
             return new ItemChipModel(
                 definition.Id,
-                definition.Name,
+                Loc.ItemName(content, definition.Id),
                 stock.ToString(CultureInfo.InvariantCulture),
                 capText,
                 isFull,

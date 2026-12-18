@@ -6,6 +6,7 @@ using System.Globalization;
 using CityBuilder.Client.Net;
 using CityBuilder.Client.Presentation.Build;
 using CityBuilder.Client.Presentation.City;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
@@ -27,22 +28,22 @@ namespace CityBuilder.Client.Presentation.Trips
     public sealed class TripFlowModel
     {
         /// <summary>The reason shown when the target building neither needs the item for a project nor stores it.</summary>
-        public const string TargetDoesNotAcceptReason = "Target does not need or store this item";
+        public static string TargetDoesNotAcceptReason => Loc.Get("trip.reason.target_rejects");
 
         /// <summary>The reason shown when no courier station is built and the city has no free worker for a delivery.</summary>
-        public const string NoFreeWorkersReason = "No free workers";
+        public static string NoFreeWorkersReason => Loc.Get("trip.reason.no_workers");
 
         /// <summary>The reason shown when a courier station is built but every courier has a route (CR-0008 D14).</summary>
-        public const string NoFreeCourierReason = "No free courier: every courier has a route";
+        public static string NoFreeCourierReason => Loc.Get("trip.reason.no_courier");
 
         /// <summary>The reason shown when the delivery's loads don't fit in the chosen courier's queue (CR-0008 D17).</summary>
-        public const string QueueFullReason = "That courier's queue is full";
+        public static string QueueFullReason => Loc.Get("trip.reason.queue_full");
 
         /// <summary>The reason shown when the resolved carry quantity at the source store is zero.</summary>
-        public const string NothingToCarryReason = "Nothing to carry";
+        public static string NothingToCarryReason => Loc.Get("trip.reason.nothing");
 
         /// <summary>The reason shown when the chosen amount mode has not been researched yet.</summary>
-        public const string AmountModeLockedReason = "Research needed for that amount";
+        public static string AmountModeLockedReason => Loc.Get("error.amount_mode_locked");
 
         /// <summary>The game content.</summary>
         private readonly GameContent _content;
@@ -433,7 +434,7 @@ namespace CityBuilder.Client.Presentation.Trips
             {
                 Path = Array.Empty<(int X, int Y)>();
                 WalkSeconds = 0;
-                PromptText = "Send from " + sourceName + " — tap a target building";
+                PromptText = Loc.Format("trip.pick_target", sourceName);
                 DetailText = itemName + " · " + amountLabel + " (" + CarryQuantity.ToString(CultureInfo.InvariantCulture) + ")" + LoadsText();
                 HintText = string.Empty;
                 CanConfirm = false;
@@ -446,18 +447,18 @@ namespace CityBuilder.Client.Presentation.Trips
             string targetName = BuildingNameOf(target);
             string detail = (LoadCount > 0 ? LoadsText().Substring(3) + " · " : string.Empty)
                 + (CarrierText.Length > 0 ? CarrierText + " · " : string.Empty)
-                + "walk " + DurationText.Format(WalkSeconds) + " · " + amountLabel;
+                + Loc.Format("trip.walk_time", DurationText.Format(WalkSeconds)) + " · " + amountLabel;
 
             if (Phase == TripPhase.Sending)
             {
-                PromptText = "Sending " + CarryQuantity.ToString(CultureInfo.InvariantCulture) + " " + itemName + " to " + targetName + "…";
+                PromptText = Loc.Format("trip.sending", CarryQuantity.ToString(CultureInfo.InvariantCulture), itemName, targetName);
                 DetailText = detail;
                 HintText = string.Empty;
                 CanConfirm = false;
                 return;
             }
 
-            PromptText = "Send " + CarryQuantity.ToString(CultureInfo.InvariantCulture) + " " + itemName + " to " + targetName;
+            PromptText = Loc.Format("trip.confirm", CarryQuantity.ToString(CultureInfo.InvariantCulture), itemName, targetName);
             DetailText = detail;
             HintText = DisableReasonFor(target);
             CanConfirm = HintText.Length == 0;
@@ -474,7 +475,7 @@ namespace CityBuilder.Client.Presentation.Trips
             if (!CityQueries.HasBuiltCourierStation(_city!, _content))
             {
                 LoadLimit = _content.Rules.TripCarryLimit;
-                CarrierText = "a worker";
+                CarrierText = Loc.Get("trip.carrier_worker");
                 return;
             }
 
@@ -487,8 +488,8 @@ namespace CityBuilder.Client.Presentation.Trips
             }
 
             LoadLimit = _content.TryGetBuilding(station!.TypeId, out BuildingDefinition? definition) ? definition!.GetLevel(station.Level).CarryLimit : 0;
-            CarrierText = "Courier " + _courier.Slot.ToString(CultureInfo.InvariantCulture) + " of " + BuildingNameOf(station)
-                + (_courier.State == CourierState.Resting ? " (resting)" : string.Empty);
+            CarrierText = Loc.Format("trip.carrier_courier", _courier.Slot.ToString(CultureInfo.InvariantCulture), BuildingNameOf(station))
+                + (_courier.State == CourierState.Resting ? Loc.Get("trip.resting_suffix") : string.Empty);
         }
 
         /// <summary>The loads in words after a separator, such as <c> · 4 loads of 10</c> or <c> · 1 load</c>; empty with nothing to carry.</summary>
@@ -499,9 +500,7 @@ namespace CityBuilder.Client.Presentation.Trips
                 return string.Empty;
             }
 
-            return LoadCount == 1
-                ? " · 1 load"
-                : " · " + LoadCount.ToString(CultureInfo.InvariantCulture) + " loads of " + LoadLimit.ToString(CultureInfo.InvariantCulture);
+            return " · " + Loc.Plural("trip.loads", LoadCount, LoadLimit.ToString(CultureInfo.InvariantCulture));
         }
 
         /// <summary>The first reason the Send button is disabled in <see cref="TripRules.StartTrip"/> order, or empty when allowed.</summary>
@@ -569,7 +568,7 @@ namespace CityBuilder.Client.Presentation.Trips
         /// <summary>The display name of <paramref name="building"/> from content.</summary>
         private string BuildingNameOf(Building building)
         {
-            return _content.TryGetBuilding(building.TypeId, out BuildingDefinition? definition) ? definition!.Name : building.TypeId.Value;
+            return Loc.BuildingName(_content, building.TypeId);
         }
 
         /// <summary>Human-readable label for <paramref name="amount"/>.</summary>
@@ -577,7 +576,8 @@ namespace CityBuilder.Client.Presentation.Trips
         {
             if (!amount.Mode.HasValue && _content.TryGetAmountPreset(amount.PresetId, out AmountPresetDefinition? preset))
             {
-                return preset!.Name;
+                string key = "amount." + amount.PresetId.Value;
+                return Loc.TryGet(key, out string localized) ? localized : preset!.Name;
             }
 
             return amount.ToString();
