@@ -2,6 +2,7 @@
 
 using System.Globalization;
 using System.Text;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
@@ -42,42 +43,45 @@ namespace CityBuilder.Client.Presentation.Research
             switch (effect)
             {
                 case UnlockBuildingEffect unlock:
-                    return "Unlocks " + BuildingName(content, unlock.Building);
+                    return Loc.Format("research.effect.unlocks", BuildingName(content, unlock.Building));
                 case LaborReductionEffect labor:
-                    return BuildingName(content, labor.Building) + ": −" + Percent(labor.Permille) + " labor";
+                    return Loc.Format("research.effect.labor", BuildingName(content, labor.Building), Percent(labor.Permille));
                 case StorageCapBonusEffect storage:
-                    return "+" + storage.Amount.ToString(CultureInfo.InvariantCulture) + " " + ItemText.ItemName(content, storage.Item) + " storage";
+                    return Loc.Format("research.effect.storage", storage.Amount.ToString(CultureInfo.InvariantCulture), ItemText.ItemName(content, storage.Item));
                 case WalkSpeedBonusEffect walk:
-                    return "+" + Percent(walk.Permille) + " walk speed";
+                    return Loc.Format("research.effect.walk_speed", Percent(walk.Permille));
                 case UnlockAmountModeEffect mode:
-                    return mode.Mode == AmountMode.Percent ? "Unlocks percentage amounts" : "Unlocks exact amounts";
+                    return mode.Mode == AmountMode.Percent ? Loc.Get("research.effect.unlock_percent") : Loc.Get("research.effect.unlock_exact");
                 case MaxLevelBonusEffect level:
-                    return BuildingName(content, level.Building) + ": +" + level.Amount.ToString(CultureInfo.InvariantCulture) + " max level";
+                    return Loc.Format("research.effect.max_level", BuildingName(content, level.Building), level.Amount.ToString(CultureInfo.InvariantCulture));
                 case BuilderSlotBonusEffect builders:
-                    return "+" + builders.Amount.ToString(CultureInfo.InvariantCulture) + (builders.Amount == 1 ? " builder" : " builders");
+                    return Loc.Plural("research.effect.builder", builders.Amount);
                 case GrantCharterEffect _:
-                    return "Grants the Town Charter";
+                    return Loc.Get("research.effect.charter");
                 case OpenLandEffect _:
-                    return "Opens new land";
+                    return Loc.Get("research.effect.open_land");
                 case UnlockBridgeEffect _:
-                    return "Unlocks " + (content.Bridge?.Name ?? "bridges");
+                    string bridge = content.Bridge != null
+                        ? Loc.Content("road", "bridge", content.Bridge.Name)
+                        : Loc.Get("research.effect.bridges_fallback");
+                    return Loc.Format("research.effect.unlocks", bridge);
                 default:
                     return string.Empty;
             }
         }
 
-        /// <summary>The building type's name from the content; the id when the content has none (it always has).</summary>
+        /// <summary>The building type's localized name.</summary>
         private static string BuildingName(GameContent content, BuildingTypeId type)
         {
-            return content.TryGetBuilding(type, out BuildingDefinition? definition) ? definition.Name : type.Value;
+            return Loc.BuildingName(content, type);
         }
 
-        /// <summary>A permille as a percent: <c>20%</c> for 200, <c>12.5%</c> for 125 (one tenth of a percent at most, rounded toward zero).</summary>
+        /// <summary>A permille as a percent: <c>20%</c> for 200, <c>12.5%</c> / <c>12,5%</c> for 125.</summary>
         private static string Percent(int permille)
         {
             string text = (permille / PermillePerPercent).ToString(CultureInfo.InvariantCulture);
             int tenth = permille % PermillePerPercent;
-            return (tenth == 0 ? text : text + "." + tenth.ToString(CultureInfo.InvariantCulture)) + "%";
+            return (tenth == 0 ? text : text + LocNumber.DecimalSeparator(Loc.CurrentLanguage) + tenth.ToString(CultureInfo.InvariantCulture)) + "%";
         }
     }
 }

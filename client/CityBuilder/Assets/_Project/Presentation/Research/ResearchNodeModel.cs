@@ -3,6 +3,7 @@
 using System;
 using System.Text;
 using CityBuilder.Client.Presentation.Build;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
@@ -22,10 +23,10 @@ namespace CityBuilder.Client.Presentation.Research
     public sealed class ResearchNodeModel : IEquatable<ResearchNodeModel>
     {
         /// <summary>The Finance button's note while this node's start is on its way to the server.</summary>
-        public const string StartingNote = "Starting research…";
+        public static string StartingNote => Loc.Get("research.starting");
 
         /// <summary>The Finance button's note while another research runs or is about to start.</summary>
-        public const string BusyNote = "Another research is running";
+        public static string BusyNote => Loc.Get("research.busy");
 
         /// <summary>Creates an empty model; <see cref="Create"/> fills it.</summary>
         private ResearchNodeModel()
@@ -106,10 +107,10 @@ namespace CityBuilder.Client.Presentation.Research
             var model = new ResearchNodeModel
             {
                 Id = node.Id.Value,
-                Name = node.Name,
+                Name = Loc.ResearchName(content, node.Id),
                 EffectText = ResearchEffectText.Of(content, node),
-                CostText = node.Cost.Count == 0 ? "Free" : "Cost: " + ItemText.Quantities(content, node.Cost, ", "),
-                TimeText = "Takes " + DurationText.Format(node.DurationSeconds),
+                CostText = node.Cost.Count == 0 ? Loc.Get("build.free") : Loc.Format("build.cost", ItemText.Quantities(content, node.Cost, ", ")),
+                TimeText = Loc.Format("research.takes", DurationText.Format(node.DurationSeconds)),
                 Status = status,
                 Column = column,
             };
@@ -117,25 +118,24 @@ namespace CityBuilder.Client.Presentation.Research
             switch (status)
             {
                 case ResearchStatus.Done:
-                    model.StatusText = "Researched";
+                    model.StatusText = Loc.Get("research.status.done");
                     break;
                 case ResearchStatus.InProgress:
                     ActiveResearch running = city.ActiveResearch!;
                     if (running.EndsAt == null)
                     {
-                        // It waits at the science building for goods (CR-0008); its timer has not started.
-                        model.StatusText = "Waiting for goods: " + ItemText.Needs(content, running.Needs, ", ");
+                        model.StatusText = Loc.Format("research.status.waiting", ItemText.Needs(content, running.Needs, ", "));
                         break;
                     }
 
                     model.ProgressPermille = ProgressDisplay.ResearchProgressPermille(city, city.Clock);
-                    model.StatusText = "In progress · " + DurationText.Format(Math.Max(0, running.EndsAt.Value - city.Clock)) + " left";
+                    model.StatusText = Loc.Format("research.status.in_progress", DurationText.Format(Math.Max(0, running.EndsAt.Value - city.Clock)));
                     break;
                 case ResearchStatus.Locked:
-                    model.StatusText = "Requires: " + missing;
+                    model.StatusText = Loc.Format("build.requires", missing);
                     break;
                 default:
-                    model.StatusText = "Ready to research";
+                    model.StatusText = Loc.Get("research.status.ready");
                     break;
             }
 
@@ -185,7 +185,7 @@ namespace CityBuilder.Client.Presentation.Research
                     continue;
                 }
 
-                string name = content.TryGetResearch(prerequisite, out ResearchDefinition? definition) ? definition.Name : prerequisite.Value;
+                string name = Loc.ResearchName(content, prerequisite);
                 missing.Append(missing.Length == 0 ? string.Empty : ", ").Append(name);
             }
 
@@ -224,12 +224,12 @@ namespace CityBuilder.Client.Presentation.Research
 
             if (missing.Length > 0)
             {
-                return "Requires: " + missing;
+                return Loc.Format("build.requires", missing);
             }
 
             if (CityQueries.ScienceBuilding(city, content) == null)
             {
-                return "Requires: " + ScienceBuildingName(content);
+                return Loc.Format("build.requires", ScienceBuildingName(content));
             }
 
             var lacking = new StringBuilder();
@@ -238,25 +238,30 @@ namespace CityBuilder.Client.Presentation.Research
                 // Only the coins are paid at once; the goods are delivered to the science building later (CR-0008).
                 if (node.Cost[index].Item == content.Currency && city.Purse < node.Cost[index].Quantity)
                 {
-                    lacking.Append(lacking.Length == 0 ? "Not enough " : ", ").Append(ItemText.ItemName(content, node.Cost[index].Item));
+                    if (lacking.Length > 0)
+                    {
+                        lacking.Append(", ");
+                    }
+
+                    lacking.Append(ItemText.ItemName(content, node.Cost[index].Item));
                 }
             }
 
-            return lacking.ToString();
+            return lacking.Length == 0 ? string.Empty : Loc.Format("build.hint.not_enough", lacking.ToString());
         }
 
-        /// <summary>The display name of the science building in <paramref name="content"/> (such as <c>Scriptorium</c>).</summary>
+        /// <summary>The display name of the science building in <paramref name="content"/>.</summary>
         private static string ScienceBuildingName(GameContent content)
         {
             for (int i = 0; i < content.Buildings.Count; i++)
             {
                 if (content.Buildings[i].Kind == BuildingKind.Science)
                 {
-                    return content.Buildings[i].Name;
+                    return Loc.BuildingName(content, content.Buildings[i].Id);
                 }
             }
 
-            return "Science building";
+            return Loc.Get("research.science_fallback");
         }
     }
 }

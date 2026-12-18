@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
@@ -20,7 +21,7 @@ namespace CityBuilder.Client.Presentation.Research
     public sealed class ResearchScreenModel : IEquatable<ResearchScreenModel>
     {
         /// <summary>The rule of the era, as the owner words it (<c>25</c> rule 4).</summary>
-        public const string RuleText = "Complete all to advance";
+        public static string RuleText => Loc.Get("research.rule");
 
         /// <summary>Creates a model from its parts; use <see cref="Create"/>.</summary>
         private ResearchScreenModel(string headerText, bool ruleIsActive, IReadOnlyList<ResearchNodeModel> nodes, int columnCount)
@@ -94,11 +95,15 @@ namespace CityBuilder.Client.Presentation.Research
                 }
             }
 
-            string eraName = content.TryGetEra(city.Era, out EraDefinition? era)
+            string fallbackEra = content.TryGetEra(city.Era, out EraDefinition? era)
                 ? era.Name
-                : "Era " + city.Era.ToString(CultureInfo.InvariantCulture);
-            string header = eraName + " — " + researched.ToString(CultureInfo.InvariantCulture) + " / "
-                + nodes.Count.ToString(CultureInfo.InvariantCulture) + " researched";
+                : Loc.Format("conn.status.era_fallback", city.Era.ToString(CultureInfo.InvariantCulture));
+            string eraName = Loc.Content("era", city.Era.ToString(CultureInfo.InvariantCulture), fallbackEra);
+            string header = Loc.Format(
+                "research.header",
+                eraName,
+                researched.ToString(CultureInfo.InvariantCulture),
+                nodes.Count.ToString(CultureInfo.InvariantCulture));
             return new ResearchScreenModel(header, content.TryGetEra(city.Era + 1, out _), nodes.AsReadOnly(), columnCount);
         }
 

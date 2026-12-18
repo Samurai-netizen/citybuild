@@ -5,6 +5,7 @@ using System.Globalization;
 using CityBuilder.Client.Net;
 using CityBuilder.Client.Presentation.Build;
 using CityBuilder.Client.Presentation.City;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
@@ -25,22 +26,22 @@ namespace CityBuilder.Client.Presentation.Routes
     public sealed class RouteEditorModel
     {
         /// <summary>Shown when the route has exactly one stop.</summary>
-        public const string NeedsTwoStopsReason = "A route needs at least 2 stops";
+        public static string NeedsTwoStopsReason => Loc.Get("routes.reason.two_stops");
 
         /// <summary>Shown when the lap closes on the building it started at.</summary>
-        public const string LastIsFirstReason = "The last stop is the first building again: remove or move one";
+        public static string LastIsFirstReason => Loc.Get("routes.reason.last_is_first");
 
         /// <summary>Shown when a stop's building is gone.</summary>
-        public const string MissingBuildingReason = "A stop's building is gone: remove that stop";
+        public static string MissingBuildingReason => Loc.Get("routes.reason.missing_building");
 
         /// <summary>Shown when an amount needs a research that is not done.</summary>
-        public const string AmountModeLockedReason = "Research needed for that amount";
+        public static string AmountModeLockedReason => Loc.Get("error.amount_mode_locked");
 
-        /// <summary>Shown when the courier still has delivery lines: it takes no route until they are done or cancelled (CR-0008 D19).</summary>
-        public const string CourierBusyReason = "This courier still has deliveries: cancel them first";
+        /// <summary>Shown when the courier still has delivery lines.</summary>
+        public static string CourierBusyReason => Loc.Get("routes.reason.courier_busy");
 
         /// <summary>Shown when the route is the one already saved.</summary>
-        public const string NoChangesReason = "No changes to save";
+        public static string NoChangesReason => Loc.Get("routes.reason.no_changes");
 
         /// <summary>The game content.</summary>
         private readonly GameContent _content;
@@ -112,7 +113,7 @@ namespace CityBuilder.Client.Presentation.Routes
         public string HintText { get; private set; } = string.Empty;
 
         /// <summary>The Save button's words: <c>Save route</c>, or <c>Clear route</c> with no stops.</summary>
-        public string ConfirmText { get; private set; } = "Save route";
+        public string ConfirmText { get; private set; } = string.Empty;
 
         /// <summary>Whether the Save button works.</summary>
         public bool CanConfirm { get; private set; }
@@ -213,17 +214,17 @@ namespace CityBuilder.Client.Presentation.Routes
             if (Phase != RouteEditorPhase.Editing || _city == null || !_city.TryGetBuilding(buildingId, out Building? building)
                 || !building!.IsBuilt)
             {
-                return Refuse("Only finished buildings can be a stop");
+                return Refuse(Loc.Get("routes.refuse.unfinished"));
             }
 
             if (!CanAddStop)
             {
-                return Refuse("A route has at most " + Number(_content.Rules.MaxRouteStops) + " stops");
+                return Refuse(Loc.Format("routes.refuse.max_stops", Number(_content.Rules.MaxRouteStops)));
             }
 
             if (_stops.Count > 0 && _stops[_stops.Count - 1].BuildingId == buildingId)
             {
-                return Refuse("A stop cannot follow itself");
+                return Refuse(Loc.Get("routes.refuse.repeat_self"));
             }
 
             var stop = new RouteStopEdit(buildingId);
@@ -270,7 +271,7 @@ namespace CityBuilder.Client.Presentation.Routes
             {
                 _stops.RemoveAt(target);
                 _stops.Insert(index, moved);
-                Refuse("A stop cannot sit next to the same building");
+                Refuse(Loc.Get("routes.refuse.repeat_neighbour"));
                 return;
             }
 
@@ -288,7 +289,7 @@ namespace CityBuilder.Client.Presentation.Routes
             RouteStopEdit stop = _stops[stopIndex];
             if (stop.Actions.Count >= _content.Rules.MaxStopActions)
             {
-                Refuse("A stop has at most " + Number(_content.Rules.MaxStopActions) + " actions");
+                Refuse(Loc.Format("routes.refuse.max_actions", Number(_content.Rules.MaxStopActions)));
                 return;
             }
 
@@ -308,7 +309,7 @@ namespace CityBuilder.Client.Presentation.Routes
 
             if (_stops[stopIndex].Actions.Count == 1)
             {
-                Refuse("A stop needs an action: remove the stop instead");
+                Refuse(Loc.Get("routes.refuse.min_action"));
                 return;
             }
 
@@ -645,18 +646,18 @@ namespace CityBuilder.Client.Presentation.Routes
             var notes = new List<string>();
             if (!percent)
             {
-                notes.Add("Percentages need " + UnlockingResearch(AmountMode.Percent));
+                notes.Add(Loc.Format("routes.note.percent", UnlockingResearch(AmountMode.Percent)));
             }
 
             if (!exact)
             {
-                notes.Add("Exact numbers need " + UnlockingResearch(AmountMode.Exact));
+                notes.Add(Loc.Format("routes.note.exact", UnlockingResearch(AmountMode.Exact)));
             }
 
             AmountNote = string.Join(" · ", notes);
         }
 
-        /// <summary>The name of the research that unlocks <paramref name="mode"/>, or <c>research</c> when the content has none.</summary>
+        /// <summary>The name of the research that unlocks <paramref name="mode"/>, or fallback when the content has none.</summary>
         private string UnlockingResearch(AmountMode mode)
         {
             for (int i = 0; i < _content.Research.Count; i++)
@@ -666,12 +667,12 @@ namespace CityBuilder.Client.Presentation.Routes
                 {
                     if (effects[j] is UnlockAmountModeEffect unlock && unlock.Mode == mode)
                     {
-                        return _content.Research[i].Name;
+                        return Loc.ResearchName(_content, _content.Research[i].Id);
                     }
                 }
             }
 
-            return "research";
+            return Loc.Get("build.requires_research_fallback");
         }
 
         /// <summary>Recomputes the words, the path and the Save button from the edited stops.</summary>
@@ -686,7 +687,7 @@ namespace CityBuilder.Client.Presentation.Routes
                 return;
             }
 
-            TitleText = "Courier " + Number(Slot) + " of " + BuildingNameOf(station!);
+            TitleText = Loc.Format("trip.carrier_courier", Number(Slot), BuildingNameOf(station!));
             HasSeveralSlots = station!.AssignedWorkers > 1;
             _finder.Load(_city);
             int bonus = CityQueries.WalkBonusPermille(_city, _content);
@@ -708,7 +709,7 @@ namespace CityBuilder.Client.Presentation.Routes
                         long seconds = _finder.Measure(building!.X, building.Y, nextBuilding!.X, nextBuilding.Y).Seconds(bonus);
                         lap += seconds;
                         path.AddRange(_finder.Route(building.X, building.Y, nextBuilding.X, nextBuilding.Y));
-                        walk = "Next stop in " + DurationText.Format(seconds);
+                        walk = Loc.Format("routes.next_stop_in", DurationText.Format(seconds));
                     }
                 }
 
@@ -719,21 +720,23 @@ namespace CityBuilder.Client.Presentation.Routes
                     RouteActionEdit action = stop.Actions[j];
                     locked |= action.Amount.Mode.HasValue && !CityQueries.IsAmountModeUnlocked(_city, _content, action.Amount.Mode.Value);
                     var part = new RouteActionLine(
-                        action.Kind == RouteActionKind.Take ? "Take" : "Put", ItemText.ItemName(_content, action.Item), AmountLabel(action.Amount));
+                        action.Kind == RouteActionKind.Take ? Loc.Get("routes.action.take") : Loc.Get("routes.action.put"),
+                        ItemText.ItemName(_content, action.Item),
+                        AmountLabel(action.Amount));
                     parts.Add(part);
                     actions.Add(part.KindText + " " + part.ItemText + " · " + part.AmountText);
                 }
 
                 _lines.Add(new RouteStopLine(
-                    Number(i + 1) + ". " + (exists ? BuildingNameOf(building!) : "Missing building"), walk, actions, parts));
+                    Number(i + 1) + ". " + (exists ? BuildingNameOf(building!) : Loc.Get("routes.missing_building")), walk, actions, parts));
             }
 
             Path = path;
             LapSeconds = lap;
-            ConfirmText = _stops.Count == 0 ? "Clear route" : "Save route";
+            ConfirmText = _stops.Count == 0 ? Loc.Get("routes.clear") : Loc.Get("routes.save");
             SummaryText = _stops.Count == 0
-                ? "No route: tap buildings on the map to add stops"
-                : Number(_stops.Count) + (_stops.Count == 1 ? " stop" : " stops") + (_stops.Count >= 2 ? " · lap " + DurationText.Format(lap) : string.Empty);
+                ? Loc.Get("routes.empty_summary")
+                : Loc.Plural("routes.stops", _stops.Count) + (_stops.Count >= 2 ? Loc.Format("routes.lap_suffix", DurationText.Format(lap)) : string.Empty);
             HintText = Phase == RouteEditorPhase.Sending ? string.Empty : ReasonOff(missing, locked);
             CanConfirm = Phase == RouteEditorPhase.Editing && HintText.Length == 0;
         }
@@ -779,12 +782,12 @@ namespace CityBuilder.Client.Presentation.Routes
             return EqualsSaved() ? NoChangesReason : string.Empty;
         }
 
-        /// <summary>The reason Save is off while routes are locked: the route building's name, such as <c>Build a Scriptorium first</c>.</summary>
+        /// <summary>The reason Save is off while routes are locked: the route building's name.</summary>
         private string RoutesLockedReason()
         {
             BuildingTypeId? needed = _content.Rules.RouteBuilding;
-            string name = needed.HasValue && _content.TryGetBuilding(needed.Value, out BuildingDefinition? definition) ? definition!.Name : "the route building";
-            return "Build a " + name + " first for repeating routes";
+            string name = needed.HasValue ? Loc.BuildingName(_content, needed.Value) : Loc.Get("routes.locked_fallback");
+            return Loc.Format("routes.locked_reason", name);
         }
 
         /// <summary>
@@ -836,10 +839,10 @@ namespace CityBuilder.Client.Presentation.Routes
             return true;
         }
 
-        /// <summary>The display name of <paramref name="building"/> from content.</summary>
+        /// <summary>The localized display name of <paramref name="building"/>.</summary>
         private string BuildingNameOf(Building building)
         {
-            return _content.TryGetBuilding(building.TypeId, out BuildingDefinition? definition) ? definition!.Name : building.TypeId.Value;
+            return Loc.BuildingName(_content, building.TypeId);
         }
 
         /// <summary>Human-readable label for <paramref name="amount"/>: the preset's name, <c>50%</c> or an exact number.</summary>
@@ -847,7 +850,8 @@ namespace CityBuilder.Client.Presentation.Routes
         {
             if (!amount.Mode.HasValue && _content.TryGetAmountPreset(amount.PresetId, out AmountPresetDefinition? preset))
             {
-                return preset!.Name;
+                string key = "amount." + amount.PresetId.Value;
+                return Loc.TryGet(key, out string localized) ? localized : preset!.Name;
             }
 
             return amount.ToString();
