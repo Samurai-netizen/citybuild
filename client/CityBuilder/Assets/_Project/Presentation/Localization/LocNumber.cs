@@ -1,6 +1,7 @@
 #nullable enable
 
-using System;
+using System.Globalization;
+using System.Text;
 
 namespace CityBuilder.Client.Presentation.Localization
 {
@@ -9,22 +10,55 @@ namespace CityBuilder.Client.Presentation.Localization
     /// </summary>
     public static class LocNumber
     {
-        /// <summary>Formats an integer for the current language (e.g. non-breaking space grouping in Russian, comma in English for 10 000+).</summary>
+        /// <summary>Non-breaking space used as thousands separator in Russian.</summary>
+        private const string RussianGroupSeparator = "\u00A0";
+
+        /// <summary>Comma used as thousands separator in English.</summary>
+        private const string EnglishGroupSeparator = ",";
+
+        /// <summary>Formats an integer for the current language.</summary>
         public static string FormatInt(long value)
         {
-            throw new NotImplementedException();
+            return FormatInt(value, Loc.CurrentLanguage);
         }
 
-        /// <summary>Formats an integer for a specific <paramref name="language"/>.</summary>
+        /// <summary>Formats an integer for a specific <paramref name="language"/> with thousands grouping.</summary>
         public static string FormatInt(long value, Language language)
         {
-            throw new NotImplementedException();
+            bool negative = value < 0;
+            string digits = (negative ? -value : value).ToString(CultureInfo.InvariantCulture);
+            if (digits.Length <= 3)
+            {
+                return negative ? "−" + digits : digits;
+            }
+
+            string sep = language == Language.Ru ? RussianGroupSeparator : EnglishGroupSeparator;
+            var sb = new StringBuilder(digits.Length + digits.Length / 3 + 1);
+            if (negative)
+            {
+                sb.Append('−');
+            }
+
+            int firstGroup = digits.Length % 3;
+            if (firstGroup == 0)
+            {
+                firstGroup = 3;
+            }
+
+            sb.Append(digits, 0, firstGroup);
+            for (int i = firstGroup; i < digits.Length; i += 3)
+            {
+                sb.Append(sep);
+                sb.Append(digits, i, 3);
+            }
+
+            return sb.ToString();
         }
 
         /// <summary>The decimal separator for <paramref name="language"/> (<c>,</c> in Russian, <c>.</c> in English).</summary>
         public static string DecimalSeparator(Language language)
         {
-            throw new NotImplementedException();
+            return language == Language.Ru ? "," : ".";
         }
     }
 }

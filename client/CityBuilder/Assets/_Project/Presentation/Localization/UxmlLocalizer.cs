@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Runtime.CompilerServices;
 using UnityEngine.UIElements;
 
 namespace CityBuilder.Client.Presentation.Localization
@@ -11,10 +12,46 @@ namespace CityBuilder.Client.Presentation.Localization
     /// </summary>
     public static class UxmlLocalizer
     {
+        /// <summary>Remembers the original <c>@key</c> for each localized <see cref="TextElement"/> without touching <c>userData</c>.</summary>
+        private static readonly ConditionalWeakTable<TextElement, string> BoundKeys = new ConditionalWeakTable<TextElement, string>();
+
         /// <summary>Applies the active language to every <c>@key</c> text element under <paramref name="root"/>.</summary>
-        public static void Apply(VisualElement root)
+        public static void Apply(VisualElement? root)
         {
-            throw new NotImplementedException();
+            if (root == null)
+            {
+                return;
+            }
+
+            ApplyElement(root);
+            int count = root.hierarchy.childCount;
+            for (int i = 0; i < count; i++)
+            {
+                Apply(root.hierarchy[i]);
+            }
+        }
+
+        /// <summary>Localizes one element if it is a <see cref="TextElement"/> bound to a <c>@key</c>.</summary>
+        private static void ApplyElement(VisualElement element)
+        {
+            if (!(element is TextElement textElement))
+            {
+                return;
+            }
+
+            if (BoundKeys.TryGetValue(textElement, out string? existingKey))
+            {
+                textElement.text = Loc.Get(existingKey);
+                return;
+            }
+
+            string raw = textElement.text;
+            if (!string.IsNullOrEmpty(raw) && raw.StartsWith("@", StringComparison.Ordinal) && raw.Length > 1)
+            {
+                string key = raw.Substring(1);
+                BoundKeys.Add(textElement, key);
+                textElement.text = Loc.Get(key);
+            }
         }
     }
 }

@@ -2,37 +2,32 @@
 
 using System.Globalization;
 using CityBuilder.Client.Net;
+using CityBuilder.Client.Presentation.Localization;
 
 namespace CityBuilder.Client.Presentation.Feedback
 {
     /// <summary>
-    /// The words of every result (M0-47): one short human sentence for each error code and for each command that succeeded. It is the
-    /// only place that turns a code into text for the player (<c>09</c> UX rules), so a screen never shows a code, a server <c>detail</c>
-    /// or an exception. The table is a <c>switch</c> over the constants of <see cref="ApiErrorCodes"/>; a test lists those constants by
-    /// reflection and fails for a code without a sentence. A sentence that asks the player to wait or try again says so, because a lost
-    /// connection or a timeout is not a refusal: the command may still be retried (<c>05</c> Errors). No sentence holds a game number or a
-    /// content name, because those change with the content and the era.
+    /// The words of every result (M0-47, localized in M1-07): one short human sentence for each error code and for each command that
+    /// succeeded, looked up from <see cref="Loc"/>. It is the only place that turns a code into text for the player (<c>09</c> UX rules),
+    /// so a screen never shows a code, a server <c>detail</c> or an exception.
     /// </summary>
     public static class FeedbackMessages
     {
         /// <summary>
         /// The code of a command that ended without a server answer to show, or whose flow failed on the client: a client-side code like the
-        /// <c>CLIENT_</c> ones of <see cref="ApiErrorCodes"/>, kept here because it never comes from a request (the server-side list test
-        /// holds <see cref="ApiErrorCodes"/> to exactly three of them).
+        /// <c>CLIENT_</c> ones of <see cref="ApiErrorCodes"/>, kept here because it never comes from a request.
         /// </summary>
         public const string CommandFailedCode = "CLIENT_COMMAND_FAILED";
 
         /// <summary>What a code the table lacks is shown as; no stack, no code, no server text.</summary>
-        public const string UnknownErrorMessage = "Something went wrong. Try again";
+        public static string UnknownErrorMessage => Loc.Get("error.unknown");
 
         /// <summary>The sentence for a failed request: the table's, with the wait of a <c>RATE_LIMITED</c> answer added when the server gave one.</summary>
-        /// <param name="error">Why it failed.</param>
-        /// <returns>A short sentence for the player; <see cref="UnknownErrorMessage"/> when the code has no entry.</returns>
         public static string ForError(ApiError error)
         {
             if (error.Code == ApiErrorCodes.RateLimited && error.RetryAfterSeconds.HasValue && error.RetryAfterSeconds.Value > 0)
             {
-                return "Too many requests. Wait " + error.RetryAfterSeconds.Value.ToString(CultureInfo.InvariantCulture) + " s";
+                return Loc.Format("error.rate_limited_wait", error.RetryAfterSeconds.Value.ToString(CultureInfo.InvariantCulture));
             }
 
             return TryGetErrorMessage(error.Code, out string message) ? message : UnknownErrorMessage;
@@ -42,249 +37,199 @@ namespace CityBuilder.Client.Presentation.Feedback
         /// The table's sentence for <paramref name="code"/>. The completeness test calls this, not <see cref="ForError"/>, so the fallback
         /// cannot hide a missing entry.
         /// </summary>
-        /// <param name="code">An error code.</param>
-        /// <param name="message">The sentence, or empty when the code has none.</param>
-        /// <returns>True when the table has an entry for the code.</returns>
         public static bool TryGetErrorMessage(string code, out string message)
         {
-            switch (code)
+            string? key = ErrorKeyOf(code);
+            if (key == null)
             {
-                case ApiErrorCodes.AuthenticationRequired:
-                    message = "Session expired. Try again in a moment";
-                    return true;
-                case ApiErrorCodes.InvalidArgument:
-                    message = "That request was not valid";
-                    return true;
-                case ApiErrorCodes.UnknownBuildingType:
-                    message = "That building does not exist";
-                    return true;
-                case ApiErrorCodes.BuildingLocked:
-                    message = "Research needed first";
-                    return true;
-                case ApiErrorCodes.OutOfBounds:
-                    message = "That spot is outside the city";
-                    return true;
-                case ApiErrorCodes.TileOccupied:
-                    message = "That tile is already taken";
-                    return true;
-                case ApiErrorCodes.InsufficientResource:
-                    message = "Not enough resources";
-                    return true;
-                case ApiErrorCodes.InsufficientWorkers:
-                    message = "Not enough free workers. Build more housing";
-                    return true;
-                case ApiErrorCodes.WorkerLimit:
-                    message = "This building cannot take more workers";
-                    return true;
-                case ApiErrorCodes.NoFreeBuilder:
-                    message = "All builders are busy";
-                    return true;
-                case ApiErrorCodes.BuildingNotFound:
-                    message = "That building is no longer there";
-                    return true;
-                case ApiErrorCodes.BuildingBusy:
-                    message = "That building is still being built or upgraded";
-                    return true;
-                case ApiErrorCodes.MaxLevel:
-                    message = "Already at the highest level";
-                    return true;
-                case ApiErrorCodes.UnknownResearch:
-                    message = "That research does not exist";
-                    return true;
-                case ApiErrorCodes.ResearchLocked:
-                    message = "Finish the earlier research first";
-                    return true;
-                case ApiErrorCodes.ResearchInProgress:
-                    message = "Another research is already running";
-                    return true;
-                case ApiErrorCodes.ResearchCompleted:
-                    message = "Already researched";
-                    return true;
-                case ApiErrorCodes.RoadNotFound:
-                    message = "There is no road there any more";
-                    return true;
-                case ApiErrorCodes.BuildingLimit:
-                    message = "Your city already has the most of these";
-                    return true;
-                case ApiErrorCodes.NoScienceBuilding:
-                    message = "Build the science building first";
-                    return true;
-                case ApiErrorCodes.UnknownItem:
-                    message = "That item does not exist";
-                    return true;
-                case ApiErrorCodes.AmountModeLocked:
-                    message = "Research needed for that amount";
-                    return true;
-                case ApiErrorCodes.ItemNotAccepted:
-                    message = "That building does not take this item";
-                    return true;
-                case ApiErrorCodes.NothingToCarry:
-                    message = "There is nothing of that to carry";
-                    return true;
-                case ApiErrorCodes.InvalidRoute:
-                    message = "That route doesn't work. Check its stops";
-                    return true;
-                case ApiErrorCodes.NoFreeCourier:
-                    message = "Every courier has a route. Add a courier or clear a route";
-                    return true;
-                case ApiErrorCodes.DeliveryQueueFull:
-                    message = "That courier's queue is full. Cancel some deliveries";
-                    return true;
-                case ApiErrorCodes.RoutesLocked:
-                    message = "Build a Scriptorium first for repeating routes";
-                    return true;
-                case ApiErrorCodes.CourierBusy:
-                    message = "That courier is busy: it has deliveries or goods to put back";
-                    return true;
-                case ApiErrorCodes.DeliveryNotFound:
-                    message = "That delivery is already done";
-                    return true;
-                case ApiErrorCodes.TerrainBlocked:
-                    message = "Nothing can be built on water, forest or rock";
-                    return true;
-                case ApiErrorCodes.LandClosed:
-                    message = "That land is still unexplored. Research opens it";
-                    return true;
-                case ApiErrorCodes.NeedsForest:
-                    message = "A Woodcutter's Hut needs forest next to it";
-                    return true;
-                case ApiErrorCodes.NeedsRock:
-                    message = "A Quarry needs rock next to it";
-                    return true;
-                case ApiErrorCodes.NeedsFertileSoil:
-                    message = "A Farm needs fertile soil";
-                    return true;
-                case ApiErrorCodes.BridgeLocked:
-                    message = "Research Bridge Building to build on water";
-                    return true;
-                case ApiErrorCodes.NoPath:
-                    message = "No path joins those buildings. Build a bridge or open the land";
-                    return true;
-                case ApiErrorCodes.UnknownGoal:
-                    message = "That goal isn't in the Chronicle";
-                    return true;
-                case ApiErrorCodes.GoalNotCompleted:
-                    message = "Finish the goal first";
-                    return true;
-                case ApiErrorCodes.GoalAlreadyClaimed:
-                    message = "That reward is already yours";
-                    return true;
-                case ApiErrorCodes.OrderNotFound:
-                    message = "That order is gone. Look at the board again";
-                    return true;
-                case ApiErrorCodes.OrderGoodsShort:
-                    message = "The Trading Post doesn't hold all the goods yet";
-                    return true;
-                case ApiErrorCodes.OrderBuildingPaused:
-                    message = "Resume the Trading Post to trade";
-                    return true;
-                case ApiErrorCodes.OrderBuildingMissing:
-                    message = "Only a finished Trading Post can trade";
-                    return true;
-                case ApiErrorCodes.NotDemolishable:
-                    message = "This building can't be demolished";
-                    return true;
-                case ApiErrorCodes.GoodsInside:
-                    message = "Goods are inside. Confirm to lose them";
-                    return true;
-                case ApiErrorCodes.UnknownDecoration:
-                    message = "That decoration doesn't exist";
-                    return true;
-                case ApiErrorCodes.DecorationNotOwned:
-                    message = "You have none of those left to place";
-                    return true;
-                case ApiErrorCodes.DecorationNotFound:
-                    message = "There's no decoration there";
-                    return true;
-                case ApiErrorCodes.ResearchNotRunning:
-                    message = "That research isn't running any more";
-                    return true;
-                case ApiErrorCodes.IdempotencyConflict:
-                    message = "That command was already used. Try again";
-                    return true;
-                case ApiErrorCodes.RateLimited:
-                    message = "Too many requests. Wait a moment";
-                    return true;
-                case ApiErrorCodes.ConcurrencyConflict:
-                    message = "The city was busy. Try again";
-                    return true;
-                case ApiErrorCodes.InternalError:
-                    message = "The server had a problem. Try again later";
-                    return true;
-                case ApiErrorCodes.NotFound:
-                case ApiErrorCodes.MethodNotAllowed:
-                case ApiErrorCodes.UnsupportedMediaType:
-                case ApiErrorCodes.UnsupportedClientVersion:
-                    message = "The game and the server do not match. Update the game";
-                    return true;
-                case ApiErrorCodes.ClientNetworkError:
-                    message = "No connection. Check your network and try again";
-                    return true;
-                case ApiErrorCodes.ClientTimeout:
-                    message = "The server did not answer in time. Try again";
-                    return true;
-                case ApiErrorCodes.ClientInvalidResponse:
-                    message = "The server's answer was not understood. Try again later";
-                    return true;
-                case CommandFailedCode:
-                    message = "That did not work. Try again";
-                    return true;
-                default:
-                    message = string.Empty;
-                    return false;
+                message = string.Empty;
+                return false;
             }
+
+            message = Loc.Get(key);
+            return true;
         }
 
         /// <summary>The sentence for a command the server accepted.</summary>
-        /// <param name="kind">Which command it was.</param>
         public static string ForSuccess(CommandKind kind)
         {
             switch (kind)
             {
                 case CommandKind.PlaceBuilding:
-                    return "Construction started";
+                    return Loc.Get("success.place_building");
                 case CommandKind.UpgradeBuilding:
-                    return "Upgrade started";
+                    return Loc.Get("success.upgrade_building");
                 case CommandKind.AssignWorkers:
-                    return "Workers updated";
+                    return Loc.Get("success.assign_workers");
                 case CommandKind.StartResearch:
-                    return "Research started";
+                    return Loc.Get("success.start_research");
                 case CommandKind.StartTrip:
-                    return "Delivery sent";
+                    return Loc.Get("success.start_trip");
                 case CommandKind.PlaceRoads:
-                    return "Road built";
+                    return Loc.Get("success.place_roads");
                 case CommandKind.UpgradeRoads:
-                    return "Road upgraded";
+                    return Loc.Get("success.upgrade_roads");
                 case CommandKind.RemoveRoads:
-                    return "Road removed";
+                    return Loc.Get("success.remove_roads");
                 case CommandKind.SetRoute:
-                    return "Route saved";
+                    return Loc.Get("success.set_route");
                 case CommandKind.ReenergizeCouriers:
-                    return "Couriers re-energized";
+                    return Loc.Get("success.reenergize_couriers");
                 case CommandKind.CancelDelivery:
-                    return "Delivery cancelled";
+                    return Loc.Get("success.cancel_delivery");
                 case CommandKind.SetPaused:
-                    return "Pause changed";
+                    return Loc.Get("success.set_paused");
                 case CommandKind.ClaimGoalReward:
-                    return "Reward claimed";
+                    return Loc.Get("success.claim_goal_reward");
                 case CommandKind.FulfilOrder:
-                    return "Order fulfilled";
+                    return Loc.Get("success.fulfil_order");
                 case CommandKind.DismissOrder:
-                    return "Order sent away";
+                    return Loc.Get("success.dismiss_order");
                 case CommandKind.RenameCity:
-                    return "Town renamed";
+                    return Loc.Get("success.rename_city");
                 case CommandKind.MoveBuilding:
-                    return "Building moved";
+                    return Loc.Get("success.move_building");
                 case CommandKind.DemolishBuilding:
-                    return "Building demolished";
+                    return Loc.Get("success.demolish_building");
                 case CommandKind.PlaceDecoration:
-                    return "Decoration placed";
+                    return Loc.Get("success.place_decoration");
                 case CommandKind.PutAwayDecoration:
-                    return "Decoration put away";
+                    return Loc.Get("success.put_away_decoration");
                 case CommandKind.CancelResearch:
-                    return "Research cancelled";
+                    return Loc.Get("success.cancel_research");
                 default:
-                    return "Done";
+                    return Loc.Get("common.done");
+            }
+        }
+
+        /// <summary>Maps an API or client error code to its localization key, or null when unknown.</summary>
+        private static string? ErrorKeyOf(string code)
+        {
+            switch (code)
+            {
+                case ApiErrorCodes.AuthenticationRequired:
+                    return "error.authentication_required";
+                case ApiErrorCodes.InvalidArgument:
+                    return "error.invalid_argument";
+                case ApiErrorCodes.UnknownBuildingType:
+                    return "error.unknown_building_type";
+                case ApiErrorCodes.BuildingLocked:
+                    return "error.building_locked";
+                case ApiErrorCodes.OutOfBounds:
+                    return "error.out_of_bounds";
+                case ApiErrorCodes.TileOccupied:
+                    return "error.tile_occupied";
+                case ApiErrorCodes.InsufficientResource:
+                    return "error.insufficient_resource";
+                case ApiErrorCodes.InsufficientWorkers:
+                    return "error.insufficient_workers";
+                case ApiErrorCodes.WorkerLimit:
+                    return "error.worker_limit";
+                case ApiErrorCodes.NoFreeBuilder:
+                    return "error.no_free_builder";
+                case ApiErrorCodes.BuildingNotFound:
+                    return "error.building_not_found";
+                case ApiErrorCodes.BuildingBusy:
+                    return "error.building_busy";
+                case ApiErrorCodes.MaxLevel:
+                    return "error.max_level";
+                case ApiErrorCodes.UnknownResearch:
+                    return "error.unknown_research";
+                case ApiErrorCodes.ResearchLocked:
+                    return "error.research_locked";
+                case ApiErrorCodes.ResearchInProgress:
+                    return "error.research_in_progress";
+                case ApiErrorCodes.ResearchCompleted:
+                    return "error.research_completed";
+                case ApiErrorCodes.RoadNotFound:
+                    return "error.road_not_found";
+                case ApiErrorCodes.BuildingLimit:
+                    return "error.building_limit";
+                case ApiErrorCodes.NoScienceBuilding:
+                    return "error.no_science_building";
+                case ApiErrorCodes.UnknownItem:
+                    return "error.unknown_item";
+                case ApiErrorCodes.AmountModeLocked:
+                    return "error.amount_mode_locked";
+                case ApiErrorCodes.ItemNotAccepted:
+                    return "error.item_not_accepted";
+                case ApiErrorCodes.NothingToCarry:
+                    return "error.nothing_to_carry";
+                case ApiErrorCodes.InvalidRoute:
+                    return "error.invalid_route";
+                case ApiErrorCodes.NoFreeCourier:
+                    return "error.no_free_courier";
+                case ApiErrorCodes.DeliveryQueueFull:
+                    return "error.delivery_queue_full";
+                case ApiErrorCodes.RoutesLocked:
+                    return "error.routes_locked";
+                case ApiErrorCodes.CourierBusy:
+                    return "error.courier_busy";
+                case ApiErrorCodes.DeliveryNotFound:
+                    return "error.delivery_not_found";
+                case ApiErrorCodes.TerrainBlocked:
+                    return "error.terrain_blocked";
+                case ApiErrorCodes.LandClosed:
+                    return "error.land_closed";
+                case ApiErrorCodes.NeedsForest:
+                    return "error.needs_forest";
+                case ApiErrorCodes.NeedsRock:
+                    return "error.needs_rock";
+                case ApiErrorCodes.NeedsFertileSoil:
+                    return "error.needs_fertile_soil";
+                case ApiErrorCodes.BridgeLocked:
+                    return "error.bridge_locked";
+                case ApiErrorCodes.NoPath:
+                    return "error.no_path";
+                case ApiErrorCodes.UnknownGoal:
+                    return "error.unknown_goal";
+                case ApiErrorCodes.GoalNotCompleted:
+                    return "error.goal_not_completed";
+                case ApiErrorCodes.GoalAlreadyClaimed:
+                    return "error.goal_already_claimed";
+                case ApiErrorCodes.OrderNotFound:
+                    return "error.order_not_found";
+                case ApiErrorCodes.OrderGoodsShort:
+                    return "error.order_goods_short";
+                case ApiErrorCodes.OrderBuildingPaused:
+                    return "error.order_building_paused";
+                case ApiErrorCodes.OrderBuildingMissing:
+                    return "error.order_building_missing";
+                case ApiErrorCodes.NotDemolishable:
+                    return "error.not_demolishable";
+                case ApiErrorCodes.GoodsInside:
+                    return "error.goods_inside";
+                case ApiErrorCodes.UnknownDecoration:
+                    return "error.unknown_decoration";
+                case ApiErrorCodes.DecorationNotOwned:
+                    return "error.decoration_not_owned";
+                case ApiErrorCodes.DecorationNotFound:
+                    return "error.decoration_not_found";
+                case ApiErrorCodes.ResearchNotRunning:
+                    return "error.research_not_running";
+                case ApiErrorCodes.IdempotencyConflict:
+                    return "error.idempotency_conflict";
+                case ApiErrorCodes.RateLimited:
+                    return "error.rate_limited";
+                case ApiErrorCodes.ConcurrencyConflict:
+                    return "error.concurrency_conflict";
+                case ApiErrorCodes.InternalError:
+                    return "error.internal_error";
+                case ApiErrorCodes.NotFound:
+                case ApiErrorCodes.MethodNotAllowed:
+                case ApiErrorCodes.UnsupportedMediaType:
+                case ApiErrorCodes.UnsupportedClientVersion:
+                    return "error.version_mismatch";
+                case ApiErrorCodes.ClientNetworkError:
+                    return "error.client_network";
+                case ApiErrorCodes.ClientTimeout:
+                    return "error.client_timeout";
+                case ApiErrorCodes.ClientInvalidResponse:
+                    return "error.client_invalid_response";
+                case CommandFailedCode:
+                    return "error.command_failed";
+                default:
+                    return null;
             }
         }
     }

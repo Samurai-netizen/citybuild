@@ -1,17 +1,17 @@
 #nullable enable
 
 using System.Globalization;
+using CityBuilder.Client.Presentation.Localization;
 
 namespace CityBuilder.Client.Presentation.Connection
 {
     /// <summary>
-    /// Words how long ago the client last got a snapshot from the server (M0-55): <c>just now</c>, <c>45s ago</c>, <c>3m ago</c>, <c>2h 5m ago</c>. The
-    /// unit is coarse on purpose: a banner that says <c>3m 20s</c> would change every second for no reason a player cares about. The text never
-    /// depends on the machine's culture.
+    /// Words how long ago the client last got a snapshot from the server (M0-55): <c>just now</c> / <c>только что</c>, <c>45s ago</c>,
+    /// <c>3m ago</c>, <c>2h 5m ago</c>. Coarse units follow <see cref="Loc.CurrentLanguage"/> and never the machine's culture.
     /// </summary>
     public static class SyncAgeText
     {
-        /// <summary>Seconds in a minute and in an hour: units of time, not game numbers.</summary>
+        /// <summary>Seconds in a minute: unit of time, not a game number.</summary>
         private const long SecondsPerMinute = 60;
 
         /// <summary>Seconds in an hour.</summary>
@@ -25,22 +25,24 @@ namespace CityBuilder.Client.Presentation.Connection
         {
             if (seconds < JustNowSeconds)
             {
-                return "just now";
+                return Loc.Get("time.just_now");
             }
 
             if (seconds < SecondsPerMinute)
             {
-                return Number(seconds) + "s ago";
+                return Loc.Format("time.ago", Number(seconds) + Loc.Get("time.unit.s"));
             }
 
             if (seconds < SecondsPerHour)
             {
-                return Number(seconds / SecondsPerMinute) + "m ago";
+                return Loc.Format("time.ago", Number(seconds / SecondsPerMinute) + Loc.Get("time.unit.m"));
             }
 
             long hours = seconds / SecondsPerHour;
             long minutes = seconds % SecondsPerHour / SecondsPerMinute;
-            return Number(hours) + "h" + (minutes == 0 ? string.Empty : " " + Number(minutes) + "m") + " ago";
+            string span = Number(hours) + Loc.Get("time.unit.h")
+                + (minutes == 0 ? string.Empty : " " + Number(minutes) + Loc.Get("time.unit.m"));
+            return Loc.Format("time.ago", span);
         }
 
         /// <summary>Plain digits.</summary>

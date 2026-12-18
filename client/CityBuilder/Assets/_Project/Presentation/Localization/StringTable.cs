@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json;
 
 namespace CityBuilder.Client.Presentation.Localization
 {
@@ -33,13 +34,37 @@ namespace CityBuilder.Client.Presentation.Localization
         /// <summary>Parses a flat JSON object (<c>{"key": "value"}</c>) into a <see cref="StringTable"/>.</summary>
         public static StringTable ParseJson(string json)
         {
-            throw new NotImplementedException();
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return Empty;
+            }
+
+            Dictionary<string, string>? parsed = JsonConvert.DeserializeObject<Dictionary<string, string>>(json);
+            if (parsed == null || parsed.Count == 0)
+            {
+                return Empty;
+            }
+
+            return new StringTable(parsed);
         }
 
         /// <summary>Looks up <paramref name="key"/> in the table.</summary>
         public bool TryGet(string key, out string value)
         {
-            throw new NotImplementedException();
+            if (string.IsNullOrEmpty(key))
+            {
+                value = string.Empty;
+                return false;
+            }
+
+            if (_entries.TryGetValue(key, out string? found) && found != null)
+            {
+                value = found;
+                return true;
+            }
+
+            value = string.Empty;
+            return false;
         }
     }
 }

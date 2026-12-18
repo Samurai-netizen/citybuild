@@ -23,25 +23,48 @@ namespace CityBuilder.Client.Presentation.Localization
         /// <summary>Returns the Russian plural category for <paramref name="count"/>.</summary>
         public static PluralCategory ForRussian(long count)
         {
-            throw new NotImplementedException();
+            long n = count < 0 ? -count : count;
+            long mod100 = n % 100;
+            long mod10 = n % 10;
+
+            if (mod10 == 1 && mod100 != 11)
+            {
+                return PluralCategory.One;
+            }
+
+            if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14))
+            {
+                return PluralCategory.Few;
+            }
+
+            return PluralCategory.Many;
         }
 
         /// <summary>Returns the English plural category for <paramref name="count"/>.</summary>
         public static PluralCategory ForEnglish(long count)
         {
-            throw new NotImplementedException();
+            long n = count < 0 ? -count : count;
+            return n == 1 ? PluralCategory.One : PluralCategory.Many;
         }
 
         /// <summary>Returns the plural category for <paramref name="count"/> in <paramref name="language"/>.</summary>
         public static PluralCategory For(Language language, long count)
         {
-            throw new NotImplementedException();
+            return language == Language.Ru ? ForRussian(count) : ForEnglish(count);
         }
 
         /// <summary>The key suffix (<c>one</c>, <c>few</c>, <c>many</c>) for a plural category.</summary>
         public static string Suffix(PluralCategory category)
         {
-            throw new NotImplementedException();
+            switch (category)
+            {
+                case PluralCategory.One:
+                    return "one";
+                case PluralCategory.Few:
+                    return "few";
+                default:
+                    return "many";
+            }
         }
     }
 }
