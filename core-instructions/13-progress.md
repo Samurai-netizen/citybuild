@@ -5,14 +5,13 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** M1-06 town management · branch `task/M1-06-town-management` · log `docs/build-log/2026/2026-12-07-03-M1-06.md`
-- **Part / step:** finish (all parts A–C checkpointed)
-- **Last completed:** M1-06 part C: the client's move, demolish, decorations tab, town name, cancel research, town dialog, the AR-M1-06
-  models on the map (EditMode 1673, PlayMode 204 green).
-- **Next step:** `/finish-task`: `quality.sh` (the one full run), Definition of Done, self-review, the next task's asset request, the PR,
-  the task report. Tell the owner to run `/change-request` for the 1A + 2A CR (build log, Owner input). [MANUAL] in the report: look at
-  the town dialog, the decorations tab and the nine models in the Editor.
+- **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
+- **Task:** — (last: M1-06 town management, PR open, log `docs/build-log/2026/2026-12-07-03-M1-06.md`)
+- **Part / step:** —
+- **Last completed:** M1-06: rename, move, demolish, decorations, cancel research in engine, server and client; the charter player
+  finishes five chapters over HTTP; the nine AR-M1-06 models on the map. Full run green but two load/seed flakes (build log, Verification).
+- **Next step:** after the owner merges the M1-06 PR: `/start-task M1-07`. The owner files one CR for fixes 1A + 2A (`/change-request`,
+  M1-06 build log, Owner input); once approved, it can run before M1-07.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with

@@ -33,7 +33,7 @@ engine walks the same map as the server.
 ### The Chronicle (M1-04)
 `ChronicleSnapshot` and `GoalProgress` hold the answer's Chronicle beside the engine's city (`CitySnapshot.Chronicle`): the server sends each
 goal's progress, not the counters behind it, so the client shows those numbers and display prediction never moves them.
-`SettlementSummary.CompletedGoals` lists the goals a settlement completed; `CopyCity` keeps the owned decorations.
+`SettlementSummary.CompletedGoals` lists the goals a settlement completed; `CopyCity` keeps the owned decorations, and since M1-06 the placed decorations and the town name.
 
 ### Merchant orders (M1-05)
 `OrdersSnapshot` holds the answer's order board beside the engine's city (`CitySnapshot.Orders`, null for an answer from before the board):
@@ -83,4 +83,4 @@ folder area follows the recipe "New project, assembly or folder area" in `core-i
 - `Time.realtimeSinceStartupAsDouble` may or may not count while the app is in the background, depending on the platform. The poll on resume
   (`PollScheduler`, M0-41) replaces the snapshot, so this lasts only until that answer arrives.
 
-Last updated: M1-05
+Last updated: M1-06

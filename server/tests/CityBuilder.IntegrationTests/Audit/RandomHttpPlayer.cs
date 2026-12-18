@@ -234,7 +234,7 @@ internal sealed class RandomHttpPlayer : IDisposable
             "dismiss-order" => DismissOrder(requestId),
             "rename-city" => new { requestId, name = Pick(["Ashby", "Newford", "Lea Mill", "Old Ford"]) },
             "move-building" => new { requestId, buildingId = BuildingId(), x = Coordinate(), y = Coordinate() },
-            "demolish-building" => new { requestId, buildingId = BuildingId(), confirmLoss = _random.Next(2) == 0 },
+            "demolish-building" => new { requestId, buildingId = DemolishTargetId(), confirmLoss = _random.Next(2) == 0 },
             "place-decoration" => new { requestId, decorationId = OwnedDecoration(), x = Coordinate(), y = Coordinate() },
             "put-away-decoration" => PutAwayDecoration(requestId),
             "cancel-research" => new { requestId, researchId = _city["city"]!["research"]!["activeId"]?.GetValue<string>() ?? Pick(_content.Research) },
@@ -553,6 +553,17 @@ internal sealed class RandomHttpPlayer : IDisposable
     /// <summary>The id of a random building of the last snapshot; 1 when there is none (refused: not found).</summary>
     /// <returns>The id.</returns>
     private int BuildingId() => Building()?["id"]!.GetValue<int>() ?? 1;
+
+    /// <summary>
+    /// The id of a random building of the last snapshot that is not a Trading Post, or of any building when there is none. The Trading Posts
+    /// stay, so that a run whose cards come late can still fulfil an order (fulfil-order must succeed once; M1-06 finish, decision 30).
+    /// </summary>
+    /// <returns>The id.</returns>
+    private int DemolishTargetId()
+    {
+        JsonNode[] others = [.. Buildings().Where(building => building["typeId"]!.GetValue<string>() != "trading_post")];
+        return others.Length == 0 ? BuildingId() : others[_random.Next(others.Length)]["id"]!.GetValue<int>();
+    }
 
     /// <summary>The id of a random courier station of the last snapshot, or of any building when there is none (refused).</summary>
     /// <returns>The id.</returns>

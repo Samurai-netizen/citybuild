@@ -21,6 +21,8 @@
     <PackageVersion Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.12" />
     <!-- Design-time support for the dotnet-ef tool (migrations); the tool's own version is pinned in dotnet-tools.json at the repo root. -->
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14" />
+    <!-- Transitive pin: Microsoft.AspNetCore.Authentication.JwtBearer pulls 10.0.2, which fails NU1903 (GHSA-jhxf-6qff-p2jg). Owner approval 2026-12-19 (M1-06 build log). -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
   </ItemGroup>
 
   <!-- EF Core on PostgreSQL (core-instructions/06-data-model.md). The provider accepts any EF Core 10 from 10.0.4; the explicit
