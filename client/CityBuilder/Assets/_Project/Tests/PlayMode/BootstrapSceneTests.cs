@@ -94,7 +94,7 @@ namespace CityBuilder.Client.Tests.PlayMode
 
         /// <summary>
         /// The connection status label shows a status of the start screen (M0-38 replaced the fixed "Not connected"): "Connecting..." while the
-        /// flow runs, "Connected - ..." when a Development server answers, or "Not connected: ..." when none does. Which of them depends on
+        /// flow runs, empty when a Development server answers, or "Not connected: ..." when none does. Which of them depends on
         /// whether a server runs on this machine, so the test accepts those three and nothing else; the flow itself is tested in EditMode
         /// (<c>StartupFlowTests</c>) against a fake wire.
         /// </summary>
@@ -111,10 +111,9 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(
                 label.text,
                 Does.StartWith("Connecting...")
-                    .Or.StartWith("Connected - ")
+                    .Or.Empty
                     .Or.StartWith("Not connected: ")
                     .Or.StartWith("Подключение")
-                    .Or.StartWith("Подключено — ")
                     .Or.StartWith("Нет подключения: "));
         }
 

@@ -174,6 +174,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         public void TheHud_IsTwoRowsInPortrait_AndTheScreensUnderItFollow()
         {
             string portraitBar = Rule("Hud.uss", ".portrait .hud-panel");
+            Assert.That(Pixels(portraitBar, "height"), Is.LessThan(160));
+            Assert.That(Pixels(Rule("Hud.uss", ".hud-panel"), "height"), Is.LessThan(80));
             string rootTokens = Rule("Common.uss", ":root");
             string portraitTokens = Rule("Common.uss", ".portrait");
 

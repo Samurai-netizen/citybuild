@@ -7,6 +7,7 @@ using CityBuilder.Client.Core;
 using CityBuilder.Client.Net;
 using CityBuilder.Client.Presentation.Hud;
 using CityBuilder.Client.Presentation.Ui;
+using CityBuilder.Client.Presentation.Settings;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
@@ -33,6 +34,9 @@ namespace CityBuilder.Client.Tests.PlayMode
         /// <summary>The HUD under test, with its elements found (after the first frame).</summary>
         private HudView _hud = null!;
 
+        /// <summary>The town page shares the gear document, separate from the passive inventory.</summary>
+        private SettingsScreen _pages = null!;
+
         /// <summary>Before each test: loads the content and makes a HUD for a new game's city; waits a frame so <c>Start</c> finds the elements.</summary>
         [UnitySetUp]
         public IEnumerator CreateHud()
@@ -46,6 +50,7 @@ namespace CityBuilder.Client.Tests.PlayMode
             HudView? hud = HudView.Create(_host.transform, new HudModel(_content, City(0, 700, null), ConnectionState.Connected));
             Assert.That(hud, Is.Not.Null, "the HUD's assets must be found under Resources");
             _hud = hud!;
+            _pages = SettingsScreen.Create(_host.transform, new SettingsModel(new InMemorySettingsStore()), _hud.Model)!;
             yield return null;
         }
 
@@ -138,12 +143,40 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             Assert.That(root.Q<Label>(HudView.WorkersName).text, Is.EqualTo("4 / 4"));
             Assert.That(root.Q<Label>(HudView.BuildersName).text, Is.EqualTo("0 / 2"));
-            Assert.That(root.Q<Label>(HudView.EraName).text, Is.EqualTo("Early Middle Ages"));
-            Assert.That(root.Q<Label>(HudView.ConnectionTextName).text, Is.EqualTo("Online"));
-            Assert.That(root.Q<VisualElement>(HudView.ConnectionDotName).ClassListContains(HudView.DotOkClass), Is.True);
+            Assert.That(_pages.Root!.Q<Label>(HudView.EraName).text, Is.EqualTo("Early Middle Ages"));
+            Assert.That(_pages.Root!.Q<Label>(HudView.ConnectionTextName).text, Is.EqualTo("Online"));
+            Assert.That(_pages.Root!.Q<VisualElement>(HudView.ConnectionDotName).ClassListContains(HudView.DotOkClass), Is.True);
             Assert.That(root.Q<Label>(HudView.ResearchNameName).text, Is.EqualTo("No research"));
             Assert.That(root.Q<Label>(HudView.ResearchTimeName).ClassListContains(UiKit.Hidden), Is.True);
             Assert.That(root.Q(HudView.ResearchProgressName).ClassListContains(UiKit.Hidden), Is.True, "no bar without a research");
+        }
+
+        /// <summary>The left control opens live details and the X returns to the city.</summary>
+        [UnityTest]
+        public IEnumerator About_TogglesWithoutOpeningSettings()
+        {
+            VisualElement root = _pages.Root!;
+            Button about = root.Q<Button>("about-toggle");
+            Assert.That(about.worldBound.xMax, Is.LessThan(root.Q<Button>("settings-toggle").worldBound.xMin));
+            Assert.That(_hud.Root!.Q<Label>("hud-suggestion").text, Is.EqualTo("Here will be a suggestion\non how to improve the city"));
+            using (var submit = NavigationSubmitEvent.GetPooled())
+            {
+                submit.target = about;
+                about.SendEvent(submit);
+            }
+            yield return null;
+            Assert.That(root.Q("about-panel").ClassListContains(UiKit.Hidden), Is.False);
+            Assert.That(_pages.IsOpen, Is.False);
+            Assert.That(root.Q<Label>("about-progress").text, Does.Contain("0 / 16"));
+            _hud.Model!.Update(City(0, 700, null), ConnectionState.Offline);
+            Assert.That(root.Q<Label>(HudView.ConnectionTextName).text, Is.EqualTo("Offline"));
+            using (var submit = NavigationSubmitEvent.GetPooled())
+            {
+                Button close = root.Q<Button>("about-close");
+                submit.target = close;
+                close.SendEvent(submit);
+            }
+            Assert.That(root.Q("about-panel").ClassListContains(UiKit.Hidden), Is.True);
         }
 
         /// <summary>A new city and a lost connection are written into the same elements: new stock, the research name and time, and the problem dot.</summary>
@@ -162,8 +195,8 @@ namespace CityBuilder.Client.Tests.PlayMode
             VisualElement progress = root.Q(HudView.ResearchProgressName);
             Assert.That(progress.ClassListContains(UiKit.Hidden), Is.False, "the gold bar shows while a research runs");
             Assert.That(progress.Q(className: UiKit.FillClass).style.width.value, Is.EqualTo(Length.Percent(25f)), "450 s of 1800");
-            Assert.That(root.Q<Label>(HudView.ConnectionTextName).text, Is.EqualTo("Offline"));
-            VisualElement dot = root.Q<VisualElement>(HudView.ConnectionDotName);
+            Assert.That(_pages.Root!.Q<Label>(HudView.ConnectionTextName).text, Is.EqualTo("Offline"));
+            VisualElement dot = _pages.Root!.Q<VisualElement>(HudView.ConnectionDotName);
             Assert.That(dot.ClassListContains(HudView.DotProblemClass), Is.True);
             Assert.That(dot.ClassListContains(HudView.DotOkClass), Is.False);
         }

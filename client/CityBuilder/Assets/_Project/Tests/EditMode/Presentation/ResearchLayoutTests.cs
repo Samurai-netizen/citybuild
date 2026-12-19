@@ -40,7 +40,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
 
         /// <summary>
         /// The screen is the kit's sheet (CR-0014-T2): its root a layer, the era in the kit's sheet header with the rule under it, the close button
-        /// there and hidden (the dock's Research button closes the screen).
+        /// visible at the top right.
         /// </summary>
         [Test]
         public void Screen_IsAKitLayer_WithASheetHeader()
@@ -53,7 +53,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             Assert.That(era.ClassListContains("t-heading"), Is.True);
             Button close = root.Q<Button>(ResearchScreen.CloseName);
             Assert.That(close.parent.ClassListContains("sheet-header"), Is.True, "the close button is not in a sheet header");
-            Assert.That(close.ClassListContains(UiKit.Hidden), Is.True);
+            Assert.That(close.ClassListContains(UiKit.Hidden), Is.False);
         }
 
         /// <summary>

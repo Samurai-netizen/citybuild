@@ -187,7 +187,14 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             _screen.SetOpen(true);
             string open = toggle.text;
-            _screen.SetOpen(false);
+            Assert.That(toggle.ClassListContains(UiKit.Hidden), Is.True);
+            using (var submit = NavigationSubmitEvent.GetPooled())
+            {
+                submit.target = Q<Button>(OrdersScreen.CloseName);
+                submit.target.SendEvent(submit);
+            }
+            Assert.That(_screen.IsOpen, Is.False);
+            Assert.That(toggle.ClassListContains(UiKit.Hidden), Is.False);
 
             Assert.That((open, toggle.text), Is.EqualTo(("Close", "Orders")));
         }
