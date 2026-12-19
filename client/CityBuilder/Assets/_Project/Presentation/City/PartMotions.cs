@@ -19,10 +19,14 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The Sawmill's water wheel.</summary>
         public const string Wheel = "Wheel";
 
+        /// <summary>The Windmill's cloth lattice sails (M1-09).</summary>
+        public const string Sails = "Sails";
+
         /// <summary>The motions by part name.</summary>
         private static readonly Dictionary<string, PartMotion> Table = new Dictionary<string, PartMotion>(StringComparer.Ordinal)
         {
             [Wheel] = new PartMotion(MotionKind.Spin, 4f, 0f),
+            [Sails] = new PartMotion(MotionKind.Spin, 5f, 0f),
             ["Sign"] = new PartMotion(MotionKind.Spin, 3f, 0f),
             ["Vane"] = new PartMotion(MotionKind.Spin, 7f, 0f),
             ["Axe"] = new PartMotion(MotionKind.Chop, 1.4f, 0f),

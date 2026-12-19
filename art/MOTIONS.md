@@ -15,6 +15,7 @@ names and the same formula, so the previews in `previews/motion/` show what the 
 | Part | Kind | Cycle | Where |
 |---|---|---|---|
 | `Wheel` | spin: a quarter turn in the pose, one full turn per cycle | 4 s | Sawmill |
+| `Sails` | spin: a quarter turn in the pose, one full turn per cycle | 5 s | Windmill |
 | `Sign` | spin | 3 s | Trading Post (the gold coin sign) |
 | `Vane` | spin | 7 s | Scriptorium (the armillary sphere) |
 | `Axe` | chop: rises slowly to the pose by 62 % of the cycle, falls back by 74 %, rests | 1.4 s | Woodcutter's Hut (the chopper's arms and axe) |
@@ -41,11 +42,16 @@ goes to or from it or a courier walks to a stop there.
 
 | Building | Items and steps |
 |---|---|
-| Woodcutter's Hut | logs 3 (a row of logs each: 4, 3, 2; level 2: 5, 4, 3 under its lean-to) |
-| Sawmill | planks 3 (two layers each), logs 2 (by the saw bay) |
-| Trading Post | planks 2 (the goods for sale) |
-| Warehouse | logs 3 (rows on a rack), planks 3 (two layers each) |
-| Cottage, Scriptorium, Courier Station, construction site | none (CR-0008 §1: no store) |
+| Woodcutter's Hut | logs 3 (L1–L3) |
+| Sawmill | planks 3, logs 2 (L1–L3) |
+| Quarry | stone 3 (L1–L3) |
+| Stonemason | stone 2, cut_stone 3 (L1–L3) |
+| Farm | grain 3 (L1–L3) |
+| Windmill | grain 2, flour 3 (L1–L3) |
+| Bakery | flour 2, bread 3 (L1–L3) |
+| Trading Post | planks 2 (L1–L2); all 7 physical Era I goods (L3) |
+| Warehouse | logs 3, planks 3 (L1–L2); all 7 physical Era I goods (L3) |
+| Cottage, Scriptorium, Courier Station, Town Hall, construction site | none (CR-0008 §1: no store) |
 
 ## Smoke
 `Anchor_Smoke` (Cottage, Woodcutter's Hut, Sawmill level 2, Scriptorium, Courier Station) is where `SmokePuffs` loops three instances
