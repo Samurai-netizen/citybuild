@@ -7,9 +7,9 @@
 ## Resume point
 - **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** M1-08 on `task/M1-08-game-feel`, log `docs/build-log/2026/2026-12-19-01-M1-08.md`
-- **Part / step:** Part A done (checkpointed) → next Part B (Moments)
-- **Last completed:** M1-08 Part A — Audio system + all 52 real `AR-M1-08` audio clips accepted, demo placeholders removed.
-- **Next step:** `/compact`, then Part B (Moments) red → green → checkpoint.
+- **Part / step:** Part B done (checkpointed) → next Part C (Life)
+- **Last completed:** M1-08 Part B — Moments queue/banners, fly-to-HUD rewards, ticking HUD counters, construction rise & pooled billboard FX, UI motion, haptics setting.
+- **Next step:** `/compact`, then Part C (Life) red → green → checkpoint.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
