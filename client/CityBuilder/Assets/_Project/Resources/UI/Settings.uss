@@ -1,0 +1,81 @@
+/* The settings screen (M1-07 part C): a gear button top right under the HUD, and a centered parchment sheet under the HUD with
+   language, audio volume, notification toggles, privacy and support links, and version info. All colours, fonts and sizes come from Common.uss. */
+.settings-root {
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.settings-toggle {
+  margin-top: var(--hud-height);
+}
+
+.settings-panel {
+  align-self: center;
+  width: var(--dialog-width);
+  max-width: 100%;
+  flex-shrink: 1;
+  margin-top: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+.settings-scroll {
+  flex-grow: 1;
+  flex-shrink: 1;
+}
+
+.settings-section {
+  margin-bottom: var(--sp-2);
+}
+
+.settings-section-title {
+  margin-bottom: var(--sp-1);
+}
+
+.settings-lang-row {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.settings-lang-btn {
+  flex-grow: 1;
+  margin-right: var(--sp-2);
+}
+
+.settings-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--sp-1);
+}
+
+.settings-row-label {
+  flex-grow: 1;
+  flex-shrink: 1;
+  margin-right: var(--sp-2);
+}
+
+.settings-row-controls {
+  flex-direction: row;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.settings-volume-value {
+  min-width: var(--touch);
+  margin: 0 var(--sp-2);
+  color: var(--c-ink);
+  font-size: var(--font-md);
+  -unity-text-align: middle-center;
+}
+
+.settings-links-row {
+  flex-direction: column;
+}
+
+.settings-link-btn {
+  margin-top: var(--sp-1);
+}
+
+.settings-info-line {
+  margin-top: var(--sp-1);
+}

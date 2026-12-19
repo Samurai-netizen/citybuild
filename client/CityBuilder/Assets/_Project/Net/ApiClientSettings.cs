@@ -26,6 +26,14 @@ namespace CityBuilder.Client.Net
         [SerializeField]
         private string devDisplayName = "dev1";
 
+        /// <summary>Privacy policy URL opened from the Settings screen (M1-07; filled in M1-17).</summary>
+        [SerializeField]
+        private string privacyPolicyUrl = string.Empty;
+
+        /// <summary>Support URL opened from the Settings screen (M1-07; filled in M1-17).</summary>
+        [SerializeField]
+        private string supportUrl = string.Empty;
+
         /// <summary>The server's address without a path.</summary>
         public string BaseUrl => baseUrl;
 
@@ -34,5 +42,11 @@ namespace CityBuilder.Client.Net
 
         /// <summary>The dev player's name the client logs in as.</summary>
         public string DevDisplayName => devDisplayName;
+
+        /// <summary>Privacy policy URL opened from the Settings screen (filled in M1-17).</summary>
+        public string PrivacyPolicyUrl => privacyPolicyUrl;
+
+        /// <summary>Support URL opened from the Settings screen (filled in M1-17).</summary>
+        public string SupportUrl => supportUrl;
     }
 }

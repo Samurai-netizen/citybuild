@@ -7,9 +7,9 @@
 ## Resume point
 - **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** M1-07 — Russian localization, UI skin, settings · branch `task/M1-07-localization-skin-settings` · log `docs/build-log/2026/2026-12-18-01-M1-07.md`
-- **Part / step:** Part B (Skin) done — ready for Part C (Settings)
-- **Last completed:** M1-07 Part B (Skin): imported all 28 AR-M1-07 assets (15 nine-slice skin PNGs, 12 cream glyphs, `font_display.ttf` Pogost Display Bold + OFL), applied skin/glyphs/font to UI kit in `Common.uss` (`UiKit.Blocks` + `KitGallery.uxml`), updated `AR-M1-07.md` & `LICENSES.md`, added Cyrillic font coverage + Russian layout tests (repo 46/46, `check-ui-rules.py` pass, EditMode 1711/1711, PlayMode 205/205).
-- **Next step:** Part C (Settings): write red tests (`SettingsModelTests`, `SettingsLayoutTests`, PlayMode `SettingsScreenTests`), implement Settings view-model/store/screen in `MenuGroup` with live language switch, player id, app/content versions, and privacy/support links from config, generate `docs/testing/strings-ru.md`, then finish-task. Parts: A (done) · B (done) · C. Settings.
+- **Part / step:** Part C (Settings) done — ready for finish-task
+- **Last completed:** M1-07 Part C (Settings): `SettingsStore`, `SettingsModel`, `SettingsScreen` + `Settings.uxml`/`.uss` in `MenuGroup`, `ApiClientSettings` privacy/support URLs, `GameRoot` boot & live language switch, `SettingsModelTests` / `SettingsLayoutTests` / `SettingsScreenTests`, and generated `docs/testing/strings-ru.md` (repo 46/46, `check-ui-rules.py` pass, EditMode 15/15 focused, PlayMode 208/208).
+- **Next step:** Finish M1-07: close Docs impact rows, check next `[ASSETS]` task requests, run `quality.sh` + full `test-unity.sh`, update CHANGELOG/M1-PLAN/13-progress, open PR. Parts: A (done) · B (done) · C (done).
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with

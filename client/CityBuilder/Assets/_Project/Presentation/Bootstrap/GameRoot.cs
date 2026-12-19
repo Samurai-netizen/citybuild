@@ -15,6 +15,7 @@ using CityBuilder.Client.Presentation.Chronicle;
 using CityBuilder.Client.Presentation.Research;
 using CityBuilder.Client.Presentation.Roads;
 using CityBuilder.Client.Presentation.Routes;
+using CityBuilder.Client.Presentation.Settings;
 using CityBuilder.Client.Presentation.Town;
 using CityBuilder.Client.Presentation.Trips;
 using CityBuilder.Client.Presentation.Ui;
@@ -77,6 +78,18 @@ namespace CityBuilder.Client.Presentation.Bootstrap
 
         /// <summary>The dev player's name from the settings, for a new login; empty until the settings were read.</summary>
         private string _displayName = string.Empty;
+
+        /// <summary>Privacy policy URL read from <see cref="ApiClientSettings"/> (filled in M1-17).</summary>
+        private string _privacyPolicyUrl = string.Empty;
+
+        /// <summary>Support URL read from <see cref="ApiClientSettings"/> (filled in M1-17).</summary>
+        private string _supportUrl = string.Empty;
+
+        /// <summary>Player settings persisted across restarts (M1-07 part C).</summary>
+        private SettingsModel? _settings;
+
+        /// <summary>The settings screen (M1-07 part C); null until the start has connected, or when its assets are missing.</summary>
+        private SettingsScreen? _settingsScreen;
 
         /// <summary>Polls the city and tracks the connection state; null until the start has connected.</summary>
         private ConnectionMonitor? _monitor;
@@ -264,6 +277,12 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>The connection banner (<c>09</c> Connection states); null until the start has connected, or when its assets are missing.</summary>
         internal ConnectionBanner? ConnectionBanner => _connectionBanner;
 
+        /// <summary>Player settings model (M1-07 part C).</summary>
+        internal SettingsModel? Settings => _settings;
+
+        /// <summary>The settings screen (M1-07 part C); null until the start has connected, or when its assets are missing.</summary>
+        internal SettingsScreen? SettingsScreen => _settingsScreen;
+
         /// <summary>The city's camera and ground (<c>09</c> City view); null only before <c>Awake</c> has run.</summary>
         internal CityWorld? World => _world;
 
@@ -273,6 +292,8 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>Unity calls it once, right after the component is created: it creates the city's camera and the connection status.</summary>
         private void Awake()
         {
+            _settings = new SettingsModel(new PlayerPrefsSettingsStore());
+            _settings.ApplyLanguage();
             // The camera comes first: it clears the screen, so an earlier text never shows through the status label.
             var worldObject = new GameObject("World");
             worldObject.transform.SetParent(transform, false);
@@ -371,6 +392,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             CreateChronicle(content);
             CreateOrders(content);
             CreateWelcomeBack(content, timeScale);
+            CreateSettings(content);
             ShowBuildings();
             // The label and the buttons follow the monitor's state; before the monitor exists (the start) this does nothing.
             OnConnectionChanged();
@@ -395,6 +417,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _welcomeFlow?.Dispose();
             _reenergizeFlow?.Dispose();
             _townFlow?.Dispose();
+            Loc.LanguageChanged -= OnLanguageChanged;
             if (_displayCity != null)
             {
                 _displayCity.Changed -= ShowBuildings;
@@ -414,6 +437,8 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             DestroyView(_welcomePanel);
             DestroyView(_reenergizePrompt);
             DestroyView(_townDialog);
+            DestroyView(_settingsScreen);
+            _settingsScreen = null;
             _townDialog = null;
             _townFlow = null;
             _placement = null;
@@ -553,6 +578,19 @@ namespace CityBuilder.Client.Presentation.Bootstrap
 
             ShowBuildings();
             OnConnectionChanged();
+            _settingsScreen?.Refresh();
+        }
+
+        /// <summary>Creates the Settings screen and registers it with the shared <see cref="MenuGroup"/> (M1-07 part C).</summary>
+        private void CreateSettings(GameContent content)
+        {
+            _settings ??= new SettingsModel(new PlayerPrefsSettingsStore());
+            _settings.SetInfo(_displayName, Application.version, content.ContentVersion, _privacyPolicyUrl, _supportUrl);
+            SettingsScreen? screen = _settingsScreen = SettingsScreen.Create(transform, _settings);
+            if (screen != null)
+            {
+                screen.Opened += _menus.Join(() => screen.SetOpen(false)).NotifyOpened;
+            }
         }
 
         /// <summary>
@@ -913,6 +951,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 || (_welcomePanel != null && _welcomePanel.IsOverUi(screenPosition))
                 || (_reenergizePrompt != null && _reenergizePrompt.IsOverUi(screenPosition))
                 || (_townDialog != null && _townDialog.IsOverUi(screenPosition))
+                || (_settingsScreen != null && _settingsScreen.IsOverUi(screenPosition))
                 || (_connectionBanner != null && _connectionBanner.IsOverUi(screenPosition));
         }
 
@@ -989,6 +1028,8 @@ namespace CityBuilder.Client.Presentation.Bootstrap
 
             // Only the Editor and development players keep the token on the device (M0-38).
             _displayName = settings.DevDisplayName;
+            _privacyPolicyUrl = settings.PrivacyPolicyUrl;
+            _supportUrl = settings.SupportUrl;
             var auth = _auth = new AuthService(api, AccessTokenStores.For(Debug.isDebugBuild));
             return new StartupFlow(auth, new ContentService(api), api, _displayName, _cityStore);
         }

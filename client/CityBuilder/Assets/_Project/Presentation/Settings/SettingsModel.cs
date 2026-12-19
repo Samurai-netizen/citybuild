@@ -8,92 +8,197 @@ namespace CityBuilder.Client.Presentation.Settings
     /// <summary>
     /// View-model for the Settings screen (M1-07 part C): stores language, music and sound volume, and notification toggles (used by M1-11)
     /// across restarts via <see cref="ISettingsStore"/>, and exposes player id, app and content versions, and privacy/support links from config.
+    /// Pure C#; no Unity objects.
     /// </summary>
     public sealed class SettingsModel
     {
-        /// <summary>Creates a settings model backed by <paramref name="store"/>.</summary>
+        /// <summary>Storage key for the selected UI language (<c>ru</c> or <c>en</c>).</summary>
+        private const string LanguageKey = "language";
+
+        /// <summary>Storage key for the music volume (0..1).</summary>
+        private const string MusicVolumeKey = "music_volume";
+
+        /// <summary>Storage key for the sound effects volume (0..1).</summary>
+        private const string SoundVolumeKey = "sound_volume";
+
+        /// <summary>Storage key for the order-board notification toggle (M1-11).</summary>
+        private const string NotifyOrdersKey = "notify_orders";
+
+        /// <summary>Storage key for the research-complete notification toggle (M1-11).</summary>
+        private const string NotifyResearchKey = "notify_research";
+
+        /// <summary>Storage key for the construction-complete notification toggle (M1-11).</summary>
+        private const string NotifyConstructionKey = "notify_construction";
+
+        /// <summary>Default music volume for a fresh install.</summary>
+        private const float DefaultMusicVolume = 0.7f;
+
+        /// <summary>Default sound effects volume for a fresh install.</summary>
+        private const float DefaultSoundVolume = 0.8f;
+
+        /// <summary>Fallback text when a session info field is not yet known.</summary>
+        private const string UnknownValue = "—";
+
+        /// <summary>Persistence store backing this settings model.</summary>
+        private readonly ISettingsStore _store;
+
+        /// <summary>Creates a settings model backed by <paramref name="store"/> and loads any previously saved values.</summary>
         /// <param name="store">Persistence store for player preferences.</param>
         public SettingsModel(ISettingsStore store)
         {
-            throw new NotImplementedException();
+            _store = store ?? throw new ArgumentNullException(nameof(store));
+            string savedLanguage = _store.GetString(LanguageKey, LanguageCode.ToCode(Loc.DefaultGameLanguage));
+            Language = LanguageCode.TryParse(savedLanguage, out Language parsed) ? parsed : Loc.DefaultGameLanguage;
+            MusicVolume = Clamp01(_store.GetFloat(MusicVolumeKey, DefaultMusicVolume));
+            SoundVolume = Clamp01(_store.GetFloat(SoundVolumeKey, DefaultSoundVolume));
+            NotifyOrders = _store.GetInt(NotifyOrdersKey, 1) != 0;
+            NotifyResearch = _store.GetInt(NotifyResearchKey, 1) != 0;
+            NotifyConstruction = _store.GetInt(NotifyConstructionKey, 1) != 0;
         }
 
         /// <summary>Raised whenever a setting or info value changes.</summary>
         public event Action? Changed;
 
         /// <summary>Selected UI language (defaults to <see cref="Loc.DefaultGameLanguage"/>).</summary>
-        public Language Language => throw new NotImplementedException();
+        public Language Language { get; private set; }
 
         /// <summary>Music volume in the range [0, 1].</summary>
-        public float MusicVolume => throw new NotImplementedException();
+        public float MusicVolume { get; private set; }
 
         /// <summary>Sound effects volume in the range [0, 1].</summary>
-        public float SoundVolume => throw new NotImplementedException();
+        public float SoundVolume { get; private set; }
 
         /// <summary>Music volume as a whole percentage 0..100.</summary>
-        public int MusicPercent => throw new NotImplementedException();
+        public int MusicPercent => (int)Math.Round(MusicVolume * 100f);
 
         /// <summary>Sound effects volume as a whole percentage 0..100.</summary>
-        public int SoundPercent => throw new NotImplementedException();
+        public int SoundPercent => (int)Math.Round(SoundVolume * 100f);
 
         /// <summary>Whether order-board notifications are enabled (used by M1-11).</summary>
-        public bool NotifyOrders => throw new NotImplementedException();
+        public bool NotifyOrders { get; private set; }
 
         /// <summary>Whether research-complete notifications are enabled (used by M1-11).</summary>
-        public bool NotifyResearch => throw new NotImplementedException();
+        public bool NotifyResearch { get; private set; }
 
         /// <summary>Whether construction-complete notifications are enabled (used by M1-11).</summary>
-        public bool NotifyConstruction => throw new NotImplementedException();
+        public bool NotifyConstruction { get; private set; }
 
         /// <summary>Player identifier shown in the About section.</summary>
-        public string PlayerId => throw new NotImplementedException();
+        public string PlayerId { get; private set; } = UnknownValue;
 
         /// <summary>Application version string shown in the About section.</summary>
-        public string AppVersion => throw new NotImplementedException();
+        public string AppVersion { get; private set; } = UnknownValue;
 
         /// <summary>Loaded game content version shown in the About section.</summary>
-        public string ContentVersion => throw new NotImplementedException();
+        public string ContentVersion { get; private set; } = UnknownValue;
 
         /// <summary>Privacy policy URL from config (filled in M1-17).</summary>
-        public string PrivacyPolicyUrl => throw new NotImplementedException();
+        public string PrivacyPolicyUrl { get; private set; } = string.Empty;
 
         /// <summary>Support URL from config (filled in M1-17).</summary>
-        public string SupportUrl => throw new NotImplementedException();
+        public string SupportUrl { get; private set; } = string.Empty;
 
         /// <summary>Whether a privacy policy URL is configured.</summary>
-        public bool HasPrivacyPolicyUrl => throw new NotImplementedException();
+        public bool HasPrivacyPolicyUrl => !string.IsNullOrWhiteSpace(PrivacyPolicyUrl);
 
         /// <summary>Whether a support URL is configured.</summary>
-        public bool HasSupportUrl => throw new NotImplementedException();
+        public bool HasSupportUrl => !string.IsNullOrWhiteSpace(SupportUrl);
 
         /// <summary>Applies the stored language to <see cref="Loc"/>.</summary>
-        public void ApplyLanguage() => throw new NotImplementedException();
+        public void ApplyLanguage()
+        {
+            Loc.SetLanguage(Language);
+        }
 
         /// <summary>Updates and persists the selected language, applying it live to <see cref="Loc"/>.</summary>
-        public void SetLanguage(Language language) => throw new NotImplementedException();
+        /// <param name="language">The newly selected language.</param>
+        public void SetLanguage(Language language)
+        {
+            Language = language;
+            _store.SetString(LanguageKey, LanguageCode.ToCode(language));
+            _store.Save();
+            Loc.SetLanguage(language);
+            Changed?.Invoke();
+        }
 
         /// <summary>Updates and persists the music volume, clamped to [0, 1].</summary>
-        public void SetMusicVolume(float volume) => throw new NotImplementedException();
+        /// <param name="volume">Target volume in [0, 1].</param>
+        public void SetMusicVolume(float volume)
+        {
+            MusicVolume = RoundToPercent(Clamp01(volume));
+            _store.SetFloat(MusicVolumeKey, MusicVolume);
+            _store.Save();
+            Changed?.Invoke();
+        }
 
         /// <summary>Adjusts the music volume by <paramref name="delta"/> and persists.</summary>
-        public void StepMusicVolume(float delta) => throw new NotImplementedException();
+        /// <param name="delta">Signed step in [-1, 1].</param>
+        public void StepMusicVolume(float delta) => SetMusicVolume(MusicVolume + delta);
 
         /// <summary>Updates and persists the sound effects volume, clamped to [0, 1].</summary>
-        public void SetSoundVolume(float volume) => throw new NotImplementedException();
+        /// <param name="volume">Target volume in [0, 1].</param>
+        public void SetSoundVolume(float volume)
+        {
+            SoundVolume = RoundToPercent(Clamp01(volume));
+            _store.SetFloat(SoundVolumeKey, SoundVolume);
+            _store.Save();
+            Changed?.Invoke();
+        }
 
         /// <summary>Adjusts the sound effects volume by <paramref name="delta"/> and persists.</summary>
-        public void StepSoundVolume(float delta) => throw new NotImplementedException();
+        /// <param name="delta">Signed step in [-1, 1].</param>
+        public void StepSoundVolume(float delta) => SetSoundVolume(SoundVolume + delta);
 
         /// <summary>Updates and persists the order-board notifications toggle.</summary>
-        public void SetNotifyOrders(bool enabled) => throw new NotImplementedException();
+        /// <param name="enabled">Whether order notifications are enabled.</param>
+        public void SetNotifyOrders(bool enabled)
+        {
+            NotifyOrders = enabled;
+            _store.SetInt(NotifyOrdersKey, enabled ? 1 : 0);
+            _store.Save();
+            Changed?.Invoke();
+        }
 
         /// <summary>Updates and persists the research-complete notifications toggle.</summary>
-        public void SetNotifyResearch(bool enabled) => throw new NotImplementedException();
+        /// <param name="enabled">Whether research notifications are enabled.</param>
+        public void SetNotifyResearch(bool enabled)
+        {
+            NotifyResearch = enabled;
+            _store.SetInt(NotifyResearchKey, enabled ? 1 : 0);
+            _store.Save();
+            Changed?.Invoke();
+        }
 
         /// <summary>Updates and persists the construction-complete notifications toggle.</summary>
-        public void SetNotifyConstruction(bool enabled) => throw new NotImplementedException();
+        /// <param name="enabled">Whether construction notifications are enabled.</param>
+        public void SetNotifyConstruction(bool enabled)
+        {
+            NotifyConstruction = enabled;
+            _store.SetInt(NotifyConstructionKey, enabled ? 1 : 0);
+            _store.Save();
+            Changed?.Invoke();
+        }
 
         /// <summary>Updates the read-only session info and config links displayed on the screen.</summary>
-        public void SetInfo(string playerId, string appVersion, string contentVersion, string privacyPolicyUrl, string supportUrl) => throw new NotImplementedException();
+        /// <param name="playerId">Current player id or display name.</param>
+        /// <param name="appVersion">Client application version.</param>
+        /// <param name="contentVersion">Loaded content version.</param>
+        /// <param name="privacyPolicyUrl">Privacy policy address from config.</param>
+        /// <param name="supportUrl">Support address from config.</param>
+        public void SetInfo(string playerId, string appVersion, string contentVersion, string privacyPolicyUrl, string supportUrl)
+        {
+            PlayerId = string.IsNullOrWhiteSpace(playerId) ? UnknownValue : playerId.Trim();
+            AppVersion = string.IsNullOrWhiteSpace(appVersion) ? UnknownValue : appVersion.Trim();
+            ContentVersion = string.IsNullOrWhiteSpace(contentVersion) ? UnknownValue : contentVersion.Trim();
+            PrivacyPolicyUrl = privacyPolicyUrl?.Trim() ?? string.Empty;
+            SupportUrl = supportUrl?.Trim() ?? string.Empty;
+            Changed?.Invoke();
+        }
+
+        /// <summary>Clamps <paramref name="value"/> to the inclusive range [0, 1].</summary>
+        private static float Clamp01(float value) => value < 0f ? 0f : (value > 1f ? 1f : value);
+
+        /// <summary>Rounds <paramref name="value"/> to two decimal places (whole percent steps) to avoid float drift.</summary>
+        private static float RoundToPercent(float value) => (float)(Math.Round(value * 100f) / 100.0);
     }
 }

@@ -1,0 +1,76 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <!-- The settings screen (M1-07 part C): a round gear button top right under the HUD, and a centered parchment panel with language,
+       music and sound volume, notification toggles for M1-11, privacy and support links from config, and player/version info.
+       Uses the shared UI kit (layer, sheet header, parchment panel, boxes, compact buttons, themed scroll). Style: Common.uss and Settings.uss. -->
+  <Style src="Common.uss" />
+  <Style src="Settings.uss" />
+  <ui:VisualElement name="settings-root" class="layer settings-root" picking-mode="Ignore">
+    <ui:Button name="settings-toggle" class="btn btn--round glyph glyph-settings settings-toggle" text="" />
+    <ui:VisualElement name="settings-panel" class="panel-parchment settings-panel hidden">
+      <ui:VisualElement class="sheet-header">
+        <ui:Label name="settings-title" class="sheet-header__title t-heading" text="@settings.title" />
+        <ui:Button name="settings-close" class="btn btn--round glyph glyph-close" text="" />
+      </ui:VisualElement>
+      <ui:ScrollView name="settings-scroll" class="themed-scroll settings-scroll" mode="Vertical">
+        <ui:VisualElement class="settings-section box">
+          <ui:Label class="t-caps settings-section-title" text="@settings.language" />
+          <ui:VisualElement class="settings-lang-row">
+            <ui:Button name="settings-lang-ru" class="btn btn--sm btn--primary settings-lang-btn" text="@settings.language_ru" />
+            <ui:Button name="settings-lang-en" class="btn btn--sm btn--quiet settings-lang-btn" text="@settings.language_en" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="settings-section box">
+          <ui:Label class="t-caps settings-section-title" text="@settings.audio" />
+          <ui:VisualElement class="settings-row">
+            <ui:Label class="t-body settings-row-label" text="@settings.music" />
+            <ui:VisualElement class="settings-row-controls">
+              <ui:Button name="settings-music-minus" class="btn btn--sm btn--quiet glyph glyph-minus" text="" />
+              <ui:Label name="settings-music-value" class="t-number settings-volume-value" />
+              <ui:Button name="settings-music-plus" class="btn btn--sm btn--quiet glyph glyph-plus" text="" />
+            </ui:VisualElement>
+          </ui:VisualElement>
+          <ui:VisualElement class="settings-row">
+            <ui:Label class="t-body settings-row-label" text="@settings.sound" />
+            <ui:VisualElement class="settings-row-controls">
+              <ui:Button name="settings-sound-minus" class="btn btn--sm btn--quiet glyph glyph-minus" text="" />
+              <ui:Label name="settings-sound-value" class="t-number settings-volume-value" />
+              <ui:Button name="settings-sound-plus" class="btn btn--sm btn--quiet glyph glyph-plus" text="" />
+            </ui:VisualElement>
+          </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="settings-section box">
+          <ui:Label class="t-caps settings-section-title" text="@settings.notifications" />
+          <ui:VisualElement class="settings-row">
+            <ui:Label class="t-body settings-row-label" text="@settings.notify_orders" />
+            <ui:Button name="settings-notify-orders" class="btn btn--sm btn--primary" text="@settings.on" />
+          </ui:VisualElement>
+          <ui:VisualElement class="settings-row">
+            <ui:Label class="t-body settings-row-label" text="@settings.notify_research" />
+            <ui:Button name="settings-notify-research" class="btn btn--sm btn--primary" text="@settings.on" />
+          </ui:VisualElement>
+          <ui:VisualElement class="settings-row">
+            <ui:Label class="t-body settings-row-label" text="@settings.notify_construction" />
+            <ui:Button name="settings-notify-construction" class="btn btn--sm btn--primary" text="@settings.on" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="settings-section box">
+          <ui:Label class="t-caps settings-section-title" text="@settings.links" />
+          <ui:VisualElement class="settings-links-row">
+            <ui:Button name="settings-privacy" class="btn btn--sm btn--quiet settings-link-btn" text="@settings.privacy_policy" />
+            <ui:Button name="settings-support" class="btn btn--sm btn--quiet settings-link-btn" text="@settings.support" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="settings-section box box--light">
+          <ui:Label class="t-caps settings-section-title" text="@settings.about" />
+          <ui:Label name="settings-player-id" class="t-small settings-info-line" />
+          <ui:Label name="settings-app-version" class="t-small settings-info-line" />
+          <ui:Label name="settings-content-version" class="t-small settings-info-line" />
+        </ui:VisualElement>
+      </ui:ScrollView>
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>
