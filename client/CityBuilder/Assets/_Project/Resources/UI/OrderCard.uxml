@@ -6,12 +6,11 @@
         <ui:Label name="orders-card-initials" class="orders-card-initials" picking-mode="Ignore" />
       </ui:VisualElement>
       <ui:Label name="orders-card-merchant" class="orders-card-merchant t-heading" />
+      <ui:Label name="orders-card-price" class="orders-card-price t-number" />
     </ui:VisualElement>
     <ui:VisualElement name="orders-card-goods" class="orders-card-goods" />
-    <ui:Label name="orders-card-price" class="orders-card-price t-number" />
     <ui:Label name="orders-card-decoration" class="orders-card-decoration t-small" />
     <ui:Label name="orders-card-refill" class="orders-card-refill t-small" />
-    <ui:VisualElement class="divider" />
     <ui:VisualElement class="card__actions">
       <ui:Button name="orders-card-fulfil" class="orders-card-fulfil btn btn--sm btn--primary btn--picture" text="@orders.fulfil" />
       <ui:Button name="orders-card-dismiss" class="orders-card-dismiss btn btn--sm btn--quiet btn--picture" text="@orders.dismiss" />

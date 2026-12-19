@@ -76,7 +76,8 @@
   border-left-color: var(--c-wood);
 }
 .hud-chip--full { border-left-color: var(--c-gold); }
-.hud-chip-text { justify-content: center; flex-shrink: 1; }
+.hud-chip-text { justify-content: center; align-items: flex-start; flex-basis: 0; flex-grow: 1; min-width: 0; }
+.hud-chip .hud-value, .hud-chip .hud-rate { transform-origin: left center; flex-shrink: 0; white-space: nowrap; }
 .hud-chip-amount { flex-direction: row; align-items: flex-end; }
 .hud-value {
   -unity-font-definition: url("Fonts/font_display.ttf");

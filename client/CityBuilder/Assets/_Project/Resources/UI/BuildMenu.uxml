@@ -4,16 +4,18 @@
   <Style src="BuildMenu.uss" />
   <ui:VisualElement name="build-root" class="layer build-root" picking-mode="Ignore">
     <ui:VisualElement name="build-panel" class="build-panel panel-parchment hidden">
-      <ui:VisualElement class="sheet-header">
-        <ui:VisualElement class="sheet-header__title">
-          <ui:Label name="build-title" class="t-heading" text="@build.title" />
-          <ui:Label class="t-small" text="@build.hint" />
+      <ui:VisualElement class="build-heading">
+        <ui:VisualElement class="sheet-header">
+          <ui:VisualElement class="sheet-header__title">
+            <ui:Label name="build-title" class="t-heading" text="@build.title" />
+            <ui:Label class="t-small" text="@build.hint" />
+          </ui:VisualElement>
         </ui:VisualElement>
-      </ui:VisualElement>
-      <ui:VisualElement class="sheet-header build-tools">
-        <ui:Button name="build-rename" class="btn btn--secondary btn--sm" text="@town.rename_button" />
-        <ui:Button name="build-decorations" class="btn btn--secondary btn--sm" text="@build.decorations_button" />
-        <ui:Button name="build-roads" class="btn btn--secondary btn--sm" text="@build.roads_button" />
+        <ui:VisualElement class="sheet-header build-tools">
+          <ui:Button name="build-rename" class="btn btn--secondary btn--sm" text="@town.rename_button" />
+          <ui:Button name="build-decorations" class="btn btn--secondary btn--sm" text="@build.decorations_button" />
+          <ui:Button name="build-roads" class="btn btn--secondary btn--sm" text="@build.roads_button" />
+        </ui:VisualElement>
       </ui:VisualElement>
       <ui:VisualElement class="ledger-spread">
         <ui:ScrollView name="ledger-index" class="themed-scroll ledger-index" mode="Vertical" />

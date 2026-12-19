@@ -22,3 +22,6 @@
 .research-node-progress, .research-node-note, .research-node-effect { margin-top: var(--sp-2); }
 .research-rule--off { color: var(--c-ink-soft); }
 .card--locked .research-node-icon { opacity: 0.6; }
+.research-node .research-node-icon { width: var(--touch-lg); height: var(--touch-lg); }
+.research-node-effect { color: var(--c-go-ink); }
+.research-node .research-node-cost, .research-node .research-node-time { white-space: normal; }

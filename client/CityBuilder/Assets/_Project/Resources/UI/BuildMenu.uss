@@ -16,15 +16,22 @@
   background-image: url("Icons/builders.png");
 }
 .build-tools { flex-direction: row; flex-wrap: wrap; border-width: 0; padding-bottom: 0; margin-bottom: 0; }
-.build-tools > .btn { flex-grow: 1; margin-right: var(--sp-2); margin-bottom: var(--sp-2); }
-.card-name { flex-shrink: 1; margin-left: var(--sp-3); white-space: normal; }
+.build-tools > .btn { flex-basis: 0; flex-grow: 1; margin-right: var(--sp-2); margin-bottom: var(--sp-2); }
+.card-name { flex-shrink: 1; white-space: normal; }
 .card-costs { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: var(--sp-2); }
 .card-cost { margin-right: var(--sp-3); white-space: normal; }
 .card-line, .card-lock, .card-hint { margin-top: var(--sp-2); }
 .card-recipe { color: var(--c-go-ink); }
 .card-lock, .card-time { background-image: none; }
 .build-card:disabled { opacity: 1; }
-.build-tools > .btn { flex-basis: 0; }
+
 .build-panel .card__head { margin-bottom: 0; }
 .build-card .card-icon { width: var(--touch-lg); height: var(--touch-lg); }
 .build-tools .btn { white-space: normal; }
+.build-heading { flex-direction: row; align-items: center; flex-shrink: 0; }
+.build-heading > .sheet-header { flex-grow: 1; flex-basis: 0; border-width: 0; }
+.build-heading > .build-tools { flex-grow: 2; }
+.portrait .build-heading { flex-direction: column; align-items: stretch; }
+.portrait .build-heading > .sheet-header { flex-basis: auto; }
+.portrait .build-tools > .btn { padding-left: var(--sp-1); padding-right: var(--sp-1); }
+.portrait .build-tools { align-items: stretch; }

@@ -79,7 +79,7 @@
 }
 
 .orders-card-price {
-  margin-top: var(--sp-1);
+  margin-left: var(--sp-2);
   -unity-font-definition: url("Fonts/Nunito-ExtraBold.ttf");
   color: var(--c-go-ink);
   font-size: var(--font-md);
@@ -114,3 +114,10 @@
 .orders-card .btn { white-space: nowrap; flex-shrink: 0; }
 .orders-card .card__actions { flex-wrap: wrap; }
 .orders-card .goods-row__amount { flex-shrink: 0; min-width: var(--icon-xl); -unity-text-align: middle-right; }
+.orders-card .goods-row { margin-bottom: 0; }
+.orders-card .goods-row--short { margin-bottom: var(--sp-2); }
+.orders-card .card__actions { margin-top: 0; }
+.orders-card .orders-card-portrait { width: var(--touch-sm); height: var(--touch-sm); }
+.orders-card .orders-card-price { flex-shrink: 0; }
+.portrait .orders-card .orders-card-merchant { flex-basis: 40%; }
+.orders-card .orders-card-goods { margin-bottom: var(--sp-2); }

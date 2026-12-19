@@ -552,7 +552,13 @@
 .ledger-current .ledger-cut { background-color: var(--c-gold); }
 .ledger-current .t-body { color: var(--c-cream); }
 .ledger-current .t-small { color: var(--c-gold); }
-.ledger-action { margin-top: var(--sp-3); align-self: stretch; }
+.ledger-action { margin-left: var(--sp-2); align-self: center; flex-shrink: 0; }
+.portrait .ledger-action { margin: var(--sp-2) 0 0 0; width: 100%; }
+.portrait .ledger-detail .card__head { flex-wrap: wrap; }
+.portrait .ledger-detail .ledger-caption { flex-basis: 60%; }
+.ledger-detail .card { padding: var(--sp-2); }
+.ledger-detail .card__head { flex-shrink: 0; }
+.ledger-detail .card__head .t-title { white-space: normal; }
 .card {
   width: 100%;
   flex-shrink: 0;

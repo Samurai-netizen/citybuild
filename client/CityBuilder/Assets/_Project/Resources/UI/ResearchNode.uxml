@@ -7,6 +7,7 @@
         <ui:Label name="research-node-name" class="research-node-name t-title" />
         <ui:Label name="research-node-effect" class="research-node-effect t-body" />
       </ui:VisualElement>
+      <ui:Button name="research-node-finance" class="research-node-finance btn btn--primary btn--lg ledger-action" text="@research.fund" />
     </ui:VisualElement>
     <ui:VisualElement class="research-node-numbers" picking-mode="Ignore">
       <ui:Label name="research-node-cost" class="research-node-chip pill pill--plain" picking-mode="Ignore" />
@@ -19,6 +20,5 @@
       </ui:VisualElement>
       <ui:Label name="research-node-note" class="research-node-note t-small" picking-mode="Ignore" />
     </ui:VisualElement>
-    <ui:Button name="research-node-finance" class="research-node-finance btn btn--primary btn--lg ledger-action" text="@research.fund" />
   </ui:VisualElement>
 </ui:UXML>

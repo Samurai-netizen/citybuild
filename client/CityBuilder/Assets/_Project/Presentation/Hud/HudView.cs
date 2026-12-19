@@ -372,6 +372,29 @@ namespace CityBuilder.Client.Presentation.Hud
                 Stock = stock;
                 Cap = cap;
                 Rate = rate;
+                // Rotation changes the available width independently of the displayed values.
+                Stock.parent.parent.RegisterCallback<GeometryChangedEvent>(_ => FitNumbers());
+            }
+
+            /// <summary>Scale overflowing numbers from the left edge without changing the inventory grid.</summary>
+            private void FitNumbers()
+            {
+                float available = Stock.parent.parent.contentRect.width;
+                if (available > 0f)
+                {
+                    FitNumber(Stock, available);
+                    FitNumber(Rate, available);
+                }
+            }
+
+            /// <summary>Measure the full line because a constrained layout can retain its previous width after a tick.</summary>
+            private static void FitNumber(Label label, float available)
+            {
+                Vector2 natural = label.MeasureTextSize(label.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
+                float width = Mathf.Ceil(natural.x);
+                float factor = ScaleToFit.Factor(width, available);
+                label.style.width = width;
+                label.style.scale = new Scale(new Vector2(factor, factor));
             }
 
             /// <summary>The chip's root element.</summary>
@@ -438,6 +461,7 @@ namespace CityBuilder.Client.Presentation.Hud
                 Rate.EnableInClassList(RateRisingClass, chip.Trend == RateTrend.Rising);
                 Rate.EnableInClassList(RateFallingClass, chip.Trend == RateTrend.Falling);
                 Root.EnableInClassList(ChipFullClass, chip.IsFull);
+                FitNumbers();
             }
 
             /// <summary>Advances the stock counter animation when active.</summary>
@@ -450,6 +474,7 @@ namespace CityBuilder.Client.Presentation.Hud
 
                 _ticker.Tick(deltaSeconds);
                 Stock.text = _ticker.Current.ToString(CultureInfo.InvariantCulture);
+                FitNumber(Stock, Stock.parent.parent.contentRect.width);
             }
         }
     }
