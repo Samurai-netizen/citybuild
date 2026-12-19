@@ -46,11 +46,11 @@ a few 9-slice panels and the fonts.
 
 | Role | Colour | Role | Colour |
 |---|---|---|---|
-| Parchment (panels) | `#F4E8CF` | Gold (coins, highlights) | `#F2C230` |
-| Card | `#EADBB9` | Go (confirm, rise) | `#3B7D34` |
-| Ink (text) | `#3A2A1A` | Stop (danger, fall) | `#B8402C` |
-| Wood (frames) | `#7A4E2D` | Info (links, couriers) | `#4F80B9` |
-| HUD (dark glass) | `#301F12` at 88 % | Cream (text on dark) | `#FFF6E3` |
+| Parchment (panels) | `#F1E3C2` | Gold (coins, highlights) | `#ECBB5E` |
+| Card | `#FAF1D8` | Go (confirm, rise) | `#205D4F` |
+| Ink (text) | `#27261F` | Stop (danger, fall) | `#9F3526` |
+| Wood (frames) | `#4D3325` | Info (links, couriers) | `#4F80B9` |
+| HUD (dark glass) | `#281F1A` at 96 % | Cream (text on dark) | `#FFF6E3` |
 
 The client's USS variables (`--c-*` in `client/CityBuilder/Assets/_Project/Resources/UI/*.uss`) are the source of these values.
 - **Shapes (CR-0015)** Square edges, ruled rows, a dark timber spine and a brass selection mark. Preserve the legacy skin files. Touch targets 40 dp for a button, 32 dp for a compact one in a card or a row, 48 dp for the one main action of a dialog or a screen, never smaller than 32 (CR-0014); a 9-slice

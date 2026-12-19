@@ -1,6 +1,6 @@
 # CR-0015 — Rebuild every in-game screen around the town ledger
 
-- **Status:** Approved
+- **Status:** In progress
 - **Type:** Design change
 - **Requested by:** owner · **Date:** 2026-12-19
 - **Milestone / era:** M1 / Era I

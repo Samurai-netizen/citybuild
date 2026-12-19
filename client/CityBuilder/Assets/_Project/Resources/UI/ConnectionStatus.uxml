@@ -1,7 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-  <!-- The connection status label that GameRoot shows (docs/modules/CityBuilder.Client.Presentation.md): the kit's dark pill (CR-0014-T2)
+  <!-- The connection status label that GameRoot shows (docs/modules/CityBuilder.Client.Presentation.md): the kit's dark label (CR-0014-T2)
        at the bottom left, above the dock. The root is a kit layer that takes no pointer and is padded by the safe area in code (M0-59), so
-       the label keeps clear of a notch. Style: Common.uss and ConnectionStatus.uss (where the pill sits). -->
+       the label keeps clear of a notch. Style: Common.uss and ConnectionStatus.uss (where the label sits). -->
   <Style src="Common.uss" />
   <Style src="ConnectionStatus.uss" />
   <ui:VisualElement name="connection-status-root" class="layer connection-status-root" picking-mode="Ignore">
