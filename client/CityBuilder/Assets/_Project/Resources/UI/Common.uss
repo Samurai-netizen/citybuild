@@ -1,6 +1,8 @@
 /* The shared look of every screen, visual v2 (CR-0008-T2): the "CityBuilder UI Showcase" made into tokens and classes. Warm parchment sheets
    framed in wood, dark see-through chips over the map, chunky buttons with a darker bottom edge, a gold ribbon for titles, the colours of
-   the Era I art palette, and two fonts: Fredoka for titles, buttons and every number, Nunito for labels and text (SIL OFL 1.1, Fonts/).
+   the Era I art palette, and two fonts with full Cyrillic: Pogost Display Bold (font_display.ttf) for titles, buttons and every number,
+   and Nunito (Nunito-Bold.ttf, Nunito-ExtraBold.ttf) for labels and text (both SIL OFL 1.1, Fonts/). The nine-slice skin sprites in
+   Skin/ (AR-M1-07) are 2x RGBA sources scaled by -unity-slice-scale: 0.5px onto the 400-unit panel.
    Every layout imports this file; a screen's own stylesheet says where things sit and uses these tokens, never a colour or a font size of
    its own (SharedLookTests). The fonts are referenced by url() relative to this folder.
    SCALE: the panel settings expand from 400 x 400 (M0-59), so the short side of the screen is 400 units in both turns, one panel unit is
@@ -115,14 +117,14 @@
 
 /* Text */
 .t-title {
-  -unity-font-definition: url("Fonts/Fredoka-SemiBold.ttf");
+  -unity-font-definition: url("Fonts/font_display.ttf");
   color: var(--c-ink);
   font-size: var(--font-xl);
   white-space: normal;
 }
 
 .t-heading {
-  -unity-font-definition: url("Fonts/Fredoka-SemiBold.ttf");
+  -unity-font-definition: url("Fonts/font_display.ttf");
   color: var(--c-ink);
   font-size: var(--font-lg);
   white-space: normal;
@@ -156,7 +158,7 @@
 }
 
 .t-number {
-  -unity-font-definition: url("Fonts/Fredoka-SemiBold.ttf");
+  -unity-font-definition: url("Fonts/font_display.ttf");
 }
 
 .t-caps {
@@ -166,15 +168,18 @@
   letter-spacing: 1px;
 }
 
-/* Surfaces */
+/* Surfaces: 9-slice medieval skin from AR-M1-07 (2x sources scaled by 0.5px). */
 .panel-parchment {
   padding: var(--sp-3) var(--sp-4) var(--sp-4);
-  border-width: 3px;
-  border-bottom-width: 6px;
+  border-width: 0;
   border-radius: var(--radius-lg);
-  border-color: var(--c-wood);
-  border-bottom-color: var(--c-wood-shadow);
-  background-color: var(--c-parchment);
+  background-color: transparent;
+  background-image: url("Skin/skin_panel_parchment.png");
+  -unity-slice-left: 48;
+  -unity-slice-top: 48;
+  -unity-slice-right: 48;
+  -unity-slice-bottom: 48;
+  -unity-slice-scale: 0.5px;
 }
 
 /* A parchment that warns: a red edge on the left (the connection banner, CR-0014-T2). */
@@ -210,7 +215,13 @@
   padding: var(--sp-2);
   border-width: 0;
   border-radius: var(--radius-lg);
-  background-color: var(--c-hud);
+  background-color: transparent;
+  background-image: url("Skin/skin_panel_wood.png");
+  -unity-slice-left: 40;
+  -unity-slice-top: 40;
+  -unity-slice-right: 40;
+  -unity-slice-bottom: 40;
+  -unity-slice-scale: 0.5px;
 }
 
 /* A dark chip over the map (the HUD). */
@@ -218,25 +229,43 @@
   height: var(--chip-height);
   padding: 0 var(--sp-3) 0 0;
   border-radius: 20px;
-  background-color: var(--c-hud);
+  background-color: transparent;
+  background-image: url("Skin/skin_chip.png");
+  -unity-slice-left: 20;
+  -unity-slice-top: 20;
+  -unity-slice-right: 20;
+  -unity-slice-bottom: 20;
+  -unity-slice-scale: 0.5px;
   color: var(--c-hud-text);
   flex-direction: row;
   align-items: center;
 }
 
-/* A gold ribbon: the era, a dialog's title. */
+/* A red ribbon banner: the era, a dialog's title (AR-M1-07 horizontal 9-slice). */
 .ribbon {
-  -unity-font-definition: url("Fonts/Fredoka-SemiBold.ttf");
-  padding: 2px var(--sp-3);
+  -unity-font-definition: url("Fonts/font_display.ttf");
+  padding: 4px var(--sp-4);
   border-width: 0;
-  border-bottom-width: 3px;
-  border-radius: 6px;
-  border-color: var(--c-gold-edge);
-  background-color: var(--c-gold);
-  color: var(--c-ink);
+  background-color: transparent;
+  background-image: url("Skin/skin_ribbon.png");
+  -unity-slice-left: 64;
+  -unity-slice-top: 0;
+  -unity-slice-right: 64;
+  -unity-slice-bottom: 0;
+  -unity-slice-scale: 0.5px;
+  color: var(--c-cream);
   font-size: var(--font-sm);
   letter-spacing: 1px;
   -unity-text-align: middle-center;
+}
+
+/* A round red wax seal (AR-M1-07, not sliced): moments, the Charter. */
+.seal {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  flex-shrink: 0;
+  background-image: url("Skin/skin_seal.png");
+  -unity-background-scale-mode: scale-to-fit;
 }
 
 .scrim {
@@ -249,56 +278,68 @@
   background-color: var(--c-card-edge);
 }
 
-/* Buttons: three sizes, small btn--sm (--touch-sm, 32), medium with no size class (--touch, 40) and large btn--lg (--touch-lg, 48); round
-   corners and a darker bottom edge; the variant sets the colours. A pressed button sinks into its edge. */
+/* Buttons: three sizes, small btn--sm (--touch-sm, 32), medium with no size class (--touch, 40) and large btn--lg (--touch-lg, 48);
+   9-slice sprites from AR-M1-07 for standard buttons; icon/glyph buttons (.btn--dock, .btn--picture, .btn--round, .btn.glyph) keep flat
+   colours so their background-image holds the icon. */
 .btn {
-  -unity-font-definition: url("Fonts/Fredoka-SemiBold.ttf");
+  -unity-font-definition: url("Fonts/font_display.ttf");
   min-width: var(--touch);
   min-height: var(--touch);
   margin: 0;
   padding: 0 var(--sp-4);
   border-width: 0;
-  border-bottom-width: 5px;
   border-radius: var(--radius-md);
-  border-color: var(--c-wood-shadow);
-  background-color: var(--c-wood);
+  background-color: transparent;
+  background-image: url("Skin/skin_button_plain.png");
+  -unity-slice-left: 32;
+  -unity-slice-top: 32;
+  -unity-slice-right: 32;
+  -unity-slice-bottom: 32;
+  -unity-slice-scale: 0.5px;
   color: var(--c-cream);
   font-size: var(--font-lg);
   -unity-text-align: middle-center;
-  -unity-background-image-tint-color: var(--c-cream);
+  -unity-background-image-tint-color: var(--c-white);
 }
 
 .btn:hover {
-  background-color: var(--c-wood-light);
+  -unity-background-image-tint-color: var(--c-cream);
 }
 
 .btn:active {
-  border-bottom-width: 2px;
-  margin-top: 3px;
+  margin-top: 2px;
 }
 
 .btn:disabled {
-  border-color: var(--c-off-edge);
-  background-color: var(--c-off);
+  background-color: transparent;
+  background-image: url("Skin/skin_button_off.png");
+  -unity-slice-left: 32;
+  -unity-slice-top: 32;
+  -unity-slice-right: 32;
+  -unity-slice-bottom: 32;
+  -unity-slice-scale: 0.5px;
   color: var(--c-off-ink);
-  -unity-background-image-tint-color: var(--c-off-ink);
+  -unity-background-image-tint-color: var(--c-white);
   opacity: 1;
 }
 
 .btn--primary {
-  border-color: var(--c-go-edge);
-  background-color: var(--c-go);
+  background-color: transparent;
+  background-image: url("Skin/skin_button_go.png");
   color: var(--c-white);
   -unity-background-image-tint-color: var(--c-white);
 }
 
 .btn--primary:hover {
-  background-color: rgb(74, 145, 64);
+  -unity-background-image-tint-color: var(--c-cream);
 }
 
 .btn--gold {
+  border-width: 0;
+  border-bottom-width: 5px;
   border-color: var(--c-gold-edge);
   background-color: var(--c-gold);
+  background-image: none;
   color: var(--c-ink);
   -unity-background-image-tint-color: var(--c-ink);
 }
@@ -308,27 +349,27 @@
 }
 
 .btn--danger {
-  border-color: var(--c-stop-edge);
-  background-color: var(--c-stop);
+  background-color: transparent;
+  background-image: url("Skin/skin_button_stop.png");
   color: var(--c-white);
   -unity-background-image-tint-color: var(--c-white);
 }
 
 .btn--danger:hover {
-  background-color: rgb(204, 82, 60);
+  -unity-background-image-tint-color: var(--c-cream);
 }
 
 /* The wood button, for a second action beside the main one (Roads, Pause, Routes): the look of a plain btn, named so a screen says what
    it means (CR-0014; it was used before and defined nowhere). */
 .btn--secondary {
-  border-color: var(--c-wood-shadow);
-  background-color: var(--c-wood);
+  background-color: transparent;
+  background-image: url("Skin/skin_button_plain.png");
   color: var(--c-cream);
-  -unity-background-image-tint-color: var(--c-cream);
+  -unity-background-image-tint-color: var(--c-white);
 }
 
 .btn--secondary:hover {
-  background-color: var(--c-wood-light);
+  -unity-background-image-tint-color: var(--c-cream);
 }
 
 /* A cream button framed in wood, for the way out (Cancel, Close). */
@@ -337,6 +378,7 @@
   border-bottom-width: 5px;
   border-color: var(--c-wood);
   background-color: var(--c-cream);
+  background-image: none;
   color: var(--c-ink);
   -unity-background-image-tint-color: var(--c-wood-shadow);
 }
@@ -345,30 +387,82 @@
   background-color: var(--c-card);
 }
 
+/* Tabs (AR-M1-07): darker inactive tab, parchment active tab joined to the panel below. */
+.tab {
+  min-width: var(--touch);
+  min-height: var(--touch-sm);
+  padding: 0 var(--sp-3);
+  border-width: 0;
+  background-color: transparent;
+  background-image: url("Skin/skin_tab_off.png");
+  -unity-slice-left: 24;
+  -unity-slice-top: 24;
+  -unity-slice-right: 24;
+  -unity-slice-bottom: 24;
+  -unity-slice-scale: 0.5px;
+  color: var(--c-cream);
+  font-size: var(--font-md);
+  -unity-background-image-tint-color: var(--c-white);
+}
+
+.tab--active {
+  background-image: url("Skin/skin_tab_on.png");
+  color: var(--c-ink);
+}
+
 /* A compact button inside a card or a row (Fulfil, Dismiss, Send): the compact touch target, a smaller word and edge (CR-0014). */
 .btn--sm {
   min-width: var(--touch-sm);
   min-height: var(--touch-sm);
   padding: 0 var(--sp-3);
-  border-bottom-width: 4px;
   border-radius: var(--radius-sm);
   font-size: var(--font-md);
 }
 
 .btn--sm:active {
-  border-bottom-width: 2px;
   margin-top: 2px;
 }
 
-/* A compact button with a picture left of its word (Fulfil, Dismiss): the screen's stylesheet names the picture (CR-0014-T2). */
+/* A compact button with a picture left of its word (Fulfil, Dismiss): the screen's stylesheet names the picture (CR-0014-T2).
+   Restores flat fill so background-image can display the picture. */
 .btn--picture {
   padding-left: 26px;
   padding-right: var(--sp-1);
+  border-bottom-width: 4px;
+  border-color: var(--c-wood-shadow);
+  background-color: var(--c-wood);
   background-size: 20px 20px;
   background-repeat: no-repeat no-repeat;
   background-position-x: left 4px;
   background-position-y: center;
+  -unity-slice-left: 0;
+  -unity-slice-top: 0;
+  -unity-slice-right: 0;
+  -unity-slice-bottom: 0;
   -unity-text-align: middle-left;
+}
+
+.btn--primary.btn--picture {
+  border-color: var(--c-go-edge);
+  background-color: var(--c-go);
+}
+
+.btn--quiet.btn--picture {
+  border-width: 3px;
+  border-bottom-width: 4px;
+  border-color: var(--c-wood);
+  background-color: var(--c-cream);
+}
+
+.btn--danger.btn--picture {
+  border-color: var(--c-stop-edge);
+  background-color: var(--c-stop);
+}
+
+.btn--picture:disabled {
+  border-color: var(--c-off-edge);
+  background-color: var(--c-off);
+  -unity-background-image-tint-color: var(--c-off-ink);
 }
 
 /* A large button, the one main action of a dialog or a whole screen (Collect, Retry, Sign in): the large touch target, a bigger word and edge. At
@@ -376,7 +470,6 @@
 .btn--lg {
   min-width: var(--touch-lg);
   min-height: var(--touch-lg);
-  border-bottom-width: 6px;
   font-size: var(--font-xl);
 }
 
@@ -392,7 +485,45 @@
   border-radius: 16px;
   border-color: var(--c-wood);
   background-color: var(--c-card);
+  -unity-slice-left: 0;
+  -unity-slice-top: 0;
+  -unity-slice-right: 0;
+  -unity-slice-bottom: 0;
   -unity-background-image-tint-color: var(--c-wood-shadow);
+}
+
+/* A button whose background-image is a glyph (stepper plus/minus) keeps flat wood/cream fill and tint. */
+.btn.glyph {
+  border-bottom-width: 4px;
+  border-color: var(--c-wood-shadow);
+  background-color: var(--c-wood);
+  -unity-slice-left: 0;
+  -unity-slice-top: 0;
+  -unity-slice-right: 0;
+  -unity-slice-bottom: 0;
+  -unity-background-image-tint-color: var(--c-cream);
+}
+
+.btn.btn--quiet.glyph {
+  border-width: 3px;
+  border-bottom-width: 4px;
+  border-color: var(--c-wood);
+  background-color: var(--c-cream);
+  -unity-background-image-tint-color: var(--c-wood-shadow);
+}
+
+.btn.btn--round.glyph {
+  border-width: 2px;
+  border-bottom-width: 3px;
+  border-color: var(--c-wood);
+  background-color: var(--c-card);
+  -unity-background-image-tint-color: var(--c-wood-shadow);
+}
+
+.btn.glyph:disabled {
+  border-color: var(--c-off-edge);
+  background-color: var(--c-off);
+  -unity-background-image-tint-color: var(--c-off-ink);
 }
 
 /* A glyph on a button or a picture element: the image is centred at 24 units whatever the element's size. */
@@ -409,19 +540,19 @@
 }
 
 .glyph-close {
-  background-image: url("Glyphs/close.png");
+  background-image: url("Icons/glyph_close.png");
 }
 
 .glyph-plus {
-  background-image: url("Glyphs/plus.png");
+  background-image: url("Icons/glyph_plus.png");
 }
 
 .glyph-minus {
-  background-image: url("Glyphs/minus.png");
+  background-image: url("Icons/glyph_minus.png");
 }
 
 .glyph-lock {
-  background-image: url("Glyphs/lock.png");
+  background-image: url("Icons/glyph_lock.png");
 }
 
 .glyph-time {
@@ -429,22 +560,76 @@
 }
 
 .glyph-done {
-  background-image: url("Glyphs/done.png");
+  background-image: url("Icons/glyph_check.png");
+}
+
+.glyph-check {
+  background-image: url("Icons/glyph_check.png");
 }
 
 .glyph-makes {
   background-image: url("Glyphs/makes.png");
 }
 
-/* A dock button with a picture on its left: the icon is set by USS (Build, Research). */
+.glyph-settings {
+  background-image: url("Icons/glyph_settings.png");
+}
+
+.glyph-back {
+  background-image: url("Icons/glyph_back.png");
+}
+
+.glyph-info {
+  background-image: url("Icons/glyph_info.png");
+}
+
+.glyph-sound-on {
+  background-image: url("Icons/glyph_sound_on.png");
+}
+
+.glyph-sound-off {
+  background-image: url("Icons/glyph_sound_off.png");
+}
+
+.glyph-music {
+  background-image: url("Icons/glyph_music.png");
+}
+
+.glyph-language {
+  background-image: url("Icons/glyph_language.png");
+}
+
+/* A dock button with a picture on its left: the icon is set by USS (Build, Research, Orders), so it restores flat fill. */
 .btn--dock {
   padding-left: 40px;
+  border-bottom-width: 5px;
+  border-color: var(--c-wood-shadow);
+  background-color: var(--c-wood);
   background-size: 30px 30px;
   background-repeat: no-repeat no-repeat;
   background-position-x: left 6px;
   background-position-y: center;
+  -unity-slice-left: 0;
+  -unity-slice-top: 0;
+  -unity-slice-right: 0;
+  -unity-slice-bottom: 0;
   -unity-background-image-tint-color: var(--c-white);
   -unity-text-align: middle-left;
+}
+
+.btn--primary.btn--dock {
+  border-color: var(--c-go-edge);
+  background-color: var(--c-go);
+}
+
+.btn--gold.btn--dock {
+  border-color: var(--c-gold-edge);
+  background-color: var(--c-gold);
+}
+
+.btn--secondary.btn--dock {
+  border-color: var(--c-wood-shadow);
+  background-color: var(--c-wood);
 }
 
 /* A portrait dock button is a third of the dock (M1-05): a smaller icon and word, so "Research" fits 120 units. */
@@ -582,26 +767,34 @@
   margin-top: var(--sp-3);
 }
 
-/* A card in a row of cards or a list: an order, a building to build, a research, a goal. */
+/* A card in a row of cards or a list: an order, a building to build, a research, a goal (AR-M1-07 9-slice skin). */
 .card {
   width: var(--card-width);
   padding: var(--sp-2);
   border-width: 2px;
   border-radius: var(--radius-md);
-  border-color: var(--c-card-edge);
-  background-color: var(--c-card);
+  border-color: transparent;
+  background-color: transparent;
+  background-image: url("Skin/skin_card.png");
+  -unity-slice-left: 32;
+  -unity-slice-top: 32;
+  -unity-slice-right: 32;
+  -unity-slice-bottom: 32;
+  -unity-slice-scale: 0.5px;
 }
 
 /* The card that is going on now or stands out (the research being studied, the caravan on the order board). */
 .card--active {
   border-color: var(--c-gold-line);
   background-color: var(--c-gold-soft);
+  background-image: none;
 }
 
 /* A card the player cannot use yet. */
 .card--locked {
   border-color: var(--c-off-edge);
   background-color: var(--c-locked);
+  background-image: none;
 }
 
 /* A card the player can act on now (a research ready to fund). */
@@ -613,6 +806,7 @@
 .card--done {
   border-color: var(--c-go);
   background-color: var(--c-go-soft);
+  background-image: none;
 }
 
 .card__head {
@@ -635,7 +829,7 @@
 }
 
 .stepper__value {
-  -unity-font-definition: url("Fonts/Fredoka-SemiBold.ttf");
+  -unity-font-definition: url("Fonts/font_display.ttf");
   min-width: var(--touch);
   margin: 0 var(--sp-2);
   color: var(--c-ink);
@@ -643,24 +837,37 @@
   -unity-text-align: middle-center;
 }
 
-/* A progress bar: the track, and the fill whose width UiKit.SetProgress sets. Green by default, gold for research and the era. */
+/* A progress bar: the wood track and fill from AR-M1-07. Green tint by default, native gold for research and the era. */
 .progress {
   height: var(--progress-height);
   flex-shrink: 0;
   overflow: hidden;
   border-radius: 4px;
-  background-color: var(--c-off);
+  background-color: transparent;
+  background-image: url("Skin/skin_bar_frame.png");
+  -unity-slice-left: 16;
+  -unity-slice-top: 16;
+  -unity-slice-right: 16;
+  -unity-slice-bottom: 16;
+  -unity-slice-scale: 0.5px;
 }
 
 .progress__fill {
   width: 0;
   height: 100%;
   border-radius: 4px;
-  background-color: var(--c-go);
+  background-color: transparent;
+  background-image: url("Skin/skin_bar_fill.png");
+  -unity-slice-left: 12;
+  -unity-slice-top: 12;
+  -unity-slice-right: 12;
+  -unity-slice-bottom: 12;
+  -unity-slice-scale: 0.5px;
+  -unity-background-image-tint-color: var(--c-go);
 }
 
 .progress--gold .progress__fill {
-  background-color: var(--c-gold);
+  -unity-background-image-tint-color: var(--c-white);
 }
 
 /* A timer: the time left of a job over its progress bar (the inspector's construction, upgrade or batch). */
@@ -764,7 +971,7 @@
   background-color: var(--c-hud-down);
 }
 
-/* A toast: a dark rounded note over the map with a thin green or red edge (ToastHost, CR-0014-T2; Toasts.uss places the list). */
+/* A toast: a parchment strip over the map (AR-M1-07 9-slice) with a thin green or red edge (ToastHost, CR-0014-T2; Toasts.uss places the list). */
 .toast {
   max-width: var(--toast-width);
   margin-bottom: var(--sp-1);
@@ -772,8 +979,14 @@
   border-width: 2px;
   border-radius: var(--radius-md);
   border-color: transparent;
-  color: var(--c-hud-text);
-  background-color: var(--c-hud-strong);
+  color: var(--c-ink);
+  background-color: transparent;
+  background-image: url("Skin/skin_toast.png");
+  -unity-slice-left: 32;
+  -unity-slice-top: 32;
+  -unity-slice-right: 32;
+  -unity-slice-bottom: 32;
+  -unity-slice-scale: 0.5px;
   font-size: var(--font-md);
   white-space: normal;
   -unity-text-align: middle-left;
@@ -810,7 +1023,7 @@
 }
 
 .goods-row__amount {
-  -unity-font-definition: url("Fonts/Fredoka-SemiBold.ttf");
+  -unity-font-definition: url("Fonts/font_display.ttf");
   margin-left: var(--sp-1);
   color: var(--c-ink);
   font-size: var(--font-md);

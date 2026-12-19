@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
 using UnityEngine;
@@ -278,7 +279,7 @@ namespace CityBuilder.Client.Presentation.Build
 
             if (_toggle != null)
             {
-                _toggle.text = open ? "Close" : "Build";
+                _toggle.text = open ? Loc.Get("common.close") : Loc.Get("build.title");
             }
 
             if (opens)
@@ -400,7 +401,7 @@ namespace CityBuilder.Client.Presentation.Build
             _decorationsEmpty.text = DecorationsTabModel.NoneText;
             if (_decorations != null)
             {
-                _decorations.text = ShowsDecorations ? "Buildings" : "Decorations";
+                _decorations.text = ShowsDecorations ? Loc.Get("build.buildings_button") : Loc.Get("build.decorations_button");
             }
 
             string drawn = string.Empty;
@@ -426,10 +427,11 @@ namespace CityBuilder.Client.Presentation.Build
         private VisualElement MakeDecorationCard(VisualTreeAsset cardLayout, DecorationEntryModel entry)
         {
             VisualElement clone = cardLayout.Instantiate();
+            UxmlLocalizer.Apply(clone);
             VisualElement root = clone.Q<VisualElement>(CardName);
             UiIcons.Show(clone.Q<VisualElement>(CardIconName), UiIcons.ForDecoration(entry.Id));
             clone.Q<Label>("card-name").text = entry.Name;
-            clone.Q<Label>("card-cost").text = "Free";
+            clone.Q<Label>("card-cost").text = Loc.Get("build.free");
             SetLine(clone.Q<Label>("card-time"), string.Empty);
             SetLine(clone.Q<Label>("card-workers"), entry.CountText);
             SetLine(clone.Q<Label>("card-recipe"), string.Empty);
@@ -446,6 +448,7 @@ namespace CityBuilder.Client.Presentation.Build
         private CardElements MakeCard(VisualTreeAsset cardLayout, BuildingTypeId typeId)
         {
             VisualElement clone = cardLayout.Instantiate();
+            UxmlLocalizer.Apply(clone);
             VisualElement root = clone.Q<VisualElement>(CardName);
             var card = new CardElements
             {

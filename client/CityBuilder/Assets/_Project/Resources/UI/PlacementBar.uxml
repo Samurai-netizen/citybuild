@@ -13,8 +13,8 @@
         <ui:Label name="placement-error" class="t-error" />
       </ui:VisualElement>
       <ui:VisualElement class="action-bar__buttons">
-        <ui:Button name="placement-cancel" class="btn btn--quiet" text="Cancel" />
-        <ui:Button name="placement-place" class="btn btn--primary" text="Place" />
+        <ui:Button name="placement-cancel" class="btn btn--quiet" text="@common.cancel" />
+        <ui:Button name="placement-place" class="btn btn--primary" text="@placement.place" />
       </ui:VisualElement>
     </ui:VisualElement>
   </ui:VisualElement>

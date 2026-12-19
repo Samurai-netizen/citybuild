@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using CityBuilder.Client.Net;
 using CityBuilder.Client.Presentation.Feedback;
+using CityBuilder.Client.Presentation.Localization;
 using NUnit.Framework;
 
 namespace CityBuilder.Client.Tests.EditMode.Presentation.Feedback
@@ -133,6 +134,42 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Feedback
                 Assert.That(text, Is.Not.Empty, kind.ToString());
                 Assert.That(text, Is.Not.EqualTo("Done"), kind + " has only the fallback sentence");
                 Assert.That(seen.Add(text), Is.True, kind + " repeats a sentence");
+            }
+        }
+
+        /// <summary>Every error code and command success maps to a non-empty Russian message with Cyrillic letters (M1-07).</summary>
+        [Test]
+        public void EveryErrorCodeAndCommand_HasARussianMessage()
+        {
+            Loc.SetLanguage(Language.Ru);
+            try
+            {
+                var missing = new List<string>();
+                foreach (string code in AllCodes())
+                {
+                    if (!FeedbackMessages.TryGetErrorMessage(code, out string message)
+                        || message.Length == 0
+                        || !Regex.IsMatch(message, "[А-Яа-яЁё]"))
+                    {
+                        missing.Add(code);
+                    }
+                }
+
+                Assert.That(missing, Is.Empty, "Error codes missing Russian message: " + string.Join(", ", missing));
+
+                var waiting = new ApiError(ApiErrorCodes.RateLimited, 429, "x", null, null, 7);
+                Assert.That(FeedbackMessages.ForError(waiting), Does.Contain("7"));
+                Assert.That(Regex.IsMatch(FeedbackMessages.ForError(waiting), "[А-Яа-яЁё]"), Is.True);
+
+                foreach (CommandKind kind in Enum.GetValues(typeof(CommandKind)))
+                {
+                    string text = FeedbackMessages.ForSuccess(kind);
+                    Assert.That(Regex.IsMatch(text, "[А-Яа-яЁё]"), Is.True, kind + " Russian success message missing Cyrillic: " + text);
+                }
+            }
+            finally
+            {
+                Loc.ResetToResources(Language.En);
             }
         }
 

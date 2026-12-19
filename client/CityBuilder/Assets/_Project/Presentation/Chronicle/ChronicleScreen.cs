@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -400,6 +401,7 @@ namespace CityBuilder.Client.Presentation.Chronicle
         private GoalElements MakeGoal(string id)
         {
             VisualElement clone = _goalLayout!.Instantiate();
+            UxmlLocalizer.Apply(clone);
             var goal = new GoalElements
             {
                 Id = id,

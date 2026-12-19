@@ -3,6 +3,7 @@
 using System;
 using System.Globalization;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Simulation.Content;
 
 namespace CityBuilder.Client.Presentation.Chronicle
@@ -16,7 +17,7 @@ namespace CityBuilder.Client.Presentation.Chronicle
     public sealed class ChronicleTrackerModel : IEquatable<ChronicleTrackerModel>
     {
         /// <summary>What the tracker reads when no goal is tracked.</summary>
-        public const string ChronicleTitle = "Chronicle";
+        public static string ChronicleTitle => Loc.Get("chronicle.title");
 
         /// <summary>Creates a model from its parts; use <see cref="Create"/>.</summary>
         private ChronicleTrackerModel(bool isShown, string? goalId, string title, string progressText, int readyCount)

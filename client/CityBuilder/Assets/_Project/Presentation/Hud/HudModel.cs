@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Town;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
@@ -204,10 +205,10 @@ namespace CityBuilder.Client.Presentation.Hud
         {
             string text = Fraction(CityQueries.BuildersBusy(city), CityQueries.BuilderSlots(city, content));
             int queued = CityQueries.QueuedOrders(city);
-            return queued == 0 ? text : text + " · " + queued.ToString(System.Globalization.CultureInfo.InvariantCulture) + " queued";
+            return queued == 0 ? text : Loc.Format("hud.builders_queued", text, queued.ToString(CultureInfo.InvariantCulture));
         }
 
-        /// <summary>The notice while couriers rest (<c>2 couriers resting</c>, CR-0008-T2 part E); empty when none does.</summary>
+        /// <summary>The notice while couriers rest; empty when none does.</summary>
         private static string RestingTextFor(CityState city)
         {
             int resting = 0;
@@ -224,15 +225,16 @@ namespace CityBuilder.Client.Presentation.Hud
                 return string.Empty;
             }
 
-            return resting.ToString(CultureInfo.InvariantCulture) + (resting == 1 ? " courier resting" : " couriers resting");
+            return Loc.Plural("hud.couriers_resting", resting);
         }
 
-        /// <summary>The era's name from the content; <c>Era 2</c> when the content does not know the number.</summary>
+        /// <summary>The era's localized name; <c>Era 2</c> / <c>Эпоха 2</c> when unknown.</summary>
         private static string EraNameFor(GameContent content, CityState city)
         {
-            return content.TryGetEra(city.Era, out EraDefinition? era)
+            string fallback = content.TryGetEra(city.Era, out EraDefinition? era)
                 ? era.Name
-                : "Era " + city.Era.ToString(CultureInfo.InvariantCulture);
+                : Loc.Format("conn.status.era_fallback", city.Era.ToString(CultureInfo.InvariantCulture));
+            return Loc.Content("era", city.Era.ToString(CultureInfo.InvariantCulture), fallback);
         }
 
         /// <summary>The connection state in one word for the indicator.</summary>
@@ -241,17 +243,17 @@ namespace CityBuilder.Client.Presentation.Hud
             switch (connection)
             {
                 case ConnectionState.Connecting:
-                    return "Connecting";
+                    return Loc.Get("hud.conn.connecting");
                 case ConnectionState.Connected:
-                    return "Online";
+                    return Loc.Get("hud.conn.online");
                 case ConnectionState.Offline:
-                    return "Offline";
+                    return Loc.Get("hud.conn.offline");
                 case ConnectionState.Unauthorized:
-                    return "Signed out";
+                    return Loc.Get("hud.conn.unauthorized");
                 case ConnectionState.IncompatibleVersion:
-                    return "Update needed";
+                    return Loc.Get("hud.conn.incompatible");
                 default:
-                    return "Server problem";
+                    return Loc.Get("hud.conn.server_error");
             }
         }
 

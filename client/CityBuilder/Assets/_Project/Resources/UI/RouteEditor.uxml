@@ -23,9 +23,9 @@
         <ui:Label name="route-amount-note" class="route-amount-note t-note" />
         <ui:Label name="route-hint" class="route-hint t-error" />
         <ui:VisualElement class="route-footer-buttons">
-          <ui:Button name="route-slot" class="route-slot btn btn--sm btn--quiet" text="Next courier" />
-          <ui:Button name="route-revert" class="route-footer-button btn btn--sm btn--quiet" text="Revert" />
-          <ui:Button name="route-confirm" class="route-footer-button route-footer-button--main btn btn--sm btn--primary" text="Save route" />
+          <ui:Button name="route-slot" class="route-slot btn btn--sm btn--quiet" text="@routes.next_courier" />
+          <ui:Button name="route-revert" class="route-footer-button btn btn--sm btn--quiet" text="@routes.revert" />
+          <ui:Button name="route-confirm" class="route-footer-button route-footer-button--main btn btn--sm btn--primary" text="@routes.save" />
         </ui:VisualElement>
       </ui:VisualElement>
     </ui:VisualElement>

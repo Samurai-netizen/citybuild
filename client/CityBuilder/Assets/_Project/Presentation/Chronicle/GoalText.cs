@@ -2,6 +2,7 @@
 
 using System;
 using System.Globalization;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
@@ -35,25 +36,25 @@ namespace CityBuilder.Client.Presentation.Chronicle
             switch (condition.Kind)
             {
                 case GoalConditionKind.TownNamed:
-                    return "Name the town";
+                    return Loc.Get("goal.town_named");
                 case GoalConditionKind.BuildingCount:
                     return BuildingSentence(content, condition.Building, condition.MinLevel, count);
                 case GoalConditionKind.Produced:
-                    return "Produce " + Number(count) + " " + (condition.Item == null ? string.Empty : ItemText.ItemName(content, condition.Item.Value));
+                    return Loc.Format("goal.produced", Number(count), condition.Item == null ? string.Empty : ItemText.ItemName(content, condition.Item.Value));
                 case GoalConditionKind.ResearchDone:
-                    return "Research " + ResearchName(content, condition.Research);
+                    return Loc.Format("goal.research_done", ResearchName(content, condition.Research));
                 case GoalConditionKind.RoadTiles:
                     return condition.Bridges
-                        ? count == 1 ? "Build a bridge" : "Build " + Number(count) + " bridge tiles"
-                        : count == 1 ? "Lay a road tile" : "Lay " + Number(count) + " road tiles";
+                        ? Loc.Plural("goal.bridge", count)
+                        : Loc.Plural("goal.road", count);
                 case GoalConditionKind.RoutesSet:
-                    return count == 1 ? "Set a courier route" : "Set " + Number(count) + " courier routes";
+                    return Loc.Plural("goal.route", count);
                 case GoalConditionKind.OrdersFulfilled:
-                    return count == 1 ? "Fulfil a merchant order" : "Fulfil " + Number(count) + " merchant orders";
+                    return Loc.Plural("goal.order", count);
                 case GoalConditionKind.CaravansFulfilled:
-                    return count == 1 ? "Fulfil a caravan" : "Fulfil " + Number(count) + " caravans";
+                    return Loc.Plural("goal.caravan", count);
                 case GoalConditionKind.EveryTypeAtLevel:
-                    return "Every building type at level " + level;
+                    return Loc.Format("goal.every_type_at_level", level);
                 default:
                     return goal.Id.Value;
             }
@@ -79,7 +80,7 @@ namespace CityBuilder.Client.Presentation.Chronicle
             string decoration = string.Empty;
             if (goal.Decoration != null)
             {
-                decoration = content.TryGetDecoration(goal.Decoration.Value, out DecorationDefinition? definition) ? definition.Name : goal.Decoration.Value.Value;
+                decoration = Loc.DecorationName(content, goal.Decoration.Value);
             }
 
             return coins.Length > 0 && decoration.Length > 0 ? coins + RewardJoint + decoration : coins + decoration;
@@ -94,33 +95,35 @@ namespace CityBuilder.Client.Presentation.Chronicle
             string level = minLevel.ToString(CultureInfo.InvariantCulture);
             if (type == null)
             {
-                return count == 1 ? "Any building at level " + level : Number(count) + " buildings at level " + level;
+                return Loc.Plural("goal.any_building_level", count, level);
             }
 
-            string name = content.TryGetBuilding(type.Value, out BuildingDefinition? definition) ? definition.Name : type.Value.Value;
+            string name = Loc.BuildingName(content, type.Value);
             if (minLevel > 1)
             {
-                return (count == 1 ? name : Number(count) + " × " + name) + " at level " + level;
+                return count == 1
+                    ? Loc.Format("goal.building_level_one", name, level)
+                    : Loc.Format("goal.building_level_many", Number(count), name, level);
             }
 
-            return count == 1 ? "Build " + Article(name) + " " + name : "Build " + Number(count) + " × " + name;
+            if (count == 1)
+            {
+                return Loc.Format(ArticleKey(name), name);
+            }
+
+            return Loc.Format("goal.build_many", Number(count), name);
         }
 
-        /// <summary>The research's name, or its id when the content does not know it.</summary>
+        /// <summary>The research's localized name, or empty when null.</summary>
         private static string ResearchName(GameContent content, ResearchId? research)
         {
-            if (research == null)
-            {
-                return string.Empty;
-            }
-
-            return content.TryGetResearch(research.Value, out ResearchDefinition? definition) ? definition.Name : research.Value.Value;
+            return research == null ? string.Empty : Loc.ResearchName(content, research.Value);
         }
 
-        /// <summary><c>an</c> before a name that starts with a vowel, else <c>a</c>.</summary>
-        private static string Article(string name)
+        /// <summary><c>goal.build_one_an</c> before a name starting with an English vowel, else <c>goal.build_one_a</c>.</summary>
+        private static string ArticleKey(string name)
         {
-            return name.Length > 0 && "AEIOUaeiou".IndexOf(name[0]) >= 0 ? "an" : "a";
+            return name.Length > 0 && "AEIOUaeiou".IndexOf(name[0]) >= 0 ? "goal.build_one_an" : "goal.build_one_a";
         }
 
         /// <summary>A whole number without separators, as the rest of the UI writes counts.</summary>

@@ -70,7 +70,7 @@
 }
 
 .hud-value {
-  -unity-font-definition: url("Fonts/Fredoka-SemiBold.ttf");
+  -unity-font-definition: url("Fonts/font_display.ttf");
   margin: 0;
   padding: 0;
   color: var(--c-hud-text);
@@ -138,7 +138,7 @@
 }
 
 .hud-research-name {
-  -unity-font-definition: url("Fonts/Fredoka-SemiBold.ttf");
+  -unity-font-definition: url("Fonts/font_display.ttf");
   flex-shrink: 1;
   color: var(--c-hud-text);
   font-size: var(--font-md);

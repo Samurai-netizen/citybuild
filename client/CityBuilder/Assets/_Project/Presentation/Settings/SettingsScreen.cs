@@ -1,0 +1,409 @@
+#nullable enable
+
+using System;
+using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Localization;
+using CityBuilder.Client.Presentation.Ui;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace CityBuilder.Client.Presentation.Settings
+{
+    /// <summary>
+    /// The Settings screen (M1-07 part C): a gear toggle button top-right under the HUD and a parchment sheet that joins <see cref="MenuGroup"/>.
+    /// Exposes language switching (live, without restart), music and sound volume steppers, notification toggles (used by M1-11),
+    /// privacy policy and support links from config (filled in M1-17), and read-only player id, app version, and content version.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class SettingsScreen : MonoBehaviour
+    {
+        /// <summary>The UI panel settings shared by every screen.</summary>
+        private const string PanelSettingsPath = "UI/PanelSettings";
+
+        /// <summary>The screen layout under <c>Assets/_Project/Resources</c>.</summary>
+        private const string LayoutPath = "UI/Settings";
+
+        /// <summary>Above the HUD and sheets, below dialogs and toasts.</summary>
+        private const float SortingOrder = 50f;
+
+        /// <summary>Volume increment per stepper tap (10%).</summary>
+        private const float VolumeStep = 0.1f;
+
+        /// <summary>The screen's root element name.</summary>
+        public const string RootName = "settings-root";
+
+        /// <summary>The gear toggle button name.</summary>
+        public const string ToggleName = "settings-toggle";
+
+        /// <summary>The parchment panel name.</summary>
+        public const string PanelName = "settings-panel";
+
+        /// <summary>The sheet title label name.</summary>
+        public const string TitleName = "settings-title";
+
+        /// <summary>The round close button name.</summary>
+        public const string CloseName = "settings-close";
+
+        /// <summary>The Russian language button name.</summary>
+        public const string LangRuName = "settings-lang-ru";
+
+        /// <summary>The English language button name.</summary>
+        public const string LangEnName = "settings-lang-en";
+
+        /// <summary>The music volume decrease button name.</summary>
+        public const string MusicMinusName = "settings-music-minus";
+
+        /// <summary>The music volume value label name.</summary>
+        public const string MusicValueName = "settings-music-value";
+
+        /// <summary>The music volume increase button name.</summary>
+        public const string MusicPlusName = "settings-music-plus";
+
+        /// <summary>The sound volume decrease button name.</summary>
+        public const string SoundMinusName = "settings-sound-minus";
+
+        /// <summary>The sound volume value label name.</summary>
+        public const string SoundValueName = "settings-sound-value";
+
+        /// <summary>The sound volume increase button name.</summary>
+        public const string SoundPlusName = "settings-sound-plus";
+
+        /// <summary>The orders notification toggle button name.</summary>
+        public const string NotifyOrdersName = "settings-notify-orders";
+
+        /// <summary>The research notification toggle button name.</summary>
+        public const string NotifyResearchName = "settings-notify-research";
+
+        /// <summary>The construction notification toggle button name.</summary>
+        public const string NotifyConstructionName = "settings-notify-construction";
+
+        /// <summary>The privacy policy link button name.</summary>
+        public const string PrivacyName = "settings-privacy";
+
+        /// <summary>The support link button name.</summary>
+        public const string SupportName = "settings-support";
+
+        /// <summary>The player id info label name.</summary>
+        public const string PlayerIdName = "settings-player-id";
+
+        /// <summary>The app version info label name.</summary>
+        public const string AppVersionName = "settings-app-version";
+
+        /// <summary>The content version info label name.</summary>
+        public const string ContentVersionName = "settings-content-version";
+
+        /// <summary>The UI document that owns this screen's tree.</summary>
+        private UIDocument? _document;
+
+        /// <summary>The settings view-model displayed and edited by this screen.</summary>
+        private SettingsModel? _model;
+
+        /// <summary>The top-right gear toggle button.</summary>
+        private Button? _toggle;
+
+        /// <summary>The parchment panel (hidden while closed).</summary>
+        private VisualElement? _panel;
+
+        /// <summary>The Russian language button.</summary>
+        private Button? _langRu;
+
+        /// <summary>The English language button.</summary>
+        private Button? _langEn;
+
+        /// <summary>The music volume percentage label.</summary>
+        private Label? _musicValue;
+
+        /// <summary>The sound volume percentage label.</summary>
+        private Label? _soundValue;
+
+        /// <summary>The orders notification toggle button.</summary>
+        private Button? _notifyOrders;
+
+        /// <summary>The research notification toggle button.</summary>
+        private Button? _notifyResearch;
+
+        /// <summary>The construction notification toggle button.</summary>
+        private Button? _notifyConstruction;
+
+        /// <summary>The privacy policy link button.</summary>
+        private Button? _privacy;
+
+        /// <summary>The support link button name.</summary>
+        private Button? _support;
+
+        /// <summary>The player id info label.</summary>
+        private Label? _playerId;
+
+        /// <summary>The app version info label.</summary>
+        private Label? _appVersion;
+
+        /// <summary>The content version info label.</summary>
+        private Label? _contentVersion;
+
+        /// <summary>Raised when the settings panel opens, so <see cref="MenuGroup"/> can close every other open sheet.</summary>
+        public event Action? Opened;
+
+        /// <summary>Callback used to open external URLs; defaults to <see cref="Application.OpenURL"/>, replaceable in tests.</summary>
+        public Action<string> OpenUrl { get; set; } = Application.OpenURL;
+
+        /// <summary>The root element of this screen's UI tree; null before <see cref="Create"/> finishes.</summary>
+        public VisualElement? Root => _document != null ? _document.rootVisualElement : null;
+
+        /// <summary>Whether the settings panel is currently open.</summary>
+        public bool IsOpen { get; private set; }
+
+        /// <summary>Creates the Settings screen under <paramref name="parent"/> bound to <paramref name="model"/>.</summary>
+        /// <param name="parent">Transform to parent the screen object under.</param>
+        /// <param name="model">View-model backing the controls.</param>
+        public static SettingsScreen? Create(Transform parent, SettingsModel model)
+        {
+            PanelSettings? panelSettings = Resources.Load<PanelSettings>(PanelSettingsPath);
+            VisualTreeAsset? layout = Resources.Load<VisualTreeAsset>(LayoutPath);
+            if (panelSettings == null || layout == null)
+            {
+                ClientLog.Error("SettingsScreen: missing UI/PanelSettings or UI/Settings asset.");
+                return null;
+            }
+
+            var host = new GameObject("SettingsScreen");
+            host.transform.SetParent(parent, false);
+            host.SetActive(false);
+            var screen = host.AddComponent<SettingsScreen>();
+            screen._model = model;
+            screen._document = host.AddComponent<UIDocument>();
+            screen._document.panelSettings = panelSettings;
+            screen._document.visualTreeAsset = layout;
+            screen._document.sortingOrder = SortingOrder;
+            host.SetActive(true);
+            screen.Bind();
+            return screen;
+        }
+
+        /// <summary>Opens or closes the settings panel, notifying <see cref="Opened"/> when transitioning to open.</summary>
+        /// <param name="open">Whether the panel should be open.</param>
+        public void SetOpen(bool open)
+        {
+            if (IsOpen == open)
+            {
+                return;
+            }
+
+            IsOpen = open;
+            if (_panel != null)
+            {
+                UiKit.SetShown(_panel, open);
+            }
+
+            if (open)
+            {
+                Refresh();
+                Opened?.Invoke();
+            }
+        }
+
+        /// <summary>Whether <paramref name="screenPosition"/> (pixels, origin bottom-left) hits the gear button or the open settings panel.</summary>
+        /// <param name="screenPosition">Pointer position in Unity screen pixels.</param>
+        public bool IsOverUi(Vector2 screenPosition)
+        {
+            return UiRoot.IsOver(Root, screenPosition);
+        }
+
+        /// <summary>Re-applies all localized texts and model values onto the controls.</summary>
+        public void Refresh()
+        {
+            if (_model == null || Root == null)
+            {
+                return;
+            }
+
+            UxmlLocalizer.Apply(Root);
+
+            if (_langRu != null && _langEn != null)
+            {
+                bool isRu = _model.Language == Language.Ru;
+                _langRu.EnableInClassList("btn--primary", isRu);
+                _langRu.EnableInClassList("btn--quiet", !isRu);
+                _langEn.EnableInClassList("btn--primary", !isRu);
+                _langEn.EnableInClassList("btn--quiet", isRu);
+            }
+
+            if (_musicValue != null)
+            {
+                _musicValue.text = Loc.Format("settings.percent", _model.MusicPercent);
+            }
+
+            if (_soundValue != null)
+            {
+                _soundValue.text = Loc.Format("settings.percent", _model.SoundPercent);
+            }
+
+            UpdateToggle(_notifyOrders, _model.NotifyOrders);
+            UpdateToggle(_notifyResearch, _model.NotifyResearch);
+            UpdateToggle(_notifyConstruction, _model.NotifyConstruction);
+
+            if (_privacy != null)
+            {
+                _privacy.SetEnabled(_model.HasPrivacyPolicyUrl);
+            }
+
+            if (_support != null)
+            {
+                _support.SetEnabled(_model.HasSupportUrl);
+            }
+
+            if (_playerId != null)
+            {
+                _playerId.text = Loc.Format("settings.player_id", _model.PlayerId);
+            }
+
+            if (_appVersion != null)
+            {
+                _appVersion.text = Loc.Format("settings.app_version", _model.AppVersion);
+            }
+
+            if (_contentVersion != null)
+            {
+                _contentVersion.text = Loc.Format("settings.content_version", _model.ContentVersion);
+            }
+        }
+
+        /// <summary>Looks up all UXML controls, pads by the safe area, and subscribes to button and model events.</summary>
+        private void Bind()
+        {
+            VisualElement? root = Root;
+            if (root == null || _model == null)
+            {
+                return;
+            }
+
+            VisualElement? layer = root.Q<VisualElement>(RootName);
+            if (layer != null)
+            {
+                layer.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(layer, 8f));
+                UiRoot.PadBySafeArea(layer, 8f);
+            }
+
+            _toggle = root.Q<Button>(ToggleName);
+            _panel = root.Q<VisualElement>(PanelName);
+            _langRu = root.Q<Button>(LangRuName);
+            _langEn = root.Q<Button>(LangEnName);
+            _musicValue = root.Q<Label>(MusicValueName);
+            _soundValue = root.Q<Label>(SoundValueName);
+            _notifyOrders = root.Q<Button>(NotifyOrdersName);
+            _notifyResearch = root.Q<Button>(NotifyResearchName);
+            _notifyConstruction = root.Q<Button>(NotifyConstructionName);
+            _privacy = root.Q<Button>(PrivacyName);
+            _support = root.Q<Button>(SupportName);
+            _playerId = root.Q<Label>(PlayerIdName);
+            _appVersion = root.Q<Label>(AppVersionName);
+            _contentVersion = root.Q<Label>(ContentVersionName);
+
+            if (_toggle != null)
+            {
+                _toggle.clicked += () => SetOpen(!IsOpen);
+            }
+
+            Button? close = root.Q<Button>(CloseName);
+            if (close != null)
+            {
+                close.clicked += () => SetOpen(false);
+            }
+
+            if (_langRu != null)
+            {
+                _langRu.clicked += () => _model.SetLanguage(Language.Ru);
+            }
+
+            if (_langEn != null)
+            {
+                _langEn.clicked += () => _model.SetLanguage(Language.En);
+            }
+
+            Button? musicMinus = root.Q<Button>(MusicMinusName);
+            if (musicMinus != null)
+            {
+                musicMinus.clicked += () => _model.StepMusicVolume(-VolumeStep);
+            }
+
+            Button? musicPlus = root.Q<Button>(MusicPlusName);
+            if (musicPlus != null)
+            {
+                musicPlus.clicked += () => _model.StepMusicVolume(VolumeStep);
+            }
+
+            Button? soundMinus = root.Q<Button>(SoundMinusName);
+            if (soundMinus != null)
+            {
+                soundMinus.clicked += () => _model.StepSoundVolume(-VolumeStep);
+            }
+
+            Button? soundPlus = root.Q<Button>(SoundPlusName);
+            if (soundPlus != null)
+            {
+                soundPlus.clicked += () => _model.StepSoundVolume(VolumeStep);
+            }
+
+            if (_notifyOrders != null)
+            {
+                _notifyOrders.clicked += () => _model.SetNotifyOrders(!_model.NotifyOrders);
+            }
+
+            if (_notifyResearch != null)
+            {
+                _notifyResearch.clicked += () => _model.SetNotifyResearch(!_model.NotifyResearch);
+            }
+
+            if (_notifyConstruction != null)
+            {
+                _notifyConstruction.clicked += () => _model.SetNotifyConstruction(!_model.NotifyConstruction);
+            }
+
+            if (_privacy != null)
+            {
+                _privacy.clicked += () =>
+                {
+                    if (_model.HasPrivacyPolicyUrl)
+                    {
+                        OpenUrl(_model.PrivacyPolicyUrl);
+                    }
+                };
+            }
+
+            if (_support != null)
+            {
+                _support.clicked += () =>
+                {
+                    if (_model.HasSupportUrl)
+                    {
+                        OpenUrl(_model.SupportUrl);
+                    }
+                };
+            }
+
+            _model.Changed += Refresh;
+            Refresh();
+        }
+
+        /// <summary>Unsubscribes from the model when this component is destroyed.</summary>
+        private void OnDestroy()
+        {
+            if (_model != null)
+            {
+                _model.Changed -= Refresh;
+            }
+        }
+
+        /// <summary>Updates a notification toggle button's text and primary/quiet style.</summary>
+        private static void UpdateToggle(Button? button, bool enabled)
+        {
+            if (button == null)
+            {
+                return;
+            }
+
+            button.text = Loc.Get(enabled ? "settings.on" : "settings.off");
+            button.EnableInClassList("btn--primary", enabled);
+            button.EnableInClassList("btn--quiet", !enabled);
+        }
+    }
+}

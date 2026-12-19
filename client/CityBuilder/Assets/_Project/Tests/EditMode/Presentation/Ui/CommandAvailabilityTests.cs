@@ -21,17 +21,24 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Ui
         }
 
         /// <summary>Every state but Connected switches commands off, and says why in words that differ from the other states'.</summary>
-        [TestCase(ConnectionState.Connecting, CommandAvailability.ConnectingReason)]
-        [TestCase(ConnectionState.Offline, CommandAvailability.OfflineReason)]
-        [TestCase(ConnectionState.ServerError, CommandAvailability.ServerErrorReason)]
-        [TestCase(ConnectionState.Unauthorized, CommandAvailability.UnauthorizedReason)]
-        [TestCase(ConnectionState.IncompatibleVersion, CommandAvailability.IncompatibleVersionReason)]
-        public void EveryOtherState_ForbidsCommands_WithItsOwnReason(ConnectionState state, string reason)
+        [Test]
+        public void EveryOtherState_ForbidsCommands_WithItsOwnReason()
         {
-            CommandAvailability availability = CommandAvailability.For(state);
+            var cases = new[]
+            {
+                (ConnectionState.Connecting, CommandAvailability.ConnectingReason),
+                (ConnectionState.Offline, CommandAvailability.OfflineReason),
+                (ConnectionState.ServerError, CommandAvailability.ServerErrorReason),
+                (ConnectionState.Unauthorized, CommandAvailability.UnauthorizedReason),
+                (ConnectionState.IncompatibleVersion, CommandAvailability.IncompatibleVersionReason),
+            };
 
-            Assert.That(availability.IsAllowed, Is.False);
-            Assert.That(availability.Reason, Is.EqualTo(reason));
+            foreach ((ConnectionState state, string reason) in cases)
+            {
+                CommandAvailability availability = CommandAvailability.For(state);
+                Assert.That(availability.IsAllowed, Is.False, state.ToString());
+                Assert.That(availability.Reason, Is.EqualTo(reason), state.ToString());
+            }
         }
 
         /// <summary>A new state added to the enum must be given a reason, not fall into "allowed": all the states are listed here.</summary>

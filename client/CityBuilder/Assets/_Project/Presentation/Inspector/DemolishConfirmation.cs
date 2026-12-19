@@ -4,6 +4,7 @@ using System;
 using System.Globalization;
 using CityBuilder.Client.Net;
 using CityBuilder.Client.Presentation.Feedback;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
@@ -71,10 +72,10 @@ namespace CityBuilder.Client.Presentation.Inspector
 
             if (!city.TryGetBuilding(buildingId, out Building? building) || !content.TryGetBuilding(building.TypeId, out BuildingDefinition? definition))
             {
-                return Refused("Demolish?", ApiErrorCodes.BuildingNotFound);
+                return Refused(Loc.Get("demolish.title_fallback"), ApiErrorCodes.BuildingNotFound);
             }
 
-            string title = "Demolish " + definition.Name + "?";
+            string title = Loc.Format("demolish.title", Loc.BuildingName(content, building.TypeId));
             string? refusal = RefusalCode(content, city, building, definition);
             if (refusal != null)
             {
@@ -82,8 +83,8 @@ namespace CityBuilder.Client.Presentation.Inspector
             }
 
             DemolitionPreview preview = Demolition.Preview(city, content, building);
-            string refund = "You get " + preview.Refund.ToString(CultureInfo.InvariantCulture) + " " + ItemText.ItemName(content, content.Currency) + " back";
-            string loss = preview.Lost.Count == 0 ? string.Empty : "Lost with it: " + ItemText.Quantities(content, preview.Lost, ", ");
+            string refund = Loc.Format("demolish.refund", preview.Refund.ToString(CultureInfo.InvariantCulture), ItemText.ItemName(content, content.Currency));
+            string loss = preview.Lost.Count == 0 ? string.Empty : Loc.Format("demolish.loss", ItemText.Quantities(content, preview.Lost, ", "));
             return new DemolishConfirmation(title, refund, loss, string.Empty, CommandIntent.DemolishBuilding(buildingId, preview.Lost.Count > 0));
         }
 

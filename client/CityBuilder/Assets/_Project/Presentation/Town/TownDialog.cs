@@ -2,6 +2,7 @@
 
 using System;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -143,7 +144,7 @@ namespace CityBuilder.Client.Presentation.Town
         /// <param name="canSave">Whether Save is on.</param>
         public void ShowNameField(string title, string fieldText, string note, bool canSave)
         {
-            Open(title, string.Empty, note, "Save", true, fieldText, canSave);
+            Open(title, string.Empty, note, Loc.Get("common.save"), true, fieldText, canSave);
         }
 
         /// <summary>Changes the note and whether the main action is on, keeping the rest (the player typed).</summary>

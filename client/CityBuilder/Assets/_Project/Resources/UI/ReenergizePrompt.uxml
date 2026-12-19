@@ -7,11 +7,11 @@
   <ui:VisualElement name="reenergize-root" class="layer" picking-mode="Ignore">
     <ui:VisualElement name="reenergize-scrim" class="layer layer--center scrim hidden">
       <ui:VisualElement name="reenergize-card" class="dialog panel-parchment">
-        <ui:Label name="reenergize-title" class="ribbon dialog__title" text="Couriers are resting" />
+        <ui:Label name="reenergize-title" class="ribbon dialog__title" text="@courier.resting_title" />
         <ui:Label name="reenergize-message" class="t-body" />
         <ui:VisualElement class="dialog__buttons">
-          <ui:Button name="reenergize-not-now" class="btn btn--quiet" text="Not now" />
-          <ui:Button name="reenergize-confirm" class="btn btn--primary btn--lg" text="Re-energize couriers" />
+          <ui:Button name="reenergize-not-now" class="btn btn--quiet" text="@courier.not_now" />
+          <ui:Button name="reenergize-confirm" class="btn btn--primary btn--lg" text="@courier.reenergize" />
         </ui:VisualElement>
       </ui:VisualElement>
     </ui:VisualElement>

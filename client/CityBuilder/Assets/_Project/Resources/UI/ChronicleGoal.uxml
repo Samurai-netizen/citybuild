@@ -10,7 +10,7 @@
     </ui:VisualElement>
     <ui:VisualElement class="chronicle-goal-side">
       <ui:Label name="chronicle-goal-progress" class="t-small" />
-      <ui:Button name="chronicle-goal-claim" class="chronicle-goal-claim btn btn--sm btn--primary" text="Claim" />
+      <ui:Button name="chronicle-goal-claim" class="chronicle-goal-claim btn btn--sm btn--primary" text="@chronicle.claim" />
       <ui:Label name="chronicle-goal-note" class="t-note" />
     </ui:VisualElement>
   </ui:VisualElement>

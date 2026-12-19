@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using CityBuilder.Client.Presentation.Build;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
@@ -210,8 +211,8 @@ namespace CityBuilder.Client.Presentation.Inspector
             {
                 BuildingId = building.Id,
                 TypeId = building.TypeId,
-                Name = definition.Name,
-                LevelText = "Level " + Number(building.Level) + " of " + Number(CityQueries.MaxLevel(city, content, building.TypeId)),
+                Name = Loc.BuildingName(content, building.TypeId),
+                LevelText = Loc.Format("inspector.level_of", Number(building.Level), Number(CityQueries.MaxLevel(city, content, building.TypeId))),
                 StatusText = StatusTextFor(content, city, building),
                 TimeText = TimeTextFor(city, building),
                 RecipeText = RecipeTextFor(content, level),
@@ -312,22 +313,22 @@ namespace CityBuilder.Client.Presentation.Inspector
             }
 
             IsPaused = pendingPause ?? building.Paused;
-            PauseText = IsPaused ? "Resume" : "Pause";
+            PauseText = IsPaused ? Loc.Get("inspector.resume") : Loc.Get("inspector.pause");
             CanPause = availability.IsAllowed && !pendingPause.HasValue;
             if (pendingPause.HasValue)
             {
-                PauseNote = pendingPause.Value ? "Pausing…" : "Resuming…";
+                PauseNote = pendingPause.Value ? Loc.Get("inspector.pausing") : Loc.Get("inspector.resuming");
             }
             else if (building.Paused && station)
             {
                 long? home = PauseDisplay.LastCourierHomeAt(city, content, building.Id);
                 PauseNote = home.HasValue && home.Value > city.Clock
-                    ? "Couriers home in " + DurationText.Format(home.Value - city.Clock)
-                    : "All couriers are home";
+                    ? Loc.Format("inspector.couriers_home_in", DurationText.Format(home.Value - city.Clock))
+                    : Loc.Get("inspector.couriers_all_home");
             }
             else if (building.Paused && building.Phase == BuildingPhase.Producing)
             {
-                PauseNote = "Stops after this batch";
+                PauseNote = Loc.Get("inspector.stops_after_batch");
             }
         }
 
@@ -361,7 +362,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                 // A courier station's workers are its couriers (CR-0008 D3): the preview names them, it has no rates.
                 if (target != assigned)
                 {
-                    PreviewText = "With " + Number(target) + (target == 1 ? " courier" : " couriers");
+                    PreviewText = Loc.Plural("inspector.preview_couriers", target);
                 }
             }
             else
@@ -374,7 +375,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             PlusEnabled = availability.IsAllowed && plusFits;
             if (!station && target != assigned)
             {
-                PreviewText = "With " + Number(target) + (target == 1 ? " worker: " : " workers: ") + RatesTextAt(content, city, building, target);
+                PreviewText = Loc.Plural("inspector.preview_workers", target, RatesTextAt(content, city, building, target));
             }
 
             if (!availability.IsAllowed)
@@ -383,15 +384,15 @@ namespace CityBuilder.Client.Presentation.Inspector
             }
             else if (pendingTarget.HasValue)
             {
-                StepperNote = "Updating workers…";
+                StepperNote = Loc.Get("inspector.updating_workers");
             }
             else if (target >= level.MaxWorkers)
             {
-                StepperNote = "At most " + Number(level.MaxWorkers) + " workers at this level";
+                StepperNote = Loc.Format("inspector.max_workers_at_level", Number(level.MaxWorkers));
             }
             else if (!plusFits)
             {
-                StepperNote = "No free workers";
+                StepperNote = Loc.Get("trip.reason.no_workers");
             }
         }
 
@@ -410,16 +411,16 @@ namespace CityBuilder.Client.Presentation.Inspector
             // The highest level is the city's, after its research (M1-02: maxLevelBonus), the same check as the server's MAX_LEVEL.
             if (building.Level >= CityQueries.MaxLevel(city, content, building.TypeId))
             {
-                UpgradeTitle = "Highest level reached";
-                UpgradeNote = upgradePending ? "Upgrade requested…" : string.Empty;
+                UpgradeTitle = Loc.Get("inspector.highest_level");
+                UpgradeNote = upgradePending ? Loc.Get("inspector.upgrade_requested") : string.Empty;
                 return;
             }
 
             BuildingLevelDefinition current = definition.GetLevel(building.Level);
             BuildingLevelDefinition next = definition.GetLevel(building.Level + 1);
-            UpgradeTitle = "Upgrade to level " + Number(next.Level);
-            UpgradeCostText = "Cost: " + ItemText.Quantities(content, next.UpgradeCost, ", ");
-            UpgradeTimeText = "Takes " + DurationText.Format(next.UpgradeSeconds);
+            UpgradeTitle = Loc.Format("inspector.upgrade_to", Number(next.Level));
+            UpgradeCostText = Loc.Format("build.cost", ItemText.Quantities(content, next.UpgradeCost, ", "));
+            UpgradeTimeText = Loc.Format("research.takes", DurationText.Format(next.UpgradeSeconds));
             UpgradeGainText = UpgradeGainTextFor(content, definition, current, next);
             UpgradeNote = availability.IsAllowed ? UpgradeNoteFor(content, city, building, next, upgradePending) : availability.Reason;
             CanUpgrade = UpgradeNote.Length == 0;
@@ -431,21 +432,25 @@ namespace CityBuilder.Client.Presentation.Inspector
         {
             if (current.Recipe != null)
             {
-                return "Max workers " + Number(current.MaxWorkers) + " → " + Number(next.MaxWorkers);
+                return Loc.Format("inspector.gain_workers", Number(current.MaxWorkers), Number(next.MaxWorkers));
             }
 
             if (definition.Kind == BuildingKind.CourierStation)
             {
-                return "Couriers " + Number(current.MaxWorkers) + " → " + Number(next.MaxWorkers)
-                    + " · Carry " + Number(current.CarryLimit) + " → " + Number(next.CarryLimit);
+                return Loc.Format(
+                    "inspector.gain_couriers",
+                    Number(current.MaxWorkers),
+                    Number(next.MaxWorkers),
+                    Number(current.CarryLimit),
+                    Number(next.CarryLimit));
             }
 
             if (next.Storage != null && next.Storage.Count > 0)
             {
-                return "Storage: " + ItemText.Quantities(content, next.Storage, ", ");
+                return Loc.Format("inspector.gain_storage", ItemText.Quantities(content, next.Storage, ", "));
             }
 
-            return "Provides " + Number(current.WorkersProvided) + " → " + Number(next.WorkersProvided) + " workers";
+            return Loc.Format("inspector.gain_housing", Number(current.WorkersProvided), Number(next.WorkersProvided));
         }
 
         /// <summary>The first reason the upgrade cannot start, or empty when nothing the client knows stands in the way.</summary>
@@ -454,24 +459,24 @@ namespace CityBuilder.Client.Presentation.Inspector
         {
             if (upgradePending)
             {
-                return "Upgrade requested…";
+                return Loc.Get("inspector.upgrade_requested");
             }
 
             if (building.HasUpgradeQueued)
             {
-                return "Upgrade queued (" + Number(CityQueries.QueuePlace(city, building)) + ")";
+                return Loc.Format("inspector.upgrade_queued", Number(CityQueries.QueuePlace(city, building)));
             }
 
             if (!building.IsBuilt || building.Phase == BuildingPhase.Upgrading || building.HasUpgradeWaiting)
             {
-                return "Busy until the current job is done";
+                return Loc.Get("inspector.busy_job");
             }
 
             // With every builder busy the server queues the upgrade while the queue has room (CR-0013).
             if (CityQueries.BuildersBusy(city) >= CityQueries.BuilderSlots(city, content)
                 && CityQueries.QueuedOrders(city) >= content.Rules.BuilderQueueLength)
             {
-                return "All builders are busy";
+                return Loc.Get("error.no_free_builder");
             }
 
             string missing = string.Empty;
@@ -481,11 +486,11 @@ namespace CityBuilder.Client.Presentation.Inspector
                 // Only the coins are paid at once; the goods are delivered to the waiting upgrade later (CR-0008).
                 if (line.Item == content.Currency && city.Purse < line.Quantity)
                 {
-                    missing += (missing.Length == 0 ? "Not enough " : ", ") + ItemText.ItemName(content, line.Item);
+                    missing += (missing.Length == 0 ? string.Empty : ", ") + ItemText.ItemName(content, line.Item);
                 }
             }
 
-            return missing;
+            return missing.Length == 0 ? string.Empty : Loc.Format("build.hint.not_enough", missing);
         }
 
         /// <summary>The status in words: the job in progress, or the engine's stall reason when nothing is.</summary>
@@ -494,31 +499,31 @@ namespace CityBuilder.Client.Presentation.Inspector
             switch (building.Phase)
             {
                 case BuildingPhase.Constructing:
-                    return "Under construction";
+                    return Loc.Get("inspector.status.constructing");
                 case BuildingPhase.Upgrading:
-                    return "Upgrading to level " + Number(building.TargetLevel);
+                    return Loc.Format("inspector.status.upgrading", Number(building.TargetLevel));
                 case BuildingPhase.Queued:
-                    return "Queued (" + Number(CityQueries.QueuePlace(city, building)) + ")";
+                    return Loc.Format("inspector.status.queued", Number(CityQueries.QueuePlace(city, building)));
             }
 
             StallReason? reason = StallReason.Of(city, content, building);
             if (reason == null)
             {
-                return building.Phase == BuildingPhase.Producing ? "Producing" : "Ready";
+                return building.Phase == BuildingPhase.Producing ? Loc.Get("inspector.status.producing") : Loc.Get("inspector.status.ready");
             }
 
             switch (reason.Kind)
             {
                 case StallKind.NoWorkers:
-                    return "No workers assigned";
+                    return Loc.Get("inspector.status.no_workers");
                 case StallKind.MissingInput:
-                    return "Waiting for " + ItemText.ItemName(content, reason.Item);
+                    return Loc.Format("inspector.status.waiting_input", ItemText.ItemName(content, reason.Item));
                 case StallKind.StorageFull:
-                    return ItemText.ItemName(content, reason.Item) + " storage is full";
+                    return Loc.Format("inspector.status.storage_full", ItemText.ItemName(content, reason.Item));
                 case StallKind.Paused:
-                    return "Paused";
+                    return Loc.Get("inspector.status.paused");
                 default:
-                    return "Ready";
+                    return Loc.Get("inspector.status.ready");
             }
         }
 
@@ -535,11 +540,11 @@ namespace CityBuilder.Client.Presentation.Inspector
             switch (building.Phase)
             {
                 case BuildingPhase.Constructing:
-                    return "Ready in " + time;
+                    return Loc.Format("inspector.time.ready_in", time);
                 case BuildingPhase.Upgrading:
-                    return "Upgrade done in " + time;
+                    return Loc.Format("inspector.time.upgrade_in", time);
                 default:
-                    return "Next batch in " + time;
+                    return Loc.Format("inspector.time.next_batch_in", time);
             }
         }
 
@@ -549,25 +554,22 @@ namespace CityBuilder.Client.Presentation.Inspector
             RecipeDefinition? recipe = level.Recipe;
             if (recipe == null)
             {
-                return level.WorkersProvided > 0 ? "Provides " + Number(level.WorkersProvided) + " workers" : string.Empty;
+                return level.WorkersProvided > 0 ? Loc.Plural("build.provides_workers", level.WorkersProvided) : string.Empty;
             }
 
-            string inputs = recipe.Inputs.Count == 0 ? "Nothing" : ItemText.Quantities(content, recipe.Inputs, " + ");
+            string inputs = recipe.Inputs.Count == 0 ? Loc.Get("build.recipe_nothing") : ItemText.Quantities(content, recipe.Inputs, " + ");
             return inputs + " → " + ItemText.Quantities(content, recipe.Outputs, " + ");
         }
 
-        /// <summary>
-        /// The rates of the building's level at <paramref name="workers"/> workers, <c>Uses 120 Logs/h · Makes 60 Planks/h</c> (no "Uses" part
-        /// for a recipe with no inputs). The engine's <see cref="ProductionDisplay.PerHour"/> does the maths, research included.
-        /// </summary>
+        /// <summary>The rates of the building's level at <paramref name="workers"/> workers.</summary>
         private static string RatesTextAt(GameContent content, CityState city, Building building, int workers)
         {
             ProductionRates rates = ProductionDisplay.PerHour(city, content, building, workers);
-            string makes = "Makes " + ItemText.Rates(content, rates.Outputs);
-            return rates.Inputs.Count == 0 ? makes : "Uses " + ItemText.Rates(content, rates.Inputs) + " · " + makes;
+            string makes = Loc.Format("inspector.rates.makes", ItemText.Rates(content, rates.Outputs));
+            return rates.Inputs.Count == 0 ? makes : Loc.Format("inspector.rates.uses_and_makes", ItemText.Rates(content, rates.Inputs), makes);
         }
 
-        /// <summary>Each item the building's store holds as <c>amount / limit</c> in content item order; empty when it has no store (CR-0008).</summary>
+        /// <summary>Each item the building's store holds as <c>amount / limit</c> in content item order; empty when it has no store.</summary>
         private static string StoreTextFor(GameContent content, CityState city, Building building)
         {
             if (building.Phase == BuildingPhase.Constructing && building.Store.Count == 0)
@@ -579,26 +581,27 @@ namespace CityBuilder.Client.Presentation.Inspector
             for (int i = 0; i < content.Items.Count; i++)
             {
                 ItemDefinition item = content.Items[i];
+                string itemName = Loc.ItemName(content, item.Id);
                 long stock = building.GetStock(item.Id);
                 if (CityQueries.TryGetEffectiveLimit(city, content, building, item.Id, out long limit))
                 {
-                    parts.Add(item.Name + ": " + Number(stock) + " / " + Number(limit));
+                    parts.Add(itemName + ": " + Number(stock) + " / " + Number(limit));
                 }
                 else if (stock > 0)
                 {
-                    parts.Add(item.Name + ": " + Number(stock));
+                    parts.Add(itemName + ": " + Number(stock));
                 }
             }
 
             return parts.Count == 0 ? string.Empty : string.Join(", ", parts);
         }
 
-        /// <summary>What the building's waiting project or the waiting research at the science building still needs (CR-0008).</summary>
+        /// <summary>What the building's waiting project or the waiting research at the science building still needs.</summary>
         private static string NeedsTextFor(GameContent content, CityState city, Building building, BuildingDefinition definition)
         {
             if (building.Needs.Count > 0)
             {
-                return "Still needs: " + ItemText.Needs(content, building.Needs, ", ");
+                return Loc.Format("inspector.still_needs", ItemText.Needs(content, building.Needs, ", "));
             }
 
             if (definition.Kind == BuildingKind.Science
@@ -607,7 +610,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                 && city.ActiveResearch.IsWaiting
                 && city.ActiveResearch.Needs.Count > 0)
             {
-                return "Still needs: " + ItemText.Needs(content, city.ActiveResearch.Needs, ", ");
+                return Loc.Format("inspector.still_needs", ItemText.Needs(content, city.ActiveResearch.Needs, ", "));
             }
 
             return string.Empty;
@@ -638,27 +641,25 @@ namespace CityBuilder.Client.Presentation.Inspector
                 bool goingBack = trip.Leg == TripLeg.Waiting || (trip.Leg == TripLeg.ToSource && trip.Quantity > 0);
                 if (trip.Leg == TripLeg.BlockedAtSource || trip.Leg == TripLeg.BlockedAtTarget)
                 {
-                    // No walk joins the two buildings (a removed bridge, M1-03): the worker waits until a road or bridge gives it one.
                     string other = BuildingNameOf(content, city, trip.SourceId == buildingId ? trip.TargetId : trip.SourceId);
-                    lines.Add("Delivery " + (trip.SourceId == buildingId ? "to " : "from ") + other + " stuck: no path");
+                    lines.Add(Loc.Format(trip.SourceId == buildingId ? "inspector.trip.stuck_to" : "inspector.trip.stuck_from", other));
                 }
                 else if (goingBack)
                 {
-                    // What the target didn't take comes back to the source; the target has nothing more to wait for (M0-C-3).
                     if (trip.SourceId == buildingId)
                     {
                         lines.Add(trip.Leg == TripLeg.Waiting
-                            ? "Waiting to put back " + item + ": no room yet"
-                            : "Bringing back " + item + " from " + BuildingNameOf(content, city, trip.TargetId) + " · " + countdown);
+                            ? Loc.Format("inspector.trip.waiting_put_back", item)
+                            : Loc.Format("inspector.trip.bringing_back", item, BuildingNameOf(content, city, trip.TargetId), countdown));
                     }
                 }
                 else if (trip.SourceId == buildingId)
                 {
-                    lines.Add("Sending " + item + " to " + BuildingNameOf(content, city, trip.TargetId) + " · " + countdown);
+                    lines.Add(Loc.Format("inspector.trip.sending", item, BuildingNameOf(content, city, trip.TargetId), countdown));
                 }
                 else
                 {
-                    lines.Add("Incoming " + item + " from " + BuildingNameOf(content, city, trip.SourceId) + " · " + countdown);
+                    lines.Add(Loc.Format("inspector.trip.incoming", item, BuildingNameOf(content, city, trip.SourceId), countdown));
                 }
             }
 
@@ -688,7 +689,7 @@ namespace CityBuilder.Client.Presentation.Inspector
 
             if (mine.Count == 0)
             {
-                return "No couriers yet: assign workers to the station";
+                return Loc.Get("inspector.no_couriers");
             }
 
             mine.Sort((left, right) => left.Slot.CompareTo(right.Slot));
@@ -698,10 +699,15 @@ namespace CityBuilder.Client.Presentation.Inspector
                 Courier courier = mine[i];
                 int queued = city.CountLines(station.Id, courier.Slot);
                 string route = city.TryGetRoute(station.Id, courier.Slot, out Route? found)
-                    ? "Route: " + RouteSummary(content, city, found!)
-                    : queued > 0 ? Deliveries(queued) : "No route";
-                lines.Add("Courier " + Number(courier.Slot) + " · " + CourierStateText(courier.State) + " · Stamina "
-                    + DurationText.Format(courier.Stamina) + " of " + DurationText.Format(level.StaminaSeconds) + " · " + route);
+                    ? Loc.Format("inspector.route_prefix", RouteSummary(content, city, found!))
+                    : queued > 0 ? Deliveries(queued) : Loc.Get("inspector.no_route");
+                lines.Add(Loc.Format(
+                    "inspector.courier_line",
+                    Number(courier.Slot),
+                    CourierStateText(courier.State),
+                    DurationText.Format(courier.Stamina),
+                    DurationText.Format(level.StaminaSeconds),
+                    route));
             }
 
             return string.Join("\n", lines);
@@ -731,7 +737,9 @@ namespace CityBuilder.Client.Presentation.Inspector
                 if (city.TryGetRoute(station.Id, courier.Slot, out Route? route))
                 {
                     queues.Add(new CourierQueueModel(
-                        courier.Slot, "Courier " + Number(courier.Slot) + " · Route: " + RouteSummary(content, city, route!), Array.Empty<CourierQueueLine>()));
+                        courier.Slot,
+                        Loc.Format("inspector.queue_route_title", Number(courier.Slot), RouteSummary(content, city, route!)),
+                        Array.Empty<CourierQueueLine>()));
                     continue;
                 }
 
@@ -748,27 +756,30 @@ namespace CityBuilder.Client.Presentation.Inspector
                     lines.Add(new CourierQueueLine(
                         line.Id,
                         Number(line.Quantity) + " " + ItemText.ItemName(content, line.Item) + " · " + BuildingNameOf(content, city, line.SourceId) + " → "
-                        + BuildingNameOf(content, city, line.TargetId) + (now ? " · now" : string.Empty)));
+                        + BuildingNameOf(content, city, line.TargetId) + (now ? Loc.Get("inspector.queue_now_suffix") : string.Empty)));
                 }
 
                 if (lines.Count > 0)
                 {
-                    queues.Add(new CourierQueueModel(courier.Slot, "Courier " + Number(courier.Slot) + " · " + Deliveries(lines.Count), lines));
+                    queues.Add(new CourierQueueModel(
+                        courier.Slot,
+                        Loc.Format("inspector.queue_deliveries_title", Number(courier.Slot), Deliveries(lines.Count)),
+                        lines));
                 }
             }
 
             return queues;
         }
 
-        /// <summary>The number of deliveries in words: <c>1 delivery</c> or <c>3 deliveries</c>.</summary>
-        private static string Deliveries(int count) => Number(count) + (count == 1 ? " delivery" : " deliveries");
+        /// <summary>The number of deliveries in words: <c>1 delivery</c> / <c>1 доставка</c>.</summary>
+        private static string Deliveries(int count) => Loc.Plural("inspector.deliveries", count);
 
-        /// <summary>The note under Edit routes while routes are locked: the route building's name (CR-0008 D15).</summary>
+        /// <summary>The note under Edit routes while routes are locked: the route building's name.</summary>
         private static string RoutesLockedNote(GameContent content)
         {
             BuildingTypeId? needed = content.Rules.RouteBuilding;
-            string name = needed.HasValue && content.TryGetBuilding(needed.Value, out BuildingDefinition? definition) ? definition!.Name : "another building";
-            return "Repeating routes need a " + name + ". Until then couriers make one-time deliveries";
+            string name = needed.HasValue ? Loc.BuildingName(content, needed.Value) : Loc.Get("inspector.routes_locked_fallback");
+            return Loc.Format("inspector.routes_locked_note", name);
         }
 
         /// <summary>Whether two lists of queues say the same, in the same order.</summary>
@@ -817,19 +828,19 @@ namespace CityBuilder.Client.Presentation.Inspector
             switch (state)
             {
                 case CourierState.Walking:
-                    return "Working";
+                    return Loc.Get("inspector.courier_state.walking");
                 case CourierState.Returning:
-                    return "Returning";
+                    return Loc.Get("inspector.courier_state.returning");
                 case CourierState.Resting:
-                    return "Resting";
+                    return Loc.Get("inspector.courier_state.resting");
                 case CourierState.Blocked:
-                    return "Stuck: no path";
+                    return Loc.Get("inspector.courier_state.blocked");
                 default:
-                    return "At station";
+                    return Loc.Get("inspector.courier_state.idle");
             }
         }
 
-        /// <summary>The stops of a route as building names joined by arrows, for example <c>Lumberjack → Sawmill</c>.</summary>
+        /// <summary>The stops of a route as building names joined by arrows.</summary>
         private static string RouteSummary(GameContent content, CityState city, Route route)
         {
             var names = new string[route.Stops.Count];
@@ -841,15 +852,15 @@ namespace CityBuilder.Client.Presentation.Inspector
             return string.Join(" → ", names);
         }
 
-        /// <summary>The display name of building <paramref name="id"/> in <paramref name="city"/>.</summary>
+        /// <summary>The localized display name of building <paramref name="id"/> in <paramref name="city"/>.</summary>
         private static string BuildingNameOf(GameContent content, CityState city, int id)
         {
-            if (city.TryGetBuilding(id, out Building? target) && content.TryGetBuilding(target!.TypeId, out BuildingDefinition? definition))
+            if (city.TryGetBuilding(id, out Building? target))
             {
-                return definition!.Name;
+                return Loc.BuildingName(content, target!.TypeId);
             }
 
-            return "Building #" + Number(id);
+            return Loc.Format("inspector.building_fallback", Number(id));
         }
 
         /// <summary>True when <paramref name="building"/> is built and holds at least one good in its store.</summary>

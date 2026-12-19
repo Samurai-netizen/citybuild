@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using CityBuilder.Client.Net;
 using CityBuilder.Client.Presentation.City;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
@@ -18,7 +19,7 @@ namespace CityBuilder.Client.Presentation.Build
     public sealed class DecorationsTabModel
     {
         /// <summary>What an empty tab says.</summary>
-        public const string NoneText = "No decorations yet: Chronicle goals and caravans give them.";
+        public static string NoneText => Loc.Get("deco.none");
 
         /// <summary>Creates the tab from its entries.</summary>
         private DecorationsTabModel(IReadOnlyList<DecorationEntryModel> entries)
@@ -61,7 +62,7 @@ namespace CityBuilder.Client.Presentation.Build
 
                 if (toPlace > 0 || placed > 0)
                 {
-                    entries.Add(new DecorationEntryModel(decoration.Id, decoration.Name, toPlace, placed));
+                    entries.Add(new DecorationEntryModel(decoration.Id, Loc.DecorationName(content, decoration.Id), toPlace, placed));
                 }
             }
 
@@ -95,7 +96,7 @@ namespace CityBuilder.Client.Presentation.Build
                 return false;
             }
 
-            name = content.TryGetDecoration(placed.Id, out DecorationDefinition? definition) ? definition.Name : placed.Id.Value;
+            name = Loc.DecorationName(content, placed.Id);
             intent = CommandIntent.PutAwayDecoration(tile.X, tile.Y);
             return true;
         }

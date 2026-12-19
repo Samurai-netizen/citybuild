@@ -3,6 +3,7 @@
 using System;
 using CityBuilder.Client.Net;
 using CityBuilder.Client.Presentation.Feedback;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.City;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
@@ -75,8 +76,8 @@ namespace CityBuilder.Client.Presentation.Build
         /// <summary>The decoration being placed (M1-06), or null when the flow places or moves a building.</summary>
         public DecorationId? Decoration { get; private set; }
 
-        /// <summary>The cost line of the bar: "Free" for a move or a decoration (M1-06); empty for a new building, whose card shows its cost.</summary>
-        public string CostText => MovingBuildingId.HasValue || Decoration.HasValue ? "Free" : string.Empty;
+        /// <summary>The cost line of the bar: "Free" for a move or a decoration (M1-06); empty for a new building.</summary>
+        public string CostText => MovingBuildingId.HasValue || Decoration.HasValue ? Loc.Get("build.free") : string.Empty;
 
         /// <summary>The tile picked, or null when none is.</summary>
         public GridCoordinate? Tile { get; private set; }
@@ -143,11 +144,11 @@ namespace CityBuilder.Client.Presentation.Build
                 switch (Phase)
                 {
                     case PlacementPhase.PickingTile:
-                        return name + ": tap a tile to build on";
+                        return Loc.Format("placement.pick_tile", name);
                     case PlacementPhase.Confirming:
-                        return "Build " + name + " at " + Tile + "?";
+                        return Loc.Format("placement.confirm", name, Tile!.Value.ToString());
                     case PlacementPhase.Sending:
-                        return "Building " + name + " at " + SendingTile() + "…";
+                        return Loc.Format("placement.sending", name, SendingTile().ToString());
                     default:
                         return string.Empty;
                 }
@@ -161,26 +162,26 @@ namespace CityBuilder.Client.Presentation.Build
             switch (Phase)
             {
                 case PlacementPhase.PickingTile:
-                    return "Move " + name + ": tap a tile";
+                    return Loc.Format("placement.move_pick", name);
                 case PlacementPhase.Confirming:
-                    return "Move " + name + " to " + Tile + "?";
+                    return Loc.Format("placement.move_confirm", name, Tile!.Value.ToString());
                 default:
-                    return "Moving " + name + "…";
+                    return Loc.Format("placement.move_sending", name);
             }
         }
 
         /// <summary>The prompt of a decoration's placement (M1-06), by phase.</summary>
         private string DecorationPrompt()
         {
-            string name = _content.TryGetDecoration(Decoration!.Value, out DecorationDefinition? definition) ? definition.Name : Decoration.Value.Value;
+            string name = Loc.DecorationName(_content, Decoration!.Value);
             switch (Phase)
             {
                 case PlacementPhase.PickingTile:
-                    return name + ": tap a tile to place it";
+                    return Loc.Format("placement.deco_pick", name);
                 case PlacementPhase.Confirming:
-                    return "Place " + name + " at " + Tile + "?";
+                    return Loc.Format("placement.deco_confirm", name, Tile!.Value.ToString());
                 default:
-                    return "Placing " + name + " at " + SendingTile() + "…";
+                    return Loc.Format("placement.deco_sending", name, SendingTile().ToString());
             }
         }
 
@@ -205,7 +206,7 @@ namespace CityBuilder.Client.Presentation.Build
                 switch (HintAt(Tile!.Value))
                 {
                     case TileHint.Occupied:
-                        return "This tile is occupied";
+                        return Loc.Get("placement.tile_occupied");
                     case TileHint.Closed:
                         return SentenceOf(ApiErrorCodes.LandClosed);
                     case TileHint.Blocked:
@@ -577,7 +578,7 @@ namespace CityBuilder.Client.Presentation.Build
                 return string.Empty;
             }
 
-            return _content.TryGetBuilding(TypeId.Value, out BuildingDefinition? definition) ? definition.Name : TypeId.Value.Value;
+            return Loc.BuildingName(_content, TypeId.Value);
         }
 
         /// <summary>The tile of the command on its way.</summary>

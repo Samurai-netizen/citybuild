@@ -3,6 +3,7 @@
 using System;
 using System.Globalization;
 using CityBuilder.Client.Net;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.Rules;
 using CityBuilder.Simulation.State;
@@ -10,9 +11,8 @@ using CityBuilder.Simulation.State;
 namespace CityBuilder.Client.Presentation.Town
 {
     /// <summary>
-    /// The town-name field (M1-06, <c>22</c> → Ownership): it starts with the town's name, says why a typed name would be refused (the engine's
-    /// <see cref="TownNameRules"/>, the rules the server checks before the lock) and offers Save only for a valid name that differs from the
-    /// current one. The server checks the name again.
+    /// The town-name field (M1-06, localized in M1-07): starts with the town's name, says why a typed name would be refused
+    /// (<see cref="TownNameRules"/>) and offers Save only for a valid name that differs from the current one.
     /// </summary>
     public sealed class TownNameFieldModel
     {
@@ -23,19 +23,13 @@ namespace CityBuilder.Client.Presentation.Town
         private readonly string _current;
 
         /// <summary>Creates the field for <paramref name="city"/>, its text the town's name.</summary>
-        /// <param name="content">The game content.</param>
-        /// <param name="city">The displayed city.</param>
-        /// <exception cref="ArgumentNullException">An argument is null.</exception>
         public TownNameFieldModel(GameContent content, CityState city)
         {
             _content = content ?? throw new ArgumentNullException(nameof(content));
             _current = DisplayName(content, city ?? throw new ArgumentNullException(nameof(city)));
             Text = _current;
-            MessageText = content.TownName == null ? Unavailable : string.Empty;
+            MessageText = content.TownName == null ? Loc.Get("town.name.unavailable") : string.Empty;
         }
-
-        /// <summary>What a field over content without town-name rules says.</summary>
-        private const string Unavailable = "This town can't be named yet";
 
         /// <summary>The text in the field.</summary>
         public string Text { get; private set; }
@@ -46,11 +40,7 @@ namespace CityBuilder.Client.Presentation.Town
         /// <summary>Whether Save is offered: the text passes the rules and differs from the town's name.</summary>
         public bool CanSave => MessageText.Length == 0 && Text != _current;
 
-        /// <summary>The town's name to show (the HUD, the field): the city's, else the content's default, else empty.</summary>
-        /// <param name="content">The game content.</param>
-        /// <param name="city">The displayed city.</param>
-        /// <returns>The name.</returns>
-        /// <exception cref="ArgumentNullException">An argument is null.</exception>
+        /// <summary>The town's name to show (the HUD, the field): the city's, else the localized default, else empty.</summary>
         public static string DisplayName(GameContent content, CityState city)
         {
             if (content == null)
@@ -63,11 +53,15 @@ namespace CityBuilder.Client.Presentation.Town
                 throw new ArgumentNullException(nameof(city));
             }
 
-            return city.TownName ?? content.TownName?.DefaultName ?? string.Empty;
+            if (city.TownName != null)
+            {
+                return city.TownName;
+            }
+
+            return content.TownName == null ? string.Empty : Loc.Content("town", "default_name", content.TownName.DefaultName);
         }
 
         /// <summary>The player typed: keeps the text and says why it would be refused.</summary>
-        /// <param name="text">The field's text; null counts as empty.</param>
         public void SetText(string? text)
         {
             Text = text ?? string.Empty;
@@ -76,8 +70,6 @@ namespace CityBuilder.Client.Presentation.Town
         }
 
         /// <summary>The player pressed Save.</summary>
-        /// <param name="intent">The rename intent, or null when <see cref="CanSave"/> is false.</param>
-        /// <returns>True when there is an intent to send.</returns>
         public bool TryConfirm(out CommandIntent? intent)
         {
             intent = CanSave ? CommandIntent.RenameCity(Text) : null;
@@ -91,15 +83,15 @@ namespace CityBuilder.Client.Presentation.Town
             switch (error)
             {
                 case TownNameError.TooShort:
-                    return "At least " + rules!.MinLength.ToString(CultureInfo.InvariantCulture) + " characters";
+                    return Loc.Format("town.name.too_short", rules!.MinLength.ToString(CultureInfo.InvariantCulture));
                 case TownNameError.TooLong:
-                    return "At most " + rules!.MaxLength.ToString(CultureInfo.InvariantCulture) + " characters";
+                    return Loc.Format("town.name.too_long", rules!.MaxLength.ToString(CultureInfo.InvariantCulture));
                 case TownNameError.InvalidCharacter:
-                    return "Only letters, digits, single spaces, - and '";
+                    return Loc.Get("town.name.invalid_char");
                 case TownNameError.Denied:
-                    return "That name isn't allowed";
+                    return Loc.Get("town.name.denied");
                 default:
-                    return Unavailable;
+                    return Loc.Get("town.name.unavailable");
             }
         }
     }

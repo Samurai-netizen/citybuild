@@ -5,7 +5,7 @@
   <Style src="Common.uss" />
   <ui:VisualElement name="fatal-error" class="layer layer--center scrim">
     <ui:VisualElement class="dialog panel-parchment">
-      <ui:Label name="fatal-error-title" class="ribbon dialog__title" text="Cannot start" />
+      <ui:Label name="fatal-error-title" class="ribbon dialog__title" text="@conn.status.cannot_start" />
       <ui:Label name="fatal-error-details" class="t-body" text="" />
     </ui:VisualElement>
   </ui:VisualElement>

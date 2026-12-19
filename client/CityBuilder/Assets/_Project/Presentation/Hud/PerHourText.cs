@@ -1,13 +1,14 @@
 #nullable enable
 
 using System.Globalization;
+using CityBuilder.Client.Presentation.Localization;
 
 namespace CityBuilder.Client.Presentation.Hud
 {
     /// <summary>
-    /// Words a net rate for a chip: <c>+60/h</c>, <c>−30/h</c> (a real minus sign, U+2212), <c>0/h</c>. The engine's rate is in thousandths of an
-    /// item per hour (<c>ItemRate</c>); the text shows whole items, or one tenth when the rate is not whole (<c>+12.5/h</c>), rounded toward zero as every
-    /// display estimate is (<c>04</c> §15). A rate below a tenth reads <c>0/h</c>. Integer arithmetic only, and never the machine's culture.
+    /// Words a net rate for a chip: <c>+60/h</c> / <c>+60/ч</c>, <c>−30/h</c> (a real minus sign, U+2212), <c>0/h</c>. The engine's rate
+    /// is in thousandths of an item per hour (<c>ItemRate</c>); the text shows whole items, or one tenth when the rate is not whole,
+    /// rounded toward zero as every display estimate is (<c>04</c> §15). Integer arithmetic only, localized via <see cref="Loc"/>.
     /// </summary>
     public static class PerHourText
     {
@@ -20,10 +21,11 @@ namespace CityBuilder.Client.Presentation.Hud
         /// <summary>The text of a rate of <paramref name="milliPerHour"/> thousandths of an item per hour.</summary>
         public static string Format(long milliPerHour)
         {
+            string perHour = Loc.Get("time.per_hour");
             long tenths = Tenths(milliPerHour);
             if (tenths == 0)
             {
-                return "0/h";
+                return "0" + perHour;
             }
 
             long whole = tenths / TenthsPerItem;
@@ -31,10 +33,10 @@ namespace CityBuilder.Client.Presentation.Hud
             string number = whole.ToString(CultureInfo.InvariantCulture);
             if (tenth != 0)
             {
-                number += "." + tenth.ToString(CultureInfo.InvariantCulture);
+                number += LocNumber.DecimalSeparator(Loc.CurrentLanguage) + tenth.ToString(CultureInfo.InvariantCulture);
             }
 
-            return (milliPerHour < 0 ? "−" : "+") + number + "/h";
+            return (milliPerHour < 0 ? "−" : "+") + number + perHour;
         }
 
         /// <summary>Which way the rate points as <see cref="Format"/> shows it: a rate that shows as <c>0/h</c> is <see cref="RateTrend.Flat"/>.</summary>

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using CityBuilder.Client.Presentation.Bootstrap;
 using CityBuilder.Client.Presentation.City;
+using CityBuilder.Client.Presentation.Localization;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -57,6 +58,7 @@ namespace CityBuilder.Client.Tests.PlayMode
                 Object.Destroy(root.gameObject);
             }
 
+            Loc.SetLanguage(Language.En);
             yield return null;
         }
 
@@ -106,7 +108,14 @@ namespace CityBuilder.Client.Tests.PlayMode
             var label = document.rootVisualElement.Q<Label>(ConnectionStatusElementName);
 
             Assert.That(label, Is.Not.Null, $"No label named '{ConnectionStatusElementName}' in the UI tree.");
-            Assert.That(label.text, Does.StartWith("Connecting...").Or.StartWith("Connected - ").Or.StartWith("Not connected: "));
+            Assert.That(
+                label.text,
+                Does.StartWith("Connecting...")
+                    .Or.StartWith("Connected - ")
+                    .Or.StartWith("Not connected: ")
+                    .Or.StartWith("Подключение")
+                    .Or.StartWith("Подключено — ")
+                    .Or.StartWith("Нет подключения: "));
         }
 
         /// <summary>With no server, or a valid one, the start never ends on the fatal error screen: that screen is only for invalid content (the "no errors logged" test above covers the log).</summary>

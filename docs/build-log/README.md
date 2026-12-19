@@ -11,6 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
+- [BL-20261218-01 · M1-07 · Russian localization, UI skin, settings](2026/2026-12-18-01-M1-07.md) — Done
 - [BL-20261207-03 · M1-06 · Town management: name, move, demolish, decorations, cancel research](2026/2026-12-07-03-M1-06.md) — Done
 - [BL-20261207-02 · CR-0014-T2 · Every screen onto the UI kit](2026/2026-12-07-02-CR-0014-T2.md) — Done
 - [BL-20261207-01 · CR-0014-T1 · UI kit: sizes, components, templates, gallery](2026/2026-12-07-01-CR-0014-T1.md) — Done

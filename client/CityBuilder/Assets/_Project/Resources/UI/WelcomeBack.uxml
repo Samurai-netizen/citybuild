@@ -15,8 +15,8 @@
           <ui:Label name="welcome-empty" class="welcome-empty t-body" />
         </ui:ScrollView>
         <ui:VisualElement class="dialog__buttons">
-          <ui:Button name="welcome-continue" class="btn btn--primary btn--lg" text="Back to town" />
-          <ui:Button name="welcome-reenergize" class="btn btn--primary btn--lg hidden" text="Re-energize couriers" />
+          <ui:Button name="welcome-continue" class="btn btn--primary btn--lg" text="@welcome.back_to_town" />
+          <ui:Button name="welcome-reenergize" class="btn btn--primary btn--lg hidden" text="@courier.reenergize" />
         </ui:VisualElement>
       </ui:VisualElement>
     </ui:VisualElement>

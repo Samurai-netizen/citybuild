@@ -7,6 +7,7 @@ using System.IO;
 using System.Threading;
 using CityBuilder.Client.Core;
 using CityBuilder.Client.Net;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Orders;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
@@ -338,6 +339,54 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             Assert.That(before, Is.EqualTo("Next caravan in 7h 58m 25s"));
             Assert.That(_screen.Model.NextCaravanText, Is.EqualTo("Next caravan in 7h 57m 25s"));
+        }
+
+        /// <summary>
+        /// In Russian (M1-07 part B acceptance: no clipped or overflowing text in Russian), every order card still fits the sheet and every
+        /// Russian merchant name, good line, note and compact button lies inside its card and its own box.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TheCards_InRussian_FitTheSheet_AndNothingCrossesACardsEdge()
+        {
+            Language previous = Loc.CurrentLanguage;
+            try
+            {
+                Loc.SetLanguage(Language.Ru);
+                _screen.SetOpen(true);
+                yield return null;
+                yield return null;
+                yield return null;
+
+                var scroll = Q<ScrollView>(OrdersScreen.CardsName);
+                VisualElement row = Q<VisualElement>(OrdersScreen.RowName);
+                Assert.That(row.worldBound.height, Is.GreaterThan(0f), "the row is laid out");
+                Assert.That(row.worldBound.yMax, Is.LessThanOrEqualTo(scroll.contentViewport.worldBound.yMax + Slack), "the Russian cards fit the sheet's height");
+                List<VisualElement> cards = row.Query<VisualElement>(OrdersScreen.CardName).ToList();
+                Assert.That(cards.Count, Is.EqualTo(4));
+                foreach (VisualElement card in cards)
+                {
+                    foreach (VisualElement part in card.Query<VisualElement>().ToList())
+                    {
+                        if (part == card || !IsShown(part, card))
+                        {
+                            continue;
+                        }
+
+                        string where = part.name + " (" + string.Join(" ", part.GetClasses()) + ") in " + card.Q<Label>(OrdersScreen.CardMerchantName).text;
+                        Assert.That(Inside(part.worldBound, card.worldBound), Is.True, where + " crosses the card's edge: " + part.worldBound + " in " + card.worldBound);
+                        if (part is TextElement words && !string.IsNullOrEmpty(words.text))
+                        {
+                            Vector2 needed = words.MeasureTextSize(words.text, words.contentRect.width, VisualElement.MeasureMode.AtMost, 0f, VisualElement.MeasureMode.Undefined);
+                            Assert.That(needed.x, Is.LessThanOrEqualTo(words.contentRect.width + Slack), where + ": \"" + words.text + "\" is wider than its box");
+                            Assert.That(needed.y, Is.LessThanOrEqualTo(words.contentRect.height + Slack), where + ": \"" + words.text + "\" is taller than its box");
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                Loc.SetLanguage(previous);
+            }
         }
     }
 }

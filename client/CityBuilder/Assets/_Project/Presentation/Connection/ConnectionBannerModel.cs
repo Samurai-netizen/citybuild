@@ -2,45 +2,41 @@
 
 using System;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Localization;
 
 namespace CityBuilder.Client.Presentation.Connection
 {
     /// <summary>
-    /// What the connection banner and the blocking screen say (M0-55), as plain text and flags. While the client is <see cref="ConnectionState.Offline"/>,
-    /// has a <see cref="ConnectionState.ServerError"/> or is <see cref="ConnectionState.Unauthorized"/> the city stays on screen, predicted from the
-    /// last snapshot, and the banner says why it may be out of date, how long ago it was last synced, and offers one action (try again, or sign in
-    /// again). A client that is <see cref="ConnectionState.IncompatibleVersion"/> cannot trust anything it would show, so the blocking screen covers the
-    /// city with a message. The model reads only the state, the age of the last snapshot and whether a retry is running; it decides nothing, and the
-    /// action's effect (a poll, which includes the one new login) is the flow's.
+    /// What the connection banner and the blocking screen say (M0-55, localized in M1-07), as plain text and flags.
     /// </summary>
     public sealed class ConnectionBannerModel : IEquatable<ConnectionBannerModel>
     {
         /// <summary>The banner's line while the server cannot be reached.</summary>
-        public const string OfflineMessage = "Offline. The city shown may be out of date.";
+        public static string OfflineMessage => Loc.Get("conn.banner.offline");
 
         /// <summary>The banner's line while the server answers with a fault of its own.</summary>
-        public const string ServerErrorMessage = "The server has a problem. The city shown may be out of date.";
+        public static string ServerErrorMessage => Loc.Get("conn.banner.server_error");
 
         /// <summary>The banner's line while the server does not accept the login.</summary>
-        public const string UnauthorizedMessage = "Signed out. The server did not accept the login.";
+        public static string UnauthorizedMessage => Loc.Get("conn.banner.unauthorized");
 
         /// <summary>The title of the blocking screen.</summary>
-        public const string BlockingTitle = "Update needed";
+        public static string BlockingTitle => Loc.Get("conn.banner.blocking_title");
 
         /// <summary>The message of the blocking screen: what is wrong and what the player can do.</summary>
-        public const string BlockingMessage = "This version of the game does not match the server. Install the latest version of the game, then open it again.";
+        public static string BlockingMessage => Loc.Get("conn.banner.blocking_message");
 
         /// <summary>The action while the server is down or faulty.</summary>
-        public const string TryAgainText = "Try again";
+        public static string TryAgainText => Loc.Get("common.retry");
 
         /// <summary>The action while the login is refused.</summary>
-        public const string SignInAgainText = "Sign in again";
+        public static string SignInAgainText => Loc.Get("conn.banner.sign_in_again");
 
-        /// <summary>The action of the blocking screen: the server may have been changed back, so it is worth asking once more.</summary>
-        public const string CheckAgainText = "Check again";
+        /// <summary>The action of the blocking screen.</summary>
+        public static string CheckAgainText => Loc.Get("conn.banner.check_again");
 
         /// <summary>The action's text while a retry is running; the button is off then.</summary>
-        public const string TryingText = "Trying…";
+        public static string TryingText => Loc.Get("conn.banner.trying");
 
         /// <summary>Creates a model; use <see cref="Create"/>.</summary>
         private ConnectionBannerModel()
@@ -59,7 +55,7 @@ namespace CityBuilder.Client.Presentation.Connection
         /// <summary>When the city shown was last synced, such as <c>Last synced 3m ago</c>; empty when the banner is not shown.</summary>
         public string SyncedText { get; private set; } = string.Empty;
 
-        /// <summary>The action's button text (<see cref="TryAgainText"/>, <see cref="SignInAgainText"/>, <see cref="CheckAgainText"/>, or <see cref="TryingText"/>); empty when nothing is shown.</summary>
+        /// <summary>The action's button text; empty when nothing is shown.</summary>
         public string ActionText { get; private set; } = string.Empty;
 
         /// <summary>Whether the action's button works: false while a retry is running.</summary>
@@ -75,9 +71,6 @@ namespace CityBuilder.Client.Presentation.Connection
         public bool IsAnythingShown => IsBannerShown || IsBlocking;
 
         /// <summary>Makes the words for how the connection stands.</summary>
-        /// <param name="state">The monitor's connection state.</param>
-        /// <param name="secondsSinceSync">The whole seconds since the last snapshot arrived (<c>ClientCityStore.WholeSecondsSinceReceived</c>).</param>
-        /// <param name="isRetrying">Whether the player pressed the action and the poll it asked for has not ended.</param>
         public static ConnectionBannerModel Create(ConnectionState state, long secondsSinceSync, bool isRetrying)
         {
             var model = new ConnectionBannerModel();
@@ -129,7 +122,7 @@ namespace CityBuilder.Client.Presentation.Connection
         {
             IsBannerShown = true;
             Message = message;
-            SyncedText = "Last synced " + SyncAgeText.Format(Math.Max(0, secondsSinceSync));
+            SyncedText = Loc.Format("conn.banner.last_synced", SyncAgeText.Format(Math.Max(0, secondsSinceSync)));
             ActionText = isRetrying ? TryingText : action;
             ActionEnabled = !isRetrying;
         }

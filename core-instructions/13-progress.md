@@ -6,12 +6,10 @@
 
 ## Resume point
 - **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** — (last: M1-06 town management, PR open, log `docs/build-log/2026/2026-12-07-03-M1-06.md`)
+- **Task:** — (M1-07 in review on `task/M1-07-localization-skin-settings`, log `docs/build-log/2026/2026-12-18-01-M1-07.md`)
 - **Part / step:** —
-- **Last completed:** M1-06: rename, move, demolish, decorations, cancel research in engine, server and client; the charter player
-  finishes five chapters over HTTP; the nine AR-M1-06 models on the map. Full run green but two load/seed flakes (build log, Verification).
-- **Next step:** after the owner merges the M1-06 PR: `/start-task M1-07`. The owner files one CR for fixes 1A + 2A (`/change-request`,
-  M1-06 build log, Owner input); once approved, it can run before M1-07.
+- **Last completed:** M1-07 — Russian localization, UI skin, settings (all 3 parts A/B/C done, all 28 AR-M1-07 assets accepted, `docs/testing/strings-ru.md` generated for owner `[MANUAL]` review).
+- **Next step:** Owner review & merge of M1-07 PR (plus `[MANUAL]` read-through of `docs/testing/strings-ru.md`), then `M1-08` (Audio, feedback, life, day and night).
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with

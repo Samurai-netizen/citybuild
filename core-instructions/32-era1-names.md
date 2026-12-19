@@ -1,8 +1,9 @@
 # Era I Names (M1) — the game, the town, people, things
 
 > M1-01 part D (CR-0011, G29, G30). Russian first, English second; the Russian is written as Russian, not translated word for word
-> (`21` → Tone). Ids are in `28-era1-content.md` and `29-era1-chronicle.md`; these are the display names. M1-07 turns them into
-> localization strings, and from then on the string tables are the source of truth (this file is updated with them).
+> (`21` → Tone). Ids are in `28-era1-content.md` and `29-era1-chronicle.md`; these are the display names. Since M1-07, the runtime
+> string tables (`client/CityBuilder/Assets/_Project/Resources/Localization/content-ru.json` and `content-en.json`) are the source of truth
+> for these names (this file stays in sync with them; the generated Russian review list is `docs/testing/strings-ru.md`).
 > M0's English names (`mvp-content.json`) are kept.
 
 ## The game

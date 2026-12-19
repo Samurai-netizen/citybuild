@@ -2,6 +2,7 @@
 
 using System;
 using CityBuilder.Client.Presentation.Build;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.Display;
 using CityBuilder.Simulation.State;
@@ -16,7 +17,7 @@ namespace CityBuilder.Client.Presentation.Hud
     public sealed class ResearchRingModel : IEquatable<ResearchRingModel>
     {
         /// <summary>What the ring says while no research runs.</summary>
-        public const string IdleName = "No research";
+        public static string IdleName => Loc.Get("hud.research.idle");
 
         /// <summary>Creates a ring; use <see cref="Create"/>.</summary>
         private ResearchRingModel(bool isActive, int permille, string name, string timeLeftText)
@@ -40,7 +41,7 @@ namespace CityBuilder.Client.Presentation.Hud
         public string TimeLeftText { get; }
 
         /// <summary>The time text of a research that waits for goods at the science building (CR-0008).</summary>
-        public const string WaitingText = "Waiting for goods";
+        public static string WaitingText => Loc.Get("hud.research.waiting");
 
         /// <summary>Makes the ring for <paramref name="city"/>, the city the client displays now; its clock is the clock shown.</summary>
         /// <param name="content">The game content the node's name comes from.</param>
@@ -53,7 +54,7 @@ namespace CityBuilder.Client.Presentation.Hud
                 return new ResearchRingModel(false, 0, IdleName, string.Empty);
             }
 
-            string name = content.TryGetResearch(research.Id, out ResearchDefinition? definition) ? definition.Name : research.Id.Value;
+            string name = Loc.ResearchName(content, research.Id);
             if (research.EndsAt == null)
             {
                 // It waits at the science building for goods (CR-0008); its timer has not started.
