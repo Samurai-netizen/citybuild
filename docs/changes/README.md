@@ -31,4 +31,4 @@ as a CR. That's how the owner keeps control over what gets built (`core-instruct
 | [CR-0013](CR-0013-builder-queue.md) | Builder queue: orders wait for a free builder instead of being refused | Design change | Done |
 | [CR-0014](CR-0014-ui-kit.md) | UI kit: one set of components for every screen, and smaller touch targets | Design change | In progress |
 | [CR-0015](CR-0015-town-ledger-ui.md) | Rebuild every in-game screen around the town ledger | Design change | In progress |
-| [CR-0016](CR-0016-town-book.md) | A leather-bound town book and a compact map header | Design change | Proposed |
+| [CR-0016](CR-0016-town-book.md) | A leather-bound town book and a compact map header | Design change | Approved |

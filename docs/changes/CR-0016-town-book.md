@@ -1,6 +1,6 @@
 # CR-0016 — A leather-bound town book and a compact map header
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Type:** Design change
 - **Requested by:** owner · **Date:** 2026-12-20
 - **Milestone / era:** M1 / Era I
@@ -77,11 +77,18 @@ and modifications to existing art. Keep the other M1 feature work separate.
 - A simple hidden dock can leave a blank strip or steal input. Test the actual page bounds and restored controls.
 - The owner can approve stacking this work on the open PR #120 or wait for its merge.
 
-## Tasks (filled in after approval)
+## Tasks
 
 | ID | Title | Model | Status |
 |---|---|---|---|
+| CR-0016-T1 | Town book, compact HUD and About | O | In progress |
+
+### CR-0016-T1 — Town book, compact HUD and About [MANUAL]
+
+Read first the proposal, `09` UX, the shared kit and `27` effect code rules.
+Test first the menu structure, compact HUD, live About data, startup silence, safe exits and dock restoration.
+Implement as one coordinated UI change. Review both languages at phone scale.
 
 ## Owner approval
 
-Pending.
+2026-12-20, owner in chat, “Approve CR-0016 and targeted test replacements” and “Keep working on same PR” (#120).
