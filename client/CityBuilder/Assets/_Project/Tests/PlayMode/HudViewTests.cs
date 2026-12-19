@@ -151,6 +151,25 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(root.Q(HudView.ResearchProgressName).ClassListContains(UiKit.Hidden), Is.True, "no bar without a research");
         }
 
+        /// <summary>The pages reuse the same bound paper, while the map strip and buttons use separate grain.</summary>
+        [UnityTest]
+        public IEnumerator BookSurfaces_ReusePaperAndLeaveGlyphsVisible()
+        {
+            _pages.SetAboutOpen(true);
+            yield return null;
+            var root = _pages.Root!;
+            var paper = root.Q("about-panel").style.backgroundImage.value.texture;
+            Assert.That(paper, Is.Not.Null);
+            Assert.That(root.Q("settings-panel").style.backgroundImage.value.texture, Is.SameAs(paper));
+            var leather = _hud.Root!.Q("hud-panel").style.backgroundImage.value.texture;
+            Assert.That(leather, Is.Not.Null.And.Not.SameAs(paper));
+            Assert.That(root.Q("about-toggle").style.backgroundImage.value.texture, Is.Not.Null);
+            Assert.That(root.Q("about-close").resolvedStyle.backgroundImage.texture, Is.Not.Null.And.Not.SameAs(paper));
+            _pages.SetOpen(true);
+            Assert.That(_pages.AboutOpen, Is.False);
+            Assert.That(root.Q("about-panel").ClassListContains(UiKit.Hidden), Is.True);
+        }
+
         /// <summary>The left control opens live details and the X returns to the city.</summary>
         [UnityTest]
         public IEnumerator About_TogglesWithoutOpeningSettings()
