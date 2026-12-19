@@ -1,6 +1,6 @@
 # CR-0015 — Rebuild every in-game screen around the town ledger
 
-- **Status:** In progress
+- **Status:** Done
 - **Type:** Design change
 - **Requested by:** owner · **Date:** 2026-12-19
 - **Milestone / era:** M1 / Era I
@@ -96,7 +96,7 @@ Unity Editor tools outside the kit gallery, the handbook site's appearance and t
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0015-T1 | Town ledger UI | O | In review |
+| CR-0015-T1 | Town ledger UI | O | Done |
 
 ### CR-0015-T1 — Town ledger UI [MANUAL]
 

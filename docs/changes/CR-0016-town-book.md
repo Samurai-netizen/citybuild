@@ -85,8 +85,8 @@ and modifications to existing art. Keep the other M1 feature work separate.
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0016-T1 | Town book, compact HUD and About | O | In review |
-| CR-0016-T2 | One inventory row and PT Serif | O | In progress |
+| CR-0016-T1 | Town book, compact HUD and About | O | Done |
+| CR-0016-T2 | One inventory row and PT Serif | O | In review |
 
 ### CR-0016-T1 — Town book, compact HUD and About [MANUAL]
 
