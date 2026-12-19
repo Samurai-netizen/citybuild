@@ -5,9 +5,10 @@
 > build menu, placement and feedback (M0-43 to M0-48); the HUD, building status, inspector, research screen and welcome-back report
 > (M0-49 to M0-53); the connection states, logging, client version and mobile layout (M0-55, M0-57 to M0-59); the Era I art (CR-0005) and
 > the new UI look (CR-0007); the roads, trips, couriers, routes, deliveries and pause of the logistics rework (CR-0008); Russian-first
-> localization, the AR-M1-07 medieval UI skin with Cyrillic display font, and the Settings screen (M1-07). Which type does
-> what: the client module docs (`docs/modules/CityBuilder.Client.*.md`). Still to come: the first-session polish (M0-71) and the smoke
-> runs (M0-72, M0-76). A task that builds a part updates this line.
+> localization, the AR-M1-07 medieval UI skin with Cyrillic display font, and the Settings screen (M1-07); game feel with audio,
+> moments, pooled billboard FX, UI motion, haptics, ambient townsfolk/animals/birds, water shimmer, and device-time day/night lighting
+> (M1-08). Which type does what: the client module docs (`docs/modules/CityBuilder.Client.*.md`). Still to come: Era I art completion
+> (M1-09) and the tutorial (M1-10). A task that builds a part updates this line.
 
 The client renders the latest authoritative snapshot and makes waiting feel alive.
 It never decides outcomes.
@@ -180,6 +181,11 @@ placed, AR-M1-06 pictures); a card starts the placement's decoration mode, and a
 HUD shows the town's name (else the content's default); the build sheet's **Rename town** opens the name field, whose note gives the
 broken rule as the player types (the shared `TownNameRules`). The research screen has **Cancel research** with its refund. Placed
 decorations stand on the map as the AR-M1-06 models. All texts come from view-models over the displayed city; nothing is predicted.
+
+## Game feel (M1-08)
+- **Audio (`Presentation/Audio/`):** `com.unity.modules.audio` (`1.0.0`, decision 056) powers `AudioService` (music, ambience, pooled SFX capped at `AudioConfig.MaxVoices`), driven by `AudioController`, `SoundMap`, `AudioEventBridge`, `UiAudioHooks`, `AudioClaimHooks`, and `ProductionAudioEmitter`. Music switches across `day` / `evening` / `night` using local device time without restarting when opening menus. Settings adds Music/Sound mute toggles. All 52 `AR-M1-08` clips are accepted (`Era_I_Unity_Audio_v2.zip`, 26.17 MB disk ≤ 30 MB per decision 057, 9.25 MB SFX PCM16 RAM ≤ 16 MB; missing clips log once and play silence).
+- **Moments and effects (`Presentation/Moments/`):** `MomentQueue` and `MomentDetector` queue one non-overlapping moment per finished event (collapsing welcome-back settlements with multiple completions into one summary) with an input-block cap from `MomentConfig`. Includes `MomentBannerView`, `FlyToHudView`, `CounterTicker` (enabled in `GameRoot` behind `HudView.AnimateCounters`), `ConstructionRiseMotion`, zero-alloc pooled `BillboardFxPool` over the 6 accepted `Fx/*.png` textures (no `com.unity.modules.particlesystem`), `UiMotionHooks` + `Common.uss` press/open transitions, and `HapticsController` behind the Settings haptics toggle.
+- **Life (`Presentation/Life/`):** `AmbientLifeView` spawns pooled townsfolk, animals (the 5 accepted `AR-M1-08` FBX models in `Models/common/` with `MotionRig` walk cycles, ≤ 600 tris each), and lightweight circling birds, strictly capped by `LifeConfig.MaxAmbientFigures` and `FrameBudgetGovernor` (30 fps hysteresis). `WaterAndBreezeLifeView` animates pooled river glints and periodic drifting leaves; `SmokePuffs` adds gentle breeze sway. `DayNightLightCycle` and `DayNightLightModel` drive the directional sun light and ambient fill from local device time, strictly Presentation-only (`LifeArchitectureTests`).
 
 ## UX rules
 - **One menu at a time (owner directive OD-16, `15`).** The screens the player opens and closes (the build menu's sheet, the building inspector, the research screen, the Chronicle, the order board, the welcome-back report, and every later one) are one `MenuGroup`: when one opens, the others close. A menu joins the group in `GameRoot` with the action that closes it, and tells the group when it goes from closed to open (an `Opened` event). Its close action must be safe when the menu is already closed, and must not drop state that belongs to another flow (the inspector closes by dropping the tile only while it is shown, because the placement flow owns the tile while it runs). The placement bar and the toasts are not menus: they belong to a flow or to a result.

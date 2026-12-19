@@ -5,11 +5,11 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** M1-08 on `task/M1-08-game-feel`, log `docs/build-log/2026/2026-12-19-01-M1-08.md`
-- **Part / step:** Part B done (checkpointed) → next Part C (Life)
-- **Last completed:** M1-08 Part B — Moments queue/banners, fly-to-HUD rewards, ticking HUD counters, construction rise & pooled billboard FX, UI motion, haptics setting.
-- **Next step:** `/compact`, then Part C (Life) red → green → checkpoint.
+- **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
+- **Task:** —
+- **Part / step:** —
+- **Last completed:** M1-08 — Game feel: audio, moments, effects, life (PR in review; `AR-M1-09.md` ready to send).
+- **Next step:** M1-09 — Era I art into the client and the asset checker.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
