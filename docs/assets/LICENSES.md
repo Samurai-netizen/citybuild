@@ -173,4 +173,80 @@
 | `Art/Resources/Models/common/goat.fbx` | AR-M1-08 | OpenAI Codex (GPT-6), Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output; uses the existing project palette |
 | `Art/Resources/Models/common/dog.fbx` | AR-M1-08 | OpenAI Codex (GPT-6), Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output; uses the existing project palette |
 
+| `Resources/UI/Pictures/chapter_1.png` | AR-M1-04 | ChatGPT image generation (built-in model) | 2026-11-23 | [OpenAI terms](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Pictures/chapter_2.png` | AR-M1-04 | ChatGPT image generation (built-in model) | 2026-11-23 | [OpenAI terms](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Pictures/chapter_3.png` | AR-M1-04 | ChatGPT image generation (built-in model) | 2026-11-23 | [OpenAI terms](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Pictures/chapter_4.png` | AR-M1-04 | ChatGPT image generation (built-in model) | 2026-11-23 | [OpenAI terms](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Pictures/chapter_5.png` | AR-M1-04 | ChatGPT image generation (built-in model) | 2026-11-23 | [OpenAI terms](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Pictures/chapter_6.png` | AR-M1-04 | ChatGPT image generation (built-in model) | 2026-11-23 | [OpenAI terms](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Icons/chronicle.png` | AR-M1-04 | ChatGPT image generation (built-in model) | 2026-11-23 | [OpenAI terms](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Icons/goal_done.png` | AR-M1-04 | ChatGPT image generation (built-in model) | 2026-11-23 | [OpenAI terms](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Icons/goal_open.png` | AR-M1-04 | ChatGPT image generation (built-in model) | 2026-11-23 | [OpenAI terms](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Icons/chapter_lock.png` | AR-M1-04 | ChatGPT image generation (built-in model) | 2026-11-23 | [OpenAI terms](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Icons/reward_deco.png` | AR-M1-04 | ChatGPT image generation (built-in model) | 2026-11-23 | [OpenAI terms](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Icons/reward_story.png` | AR-M1-04 | ChatGPT image generation (built-in model) | 2026-11-23 | [OpenAI terms](https://openai.com/policies/terms-of-use/) |
+| `Art/Resources/Models/era1/quarry_l1.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/quarry_l2.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/quarry_l3.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/stonemason_l1.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/stonemason_l2.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/stonemason_l3.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/farm_l1.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/farm_l2.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/farm_l3.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/windmill_l1.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/windmill_l2.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/windmill_l3.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/bakery_l1.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/bakery_l2.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/bakery_l3.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/town_hall_l1.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/town_hall_l2.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/town_hall_l3.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/house_l3.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; based on Citybuild M0 models and palette |
+| `Art/Resources/Models/era1/woodcutter_l3.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; based on Citybuild M0 models and palette |
+| `Art/Resources/Models/era1/sawmill_l3.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; based on Citybuild M0 models and palette |
+| `Art/Resources/Models/era1/trading_post_l3.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; based on Citybuild M0 models and palette |
+| `Art/Resources/Models/era1/courier_station_l3.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; based on Citybuild M0 models and palette |
+| `Art/Resources/Models/era1/warehouse_l3.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; based on Citybuild M0 models and palette |
+| `Art/Resources/Models/era1/quarry_l1_fill.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/quarry_l2_fill.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/quarry_l3_fill.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/stonemason_l1_fill.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/stonemason_l2_fill.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/stonemason_l3_fill.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/farm_l1_fill.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/farm_l2_fill.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/farm_l3_fill.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/windmill_l1_fill.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/windmill_l2_fill.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/windmill_l3_fill.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/bakery_l1_fill.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/bakery_l2_fill.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/bakery_l3_fill.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/woodcutter_l3_fill.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; based on Citybuild M0 models and palette |
+| `Art/Resources/Models/era1/sawmill_l3_fill.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; based on Citybuild M0 models and palette |
+| `Art/Resources/Models/era1/trading_post_l3_fill.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; based on Citybuild M0 models and palette |
+| `Art/Resources/Models/era1/warehouse_l3_fill.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; based on Citybuild M0 models and palette |
+| `Art/Resources/Models/era1/prop_stone_s.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/prop_stone_m.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/prop_stone_l.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/prop_cut_stone_s.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/prop_cut_stone_m.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/prop_cut_stone_l.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/prop_grain_s.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/prop_grain_m.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/prop_grain_l.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/prop_flour_s.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/prop_flour_m.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/prop_flour_l.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/prop_bread_s.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/prop_bread_m.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/era1/prop_bread_l.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/common/carry_stone.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/common/carry_cut_stone.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/common/carry_grain.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/common/carry_flour.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/common/carry_bread.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+
 Paths are under `client/CityBuilder/Assets/_Project/`.

@@ -21,6 +21,8 @@ namespace CityBuilder.Client.Editor
         private const string _iconsFolder = "Assets/_Project/Resources/UI/Icons/";
         /// <summary>The folder of the UI glyphs of visual v2 (white PNG, 96 px, tinted by USS): the same settings as the icons.</summary>
         private const string _glyphsFolder = "Assets/_Project/Resources/UI/Glyphs/";
+        /// <summary>The folder of the Chronicle chapter pictures (1600 × 900 PNG, AR-M1-04, M1-09).</summary>
+        private const string _picturesFolder = "Assets/_Project/Resources/UI/Pictures/";
         /// <summary>The folder of audio clips (<c>Resources/Audio/</c>, M1-08).</summary>
         private const string _audioFolder = "Assets/_Project/Resources/Audio/";
         /// <summary>The material name every FBX of Era I carries (<c>MATERIAL_NAME</c> in <c>art/blender/lib.py</c>); this is what gets remapped.</summary>
@@ -50,6 +52,16 @@ namespace CityBuilder.Client.Editor
             {
                 importer.textureType = TextureImporterType.Default;
                 importer.alphaIsTransparency = true;
+                importer.filterMode = FilterMode.Bilinear;
+                importer.mipmapEnabled = false;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.isReadable = false;
+                return;
+            }
+
+            if (assetPath.StartsWith(_picturesFolder, System.StringComparison.Ordinal))
+            {
+                importer.textureType = TextureImporterType.Default;
                 importer.filterMode = FilterMode.Bilinear;
                 importer.mipmapEnabled = false;
                 importer.wrapMode = TextureWrapMode.Clamp;

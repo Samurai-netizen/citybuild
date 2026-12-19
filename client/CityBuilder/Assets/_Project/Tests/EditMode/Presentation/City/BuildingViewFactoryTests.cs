@@ -157,12 +157,12 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
         [Test]
         public void Create_ForALevelWithoutAModel_BuildsTheTypesPrimitives_TwentyPercentTallerPerLevel()
         {
-            BuildingView view = _factory.Create(Idle(1, BuildingLooks.House, 0, 0, 3), 1, _parent.transform);
+            BuildingView view = _factory.Create(Idle(1, BuildingLooks.House, 0, 0, 4), 1, _parent.transform);
 
             Assert.That(view.Model, Is.Null);
             Assert.That(view.Look, Is.SameAs(BuildingLooks.Get(BuildingLooks.House, 1)));
             Assert.That(view.PartCount, Is.EqualTo(BuildingLooks.Get(BuildingLooks.House, 1).Parts.Count));
-            Assert.That(view.Body!.localScale.y, Is.EqualTo(1.4f).Within(0.0001f));
+            Assert.That(view.Body!.localScale.y, Is.EqualTo(1.6f).Within(0.0001f));
             Assert.That(view.GetComponentsInChildren<Collider>().Length, Is.EqualTo(0));
             Assert.That(view.StatusAnchor, Is.Null);
         }

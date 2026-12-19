@@ -110,8 +110,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
         [Test]
         public void HeightPermille_IsTheFallbacksRule_AModelIsNeverStretched()
         {
-            Assert.That(BuildingLooks.FindModel(BuildingLooks.House, 1, 3), Is.Null, "no level 3 model, so the primitives and their height rule apply");
-            Assert.That(BuildingLooks.HeightPermille(3, BuildingPhase.Idle), Is.EqualTo(1400));
+            Assert.That(BuildingLooks.FindModel(BuildingLooks.House, 1, 4), Is.Null, "no level 4 model, so the primitives and their height rule apply");
+            Assert.That(BuildingLooks.HeightPermille(4, BuildingPhase.Idle), Is.EqualTo(1600));
         }
 
         /// <summary>A look needs a name and at least one part.</summary>

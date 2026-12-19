@@ -8,8 +8,8 @@
 - **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** —
 - **Part / step:** —
-- **Last completed:** CR-0016-T1 — Town book and compact HUD, in review with CR-0015-T1 on #120. See `docs/build-log/2026/2026-12-19-03-CR-0016-T1.md`.
-- **Next step:** After merge, mark CR-0015, CR-0016 and both tasks Done. M1-09 — Era I art into the client and the asset checker. AR-M1-09 and AR-M1-10 ready.
+- **Last completed:** CR-0016-T1 — Town book and compact HUD, in review with CR-0015-T1 on #120 (merged with M1-09 from `main`, PR #121). See `docs/build-log/2026/2026-12-19-03-CR-0016-T1.md` and `docs/build-log/2026/2026-12-19-02-M1-09.md`.
+- **Next step:** After #120 merges, mark CR-0015, CR-0016 and both tasks Done. Next milestone task: M1-10 — Tutorial and the first session (`AR-M1-10.md` ready).
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with

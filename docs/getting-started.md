@@ -49,6 +49,7 @@ Also only one API can listen on port 8080 (Troubleshooting).
 | What | Command | Since |
 |---|---|---|
 | Docs and process checks | `bash scripts/dev/check-docs.sh` | Day 0 |
+| Validate delivered assets against an asset request and `LICENSES.md` (`core-instructions/27-asset-pipeline.md`) | `bash scripts/dev/check-assets.sh docs/assets/requests/AR-M1-09.md` (tests: `bash scripts/dev/test-check-assets.sh`) | M1-09 |
 | Build the handbook as CI does (fails on broken links, anchors, pages missing from the sidebar) | `bash scripts/dev/docs-site.sh build` (first run installs the pinned packages) | CR-0002-T1 |
 | Preview the handbook while editing (live reload) | `bash scripts/dev/docs-site.sh start` → http://localhost:3000/citybuild/ (published: https://samurai-netizen.github.io/citybuild/) | CR-0002-T1 |
 | Print a task spec | `bash scripts/dev/show-task.sh M0-01` | Day 0 |
