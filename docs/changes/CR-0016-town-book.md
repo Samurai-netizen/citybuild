@@ -40,16 +40,20 @@ the HUD hides too much of the town and the way to close a menu changes from one 
 
 ## Acceptance criteria
 
-- [ ] Review all screens and overlays in Unity. Paper, leather and dyed surfaces show texture at phone scale.
+- [x] Review all screens and overlays in Unity. Paper, leather and dyed surfaces show texture at phone scale.
   Main pages have clear margins, a binding and visible page edges. Keep all existing pictures, fonts, audio and models.
-- [ ] Compare the occupied map header height against CR-0015 in portrait and landscape. It is smaller in each.
+- [x] Compare the occupied map header height against CR-0015 in portrait and landscape. It is smaller in each.
   Check the two-line placeholder in both languages and the adjacent About and Settings controls.
-- [ ] About shows live data, follows language and connection changes, and participates in the shared menu group.
+- [x] About shows live data, follows language and connection changes, and participates in the shared menu group.
   The HUD has no era or online label. The redundant success line never appears, including after reconnect.
-- [ ] Exercise each X and confirm no unintended action. Orders uses the recovered dock height and restores navigation
+- [x] Exercise each X and confirm no unintended action. Orders uses the recovered dock height and restores navigation
   correctly. Verify touch floors, safe areas, scroll reach and map input.
-- [ ] Capture English and Russian at 19.5:9 and 20:9 and their transposes. Check contrast, long names, totals,
+- [x] Capture English and Russian at 19.5:9 and 20:9 and their transposes. Check contrast, long names, totals,
   time changes and clipping. Report any gaps. Run the existing tests and targeted replacements for superseded layout.
+
+In Unity 6000.3.25f1 the HUD measured 64 units on wide phones and 120 on narrow phones. The review used
+bilingual fixture captures, live display changes, 14 actual X controls and layout tests. Some views use separate
+hosts and a plain backdrop. Physical cutouts, simultaneous overlays and touch feel remain device checks.
 
 ## Out of scope
 
@@ -81,7 +85,7 @@ and modifications to existing art. Keep the other M1 feature work separate.
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0016-T1 | Town book, compact HUD and About | O | In progress |
+| CR-0016-T1 | Town book, compact HUD and About | O | In review |
 
 ### CR-0016-T1 — Town book, compact HUD and About [MANUAL]
 
