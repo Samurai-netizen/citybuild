@@ -187,8 +187,8 @@ Status values: `Todo` · `In progress` · `In review` · `Done` · `Blocked` · 
 | M1-04 | B | The Chronicle: goals, chapters, rewards | O PLAN ASSETS | Done |
 | M1-05 | B | Merchant orders and the daily caravan | O PLAN ASSETS | Done |
 | M1-06 | B | Town management: name, move, demolish, decorations, cancel research | O ASSETS | Done |
-| M1-07 | C | Russian localization, UI skin, settings | S ASSETS MANUAL | In review |
-| M1-08 | C | Game feel: audio, animation, effects, life | S ASSETS MANUAL | Todo |
+| M1-07 | C | Russian localization, UI skin, settings | S ASSETS MANUAL | Done |
+| M1-08 | C | Game feel: audio, animation, effects, life | S ASSETS MANUAL | In progress |
 | M1-09 | C | Era I art into the client and the asset checker | S ASSETS MANUAL | Todo |
 | M1-10 | C | Tutorial and the first session | O PLAN ASSETS MANUAL | Todo |
 | M1-11 | C | Notifications and return hooks | S MANUAL | Todo |
