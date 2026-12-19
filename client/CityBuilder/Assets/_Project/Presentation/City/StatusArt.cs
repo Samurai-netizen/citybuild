@@ -9,12 +9,12 @@ namespace CityBuilder.Client.Presentation.City
     /// <summary>
     /// The pictures every building's status shares (M0-50), made once for a <see cref="CityView"/> and destroyed with it: one work strip mesh for each
     /// fill step (so showing a different progress swaps a reference and allocates nothing), one store gauge mesh for each filled segment
-    /// (CR-0008 D25), the materials of the ring and the pips, an outlined tick, a one-pixel square, and one sprite for each icon texture that a bubble has shown. Everything is drawn with the render
+    /// (CR-0008 D25), the materials of the strip and the pips, an outlined tick, a one-pixel square, and one sprite for each icon texture that a bubble has shown. Everything is drawn with the render
     /// pipeline's default sprite material, so no shader is looked up by name (a lookup could be stripped from a device build). Display only.
     /// </summary>
     public sealed class StatusArt
     {
-        /// <summary>How many steps the ring is drawn in; a progress is shown to the nearest lower step.</summary>
+        /// <summary>How many steps the strip is drawn in; a progress is shown to the nearest lower step.</summary>
         public const int RingSteps = 32;
 
         /// <summary>How many separate marks show the fullness of a store.</summary>
@@ -32,16 +32,16 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>Resolution of the outlined worker tick.</summary>
         private const int TickPixels = 64;
 
-        /// <summary>The colour of the part of the ring that is not done yet.</summary>
+        /// <summary>The colour of the part of the strip that is not done yet.</summary>
         public static readonly Color TrackColor = new Color(0.05f, 0.05f, 0.07f, 0.55f);
 
-        /// <summary>The colour of the ring while a building is built.</summary>
+        /// <summary>The colour of the strip while a building is built.</summary>
         public static readonly Color ConstructingColor = new Color(0.96f, 0.76f, 0.26f);
 
-        /// <summary>The colour of the ring while a building is upgraded.</summary>
+        /// <summary>The colour of the strip while a building is upgraded.</summary>
         public static readonly Color UpgradingColor = new Color(0.36f, 0.66f, 0.96f);
 
-        /// <summary>The colour of the ring while a building produces.</summary>
+        /// <summary>The colour of the strip while a building produces.</summary>
         public static readonly Color ProducingColor = new Color(0.46f, 0.82f, 0.36f);
 
         /// <summary>The colour of the store gauge while the store is filling up (more than 75 % full).</summary>
@@ -80,7 +80,7 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The sprite of each icon texture shown so far.</summary>
         private readonly Dictionary<Texture2D, Sprite> _iconSprites = new Dictionary<Texture2D, Sprite>();
 
-        /// <summary>The fill materials by ring kind, in the order of <see cref="StatusRingKind"/> (the first is unused).</summary>
+        /// <summary>The fill materials by strip kind, in the order of <see cref="StatusRingKind"/> (the first is unused).</summary>
         private readonly Material[] _fillMaterials = new Material[5];
 
         /// <summary>Whether <see cref="Destroy"/> has run.</summary>
@@ -105,7 +105,7 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The material of the store gauge's filled segments once a good is at its limit.</summary>
         public Material GaugeFullMaterial { get; }
 
-        /// <summary>The material of the ring's track (the part not done yet).</summary>
+        /// <summary>The material of the strip's track (the part not done yet).</summary>
         public Material TrackMaterial { get; }
 
         /// <summary>A white tick of 1 unit across with a dark edge, for the pips.</summary>
@@ -114,7 +114,7 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>A white square of 1 unit, to be stretched and tinted (the strike across a missing input).</summary>
         public Sprite Square { get; }
 
-        /// <summary>The step a progress is drawn at: its permille scaled to <see cref="RingSteps"/>, rounded down, so only a finished job shows a full ring.</summary>
+        /// <summary>The step a progress is drawn at: its permille scaled to <see cref="RingSteps"/>, rounded down, so only a finished job shows a full strip.</summary>
         /// <param name="progressPermille">The progress, 0 to 1000; values outside are brought into it.</param>
         /// <returns>0 to <see cref="RingSteps"/>.</returns>
         public static int StepOf(int progressPermille)
@@ -130,16 +130,16 @@ namespace CityBuilder.Client.Presentation.City
             return Math.Max(0, Math.Min(GaugeSegments, (int)((long)Math.Max(0, permille) * GaugeSegments / 1000)));
         }
 
-        /// <summary>The mesh of the store gauge with its first <paramref name="filled"/> segments, clockwise from the top.</summary>
+        /// <summary>The mesh of the store gauge with its first <paramref name="filled"/> segments, from the left.</summary>
         /// <param name="filled">0 to <see cref="GaugeSegments"/>.</param>
         public Mesh GaugeMesh(int filled) => _gaugeMeshes[filled];
 
-        /// <summary>The mesh of a ring filled to <paramref name="step"/> steps, clockwise from the top.</summary>
+        /// <summary>The mesh of a strip filled to <paramref name="step"/> steps, from the left.</summary>
         /// <param name="step">0 (empty) to <see cref="RingSteps"/> (whole).</param>
         public Mesh RingMesh(int step) => _ringMeshes[step];
 
-        /// <summary>The material the filled part of a ring of <paramref name="kind"/> is drawn with.</summary>
-        /// <param name="kind">A ring kind other than <see cref="StatusRingKind.None"/>.</param>
+        /// <summary>The material the filled part of a strip of <paramref name="kind"/> is drawn with.</summary>
+        /// <param name="kind">A strip kind other than <see cref="StatusRingKind.None"/>.</param>
         public Material FillMaterial(StatusRingKind kind) => _fillMaterials[(int)kind];
 
         /// <summary>The colour of the rim of a bubble: amber for no workers, red for a missing input, blue for full storage.</summary>
@@ -175,7 +175,7 @@ namespace CityBuilder.Client.Presentation.City
             return sprite;
         }
 
-        /// <summary>A new renderer material of the default sprite look in <paramref name="color"/>; for the one a mesh ring is drawn with. Owned by the art.</summary>
+        /// <summary>A new renderer material of the default sprite look in <paramref name="color"/>; for the one a mesh strip is drawn with. Owned by the art.</summary>
         public Material Tint(Color color)
         {
             var material = new Material(_spriteMaterial) { color = color };
