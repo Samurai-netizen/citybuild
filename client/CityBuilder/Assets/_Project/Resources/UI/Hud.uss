@@ -45,7 +45,7 @@
 
 .hud-chip-icon {
   margin: 0 0 0 -6px;
-  border-radius: 20px;
+  border-radius: 0;
   background-color: var(--c-wood);
   color: var(--c-hud-text);
   font-size: var(--font-lg);

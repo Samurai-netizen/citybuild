@@ -14,13 +14,16 @@ namespace CityBuilder.Client.Presentation.Build
     /// <summary>
     /// The build menu on the screen (M0-45): a thin component over a <see cref="BuildMenuModel"/>. It loads <c>UI/BuildMenu</c> and one
     /// <c>UI/BuildCard</c> per building type from <c>Resources</c>, writes the texts of the model's cards into the labels by name, puts the type's picture on each card, and keeps
-    /// them current when the model's cards or selection change. A "Build" button opens and closes the sheet of cards. A tap on a card goes to
+    /// them current when the model's cards or selection change. A "Build" button opens and closes the sheet of cards. Place goes to
     /// <see cref="BuildMenuModel.TryToggle"/>; a locked card is disabled and ignores it. Nothing here decides anything or calls the server.
     /// <c>GameRoot</c> creates it once the start has connected, with <see cref="Create"/>.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class BuildMenu : MonoBehaviour
     {
+        /// <summary>Local browsing independent of the command state.</summary>
+        private LedgerIndex _ledger = null!;
+
         /// <summary>The menu layout (UXML), loaded by name from <c>Assets/_Project/Resources</c>.</summary>
         private const string LayoutPath = "UI/BuildMenu";
 
@@ -293,6 +296,7 @@ namespace CityBuilder.Client.Presentation.Build
 
             if (_toggle != null)
             {
+                _toggle.EnableInClassList("dock-current", open);
                 _toggle.text = open ? Loc.Get("common.close") : Loc.Get("build.title");
             }
 
@@ -364,6 +368,7 @@ namespace CityBuilder.Client.Presentation.Build
                 return;
             }
 
+            _ledger = new LedgerIndex(root.Q<ScrollView>("ledger-index"), cards);
             _toggle.clicked += () => SetOpen(!IsOpen);
             UiRoot.HideInDock(_toggle, IsDockHidden);
             if (_roads != null)
@@ -386,10 +391,11 @@ namespace CityBuilder.Client.Presentation.Build
             {
                 BuildingTypeId typeId = model.Cards[index].TypeId;
                 CardElements card = MakeCard(cardLayout, typeId);
-                cards.Add(card.Root);
+                _ledger.Add(typeId.Value, card.Root, UiIcons.ForBuilding(typeId));
                 _cards.Add(card);
             }
 
+            _ledger.Finish();
             UxmlLocalizer.Apply(root);
             model.CardsChanged += RefreshCards;
             model.SelectionChanged += RefreshSelection;
@@ -410,6 +416,7 @@ namespace CityBuilder.Client.Presentation.Build
                 return;
             }
 
+            UiKit.SetShown(Root!.Q<ScrollView>("ledger-index"), !ShowsDecorations);
             UiKit.SetShown(_buildingCards, !ShowsDecorations);
             UiKit.SetShown(_decorationCards, ShowsDecorations && _tab != null && _tab.Entries.Count > 0);
             UiKit.SetShown(_decorationsEmpty, ShowsDecorations && (_tab == null || _tab.Entries.Count == 0));
@@ -455,7 +462,7 @@ namespace CityBuilder.Client.Presentation.Build
             root.EnableInClassList(LockedClass, !entry.CanPlace);
             root.SetEnabled(entry.CanPlace);
             DecorationId id = entry.Id;
-            root.AddManipulator(new Clickable(() => PressDecoration(id)));
+            root.Q<Button>("card-place").clicked += () => PressDecoration(id);
             return clone;
         }
 
@@ -481,7 +488,7 @@ namespace CityBuilder.Client.Presentation.Build
             Texture2D? icon = UiIcons.ForBuilding(typeId);
             UiIcons.Show(card.Icon, icon);
             card.Icon.style.display = icon == null ? DisplayStyle.None : DisplayStyle.Flex;
-            root.AddManipulator(new Clickable(() => Tap(typeId)));
+            root.Q<Button>("card-place").clicked += () => Tap(typeId);
             return card;
         }
 
@@ -497,6 +504,7 @@ namespace CityBuilder.Client.Presentation.Build
             {
                 BuildCardModel model = _model.Cards[index];
                 CardElements card = _cards[index];
+                _ledger.Write(index, model.Name, model.IsLocked ? model.LockText : model.CostText, !model.IsLocked && model.HintText.Length == 0);
                 card.Name.text = model.Name;
                 card.Cost.text = model.CostText;
                 card.Time.text = model.BuildTimeText;

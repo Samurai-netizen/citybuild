@@ -41,7 +41,7 @@ Additions for Era I (M1):
 - **Decorations:** one tile, ≤ 1,500 triangles, lower than a Cottage, open enough that walkers can be seen behind them.
 
 ## UI
-The UI is built in code from UI Toolkit (layout, colours, rounded corners and borders are the coder's work, `27`). Assets are its icons,
+The UI is built in code from UI Toolkit (layout, colours, straight edges and borders are the coder's work, `27`). Assets are its icons,
 a few 9-slice panels and the fonts.
 
 | Role | Colour | Role | Colour |
@@ -53,8 +53,7 @@ a few 9-slice panels and the fonts.
 | HUD (dark glass) | `#301F12` at 88 % | Cream (text on dark) | `#FFF6E3` |
 
 The client's USS variables (`--c-*` in `client/CityBuilder/Assets/_Project/Resources/UI/*.uss`) are the source of these values.
-- **Shapes:** rounded rectangles (corner 12–16 px at 1080 px width), thick wooden or gold edges, soft drop shadows; no glass, neon or
-  flat-material looks. Touch targets 40 dp for a button, 32 dp for a compact one in a card or a row, 48 dp for the one main action of a dialog or a screen, never smaller than 32 (CR-0014); a 9-slice
+- **Shapes (CR-0015)** Square edges, ruled rows, a dark timber spine and a brass selection mark. Preserve the legacy skin files. Touch targets 40 dp for a button, 32 dp for a compact one in a card or a row, 48 dp for the one main action of a dialog or a screen, never smaller than 32 (CR-0014); a 9-slice
   button is drawn for both heights. The pieces a skin dresses are the UI kit's (`docs/how-to/ui-kit.md`).
 - **Icons:** a small 3D object rendered from the same 3/4 view and palette as the models, flat-shaded, no outline, transparent
   background, 256 × 256 PNG, the object filling about 80 % with an even margin (the 25 M0 icons in
@@ -62,9 +61,7 @@ The client's USS variables (`--c-*` in `client/CityBuilder/Assets/_Project/Resou
   `item_<id>`, `bld_<id>`, `res_<id>`, `deco_<id>`, `road_<kind>`, or a plain word for a HUD icon.
 - **9-slice panels:** PNG at 2× (for 1080 px wide screens), borders given in the request in pixels; the middle stretches, so it is
   plain colour or a texture that stretches without showing it.
-- **Fonts:** body text Nunito (Bold, ExtraBold), which has Cyrillic. The heading font Fredoka has **no Cyrillic**: Russian headings
-  use Nunito ExtraBold until a rounded display font with full Cyrillic and an open licence (SIL OFL) arrives through an asset request
-  (a third-party font is a G-Dependency: the owner approves it and `LICENSES.md` records it). Never a font without Cyrillic.
+- **Fonts** Pogost Display for headings and figures, Nunito for copy. Both cover Cyrillic.
 
 ## Portraits and illustrations
 - **Advisors and merchants** (names in `32`): a head-and-shoulders bust, three-quarter view facing the screen's centre, in the 3D

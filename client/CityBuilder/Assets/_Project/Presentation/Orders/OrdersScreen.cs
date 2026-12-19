@@ -21,6 +21,9 @@ namespace CityBuilder.Client.Presentation.Orders
     /// </summary>
     public sealed class OrdersScreen : MonoBehaviour
     {
+        /// <summary>Local browsing independent of the command state.</summary>
+        private LedgerIndex _ledger = null!;
+
         /// <summary>The shared panel settings under <c>Resources</c>.</summary>
         private const string PanelSettingsPath = "UI/PanelSettings";
 
@@ -63,10 +66,10 @@ namespace CityBuilder.Client.Presentation.Orders
         /// <summary>The name of the next caravan's countdown.</summary>
         public const string NextCaravanName = "orders-next-caravan";
 
-        /// <summary>The name of the scroll view the row of cards scrolls sideways in.</summary>
+        /// <summary>The name of the scroll view that holds the selected order.</summary>
         public const string CardsName = "orders-cards";
 
-        /// <summary>The name of the row of cards inside the scroll view, which is scaled down when the sheet is lower than a card.</summary>
+        /// <summary>The name of the container with one visible order at a time.</summary>
         public const string RowName = "orders-row";
 
         /// <summary>The name of the sheet's close button.</summary>
@@ -242,6 +245,7 @@ namespace CityBuilder.Client.Presentation.Orders
             if (_elements != null)
             {
                 UiKit.SetShown(_elements.Panel, open);
+                _elements.Toggle.EnableInClassList("dock-current", open);
                 _elements.Toggle.text = open ? CloseText : ToggleText;
             }
 
@@ -337,22 +341,11 @@ namespace CityBuilder.Client.Presentation.Orders
             elements.Toggle.clicked += () => SetOpen(!IsOpen);
             elements.Close.clicked += () => SetOpen(false);
             root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
-            elements.Scroll.RegisterCallback<GeometryChangedEvent>(_ => FitCards(elements));
-            elements.Row.RegisterCallback<GeometryChangedEvent>(_ => FitCards(elements));
+            _ledger = new LedgerIndex(root.Q<ScrollView>("ledger-index"), elements.Scroll, elements.Row);
             UxmlLocalizer.Apply(root);
             SetOpen(IsOpen);
             SetDockHidden(IsDockHidden);
             Refresh();
-        }
-
-        /// <summary>
-        /// Scales the row of cards down until it fits the scroll view's height (owner directive OD-17, as the research cards): the cards scroll
-        /// sideways only, so a sheet lower than a card, as on a landscape phone, gets smaller cards instead of parts that cross the cards' edges.
-        /// The row is as tall as its tallest card (<c>align-self: flex-start</c>), so its own height is what the cards need.
-        /// </summary>
-        private static void FitCards(Elements e)
-        {
-            ScaleToFit.Height(e.Row, e.Row.layout.size, e.Scroll.contentViewport.layout.height);
         }
 
         /// <summary>The card at <paramref name="index"/> of the model (slots, then the caravan), or null.</summary>
@@ -383,6 +376,7 @@ namespace CityBuilder.Client.Presentation.Orders
             }
 
             e.Title.text = TitleText;
+            e.Toggle.EnableInClassList("dock-current", IsOpen);
             e.Toggle.text = IsOpen ? CloseText : ToggleText;
             SetLine(e.Badge, model.ReadyCount > 0 ? model.ReadyCount.ToString(CultureInfo.InvariantCulture) : string.Empty);
             e.Closed.text = model.ClosedText;
@@ -401,6 +395,9 @@ namespace CityBuilder.Client.Presentation.Orders
                 if (card != null)
                 {
                     Write(_cards[index], card);
+                    _ledger.Write(index, card.IsEmpty ? card.RefillText : card.MerchantName,
+                        card.IsEmpty ? string.Empty : card.PriceText + (card.FulfilEnabled ? " · " + Loc.Get("inspector.status.ready") : string.Empty),
+                        card.FulfilEnabled);
                 }
             }
         }
@@ -425,15 +422,19 @@ namespace CityBuilder.Client.Presentation.Orders
         /// <summary>Empties the row and makes one card element per slot and one for the caravan.</summary>
         private void Build(Elements e, OrderBoardModel model)
         {
-            e.Row.Clear();
+            _ledger.Clear();
             _cards.Clear();
             int count = model.Slots.Count + (model.Caravan == null ? 0 : 1);
             for (int index = 0; index < count; index++)
             {
                 CardElements card = MakeCard(index, CardAt(index)!);
-                e.Row.Add(card.Root);
+                OrderCardModel order = CardAt(index)!;
+                string key = $"{order.Slot}:{order.Number}";
+                _ledger.Add(key, card.Root, Portrait(order.MerchantId));
                 _cards.Add(card);
             }
+
+            _ledger.Finish();
         }
 
         /// <summary>Clones the card layout for the card at <paramref name="index"/>, with one line per good, and hooks its buttons.</summary>
@@ -478,7 +479,7 @@ namespace CityBuilder.Client.Presentation.Orders
             return card;
         }
 
-        /// <summary>Shows the merchant's portrait, or the initials on a circle whose colour follows the merchant id.</summary>
+        /// <summary>Shows the merchant's portrait, or the initials on a tile whose colour follows the merchant id.</summary>
         private void ShowPortrait(CardElements card, OrderCardModel model)
         {
             Texture2D? picture = Portrait(model.MerchantId);
@@ -535,6 +536,7 @@ namespace CityBuilder.Client.Presentation.Orders
             {
                 OrderGoodModel line = model.Goods[good];
                 card.GoodNames[good].text = line.Name;
+                card.GoodSends[good].text = SendText;
                 card.GoodAmounts[good].text = line.AmountText;
                 card.GoodRows[good].EnableInClassList("goods-row--short", line.IsShort);
                 card.GoodSends[good].style.display = line.CanSendGoods ? DisplayStyle.Flex : DisplayStyle.None;

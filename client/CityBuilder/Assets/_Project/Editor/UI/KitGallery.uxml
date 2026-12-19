@@ -13,6 +13,9 @@
         <ui:AttributeOverrides element-name="kit-title" text="UI kit (sheet header)" />
       </ui:Instance>
 
+      <ui:Label class="t-caps" text="TOWN REGISTER" />
+      <ui:Button class="btn ledger-entry ledger-current"><ui:Label class="t-body" text="Sawmill · Лесопилка" /></ui:Button>
+      <ui:Button class="btn ledger-entry ledger-ready"><ui:Label class="t-body" text="Trading Post · Торговый двор" /></ui:Button>
       <ui:Label class="t-caps" text="BUTTON SIZES: SMALL 32, MEDIUM 40, LARGE 48" />
       <ui:VisualElement style="flex-direction: row; flex-wrap: wrap; align-items: flex-end; margin: 4px 0;">
         <ui:Button class="btn btn--sm btn--primary" text="Small" style="margin: 0 8px 8px 0;" />

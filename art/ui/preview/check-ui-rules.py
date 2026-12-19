@@ -275,8 +275,11 @@ for n in ("Hud.uxml", "HudChip.uxml", "Toasts.uxml"):
     for tag in re.findall(r"<ui:\w+\b[^>]*>", layout(n)):
         if "picking-mode" not in tag and not tag.startswith(("<ui:UXML", "<ui:Template")):
             fail(f"{n}: an element of the HUD takes the pointer: {tag}")
-if re.search(r'name="research-scroll"[^>]*mode="Horizontal"', read("Research.uxml")) is None:
-    fail("the research cards do not scroll sideways")
+# Both panes in each town register scroll vertically, including when stacked in portrait.
+for screen, detail in [("BuildMenu", "build-cards"), ("Research", "research-scroll"), ("Orders", "orders-cards")]:
+    for pane in ("ledger-index", detail):
+        if re.search(rf'name="{pane}"[^>]*mode="Vertical"', read(screen + ".uxml")) is None:
+            fail(f"{screen}: the {pane} pane must scroll vertically")
 for n in files(".uss"):
     if re.search(r":(first|last|nth)-child|\bgap\s*:", no_comments(read(n))):
         fail(f"{n} uses a selector or property UI Toolkit does not have (:first-child, :last-child, :nth-child, gap)")

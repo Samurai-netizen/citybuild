@@ -20,6 +20,14 @@ To see the whole kit: the Unity menu **CityBuilder → UI kit gallery** (Editor 
 
 A screen that the player opens and closes also joins the `MenuGroup` (OD-16, [add-ui-screen.md](add-ui-screen.md) → Checklist).
 
+### Town registers
+
+Build, Research and Orders put a `ledger-index` and a `ledger-detail` inside a `ledger-spread`.
+Both are vertical scroll views. Landscape puts the selected record beside the index. Portrait puts it below.
+Pass the two views to `LedgerIndex`. Call `Add` with stable keys, `Finish` after rebuilding and `Write` for changing
+summaries. The active line has a brass edge, a dark fill and light type. Browsing never sends a command.
+Keep each command on a visible button in the selected record.
+
 ## 2. Sizes
 One panel unit is about one dp on a phone (M0-59).
 
@@ -31,7 +39,7 @@ One panel unit is about one dp on a phone (M0-59).
 | `--sp-1` … `--sp-4` | 4, 8, 12, 16 | gaps and padding; two tappable things sit at least `--sp-2` apart |
 | `--icon-sm`, `--icon-md`, `--icon-lg`, `--icon-xl` | 16, 24, 40, 72 | an icon in text, in a row or on a button, on a card or a HUD chip, in a panel's header (`icon-sm` … `icon-xl`) |
 | `--row-height` | 32 | a goods row |
-| `--card-width` | 184 | a card in a row of cards |
+| `--card-width` | 184 | legacy width token, records now fill their pane |
 | `--bar-width`, `--dialog-width` | 360, 400 | an action bar, a dialog (both shrink to the screen) |
 | `--wide-width`, `--side-width` | 1080, 460 | the widest a panel in the middle (the inspector) or down the side (the route editor) grows |
 | `--chip-width`, `--chip-min-width` | 260, 112 | the widest a chip over the map grows (the Chronicle tracker); the least an item chip keeps (the HUD) |
@@ -43,10 +51,10 @@ One panel unit is about one dp on a phone (M0-59).
 ## 3. The pieces
 | Piece | Classes or template | Notes |
 |---|---|---|
-| Button | `btn` + a role + an optional size | Roles: `btn--primary` (green, the main action), `btn--secondary` (wood, a second action), `btn--quiet` (cream, Cancel and Close), `btn--gold` (research, the era, a paid action), `btn--danger` (red, remove). Sizes: see **Button size** below; `btn--round` with `glyph glyph-close` (a 32 circle), `btn--dock`; `btn--picture` a compact button with a picture left of its word (the screen names the picture: Fulfil, Dismiss) |
+| Button | `btn` + a role + an optional size | Roles: `btn--primary` (green, the main action), `btn--secondary` (wood, a second action), `btn--quiet` (cream, Cancel and Close), `btn--gold` (research, the era, a paid action), `btn--danger` (red, remove). Sizes: see **Button size** below; `btn--round` with `glyph glyph-close` (a 32-unit square, retaining its original class name), `btn--dock`; `btn--picture` a compact button with a picture left of its word (the screen names the picture: Fulfil, Dismiss) |
 | Text | `t-title`, `t-heading`, `t-body`, `t-small`, `t-note` (a warning), `t-error` (why an action is refused, the last error), `t-caps`, `t-number`; `ribbon` | Pogost Display Bold (`font_display.ttf`, full Cyrillic, AR-M1-07) for titles, buttons and numbers; Nunito (`Nunito-Bold.ttf`, `Nunito-ExtraBold.ttf`) for body text |
-| Surfaces | `sheet`, `panel-parchment` (`panel-parchment--alert`: a red left edge, a warning banner), `panel-wood`, `box`, `box--light`, `chip-dark`, `scrim`, `divider`, `seal` | AR-M1-07 9-slice medieval skin (`Resources/UI/Skin/`, `-unity-slice-scale: 0.5px`) and cream glyphs (`Resources/UI/Icons/glyph_*.png`); parchment for panels, wood for HUD/tray, red wax `seal` for moments |
-| Tabs | `tab`, `tab--active` | AR-M1-07 9-slice tabs (`skin_tab_off`, `skin_tab_on` joined to panel below) |
+| Surfaces | `sheet`, `panel-parchment` (`panel-parchment--alert`: a red left edge, a warning banner), `panel-wood`, `box`, `box--light`, `chip-dark`, `scrim`, `divider`, `seal` | Straight USS edges and cream glyphs (`Resources/UI/Icons/glyph_*.png`); parchment for panels, wood for HUD/tray, red wax `seal` for moments |
+| Tabs | `tab`, `tab--active` | Timber with a brass active face |
 | Sheet header | template `SheetHeader`: `kit-title`, `kit-close` | One header for every sheet |
 | Card | `card`, `card--active` (going on now), `card--ready` (can be acted on now), `card--done` (finished), `card--locked`, `card__head`, `card__actions` | Orders, buildings to build, research, goals |
 | Goods row | template `GoodsRow`: `kit-icon`, `kit-name`, `kit-amount`; `goods-row--short` | An order's goods, a store, a cost |

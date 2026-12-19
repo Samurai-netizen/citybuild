@@ -1,88 +1,30 @@
-/* The build menu (M0-45; visual v2, CR-0008-T2): the green Build button at the bottom left, with the builders' picture, and above it a
-   parchment sheet with a title and a sideways row of cards. The kit (CR-0014-T2) draws the layer, the sheet header, the cards and their
-   picture; this file says where they sit and lays out a card's lines, with sizes from Common.uss. */
+/* BuildMenu register and selected record. The index stacks above the detail pane on a phone in portrait. */
 .build-root {
-  flex-direction: column;
   justify-content: flex-end;
   align-items: flex-start;
 }
-
+.build-panel {
+  align-self: stretch;
+  flex-grow: 1;
+  flex-basis: 0;
+  min-height: 0;
+  margin-top: var(--hud-height);
+  margin-bottom: var(--sp-2);
+}
 .build-toggle {
   width: var(--dock-width);
   background-image: url("Icons/builders.png");
 }
-
-.build-panel {
-  align-self: stretch;
-  margin-bottom: var(--sp-2);
-}
-
-.build-card {
-  flex-shrink: 0;
-  margin: 0 var(--sp-2) var(--sp-1) 0;
-}
-
-.build-card:disabled {
-  opacity: 0.85;
-}
-
-.card-icon {
-  align-self: center;
-}
-
-.card--locked .card-icon {
-  opacity: 0.55;
-}
-
-.card-name {
-  flex-shrink: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.card-costs {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-top: var(--sp-1);
-}
-
-/* The cost: the kit's plain pill. */
-.card-cost {
-  flex-shrink: 1;
-  margin: 0 var(--sp-2) var(--sp-1) 0;
-  white-space: normal;
-}
-
-/* The time and the lock carry their glyph at the left, at a line's icon size. */
-.card-time,
-.card-lock {
-  padding-left: var(--icon-sm);
-  background-size: 13px 13px;
-  background-repeat: no-repeat no-repeat;
-  background-position-x: left 0px;
-  background-position-y: center;
-}
-
-.card-time {
-  -unity-background-image-tint-color: var(--c-ink-soft);
-}
-
-.card-lock {
-  margin-top: var(--sp-1);
-  -unity-background-image-tint-color: var(--c-stop-ink);
-}
-
-.card-line {
-  margin-top: var(--sp-1);
-}
-
-.card-recipe {
-  -unity-font-definition: url("Fonts/Nunito-ExtraBold.ttf");
-  color: var(--c-go-ink);
-}
-
-.card-hint {
-  margin-top: var(--sp-1);
-}
+.build-tools { flex-direction: row; flex-wrap: wrap; border-width: 0; padding-bottom: 0; margin-bottom: 0; }
+.build-tools > .btn { flex-grow: 1; margin-right: var(--sp-2); margin-bottom: var(--sp-2); }
+.card-name { flex-shrink: 1; margin-left: var(--sp-3); white-space: normal; }
+.card-costs { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: var(--sp-2); }
+.card-cost { margin-right: var(--sp-3); white-space: normal; }
+.card-line, .card-lock, .card-hint { margin-top: var(--sp-2); }
+.card-recipe { color: var(--c-go-ink); }
+.card-lock, .card-time { background-image: none; }
+.build-card:disabled { opacity: 1; }
+.build-tools > .btn { flex-basis: 0; }
+.build-panel .card__head { margin-bottom: 0; }
+.build-card .card-icon { width: var(--touch-lg); height: var(--touch-lg); }
+.build-tools .btn { white-space: normal; }

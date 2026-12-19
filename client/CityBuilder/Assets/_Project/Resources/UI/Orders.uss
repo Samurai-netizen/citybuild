@@ -1,85 +1,30 @@
-/* The order board (M1-05): the gold Orders button at the right of the dock with the kit's badge on its corner counting the cards ready to
-   fulfil, and a parchment sheet under the HUD with a sideways row of the kit's cards (the three slots, then the caravan as the active card;
-   an empty slot is a locked card that shows only its countdown): a portrait or initials on a coloured circle, the goods as the kit's goods
-   rows (a short good in red with a compact Send button), the price, Fulfil and Dismiss, and the note. OrdersScreen scales the row down when
-   the sheet is lower than a card (OD-17). The kit (CR-0014-T2) draws the sheet header, the card, the rows, the buttons and the badge; this
-   file says where they sit, and names the pictures and the merchants' placeholder colours, with sizes from Common.uss. */
+/* Orders register and selected record. The index stacks above the detail pane on a phone in portrait. */
 .orders-root {
-  flex-direction: column;
   justify-content: flex-end;
   align-items: flex-end;
 }
-
 .orders-panel {
   align-self: stretch;
   flex-grow: 1;
+  flex-basis: 0;
+  min-height: 0;
   margin-top: var(--hud-height);
   margin-bottom: var(--sp-2);
-  padding: var(--sp-2) var(--sp-3) var(--sp-2);
 }
-
-/* Portrait: a sheet as tall as its cards, just above the dock, instead of empty parchment down to it. */
-.portrait .orders-panel {
-  flex-grow: 0;
-}
-
-.portrait .orders-cards {
-  flex-grow: 0;
-}
-
-/* The caravan icon of AR-M1-05 beside the next caravan's countdown, under the title. */
-.orders-next-caravan {
-  min-height: var(--icon-sm);
-  padding-left: 20px;
-  background-image: url("Icons/caravan.png");
-  background-size: 16px 16px;
-  background-repeat: no-repeat no-repeat;
-  background-position-x: left 0px;
-  background-position-y: center;
-  -unity-text-align: middle-left;
-}
-
-.orders-cards {
-  flex-grow: 1;
-  margin-top: var(--sp-1);
-}
-
-/* The thin scrollbar lies over the bottom edge, so it takes no height from the cards. */
-.orders-cards .unity-scroll-view__horizontal-scroller {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  margin-top: 0;
-}
-
-/* As tall as its tallest card, not the sheet: OrdersScreen measures it to scale it down. */
-.orders-row {
-  flex-direction: row;
-  flex-shrink: 0;
-  align-self: flex-start;
-  align-items: stretch;
-}
-
 .orders-toggle {
   width: var(--dock-width);
   background-image: url("Icons/orders.png");
 }
-
-.orders-card {
-  flex-shrink: 0;
-  margin-right: var(--sp-2);
-  flex-direction: column;
-}
-
+.portrait .orders-panel { flex-grow: 1; }
+.orders-row { flex-shrink: 0; }
 .orders-card--empty {
   justify-content: center;
 }
 
-/* The merchant's circle (icon-lg): a placeholder colour per merchant until a portrait is there. */
+/* The merchant's stamp (icon-lg): a placeholder colour per merchant until a portrait is there. */
 .orders-card-portrait {
   margin-right: var(--sp-2);
-  border-radius: 20px;
+  border-radius: 0;
   background-color: var(--c-info);
   justify-content: center;
 }
@@ -119,7 +64,7 @@
   flex-shrink: 1;
   -unity-font-definition: url("Fonts/Nunito-ExtraBold.ttf");
   color: var(--c-ink);
-  font-size: var(--font-sm);
+  font-size: var(--font-lg);
   white-space: normal;
 }
 
@@ -130,7 +75,7 @@
 /* The compact Send button at the end of a short good's row. */
 .orders-good-send {
   flex-shrink: 0;
-  margin-left: var(--sp-1);
+  margin-left: var(--sp-2);
 }
 
 .orders-card-price {
@@ -164,3 +109,8 @@
 .orders-card-note--busy {
   color: var(--c-ink-soft);
 }
+
+/* Keep the action words intact when the text engine rounds fractional glyph advances. */
+.orders-card .btn { white-space: nowrap; flex-shrink: 0; }
+.orders-card .card__actions { flex-wrap: wrap; }
+.orders-card .goods-row__amount { flex-shrink: 0; min-width: var(--icon-xl); -unity-text-align: middle-right; }

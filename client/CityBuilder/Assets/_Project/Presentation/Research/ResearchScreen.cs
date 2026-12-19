@@ -14,7 +14,7 @@ namespace CityBuilder.Client.Presentation.Research
 {
     /// <summary>
     /// The research screen on the screen (M0-52): a thin component over a <see cref="ResearchScreenModel"/>. It loads <c>UI/Research</c> and
-    /// <c>UI/ResearchNode</c> from <c>Resources</c>, makes one node element per node of the era and puts them in one row of cards in the model's order (prerequisites first; the MVP's tree is a plain list, and the model still works out each node's depth for the tree of later eras), writes the
+    /// <c>UI/ResearchNode</c> from <c>Resources</c>, makes one node element per node of the era and indents the index by prerequisite depth, writes the
     /// model's words into the elements by name, fills the kit's gold progress bar of the running node, and enables each Finance button by what the model
     /// allows. A press on Finance only raises <see cref="FinanceRequested"/> with the node's id: what is sent, and when, is the flow's, and
     /// nothing here decides or calls the server. A button at the bottom left opens and closes the panel; opening it raises
@@ -24,6 +24,9 @@ namespace CityBuilder.Client.Presentation.Research
     [DisallowMultipleComponent]
     public sealed class ResearchScreen : MonoBehaviour
     {
+        /// <summary>Local browsing independent of the command state.</summary>
+        private LedgerIndex _ledger = null!;
+
         /// <summary>The screen layout (UXML), loaded by name from <c>Assets/_Project/Resources</c>.</summary>
         private const string LayoutPath = "UI/Research";
 
@@ -63,7 +66,7 @@ namespace CityBuilder.Client.Presentation.Research
         /// <summary>The name of the Cancel research button, shown while a research runs (M1-06).</summary>
         public const string CancelName = "research-cancel";
 
-        /// <summary>The name of the scroll view the cards scroll sideways in; the row of cards is scaled to fit its height (owner directive OD-17, M0-59).</summary>
+        /// <summary>The selected discovery scrolls vertically within this pane.</summary>
         public const string ScrollName = "research-scroll";
 
         /// <summary>The name of the root element of one node in <c>ResearchNode.uxml</c>.</summary>
@@ -219,6 +222,7 @@ namespace CityBuilder.Client.Presentation.Research
             if (e != null)
             {
                 e.Panel.EnableInClassList(HiddenClass, !open);
+                e.Toggle.EnableInClassList("dock-current", open);
                 e.Toggle.text = open ? Loc.Get("common.close") : Loc.Get("research.title");
             }
 
@@ -319,32 +323,10 @@ namespace CityBuilder.Client.Presentation.Research
             elements.Close.clicked += () => SetOpen(false);
             elements.Cancel.clicked += PressCancel;
             root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
-            elements.Scroll.RegisterCallback<GeometryChangedEvent>(_ => FitCards(elements));
-            elements.Columns.RegisterCallback<GeometryChangedEvent>(_ => FitCards(elements));
+            _ledger = new LedgerIndex(root.Q<ScrollView>("ledger-index"), elements.Scroll, elements.Columns);
             UxmlLocalizer.Apply(root);
             SetOpen(IsOpen);
             Refresh();
-        }
-
-        /// <summary>
-        /// Scales the cards down until they fit the scroll view's height (owner directive OD-17, M0-59): they scroll sideways only, so a panel lower
-        /// than a card, as on a landscape phone with a home bar, gets smaller cards instead of cut-off ones. Called when the scroll view or the
-        /// cards change size; the needed height is the cards' own, which does not depend on how the scroll view stretches its content.
-        /// </summary>
-        private void FitCards(Elements e)
-        {
-            float needed = 0f;
-            for (int index = 0; index < _nodes.Count; index++)
-            {
-                VisualElement card = _nodes[index].Root;
-                float bottom = card.layout.yMax + (card.parent == null ? 0f : card.parent.layout.y);
-                if (bottom > needed)
-                {
-                    needed = bottom;
-                }
-            }
-
-            ScaleToFit.Height(e.Columns, new Vector2(e.Columns.layout.width, needed), e.Scroll.contentViewport.layout.height);
         }
 
         /// <summary>Writes the model's words into the elements; makes the node elements again when the set of nodes or the columns changed.</summary>
@@ -357,6 +339,7 @@ namespace CityBuilder.Client.Presentation.Research
                 return;
             }
 
+            e.Toggle.EnableInClassList("dock-current", IsOpen);
             e.Toggle.text = IsOpen ? Loc.Get("common.close") : Loc.Get("research.title");
             e.Era.text = model.HeaderText;
             UiKit.SetShown(e.Cancel, CanCancel);
@@ -371,7 +354,13 @@ namespace CityBuilder.Client.Presentation.Research
 
             for (int index = 0; index < _nodes.Count && index < model.Nodes.Count; index++)
             {
-                Write(_nodes[index], model.Nodes[index]);
+                ResearchNodeModel topic = model.Nodes[index];
+                Write(_nodes[index], topic);
+                _ledger.Write(index, topic.Name, topic.StatusText, topic.ButtonEnabled);
+                if (topic.Status == ResearchStatus.InProgress)
+                {
+                    e.Rule.text = topic.Name + " · " + topic.StatusText;
+                }
             }
         }
 
@@ -387,20 +376,20 @@ namespace CityBuilder.Client.Presentation.Research
             return text.ToString();
         }
 
-        /// <summary>Empties the row and makes one node element per node, all in one row of cards (the MVP's tree is a plain row), in the model's order.</summary>
+        /// <summary>Binds the syllabus in model order with indentation from the prerequisite depth.</summary>
         private void BuildNodes(Elements e, ResearchScreenModel model)
         {
-            e.Columns.Clear();
+            _ledger.Clear();
             _nodes.Clear();
-            var list = new VisualElement();
-            list.AddToClassList("research-row");
-            e.Columns.Add(list);
+            e.Columns.AddToClassList("research-row");
             for (int index = 0; index < model.Nodes.Count; index++)
             {
                 NodeElements node = MakeNode(model.Nodes[index].Id);
-                list.Add(node.Root);
+                _ledger.Add(node.Id, node.Root, UiIcons.ForResearch(new ResearchId(node.Id)), model.Nodes[index].Column);
                 _nodes.Add(node);
             }
+
+            _ledger.Finish();
         }
 
         /// <summary>Clones the node layout for the node <paramref name="id"/>, sets its picture and hooks its Finance button to <see cref="PressFinance"/>.</summary>
@@ -439,6 +428,7 @@ namespace CityBuilder.Client.Presentation.Research
             node.Time.text = model.TimeText;
             node.Status.text = model.StatusText;
             SetLine(node.Note, model.ButtonNote);
+            UiKit.SetShown(node.Status, model.StatusText != model.ButtonNote);
             node.Root.EnableInClassList("card--locked", model.Status == ResearchStatus.Locked);
             node.Root.EnableInClassList("card--active", model.Status == ResearchStatus.InProgress);
             node.Root.EnableInClassList("card--done", model.Status == ResearchStatus.Done);
