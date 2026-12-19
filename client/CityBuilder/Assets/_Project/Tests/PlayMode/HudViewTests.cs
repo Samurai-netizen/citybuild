@@ -74,6 +74,58 @@ namespace CityBuilder.Client.Tests.PlayMode
         /// <summary>The chip elements on the screen, in order.</summary>
         private List<VisualElement> Chips() => _hud.Root!.Query<VisualElement>(HudView.ChipName).ToList();
 
+        /// <summary>All inventory cells share one line at portrait width and the two reported landscape widths.</summary>
+        [UnityTest]
+        public IEnumerator Inventory_KeepsOneLineWhenResizing()
+        {
+            VisualElement root = _hud.Root!;
+            VisualElement panel = root.Q("hud-panel");
+            VisualElement strip = root.Q(HudView.ChipListName);
+            foreach (int width in new[] { 400, 729, 730, 866, 400 })
+            {
+                root.style.width = width;
+                root.style.height = width == 400 ? 860 : 400;
+                yield return null;
+                yield return null;
+
+                var chips = Chips();
+                Assert.That(chips.Count, Is.EqualTo(8));
+                float edge = strip.worldBound.xMin;
+                foreach (VisualElement chip in chips)
+                {
+                    Assert.That(chip.worldBound.yMin, Is.EqualTo(strip.worldBound.yMin).Within(1), "wrap at " + width);
+                    Assert.That(chip.worldBound.xMin, Is.EqualTo(edge).Within(1));
+                    Assert.That(chip.worldBound.width, Is.EqualTo(strip.worldBound.width / chips.Count).Within(1));
+                    edge = chip.worldBound.xMax;
+                    foreach (string field in new[] { HudView.ChipIconName, HudView.ChipStockName, HudView.ChipRateName })
+                    {
+                        Rect box = chip.Q(field).worldBound;
+                        Assert.That(box.width, Is.GreaterThan(0), field);
+                        Assert.That(box.xMin, Is.GreaterThanOrEqualTo(chip.worldBound.xMin - 1), field);
+                        Assert.That(box.xMax, Is.LessThanOrEqualTo(edge + 1), field);
+                    }
+                }
+
+                Assert.That(edge, Is.EqualTo(strip.worldBound.xMax).Within(1));
+                Assert.That(panel.worldBound.height, Is.LessThanOrEqualTo(width == 400 ? 97 : 65));
+                Assert.That(strip.worldBound.yMax, Is.EqualTo(panel.worldBound.yMax).Within(1));
+            }
+        }
+
+        /// <summary>The book uses the approved serif family for both text and emphasis, with its licence available.</summary>
+        [Test]
+        public void BookTypography_UsesLicensedSerifForCopyAndNumbers()
+        {
+            string folder = Path.Combine(Application.dataPath, "_Project/Resources/UI");
+            string kit = File.ReadAllText(Path.Combine(folder, "Common.uss"));
+            Assert.That(kit, Does.Contain("Fonts/PTSerif-Regular.ttf").And.Contain("Fonts/PTSerif-Bold.ttf"));
+            Assert.That(File.ReadAllText(Path.Combine(folder, "Fonts/OFL-PTSerif.txt")), Does.Contain("ParaType"));
+            foreach (string file in Directory.GetFiles(folder, "*.uss", SearchOption.AllDirectories))
+            {
+                Assert.That(File.ReadAllText(file), Does.Not.Contain("Fonts/Nunito-").And.Not.Contain("Fonts/font_display.ttf"), file);
+            }
+        }
+
         /// <summary>When a stock grows beyond the fixed column, its full text stays within its own cell.</summary>
         [UnityTest]
         public IEnumerator LongStock_RemainsInsideItsCell()
