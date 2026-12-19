@@ -21,6 +21,15 @@ namespace CityBuilder.Client.Presentation.Settings
         /// <summary>Storage key for the sound effects volume (0..1).</summary>
         private const string SoundVolumeKey = "sound_volume";
 
+        /// <summary>Storage key for the music mute toggle (0/1, M1-08).</summary>
+        private const string MusicMutedKey = "music_muted";
+
+        /// <summary>Storage key for the sound effects mute toggle (0/1, M1-08).</summary>
+        private const string SoundMutedKey = "sound_muted";
+
+        /// <summary>Storage key for the haptics toggle (0/1, M1-08 part B).</summary>
+        private const string HapticsEnabledKey = "haptics_enabled";
+
         /// <summary>Storage key for the order-board notification toggle (M1-11).</summary>
         private const string NotifyOrdersKey = "notify_orders";
 
@@ -51,6 +60,9 @@ namespace CityBuilder.Client.Presentation.Settings
             Language = LanguageCode.TryParse(savedLanguage, out Language parsed) ? parsed : Loc.DefaultGameLanguage;
             MusicVolume = Clamp01(_store.GetFloat(MusicVolumeKey, DefaultMusicVolume));
             SoundVolume = Clamp01(_store.GetFloat(SoundVolumeKey, DefaultSoundVolume));
+            MusicMuted = _store.GetInt(MusicMutedKey, 0) != 0;
+            SoundMuted = _store.GetInt(SoundMutedKey, 0) != 0;
+            HapticsEnabled = _store.GetInt(HapticsEnabledKey, 1) != 0;
             NotifyOrders = _store.GetInt(NotifyOrdersKey, 1) != 0;
             NotifyResearch = _store.GetInt(NotifyResearchKey, 1) != 0;
             NotifyConstruction = _store.GetInt(NotifyConstructionKey, 1) != 0;
@@ -73,6 +85,60 @@ namespace CityBuilder.Client.Presentation.Settings
 
         /// <summary>Sound effects volume as a whole percentage 0..100.</summary>
         public int SoundPercent => (int)Math.Round(SoundVolume * 100f);
+
+        /// <summary>Whether music playback is muted (M1-08 part A).</summary>
+        public bool MusicMuted { get; private set; }
+
+        /// <summary>Whether sound effects playback is muted (M1-08 part A).</summary>
+        public bool SoundMuted { get; private set; }
+
+        /// <summary>Effective music volume after applying <see cref="MusicMuted"/>.</summary>
+        public float EffectiveMusicVolume => MusicMuted ? 0f : MusicVolume;
+
+        /// <summary>Effective sound effects volume after applying <see cref="SoundMuted"/>.</summary>
+        public float EffectiveSoundVolume => SoundMuted ? 0f : SoundVolume;
+
+        /// <summary>Updates and persists whether music is muted.</summary>
+        /// <param name="muted">True to mute music.</param>
+        public void SetMusicMuted(bool muted)
+        {
+            MusicMuted = muted;
+            _store.SetInt(MusicMutedKey, muted ? 1 : 0);
+            _store.Save();
+            Changed?.Invoke();
+        }
+
+        /// <summary>Updates and persists whether sound effects are muted.</summary>
+        /// <param name="muted">True to mute sound effects.</param>
+        public void SetSoundMuted(bool muted)
+        {
+            SoundMuted = muted;
+            _store.SetInt(SoundMutedKey, muted ? 1 : 0);
+            _store.Save();
+            Changed?.Invoke();
+        }
+
+        /// <summary>Toggles and persists the music mute state.</summary>
+        public void ToggleMusicMuted() => SetMusicMuted(!MusicMuted);
+
+        /// <summary>Toggles and persists the sound effects mute state.</summary>
+        public void ToggleSoundMuted() => SetSoundMuted(!SoundMuted);
+
+        /// <summary>Whether haptic feedback is enabled (M1-08 part B).</summary>
+        public bool HapticsEnabled { get; private set; }
+
+        /// <summary>Updates and persists whether haptic feedback is enabled.</summary>
+        /// <param name="enabled">True to enable haptic pulses.</param>
+        public void SetHapticsEnabled(bool enabled)
+        {
+            HapticsEnabled = enabled;
+            _store.SetInt(HapticsEnabledKey, enabled ? 1 : 0);
+            _store.Save();
+            Changed?.Invoke();
+        }
+
+        /// <summary>Toggles and persists the haptic feedback setting.</summary>
+        public void ToggleHaptics() => SetHapticsEnabled(!HapticsEnabled);
 
         /// <summary>Whether order-board notifications are enabled (used by M1-11).</summary>
         public bool NotifyOrders { get; private set; }

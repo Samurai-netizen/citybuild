@@ -1,9 +1,19 @@
 #nullable enable
 
 using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using CityBuilder.Client.Net;
+using CityBuilder.Client.Presentation.Build;
+using CityBuilder.Client.Presentation.Chronicle;
 using CityBuilder.Client.Presentation.Localization;
+using CityBuilder.Client.Presentation.Orders;
+using CityBuilder.Client.Presentation.Research;
 using CityBuilder.Client.Presentation.Settings;
 using CityBuilder.Client.Presentation.Ui;
+using CityBuilder.Simulation;
+using CityBuilder.Simulation.Content;
+using CityBuilder.Simulation.State;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -113,6 +123,50 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(_screen.Root.Q<Button>(SettingsScreen.NotifyOrdersName).text, Is.EqualTo("Выкл"));
             Assert.That(_screen.Root.Q<Button>(SettingsScreen.PrivacyName).enabledSelf, Is.True);
             Assert.That(_screen.Root.Q<Button>(SettingsScreen.SupportName).enabledSelf, Is.True);
+        }
+
+        /// <summary>Switching language updates dock toggle buttons and sheet titles immediately without clicking them.</summary>
+        [UnityTest]
+        public IEnumerator SwitchingLanguage_UpdatesDockButtonsAndTitlesWithoutClicking()
+        {
+            string json = File.ReadAllText(Path.Combine(Application.dataPath, "_Project/Tests/Fixtures/content.json"));
+            ContentResponseDto dto = new ApiJson().Deserialize<ContentResponseDto>(json)!;
+            GameContentResult built = GameContentFactory.Create(ContentMapper.ToData(dto));
+            Assert.That(built.IsValid, Is.True);
+            GameContent content = built.Content!;
+            var city = new CityState(
+                clock: 0,
+                era: 1,
+                nextBuildingId: 1,
+                purse: 500,
+                buildings: new List<Building>(),
+                completedResearch: new List<ResearchId>(),
+                activeResearch: null);
+
+            BuildMenu buildMenu = BuildMenu.Create(_host.transform, new BuildMenuModel(content, city))!;
+            ResearchScreen research = ResearchScreen.Create(_host.transform)!;
+            OrdersScreen orders = OrdersScreen.Create(_host.transform)!;
+            ChronicleScreen chronicle = ChronicleScreen.Create(_host.transform)!;
+            yield return null;
+
+            Assert.That(buildMenu.Root!.Q<Button>(BuildMenu.ToggleName).text, Is.EqualTo("Строить"));
+            Assert.That(research.Root!.Q<Button>(ResearchScreen.ToggleName).text, Is.EqualTo("Исследования"));
+            Assert.That(orders.Root!.Q<Button>(OrdersScreen.ToggleName).text, Is.EqualTo("Заказы"));
+            Assert.That(orders.Root.Q<Label>(OrdersScreen.TitleName).text, Is.EqualTo("Заказы купцов"));
+            Assert.That(chronicle.Root!.Q<Label>(ChronicleScreen.TitleName).text, Is.EqualTo("Летопись"));
+
+            _model.SetLanguage(Language.En);
+            buildMenu.RefreshLanguage();
+            research.RefreshLanguage();
+            orders.RefreshLanguage();
+            chronicle.RefreshLanguage();
+            yield return null;
+
+            Assert.That(buildMenu.Root.Q<Button>(BuildMenu.ToggleName).text, Is.EqualTo("Build"));
+            Assert.That(research.Root.Q<Button>(ResearchScreen.ToggleName).text, Is.EqualTo("Research"));
+            Assert.That(orders.Root.Q<Button>(OrdersScreen.ToggleName).text, Is.EqualTo("Orders"));
+            Assert.That(orders.Root.Q<Label>(OrdersScreen.TitleName).text, Is.EqualTo("Merchant Orders"));
+            Assert.That(chronicle.Root.Q<Label>(ChronicleScreen.TitleName).text, Is.EqualTo("Chronicle"));
         }
     }
 }

@@ -19,10 +19,11 @@ namespace CityBuilder.Client.Presentation.Hud
     public sealed class ItemChipModel : IEquatable<ItemChipModel>
     {
         /// <summary>Creates a chip; use <see cref="Create"/>.</summary>
-        private ItemChipModel(ItemId item, string name, string stockText, string capText, bool isFull, string rateText, RateTrend trend)
+        private ItemChipModel(ItemId item, string name, long stock, string stockText, string capText, bool isFull, string rateText, RateTrend trend)
         {
             Item = item;
             Name = name;
+            Stock = stock;
             StockText = stockText;
             CapText = capText;
             IsFull = isFull;
@@ -35,6 +36,9 @@ namespace CityBuilder.Client.Presentation.Hud
 
         /// <summary>The item's name from the content, such as <c>Logs</c>; it stands in for an icon until there is art.</summary>
         public string Name { get; }
+
+        /// <summary>Numeric stock value used for ticking HUD counter animations (M1-08 part B).</summary>
+        public long Stock { get; }
 
         /// <summary>The city's total in the displayed city, such as <c>40</c>.</summary>
         public string StockText { get; }
@@ -65,6 +69,7 @@ namespace CityBuilder.Client.Presentation.Hud
             return new ItemChipModel(
                 definition.Id,
                 Loc.ItemName(content, definition.Id),
+                stock,
                 stock.ToString(CultureInfo.InvariantCulture),
                 capText,
                 isFull,

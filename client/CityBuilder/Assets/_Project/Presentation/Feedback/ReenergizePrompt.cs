@@ -141,6 +141,13 @@ namespace CityBuilder.Client.Presentation.Feedback
             return IsOpen && UiRoot.IsOver(Root, screenPosition);
         }
 
+        /// <summary>Re-applies localized texts on the popup message and buttons after a language switch.</summary>
+        public void RefreshLanguage()
+        {
+            UxmlLocalizer.Apply(Root);
+            Refresh();
+        }
+
         /// <summary>Unity calls it before the first frame: the document's tree exists now, so the elements are found and the state is shown.</summary>
         private void Start()
         {
@@ -157,6 +164,7 @@ namespace CityBuilder.Client.Presentation.Feedback
             elements.Reenergize.clicked += PressReenergize;
             elements.NotNow.clicked += Dismiss;
             elements.Scrim.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(elements.Scrim, BasePadding));
+            UxmlLocalizer.Apply(root);
             Refresh();
         }
 
@@ -168,6 +176,7 @@ namespace CityBuilder.Client.Presentation.Feedback
                 return;
             }
 
+            _elements.Message.text = MessageText;
             UiKit.SetShown(_elements.Scrim, IsOpen);
             _elements.Reenergize.SetEnabled(!Busy);
         }

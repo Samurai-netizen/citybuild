@@ -21,6 +21,8 @@ namespace CityBuilder.Client.Editor
         private const string _iconsFolder = "Assets/_Project/Resources/UI/Icons/";
         /// <summary>The folder of the UI glyphs of visual v2 (white PNG, 96 px, tinted by USS): the same settings as the icons.</summary>
         private const string _glyphsFolder = "Assets/_Project/Resources/UI/Glyphs/";
+        /// <summary>The folder of audio clips (<c>Resources/Audio/</c>, M1-08).</summary>
+        private const string _audioFolder = "Assets/_Project/Resources/Audio/";
         /// <summary>The material name every FBX of Era I carries (<c>MATERIAL_NAME</c> in <c>art/blender/lib.py</c>); this is what gets remapped.</summary>
         private const string _sourceMaterialName = "M_Palette_Era1";
         /// <summary>The Era I palette; the shared material's Base Map.</summary>
@@ -64,6 +66,37 @@ namespace CityBuilder.Client.Editor
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.mipmapEnabled = false;
             importer.wrapMode = TextureWrapMode.Clamp;
+        }
+
+        /// <summary>
+        /// Sets audio import settings under <c>Resources/Audio/</c> (M1-08, <c>STYLE.md</c> → Audio): music and ambience stream from disk
+        /// as Vorbis; sound effects decompress on load as 16-bit PCM for low latency.
+        /// </summary>
+        private void OnPreprocessAudio()
+        {
+            if (!assetPath.StartsWith(_audioFolder, System.StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            var importer = (AudioImporter)assetImporter;
+            string fileName = System.IO.Path.GetFileNameWithoutExtension(assetPath);
+            AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+            bool isLongLoop = fileName.StartsWith("music_", System.StringComparison.Ordinal)
+                || fileName.StartsWith("amb_", System.StringComparison.Ordinal);
+            if (isLongLoop)
+            {
+                settings.loadType = AudioClipLoadType.Streaming;
+                settings.compressionFormat = AudioCompressionFormat.Vorbis;
+                settings.quality = 0.7f;
+                importer.forceToMono = false;
+                importer.defaultSampleSettings = settings;
+                return;
+            }
+
+            settings.loadType = AudioClipLoadType.DecompressOnLoad;
+            settings.compressionFormat = AudioCompressionFormat.PCM;
+            importer.defaultSampleSettings = settings;
         }
 
         /// <summary>Gives a model its settings before Unity imports it. The material link needs the material asset, so <see cref="OnPostprocessAllAssets"/> adds it.</summary>

@@ -28,6 +28,9 @@ namespace CityBuilder.Client.Tests.EditMode.Art
         /// <summary>The UI icons (<c>item_</c>, <c>bld_</c>, <c>res_</c> and the id) still shown as initials tiles: none since BATCH-01 (2026-11-24).</summary>
         public static readonly string[] Icons = System.Array.Empty<string>();
 
+        /// <summary>The final <c>AR-M1-08</c> audio clips still waiting for delivery: none since <c>Era_I_Unity_Audio.zip</c> (2026-12-19).</summary>
+        public static readonly string[] Audio = System.Array.Empty<string>();
+
         /// <summary>Whether a name is on one of the lists.</summary>
         /// <param name="list">The list.</param>
         /// <param name="name">The name.</param>

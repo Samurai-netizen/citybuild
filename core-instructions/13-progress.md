@@ -6,10 +6,10 @@
 
 ## Resume point
 - **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** — (M1-07 in review on `task/M1-07-localization-skin-settings`, log `docs/build-log/2026/2026-12-18-01-M1-07.md`)
+- **Task:** —
 - **Part / step:** —
-- **Last completed:** M1-07 — Russian localization, UI skin, settings (all 3 parts A/B/C done, all 28 AR-M1-07 assets accepted, `docs/testing/strings-ru.md` generated for owner `[MANUAL]` review).
-- **Next step:** Owner review & merge of M1-07 PR (plus `[MANUAL]` read-through of `docs/testing/strings-ru.md`), then `M1-08` (Audio, feedback, life, day and night).
+- **Last completed:** M1-08 — Game feel: audio, moments, effects, life (PR in review; `AR-M1-09.md` ready to send).
+- **Next step:** M1-09 — Era I art into the client and the asset checker.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with

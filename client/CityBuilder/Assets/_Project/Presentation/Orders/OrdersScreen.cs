@@ -220,6 +220,19 @@ namespace CityBuilder.Client.Presentation.Orders
             Refresh();
         }
 
+        /// <summary>Re-applies localized texts on the sheet title, toggle button, static labels, and order cards after a language switch.</summary>
+        public void RefreshLanguage()
+        {
+            UxmlLocalizer.Apply(Root);
+            if (_elements != null)
+            {
+                _elements.Title.text = TitleText;
+                _elements.Toggle.text = IsOpen ? CloseText : ToggleText;
+            }
+
+            Refresh();
+        }
+
         /// <summary>Opens or closes the sheet; the Orders button says Close while it is open. Opening a closed sheet raises <see cref="Opened"/>, closing an open one <see cref="Closed"/>.</summary>
         public void SetOpen(bool open)
         {
@@ -326,6 +339,7 @@ namespace CityBuilder.Client.Presentation.Orders
             root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
             elements.Scroll.RegisterCallback<GeometryChangedEvent>(_ => FitCards(elements));
             elements.Row.RegisterCallback<GeometryChangedEvent>(_ => FitCards(elements));
+            UxmlLocalizer.Apply(root);
             SetOpen(IsOpen);
             SetDockHidden(IsDockHidden);
             Refresh();
@@ -368,6 +382,8 @@ namespace CityBuilder.Client.Presentation.Orders
                 return;
             }
 
+            e.Title.text = TitleText;
+            e.Toggle.text = IsOpen ? CloseText : ToggleText;
             SetLine(e.Badge, model.ReadyCount > 0 ? model.ReadyCount.ToString(CultureInfo.InvariantCulture) : string.Empty);
             e.Closed.text = model.ClosedText;
             UiKit.SetShown(e.ClosedState, model.ClosedText.Length > 0);

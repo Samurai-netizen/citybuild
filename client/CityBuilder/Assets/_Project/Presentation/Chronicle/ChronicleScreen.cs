@@ -98,6 +98,9 @@ namespace CityBuilder.Client.Presentation.Chronicle
         /// <summary>The goal elements, in the order of the model's chapters and goals.</summary>
         private readonly List<GoalElements> _goals = new List<GoalElements>();
 
+        /// <summary>The chapter title labels, in the order of the model's chapters.</summary>
+        private readonly List<Label> _chapterTitle = new List<Label>();
+
         /// <summary>The chapter status labels, in the order of the model's chapters.</summary>
         private readonly List<Label> _chapterStatus = new List<Label>();
 
@@ -213,6 +216,18 @@ namespace CityBuilder.Client.Presentation.Chronicle
             WriteTracker();
         }
 
+        /// <summary>Re-applies localized texts on the sheet title, static labels, chapters, and tracker after a language switch.</summary>
+        public void RefreshLanguage()
+        {
+            UxmlLocalizer.Apply(Root);
+            if (_elements != null)
+            {
+                _elements.Title.text = ChronicleScreenModel.TitleText;
+            }
+
+            Refresh();
+        }
+
         /// <summary>Opens or closes the sheet; the tracker hides while it is open. Opening a closed sheet raises <see cref="Opened"/>.</summary>
         public void SetOpen(bool open)
         {
@@ -289,6 +304,7 @@ namespace CityBuilder.Client.Presentation.Chronicle
             elements.Tracker.clicked += () => SetOpen(!IsOpen);
             elements.Close.clicked += () => SetOpen(false);
             root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
+            UxmlLocalizer.Apply(root);
             SetOpen(IsOpen);
             Refresh();
         }
@@ -326,6 +342,7 @@ namespace CityBuilder.Client.Presentation.Chronicle
                 return;
             }
 
+            e.Title.text = ChronicleScreenModel.TitleText;
             string structure = StructureOf(model);
             if (structure != _structure)
             {
@@ -336,6 +353,11 @@ namespace CityBuilder.Client.Presentation.Chronicle
             int goal = 0;
             for (int chapter = 0; chapter < model.Chapters.Count && chapter < _chapterStatus.Count; chapter++)
             {
+                if (chapter < _chapterTitle.Count)
+                {
+                    _chapterTitle[chapter].text = model.Chapters[chapter].Title;
+                }
+
                 _chapterStatus[chapter].text = model.Chapters[chapter].StatusText;
                 foreach (GoalCardModel card in model.Chapters[chapter].Goals)
                 {
@@ -372,6 +394,7 @@ namespace CityBuilder.Client.Presentation.Chronicle
         {
             e.Chapters.Clear();
             _goals.Clear();
+            _chapterTitle.Clear();
             _chapterStatus.Clear();
             foreach (ChapterModel chapter in model.Chapters)
             {
@@ -387,6 +410,7 @@ namespace CityBuilder.Client.Presentation.Chronicle
                 heading.Add(title);
                 heading.Add(status);
                 e.Chapters.Add(heading);
+                _chapterTitle.Add(title);
                 _chapterStatus.Add(status);
                 foreach (GoalCardModel goal in chapter.Goals)
                 {

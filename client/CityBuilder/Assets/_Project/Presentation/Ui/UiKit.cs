@@ -107,7 +107,16 @@ namespace CityBuilder.Client.Presentation.Ui
         /// <summary>Shows or hides an element by the shared <see cref="Hidden"/> class.</summary>
         /// <param name="element">The element to show or hide.</param>
         /// <param name="shown">Whether it is shown.</param>
-        public static void SetShown(VisualElement element, bool shown) => element.EnableInClassList(Hidden, !shown);
+        public static void SetShown(VisualElement element, bool shown)
+        {
+            bool wasHidden = element.ClassListContains(Hidden);
+            element.EnableInClassList(Hidden, !shown);
+            if (shown && wasHidden && element.panel != null
+                && (element.ClassListContains("panel-parchment") || element.ClassListContains("sheet")))
+            {
+                CityBuilder.Client.Presentation.Moments.UiMotionHooks.AnimateOpen(element);
+            }
+        }
 
         /// <summary>The whole percent of <paramref name="done"/> out of <paramref name="total"/>, from 0 to 100; 0 for a total of zero or less.</summary>
         /// <param name="done">The part done, in any unit (seconds, goods).</param>

@@ -1,7 +1,9 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.Globalization;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Moments;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
 using UnityEngine;
@@ -173,6 +175,27 @@ namespace CityBuilder.Client.Presentation.Hud
         /// <summary>The model the screen shows (<c>09</c> HUD); null before <see cref="Create"/>.</summary>
         public HudModel? Model => _model;
 
+        /// <summary>Whether item chip stock counters animate smoothly toward new values (M1-08 part B). Defaults to false for deterministic tests.</summary>
+        public bool AnimateCounters { get; set; }
+
+        /// <summary>Finds the center of the chip displaying <paramref name="item"/> in panel coordinates.</summary>
+        /// <param name="item">Item id to locate.</param>
+        /// <param name="panelPoint">Center of the chip if found.</param>
+        public bool TryGetChipCenter(ItemId item, out Vector2 panelPoint)
+        {
+            for (int index = 0; index < _chips.Count; index++)
+            {
+                if (_chips[index].Item.Equals(item))
+                {
+                    panelPoint = _chips[index].Root.worldBound.center;
+                    return true;
+                }
+            }
+
+            panelPoint = Vector2.zero;
+            return false;
+        }
+
         /// <summary>The root of the HUD's element tree; null when the layout was not loaded.</summary>
         public VisualElement? Root => _document == null ? null : _document.rootVisualElement;
 
@@ -319,7 +342,22 @@ namespace CityBuilder.Client.Presentation.Hud
 
             for (int index = 0; index < models.Count; index++)
             {
-                _chips[index].Show(models[index]);
+                _chips[index].Show(models[index], AnimateCounters);
+            }
+        }
+
+        /// <summary>Advances any animating chip stock counters; no-op when all counters are settled.</summary>
+        private void Update()
+        {
+            if (!AnimateCounters)
+            {
+                return;
+            }
+
+            float delta = Time.unscaledDeltaTime;
+            for (int index = 0; index < _chips.Count; index++)
+            {
+                _chips[index].Tick(delta);
             }
         }
 
@@ -363,20 +401,55 @@ namespace CityBuilder.Client.Presentation.Hud
                     clone.Q<Label>(ChipRateName));
             }
 
+            /// <summary>Smooth integer ticker for this chip's displayed stock value (M1-08 part B).</summary>
+            private readonly CounterTicker _ticker = new CounterTicker(MomentConfig.Default.CounterTickDurationSeconds);
+
+            /// <summary>Whether this chip has received its initial value.</summary>
+            private bool _initialized;
+
+            /// <summary>Item currently displayed by this chip.</summary>
+            public ItemId Item { get; private set; }
+
             /// <summary>Writes a chip model into the elements.</summary>
-            public void Show(ItemChipModel chip)
+            public void Show(ItemChipModel chip, bool animateCounters)
             {
+                Item = chip.Item;
                 Texture2D? picture = UiIcons.ForItem(chip.Item);
                 UiIcons.Show(Icon, picture);
                 Icon.EnableInClassList(ChipIconPictureClass, picture != null);
                 Icon.text = picture != null || chip.Name.Length == 0 ? string.Empty : chip.Name.Substring(0, 1);
-                Stock.text = chip.StockText;
+                if (!animateCounters || !_initialized)
+                {
+                    _initialized = true;
+                    _ticker.SetImmediate(chip.Stock);
+                    Stock.text = chip.StockText;
+                }
+                else
+                {
+                    _ticker.SetTarget(chip.Stock);
+                    if (!_ticker.IsAnimating)
+                    {
+                        Stock.text = chip.StockText;
+                    }
+                }
                 Cap.text = chip.CapText.Length == 0 ? string.Empty : "/ " + chip.CapText;
                 UiKit.SetShown(Cap, chip.CapText.Length > 0);
                 Rate.text = chip.RateText;
                 Rate.EnableInClassList(RateRisingClass, chip.Trend == RateTrend.Rising);
                 Rate.EnableInClassList(RateFallingClass, chip.Trend == RateTrend.Falling);
                 Root.EnableInClassList(ChipFullClass, chip.IsFull);
+            }
+
+            /// <summary>Advances the stock counter animation when active.</summary>
+            public void Tick(float deltaSeconds)
+            {
+                if (!_ticker.IsAnimating)
+                {
+                    return;
+                }
+
+                _ticker.Tick(deltaSeconds);
+                Stock.text = _ticker.Current.ToString(CultureInfo.InvariantCulture);
             }
         }
     }

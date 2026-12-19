@@ -3,6 +3,7 @@
 using System;
 using CityBuilder.Client.Core;
 using CityBuilder.Client.Net;
+using CityBuilder.Client.Presentation.Audio;
 using CityBuilder.Client.Presentation.Build;
 using CityBuilder.Client.Presentation.City;
 using CityBuilder.Client.Presentation.Connection;
@@ -10,6 +11,7 @@ using CityBuilder.Client.Presentation.Feedback;
 using CityBuilder.Client.Presentation.Hud;
 using CityBuilder.Client.Presentation.Inspector;
 using CityBuilder.Client.Presentation.Localization;
+using CityBuilder.Client.Presentation.Moments;
 using CityBuilder.Client.Presentation.Orders;
 using CityBuilder.Client.Presentation.Chronicle;
 using CityBuilder.Client.Presentation.Research;
@@ -196,6 +198,33 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>Turns every command result into a toast; null until the start has connected.</summary>
         private CommandFeedback? _feedback;
 
+        /// <summary>Client audio service (M1-08 part A), persists across content reloads.</summary>
+        private AudioService? _audio;
+
+        /// <summary>Bridges command outcomes and city snapshot diffs to audio effects (M1-08 part A).</summary>
+        private AudioEventBridge? _audioBridge;
+
+        /// <summary>Plays ambient work sounds for nearby working producer buildings (M1-08 part A).</summary>
+        private ProductionAudioEmitter? _productionAudio;
+
+        /// <summary>Last placement tile echoed through audio so unchanged refreshes stay silent.</summary>
+        private GridCoordinate? _lastAudioPlacementTile;
+
+        /// <summary>Haptics controller gated by player settings (M1-08 part B).</summary>
+        private HapticsController? _haptics;
+
+        /// <summary>Sequential celebration moment queue (M1-08 part B).</summary>
+        private MomentQueue? _momentQueue;
+
+        /// <summary>Celebration banner and fly-to-HUD view (M1-08 part B).</summary>
+        private MomentBannerView? _momentBanner;
+
+        /// <summary>Detects finished events and enqueues celebration moments (M1-08 part B).</summary>
+        private MomentDetector? _momentDetector;
+
+        /// <summary>The audio service (M1-08 part A); null only before <c>Awake</c> has run.</summary>
+        internal AudioService? Audio => _audio;
+
         /// <summary>The text the screen shows now, for tests and logs.</summary>
         public string CurrentStatusText { get; private set; } = string.Empty;
 
@@ -298,6 +327,8 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             var worldObject = new GameObject("World");
             worldObject.transform.SetParent(transform, false);
             _world = worldObject.AddComponent<CityWorld>();
+            _audio = AudioService.Create(transform, _settings, _world.Camera, deferMusicStart: true);
+            _haptics = new HapticsController(_settings, new UnityHapticsPlatform(), MomentConfig.Default, () => Time.realtimeSinceStartupAsDouble);
             _status = ConnectionStatusView.Create(transform);
         }
 
@@ -393,9 +424,30 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             CreateOrders(content);
             CreateWelcomeBack(content, timeScale);
             CreateSettings(content);
+            AttachUiAudio();
+            if (_commandSender != null)
+            {
+                _audioBridge = new AudioEventBridge(_commandSender, _cityStore, content, id => _audio?.PlaySfx(id));
+            }
+
+            _productionAudio = new ProductionAudioEmitter(AudioConfig.Default, (id, vol) => _audio?.PlayScaledSfx(id, vol));
+            _momentQueue = new MomentQueue(MomentConfig.Default);
+            _momentQueue.MomentStarted += OnMomentStarted;
+            _momentBanner = MomentBannerView.Create(transform, _momentQueue);
+            if (_commandSender != null)
+            {
+                _momentDetector = new MomentDetector(_commandSender, _cityStore, content, _momentQueue, timeScale);
+                _momentDetector.BuildingFinished += OnBuildingFinished;
+                _momentDetector.RewardEarned += OnRewardEarned;
+            }
+
             ShowBuildings();
             // The label and the buttons follow the monitor's state; before the monitor exists (the start) this does nothing.
             OnConnectionChanged();
+            if (_welcomePanel == null || !_welcomePanel.IsOpen)
+            {
+                _audio?.ScheduleMusicStart();
+            }
         }
 
         /// <summary>
@@ -417,6 +469,19 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _welcomeFlow?.Dispose();
             _reenergizeFlow?.Dispose();
             _townFlow?.Dispose();
+            _audioBridge?.Dispose();
+            _audioBridge = null;
+            _momentDetector?.Dispose();
+            _momentDetector = null;
+            if (_momentQueue != null)
+            {
+                _momentQueue.MomentStarted -= OnMomentStarted;
+                _momentQueue.Clear();
+                _momentQueue = null;
+            }
+
+            _productionAudio = null;
+            _lastAudioPlacementTile = null;
             Loc.LanguageChanged -= OnLanguageChanged;
             if (_displayCity != null)
             {
@@ -438,6 +503,8 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             DestroyView(_reenergizePrompt);
             DestroyView(_townDialog);
             DestroyView(_settingsScreen);
+            DestroyView(_momentBanner);
+            _momentBanner = null;
             _settingsScreen = null;
             _townDialog = null;
             _townFlow = null;
@@ -488,6 +555,21 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         {
             _displayCity?.Refresh();
             _ = _monitor?.TickAsync(destroyCancellationToken);
+            _momentQueue?.Tick(Time.unscaledDeltaTime);
+            if (_audio != null && _displayCity?.Current != null && _content != null && _world?.Rig != null)
+            {
+                Vector2 focus = _world.Rig.Model.Focus;
+                int? inspectedId = _inspector != null && _inspector.IsShown ? _inspector.Model?.BuildingId : (int?)null;
+                _productionAudio?.Tick(
+                    _displayCity.Current,
+                    _content,
+                    focus.x,
+                    focus.y,
+                    _world.Rig.Model.Distance,
+                    Time.realtimeSinceStartupAsDouble,
+                    inspectedId);
+                _audio.IsNearRiver = IsFocusNearWater(_content, focus.x, focus.y, AudioConfig.Default.ProductionSoundRadiusTiles);
+            }
         }
 
         /// <summary>Unity calls it when the app goes to the background (<paramref name="pauseStatus"/> true) or comes back: no polling in the background, a poll at once on return.</summary>
@@ -509,6 +591,13 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _welcomeFlow?.Dispose();
             _reenergizeFlow?.Dispose();
             _townFlow?.Dispose();
+            _audioBridge?.Dispose();
+            _momentDetector?.Dispose();
+            if (_momentQueue != null)
+            {
+                _momentQueue.MomentStarted -= OnMomentStarted;
+            }
+
             _connectionFlow?.Dispose();
             _feedback?.Dispose();
             Loc.LanguageChanged -= OnLanguageChanged;
@@ -578,6 +667,13 @@ namespace CityBuilder.Client.Presentation.Bootstrap
 
             ShowBuildings();
             OnConnectionChanged();
+            _buildMenu?.RefreshLanguage();
+            _placementBar?.RefreshLanguage();
+            _researchScreen?.RefreshLanguage();
+            _ordersScreen?.RefreshLanguage();
+            _chronicleFlow?.Refresh();
+            _chronicleScreen?.RefreshLanguage();
+            _reenergizePrompt?.RefreshLanguage();
             _settingsScreen?.Refresh();
         }
 
@@ -590,6 +686,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             if (screen != null)
             {
                 screen.Opened += _menus.Join(() => screen.SetOpen(false)).NotifyOpened;
+                screen.Opened += NotifyMenuAudio;
             }
         }
 
@@ -618,6 +715,10 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             }
 
             _hud = HudView.Create(transform, new HudModel(content, city, _monitor?.State ?? ConnectionState.Connected));
+            if (_hud != null)
+            {
+                _hud.AnimateCounters = true;
+            }
         }
 
         /// <summary>
@@ -637,6 +738,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             {
                 _world!.IsPointerOverUi = IsOverUi;
                 menu.Opened += _menus.Join(() => menu.SetOpen(false)).NotifyOpened;
+                menu.Opened += NotifyMenuAudio;
             }
         }
 
@@ -671,6 +773,19 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 bar,
                 () => _displayCity!.Current!.Era,
                 destroyCancellationToken);
+            model.Changed += () =>
+            {
+                GridCoordinate? tile = model.Tile;
+                if (tile.HasValue && tile != _lastAudioPlacementTile)
+                {
+                    _lastAudioPlacementTile = tile;
+                    _audio?.PlayUi(model.HintAt(tile.Value) == TileHint.Free ? UiAudioAction.PlaceOk : UiAudioAction.PlaceBad);
+                }
+                else if (!tile.HasValue)
+                {
+                    _lastAudioPlacementTile = null;
+                }
+            };
         }
 
         /// <summary>
@@ -753,6 +868,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
 
             var flow = _inspectorFlow = new InspectorFlow(content, _world, _commandSender, _inspector, _placement?.Model, destroyCancellationToken, _trips, _roads, _routes);
             _inspector.Opened += _menus.Join(flow.Close).NotifyOpened;
+            _inspector.Opened += NotifyMenuAudio;
             _inspector.Opened += RefreshDock;
             _inspector.Closed += RefreshDock;
             _world.IsPointerOverUi = IsOverUi;
@@ -790,6 +906,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
 
             var flow = _researchFlow = new ResearchFlow(content, _commandSender, _researchScreen, destroyCancellationToken);
             _researchScreen.Opened += _menus.Join(flow.Close).NotifyOpened;
+            _researchScreen.Opened += NotifyMenuAudio;
             _world!.IsPointerOverUi = IsOverUi;
         }
 
@@ -857,8 +974,9 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 return;
             }
 
-            var flow = _chronicleFlow = new ChronicleFlow(content, _commandSender, _cityStore, _chronicleScreen, new PlaceholderClaimHooks(), destroyCancellationToken);
+            var flow = _chronicleFlow = new ChronicleFlow(content, _commandSender, _cityStore, _chronicleScreen, new AudioClaimHooks(id => _audio?.PlaySfx(id), OnGoalClaimEffect), destroyCancellationToken);
             _chronicleScreen.Opened += _menus.Join(flow.Close).NotifyOpened;
+            _chronicleScreen.Opened += NotifyMenuAudio;
             _world!.IsPointerOverUi = IsOverUi;
         }
 
@@ -883,6 +1001,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
 
             var flow = _ordersFlow = new OrdersFlow(content, _commandSender, _cityStore, _ordersScreen, destroyCancellationToken);
             _ordersScreen.Opened += _menus.Join(flow.Close).NotifyOpened;
+            _ordersScreen.Opened += NotifyMenuAudio;
             _ordersScreen.SendGoodsRequested += StartOrderDelivery;
             if (_inspector != null)
             {
@@ -913,8 +1032,16 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             }
 
             panel.Opened += _menus.Join(panel.Dismiss).NotifyOpened;
+            panel.Opened += NotifyMenuAudio;
+            panel.Dismissed += OnWelcomeBackDismissed;
             _welcomeFlow = new WelcomeBackFlow(content, _cityStore, panel, timeScale, _commandSender, destroyCancellationToken);
             _world!.IsPointerOverUi = IsOverUi;
+        }
+
+        /// <summary>Schedules background music startup after the welcome-back report is dismissed.</summary>
+        private void OnWelcomeBackDismissed()
+        {
+            _audio?.ScheduleMusicStart();
         }
 
         /// <summary>
@@ -952,6 +1079,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 || (_reenergizePrompt != null && _reenergizePrompt.IsOverUi(screenPosition))
                 || (_townDialog != null && _townDialog.IsOverUi(screenPosition))
                 || (_settingsScreen != null && _settingsScreen.IsOverUi(screenPosition))
+                || (_momentBanner != null && _momentBanner.IsOverUi(screenPosition))
                 || (_connectionBanner != null && _connectionBanner.IsOverUi(screenPosition));
         }
 
@@ -1032,6 +1160,90 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _supportUrl = settings.SupportUrl;
             var auth = _auth = new AuthService(api, AccessTokenStores.For(Debug.isDebugBuild));
             return new StartupFlow(auth, new ContentService(api), api, _displayName, _cityStore);
+        }
+
+        /// <summary>Attaches click-audio listeners to every active UI document root (M1-08 part A).</summary>
+        private void AttachUiAudio()
+        {
+            if (_audio == null)
+            {
+                return;
+            }
+
+            UIDocument[] docs = GetComponentsInChildren<UIDocument>(true);
+            for (int i = 0; i < docs.Length; i++)
+            {
+                UiAudioHooks.Attach(docs[i].rootVisualElement, action => _audio?.PlayUi(action));
+                UiMotionHooks.Attach(docs[i].rootVisualElement, strength => _haptics?.Trigger(strength));
+            }
+        }
+
+        /// <summary>Triggers haptic feedback when a celebration moment starts (M1-08 part B).</summary>
+        private void OnMomentStarted(MomentItem moment)
+        {
+            _haptics?.Trigger(moment.IsGrand ? HapticStrength.Celebration : HapticStrength.Medium);
+        }
+
+        /// <summary>Plays building completion rise, FX burst, and haptic feedback (M1-08 part B).</summary>
+        private void OnBuildingFinished(int buildingId, bool isUpgrade)
+        {
+            _world?.CelebrateBuildingFinished(buildingId, isUpgrade);
+            _haptics?.Trigger(HapticStrength.Medium);
+        }
+
+        /// <summary>Spawns a fly-to-HUD token when the player earns currency (M1-08 part B).</summary>
+        private void OnRewardEarned(CityBuilder.Simulation.ItemId item, long amount)
+        {
+            if (_hud != null && _momentBanner != null && _hud.TryGetChipCenter(item, out Vector2 target))
+            {
+                _momentBanner.SpawnFlyToHud(item, amount, target);
+            }
+        }
+
+        /// <summary>Plays visual and haptic celebration feedback when a Chronicle goal reward is claimed (M1-08 part B).</summary>
+        private void OnGoalClaimEffect(CityBuilder.Simulation.GoalId goal)
+        {
+            _ = goal;
+            _haptics?.Trigger(HapticStrength.Celebration);
+            if (_world?.Rig != null)
+            {
+                Vector2 focus = _world.Rig.Model.Focus;
+                _world.EmitBurst(FxTextureKind.Sparkle, new Vector3(focus.x, 0f, focus.y));
+            }
+        }
+
+        /// <summary>Plays menu-open feedback without restarting music playback (M1-08 part A).</summary>
+        private void NotifyMenuAudio()
+        {
+            _audio?.PlayUi(UiAudioAction.OpenMenu);
+            _audio?.NotifyMenuChanged();
+        }
+
+        /// <summary>Returns whether any water tile lies within <paramref name="radiusTiles"/> of the camera focus.</summary>
+        private static bool IsFocusNearWater(GameContent content, float focusX, float focusZ, float radiusTiles)
+        {
+            if (content.Map == null)
+            {
+                return false;
+            }
+
+            int r = Mathf.CeilToInt(radiusTiles);
+            int minX = Mathf.Max(0, Mathf.FloorToInt(focusX) - r);
+            int maxX = Mathf.Min(content.Rules.GridWidth - 1, Mathf.CeilToInt(focusX) + r);
+            int minY = Mathf.Max(0, Mathf.FloorToInt(focusZ) - r);
+            int maxY = Mathf.Min(content.Rules.GridHeight - 1, Mathf.CeilToInt(focusZ) + r);
+            for (int y = minY; y <= maxY; y++)
+            {
+                for (int x = minX; x <= maxX; x++)
+                {
+                    if (content.Map.TerrainAt(x, y) == CityBuilder.Simulation.Content.Terrain.Water)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Remembers what <paramref name="status"/> says, for tests and logs, and has the status view show it.</summary>
