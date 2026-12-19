@@ -166,7 +166,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Audio
             Assert.That(
                 totalDiskBytes,
                 Is.LessThanOrEqualTo(AudioConfig.Default.TotalAudioFileBudgetBytes),
-                "Total audio disk size exceeds 25 MB budget: " + totalDiskBytes + " bytes");
+                "Total audio disk size exceeds 30 MB budget: " + totalDiskBytes + " bytes");
         }
 
         /// <summary><see cref="TimeOfDayClock.BandForHour"/> maps daytime, evening, and night hours including wrap-around.</summary>

@@ -17,8 +17,8 @@ namespace CityBuilder.Client.Presentation.Audio
         /// <summary>Maximum decompressed memory budget for loaded non-streaming sound effects (16 MB, <c>STYLE.md</c>).</summary>
         public long SfxMemoryBudgetBytes { get; set; } = 16L * 1024L * 1024L;
 
-        /// <summary>Maximum total audio file size on disk budget (25 MB, <c>STYLE.md</c>).</summary>
-        public long TotalAudioFileBudgetBytes { get; set; } = 25L * 1024L * 1024L;
+        /// <summary>Maximum total audio file size on disk budget (30 MB, <c>STYLE.md</c>, decision 057).</summary>
+        public long TotalAudioFileBudgetBytes { get; set; } = 30L * 1024L * 1024L;
 
         /// <summary>Maximum distance in tiles from the camera focus for ambient production cycle sounds.</summary>
         public float ProductionSoundRadiusTiles { get; set; } = 6.5f;

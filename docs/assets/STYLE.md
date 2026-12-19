@@ -87,8 +87,8 @@ The client's USS variables (`--c-*` in `client/CityBuilder/Assets/_Project/Resou
   never harsh or loud. UI 0.05–0.4 s, world 0.2–1.5 s, moments (a finished building, research, chapter) 1–3 s. WAV, 16-bit, 44.1 kHz,
   mono for the world and UI, stereo for moments, peak −3 dBFS, no silence at the start.
 - **Names:** `music_<name>`, `amb_<name>`, `sfx_<thing>_<action>` (`sfx_coin_gain`, `sfx_building_done`).
-- **Budget:** all audio files together ≤ 25 MB; music and ambience stream from disk, the effects loaded in memory stay ≤ 16 MB
-  (the client measures it, M1-08).
+- **Budget:** all audio files together ≤ 30 MB; music and ambience stream from disk, the effects loaded in memory stay ≤ 16 MB
+  (the client measures it, M1-08; decision 057).
 
 ## Effects
 Particles and motion are the coder's work (`27`); the asset is a small texture they use: dust puffs, sparkles, coin glints, leaves,
