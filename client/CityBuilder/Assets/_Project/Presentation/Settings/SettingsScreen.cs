@@ -122,6 +122,12 @@ namespace CityBuilder.Client.Presentation.Settings
         /// <summary>The sound volume percentage label.</summary>
         private Label? _soundValue;
 
+        /// <summary>The music mute toggle button.</summary>
+        private Button? _musicMute;
+
+        /// <summary>The sound effects mute toggle button.</summary>
+        private Button? _soundMute;
+
         /// <summary>The orders notification toggle button.</summary>
         private Button? _notifyOrders;
 
@@ -243,6 +249,9 @@ namespace CityBuilder.Client.Presentation.Settings
                 _soundValue.text = Loc.Format("settings.percent", _model.SoundPercent);
             }
 
+            UpdateMute(_musicMute, _model.MusicMuted);
+            UpdateMute(_soundMute, _model.SoundMuted);
+
             UpdateToggle(_notifyOrders, _model.NotifyOrders);
             UpdateToggle(_notifyResearch, _model.NotifyResearch);
             UpdateToggle(_notifyConstruction, _model.NotifyConstruction);
@@ -295,6 +304,8 @@ namespace CityBuilder.Client.Presentation.Settings
             _langEn = root.Q<Button>(LangEnName);
             _musicValue = root.Q<Label>(MusicValueName);
             _soundValue = root.Q<Label>(SoundValueName);
+            _musicMute = root.Q<Button>(MusicMuteName);
+            _soundMute = root.Q<Button>(SoundMuteName);
             _notifyOrders = root.Q<Button>(NotifyOrdersName);
             _notifyResearch = root.Q<Button>(NotifyResearchName);
             _notifyConstruction = root.Q<Button>(NotifyConstructionName);
@@ -349,6 +360,16 @@ namespace CityBuilder.Client.Presentation.Settings
                 soundPlus.clicked += () => _model.StepSoundVolume(VolumeStep);
             }
 
+            if (_musicMute != null)
+            {
+                _musicMute.clicked += () => _model.ToggleMusicMuted();
+            }
+
+            if (_soundMute != null)
+            {
+                _soundMute.clicked += () => _model.ToggleSoundMuted();
+            }
+
             if (_notifyOrders != null)
             {
                 _notifyOrders.clicked += () => _model.SetNotifyOrders(!_model.NotifyOrders);
@@ -397,6 +418,19 @@ namespace CityBuilder.Client.Presentation.Settings
             {
                 _model.Changed -= Refresh;
             }
+        }
+
+        /// <summary>Updates a mute toggle button's text and danger/quiet style.</summary>
+        private static void UpdateMute(Button? button, bool muted)
+        {
+            if (button == null)
+            {
+                return;
+            }
+
+            button.text = Loc.Get(muted ? "settings.muted" : "settings.mute");
+            button.EnableInClassList("btn--danger", muted);
+            button.EnableInClassList("btn--quiet", !muted);
         }
 
         /// <summary>Updates a notification toggle button's text and primary/quiet style.</summary>

@@ -25,6 +25,7 @@
           <ui:VisualElement class="settings-row">
             <ui:Label class="t-body settings-row-label" text="@settings.music" />
             <ui:VisualElement class="settings-row-controls">
+              <ui:Button name="settings-music-mute" class="btn btn--sm btn--quiet" text="@settings.mute" />
               <ui:Button name="settings-music-minus" class="btn btn--sm btn--quiet glyph glyph-minus" text="" />
               <ui:Label name="settings-music-value" class="t-number settings-volume-value" />
               <ui:Button name="settings-music-plus" class="btn btn--sm btn--quiet glyph glyph-plus" text="" />
@@ -33,6 +34,7 @@
           <ui:VisualElement class="settings-row">
             <ui:Label class="t-body settings-row-label" text="@settings.sound" />
             <ui:VisualElement class="settings-row-controls">
+              <ui:Button name="settings-sound-mute" class="btn btn--sm btn--quiet" text="@settings.mute" />
               <ui:Button name="settings-sound-minus" class="btn btn--sm btn--quiet glyph glyph-minus" text="" />
               <ui:Label name="settings-sound-value" class="t-number settings-volume-value" />
               <ui:Button name="settings-sound-plus" class="btn btn--sm btn--quiet glyph glyph-plus" text="" />

@@ -3,6 +3,7 @@
 using System;
 using CityBuilder.Client.Core;
 using CityBuilder.Client.Net;
+using CityBuilder.Client.Presentation.Audio;
 using CityBuilder.Client.Presentation.Build;
 using CityBuilder.Client.Presentation.City;
 using CityBuilder.Client.Presentation.Connection;
@@ -196,6 +197,21 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>Turns every command result into a toast; null until the start has connected.</summary>
         private CommandFeedback? _feedback;
 
+        /// <summary>Client audio service (M1-08 part A), persists across content reloads.</summary>
+        private AudioService? _audio;
+
+        /// <summary>Bridges command outcomes and city snapshot diffs to audio effects (M1-08 part A).</summary>
+        private AudioEventBridge? _audioBridge;
+
+        /// <summary>Plays ambient work sounds for nearby working producer buildings (M1-08 part A).</summary>
+        private ProductionAudioEmitter? _productionAudio;
+
+        /// <summary>Last placement tile echoed through audio so unchanged refreshes stay silent.</summary>
+        private GridCoordinate? _lastAudioPlacementTile;
+
+        /// <summary>The audio service (M1-08 part A); null only before <c>Awake</c> has run.</summary>
+        internal AudioService? Audio => _audio;
+
         /// <summary>The text the screen shows now, for tests and logs.</summary>
         public string CurrentStatusText { get; private set; } = string.Empty;
 
@@ -298,6 +314,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             var worldObject = new GameObject("World");
             worldObject.transform.SetParent(transform, false);
             _world = worldObject.AddComponent<CityWorld>();
+            _audio = AudioService.Create(transform, _settings, _world.Camera);
             _status = ConnectionStatusView.Create(transform);
         }
 
@@ -393,6 +410,13 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             CreateOrders(content);
             CreateWelcomeBack(content, timeScale);
             CreateSettings(content);
+            AttachUiAudio();
+            if (_commandSender != null)
+            {
+                _audioBridge = new AudioEventBridge(_commandSender, _cityStore, content, id => _audio?.PlaySfx(id));
+            }
+
+            _productionAudio = new ProductionAudioEmitter(AudioConfig.Default, id => _audio?.PlaySfx(id));
             ShowBuildings();
             // The label and the buttons follow the monitor's state; before the monitor exists (the start) this does nothing.
             OnConnectionChanged();
@@ -417,6 +441,10 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _welcomeFlow?.Dispose();
             _reenergizeFlow?.Dispose();
             _townFlow?.Dispose();
+            _audioBridge?.Dispose();
+            _audioBridge = null;
+            _productionAudio = null;
+            _lastAudioPlacementTile = null;
             Loc.LanguageChanged -= OnLanguageChanged;
             if (_displayCity != null)
             {
@@ -488,6 +516,12 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         {
             _displayCity?.Refresh();
             _ = _monitor?.TickAsync(destroyCancellationToken);
+            if (_audio != null && _displayCity?.Current != null && _content != null && _world?.Rig != null)
+            {
+                Vector2 focus = _world.Rig.Model.Focus;
+                _productionAudio?.Tick(_displayCity.Current, _content, focus.x, focus.y, Time.realtimeSinceStartupAsDouble);
+                _audio.IsNearRiver = IsFocusNearWater(_content, focus.x, focus.y, AudioConfig.Default.ProductionSoundRadiusTiles);
+            }
         }
 
         /// <summary>Unity calls it when the app goes to the background (<paramref name="pauseStatus"/> true) or comes back: no polling in the background, a poll at once on return.</summary>
@@ -509,6 +543,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _welcomeFlow?.Dispose();
             _reenergizeFlow?.Dispose();
             _townFlow?.Dispose();
+            _audioBridge?.Dispose();
             _connectionFlow?.Dispose();
             _feedback?.Dispose();
             Loc.LanguageChanged -= OnLanguageChanged;
@@ -590,6 +625,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             if (screen != null)
             {
                 screen.Opened += _menus.Join(() => screen.SetOpen(false)).NotifyOpened;
+                screen.Opened += NotifyMenuAudio;
             }
         }
 
@@ -637,6 +673,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             {
                 _world!.IsPointerOverUi = IsOverUi;
                 menu.Opened += _menus.Join(() => menu.SetOpen(false)).NotifyOpened;
+                menu.Opened += NotifyMenuAudio;
             }
         }
 
@@ -671,6 +708,19 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 bar,
                 () => _displayCity!.Current!.Era,
                 destroyCancellationToken);
+            model.Changed += () =>
+            {
+                GridCoordinate? tile = model.Tile;
+                if (tile.HasValue && tile != _lastAudioPlacementTile)
+                {
+                    _lastAudioPlacementTile = tile;
+                    _audio?.PlayUi(model.HintAt(tile.Value) == TileHint.Free ? UiAudioAction.PlaceOk : UiAudioAction.PlaceBad);
+                }
+                else if (!tile.HasValue)
+                {
+                    _lastAudioPlacementTile = null;
+                }
+            };
         }
 
         /// <summary>
@@ -753,6 +803,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
 
             var flow = _inspectorFlow = new InspectorFlow(content, _world, _commandSender, _inspector, _placement?.Model, destroyCancellationToken, _trips, _roads, _routes);
             _inspector.Opened += _menus.Join(flow.Close).NotifyOpened;
+            _inspector.Opened += NotifyMenuAudio;
             _inspector.Opened += RefreshDock;
             _inspector.Closed += RefreshDock;
             _world.IsPointerOverUi = IsOverUi;
@@ -790,6 +841,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
 
             var flow = _researchFlow = new ResearchFlow(content, _commandSender, _researchScreen, destroyCancellationToken);
             _researchScreen.Opened += _menus.Join(flow.Close).NotifyOpened;
+            _researchScreen.Opened += NotifyMenuAudio;
             _world!.IsPointerOverUi = IsOverUi;
         }
 
@@ -857,8 +909,9 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 return;
             }
 
-            var flow = _chronicleFlow = new ChronicleFlow(content, _commandSender, _cityStore, _chronicleScreen, new PlaceholderClaimHooks(), destroyCancellationToken);
+            var flow = _chronicleFlow = new ChronicleFlow(content, _commandSender, _cityStore, _chronicleScreen, new AudioClaimHooks(id => _audio?.PlaySfx(id)), destroyCancellationToken);
             _chronicleScreen.Opened += _menus.Join(flow.Close).NotifyOpened;
+            _chronicleScreen.Opened += NotifyMenuAudio;
             _world!.IsPointerOverUi = IsOverUi;
         }
 
@@ -883,6 +936,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
 
             var flow = _ordersFlow = new OrdersFlow(content, _commandSender, _cityStore, _ordersScreen, destroyCancellationToken);
             _ordersScreen.Opened += _menus.Join(flow.Close).NotifyOpened;
+            _ordersScreen.Opened += NotifyMenuAudio;
             _ordersScreen.SendGoodsRequested += StartOrderDelivery;
             if (_inspector != null)
             {
@@ -913,6 +967,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             }
 
             panel.Opened += _menus.Join(panel.Dismiss).NotifyOpened;
+            panel.Opened += NotifyMenuAudio;
             _welcomeFlow = new WelcomeBackFlow(content, _cityStore, panel, timeScale, _commandSender, destroyCancellationToken);
             _world!.IsPointerOverUi = IsOverUi;
         }
@@ -1032,6 +1087,55 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _supportUrl = settings.SupportUrl;
             var auth = _auth = new AuthService(api, AccessTokenStores.For(Debug.isDebugBuild));
             return new StartupFlow(auth, new ContentService(api), api, _displayName, _cityStore);
+        }
+
+        /// <summary>Attaches click-audio listeners to every active UI document root (M1-08 part A).</summary>
+        private void AttachUiAudio()
+        {
+            if (_audio == null)
+            {
+                return;
+            }
+
+            UIDocument[] docs = GetComponentsInChildren<UIDocument>(true);
+            for (int i = 0; i < docs.Length; i++)
+            {
+                UiAudioHooks.Attach(docs[i].rootVisualElement, action => _audio?.PlayUi(action));
+            }
+        }
+
+        /// <summary>Plays menu-open feedback without restarting music playback (M1-08 part A).</summary>
+        private void NotifyMenuAudio()
+        {
+            _audio?.PlayUi(UiAudioAction.OpenMenu);
+            _audio?.NotifyMenuChanged();
+        }
+
+        /// <summary>Returns whether any water tile lies within <paramref name="radiusTiles"/> of the camera focus.</summary>
+        private static bool IsFocusNearWater(GameContent content, float focusX, float focusZ, float radiusTiles)
+        {
+            if (content.Map == null)
+            {
+                return false;
+            }
+
+            int r = Mathf.CeilToInt(radiusTiles);
+            int minX = Mathf.Max(0, Mathf.FloorToInt(focusX) - r);
+            int maxX = Mathf.Min(content.Rules.GridWidth - 1, Mathf.CeilToInt(focusX) + r);
+            int minY = Mathf.Max(0, Mathf.FloorToInt(focusZ) - r);
+            int maxY = Mathf.Min(content.Rules.GridHeight - 1, Mathf.CeilToInt(focusZ) + r);
+            for (int y = minY; y <= maxY; y++)
+            {
+                for (int x = minX; x <= maxX; x++)
+                {
+                    if (content.Map.TerrainAt(x, y) == CityBuilder.Simulation.Content.Terrain.Water)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Remembers what <paramref name="status"/> says, for tests and logs, and has the status view show it.</summary>

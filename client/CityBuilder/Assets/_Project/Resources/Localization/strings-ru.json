@@ -439,6 +439,8 @@
   "settings.audio": "Звук",
   "settings.music": "Музыка",
   "settings.sound": "Звуки",
+  "settings.mute": "Выкл",
+  "settings.muted": "Тихо",
   "settings.percent": "{0} %",
   "settings.notifications": "Уведомления",
   "settings.notify_orders": "Заказы и обоз",

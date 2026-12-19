@@ -42,9 +42,9 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Audio
                 var completedResearch = new List<ResearchId> { new ResearchId("land_survey") };
                 var buildings = new List<Building>
                 {
-                    new Building(1, new BuildingTypeId("house"), 1, 1, 1, 0, BuildingPhase.Idle, 0, 0, 1, 0, 0, 0,
+                    new Building(1, new BuildingTypeId("house"), 1, 1, 1, 0, BuildingPhase.Idle, 0, null, 0, 0, 0, 0,
                         new List<KeyValuePair<ItemId, long>>(), new List<KeyValuePair<ItemId, long>>()),
-                    new Building(2, new BuildingTypeId("woodcutter"), 2, 1, 2, 0, BuildingPhase.Idle, 0, 0, 2, 0, 0, 0,
+                    new Building(2, new BuildingTypeId("woodcutter"), 2, 1, 2, 0, BuildingPhase.Idle, 0, null, 0, 0, 0, 0,
                         new List<KeyValuePair<ItemId, long>>(), new List<KeyValuePair<ItemId, long>>()),
                 };
                 var nextCity = new CityState(
@@ -100,7 +100,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Audio
         /// <summary>Creates a minimal command sender bound to <paramref name="store"/> for event bridge tests.</summary>
         private static CommandSender CreateDummySender(ClientCityStore store)
         {
-            var api = new ApiClient("http://localhost", 10, new FakeTransport());
+            var api = new ApiClient("https://localhost", 10, new FakeTransport());
             return new CommandSender(api, store, CommandPolicy.Default);
         }
 
@@ -109,7 +109,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Audio
         {
             var buildings = new List<Building>
             {
-                new Building(1, new BuildingTypeId("house"), 1, 1, 1, 0, BuildingPhase.Constructing, 0, 200, 1, 0, 0, 0,
+                new Building(1, new BuildingTypeId("house"), 1, 1, 1, 0, BuildingPhase.Constructing, 0, 200, 0, 0, 0, 0,
                     new List<KeyValuePair<ItemId, long>>(), new List<KeyValuePair<ItemId, long>>()),
                 new Building(2, new BuildingTypeId("woodcutter"), 2, 1, 1, 0, BuildingPhase.Upgrading, 0, 200, 2, 0, 0, 0,
                     new List<KeyValuePair<ItemId, long>>(), new List<KeyValuePair<ItemId, long>>()),

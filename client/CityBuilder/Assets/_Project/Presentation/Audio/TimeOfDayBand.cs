@@ -1,7 +1,5 @@
 #nullable enable
 
-using System;
-
 namespace CityBuilder.Client.Presentation.Audio
 {
     /// <summary>Cosmetic time-of-day period used to pick music and ambience tracks (M1-08).</summary>
@@ -25,7 +23,19 @@ namespace CityBuilder.Client.Presentation.Audio
         /// <param name="config">Optional config overriding hour thresholds; null uses <see cref="AudioConfig.Default"/>.</param>
         public static TimeOfDayBand BandForHour(int hour, AudioConfig? config = null)
         {
-            throw new NotImplementedException();
+            AudioConfig cfg = config ?? AudioConfig.Default;
+            int h = ((hour % 24) + 24) % 24;
+            if (h >= cfg.DayStartHour && h < cfg.EveningStartHour)
+            {
+                return TimeOfDayBand.Day;
+            }
+
+            if (h >= cfg.EveningStartHour && h < cfg.NightStartHour)
+            {
+                return TimeOfDayBand.Evening;
+            }
+
+            return TimeOfDayBand.Night;
         }
     }
 }

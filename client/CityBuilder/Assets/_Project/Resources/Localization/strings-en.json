@@ -439,6 +439,8 @@
   "settings.audio": "Audio",
   "settings.music": "Music",
   "settings.sound": "Sound effects",
+  "settings.mute": "Mute",
+  "settings.muted": "Muted",
   "settings.percent": "{0}%",
   "settings.notifications": "Notifications",
   "settings.notify_orders": "Orders & caravan",

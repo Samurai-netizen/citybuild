@@ -21,6 +21,12 @@ namespace CityBuilder.Client.Presentation.Settings
         /// <summary>Storage key for the sound effects volume (0..1).</summary>
         private const string SoundVolumeKey = "sound_volume";
 
+        /// <summary>Storage key for the music mute toggle (0/1, M1-08).</summary>
+        private const string MusicMutedKey = "music_muted";
+
+        /// <summary>Storage key for the sound effects mute toggle (0/1, M1-08).</summary>
+        private const string SoundMutedKey = "sound_muted";
+
         /// <summary>Storage key for the order-board notification toggle (M1-11).</summary>
         private const string NotifyOrdersKey = "notify_orders";
 
@@ -51,6 +57,8 @@ namespace CityBuilder.Client.Presentation.Settings
             Language = LanguageCode.TryParse(savedLanguage, out Language parsed) ? parsed : Loc.DefaultGameLanguage;
             MusicVolume = Clamp01(_store.GetFloat(MusicVolumeKey, DefaultMusicVolume));
             SoundVolume = Clamp01(_store.GetFloat(SoundVolumeKey, DefaultSoundVolume));
+            MusicMuted = _store.GetInt(MusicMutedKey, 0) != 0;
+            SoundMuted = _store.GetInt(SoundMutedKey, 0) != 0;
             NotifyOrders = _store.GetInt(NotifyOrdersKey, 1) != 0;
             NotifyResearch = _store.GetInt(NotifyResearchKey, 1) != 0;
             NotifyConstruction = _store.GetInt(NotifyConstructionKey, 1) != 0;
@@ -81,24 +89,36 @@ namespace CityBuilder.Client.Presentation.Settings
         public bool SoundMuted { get; private set; }
 
         /// <summary>Effective music volume after applying <see cref="MusicMuted"/>.</summary>
-        public float EffectiveMusicVolume => throw new NotImplementedException();
+        public float EffectiveMusicVolume => MusicMuted ? 0f : MusicVolume;
 
         /// <summary>Effective sound effects volume after applying <see cref="SoundMuted"/>.</summary>
-        public float EffectiveSoundVolume => throw new NotImplementedException();
+        public float EffectiveSoundVolume => SoundMuted ? 0f : SoundVolume;
 
         /// <summary>Updates and persists whether music is muted.</summary>
         /// <param name="muted">True to mute music.</param>
-        public void SetMusicMuted(bool muted) => throw new NotImplementedException();
+        public void SetMusicMuted(bool muted)
+        {
+            MusicMuted = muted;
+            _store.SetInt(MusicMutedKey, muted ? 1 : 0);
+            _store.Save();
+            Changed?.Invoke();
+        }
 
         /// <summary>Updates and persists whether sound effects are muted.</summary>
         /// <param name="muted">True to mute sound effects.</param>
-        public void SetSoundMuted(bool muted) => throw new NotImplementedException();
+        public void SetSoundMuted(bool muted)
+        {
+            SoundMuted = muted;
+            _store.SetInt(SoundMutedKey, muted ? 1 : 0);
+            _store.Save();
+            Changed?.Invoke();
+        }
 
         /// <summary>Toggles and persists the music mute state.</summary>
-        public void ToggleMusicMuted() => throw new NotImplementedException();
+        public void ToggleMusicMuted() => SetMusicMuted(!MusicMuted);
 
         /// <summary>Toggles and persists the sound effects mute state.</summary>
-        public void ToggleSoundMuted() => throw new NotImplementedException();
+        public void ToggleSoundMuted() => SetSoundMuted(!SoundMuted);
 
         /// <summary>Whether order-board notifications are enabled (used by M1-11).</summary>
         public bool NotifyOrders { get; private set; }
