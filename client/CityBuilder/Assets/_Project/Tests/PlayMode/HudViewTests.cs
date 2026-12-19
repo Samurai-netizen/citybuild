@@ -69,6 +69,23 @@ namespace CityBuilder.Client.Tests.PlayMode
         /// <summary>The chip elements on the screen, in order.</summary>
         private List<VisualElement> Chips() => _hud.Root!.Query<VisualElement>(HudView.ChipName).ToList();
 
+        /// <summary>When a stock grows beyond the fixed column, its full text stays within its own cell.</summary>
+        [UnityTest]
+        public IEnumerator LongStock_RemainsInsideItsCell()
+        {
+            _hud.Model!.Update(City(0, long.MaxValue, null), ConnectionState.Connected);
+            yield return null;
+            yield return null;
+            var chip = Chips()[0];
+            Label stock = chip.Q<Label>(HudView.ChipStockName);
+            Assert.That(stock.text, Is.EqualTo("9223372036854775807"));
+            Assert.That(stock.worldBound.xMin, Is.GreaterThanOrEqualTo(chip.worldBound.xMin - 1));
+            Assert.That(stock.worldBound.xMax, Is.LessThanOrEqualTo(chip.worldBound.xMax + 1));
+            Assert.That(stock.worldBound.width, Is.GreaterThan(0));
+            Vector2 size = stock.MeasureTextSize(stock.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
+            Assert.That(size.x * stock.resolvedStyle.scale.value.x, Is.LessThanOrEqualTo(stock.worldBound.width + 1));
+        }
+
         /// <summary>There is one chip per item, each with its icon, stock and (for a capped item) cap and rate.</summary>
         [Test]
         public void Chips_ShowTheItems()
