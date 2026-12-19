@@ -130,7 +130,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Audio
         public void MemoryTracker_ComputesBudgetCorrectly_AndStreamingCountsAsZero()
         {
             long oneSecondMono = AudioMemoryTracker.EstimateDecompressedBytes(44100, 1);
-            Assert.That(oneSecondMono, Is.EqualTo(44100L * 4L));
+            Assert.That(oneSecondMono, Is.EqualTo(44100L * 2L));
             Assert.That(AudioMemoryTracker.IsWithinBudget(oneSecondMono, AudioConfig.Default.SfxMemoryBudgetBytes), Is.True);
             Assert.That(AudioMemoryTracker.IsWithinBudget(AudioConfig.Default.SfxMemoryBudgetBytes + 1, AudioConfig.Default.SfxMemoryBudgetBytes), Is.False);
 

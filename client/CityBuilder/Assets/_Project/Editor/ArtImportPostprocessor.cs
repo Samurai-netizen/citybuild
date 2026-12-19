@@ -70,7 +70,7 @@ namespace CityBuilder.Client.Editor
 
         /// <summary>
         /// Sets audio import settings under <c>Resources/Audio/</c> (M1-08, <c>STYLE.md</c> → Audio): music and ambience stream from disk
-        /// as Vorbis; looping demo SFX stay compressed in memory; short SFX decompress on load as PCM for low latency.
+        /// as Vorbis; sound effects decompress on load as 16-bit PCM for low latency.
         /// </summary>
         private void OnPreprocessAudio()
         {
@@ -83,23 +83,13 @@ namespace CityBuilder.Client.Editor
             string fileName = System.IO.Path.GetFileNameWithoutExtension(assetPath);
             AudioImporterSampleSettings settings = importer.defaultSampleSettings;
             bool isLongLoop = fileName.StartsWith("music_", System.StringComparison.Ordinal)
-                || fileName.StartsWith("amb_", System.StringComparison.Ordinal)
-                || fileName.StartsWith("demo_music_", System.StringComparison.Ordinal);
+                || fileName.StartsWith("amb_", System.StringComparison.Ordinal);
             if (isLongLoop)
             {
                 settings.loadType = AudioClipLoadType.Streaming;
                 settings.compressionFormat = AudioCompressionFormat.Vorbis;
                 settings.quality = 0.7f;
                 importer.forceToMono = false;
-                importer.defaultSampleSettings = settings;
-                return;
-            }
-
-            if (fileName.StartsWith("build_loop", System.StringComparison.Ordinal))
-            {
-                settings.loadType = AudioClipLoadType.CompressedInMemory;
-                settings.compressionFormat = AudioCompressionFormat.Vorbis;
-                settings.quality = 0.7f;
                 importer.defaultSampleSettings = settings;
                 return;
             }

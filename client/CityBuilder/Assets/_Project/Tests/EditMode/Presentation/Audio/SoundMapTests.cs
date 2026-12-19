@@ -130,6 +130,45 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Audio
             }
         }
 
+        /// <summary>Every real <c>AR-M1-08</c> audio clip loads from Resources, streams music/ambience, and fits disk and RAM budgets.</summary>
+        [Test]
+        public void AllRealAudioAssets_LoadAndFitStyleBudgets()
+        {
+            string audioDir = Path.Combine(Application.dataPath, "_Project", "Resources", "Audio");
+            long totalDiskBytes = 0L;
+            long totalSfxRamBytes = 0L;
+
+            foreach (string id in SoundMap.AllSoundIds)
+            {
+                AudioClip clip = Resources.Load<AudioClip>("Audio/" + id);
+                Assert.That(clip, Is.Not.Null, "Audio clip missing from Resources/Audio/" + id);
+
+                bool isLongLoop = id.StartsWith("music_", StringComparison.Ordinal)
+                    || id.StartsWith("amb_", StringComparison.Ordinal);
+                if (isLongLoop)
+                {
+                    Assert.That(clip.loadType, Is.EqualTo(AudioClipLoadType.Streaming), "Long loop must stream: " + id);
+                }
+                else
+                {
+                    totalSfxRamBytes += AudioMemoryTracker.EstimateDecompressedBytes(clip.samples, clip.channels);
+                }
+
+                string path = Path.Combine(audioDir, id + (isLongLoop ? ".ogg" : ".wav"));
+                Assert.That(File.Exists(path), Is.True, "Expected file at " + path);
+                totalDiskBytes += new FileInfo(path).Length;
+            }
+
+            Assert.That(
+                AudioMemoryTracker.IsWithinBudget(totalSfxRamBytes, AudioConfig.Default.SfxMemoryBudgetBytes),
+                Is.True,
+                "Loaded SFX RAM exceeds 16 MB budget: " + totalSfxRamBytes + " bytes");
+            Assert.That(
+                totalDiskBytes,
+                Is.LessThanOrEqualTo(AudioConfig.Default.TotalAudioFileBudgetBytes),
+                "Total audio disk size exceeds 25 MB budget: " + totalDiskBytes + " bytes");
+        }
+
         /// <summary><see cref="TimeOfDayClock.BandForHour"/> maps daytime, evening, and night hours including wrap-around.</summary>
         [TestCase(0, TimeOfDayBand.Night)]
         [TestCase(5, TimeOfDayBand.Night)]

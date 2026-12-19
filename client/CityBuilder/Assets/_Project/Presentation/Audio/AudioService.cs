@@ -12,9 +12,8 @@ namespace CityBuilder.Client.Presentation.Audio
     /// <summary>
     /// Unity runtime host for the audio system (M1-08 part A): owns one looping music <see cref="AudioSource"/>,
     /// two looping ambience <see cref="AudioSource"/>s (time-of-day and river), and a pooled bank of SFX voices
-    /// capped by <see cref="AudioConfig.MaxVoices"/>. Loads final clips from <c>Resources/Audio/</c> first,
-    /// logs missing final ids once via <see cref="Placeholders.ReportMissing"/>, and falls back to
-    /// <see cref="DemoPlaceholderAudioProvider"/> (no generated sounds).
+    /// capped by <see cref="AudioConfig.MaxVoices"/>. Loads clips from <c>Resources/Audio/</c>; any missing clip logs
+    /// once via <see cref="Placeholders.ReportMissing"/> and plays silence (<c>27-asset-pipeline.md</c>).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class AudioService : MonoBehaviour, IAudioClipResolver, IAudioBackend
@@ -30,9 +29,6 @@ namespace CityBuilder.Client.Presentation.Audio
 
         /// <summary>Pure C# coordinator driving volumes, voice cap, time-of-day selection, and memory tracking.</summary>
         private AudioController? _controller;
-
-        /// <summary>Temporary placeholder provider using only owner-supplied demo clips.</summary>
-        private readonly DemoPlaceholderAudioProvider _placeholders = new DemoPlaceholderAudioProvider();
 
         /// <summary>Cached final clips keyed by canonical sound id (null indicates missing).</summary>
         private readonly Dictionary<string, AudioClip?> _finalClips = new Dictionary<string, AudioClip?>(StringComparer.Ordinal);
@@ -131,7 +127,7 @@ namespace CityBuilder.Client.Presentation.Audio
                 return;
             }
 
-            AudioClip? clip = LoadFinalClip(soundId) ?? _placeholders.TryGetClip(soundId);
+            AudioClip? clip = LoadFinalClip(soundId);
             if (clip == null)
             {
                 return;
@@ -165,7 +161,7 @@ namespace CityBuilder.Client.Presentation.Audio
                 return;
             }
 
-            AudioClip? clip = LoadFinalClip(soundId) ?? _placeholders.TryGetClip(soundId);
+            AudioClip? clip = LoadFinalClip(soundId);
             if (clip == null)
             {
                 _ambienceSource.Stop();
@@ -197,7 +193,7 @@ namespace CityBuilder.Client.Presentation.Audio
                 return;
             }
 
-            AudioClip? clip = LoadFinalClip(soundId!) ?? _placeholders.TryGetClip(soundId!);
+            AudioClip? clip = LoadFinalClip(soundId!);
             if (clip == null)
             {
                 _riverSource.Stop();
@@ -234,7 +230,7 @@ namespace CityBuilder.Client.Presentation.Audio
                 return;
             }
 
-            AudioClip? clip = LoadFinalClip(soundId) ?? _placeholders.TryGetClip(soundId);
+            AudioClip? clip = LoadFinalClip(soundId);
             if (clip == null)
             {
                 return;
@@ -277,7 +273,7 @@ namespace CityBuilder.Client.Presentation.Audio
                 this,
                 this,
                 id => Placeholders.ReportMissing("audio", id),
-                _placeholders);
+                SilentPlaceholderAudioProvider.Instance);
             _controller.SyncSettings();
             _controller.UpdateTimeOfDay(DateTime.Now.Hour, IsNearRiver);
             _nextTimeCheck = TimeCheckIntervalSeconds;

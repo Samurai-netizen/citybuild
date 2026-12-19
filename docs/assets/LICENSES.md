@@ -115,12 +115,57 @@
 | `Resources/UI/Fonts/font_display.ttf` | AR-M1-07 | OpenAI Codex with FontTools and Qt (Pogost Display Bold) | 2026-11-23 | SIL Open Font License 1.1 (`Resources/UI/Fonts/Pogost-Display-OFL.txt`) |
 | `Resources/UI/Fonts/Nunito-Bold.ttf` | AR-M1-07 (M1-01 D12) | The Nunito Project Authors | 2014 | SIL Open Font License 1.1 (`Resources/UI/Fonts/OFL-Nunito.txt`) |
 | `Resources/UI/Fonts/Nunito-ExtraBold.ttf` | AR-M1-07 (M1-01 D12) | The Nunito Project Authors | 2014 | SIL Open Font License 1.1 (`Resources/UI/Fonts/OFL-Nunito.txt`) |
-| `Resources/Audio/Placeholders/demo_music_pipes.mp3` | AR-M1-08 (temp placeholder) | Owner-supplied `art/UI_sounds_demo/Background-pipes-30seconds.wav`, transcoded with ffmpeg MP3 | 2026-12-19 | Temporary placeholder supplied by owner; replaced by final AR-M1-08 pack |
-| `Resources/Audio/Placeholders/demo_music_harp.mp3` | AR-M1-08 (temp placeholder) | Owner-supplied `art/UI_sounds_demo/Background-harp-1.wav`, transcoded with ffmpeg MP3 | 2026-12-19 | Temporary placeholder supplied by owner; replaced by final AR-M1-08 pack |
-| `Resources/Audio/Placeholders/build_loop.wav` | AR-M1-08 (temp placeholder) | Owner-supplied `art/UI_sounds_demo/build_loop.wav` | 2026-12-19 | Temporary placeholder supplied by owner; replaced by final AR-M1-08 pack |
-| `Resources/Audio/Placeholders/ui_tap-1.wav` | AR-M1-08 (temp placeholder) | Owner-supplied `art/UI_sounds_demo/ui_tap-1.wav` | 2026-12-19 | Temporary placeholder supplied by owner; replaced by final AR-M1-08 pack |
-| `Resources/Audio/Placeholders/ui_tap-2.wav` | AR-M1-08 (temp placeholder) | Owner-supplied `art/UI_sounds_demo/ui_tap-2.wav` | 2026-12-19 | Temporary placeholder supplied by owner; replaced by final AR-M1-08 pack |
-| `Resources/Audio/Placeholders/ui_tap-3.wav` | AR-M1-08 (temp placeholder) | Owner-supplied `art/UI_sounds_demo/ui_tap-3.wav` | 2026-12-19 | Temporary placeholder supplied by owner; replaced by final AR-M1-08 pack |
-| `Resources/Audio/Placeholders/ui_tap-4.wav` | AR-M1-08 (temp placeholder) | Owner-supplied `art/UI_sounds_demo/ui_tap-4.wav` | 2026-12-19 | Temporary placeholder supplied by owner; replaced by final AR-M1-08 pack |
+| `Resources/Audio/amb_day.ogg` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/amb_night.ogg` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/amb_river.ogg` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/music_day.ogg` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/music_day_b.ogg` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/music_evening.ogg` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/music_night.ogg` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_axe_chop.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_bakery_oven.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_bridge_place.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_build_done.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_build_start.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_caravan_arrive.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_chapter_done.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_chapter_open.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_charter_fanfare.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_coin_gain.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_coin_spend.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_courier_go.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_courier_rest.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_courier_wake.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_deco_place.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_demolish.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_farm_rustle.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_goal_done.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_goods_drop.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_land_open.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_move.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_notify.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_order_dismiss.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_order_done.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_order_new.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_place_bad.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_place_ok.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_quarry_hit.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_research_cancel.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_research_done.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_research_start.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_reward_claim.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_road_place.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_saw.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_stone_chisel.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_ui_close.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_ui_error.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_ui_open.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_ui_tab.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_ui_tap.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_ui_toggle.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_upgrade_done.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_windmill_creak.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_worker_assign.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Resources/Audio/sfx_worker_remove.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio.zip`) | 2026-12-19 | Owner-provided project asset |
 
 Paths are under `client/CityBuilder/Assets/_Project/`.
