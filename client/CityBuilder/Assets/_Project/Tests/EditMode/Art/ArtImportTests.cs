@@ -21,6 +21,8 @@ namespace CityBuilder.Client.Tests.EditMode.Art
         private const string _materialPath = "Assets/_Project/Art/Materials/M_Palette_Era1.mat";
         /// <summary>The folder of the UI icons.</summary>
         private const string _iconsFolder = "Assets/_Project/Resources/UI/Icons";
+        /// <summary>The folder of the Chronicle chapter pictures (AR-M1-04, M1-09).</summary>
+        private const string _picturesFolder = "Assets/_Project/Resources/UI/Pictures";
         /// <summary>The first building.</summary>
         private const string _housePath = "Assets/_Project/Art/Resources/Models/era1/house_l1.fbx";
         /// <summary>The folder <see cref="NewModel_OnImport_GetsTheSettingsAndTheSharedMaterial"/> makes and removes.</summary>
@@ -64,6 +66,24 @@ namespace CityBuilder.Client.Tests.EditMode.Art
                 Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Bilinear), path);
                 Assert.That(importer.mipmapEnabled, Is.False, path);
                 Assert.That(importer.alphaIsTransparency, Is.True, path);
+                Assert.That(importer.wrapMode, Is.EqualTo(TextureWrapMode.Clamp), path);
+            }
+        }
+
+        /// <summary>Every chapter picture under <c>Resources/UI/Pictures</c> has the postprocessor's settings: bilinear, no mips, clamp (M1-09).</summary>
+        [Test]
+        public void EveryPicture_ImportSettings_ArePostprocessors()
+        {
+            string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { _picturesFolder });
+            Assert.That(guids, Is.Not.Empty);
+
+            foreach (string guid in guids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+
+                Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Bilinear), path);
+                Assert.That(importer.mipmapEnabled, Is.False, path);
                 Assert.That(importer.wrapMode, Is.EqualTo(TextureWrapMode.Clamp), path);
             }
         }

@@ -8,8 +8,8 @@
 - **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** —
 - **Part / step:** —
-- **Last completed:** M1-08 — Game feel: audio, moments, effects, life (PR in review; `AR-M1-09.md` ready to send).
-- **Next step:** M1-09 — Era I art into the client and the asset checker.
+- **Last completed:** M1-09 — Era I art into the client and the asset checker (PR in review; `AR-M1-10.md` ready).
+- **Next step:** M1-10 — Tutorial and the first session (after M1-09 and CR-0015 merge).
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with

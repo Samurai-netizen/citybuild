@@ -160,5 +160,59 @@ namespace CityBuilder.Client.Tests.EditMode.Art
             UiIcons.Show(element, null);
             Assert.That(element.style.backgroundImage.keyword, Is.EqualTo(StyleKeyword.Null));
         }
+
+        /// <summary>Every decoration of the content resolves to a real icon, not a placeholder (M1-09).</summary>
+        [Test]
+        public void EveryDecoration_HasAnIcon()
+        {
+            GameContent content = LoadContent();
+            Assert.That(content.Decorations, Is.Not.Empty);
+            foreach (DecorationDefinition decoration in content.Decorations)
+            {
+                Texture2D icon = UiIcons.ForDecoration(decoration.Id);
+                Assert.That(icon, Is.Not.Null, decoration.Id.Value);
+                Assert.That(UiIcons.IsPlaceholder(icon), Is.False, "deco_" + decoration.Id.Value + " has no picture");
+            }
+        }
+
+        /// <summary>Every merchant of the content has both calm and glad portraits in <c>Resources/UI/Portraits</c> (M1-09).</summary>
+        [Test]
+        public void EveryMerchant_HasCalmAndGladPortraits()
+        {
+            GameContent content = LoadContent();
+            Assert.That(content.Orders, Is.Not.Null);
+            Assert.That(content.Orders!.Merchants, Is.Not.Empty);
+            foreach (MerchantDefinition merchant in content.Orders.Merchants)
+            {
+                string calm = "UI/Portraits/por_" + merchant.Id.Value + "_calm";
+                string glad = "UI/Portraits/por_" + merchant.Id.Value + "_glad";
+                Assert.That(Resources.Load<Texture2D>(calm), Is.Not.Null, calm);
+                Assert.That(Resources.Load<Texture2D>(glad), Is.Not.Null, glad);
+            }
+        }
+
+        /// <summary>Every chapter of the Chronicle has its illustration in <c>Resources/UI/Pictures</c> (AR-M1-04, M1-09).</summary>
+        [Test]
+        public void EveryChapter_HasAnIllustration()
+        {
+            GameContent content = LoadContent();
+            Assert.That(content.Chapters, Is.Not.Empty);
+            foreach (ChapterDefinition chapter in content.Chapters)
+            {
+                string path = "UI/Pictures/chapter_" + chapter.Number;
+                Assert.That(Resources.Load<Texture2D>(path), Is.Not.Null, path);
+            }
+        }
+
+        /// <summary>Every Chronicle icon of AR-M1-04 exists in <c>Resources/UI/Icons</c> (M1-09).</summary>
+        [Test]
+        public void ChronicleIcons_Exist()
+        {
+            string[] names = { "chronicle", "goal_done", "goal_open", "chapter_lock", "reward_deco", "reward_story" };
+            foreach (string name in names)
+            {
+                Assert.That(Resources.Load<Texture2D>(UiIcons.Folder + name), Is.Not.Null, name);
+            }
+        }
     }
 }

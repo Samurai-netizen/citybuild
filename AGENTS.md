@@ -77,6 +77,8 @@ bash scripts/dev/setup-hooks.sh                 # once per clone: enable .githoo
 bash scripts/dev/show-task.sh M0-15             # print a task (or CR) spec
 bash scripts/dev/new-log-entry.sh M0-15 "Title" "Claude Code / claude-opus-5-5"
 bash scripts/dev/check-docs.sh [--base origin/main]   # docs and process checks (also in pre-commit and CI)
+bash scripts/dev/check-assets.sh <AR file> [...]      # validate delivered assets against AR files and LICENSES.md
+bash scripts/dev/test-check-assets.sh                 # self-tests for scripts/dev/check-assets.sh
 bash scripts/dev/docs-site.sh build             # the handbook site, as CI builds it (Node.js 20+); `start` = live preview
 bash scripts/dev/test-guard-bash.sh             # after changing .claude/hooks/guard-bash.sh
 bash scripts/dev/cloud-setup.sh                 # setup step of a cloud session: .NET SDK if missing, hooks, packages

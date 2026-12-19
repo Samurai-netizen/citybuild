@@ -46,7 +46,10 @@ A task never waits for assets: see Placeholders.
 ## Delivery and acceptance
 1. The owner puts the files at the paths of the request and says so ("AR-M1-05 delivered").
 2. The coder checks each row: the file exists at the path, with the name, format and size asked for, inside its budget; a model keeps
-   its tile, pivot and naming contract (`art/README.md`, `art/MOTIONS.md`). From M1-09: `bash scripts/dev/check-assets.sh <AR file>`.
+   its tile, pivot and naming contract (`art/README.md`, `art/MOTIONS.md`). Run `bash scripts/dev/check-assets.sh <AR file>` (accepts
+   multiple AR files and optional `--root <dir>`): it fails on missing files, misnamed files (stem ≠ id), files in the wrong folder,
+   wrong binary format (PNG/JPEG/FBX/WAV/OGG/TTF/OTF magic bytes), wrong PNG pixel size, files over budget (per-file or 30 MB total
+   audio), missing `docs/assets/LICENSES.md` entries, and rows still `requested` or `rejected`. Tests: `bash scripts/dev/test-check-assets.sh`.
 3. Each row gets a status: `accepted`, or `rejected: <reason>` (the reason is the next prompt). The coder **never repairs an asset**: no
    repainting, re-exporting, trimming or renaming of the source. Wiring it into the game is the coder's work.
 4. The owner judges the look and sound; the coder judges only the spec. A `[MANUAL]` step in the task asks for that look.
