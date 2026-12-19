@@ -1,6 +1,6 @@
 # CR-0016 — A leather-bound town book and a compact map header
 
-- **Status:** Approved
+- **Status:** In progress
 - **Type:** Design change
 - **Requested by:** owner · **Date:** 2026-12-20
 - **Milestone / era:** M1 / Era I

@@ -69,10 +69,11 @@ Claude cannot use the Editor GUI, and a scene file is never hand-edited. The sce
 3. **File → Save As…** → folder `Assets/Scenes`, name **`Bootstrap`** (exactly; the name triggers the bootstrap) → Save.
 4. **File → Build Profiles** (older Editors: **Build Settings**) → **Scene List**. With Bootstrap open click **Add Open Scenes**, drag
    `Scenes/Bootstrap` to the top so its number is **0**, and untick `Scenes/SampleScene` (the template's sample).
-5. Press **Play** with Bootstrap open. Expected: a dark rectangular label at the bottom left of the Game view, just above the Build button once connected (the top belongs to the HUD, M0-49): "Not connected: Cannot reach the server (CLIENT_NETWORK_ERROR)" when no API runs, or "Connected - Early Middle Ages - Coins: 800" when the dev API runs (`docs/getting-started.md`; the client logs in as the player named in `Resources/Config/ApiClientSettings.asset`, `dev1`, and keeps the token in `PlayerPrefs` in the Editor and development builds; plain http works only there, so a release build needs an https address in the asset, `07`); in the Hierarchy a
-   `GameRoot` with the children `World` and `UI`; no red messages in the Console. The Game
-   view is dark blue-grey behind the label: `GameRoot` makes the camera (M0-43), the scene needs none. With the server running, a green
-   8 by 8 grid appears. Press Play again to stop.
+5. Press **Play** with Bootstrap open. With the development API running, the startup label disappears when the town
+   loads. Use **i** beside Settings to see the connection state and era. With the API stopped, check the network error
+   and code. Check for `GameRoot` with `World` and `UI` and no red Console messages. The development client uses
+   `dev1` from `Resources/Config/ApiClientSettings.asset` and keeps its token in PlayerPrefs. Release builds need HTTPS.
+   See `docs/getting-started.md`. Press Play again to stop.
 6. **File → Save**, close the Editor. Then either commit the files yourself on the current task branch, before you merge its PR (the
    message must look like `type(ID): text`; in M0-04 it was `chore(M0-04): add the Bootstrap scene` on `task/M0-04-unity-skeleton`):
    ```
@@ -207,16 +208,20 @@ with the `devtest` goods (`CR-0006-T1`), a phone-sized Game view (2400 × 1080, 
    with the good's icon in place of the work strip (red when full). While a building's menu is open the dock's Build and Research buttons are gone.
 8. Tell the AI coder "logistics looks decent", or what looks wrong (which screen, which size). Stop Play mode without saving the scene.
 
-## [MANUAL] Check the town ledger (CR-0015)
+## [MANUAL] Check the town book (CR-0015 and CR-0016)
 
 In Bootstrap, use Device Simulator with an iPhone XR and a 20:9 Android phone. Turn each phone both ways and repeat in
 Russian and English. Test the live switch in Settings. Keep the notch and gesture bar visible.
 
 1. Check the masthead, worker counts, eight inventory cells, research, settings gear and Chronicle tracker.
-   Look for crowded labels at high stock values and when a countdown changes width.
+   Check the two-line suggestion in both languages and the i button left of the gear. About this town should show the
+   current era, connection, research, workforce and building figures. Check a reconnect and confirm there is no success line.
+   Look for crowded labels at high stock values, with resting couriers, a queue and a running research clock.
+   Examine the page edges, leather stitching, chapter ribbons and text contrast on the phone.
 2. Open Build, Research and Orders in succession. Only one should stay open. Each index scrolls vertically,
    with details alongside it in landscape or below in portrait. Switch entries, rotate and refresh.
-   Confirm that browsing never places, finances or fulfils anything.
+   Confirm that browsing never places, finances or fulfils anything. Orders should hide all three dock buttons.
+   Close it with the top-right X and check the dock returns. Try the X in every menu and on each tool before submitting.
 3. Scroll to the last record. Check a locked building, a running discovery, a short order and the caravan.
    Place a decoration, cancel, then try placing roads. Make sure map taps still reach uncovered tiles.
 4. Inspect a producer, a site and a courier station. Status remains above the scroll. Check worker preview,
@@ -271,7 +276,7 @@ here is saved or committed.
    Build or Research buttons (in portrait the three share the width and every word fits its button); it hides while a building's menu is
    open. Its red badge sits on its top right corner, not over the word.
 3. Tap **Orders** and select each merchant. Compare held and requested goods, check the price and the refill timer,
-   and verify that the caravan has no Dismiss. The active button reads Close. Check the last action in both orientations.
+   and verify that the caravan has no Dismiss. Close the page using the X. Check the last action in both orientations.
 4. When the Trading Post holds a card's goods, the Orders button shows a badge with the number of such cards. Tap **Fulfil**: the toast
    says **Order fulfilled**, the purse goes up by the price, the slot shows `New order in …`.
 5. On a short good tap **Send**: the sheet closes and the delivery bar asks to confirm a trip from the building with the most of that good to
@@ -296,8 +301,8 @@ new sizes. Nothing here is saved or committed.
 4. Tell the AI coder "kit gallery looks right", or what looks wrong. Close the scene without saving.
 5. Every screen is now built from the kit (CR-0014-T2). Press **Play** in the **Bootstrap** scene and, in the **Simulator** (an iPhone XR
    and a 20:9 Android, both turns), look at each:
-   - the HUD: every chip's picture the same size (40), the research's gold bar under its name only while a research runs, the
-     connection a dark pill with a green, gold or red dot;
+   - the HUD: every chip's picture the same size (16), the research's gold bar under its name only while a research runs, the
+     connection indicator in About this town, with colour and text;
    - the placement, road and trip bars: Cancel (cream) first, the main action last, the trip's choices compact;
    - re-energize, welcome back, the connection blocker and the fatal error: one dialog look, the ribbon title over the card's edge;
      the connection banner a parchment with a red edge;

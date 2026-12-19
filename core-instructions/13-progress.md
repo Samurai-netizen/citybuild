@@ -9,7 +9,7 @@
 - **Task:** CR-0016-T1, PR #120 at owner request. `docs/build-log/2026/2026-12-19-03-CR-0016-T1.md`
 - **Part / step:** A compact HUD and navigation, B book surfaces and review
 - **Last completed:** CR-0015-T1 — Town ledger UI (in review). See `docs/build-log/2026/2026-12-19-02-CR-0015-T1.md`.
-- **Next step:** A green. B. Material effects, bilingual review and quality.
+- **Next step:** A and B green. Check the final captures and run quality before handing back PR #120.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with

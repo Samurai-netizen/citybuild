@@ -20,6 +20,18 @@ To see the whole kit: the Unity menu **CityBuilder → UI kit gallery** (Editor 
 
 A screen that the player opens and closes also joins the `MenuGroup` (OD-16, [add-ui-screen.md](add-ui-screen.md) → Checklist).
 
+### Book surfaces and navigation (CR-0016)
+
+Use `UiRoot.BindAndPadBySafeArea` on a screen root. This sets orientation, applies the safe area and runs
+`BookSurface.Apply`. Apply the same helper to new subtrees built after binding. The session cache supplies the
+sewn cover, paper, leather, button grain, centre fold and chapter ribbon. Keep coloured USS states underneath
+the translucent relief. Use a child for a chapter picture so it can sit on the cloth.
+
+Give each dismissible page an upper-right X outside its scroll views. Exit an unfinished tool through Cancel.
+Reserve 76 units below the safe top in landscape and 132 in portrait. The info and settings controls sit in
+the space reserved by `--town-tools`. The two lines of suggestion text are passive. Opening Orders hides all
+three dock buttons until the board closes.
+
 ### Town registers
 
 Build, Research and Orders put a `ledger-index` and a `ledger-detail` inside a `ledger-spread`.
@@ -46,7 +58,7 @@ One panel unit is about one dp on a phone (M0-59).
 | `--list-min-height` | 120 | the least a list in a panel keeps when the panel is short |
 | `--dot-size`, `--toast-width` | 8, 320 | a status dot; the widest a toast grows |
 | `--badge-size`, `--progress-height` | 20, 8 | a badge, a progress bar's track |
-| `--hud-height` | 92 / 172 | masthead and inventory plus the gap below them |
+| `--hud-height` | 76 / 132 | masthead and inventory plus the gap below them |
 
 ## 3. The pieces
 | Piece | Classes or template | Notes |
