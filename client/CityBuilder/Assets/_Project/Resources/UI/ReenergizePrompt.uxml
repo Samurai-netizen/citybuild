@@ -4,6 +4,7 @@
   <ui:VisualElement name="reenergize-root" class="layer" picking-mode="Ignore">
     <ui:VisualElement name="reenergize-scrim" class="layer layer--center scrim hidden">
       <ui:VisualElement name="reenergize-card" class="dialog panel-parchment">
+        <ui:Button name="reenergize-x" class="btn btn--round glyph glyph-close book-x" text="" />
         <ui:Label name="reenergize-title" class="ribbon dialog__title" text="@courier.resting_title" />
         <ui:Label name="reenergize-message" class="t-body box" />
         <ui:VisualElement class="dialog__buttons">

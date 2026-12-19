@@ -4,6 +4,7 @@
   <ui:VisualElement name="town-root" class="layer" picking-mode="Ignore">
     <ui:VisualElement name="town-scrim" class="layer layer--center scrim hidden">
       <ui:VisualElement name="town-card" class="dialog panel-parchment">
+        <ui:Button name="town-x" class="btn btn--round glyph glyph-close book-x" text="" />
         <ui:Label name="town-title" class="ribbon dialog__title" />
         <ui:Label name="town-text" class="t-body box" />
         <ui:TextField name="town-field" class="hidden" max-length="40" />

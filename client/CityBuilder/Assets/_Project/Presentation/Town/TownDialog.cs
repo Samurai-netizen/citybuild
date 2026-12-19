@@ -219,6 +219,7 @@ namespace CityBuilder.Client.Presentation.Town
             _elements = elements;
             elements.Confirm.clicked += PressConfirm;
             elements.Close.clicked += Dismiss;
+            root!.Q<Button>("town-x").clicked += Dismiss;
             elements.Field.RegisterValueChangedCallback(change => FieldChanged?.Invoke(change.newValue ?? string.Empty));
             elements.Scrim.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(elements.Scrim, BasePadding));
             Refresh(true);

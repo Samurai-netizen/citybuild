@@ -65,6 +65,10 @@
   --touch-sm: 32px; /* a compact button inside a card or a row, and the floor for anything tappable (CR-0014) */
   --touch-lg: 48px; /* a large button: the one main action of a dialog or a whole screen (owner, 2026-12-07) */
   --chip-height: 40px;
+  --town-tools: 80px;
+  --town-row: 28px;
+  --town-inset: 44px;
+  --town-note: 168px;
 
   /* Kit sizes (CR-0014): a screen takes its sizes from these, as it takes its colours */
   --icon-sm: 16px; /* an icon inside a line of text */
@@ -84,7 +88,7 @@
   --wide-width: 1080px; /* the widest a panel in the middle of the screen grows (the inspector, CR-0014-T2) */
   --badge-size: 20px; /* a count on a button's corner */
   --progress-height: 8px; /* a progress bar's track */
-  --hud-height: 92px; /* masthead and inventory and the gap under it (Hud.uss): every screen that sits below the HUD starts here */
+  --hud-height: 76px; /* masthead and inventory and the gap under it (Hud.uss): every screen that sits below the HUD starts here */
   --dock-width: 156px; /* the Build button; the Research button sits right of it */
   --dock-next: 164px; /* where the button after Build starts: the dock width and one gap */
   --dock-lift: 48px; /* the dock buttons (--touch) and one gap: what sits above the dock starts here */
@@ -92,8 +96,8 @@
 
 /* UiRoot sets portrait after safe area changes. The taller masthead and wrapped inventory need four rows. */
 .portrait {
-  --hud-height: 172px;
-  --settings-offset: 128px;
+  --hud-height: 132px;
+  --settings-offset: 100px;
   --dock-width: 120px; /* Build, Research and Orders side by side: three widths and two gaps fit 400 less the padding (M1-05) */
   --dock-next: 128px;
 }
@@ -859,3 +863,10 @@
   flex-shrink: 0;
   -unity-background-scale-mode: scale-to-fit;
 }
+
+/* Keep each exit above the scroll, including transient tools and confirmation pages. */
+.tool-heading { flex-shrink: 0; min-height: var(--touch-sm); padding-right: var(--touch); }
+.book-x { position: absolute; top: 0; right: 0; }
+.dialog > .book-x { top: var(--sp-3); right: var(--sp-3); }
+.dialog > .dialog__title { margin-right: var(--town-inset); min-height: var(--touch); }
+.build-heading { padding-right: var(--touch); min-height: var(--touch-sm); }

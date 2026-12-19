@@ -19,9 +19,6 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>The most content errors listed on the fatal screen; the rest are counted.</summary>
         private const int MaxListedErrors = 8;
 
-        /// <summary>The content id of the coins item.</summary>
-        public const string CoinsItemId = "coins";
-
         /// <summary>Creates a model; use the static members.</summary>
         private ConnectionStatusModel(string headline, IReadOnlyList<string> details, bool isFatal)
         {
@@ -60,7 +57,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             switch (outcome.Kind)
             {
                 case StartupResultKind.Connected:
-                    return new ConnectionStatusModel(ConnectedText(outcome.Content!, outcome.City!), new string[0], false);
+                    return new ConnectionStatusModel(string.Empty, new string[0], false);
                 case StartupResultKind.InvalidContent:
                     return new ConnectionStatusModel(Loc.Get("conn.status.invalid_content"), ContentErrorLines(outcome.ContentErrors), true);
                 default:
@@ -77,10 +74,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 case ConnectionState.Connecting:
                     return Connecting();
                 case ConnectionState.Connected:
-                    CityState? city = snapshot?.CopyCity();
-                    int era = city == null ? 0 : city.Era;
-                    long coins = city == null ? 0 : city.Purse;
-                    return new ConnectionStatusModel(ConnectedText(content, era, coins), new string[0], false);
+                    return new ConnectionStatusModel(string.Empty, new string[0], false);
                 case ConnectionState.Offline:
                     string reason = error != null && error.Code == ApiErrorCodes.ClientTimeout
                         ? Loc.Get("conn.status.reason_timeout")
@@ -94,23 +88,6 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 default:
                     return new ConnectionStatusModel(Loc.Format("conn.status.server_problem", code), new string[0], false);
             }
-        }
-
-        /// <summary><c>Connected - Early Middle Ages - Coins: 700</c> from the first answer's DTO.</summary>
-        private static string ConnectedText(GameContent content, CitySnapshotDto city)
-        {
-            return ConnectedText(content, city.City.Era, city.City.Purse);
-        }
-
-        /// <summary><c>Connected - Early Middle Ages - Coins: 700</c> using localized era and item names.</summary>
-        private static string ConnectedText(GameContent content, int eraNumber, long coinsAmount)
-        {
-            string fallbackEra = content.TryGetEra(eraNumber, out EraDefinition? eraDefinition)
-                ? eraDefinition.Name
-                : Loc.Format("conn.status.era_fallback", eraNumber.ToString(CultureInfo.InvariantCulture));
-            string era = Loc.Content("era", eraNumber.ToString(CultureInfo.InvariantCulture), fallbackEra);
-            string coinsName = Loc.ItemName(content, new ItemId(CoinsItemId));
-            return Loc.Format("conn.status.connected", era, coinsName, coinsAmount.ToString(CultureInfo.InvariantCulture));
         }
 
         /// <summary>A sentence for a failed request; the code is added so a bug report names it.</summary>

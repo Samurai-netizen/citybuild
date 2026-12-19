@@ -209,6 +209,7 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
 
             _elements = elements;
             elements.Continue.clicked += PressContinue;
+            root!.Q<Button>("welcome-x").clicked += PressContinue;
             elements.Reenergize.clicked += PressReenergize;
             // The scrim fills the screen and holds the padding, so a press anywhere is the scrim's while the report is open.
             elements.Scrim.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(elements.Scrim, BasePadding));

@@ -370,6 +370,7 @@ namespace CityBuilder.Client.Presentation.Build
 
             _ledger = new LedgerIndex(root.Q<ScrollView>("ledger-index"), cards);
             _toggle.clicked += () => SetOpen(!IsOpen);
+            root.Q<Button>("build-close").clicked += () => SetOpen(false);
             UiRoot.HideInDock(_toggle, IsDockHidden);
             if (_roads != null)
             {

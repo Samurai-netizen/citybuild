@@ -5,6 +5,7 @@
   <ui:VisualElement name="build-root" class="layer build-root" picking-mode="Ignore">
     <ui:VisualElement name="build-panel" class="build-panel panel-parchment hidden">
       <ui:VisualElement class="build-heading">
+        <ui:Button name="build-close" class="btn btn--round glyph glyph-close book-x" text="" />
         <ui:VisualElement class="sheet-header">
           <ui:VisualElement class="sheet-header__title">
             <ui:Label name="build-title" class="t-heading" text="@build.title" />

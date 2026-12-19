@@ -245,6 +245,7 @@ namespace CityBuilder.Client.Presentation.Orders
             if (_elements != null)
             {
                 UiKit.SetShown(_elements.Panel, open);
+                UiKit.SetShown(_elements.Toggle, !open && !IsDockHidden);
                 _elements.Toggle.EnableInClassList("dock-current", open);
                 _elements.Toggle.text = open ? CloseText : ToggleText;
             }
@@ -266,7 +267,7 @@ namespace CityBuilder.Client.Presentation.Orders
             IsDockHidden = hidden;
             if (_elements != null)
             {
-                UiKit.SetShown(_elements.Toggle, !hidden);
+                UiKit.SetShown(_elements.Toggle, !hidden && !IsOpen);
             }
         }
 

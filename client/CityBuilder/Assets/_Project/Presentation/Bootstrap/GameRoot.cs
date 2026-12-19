@@ -682,10 +682,10 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         {
             _settings ??= new SettingsModel(new PlayerPrefsSettingsStore());
             _settings.SetInfo(_displayName, Application.version, content.ContentVersion, _privacyPolicyUrl, _supportUrl);
-            SettingsScreen? screen = _settingsScreen = SettingsScreen.Create(transform, _settings);
+            SettingsScreen? screen = _settingsScreen = SettingsScreen.Create(transform, _settings, _hud?.Model);
             if (screen != null)
             {
-                screen.Opened += _menus.Join(() => screen.SetOpen(false)).NotifyOpened;
+                screen.Opened += _menus.Join(screen.ClosePages).NotifyOpened;
                 screen.Opened += NotifyMenuAudio;
             }
         }
@@ -880,7 +880,8 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// </summary>
         private void RefreshDock()
         {
-            bool hidden = (_inspector != null && _inspector.IsShown) || (_routeScreen != null && _routeScreen.IsOpen);
+            bool hidden = (_inspector != null && _inspector.IsShown) || (_routeScreen != null && _routeScreen.IsOpen)
+                || (_ordersScreen != null && _ordersScreen.IsOpen);
             _buildMenu?.SetDockHidden(hidden);
             _researchScreen?.SetDockHidden(hidden);
             _chronicleScreen?.SetDockHidden(hidden);
@@ -1002,6 +1003,8 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             var flow = _ordersFlow = new OrdersFlow(content, _commandSender, _cityStore, _ordersScreen, destroyCancellationToken);
             _ordersScreen.Opened += _menus.Join(flow.Close).NotifyOpened;
             _ordersScreen.Opened += NotifyMenuAudio;
+            _ordersScreen.Opened += RefreshDock;
+            _ordersScreen.Closed += RefreshDock;
             _ordersScreen.SendGoodsRequested += StartOrderDelivery;
             if (_inspector != null)
             {

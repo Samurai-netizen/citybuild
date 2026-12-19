@@ -3,7 +3,48 @@
   <Style src="Common.uss" />
   <Style src="Settings.uss" />
   <ui:VisualElement name="settings-root" class="layer settings-root" picking-mode="Ignore">
-    <ui:Button name="settings-toggle" class="btn btn--round glyph glyph-settings settings-toggle" text="" />
+    <ui:VisualElement class="town-tools" picking-mode="Ignore">
+      <ui:Button name="about-toggle" class="btn btn--round town-about" text="@about.symbol" />
+      <ui:Button name="settings-toggle" class="btn btn--round glyph glyph-settings settings-toggle" text="" />
+    </ui:VisualElement>
+    <ui:VisualElement name="about-panel" class="panel-parchment settings-panel hidden">
+      <ui:VisualElement class="sheet-header">
+        <ui:Label name="about-title" class="sheet-header__title t-heading" text="@about.title" />
+        <ui:Button name="about-close" class="btn btn--round glyph glyph-close" text="" />
+      </ui:VisualElement>
+      <ui:ScrollView class="themed-scroll settings-scroll" mode="Vertical">
+        <ui:VisualElement class="settings-columns">
+          <ui:VisualElement class="settings-column">
+            <ui:Label name="about-name" class="t-title" />
+            <ui:Label name="hud-era" class="t-heading about-line" />
+            <ui:VisualElement class="pill pill--dark about-line">
+              <ui:VisualElement name="hud-connection-dot" class="dot" />
+              <ui:Label name="hud-connection-text" class="hud-caption" />
+            </ui:VisualElement>
+            <ui:Label class="ribbon about-line" text="@about.scholarship" />
+            <ui:Label name="about-progress" class="t-body about-line" />
+            <ui:Label name="about-current" class="t-small about-line" />
+            <ui:VisualElement name="about-bar" class="progress progress--gold about-line"><ui:VisualElement class="progress__fill" /></ui:VisualElement>
+          </ui:VisualElement>
+          <ui:VisualElement class="settings-column">
+            <ui:Label class="ribbon about-line" text="@about.people" />
+            <ui:VisualElement class="about-row">
+              <ui:Label class="t-body" text="@about.workers" />
+              <ui:Label name="about-workers" class="t-heading" />
+            </ui:VisualElement>
+            <ui:VisualElement class="about-row">
+              <ui:Label class="t-body" text="@about.builders" />
+              <ui:Label name="about-builders" class="t-heading" />
+            </ui:VisualElement>
+            <ui:VisualElement class="about-row">
+              <ui:Label class="t-body" text="@about.buildings" />
+              <ui:Label name="about-buildings" class="t-heading" />
+            </ui:VisualElement>
+            <ui:Label name="about-resting" class="t-note about-line" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+      </ui:ScrollView>
+    </ui:VisualElement>
     <ui:VisualElement name="settings-panel" class="panel-parchment settings-panel hidden">
       <ui:VisualElement class="sheet-header">
         <ui:Label name="settings-title" class="sheet-header__title t-heading" text="@settings.title" />

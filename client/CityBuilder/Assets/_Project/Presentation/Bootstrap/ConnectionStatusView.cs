@@ -119,6 +119,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             }
 
             SetText(root, StatusLabelName, status.Headline);
+            UiKit.SetShown(root.Q<Label>(StatusLabelName), status.Headline.Length != 0);
         }
 
         /// <summary>

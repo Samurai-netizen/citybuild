@@ -10,7 +10,7 @@
           <ui:Label name="research-rule" class="research-rule t-small" />
         </ui:VisualElement>
         <ui:Button name="research-cancel" class="btn btn--sm btn--danger hidden" text="@research.cancel" />
-        <ui:Button name="research-close" class="btn btn--round glyph glyph-close hidden" text="" />
+        <ui:Button name="research-close" class="btn btn--round glyph glyph-close" text="" />
       </ui:VisualElement>
       <ui:VisualElement class="ledger-spread">
         <ui:ScrollView name="ledger-index" class="themed-scroll ledger-index" mode="Vertical" />

@@ -1,14 +1,14 @@
 /* A single timber masthead over eight inventory columns. Portrait uses two rows of four. */
 .hud-panel {
-  height: 80px;
+  height: 64px;
   flex-direction: column;
   background-color: var(--c-hud-strong);
 }
 .hud-masthead {
   flex-direction: row;
   align-items: center;
-  height: var(--touch);
-  padding-right: var(--touch);
+  height: var(--touch-sm);
+  padding-right: var(--town-tools);
 }
 .hud-meta {
   flex-grow: 1;
@@ -23,22 +23,21 @@
 .hud-town {
   color: var(--c-cream);
   -unity-font-definition: url("Fonts/font_display.ttf");
-  font-size: var(--font-lg);
+  font-size: var(--font-md);
   margin-right: var(--sp-2);
   white-space: normal;
   flex-shrink: 1;
 }
-.hud-era {
-  font-size: var(--font-sm);
-  padding: var(--sp-1) var(--sp-2);
-}
-.hud-connection {
-  align-items: center;
-  flex-direction: row;
+.hud-suggestion {
+  color: var(--c-gold-soft);
+  font-size: var(--font-xs);
+  white-space: nowrap;
+  width: var(--town-note);
   flex-shrink: 0;
-  background-color: transparent;
+  padding-left: var(--sp-2);
+  border-left-width: 2px;
+  border-left-color: var(--c-gold);
 }
-.hud-connection .hud-caption { margin-left: var(--sp-1); }
 .hud-state {
   flex-direction: row;
   align-items: center;
@@ -51,10 +50,10 @@
   padding: 0 var(--sp-1);
   border-left-color: var(--c-wood);
 }
-.hud-stat { flex-shrink: 0; }
+.hud-stat { flex-shrink: 1; }
 .hud-stat-icon, .hud-chip-icon {
-  width: var(--icon-md);
-  height: var(--icon-md);
+  width: var(--icon-sm);
+  height: var(--icon-sm);
   margin-right: var(--sp-1);
   -unity-background-scale-mode: scale-to-fit;
   -unity-text-align: middle-center;
@@ -82,7 +81,7 @@
 .hud-value {
   -unity-font-definition: url("Fonts/font_display.ttf");
   color: var(--c-cream);
-  font-size: var(--font-md);
+  font-size: var(--font-sm);
 }
 .hud-rate {
   -unity-font-definition: url("Fonts/Nunito-ExtraBold.ttf");
@@ -102,17 +101,23 @@
 }
 .hud-research-time { color: var(--c-gold); font-size: var(--font-xs); margin-left: var(--sp-1); flex-shrink: 0; }
 .portrait .hud-panel {
-  height: 160px;
+  height: 120px;
   flex-direction: column;
 }
 .portrait .hud-masthead { flex-direction: column; height: auto; padding-right: 0; align-items: stretch; }
 .portrait .hud-meta {
-  height: 40px;
-  padding-right: var(--touch);
+  height: 32px;
+  padding-right: var(--town-tools);
   justify-content: space-between;
 }
-.portrait .hud-era { font-size: var(--font-xs); padding: 0 var(--sp-1); }
 .portrait .hud-town { font-size: var(--font-sm); }
 .portrait .hud-state { flex-basis: auto; }
 .portrait .hud-chips { flex-wrap: wrap; }
 .portrait .hud-chip { flex-basis: 25%; }
+.hud-masthead .chip-dark, .hud-chips .chip-dark { height: var(--touch-sm); }
+.hud-masthead .hud-value { font-size: var(--font-sm); white-space: normal; }
+.hud-masthead .hud-research-name { font-size: var(--font-xs); }
+.hud-masthead .progress { height: var(--sp-1); margin-top: 0; }
+.portrait .hud-chips .chip-dark { height: var(--town-row); }
+.hud-meta { min-width: 0; }
+.hud-town { min-width: 0; max-height: var(--touch-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

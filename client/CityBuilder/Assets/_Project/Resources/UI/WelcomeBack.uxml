@@ -5,6 +5,7 @@
   <ui:VisualElement name="welcome-root" class="layer" picking-mode="Ignore">
     <ui:VisualElement name="welcome-scrim" class="layer layer--center scrim hidden">
       <ui:VisualElement name="welcome-card" class="dialog panel-parchment">
+        <ui:Button name="welcome-x" class="btn btn--round glyph glyph-close book-x" text="" />
         <ui:Label name="welcome-title" class="ribbon dialog__title" />
         <ui:ScrollView name="welcome-scroll" class="box box--light themed-scroll" mode="Vertical">
           <ui:VisualElement name="welcome-sections" class="welcome-sections" />

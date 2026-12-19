@@ -36,6 +36,8 @@ namespace CityBuilder.Client.Presentation.Hud
                 throw new ArgumentNullException(nameof(city));
             }
 
+            Discoveries = DiscoveryText(city);
+            BuildingCount = city.Buildings.Count;
             _chips = MakeChips(content, city);
             WorkersText = WorkersTextFor(content, city);
             BuildersText = BuildersTextFor(content, city);
@@ -45,6 +47,32 @@ namespace CityBuilder.Client.Presentation.Hud
             TownName = TownNameFieldModel.DisplayName(content, city);
             ConnectionText = ConnectionTextFor(connection);
             ConnectionLevel = ConnectionLevelFor(connection);
+        }
+
+        /// <summary>Finished research topics out of all topics in the current era.</summary>
+        public string Discoveries { get; private set; }
+
+        /// <summary>Sites and buildings in the displayed city.</summary>
+        public int BuildingCount { get; private set; }
+
+        /// <summary>Count only topics belonging to the displayed era.</summary>
+        private string DiscoveryText(CityState city)
+        {
+            int done = 0;
+            int total = 0;
+            foreach (ResearchDefinition topic in _content.Research)
+            {
+                if (topic.Era == city.Era)
+                {
+                    total++;
+                    if (city.HasCompletedResearch(topic.Id))
+                    {
+                        done++;
+                    }
+                }
+            }
+
+            return Loc.Format("about.progress", done, total);
         }
 
         /// <summary>The town's name (M1-06): the city's from the snapshot, else the content's default, else empty.</summary>
@@ -88,7 +116,10 @@ namespace CityBuilder.Client.Presentation.Hud
                 throw new ArgumentNullException(nameof(city));
             }
 
-            bool changed = false;
+            string discoveries = DiscoveryText(city);
+            bool changed = discoveries != Discoveries || BuildingCount != city.Buildings.Count;
+            Discoveries = discoveries;
+            BuildingCount = city.Buildings.Count;
 
             IReadOnlyList<ItemChipModel> chips = MakeChips(_content, city);
             bool chipsChanged = chips.Count != _chips.Count;
