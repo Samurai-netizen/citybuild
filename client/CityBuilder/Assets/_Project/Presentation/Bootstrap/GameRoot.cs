@@ -327,7 +327,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             var worldObject = new GameObject("World");
             worldObject.transform.SetParent(transform, false);
             _world = worldObject.AddComponent<CityWorld>();
-            _audio = AudioService.Create(transform, _settings, _world.Camera);
+            _audio = AudioService.Create(transform, _settings, _world.Camera, deferMusicStart: true);
             _haptics = new HapticsController(_settings, new UnityHapticsPlatform(), MomentConfig.Default, () => Time.realtimeSinceStartupAsDouble);
             _status = ConnectionStatusView.Create(transform);
         }
@@ -430,7 +430,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 _audioBridge = new AudioEventBridge(_commandSender, _cityStore, content, id => _audio?.PlaySfx(id));
             }
 
-            _productionAudio = new ProductionAudioEmitter(AudioConfig.Default, id => _audio?.PlaySfx(id));
+            _productionAudio = new ProductionAudioEmitter(AudioConfig.Default, (id, vol) => _audio?.PlayScaledSfx(id, vol));
             _momentQueue = new MomentQueue(MomentConfig.Default);
             _momentQueue.MomentStarted += OnMomentStarted;
             _momentBanner = MomentBannerView.Create(transform, _momentQueue);
@@ -444,6 +444,10 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             ShowBuildings();
             // The label and the buttons follow the monitor's state; before the monitor exists (the start) this does nothing.
             OnConnectionChanged();
+            if (_welcomePanel == null || !_welcomePanel.IsOpen)
+            {
+                _audio?.ScheduleMusicStart();
+            }
         }
 
         /// <summary>
@@ -555,7 +559,15 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             if (_audio != null && _displayCity?.Current != null && _content != null && _world?.Rig != null)
             {
                 Vector2 focus = _world.Rig.Model.Focus;
-                _productionAudio?.Tick(_displayCity.Current, _content, focus.x, focus.y, Time.realtimeSinceStartupAsDouble);
+                int? inspectedId = _inspector != null && _inspector.IsShown ? _inspector.Model?.BuildingId : (int?)null;
+                _productionAudio?.Tick(
+                    _displayCity.Current,
+                    _content,
+                    focus.x,
+                    focus.y,
+                    _world.Rig.Model.Distance,
+                    Time.realtimeSinceStartupAsDouble,
+                    inspectedId);
                 _audio.IsNearRiver = IsFocusNearWater(_content, focus.x, focus.y, AudioConfig.Default.ProductionSoundRadiusTiles);
             }
         }
@@ -655,6 +667,13 @@ namespace CityBuilder.Client.Presentation.Bootstrap
 
             ShowBuildings();
             OnConnectionChanged();
+            _buildMenu?.RefreshLanguage();
+            _placementBar?.RefreshLanguage();
+            _researchScreen?.RefreshLanguage();
+            _ordersScreen?.RefreshLanguage();
+            _chronicleFlow?.Refresh();
+            _chronicleScreen?.RefreshLanguage();
+            _reenergizePrompt?.RefreshLanguage();
             _settingsScreen?.Refresh();
         }
 
@@ -1014,8 +1033,15 @@ namespace CityBuilder.Client.Presentation.Bootstrap
 
             panel.Opened += _menus.Join(panel.Dismiss).NotifyOpened;
             panel.Opened += NotifyMenuAudio;
+            panel.Dismissed += OnWelcomeBackDismissed;
             _welcomeFlow = new WelcomeBackFlow(content, _cityStore, panel, timeScale, _commandSender, destroyCancellationToken);
             _world!.IsPointerOverUi = IsOverUi;
+        }
+
+        /// <summary>Schedules background music startup after the welcome-back report is dismissed.</summary>
+        private void OnWelcomeBackDismissed()
+        {
+            _audio?.ScheduleMusicStart();
         }
 
         /// <summary>

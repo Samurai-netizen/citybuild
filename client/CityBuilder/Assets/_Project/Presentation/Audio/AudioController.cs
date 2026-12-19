@@ -46,6 +46,18 @@ namespace CityBuilder.Client.Presentation.Audio
         /// <summary>Whether the river ambience loop is currently active.</summary>
         private bool _riverActive;
 
+        /// <summary>Whether initial background music start is deferred until scheduled and delayed.</summary>
+        private bool _musicStartPending;
+
+        /// <summary>Monotonic time when deferred music start was scheduled, or null while still held.</summary>
+        private double? _musicStartScheduledAt;
+
+        /// <summary>Monotonic time when the current music fade-in began, or null when not fading.</summary>
+        private double? _musicFadeStartAt;
+
+        /// <summary>Current music fade-in multiplier in [0, 1].</summary>
+        private float _musicFadeFactor = 1f;
+
         /// <summary>Whether <see cref="Dispose"/> has run.</summary>
         private bool _disposed;
 
@@ -56,13 +68,15 @@ namespace CityBuilder.Client.Presentation.Audio
         /// <param name="backend">Playback backend.</param>
         /// <param name="missingLogger">Optional logger called once per missing final clip id.</param>
         /// <param name="placeholders">Optional fallback provider for missing final clips; defaults to silence.</param>
+        /// <param name="deferMusicStart">When true, holds background music until <see cref="ScheduleMusicStart"/> and the startup delay elapse.</param>
         public AudioController(
             AudioConfig config,
             SettingsModel settings,
             IAudioClipResolver resolver,
             IAudioBackend backend,
             Action<string>? missingLogger = null,
-            IPlaceholderAudioProvider? placeholders = null)
+            IPlaceholderAudioProvider? placeholders = null,
+            bool deferMusicStart = false)
         {
             _config = config ?? throw new ArgumentNullException(nameof(config));
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
@@ -70,6 +84,8 @@ namespace CityBuilder.Client.Presentation.Audio
             _backend = backend ?? throw new ArgumentNullException(nameof(backend));
             _missingLogger = missingLogger;
             _placeholders = placeholders ?? SilentPlaceholderAudioProvider.Instance;
+            _musicStartPending = deferMusicStart;
+            _musicFadeFactor = deferMusicStart ? 0f : 1f;
             _settings.Changed += SyncSettings;
         }
 
@@ -87,8 +103,72 @@ namespace CityBuilder.Client.Presentation.Audio
         {
             float musicVol = _settings.EffectiveMusicVolume;
             float ambVol = musicVol * Clamp01(_config.AmbienceVolumeScale);
-            _backend.SetMusicVolume(musicVol);
+            _backend.SetMusicVolume(musicVol * _musicFadeFactor);
             _backend.SetAmbienceVolume(ambVol);
+        }
+
+        /// <summary>Schedules deferred background music to start after <see cref="AudioConfig.MusicStartDelaySeconds"/> and fade in.</summary>
+        /// <param name="nowSeconds">Monotonic clock time in seconds.</param>
+        public void ScheduleMusicStart(double nowSeconds)
+        {
+            if (!_musicStartPending || _musicStartScheduledAt.HasValue)
+            {
+                return;
+            }
+
+            _musicStartScheduledAt = nowSeconds;
+        }
+
+        /// <summary>Advances the deferred background music start delay and fade-in ramp.</summary>
+        /// <param name="nowSeconds">Monotonic clock time in seconds.</param>
+        /// <param name="localHour">Local hour (0..23) used when starting the initial track.</param>
+        public void TickMusic(double nowSeconds, int localHour)
+        {
+            if (_musicStartPending)
+            {
+                if (!_musicStartScheduledAt.HasValue)
+                {
+                    return;
+                }
+
+                if (nowSeconds < _musicStartScheduledAt.Value + Math.Max(0f, _config.MusicStartDelaySeconds))
+                {
+                    return;
+                }
+
+                _musicStartPending = false;
+                _musicFadeStartAt = nowSeconds;
+                _musicFadeFactor = _config.MusicFadeInSeconds > 0f ? 0f : 1f;
+                TimeOfDayBand band = TimeOfDayClock.BandForHour(localHour, _config);
+                string musicId = SoundMap.ForMusic(band);
+                CurrentMusicId = musicId;
+                AudioClipInfo info = ResolveWithFallback(musicId);
+                if (info.IsPlayable)
+                {
+                    _backend.PlayMusic(musicId, _settings.EffectiveMusicVolume * _musicFadeFactor);
+                }
+
+                if (_musicFadeFactor >= 1f)
+                {
+                    _musicFadeStartAt = null;
+                }
+
+                return;
+            }
+
+            if (_musicFadeStartAt.HasValue)
+            {
+                float fadeDuration = _config.MusicFadeInSeconds;
+                float factor = fadeDuration > 0f
+                    ? Clamp01((float)((nowSeconds - _musicFadeStartAt.Value) / fadeDuration))
+                    : 1f;
+                _musicFadeFactor = factor;
+                _backend.SetMusicVolume(_settings.EffectiveMusicVolume * factor);
+                if (factor >= 1f)
+                {
+                    _musicFadeStartAt = null;
+                }
+            }
         }
 
         /// <summary>Updates music and ambience for the given local hour without restarting an already-playing track.</summary>
@@ -102,18 +182,22 @@ namespace CityBuilder.Client.Presentation.Audio
             float musicVol = _settings.EffectiveMusicVolume;
             float ambVol = musicVol * Clamp01(_config.AmbienceVolumeScale);
 
-            if (!string.Equals(CurrentMusicId, musicId, StringComparison.Ordinal))
+            if (!_musicStartPending)
             {
-                CurrentMusicId = musicId;
-                AudioClipInfo info = ResolveWithFallback(musicId);
-                if (info.IsPlayable)
+                float effectiveMusicVol = musicVol * _musicFadeFactor;
+                if (!string.Equals(CurrentMusicId, musicId, StringComparison.Ordinal))
                 {
-                    _backend.PlayMusic(musicId, musicVol);
+                    CurrentMusicId = musicId;
+                    AudioClipInfo info = ResolveWithFallback(musicId);
+                    if (info.IsPlayable)
+                    {
+                        _backend.PlayMusic(musicId, effectiveMusicVol);
+                    }
                 }
-            }
-            else
-            {
-                _backend.SetMusicVolume(musicVol);
+                else
+                {
+                    _backend.SetMusicVolume(effectiveMusicVol);
+                }
             }
 
             if (!string.Equals(CurrentAmbienceId, ambId, StringComparison.Ordinal))
@@ -174,14 +258,15 @@ namespace CityBuilder.Client.Presentation.Audio
         /// <summary>Plays a sound effect by canonical id if unmuted, within the voice cap, and playable.</summary>
         /// <param name="soundId">The canonical sound id.</param>
         /// <param name="nowSeconds">Monotonic clock time in seconds.</param>
-        public bool PlaySfx(string soundId, double nowSeconds)
+        /// <param name="volumeScale">Optional relative volume multiplier in [0, 1] (e.g. proximity attenuation).</param>
+        public bool PlaySfx(string soundId, double nowSeconds, float volumeScale = 1f)
         {
             if (string.IsNullOrEmpty(soundId))
             {
                 return false;
             }
 
-            float volume = _settings.EffectiveSoundVolume;
+            float volume = _settings.EffectiveSoundVolume * Clamp01(volumeScale);
             if (volume <= 0f)
             {
                 return false;

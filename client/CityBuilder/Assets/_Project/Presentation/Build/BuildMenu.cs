@@ -267,6 +267,20 @@ namespace CityBuilder.Client.Presentation.Build
             RefreshTab();
         }
 
+        /// <summary>Re-applies localized texts on the toggle button, static labels, building cards, and decorations tab after a language switch.</summary>
+        public void RefreshLanguage()
+        {
+            UxmlLocalizer.Apply(Root);
+            if (_toggle != null)
+            {
+                _toggle.text = IsOpen ? Loc.Get("common.close") : Loc.Get("build.title");
+            }
+
+            _drawnTab = string.Empty;
+            RefreshCards();
+            RefreshTab();
+        }
+
         /// <summary>Opens or closes the sheet of cards. Opening a closed sheet raises <see cref="Opened"/>.</summary>
         public void SetOpen(bool open)
         {
@@ -376,6 +390,7 @@ namespace CityBuilder.Client.Presentation.Build
                 _cards.Add(card);
             }
 
+            UxmlLocalizer.Apply(root);
             model.CardsChanged += RefreshCards;
             model.SelectionChanged += RefreshSelection;
             SetOpen(false);

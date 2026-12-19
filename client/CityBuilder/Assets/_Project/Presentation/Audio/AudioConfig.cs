@@ -21,10 +21,22 @@ namespace CityBuilder.Client.Presentation.Audio
         public long TotalAudioFileBudgetBytes { get; set; } = 30L * 1024L * 1024L;
 
         /// <summary>Maximum distance in tiles from the camera focus for ambient production cycle sounds.</summary>
-        public float ProductionSoundRadiusTiles { get; set; } = 6.5f;
+        public float ProductionSoundRadiusTiles { get; set; } = 4.5f;
+
+        /// <summary>Camera distance (world units) at or below which zoomed-in proximity volume reaches full strength.</summary>
+        public float ProductionSoundMinCameraDistance { get; set; } = 3.0f;
+
+        /// <summary>Camera distance (world units) at or above which ambient building sounds are silent.</summary>
+        public float ProductionSoundMaxCameraDistance { get; set; } = 10.0f;
 
         /// <summary>Minimum delay in seconds between automatic production cycle sound triggers.</summary>
         public float ProductionSoundCooldownSeconds { get; set; } = 2.0f;
+
+        /// <summary>Delay in seconds after closing the welcome-back screen (or entering the city) before background music starts.</summary>
+        public float MusicStartDelaySeconds { get; set; } = 4.0f;
+
+        /// <summary>Duration in seconds of the background music fade-in when playback begins.</summary>
+        public float MusicFadeInSeconds { get; set; } = 3.0f;
 
         /// <summary>Relative volume multiplier applied to ambience channels under the music volume control.</summary>
         public float AmbienceVolumeScale { get; set; } = 0.65f;

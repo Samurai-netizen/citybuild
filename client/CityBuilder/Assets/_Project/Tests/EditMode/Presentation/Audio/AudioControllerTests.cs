@@ -149,6 +149,59 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Audio
             }
         }
 
+        /// <summary>Deferred background music stays silent until scheduled, waits out the startup delay, and fades in smoothly.</summary>
+        [Test]
+        public void DeferredMusic_WaitsUntilScheduledThenDelaysAndFadesIn()
+        {
+            var settings = new SettingsModel(new InMemorySettingsStore());
+            settings.SetMusicVolume(0.8f);
+            var resolver = new FakeClipResolver(allPlayable: true);
+            var backend = new RecordingAudioBackend();
+            var config = new AudioConfig
+            {
+                MusicStartDelaySeconds = 4.0f,
+                MusicFadeInSeconds = 3.0f,
+            };
+
+            using (var controller = new AudioController(config, settings, resolver, backend, deferMusicStart: true))
+            {
+                controller.UpdateTimeOfDay(12, nearRiver: false);
+                controller.TickMusic(2.0, 12);
+                Assert.That(backend.MusicPlayCalls, Is.Empty, "Music must stay silent while startup/welcome-back holds it");
+
+                controller.ScheduleMusicStart(5.0);
+                controller.TickMusic(8.5, 12);
+                Assert.That(backend.MusicPlayCalls, Is.Empty, "Music must wait out the 4s delay after welcome-back closes");
+
+                controller.TickMusic(9.0, 12);
+                Assert.That(backend.MusicPlayCalls, Is.EqualTo(new[] { "music_day" }));
+                Assert.That(backend.LastMusicVolume, Is.EqualTo(0f).Within(0.001f));
+
+                controller.TickMusic(10.5, 12);
+                Assert.That(backend.LastMusicVolume, Is.EqualTo(0.4f).Within(0.01f));
+
+                controller.TickMusic(12.0, 12);
+                Assert.That(backend.LastMusicVolume, Is.EqualTo(0.8f).Within(0.001f));
+                Assert.That(backend.MusicPlayCalls.Count, Is.EqualTo(1));
+            }
+        }
+
+        /// <summary>Proximity volume scale multiplies the effective sound volume for one-shot SFX.</summary>
+        [Test]
+        public void PlaySfx_AppliesVolumeScale()
+        {
+            var settings = new SettingsModel(new InMemorySettingsStore());
+            settings.SetSoundVolume(0.5f);
+            var resolver = new FakeClipResolver(allPlayable: true);
+            var backend = new RecordingAudioBackend();
+
+            using (var controller = new AudioController(new AudioConfig(), settings, resolver, backend))
+            {
+                Assert.That(controller.PlaySfx("sfx_axe_chop", 1.0, 0.4f), Is.True);
+                Assert.That(backend.LastSfxVolume, Is.EqualTo(0.2f).Within(0.001f));
+            }
+        }
+
         /// <summary>Fake clip resolver for unit tests.</summary>
         private sealed class FakeClipResolver : IAudioClipResolver
         {

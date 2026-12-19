@@ -120,7 +120,7 @@ namespace CityBuilder.Client.Presentation.Chronicle
         }
 
         /// <summary>Shows the sheet and the tracker for the newest snapshot and the pending claim.</summary>
-        private void Refresh()
+        public void Refresh()
         {
             if (_disposed || _screen == null)
             {

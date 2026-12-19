@@ -198,6 +198,18 @@ namespace CityBuilder.Client.Presentation.Research
             Refresh();
         }
 
+        /// <summary>Re-applies localized texts on the toggle button, static labels, and research nodes after a language switch.</summary>
+        public void RefreshLanguage()
+        {
+            UxmlLocalizer.Apply(Root);
+            if (_elements != null)
+            {
+                _elements.Toggle.text = IsOpen ? Loc.Get("common.close") : Loc.Get("research.title");
+            }
+
+            Refresh();
+        }
+
         /// <summary>Opens or closes the panel. Opening a closed panel raises <see cref="Opened"/>.</summary>
         public void SetOpen(bool open)
         {
@@ -309,6 +321,7 @@ namespace CityBuilder.Client.Presentation.Research
             root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
             elements.Scroll.RegisterCallback<GeometryChangedEvent>(_ => FitCards(elements));
             elements.Columns.RegisterCallback<GeometryChangedEvent>(_ => FitCards(elements));
+            UxmlLocalizer.Apply(root);
             SetOpen(IsOpen);
             Refresh();
         }
@@ -344,6 +357,7 @@ namespace CityBuilder.Client.Presentation.Research
                 return;
             }
 
+            e.Toggle.text = IsOpen ? Loc.Get("common.close") : Loc.Get("research.title");
             e.Era.text = model.HeaderText;
             UiKit.SetShown(e.Cancel, CanCancel);
             e.Rule.text = ResearchScreenModel.RuleText;

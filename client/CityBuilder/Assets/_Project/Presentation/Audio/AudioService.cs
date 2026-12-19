@@ -65,12 +65,18 @@ namespace CityBuilder.Client.Presentation.Audio
         /// <param name="settings">Player settings backing volumes and mute flags.</param>
         /// <param name="listenerCamera">Camera that should host the <see cref="AudioListener"/> when none is present.</param>
         /// <param name="config">Optional config overriding defaults.</param>
-        public static AudioService Create(Transform parent, SettingsModel settings, Camera? listenerCamera = null, AudioConfig? config = null)
+        /// <param name="deferMusicStart">When true, holds background music until <see cref="ScheduleMusicStart"/> is called.</param>
+        public static AudioService Create(
+            Transform parent,
+            SettingsModel settings,
+            Camera? listenerCamera = null,
+            AudioConfig? config = null,
+            bool deferMusicStart = false)
         {
             var host = new GameObject("AudioService");
             host.transform.SetParent(parent, false);
             var service = host.AddComponent<AudioService>();
-            service.Initialize(settings, listenerCamera, config ?? AudioConfig.Default);
+            service.Initialize(settings, listenerCamera, config ?? AudioConfig.Default, deferMusicStart);
             return service;
         }
 
@@ -88,11 +94,25 @@ namespace CityBuilder.Client.Presentation.Audio
             _controller?.PlayEvent(kind, Time.realtimeSinceStartupAsDouble);
         }
 
-        /// <summary>Plays a canonical sound id by name.</summary>
+        /// <summary>Plays a canonical sound id by name at full settings volume.</summary>
         /// <param name="soundId">The canonical sound id.</param>
         public void PlaySfx(string soundId)
         {
             _controller?.PlaySfx(soundId, Time.realtimeSinceStartupAsDouble);
+        }
+
+        /// <summary>Plays a canonical sound id by name scaled by <paramref name="volumeScale"/> in [0, 1].</summary>
+        /// <param name="soundId">The canonical sound id.</param>
+        /// <param name="volumeScale">Relative volume multiplier in [0, 1] (e.g. proximity attenuation).</param>
+        public void PlayScaledSfx(string soundId, float volumeScale)
+        {
+            _controller?.PlaySfx(soundId, Time.realtimeSinceStartupAsDouble, volumeScale);
+        }
+
+        /// <summary>Schedules deferred background music to begin after the configured startup delay and fade in.</summary>
+        public void ScheduleMusicStart()
+        {
+            _controller?.ScheduleMusicStart(Time.realtimeSinceStartupAsDouble);
         }
 
         /// <summary>Notifies the audio controller that a menu opened or closed without restarting music.</summary>
@@ -251,7 +271,7 @@ namespace CityBuilder.Client.Presentation.Audio
         }
 
         /// <summary>Initializes audio sources, listener, and the pure C# <see cref="AudioController"/>.</summary>
-        private void Initialize(SettingsModel settings, Camera? listenerCamera, AudioConfig config)
+        private void Initialize(SettingsModel settings, Camera? listenerCamera, AudioConfig config, bool deferMusicStart)
         {
             _config = config;
             EnsureListener(listenerCamera);
@@ -273,19 +293,23 @@ namespace CityBuilder.Client.Presentation.Audio
                 this,
                 this,
                 id => Placeholders.ReportMissing("audio", id),
-                SilentPlaceholderAudioProvider.Instance);
+                SilentPlaceholderAudioProvider.Instance,
+                deferMusicStart);
             _controller.SyncSettings();
             _controller.UpdateTimeOfDay(DateTime.Now.Hour, IsNearRiver);
             _nextTimeCheck = TimeCheckIntervalSeconds;
         }
 
-        /// <summary>Updates time-of-day music and ambience once per second.</summary>
+        /// <summary>Advances background music startup/fade-in every frame and updates time-of-day ambience once per second.</summary>
         private void Update()
         {
             if (_controller == null)
             {
                 return;
             }
+
+            int hour = DateTime.Now.Hour;
+            _controller.TickMusic(Time.realtimeSinceStartupAsDouble, hour);
 
             _nextTimeCheck -= Time.unscaledDeltaTime;
             if (_nextTimeCheck > 0f)
@@ -294,7 +318,7 @@ namespace CityBuilder.Client.Presentation.Audio
             }
 
             _nextTimeCheck = TimeCheckIntervalSeconds;
-            _controller.UpdateTimeOfDay(DateTime.Now.Hour, IsNearRiver);
+            _controller.UpdateTimeOfDay(hour, IsNearRiver);
         }
 
         /// <summary>Disposes the controller subscription on destroy.</summary>

@@ -2,6 +2,7 @@
 
 using System;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -188,6 +189,13 @@ namespace CityBuilder.Client.Presentation.Build
             }
         }
 
+        /// <summary>Re-applies localized texts on the placement bar after a language switch.</summary>
+        public void RefreshLanguage()
+        {
+            UxmlLocalizer.Apply(Root);
+            Refresh();
+        }
+
         /// <summary>Writes the model's words into the labels, enables the buttons by what the model allows, and shows the panel while a card is picked.</summary>
         private void Refresh()
         {
@@ -204,7 +212,7 @@ namespace CityBuilder.Client.Presentation.Build
                 SetLine(_cost, _model.CostText);
             }
 
-            _place.text = _model.MovingBuildingId.HasValue ? "Move here" : "Place";
+            _place.text = _model.MovingBuildingId.HasValue ? Loc.Get("placement.move_here") : Loc.Get("placement.place");
             SetLine(_error, _model.ErrorText);
             _place.SetEnabled(_model.CanConfirm);
             _cancel.SetEnabled(_model.CanCancel);
