@@ -211,6 +211,7 @@ public sealed class ClientAssemblyTests
         Assert.NotNull(dependencies["com.unity.nuget.newtonsoft-json"]);
         Assert.NotNull(dependencies["com.unity.inputsystem"]);
         Assert.NotNull(dependencies["com.unity.modules.unitywebrequest"]);
+        Assert.NotNull(dependencies["com.unity.modules.audio"]);
     }
 
     /// <summary>The three pre-release AI packages the owner removed in M0-04 stay out of the manifest (decision 025).</summary>

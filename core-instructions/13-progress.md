@@ -5,11 +5,11 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** AWAITING OWNER <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
+- **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** M1-08 on `task/M1-08-game-feel`, log `docs/build-log/2026/2026-12-19-01-M1-08.md`
-- **Part / step:** Start / G-Dependency gate before Part A
+- **Part / step:** Part A — Audio system
 - **Last completed:** M1-07 — Russian localization, UI skin, settings (merged, PR #118).
-- **Next step:** Owner approves `G-Dependency` (`com.unity.modules.audio` 1.0.0), then Part A (Audio system) red → green → checkpoint.
+- **Next step:** Part A red tests → audio service & hooks → Part A checkpoint.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with

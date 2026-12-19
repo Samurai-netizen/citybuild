@@ -115,5 +115,12 @@
 | `Resources/UI/Fonts/font_display.ttf` | AR-M1-07 | OpenAI Codex with FontTools and Qt (Pogost Display Bold) | 2026-11-23 | SIL Open Font License 1.1 (`Resources/UI/Fonts/Pogost-Display-OFL.txt`) |
 | `Resources/UI/Fonts/Nunito-Bold.ttf` | AR-M1-07 (M1-01 D12) | The Nunito Project Authors | 2014 | SIL Open Font License 1.1 (`Resources/UI/Fonts/OFL-Nunito.txt`) |
 | `Resources/UI/Fonts/Nunito-ExtraBold.ttf` | AR-M1-07 (M1-01 D12) | The Nunito Project Authors | 2014 | SIL Open Font License 1.1 (`Resources/UI/Fonts/OFL-Nunito.txt`) |
+| `Resources/Audio/Placeholders/demo_music_pipes.mp3` | AR-M1-08 (temp placeholder) | Owner-supplied `art/UI_sounds_demo/Background-pipes-30seconds.wav`, transcoded with ffmpeg MP3 | 2026-12-19 | Temporary placeholder supplied by owner; replaced by final AR-M1-08 pack |
+| `Resources/Audio/Placeholders/demo_music_harp.mp3` | AR-M1-08 (temp placeholder) | Owner-supplied `art/UI_sounds_demo/Background-harp-1.wav`, transcoded with ffmpeg MP3 | 2026-12-19 | Temporary placeholder supplied by owner; replaced by final AR-M1-08 pack |
+| `Resources/Audio/Placeholders/build_loop.wav` | AR-M1-08 (temp placeholder) | Owner-supplied `art/UI_sounds_demo/build_loop.wav` | 2026-12-19 | Temporary placeholder supplied by owner; replaced by final AR-M1-08 pack |
+| `Resources/Audio/Placeholders/ui_tap-1.wav` | AR-M1-08 (temp placeholder) | Owner-supplied `art/UI_sounds_demo/ui_tap-1.wav` | 2026-12-19 | Temporary placeholder supplied by owner; replaced by final AR-M1-08 pack |
+| `Resources/Audio/Placeholders/ui_tap-2.wav` | AR-M1-08 (temp placeholder) | Owner-supplied `art/UI_sounds_demo/ui_tap-2.wav` | 2026-12-19 | Temporary placeholder supplied by owner; replaced by final AR-M1-08 pack |
+| `Resources/Audio/Placeholders/ui_tap-3.wav` | AR-M1-08 (temp placeholder) | Owner-supplied `art/UI_sounds_demo/ui_tap-3.wav` | 2026-12-19 | Temporary placeholder supplied by owner; replaced by final AR-M1-08 pack |
+| `Resources/Audio/Placeholders/ui_tap-4.wav` | AR-M1-08 (temp placeholder) | Owner-supplied `art/UI_sounds_demo/ui_tap-4.wav` | 2026-12-19 | Temporary placeholder supplied by owner; replaced by final AR-M1-08 pack |
 
 Paths are under `client/CityBuilder/Assets/_Project/`.
