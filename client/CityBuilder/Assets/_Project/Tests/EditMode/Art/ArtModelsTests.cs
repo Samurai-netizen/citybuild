@@ -322,22 +322,55 @@ namespace CityBuilder.Client.Tests.EditMode.Art
 
         // The models of visual v2 (CR-0008-T2), merged in from the former ArtModelsV2Tests.
 
-        /// <summary>Every building model of visual v2, by its path under <c>Resources</c>.</summary>
+        /// <summary>Every building model of Era I (visual v2 + M1-09), by its path under <c>Resources</c>.</summary>
         private static readonly string[] BuildingModels =
         {
-            "Models/era1/house_l1", "Models/era1/house_l2", "Models/era1/woodcutter_l1", "Models/era1/woodcutter_l2",
-            "Models/era1/sawmill_l1", "Models/era1/sawmill_l2", "Models/era1/trading_post_l1", "Models/era1/trading_post_l2",
-            "Models/era1/construction_site", "Models/era1/scriptorium_l1", "Models/era1/courier_station_l1",
-            "Models/era1/courier_station_l2", "Models/era1/warehouse_l1", "Models/era1/warehouse_l2",
+            "Models/era1/house_l1", "Models/era1/house_l2", "Models/era1/house_l3",
+            "Models/era1/woodcutter_l1", "Models/era1/woodcutter_l2", "Models/era1/woodcutter_l3",
+            "Models/era1/sawmill_l1", "Models/era1/sawmill_l2", "Models/era1/sawmill_l3",
+            "Models/era1/quarry_l1", "Models/era1/quarry_l2", "Models/era1/quarry_l3",
+            "Models/era1/stonemason_l1", "Models/era1/stonemason_l2", "Models/era1/stonemason_l3",
+            "Models/era1/farm_l1", "Models/era1/farm_l2", "Models/era1/farm_l3",
+            "Models/era1/windmill_l1", "Models/era1/windmill_l2", "Models/era1/windmill_l3",
+            "Models/era1/bakery_l1", "Models/era1/bakery_l2", "Models/era1/bakery_l3",
+            "Models/era1/trading_post_l1", "Models/era1/trading_post_l2", "Models/era1/trading_post_l3",
+            "Models/era1/courier_station_l1", "Models/era1/courier_station_l2", "Models/era1/courier_station_l3",
+            "Models/era1/warehouse_l1", "Models/era1/warehouse_l2", "Models/era1/warehouse_l3",
+            "Models/era1/scriptorium_l1",
+            "Models/era1/town_hall_l1", "Models/era1/town_hall_l2", "Models/era1/town_hall_l3",
+            "Models/era1/construction_site",
         };
 
-        /// <summary>Every fill model and the items it must have steps for.</summary>
+        /// <summary>Every Era I fill model and the items it must have steps for.</summary>
         private static readonly Dictionary<string, string[]> FillModels = new Dictionary<string, string[]>
         {
-            ["Models/era1/woodcutter_l1_fill"] = new[] { "logs" }, ["Models/era1/woodcutter_l2_fill"] = new[] { "logs" },
-            ["Models/era1/sawmill_l1_fill"] = new[] { "logs", "planks" }, ["Models/era1/sawmill_l2_fill"] = new[] { "logs", "planks" },
-            ["Models/era1/trading_post_l1_fill"] = new[] { "planks" }, ["Models/era1/trading_post_l2_fill"] = new[] { "planks" },
-            ["Models/era1/warehouse_l1_fill"] = new[] { "logs", "planks" }, ["Models/era1/warehouse_l2_fill"] = new[] { "logs", "planks" },
+            ["Models/era1/woodcutter_l1_fill"] = new[] { "logs" },
+            ["Models/era1/woodcutter_l2_fill"] = new[] { "logs" },
+            ["Models/era1/woodcutter_l3_fill"] = new[] { "logs" },
+            ["Models/era1/sawmill_l1_fill"] = new[] { "logs", "planks" },
+            ["Models/era1/sawmill_l2_fill"] = new[] { "logs", "planks" },
+            ["Models/era1/sawmill_l3_fill"] = new[] { "logs", "planks" },
+            ["Models/era1/quarry_l1_fill"] = new[] { "stone" },
+            ["Models/era1/quarry_l2_fill"] = new[] { "stone" },
+            ["Models/era1/quarry_l3_fill"] = new[] { "stone" },
+            ["Models/era1/stonemason_l1_fill"] = new[] { "stone", "cut_stone" },
+            ["Models/era1/stonemason_l2_fill"] = new[] { "stone", "cut_stone" },
+            ["Models/era1/stonemason_l3_fill"] = new[] { "stone", "cut_stone" },
+            ["Models/era1/farm_l1_fill"] = new[] { "grain" },
+            ["Models/era1/farm_l2_fill"] = new[] { "grain" },
+            ["Models/era1/farm_l3_fill"] = new[] { "grain" },
+            ["Models/era1/windmill_l1_fill"] = new[] { "grain", "flour" },
+            ["Models/era1/windmill_l2_fill"] = new[] { "grain", "flour" },
+            ["Models/era1/windmill_l3_fill"] = new[] { "grain", "flour" },
+            ["Models/era1/bakery_l1_fill"] = new[] { "flour", "bread" },
+            ["Models/era1/bakery_l2_fill"] = new[] { "flour", "bread" },
+            ["Models/era1/bakery_l3_fill"] = new[] { "flour", "bread" },
+            ["Models/era1/trading_post_l1_fill"] = new[] { "planks" },
+            ["Models/era1/trading_post_l2_fill"] = new[] { "planks" },
+            ["Models/era1/trading_post_l3_fill"] = new[] { "logs", "planks", "stone", "cut_stone", "grain", "flour", "bread" },
+            ["Models/era1/warehouse_l1_fill"] = new[] { "logs", "planks" },
+            ["Models/era1/warehouse_l2_fill"] = new[] { "logs", "planks" },
+            ["Models/era1/warehouse_l3_fill"] = new[] { "logs", "planks", "stone", "cut_stone", "grain", "flour", "bread" },
         };
 
         /// <summary>The building model paths, one test case each.</summary>
@@ -369,10 +402,13 @@ namespace CityBuilder.Client.Tests.EditMode.Art
             Assert.That(rig == null ? 0 : rig.Count, Is.EqualTo(poses), path + ": every pose has its part");
         }
 
-        /// <summary>The producers move: the Woodcutter's axe, the Sawmill's wheel and saw, the Trading Post's coin sign and flag.</summary>
+        /// <summary>The producers move: the Woodcutter's axe, the Sawmill's wheel and saw, the Windmill's sails, the Trading Post's coin sign and flag.</summary>
         [TestCase("Models/era1/woodcutter_l1", "Axe")]
         [TestCase("Models/era1/sawmill_l1", "Wheel")]
         [TestCase("Models/era1/sawmill_l2", "Saw")]
+        [TestCase("Models/era1/windmill_l1", "Sails")]
+        [TestCase("Models/era1/windmill_l2", "Sails")]
+        [TestCase("Models/era1/windmill_l3", "Sails")]
         [TestCase("Models/era1/trading_post_l1", "Sign")]
         [TestCase("Models/era1/trading_post_l2", "Flag_2")]
         [TestCase("Models/era1/construction_site", "Hammer")]
@@ -497,6 +533,83 @@ namespace CityBuilder.Client.Tests.EditMode.Art
                 if (!item.IsCurrency && !PendingAssets.Contains(PendingAssets.CarryModels, CityWalkers.CarryPrefix + item.Id.Value))
                 {
                     Assert.That(Resources.Load<GameObject>(CityWalkers.ModelFolder + CityWalkers.CarryPrefix + item.Id.Value), Is.Not.Null, "carry model of " + item.Id.Value);
+                }
+            }
+        }
+
+        /// <summary>All Era I pending asset lists must be empty once M1-09 finishes (<c>core-instructions/27-asset-pipeline.md</c>).</summary>
+        [Test]
+        public void PendingAssets_AreAllEmpty()
+        {
+            Assert.That(PendingAssets.Models, Is.Empty, "PendingAssets.Models");
+            Assert.That(PendingAssets.CarryModels, Is.Empty, "PendingAssets.CarryModels");
+            Assert.That(PendingAssets.Icons, Is.Empty, "PendingAssets.Icons");
+            Assert.That(PendingAssets.Audio, Is.Empty, "PendingAssets.Audio");
+        }
+
+        /// <summary>Every Era I building model stays inside the 6,000-triangle budget (<c>art/README.md</c> → Budget).</summary>
+        [TestCaseSource(nameof(Buildings))]
+        public void EveryBuildingModel_StaysInsideItsTriangleBudget(string path)
+        {
+            GameObject? model = Resources.Load<GameObject>(path);
+            Assert.That(model, Is.Not.Null, path);
+            int triangles = 0;
+            foreach (MeshFilter filter in model!.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (filter.sharedMesh != null)
+                {
+                    triangles += filter.sharedMesh.triangles.Length / 3;
+                }
+            }
+
+            Assert.That(triangles, Is.InRange(1, 6000), path);
+        }
+
+        /// <summary>Every Era I fill model stays inside the 1,500-triangle budget (<c>art/README.md</c> → Budget).</summary>
+        [TestCaseSource(nameof(Fills))]
+        public void EveryFillModel_StaysInsideItsTriangleBudget(string path)
+        {
+            GameObject? model = Resources.Load<GameObject>(path);
+            Assert.That(model, Is.Not.Null, path);
+            int triangles = 0;
+            foreach (MeshFilter filter in model!.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (filter.sharedMesh != null)
+                {
+                    triangles += filter.sharedMesh.triangles.Length / 3;
+                }
+            }
+
+            Assert.That(triangles, Is.InRange(1, 1500), path);
+        }
+
+        /// <summary>Every physical Era I good has small, medium and large stockpile props inside the 1,500-triangle budget (M1-09).</summary>
+        [Test]
+        public void EveryStockpileProp_Exists_AndStaysInsideTriangleBudget()
+        {
+            string[] sizes = { "s", "m", "l" };
+            foreach (ItemDefinition item in LoadContent().Items)
+            {
+                if (item.IsCurrency)
+                {
+                    continue;
+                }
+
+                foreach (string size in sizes)
+                {
+                    string path = "Models/era1/prop_" + item.Id.Value + "_" + size;
+                    GameObject? model = Resources.Load<GameObject>(path);
+                    Assert.That(model, Is.Not.Null, path);
+                    int triangles = 0;
+                    foreach (MeshFilter filter in model!.GetComponentsInChildren<MeshFilter>(true))
+                    {
+                        if (filter.sharedMesh != null)
+                        {
+                            triangles += filter.sharedMesh.triangles.Length / 3;
+                        }
+                    }
+
+                    Assert.That(triangles, Is.InRange(1, 1500), path);
                 }
             }
         }

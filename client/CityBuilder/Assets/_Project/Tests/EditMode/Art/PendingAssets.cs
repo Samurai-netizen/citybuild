@@ -10,20 +10,11 @@ namespace CityBuilder.Client.Tests.EditMode.Art
     /// </summary>
     internal static class PendingAssets
     {
-        /// <summary>The building models (<c>&lt;typeId&gt;_l&lt;level&gt;</c>, Era I) still drawn as tinted boxes or as their lower level's primitives.</summary>
-        public static readonly string[] Models =
-        {
-            "bakery_l1", "bakery_l2", "bakery_l3", "courier_station_l3", "farm_l1", "farm_l2", "farm_l3", "house_l3",
-            "quarry_l1", "quarry_l2", "quarry_l3", "sawmill_l3", "stonemason_l1", "stonemason_l2", "stonemason_l3",
-            "town_hall_l1", "town_hall_l2", "town_hall_l3", "trading_post_l3", "warehouse_l3", "windmill_l1", "windmill_l2",
-            "windmill_l3", "woodcutter_l3",
-        };
+        /// <summary>The building models (<c>&lt;typeId&gt;_l&lt;level&gt;</c>, Era I) still drawn as placeholders: none since M1-09.</summary>
+        public static readonly string[] Models = System.Array.Empty<string>();
 
-        /// <summary>The carried-good models (<c>carry_&lt;item&gt;</c>) still drawn as a plain box on the walker.</summary>
-        public static readonly string[] CarryModels =
-        {
-            "carry_bread", "carry_cut_stone", "carry_flour", "carry_grain", "carry_stone",
-        };
+        /// <summary>The carried-good models (<c>carry_&lt;item&gt;</c>) still drawn as placeholders: none since M1-09.</summary>
+        public static readonly string[] CarryModels = System.Array.Empty<string>();
 
         /// <summary>The UI icons (<c>item_</c>, <c>bld_</c>, <c>res_</c> and the id) still shown as initials tiles: none since BATCH-01 (2026-11-24).</summary>
         public static readonly string[] Icons = System.Array.Empty<string>();

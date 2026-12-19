@@ -13,6 +13,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
     {
         /// <summary>Every moving part of the art has a row of the right kind.</summary>
         [TestCase("Wheel", MotionKind.Spin)]
+        [TestCase("Sails", MotionKind.Spin)]
         [TestCase("Sign", MotionKind.Spin)]
         [TestCase("Vane", MotionKind.Spin)]
         [TestCase("Axe", MotionKind.Chop)]
