@@ -30,4 +30,4 @@ as a CR. That's how the owner keeps control over what gets built (`core-instruct
 | [CR-0012](CR-0012-courier-stamina-research.md) | Courier stamina as a research (balance report 1, P3) | Design change | Approved |
 | [CR-0013](CR-0013-builder-queue.md) | Builder queue: orders wait for a free builder instead of being refused | Design change | Done |
 | [CR-0014](CR-0014-ui-kit.md) | UI kit: one set of components for every screen, and smaller touch targets | Design change | In progress |
-| [CR-0015](CR-0015-town-ledger-ui.md) | Rebuild every in-game screen around the town ledger | Design change | Proposed |
+| [CR-0015](CR-0015-town-ledger-ui.md) | Rebuild every in-game screen around the town ledger | Design change | Approved |

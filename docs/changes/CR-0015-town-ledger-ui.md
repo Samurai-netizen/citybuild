@@ -1,6 +1,6 @@
 # CR-0015 — Rebuild every in-game screen around the town ledger
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Type:** Design change
 - **Requested by:** owner · **Date:** 2026-12-19
 - **Milestone / era:** M1 / Era I
@@ -84,11 +84,23 @@ Unity Editor tools outside the kit gallery, the handbook site's appearance and t
   before resorting to uniform scaling. Recheck when a live count gains a digit.
 - An open order may expire or a building may finish while selected. Exercise both cases with fresh snapshots.
 
-## Tasks (filled in after approval)
+## Tasks
 
 | ID | Title | Model | Status |
 |---|---|---|---|
+| CR-0015-T1 | Town ledger UI | O | In progress |
+
+### CR-0015-T1 — Town ledger UI [MANUAL]
+
+Read first `09` UX rules, `docs/how-to/ui-kit.md`, `docs/assets/STYLE.md` UI, and the acceptance criteria above.
+One coordinated kit migration after M1-08 (#119). Each step carries its own layout checks.
+
+- A. Kit and catalogue screens. Tests first for angular controls, one-axis lists, selection, refresh and action routing.
+- B. Inspector, map, remaining screens and feedback. Tests first for grouping, safe reach and status indicators.
+- [MANUAL] Check the bilingual matrix above with the Unity 6.3 Editor.
 
 ## Owner approval
 
-- Approved on: —
+- 2026-12-19, owner in chat, “Approve CR-0015 on Unity 6.3” and “Approve those targeted replacements”
+  for tests requiring the old skin or layout, preserving asset, behaviour and accessibility checks.
+- “Wait for PR #119 to merge”. Implementation starts from merged commit `0c851862`.
