@@ -120,6 +120,20 @@ namespace CityBuilder.Client.Presentation.Settings
         /// <summary>Toggles and persists the sound effects mute state.</summary>
         public void ToggleSoundMuted() => SetSoundMuted(!SoundMuted);
 
+        /// <summary>Whether haptic feedback is enabled (M1-08 part B).</summary>
+        public bool HapticsEnabled { get; private set; }
+
+        /// <summary>Updates and persists whether haptic feedback is enabled.</summary>
+        /// <param name="enabled">True to enable haptic pulses.</param>
+        public void SetHapticsEnabled(bool enabled)
+        {
+            // Stub for Red phase; implemented in Step 2.
+            _ = enabled;
+        }
+
+        /// <summary>Toggles and persists the haptic feedback setting.</summary>
+        public void ToggleHaptics() => SetHapticsEnabled(!HapticsEnabled);
+
         /// <summary>Whether order-board notifications are enabled (used by M1-11).</summary>
         public bool NotifyOrders { get; private set; }
 

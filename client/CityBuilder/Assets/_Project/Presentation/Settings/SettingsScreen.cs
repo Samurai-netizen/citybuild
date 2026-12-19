@@ -74,6 +74,9 @@ namespace CityBuilder.Client.Presentation.Settings
         /// <summary>The sound mute toggle button name.</summary>
         public const string SoundMuteName = "settings-sound-mute";
 
+        /// <summary>The haptics toggle button name (M1-08 part B).</summary>
+        public const string HapticsName = "settings-haptics";
+
         /// <summary>The orders notification toggle button name.</summary>
         public const string NotifyOrdersName = "settings-notify-orders";
 

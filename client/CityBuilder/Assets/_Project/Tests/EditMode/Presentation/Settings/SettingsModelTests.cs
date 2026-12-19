@@ -26,6 +26,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Settings
             Assert.That(model.SoundMuted, Is.False);
             Assert.That(model.EffectiveMusicVolume, Is.EqualTo(0.7f).Within(0.001f));
             Assert.That(model.EffectiveSoundVolume, Is.EqualTo(0.8f).Within(0.001f));
+            Assert.That(model.HapticsEnabled, Is.True);
             Assert.That(model.NotifyOrders, Is.True);
             Assert.That(model.NotifyResearch, Is.True);
             Assert.That(model.NotifyConstruction, Is.True);
@@ -45,6 +46,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Settings
                 first.SetSoundVolume(0.5f);
                 first.SetMusicMuted(true);
                 first.SetSoundMuted(true);
+                first.SetHapticsEnabled(false);
                 first.SetNotifyOrders(false);
                 first.SetNotifyResearch(false);
                 first.SetNotifyConstruction(false);
@@ -58,6 +60,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Settings
                 Assert.That(restarted.SoundMuted, Is.True);
                 Assert.That(restarted.EffectiveMusicVolume, Is.EqualTo(0f));
                 Assert.That(restarted.EffectiveSoundVolume, Is.EqualTo(0f));
+                Assert.That(restarted.HapticsEnabled, Is.False);
                 Assert.That(restarted.NotifyOrders, Is.False);
                 Assert.That(restarted.NotifyResearch, Is.False);
                 Assert.That(restarted.NotifyConstruction, Is.False);
