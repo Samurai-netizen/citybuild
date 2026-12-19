@@ -6,6 +6,7 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 ## Unreleased
 
 ### Added
+- Russian localization, UI skin, and Settings (M1-07): plain JSON string and content text tables (`Resources/Localization/{strings,content}-{ru,en}.json`, Russian first), Russian `one`/`few`/`many` pluralization, per-language formatting, localized error codes and command feedback, `@key` UXML binding with live language switching without restart, and scan tests (`LocalizationScanTests`); imported and accepted all 28 `AR-M1-07` assets (15 nine-slice medieval skin PNGs, 12 cream glyphs, and `font_display.ttf` Pogost Display Bold with full Cyrillic) applied to the UI kit in `Common.uss` (`SkinAndFontsTests`); added the Settings screen (`SettingsModel`, `SettingsScreen` in `MenuGroup`) with persistent language, music/sound volume, M1-11 notification toggles, player id, app/content versions, and privacy/support config links; generated `docs/testing/strings-ru.md` for owner `[MANUAL]` review.
 - Town management (M1-06): content `era1-5` (refund shares `demolishRefundPermille` and `cancelResearchRefundPermille`, 500 each; a
   `townName` section with lengths, a deny list and the default name Newford; the Town Hall `demolishable: false`; content rule 19);
   engine rules to demolish (refund, goods lost only when confirmed, workers freed, trips and route stops that named it ended), move (free,

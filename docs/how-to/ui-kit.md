@@ -44,8 +44,9 @@ One panel unit is about one dp on a phone (M0-59).
 | Piece | Classes or template | Notes |
 |---|---|---|
 | Button | `btn` + a role + an optional size | Roles: `btn--primary` (green, the main action), `btn--secondary` (wood, a second action), `btn--quiet` (cream, Cancel and Close), `btn--gold` (research, the era, a paid action), `btn--danger` (red, remove). Sizes: see **Button size** below; `btn--round` with `glyph glyph-close` (a 32 circle), `btn--dock`; `btn--picture` a compact button with a picture left of its word (the screen names the picture: Fulfil, Dismiss) |
-| Text | `t-title`, `t-heading`, `t-body`, `t-small`, `t-note` (a warning), `t-error` (why an action is refused, the last error), `t-caps`, `t-number`; `ribbon` | Fredoka for titles, buttons and numbers, Nunito for text |
-| Surfaces | `sheet`, `panel-parchment` (`panel-parchment--alert`: a red left edge, a warning banner), `panel-wood`, `box`, `box--light`, `chip-dark`, `scrim`, `divider` | Parchment is every panel the player reads, wood the HUD and the build tray |
+| Text | `t-title`, `t-heading`, `t-body`, `t-small`, `t-note` (a warning), `t-error` (why an action is refused, the last error), `t-caps`, `t-number`; `ribbon` | Pogost Display Bold (`font_display.ttf`, full Cyrillic, AR-M1-07) for titles, buttons and numbers; Nunito (`Nunito-Bold.ttf`, `Nunito-ExtraBold.ttf`) for body text |
+| Surfaces | `sheet`, `panel-parchment` (`panel-parchment--alert`: a red left edge, a warning banner), `panel-wood`, `box`, `box--light`, `chip-dark`, `scrim`, `divider`, `seal` | AR-M1-07 9-slice medieval skin (`Resources/UI/Skin/`, `-unity-slice-scale: 0.5px`) and cream glyphs (`Resources/UI/Icons/glyph_*.png`); parchment for panels, wood for HUD/tray, red wax `seal` for moments |
+| Tabs | `tab`, `tab--active` | AR-M1-07 9-slice tabs (`skin_tab_off`, `skin_tab_on` joined to panel below) |
 | Sheet header | template `SheetHeader`: `kit-title`, `kit-close` | One header for every sheet |
 | Card | `card`, `card--active` (going on now), `card--ready` (can be acted on now), `card--done` (finished), `card--locked`, `card__head`, `card__actions` | Orders, buildings to build, research, goals |
 | Goods row | template `GoodsRow`: `kit-icon`, `kit-name`, `kit-amount`; `goods-row--short` | An order's goods, a store, a cost |

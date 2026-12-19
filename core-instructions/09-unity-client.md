@@ -4,7 +4,8 @@
 > (M0-04, M0-05); the network layer, startup, store and prediction, command sender and polling (M0-37 to M0-41); the city world and views,
 > build menu, placement and feedback (M0-43 to M0-48); the HUD, building status, inspector, research screen and welcome-back report
 > (M0-49 to M0-53); the connection states, logging, client version and mobile layout (M0-55, M0-57 to M0-59); the Era I art (CR-0005) and
-> the new UI look (CR-0007); the roads, trips, couriers, routes, deliveries and pause of the logistics rework (CR-0008). Which type does
+> the new UI look (CR-0007); the roads, trips, couriers, routes, deliveries and pause of the logistics rework (CR-0008); Russian-first
+> localization, the AR-M1-07 medieval UI skin with Cyrillic display font, and the Settings screen (M1-07). Which type does
 > what: the client module docs (`docs/modules/CityBuilder.Client.*.md`). Still to come: the first-session polish (M0-71) and the smoke
 > runs (M0-72, M0-76). A task that builds a part updates this line.
 
