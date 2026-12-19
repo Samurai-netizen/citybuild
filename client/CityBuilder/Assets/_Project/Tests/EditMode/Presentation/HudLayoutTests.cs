@@ -15,6 +15,19 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
     /// </summary>
     public sealed class HudLayoutTests
     {
+        /// <summary>Town identity and labour share the masthead, separate from the full-width inventory.</summary>
+        [Test]
+        public void Ledger_MastheadAndInventoryUseSeparateRows()
+        {
+            VisualElement root = Layout("UI/Hud");
+            VisualElement head = root.Q("hud-masthead");
+            Assert.That(head, Is.Not.Null);
+            Assert.That(head.Q("hud-town"), Is.Not.Null);
+            Assert.That(head.Q(HudView.WorkersName), Is.Not.Null);
+            Assert.That(head.Q(HudView.ChipListName), Is.Null);
+            Assert.That(head.parent, Is.SameAs(root.Q(HudView.ChipListName).parent));
+        }
+
         /// <summary>The HUD layout has the root, the chip row, the counters, the research bar, the research labels, the era badge and the connection indicator.</summary>
         [Test]
         public void HudLayout_HasEveryElementTheViewLooksUp()
