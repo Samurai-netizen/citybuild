@@ -11,6 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
+- [BL-20261219-05 · CR-0016-T2 · One inventory row and PT Serif](2026/2026-12-19-05-CR-0016-T2.md) — In progress
 - [BL-20261219-03 · CR-0016-T1 · Town book and compact HUD](2026/2026-12-19-03-CR-0016-T1.md) — Done
 - [BL-20261219-02 · CR-0015-T1 · Town ledger UI](2026/2026-12-19-02-CR-0015-T1.md) — Done
 - [BL-20261219-02 · M1-09 · Era I art into the client and the asset checker](2026/2026-12-19-02-M1-09.md) — Done
