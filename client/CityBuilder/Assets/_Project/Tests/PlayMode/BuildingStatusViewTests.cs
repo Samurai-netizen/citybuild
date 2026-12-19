@@ -236,7 +236,7 @@ namespace CityBuilder.Client.Tests.PlayMode
         [Test]
         public void ABuildingFromNewerContent_GetsPipsAtTheFallbackHeight()
         {
-            Show(0, 40, Idle(1, "windmill", 2));
+            Show(0, 40, Idle(1, "observatory", 2));
 
             BuildingStatusView status = StatusOf(1)!;
             Assert.That(status.PipCount, Is.EqualTo(2));
