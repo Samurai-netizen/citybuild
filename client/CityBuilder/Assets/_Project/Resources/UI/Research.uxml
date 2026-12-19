@@ -5,6 +5,9 @@
   <ui:VisualElement name="research-root" class="layer research-root" picking-mode="Ignore">
     <ui:VisualElement name="research-panel" class="research-panel panel-parchment hidden">
       <ui:VisualElement class="sheet-header">
+        <ui:VisualElement class="book-ribbon" picking-mode="Ignore">
+          <ui:VisualElement class="chapter-mark mark-research" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:VisualElement class="sheet-header__title">
           <ui:Label name="research-era" class="t-heading" />
           <ui:Label name="research-rule" class="research-rule t-small" />

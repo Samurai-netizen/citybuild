@@ -65,6 +65,8 @@
   --touch-sm: 32px; /* a compact button inside a card or a row, and the floor for anything tappable (CR-0014) */
   --touch-lg: 48px; /* a large button: the one main action of a dialog or a whole screen (owner, 2026-12-07) */
   --chip-height: 40px;
+  --town-stat-width: 98px;
+  --town-state-width: 380px;
   --town-tools: 80px;
   --town-row: 28px;
   --town-inset: 44px;
@@ -98,9 +100,11 @@
 }
 
 /* UiRoot sets portrait after safe area changes. The taller masthead and wrapped inventory need four rows. */
-.portrait {
+.narrow-hud {
   --hud-height: 132px;
   --settings-offset: 100px;
+}
+.portrait {
   --dock-width: 120px; /* Build, Research and Orders side by side: three widths and two gaps fit 400 less the padding (M1-05) */
   --dock-next: 128px;
 }
@@ -269,7 +273,7 @@
   background-position-y: center;
 }
 
-/* The glyph of a round button is smaller, so it keeps a margin inside the 32 unit circle. */
+/* Leave an inset around the glyph on square controls. */
 .btn--round.glyph {
   background-size: 18px 18px;
 }
@@ -882,3 +886,30 @@
 .action-bar.panel-parchment, .route-panel.panel-parchment, .moment-card.panel-parchment {
   padding: var(--folio-edge) var(--folio-side);
 }
+
+/* Each chapter opens at a cloth bookmark with its own illustrated subject. */
+.book-ribbon {
+  width: 34px;
+  height: 52px;
+  margin-top: -16px;
+  margin-right: var(--sp-2);
+  align-self: flex-start;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.chapter-mark { width: var(--icon-md); height: var(--icon-md); -unity-background-scale-mode: scale-to-fit; }
+.mark-build { background-image: url("Icons/builders.png"); }
+.mark-research { background-image: url("Icons/research.png"); }
+.mark-orders { background-image: url("Icons/orders.png"); }
+.mark-town { background-image: url("Icons/bld_town_hall.png"); }
+.mark-charter, .mark-chronicle { background-image: url("Icons/res_town_charter.png"); }
+.mark-settings { background-image: url("Icons/glyph_settings.png"); }
+.town-frontispiece { flex-direction: row; align-items: center; }
+.town-portrait { width: 88px; height: 88px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
+.portrait .town-portrait { width: 104px; height: 104px; }
+.portrait .town-frontispiece { margin-top: var(--sp-3); margin-bottom: var(--sp-3); }
+.portrait .build-heading { padding-right: 0; }
+.portrait .build-heading > .sheet-header__main { margin-right: var(--touch); }
+.portrait .build-tools > .btn { font-size: var(--font-sm); }
+.portrait .build-tools > .build-roads { margin-right: 0; }

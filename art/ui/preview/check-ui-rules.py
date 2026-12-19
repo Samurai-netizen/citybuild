@@ -98,7 +98,7 @@ for n in screens:
     if re.search(r"font-size\s*:\s*\d", t):
         fail(f"{n} writes a font-size literal")
 # No pixel size in a screen stylesheet but the HUD's layout numbers that --hud-height is worked out from (SharedLookTests, CR-0014-T2).
-SIZES_ALLOWED = {"Hud.uss .hud-panel height", "Hud.uss .portrait .hud-panel height", "Hud.uss .portrait .hud-meta height"}
+SIZES_ALLOWED = {"Hud.uss .hud-panel height", "Hud.uss .narrow-hud .hud-panel height", "Hud.uss .narrow-hud .hud-meta height"}
 for n in screens:
     for selector, body in re.findall(r"([^{}]+)\{([^}]*)\}", no_comments(read(n))):
         for prop in re.findall(r"(?<![-\w])((?:min-|max-)?(?:width|height))\s*:\s*\d+px", body):
@@ -223,8 +223,8 @@ for n in files(".uss"):
                 fail(f"{n}: {sel.strip()} is wider than 300 without max-width: 100%")
 if wide < 3:
     fail(f"only {wide} panels wider than 300")
-root_tokens, portrait_tokens = rule("Common.uss", ":root"), rule("Common.uss", ".portrait")
-bar, portrait_bar = rule("Hud.uss", ".hud-panel"), rule("Hud.uss", ".portrait .hud-panel")
+root_tokens, portrait_tokens = rule("Common.uss", ":root"), rule("Common.uss", ".narrow-hud")
+bar, portrait_bar = rule("Hud.uss", ".hud-panel"), rule("Hud.uss", ".narrow-hud .hud-panel")
 if "flex-direction: column" not in portrait_bar:
     fail("the portrait HUD is not a column")
 if px(bar, "height") + 12 != px(root_tokens, "--hud-height"):

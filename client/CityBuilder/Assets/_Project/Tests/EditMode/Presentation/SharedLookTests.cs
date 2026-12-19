@@ -377,7 +377,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         /// </summary>
         private static readonly HashSet<string> SizeLiteralsAllowed = new HashSet<string>
         {
-            "Hud.uss .hud-panel height", "Hud.uss .portrait .hud-panel height", "Hud.uss .portrait .hud-meta height",
+            "Hud.uss .hud-panel height", "Hud.uss .narrow-hud .hud-panel height", "Hud.uss .narrow-hud .hud-meta height",
         };
 
         /// <summary>

@@ -12,6 +12,9 @@
     </ui:Button>
     <ui:VisualElement name="chronicle-panel" class="chronicle-panel panel-parchment hidden">
       <ui:VisualElement class="sheet-header">
+        <ui:VisualElement class="book-ribbon" picking-mode="Ignore">
+          <ui:VisualElement class="chapter-mark mark-chronicle" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:VisualElement class="sheet-header__title">
           <ui:Label name="chronicle-title" class="t-heading" />
         </ui:VisualElement>

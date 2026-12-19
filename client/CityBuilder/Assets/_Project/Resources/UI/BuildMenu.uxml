@@ -6,7 +6,10 @@
     <ui:VisualElement name="build-panel" class="build-panel panel-parchment hidden">
       <ui:VisualElement class="build-heading">
         <ui:Button name="build-close" class="btn btn--round glyph glyph-close book-x" text="" />
-        <ui:VisualElement class="sheet-header">
+        <ui:VisualElement class="sheet-header sheet-header__main">
+        <ui:VisualElement class="book-ribbon" picking-mode="Ignore">
+          <ui:VisualElement class="chapter-mark mark-build" picking-mode="Ignore" />
+        </ui:VisualElement>
           <ui:VisualElement class="sheet-header__title">
             <ui:Label name="build-title" class="t-heading" text="@build.title" />
             <ui:Label class="t-small" text="@build.hint" />
@@ -15,7 +18,7 @@
         <ui:VisualElement class="sheet-header build-tools">
           <ui:Button name="build-rename" class="btn btn--secondary btn--sm" text="@town.rename_button" />
           <ui:Button name="build-decorations" class="btn btn--secondary btn--sm" text="@build.decorations_button" />
-          <ui:Button name="build-roads" class="btn btn--secondary btn--sm" text="@build.roads_button" />
+          <ui:Button name="build-roads" class="build-roads btn btn--secondary btn--sm" text="@build.roads_button" />
         </ui:VisualElement>
       </ui:VisualElement>
       <ui:VisualElement class="ledger-spread">

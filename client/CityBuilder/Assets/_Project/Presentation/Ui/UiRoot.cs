@@ -62,6 +62,9 @@ namespace CityBuilder.Client.Presentation.Ui
             SafeAreaInsets insets = SafeAreaInsets.From(
                 Screen.safeArea, Screen.width, Screen.height, root.resolvedStyle.width, root.resolvedStyle.height);
             root.EnableInClassList(PortraitClass, root.resolvedStyle.height > root.resolvedStyle.width);
+            // A square panel can be landscape yet too narrow for the note, counters and controls on one line.
+            float safeWidth = root.resolvedStyle.width - insets.Left - insets.Right - 2 * basePadding;
+            root.EnableInClassList("narrow-hud", safeWidth < 720);
             root.style.paddingLeft = basePadding + insets.Left;
             root.style.paddingTop = basePadding + insets.Top;
             root.style.paddingRight = basePadding + insets.Right;

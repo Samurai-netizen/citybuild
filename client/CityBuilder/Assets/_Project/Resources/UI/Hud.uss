@@ -42,15 +42,18 @@
   flex-direction: row;
   align-items: center;
   flex-grow: 1;
-  flex-basis: 48%;
-  min-width: 0;
+  flex-basis: 56%;
+  flex-shrink: 0;
+  min-width: var(--town-state-width);
 }
 .hud-stat, .hud-research {
   background-color: transparent;
   padding: 0 var(--sp-1);
   border-left-color: var(--c-wood);
 }
-.hud-stat { flex-shrink: 1; }
+/* Two lines for localised queue and rest counts leave room for a running research clock. */
+.hud-stat { flex-shrink: 0; max-width: var(--town-stat-width); }
+.hud-stat-icon { flex-shrink: 0; }
 .hud-stat-icon, .hud-chip-icon {
   width: var(--icon-sm);
   height: var(--icon-sm);
@@ -97,27 +100,30 @@
   flex-shrink: 1;
   color: var(--c-cream);
   font-size: var(--font-sm);
-  white-space: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 .hud-research-time { color: var(--c-gold); font-size: var(--font-xs); margin-left: var(--sp-1); flex-shrink: 0; }
-.portrait .hud-panel {
+.narrow-hud .hud-panel {
   height: 120px;
   flex-direction: column;
 }
-.portrait .hud-masthead { flex-direction: column; height: auto; padding-right: 0; align-items: stretch; }
-.portrait .hud-meta {
+.narrow-hud .hud-masthead { flex-direction: column; height: auto; padding-right: 0; align-items: stretch; }
+.narrow-hud .hud-meta {
   height: 32px;
   padding-right: var(--town-tools);
   justify-content: space-between;
 }
-.portrait .hud-town { font-size: var(--font-sm); }
-.portrait .hud-state { flex-basis: auto; }
-.portrait .hud-chips { flex-wrap: wrap; }
-.portrait .hud-chip { flex-basis: 25%; }
+.narrow-hud .hud-town { font-size: var(--font-sm); }
+.narrow-hud .hud-state { flex-basis: auto; min-width: 0; }
+.narrow-hud .hud-chips { flex-wrap: wrap; }
+.narrow-hud .hud-chip { flex-basis: 25%; }
 .hud-masthead .chip-dark, .hud-chips .chip-dark { height: var(--touch-sm); }
-.hud-masthead .hud-value { font-size: var(--font-sm); white-space: normal; }
+.hud-masthead .hud-value { font-size: var(--font-xs); white-space: normal; flex-shrink: 1; }
 .hud-masthead .hud-research-name { font-size: var(--font-xs); }
 .hud-masthead .progress { height: var(--sp-1); margin-top: 0; }
-.portrait .hud-chips .chip-dark { height: var(--town-row); }
+.narrow-hud .hud-chips .chip-dark { height: var(--town-row); }
 .hud-meta { min-width: 0; }
 .hud-town { min-width: 0; max-height: var(--touch-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

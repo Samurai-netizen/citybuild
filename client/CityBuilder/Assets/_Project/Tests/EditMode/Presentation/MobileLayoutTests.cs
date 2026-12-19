@@ -167,17 +167,17 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         }
 
         /// <summary>
-        /// The HUD is one row in landscape and two in portrait, and in both turns the screens under it start where it ends: the bar's height and
+        /// The HUD is two rows in wide layouts and four in narrow ones, and in both turns the screens under it start where it ends: the bar's height and
         /// the 12 unit gap make <c>--hud-height</c>.
         /// </summary>
         [Test]
         public void TheHud_IsTwoRowsInPortrait_AndTheScreensUnderItFollow()
         {
-            string portraitBar = Rule("Hud.uss", ".portrait .hud-panel");
+            string portraitBar = Rule("Hud.uss", ".narrow-hud .hud-panel");
             Assert.That(Pixels(portraitBar, "height"), Is.LessThan(160));
             Assert.That(Pixels(Rule("Hud.uss", ".hud-panel"), "height"), Is.LessThan(80));
             string rootTokens = Rule("Common.uss", ":root");
-            string portraitTokens = Rule("Common.uss", ".portrait");
+            string portraitTokens = Rule("Common.uss", ".narrow-hud");
 
             Assert.That(portraitBar, Does.Contain("flex-direction: column"));
             Assert.That(Pixels(Rule("Hud.uss", ".hud-panel"), "height") + 12, Is.EqualTo(Pixels(rootTokens, "--hud-height")));

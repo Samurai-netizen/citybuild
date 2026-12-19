@@ -5,6 +5,9 @@
   <ui:VisualElement name="orders-root" class="layer orders-root" picking-mode="Ignore">
     <ui:VisualElement name="orders-panel" class="orders-panel panel-parchment hidden">
       <ui:VisualElement class="sheet-header">
+        <ui:VisualElement class="book-ribbon" picking-mode="Ignore">
+          <ui:VisualElement class="chapter-mark mark-orders" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:VisualElement class="sheet-header__title">
           <ui:Label name="orders-title" class="orders-title t-heading" />
           <ui:Label name="orders-next-caravan" class="orders-next-caravan t-small" />
