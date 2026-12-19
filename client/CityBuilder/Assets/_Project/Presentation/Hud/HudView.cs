@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Moments;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
@@ -160,17 +161,8 @@ namespace CityBuilder.Client.Presentation.Hud
         /// <summary>The time-left label.</summary>
         private Label? _researchTime;
 
-        /// <summary>The era badge.</summary>
-        private Label? _era;
-
         /// <summary>The town's name label (M1-06); null when the layout lacks it.</summary>
         private Label? _town;
-
-        /// <summary>The connection dot.</summary>
-        private VisualElement? _connectionDot;
-
-        /// <summary>The connection word.</summary>
-        private Label? _connectionText;
 
         /// <summary>The model the screen shows (<c>09</c> HUD); null before <see cref="Create"/>.</summary>
         public HudModel? Model => _model;
@@ -252,23 +244,21 @@ namespace CityBuilder.Client.Presentation.Hud
             VisualElement? researchIcon = root?.Q<VisualElement>(ResearchIconName);
             _researchName = root?.Q<Label>(ResearchNameName);
             _researchTime = root?.Q<Label>(ResearchTimeName);
-            _era = root?.Q<Label>(EraName);
             _town = root?.Q<Label>(TownName);
-            _connectionDot = root?.Q<VisualElement>(ConnectionDotName);
-            _connectionText = root?.Q<Label>(ConnectionTextName);
             if (_model == null || root == null || _chipList == null || _workers == null || _builders == null || _researchProgress == null
-                || _researchName == null || _researchTime == null || _era == null || _connectionDot == null || _connectionText == null
+                || _researchName == null || _researchTime == null
                 || workersIcon == null || buildersIcon == null || researchIcon == null || _resting == null || _restingBox == null || restingIcon == null)
             {
                 ClientLog.Error("HudView: the layout lacks one of its named elements (see the names in HudView).");
                 return;
             }
 
+            UxmlLocalizer.Apply(root);
             ShowFixedIcon(workersIcon, UiIcons.Workers);
             ShowFixedIcon(buildersIcon, UiIcons.Builders);
             ShowFixedIcon(researchIcon, UiIcons.Research);
             ShowFixedIcon(restingIcon, UiIcons.Couriers);
-            root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
+            UiRoot.BindAndPadBySafeArea(root, BasePadding);
             _model.Changed += Refresh;
             Refresh();
         }
@@ -293,7 +283,7 @@ namespace CityBuilder.Client.Presentation.Hud
         private void Refresh()
         {
             if (_model == null || _chipList == null || _workers == null || _builders == null || _researchProgress == null || _researchName == null
-                || _researchTime == null || _era == null || _connectionDot == null || _connectionText == null)
+                || _researchTime == null)
             {
                 return;
             }
@@ -313,16 +303,11 @@ namespace CityBuilder.Client.Presentation.Hud
             UiKit.SetShown(_researchTime, running);
             UiKit.SetShown(_researchProgress, running);
             UiKit.SetProgress(_researchProgress, _model.Research.Permille, IntegerMath.PermilleScale);
-            _era.text = _model.EraName;
             if (_town != null)
             {
                 _town.text = _model.TownName;
                 UiKit.SetShown(_town, _model.TownName.Length > 0);
             }
-            _connectionText.text = _model.ConnectionText;
-            _connectionDot.EnableInClassList(DotOkClass, _model.ConnectionLevel == ConnectionLevel.Ok);
-            _connectionDot.EnableInClassList(DotPendingClass, _model.ConnectionLevel == ConnectionLevel.Pending);
-            _connectionDot.EnableInClassList(DotProblemClass, _model.ConnectionLevel == ConnectionLevel.Problem);
         }
 
         /// <summary>Makes the chips match <paramref name="models"/>: new elements only when the count differs, otherwise the texts are rewritten in place.</summary>
@@ -372,6 +357,29 @@ namespace CityBuilder.Client.Presentation.Hud
                 Stock = stock;
                 Cap = cap;
                 Rate = rate;
+                // Rotation changes the available width independently of the displayed values.
+                Stock.parent.parent.RegisterCallback<GeometryChangedEvent>(_ => FitNumbers());
+            }
+
+            /// <summary>Scale overflowing numbers from the left edge without changing the inventory grid.</summary>
+            private void FitNumbers()
+            {
+                float available = Stock.parent.parent.contentRect.width;
+                if (available > 0f)
+                {
+                    FitNumber(Stock, available);
+                    FitNumber(Rate, available);
+                }
+            }
+
+            /// <summary>Measure the full line because a constrained layout can retain its previous width after a tick.</summary>
+            private static void FitNumber(Label label, float available)
+            {
+                Vector2 natural = label.MeasureTextSize(label.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
+                float width = Mathf.Ceil(natural.x);
+                float factor = ScaleToFit.Factor(width, available);
+                label.style.width = width;
+                label.style.scale = new Scale(new Vector2(factor, factor));
             }
 
             /// <summary>The chip's root element.</summary>
@@ -438,6 +446,7 @@ namespace CityBuilder.Client.Presentation.Hud
                 Rate.EnableInClassList(RateRisingClass, chip.Trend == RateTrend.Rising);
                 Rate.EnableInClassList(RateFallingClass, chip.Trend == RateTrend.Falling);
                 Root.EnableInClassList(ChipFullClass, chip.IsFull);
+                FitNumbers();
             }
 
             /// <summary>Advances the stock counter animation when active.</summary>
@@ -450,6 +459,7 @@ namespace CityBuilder.Client.Presentation.Hud
 
                 _ticker.Tick(deltaSeconds);
                 Stock.text = _ticker.Current.ToString(CultureInfo.InvariantCulture);
+                FitNumber(Stock, Stock.parent.parent.contentRect.width);
             }
         }
     }

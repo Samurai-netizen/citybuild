@@ -30,11 +30,12 @@ In a second terminal, run `curl http://localhost:8080/health`. It answers `Healt
 
 **2. Press Play.** Open the project in Unity and wait until the Console has no more import messages. Open `Assets/Scenes/Bootstrap.unity` and press **Play**.
 
-**3. Check the start.** The dark label at the bottom left of the Game view reads, within a few seconds:
+**3. Check the start.** Once the town appears, the startup label disappears. Check the coin balance, inventory rates,
+worker and builder counts and current research in the compact HUD. Tap the **i** immediately left of Settings.
+**About this town** shows the era, connection status, research progress and town figures. Check for **Online**,
+then close the page with the upper-right X.
 
-> Connected - Early Middle Ages - Coins: 800
-
-Behind the label the Game view is dark blue-grey, and a green chessboard of 8 by 8 tiles shows in a diamond (the city's ground, M0-43). With the server running, a dark HUD across the top shows a chip for Coins, Logs and Planks (the city's total over every store and load, and the rate such as `0/h`; CR-0008), workers `4 / 4` and builders `0 / 2` (each with its picture), `No research`, the era `Early Middle Ages` and a green dot with `Online` (M0-49). The Console has no red messages. Try the controls: hold the left mouse button and drag to move the view (it stops at the edge of the grid), turn the mouse wheel to zoom, move the pointer to mark a tile in yellow, and click a tile to mark it in orange (click it again to clear it).
+The Console has no red messages. Try the controls: hold the left mouse button and drag to move the view (it stops at the edge of the grid), turn the mouse wheel to zoom, move the pointer to mark a tile in yellow, and click a tile to mark it in orange (click it again to clear it).
 
 A new city has no buildings, so the ground is empty. To see the building views (M0-44), place a Cottage from the build menu (the placement flow below, M0-46), or, to test the views alone, with the command line (do it before pressing Play, or press Play again afterwards: the client asks for the city every 120 s, so a wait of up to two minutes shows it too):
 ```
@@ -55,12 +56,12 @@ The local server can also be started and stopped from a small menu, `server-pane
 
 > Offline: cannot reach the server (CLIENT_NETWORK_ERROR)
 
-From M0-55 the HUD's dot also turns red with `Offline` and a banner appears under the HUD: "Offline. The city shown may be out of date.", "Last synced 3m ago" and a **Try again** button. The city stays on screen, and the buttons that send a command (Place, − and +, Upgrade, Finance) are dimmed with "You are offline". Press **Try again** with the server still stopped: the button reads "Trying…" and comes back after a moment, the banner stays.
+In About this town the indicator turns red with `Offline` and a banner appears under the HUD: "Offline. The city shown may be out of date.", "Last synced 3m ago" and a **Try again** button. The city stays on screen, and the buttons that send a command (Place, − and +, Upgrade, Finance) are dimmed with "You are offline". Press **Try again** with the server still stopped: the button reads "Trying…" and comes back after a moment, the banner stays.
 
 **5. Start the server and see it reconnect.**
 1. In the API's terminal run `dotnet run --project server/src/CityBuilder.Api` again.
 2. Wait until `curl http://localhost:8080/health` answers `Healthy`.
-3. Click the Game view again and wait up to 2 minutes. The label reads "Connected - Early Middle Ages - Coins: 800" again, the banner is gone and the command buttons work again.
+3. Click the Game view again and wait up to 2 minutes. The error label and banner disappear, About this town shows **Online** and the command buttons work again. The startup label stays hidden.
 
 **6. Finish.** Press **Play** to stop the game. Stop the API with **Ctrl+C**. The database can keep running.
 

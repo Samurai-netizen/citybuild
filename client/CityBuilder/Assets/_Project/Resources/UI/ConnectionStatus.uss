@@ -1,9 +1,9 @@
-/* Where the connection status sits (CR-0014-T2): bottom left, above the Build and Research buttons. Its look is the kit's dark pill. */
-.connection-status-root {
-  justify-content: flex-end;
-  align-items: flex-start;
-}
-
+/* The bootstrap status stays above the dock, with a brass edge on dark timber. */
+.connection-status-root { justify-content: flex-end; align-items: flex-start; }
 .connection-status {
   margin-bottom: var(--dock-lift);
+  border-left-width: 3px;
+  border-left-color: var(--c-gold);
+  padding: var(--sp-1) var(--sp-2);
+  white-space: normal;
 }

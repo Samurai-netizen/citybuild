@@ -1,14 +1,12 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-  <!-- The town dialog that TownDialog shows (M1-06): the kit's dialog over a shade for the town's questions: demolish a building (its refund
-       and the goods lost), cancel the running research (its refund), put a decoration away, and name the town (a text field and the reason a
-       name would be refused). Close and the one main action; a refusal shows its sentence and only Close. The shade takes the pointer while it is
-       shown. Style: Common.uss only (layer, scrim, dialog, kit text). -->
+  <!-- Town decision with inline feedback between the input and the action row. -->
   <Style src="Common.uss" />
   <ui:VisualElement name="town-root" class="layer" picking-mode="Ignore">
     <ui:VisualElement name="town-scrim" class="layer layer--center scrim hidden">
       <ui:VisualElement name="town-card" class="dialog panel-parchment">
+        <ui:Button name="town-x" class="btn btn--round glyph glyph-close book-x" text="" />
         <ui:Label name="town-title" class="ribbon dialog__title" />
-        <ui:Label name="town-text" class="t-body" />
+        <ui:Label name="town-text" class="t-body box" />
         <ui:TextField name="town-field" class="hidden" max-length="40" />
         <ui:Label name="town-note" class="t-error" />
         <ui:VisualElement class="dialog__buttons">

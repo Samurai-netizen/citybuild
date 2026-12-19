@@ -456,7 +456,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             elements.Close.clicked += PressClose;
             elements.Move.clicked += PressMove;
             elements.Demolish.clicked += PressDemolish;
-            root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
+            UiRoot.BindAndPadBySafeArea(root, BasePadding);
             Refresh();
         }
 
@@ -496,6 +496,9 @@ namespace CityBuilder.Client.Presentation.Inspector
             e.Time.text = model.TimeText;
             UiKit.SetShown(e.Timer, model.ProgressPermille.HasValue);
             UiKit.SetProgress(e.Progress, model.ProgressPermille ?? 0, 1000);
+            UiKit.SetShown(e.Work, model.HasStepper || model.HasPause || model.RecipeText.Length > 0 || model.RatesText.Length > 0);
+            UiKit.SetShown(e.Stock, model.HasSendTrip || model.HasOrderBoard || model.StoreText.Length > 0
+                || model.NeedsText.Length > 0 || model.TripsText.Length > 0);
             SetLine(e.Recipe, model.RecipeText);
             SetLine(e.Rates, model.RatesText);
             SetLine(e.Store, model.StoreText);
@@ -581,6 +584,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                 cancelAll.AddToClassList("btn--danger");
                 cancelAll.AddToClassList(QueueCancelAllClass);
                 box.Add(cancelAll);
+                BookSurface.Apply(box);
                 holder.Add(box);
             }
         }
@@ -597,6 +601,9 @@ namespace CityBuilder.Client.Presentation.Inspector
         {
             /// <summary>The panel that is shown and hidden.</summary>
             public VisualElement Panel = null!;
+
+            /// <summary>Optional work and inventory sections collapse when no rows apply.</summary>
+            public VisualElement Work = null!, Stock = null!;
 
             /// <summary>The element that holds the building's picture.</summary>
             public VisualElement Icon = null!;
@@ -629,6 +636,8 @@ namespace CityBuilder.Client.Presentation.Inspector
                     Panel = root.Q<VisualElement>(PanelName),
                     Icon = root.Q<VisualElement>(IconName),
                     Stepper = root.Q<VisualElement>(StepperName),
+                    Work = root.Q<VisualElement>("inspector-work"),
+                    Stock = root.Q<VisualElement>("inspector-stock"),
                     WorkersBox = root.Q<VisualElement>(WorkersBoxName),
                     Scroll = root.Q<ScrollView>(ScrollName),
                     CourierColumn = root.Q<VisualElement>(CourierColumnName),
@@ -674,7 +683,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                     && found.UpgradeNote != null && found.Minus != null && found.Plus != null && found.Upgrade != null
                     && found.SendTrip != null && found.OrderBoard != null && found.EditRoutes != null && found.Reenergize != null && found.Pause != null && found.PauseNote != null && found.Close != null
                     && found.Move != null && found.Demolish != null
-                    && found.CourierColumn != null && found.Queues != null && found.RoutesNote != null && found.WorkersBox != null && found.Scroll != null;
+                    && found.Work != null && found.Stock != null && found.CourierColumn != null && found.Queues != null && found.RoutesNote != null && found.WorkersBox != null && found.Scroll != null;
                 return complete ? found : null;
             }
         }

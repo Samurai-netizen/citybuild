@@ -164,6 +164,7 @@ namespace CityBuilder.Client.Presentation.Trips
             e.Confirm.style.display = model.Phase == TripPhase.PickingTarget ? DisplayStyle.None : DisplayStyle.Flex;
             e.Confirm.SetEnabled(model.CanConfirm);
             e.Cancel.SetEnabled(interactive);
+            Root!.Q<Button>("trip-x").SetEnabled(e.Cancel.enabledSelf);
         }
 
         /// <summary>Simulates pressing Send.</summary>
@@ -206,7 +207,8 @@ namespace CityBuilder.Client.Presentation.Trips
             elements.Percent.clicked += PressPercent;
             elements.Confirm.clicked += PressConfirm;
             elements.Cancel.clicked += PressCancel;
-            root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
+            root!.Q<Button>("trip-x").clicked += PressCancel;
+            UiRoot.BindAndPadBySafeArea(root, BasePadding);
             Refresh();
         }
 

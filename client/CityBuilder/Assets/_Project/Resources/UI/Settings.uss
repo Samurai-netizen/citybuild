@@ -1,36 +1,45 @@
-/* The settings screen (M1-07 part C): a gear button top right under the HUD, and a centered parchment sheet under the HUD with
-   language, audio volume, notification toggles, privacy and support links, and version info. All colours, fonts and sizes come from Common.uss. */
-.settings-root {
-  flex-direction: column;
-  align-items: flex-end;
+/* The gear has its own space in the masthead. The sheet clears the dock in both orientations. */
+.settings-root { align-items: flex-end; }
+.town-tools { flex-direction: row; align-items: center; flex-shrink: 0; }
+.town-about { margin-right: var(--sp-2); color: var(--c-gold); font-size: var(--font-xl); }
+.about-line, .about-row { margin-top: var(--sp-2); }
+.about-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--sp-2);
+  border-bottom-width: 1px;
+  border-bottom-color: var(--c-card-edge);
 }
-
-.settings-toggle {
-  margin-top: var(--hud-height);
-}
-
+.about-row .t-heading { margin-left: var(--sp-2); max-width: 50%; }
+.about-row .t-body { flex-shrink: 1; }
+.about-line.pill { flex-direction: row; align-items: center; align-self: flex-start; }
+.about-line .hud-caption { margin-left: var(--sp-2); color: var(--c-hud-text); }
 .settings-panel {
+  width: 100%;
+  max-width: var(--wide-width);
   align-self: center;
-  width: var(--dialog-width);
-  max-width: 100%;
-  flex-shrink: 1;
-  margin-top: var(--sp-2);
-  margin-bottom: var(--sp-2);
-}
-
-.settings-scroll {
+  margin-top: var(--town-inset);
+  margin-bottom: var(--dock-lift);
   flex-grow: 1;
-  flex-shrink: 1;
+  flex-basis: 0;
+  min-height: 0;
 }
-
-.settings-section {
-  margin-bottom: var(--sp-2);
-}
-
+.narrow-hud .settings-panel { margin-top: var(--settings-offset); }
+.settings-scroll { flex-grow: 1; min-height: 0; }
+.settings-columns { flex-direction: row; align-items: flex-start; }
+.settings-column { flex-grow: 1; flex-basis: 0; margin-right: var(--sp-2); }
+.portrait .settings-columns { flex-direction: column; align-items: stretch; }
+.portrait .settings-column { flex-basis: auto; margin-right: 0; }
+.settings-section { margin-bottom: var(--sp-2); }
 .settings-section-title {
-  margin-bottom: var(--sp-1);
+  color: var(--c-wood);
+  margin-bottom: var(--sp-2);
+  padding-bottom: var(--sp-1);
+  border-bottom-width: 1px;
+  border-bottom-color: var(--c-card-edge);
 }
-
+.settings-row-controls > .btn { margin-left: var(--sp-2); }
 .settings-lang-row {
   flex-direction: row;
   flex-wrap: wrap;
@@ -45,7 +54,7 @@
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  margin-top: var(--sp-1);
+  margin-top: var(--sp-2);
 }
 
 .settings-row-label {
@@ -73,9 +82,9 @@
 }
 
 .settings-link-btn {
-  margin-top: var(--sp-1);
+  margin-top: var(--sp-2);
 }
 
 .settings-info-line {
-  margin-top: var(--sp-1);
+  margin-top: var(--sp-2);
 }

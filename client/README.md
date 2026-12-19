@@ -69,10 +69,11 @@ Claude cannot use the Editor GUI, and a scene file is never hand-edited. The sce
 3. **File → Save As…** → folder `Assets/Scenes`, name **`Bootstrap`** (exactly; the name triggers the bootstrap) → Save.
 4. **File → Build Profiles** (older Editors: **Build Settings**) → **Scene List**. With Bootstrap open click **Add Open Scenes**, drag
    `Scenes/Bootstrap` to the top so its number is **0**, and untick `Scenes/SampleScene` (the template's sample).
-5. Press **Play** with Bootstrap open. Expected: a dark rounded label at the bottom left of the Game view, just above the Build button once connected (the top belongs to the HUD, M0-49): "Not connected: Cannot reach the server (CLIENT_NETWORK_ERROR)" when no API runs, or "Connected - Early Middle Ages - Coins: 800" when the dev API runs (`docs/getting-started.md`; the client logs in as the player named in `Resources/Config/ApiClientSettings.asset`, `dev1`, and keeps the token in `PlayerPrefs` in the Editor and development builds; plain http works only there, so a release build needs an https address in the asset, `07`); in the Hierarchy a
-   `GameRoot` with the children `World` and `UI`; no red messages in the Console. The Game
-   view is dark blue-grey behind the label: `GameRoot` makes the camera (M0-43), the scene needs none. With the server running, a green
-   8 by 8 grid appears. Press Play again to stop.
+5. Press **Play** with Bootstrap open. With the development API running, the startup label disappears when the town
+   loads. Use **i** beside Settings to see the connection state and era. With the API stopped, check the network error
+   and code. Check for `GameRoot` with `World` and `UI` and no red Console messages. The development client uses
+   `dev1` from `Resources/Config/ApiClientSettings.asset` and keeps its token in PlayerPrefs. Release builds need HTTPS.
+   See `docs/getting-started.md`. Press Play again to stop.
 6. **File → Save**, close the Editor. Then either commit the files yourself on the current task branch, before you merge its PR (the
    message must look like `type(ID): text`; in M0-04 it was `chore(M0-04): add the Bootstrap scene` on `task/M0-04-unity-skeleton`):
    ```
@@ -115,47 +116,34 @@ new: if your open Editor shows new `.meta` files under it, they are the committe
 ## [MANUAL] Look at the building status (M0-50)
 The tests check the values; only a person can say the status reads well. Nothing here is saved or committed. The test world is a few buildings: use the
 server of `docs/testing/LOCAL-E2E.md` and play a minute.
-1. Open the **Bootstrap** scene and press **Play**; place a Woodcutter's Hut. While it is built you see the construction site with a yellow ring that fills
-   clockwise. When it is done and has workers, a green ring fills over each cycle, and one small pale dot per worker sits under it (at most six).
-2. Set its workers to 0 with the stepper of the inspector (tap the building, press −; M0-51): an amber bubble with the workers picture
-   shows and the hut looks slightly washed out. Since CR-0008 a Sawmill first waits as a site for its 10 logs, which only walkers deliver: until
-   CR-0008-T2 brings the trip screen, send a `start-trip` from the hut (`docs/api/smoke.http`). Once it stands with workers and no logs in its own
-   store: a red bubble with the logs picture and a strike across it. Fill the hut's store to its limit (`bash server-panel/panel.sh goods set logs
-   40 <hut id>`): a blue bubble with the logs.
-3. Zoom in and out and pan: the ring, bubble and dots keep their size on the building and face the screen. Check that nothing hides behind the building in front,
-   that the dots can be told apart on a yellow roof, and that the washed-out look is slight and not dirty (`StalledTint.Mix` and `Grey` are the two numbers).
-4. Tell the AI coder "status looks right", or what looks wrong (too big, too small, too strong a tint, a bubble you cannot read). Stop Play mode without saving the scene.
+1. In **Bootstrap**, place a Woodcutter's Hut and check that a yellow strip fills from the left during construction. A green strip tracks each production cycle. Count the pale worker ticks beneath it (up to six).
+2. Set workers to zero. Check the amber worker flag and the subdued colour of the idle hut. Deliver logs to a Sawmill site. Once it is staffed and out of logs, look for the red flag with a crossed-out log. Fill the hut to capacity and check the item flag and red segmented gauge.
+3. Pan and zoom. Check that the marks face the camera, remain legible above bright roofs and clear the nearby buildings.
+4. Record any unreadable icon, obstruction or excessive tint. Exit Play mode without saving the scene.
 
 ## [MANUAL] Look at the building inspector (M0-51)
 The tests check the words and the buttons; only a person can say the panel reads well and is easy to press. Nothing here is saved or committed. Use the
 server of `docs/testing/LOCAL-E2E.md` and play a few minutes.
-1. Open the **Bootstrap** scene and press **Play**. Tap a Woodcutter's Hut or a Sawmill: a panel opens at the right under the HUD with the building's picture,
+1. Open the **Bootstrap** scene and press **Play**. Tap a Woodcutter's Hut or a Sawmill: the building record opens under the HUD with the building's picture,
    its name and level, the status, the time to the next batch, the recipe, the rates, the stepper (`3 / 3` with − and +) and the upgrade section. Tap a cottage:
    the same panel without the stepper. Tap an empty tile or the same tile again, or press the X: the panel closes.
 2. Press − once: the value drops at once, a line says the rate with the lower count, and "Updating workers…" shows until the server answers (about half a second
    later). Press − three times quickly: one request, the last target. With no free workers (every worker is assigned) + is dimmed and says so.
 3. With the coins in the purse press **Upgrade** on a Sawmill: the button dims with "Upgrade requested…". Since CR-0008 the upgrade then waits for its
    planks while the Sawmill keeps working (the button says "Busy until the current job is done"; CR-0008-T2 shows what it needs); deliver them with
-   trips (`docs/api/smoke.http`): the building gets the construction site and a blue ring, and the panel says "Upgrading to level 2". Press it twice
+   trips (`docs/api/smoke.http`): the building gets the construction site and a blue strip, and the panel says "Upgrading to level 2". Press it twice
    quickly: only one upgrade starts. With too few coins the button is dimmed and says "Not enough Coins".
-4. Check the layout: the panel must not hide the HUD or run off the bottom on your screen (the top margin is a fixed 124 and assumes the HUD's height), the lines must
+4. Check the layout: the panel must not hide the HUD or run off the bottom on your screen (the top margin follows the HUD height), the lines must
    not be cut off, and − and + must be easy to hit with a thumb. Open the **Build** sheet while the panel is up: the panel closes (one menu at a time).
-   With the sheet open, tap a building: the sheet closes and the panel opens. Pick a building in the sheet: placement starts.
+   With the sheet open, tap a building: the sheet closes and the panel opens. Pick a building and press Place to start placement.
 5. Tell the AI coder "inspector looks right", or what looks wrong (too wide, too tall, the text too small, a button hard to hit). Stop Play mode without saving the scene.
 
 ## [MANUAL] Look at the research screen (M0-52)
-The tests check the words and the buttons; only a person can say the screen reads well and is easy to press. Nothing here is saved or committed. Use the
-server of `docs/testing/LOCAL-E2E.md` and play a few minutes.
-1. Open the **Bootstrap** scene and press **Play**. A **Research** button sits at the bottom left, to the right of **Build**. Press it: a panel opens under the
-   HUD with "Early Middle Ages — 0 / 4 researched", the greyed-out line "Complete all to advance" and the nodes as one row of cards (Sharpened Axes, Trade Charter, then Frame Saw and Storehouses dimmed, with "Requires: …"). Press **Close** or the X: the panel closes.
-2. Tap the **Trade Charter** card (150 coins; there is no visible Finance button, the whole card is it): the card says "Starting research…" and every other card says "Another research is running". About a second
-   later the card has a gold border, a ring that fills, "In progress · … left", and the HUD ring runs too. Tap the Sharpened Axes card meanwhile: nothing happens.
-3. With too few coins (spend them first) Finance is dimmed and says "Not enough Coins". When Trade Charter is done (10 minutes, or the dev time scale of
-   `docs/testing/LOCAL-E2E.md`), the header says "1 / 4", the node is green with "Researched", Storehouses is no longer locked and the Trading Post can be built.
-4. Check the layout: the panel must not hide the HUD or run over the Build and Research buttons on your screen (the top margin is a fixed 124 and the button's
-   offset assumes the width of **Build**), the texts must not be cut off, the columns must scroll sideways with a drag, and Finance must be easy to hit with a
-   thumb. Open the **Build** sheet while the panel is up: the panel closes, and the other way round. Tap a building: the research panel closes.
-5. Tell the AI coder "research screen looks right", or what looks wrong. Stop Play mode without saving the scene.
+
+Open Research. Select Trade Charter and verify the effect, cost, duration and availability before pressing Fund.
+An active project appears in the heading. Check that the progress bar follows the timer and that a waiting
+project names its missing goods. A locked entry names its prerequisites. Cancelling asks about the refund.
+Switch to Build to confirm the previous menu closes.
 
 ## [MANUAL] Look at the welcome-back report (M0-53)
 The tests check the words, the threshold and the wiring; only a person can say the card reads well. Nothing here is saved or committed. Use the server of
@@ -217,44 +205,29 @@ with the `devtest` goods (`CR-0006-T1`), a phone-sized Game view (2400 × 1080, 
    as its main one. After pressing it the courier walks again.
 7. **Pause and the store gauge (CR-0008-T3).** A producer's menu has **Pause** (`Stops after this batch`, then the grey `Paused` bubble) and **Resume**;
    a courier station's shows `Couriers home in 0:42` until `All couriers are home`. A store above three quarters full shows the amber segmented gauge
-   with the good's icon instead of the ring (red when full). While a building's menu is open the dock's Build and Research buttons are gone.
+   with the good's icon in place of the work strip (red when full). While a building's menu is open the dock's Build and Research buttons are gone.
 8. Tell the AI coder "logistics looks decent", or what looks wrong (which screen, which size). Stop Play mode without saving the scene.
 
-## [MANUAL] Look at the new UI (CR-0007)
-The tests hold the rules of the look (the shared stylesheet, the sizes, the touch target) and the AI coder looked at screenshots of every screen at 2400 × 1080 and
-1920 × 1080, but only you can say it looks decent. Nothing here is saved or committed. Set the Game view to a landscape phone: **Free Aspect** off, choose
-**2400 × 1080** (add it with the + button of the Game view's size menu; also try **1920 × 1080**), or use the Device Simulator. Use the server of
-`docs/testing/LOCAL-E2E.md`, press **Play** and look at, one at a time:
-1. The HUD: one dark wood bar across the top with the item chips, workers, builders, the research chip (its gold bar while a research runs), the era badge and the green dot. Nothing is cut off or touching.
-2. **Build**: a wooden tray of cream cards opens above the button. Pick a card: the bar at the bottom right asks "Build ... at (x, y)?" with **Cancel** and a green **Place**.
-3. Tap a building: the inspector opens at the right under the HUD in two columns (status, recipe and the worker stepper on the left, the upgrade on the right), and fits on the screen.
-4. **Research**: a cream panel with the nodes as one row of cards (name, a big picture, the text lines; time and cost as chips on the picture), a green border on a card you can tap to finance, a thin scrollbar at the bottom edge. Scroll it sideways.
-5. A toast ("Construction started", then a refusal): they appear at the bottom left above the buttons, not over the inspector.
-6. Stop the server for the offline banner (`docs/testing/LOCAL-E2E.md` step 4) and, after a long absence, the welcome-back card.
-7. Check the size of what you tap: every button should be easy to hit with a thumb (48 units high, about 7 mm on a phone). Tell the AI coder "UI looks decent", or what looks wrong
-   (which screen, at which size). Stop Play mode without saving the scene.
+## [MANUAL] Check the town book (CR-0015 and CR-0016)
 
-## [MANUAL] Look at the mobile-safe UI (M0-59)
-The tests hold the panel sizes and the rules of the stylesheets (`MobileLayoutTests`), but only the Device Simulator shows a notch and a turn. Open
-**Window → General → Device Simulator** (not the Game view), press **Play**, and check two phones from the iPhone XR on (older ones are not designed
-for, owner directive OD-18): the narrowest, an iPhone 12 or 13 mini, and one with a large notch, an iPhone 15 or a Pixel 7. Use **Rotate** to see
-each in landscape and in portrait. On each, look at:
-1. **Safe area.** The HUD, the Build and Research buttons, the status label, the inspector, the placement bar, the toasts and the banner keep clear of
-   the notch, the rounded corners and the home bar, in both turns.
-2. **HUD.** Landscape: one row. Portrait: two rows, the chips on top and the workers, builders, research (name, time and gold bar), era and connection under
-   them; no text runs into another or off the bar.
-3. **Under the HUD.** Open the inspector (tap a building): in portrait it is as wide as the screen and starts below the two-row HUD; the − and +
-   buttons and their count fit on one line.
-4. **Bottom.** Pick a building in the Build menu: in portrait the placement bar sits above the Build and Research buttons, not over them. Place it:
-   the toast appears above the bar (portrait) or at the left (landscape).
-5. **Research.** Open the research screen: the cards scroll sideways and never up and down (OD-17); on a landscape iPhone they are a little smaller,
-   so each card fits whole above the home bar, and a tap on a card still finances it.
-6. **Turn while a screen is open.** The layout follows within a frame; nothing stays at the old size.
-7. **Thumbs.** Every button (−, +, X, Build, Research, Place, Cancel, Try again, Continue) is easy to hit with a thumb; text wraps at the narrowest width.
+In Bootstrap, use Device Simulator with an iPhone XR and a 20:9 Android phone. Turn each phone both ways and repeat in
+Russian and English. Test the live switch in Settings. Keep the notch and gesture bar visible.
 
-Tell the AI coder "mobile UI looks right", or which screen, phone and turn is wrong (a screenshot helps).
-
-Last updated: M0-59
+1. Check the masthead, worker counts, eight inventory cells, research, settings gear and Chronicle tracker.
+   Check the two-line suggestion in both languages and the i button left of the gear. About this town should show the
+   current era, connection, research, workforce and building figures. Check a reconnect and confirm there is no success line.
+   Look for crowded labels at high stock values, with resting couriers, a queue and a running research clock.
+   Examine the page edges, leather stitching, chapter ribbons and text contrast on the phone.
+2. Open Build, Research and Orders in succession. Only one should stay open. Each index scrolls vertically,
+   with details alongside it in landscape or below in portrait. Switch entries, rotate and refresh.
+   Confirm that browsing never places, finances or fulfils anything. Orders should hide all three dock buttons.
+   Close it with the top-right X and check the dock returns. Try the X in every menu and on each tool before submitting.
+3. Scroll to the last record. Check a locked building, a running discovery, a short order and the caravan.
+   Place a decoration, cancel, then try placing roads. Make sure map taps still reach uncovered tiles.
+4. Inspect a producer, a site and a courier station. Status remains above the scroll. Check worker preview,
+   stock, delivery, routes and the upgrade cost. Move and Demolish come after the working controls.
+5. Check translated validation text, connection recovery, rewards, return reports, Settings and the last goal
+   of a chapter. Every active target remains reachable. Scroll only along one axis per pane.
 
 ## [MANUAL] Look at the map (M1-03)
 The tests check which model each tile gets, the hints, the camera limits and the mist's tiles; only a person can say the map looks right. The
@@ -299,15 +272,11 @@ say the board reads well and fits. The portraits, icons and the caravan's two wa
 here is saved or committed.
 1. Start the server and the database as in `docs/testing/LOCAL-E2E.md`, sign in as `devtest` (it has goods, CR-0006), open the
    **Bootstrap** scene and press **Play**. Research and build a **Trading Post** and let it finish.
-2. A gold **Orders** button with the order-board icon sits at the bottom right of the dock. In portrait and in landscape it does not cover the
+2. The **Orders** button with the order-board icon sits at the bottom right of the dock. In portrait and in landscape it does not cover the
    Build or Research buttons (in portrait the three share the width and every word fits its button); it hides while a building's menu is
    open. Its red badge sits on its top right corner, not over the word.
-3. Tap **Orders**: a parchment sheet opens, any other open menu closes. Three cards and the caravan's card sit in a row that scrolls
-   sideways only. Each card shows the merchant's portrait and name, one line per good (`held / asked Planks`, red when short), the price,
-   and **Fulfil** and **Dismiss** with their icons; the caravan's card has no Dismiss and shows its decoration (`+ Bench`). Under the title,
-   the caravan icon and `Next caravan in …` count down. The button now says **Close**. No word, picture or button crosses a card's edge or
-   another part: on a landscape phone the cards get smaller as a whole until they fit the sheet; in portrait the sheet is as tall as its
-   cards. While a fulfil is on its way its note `Fulfilling…` is grey.
+3. Tap **Orders** and select each merchant. Compare held and requested goods, check the price and the refill timer,
+   and verify that the caravan has no Dismiss. Close the page using the X. Check the last action in both orientations.
 4. When the Trading Post holds a card's goods, the Orders button shows a badge with the number of such cards. Tap **Fulfil**: the toast
    says **Order fulfilled**, the purse goes up by the price, the slot shows `New order in …`.
 5. On a short good tap **Send**: the sheet closes and the delivery bar asks to confirm a trip from the building with the most of that good to
@@ -323,17 +292,17 @@ The tests check that every kit piece exists, has its parts and is at least 32 un
 new sizes. Nothing here is saved or committed.
 1. Menu **CityBuilder → UI kit gallery** (say **Don't Save** to the open scene, or save it first). A new scene opens with the gallery.
 2. In the **Game** view (or the **Simulator**, an iPhone XR and a 20:9 Android, both turns) the page shows: the buttons in five roles at 40
-   high and the compact ones at 32 (Fulfil, Send, Dismiss, the round ×, a badge on Orders); the text styles, the ribbon, four pills; three
+   high and the compact ones at 32 (Fulfil, Send, Dismiss, the square ×, a badge on Orders); the text styles, the ribbon, four pills; three
    cards (a normal one with two goods rows, one short in red, and compact buttons; a gold one with a progress bar; a locked one); a
    stepper in a box; the empty state; an action bar; a dialog over a shade; a wood panel; a timer; over the map, a dark pill with the
    four status dots, a gold bar and three toasts. It scrolls up and down.
-3. Every word fits its button; the × sits in the middle of its circle; two buttons side by side never touch; a 32 button is still easy to
+3. Every word fits its button; the × sits in the middle of its square; two buttons side by side never touch; a 32 button is still easy to
    hit with a thumb on a phone.
 4. Tell the AI coder "kit gallery looks right", or what looks wrong. Close the scene without saving.
 5. Every screen is now built from the kit (CR-0014-T2). Press **Play** in the **Bootstrap** scene and, in the **Simulator** (an iPhone XR
    and a 20:9 Android, both turns), look at each:
-   - the HUD: every chip's picture the same size (40), the research's gold bar under its name only while a research runs, the
-     connection a dark pill with a green, gold or red dot;
+   - the HUD: every chip's picture the same size (16), the research's gold bar under its name only while a research runs, the
+     connection indicator in About this town, with colour and text;
    - the placement, road and trip bars: Cancel (cream) first, the main action last, the trip's choices compact;
    - re-energize, welcome back, the connection blocker and the fatal error: one dialog look, the ribbon title over the card's edge;
      the connection banner a parchment with a red edge;

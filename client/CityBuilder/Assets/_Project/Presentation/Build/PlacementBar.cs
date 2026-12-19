@@ -175,7 +175,8 @@ namespace CityBuilder.Client.Presentation.Build
 
             _place.clicked += PressPlace;
             _cancel.clicked += PressCancel;
-            root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
+            root!.Q<Button>("placement-x").clicked += PressCancel;
+            UiRoot.BindAndPadBySafeArea(root, BasePadding);
             _model.Changed += Refresh;
             Refresh();
         }
@@ -216,6 +217,7 @@ namespace CityBuilder.Client.Presentation.Build
             SetLine(_error, _model.ErrorText);
             _place.SetEnabled(_model.CanConfirm);
             _cancel.SetEnabled(_model.CanCancel);
+            Root!.Q<Button>("placement-x").SetEnabled(_cancel.enabledSelf);
         }
 
         /// <summary>Sets a label's text and hides the label when the text is empty, so an empty line takes no room.</summary>

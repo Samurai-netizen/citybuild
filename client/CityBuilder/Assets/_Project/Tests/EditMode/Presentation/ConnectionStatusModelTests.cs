@@ -40,27 +40,27 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             Assert.That(model.Details, Is.Empty);
         }
 
-        /// <summary>A connected start names the era and the coins from the content's names and the snapshot's purse.</summary>
+        /// <summary>On success, leave the map clear even when snapshot details are missing.</summary>
         [Test]
-        public void Connected_NamesTheEraAndTheCoins()
+        public void Connected_IsSilent()
         {
             StartupOutcome outcome = StartupOutcome.Connected(_content, 1, City(Fixtures.Read("snapshot-city-start.json")));
 
             ConnectionStatusModel model = ConnectionStatusModel.From(outcome);
 
-            Assert.That(model.Headline, Is.EqualTo("Connected - Early Middle Ages - Coins: 800"));
+            Assert.That(model.Headline, Is.Empty);
             Assert.That(model.IsFatal, Is.False);
         }
 
-        /// <summary>An era the content does not name shows its number, and an empty purse shows zero: the screen never fails on odd data.</summary>
+        /// <summary>On success, leave the map clear even when snapshot details are missing.</summary>
         [Test]
-        public void Connected_WithAnUnknownEraAndNoCoins_FallsBack()
+        public void Connected_WithAnUnknownEraAndNoCoins_StaysSilent()
         {
             string odd = Fixtures.Read("snapshot-city-start.json").Replace("\"era\":1,", "\"era\":9,").Replace("\"purse\":800,", "\"purse\":0,");
 
             ConnectionStatusModel model = ConnectionStatusModel.From(StartupOutcome.Connected(_content, 1, City(odd)));
 
-            Assert.That(model.Headline, Is.EqualTo("Connected - Era 9 - Coins: 0"));
+            Assert.That(model.Headline, Is.Empty);
         }
 
         /// <summary>Each kind of failed request has a sentence of its own, and every one ends with the code for a bug report.</summary>
@@ -118,25 +118,25 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             Assert.That(model.Details.Single(), Is.EqualTo("The API client settings are wrong: the URL is not absolute"));
         }
 
-        /// <summary>The connected text of the polling (M0-41) names the era and the coins of the latest snapshot, the same way the start does.</summary>
+        /// <summary>On success, leave the map clear even when snapshot details are missing.</summary>
         [Test]
-        public void ForConnection_Connected_NamesTheEraAndTheCoinsOfTheSnapshot()
+        public void ForConnection_Connected_IsSilent()
         {
             CitySnapshot snapshot = CityTestData.Snapshot("snapshot-city-start.json");
 
             ConnectionStatusModel model = ConnectionStatusModel.ForConnection(ConnectionState.Connected, null, _content, snapshot);
 
-            Assert.That(model.Headline, Is.EqualTo("Connected - Early Middle Ages - Coins: 800"));
+            Assert.That(model.Headline, Is.Empty);
             Assert.That(model.IsFatal, Is.False);
         }
 
-        /// <summary>Connected without any snapshot does not fail: the era falls back to its number and the coins to zero.</summary>
+        /// <summary>On success, leave the map clear even when snapshot details are missing.</summary>
         [Test]
-        public void ForConnection_Connected_WithoutASnapshot_FallsBack()
+        public void ForConnection_Connected_WithoutASnapshot_StaysSilent()
         {
             ConnectionStatusModel model = ConnectionStatusModel.ForConnection(ConnectionState.Connected, null, _content, null);
 
-            Assert.That(model.Headline, Is.EqualTo("Connected - Era 0 - Coins: 0"));
+            Assert.That(model.Headline, Is.Empty);
         }
 
         /// <summary>Every state that is not connected has its own sentence, none is fatal, and the error's code ends it.</summary>

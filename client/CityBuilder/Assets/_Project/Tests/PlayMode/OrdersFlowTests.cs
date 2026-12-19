@@ -187,7 +187,14 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             _screen.SetOpen(true);
             string open = toggle.text;
-            _screen.SetOpen(false);
+            Assert.That(toggle.ClassListContains(UiKit.Hidden), Is.True);
+            using (var submit = NavigationSubmitEvent.GetPooled())
+            {
+                submit.target = Q<Button>(OrdersScreen.CloseName);
+                submit.target.SendEvent(submit);
+            }
+            Assert.That(_screen.IsOpen, Is.False);
+            Assert.That(toggle.ClassListContains(UiKit.Hidden), Is.False);
 
             Assert.That((open, toggle.text), Is.EqualTo(("Close", "Orders")));
         }
@@ -208,11 +215,21 @@ namespace CityBuilder.Client.Tests.PlayMode
             var scroll = Q<ScrollView>(OrdersScreen.CardsName);
             VisualElement row = Q<VisualElement>(OrdersScreen.RowName);
             Assert.That(row.worldBound.height, Is.GreaterThan(0f), "the row is laid out");
-            Assert.That(row.worldBound.yMax, Is.LessThanOrEqualTo(scroll.contentViewport.worldBound.yMax + Slack), "the cards fit the sheet's height");
+            Assert.That(row.worldBound.xMax, Is.LessThanOrEqualTo(scroll.contentViewport.worldBound.xMax + Slack), "records fit across the vertical viewport");
             List<VisualElement> cards = row.Query<VisualElement>(OrdersScreen.CardName).ToList();
             Assert.That(cards.Count, Is.EqualTo(4));
             foreach (VisualElement card in cards)
             {
+                var entry = _screen.Root!.Query<Button>(className: "ledger-entry").ToList()[cards.IndexOf(card)];
+                using (var click = NavigationSubmitEvent.GetPooled())
+                {
+                    click.target = entry;
+                    entry.SendEvent(click);
+                }
+                yield return null;
+                yield return null;
+                Assert.That(card.worldBound.height, Is.GreaterThan(0f));
+                Assert.That(card.worldBound.xMax, Is.LessThanOrEqualTo(scroll.contentViewport.worldBound.xMax + Slack));
                 foreach (VisualElement part in card.Query<VisualElement>().ToList())
                 {
                     if (part == card || !IsShown(part, card))
@@ -360,11 +377,21 @@ namespace CityBuilder.Client.Tests.PlayMode
                 var scroll = Q<ScrollView>(OrdersScreen.CardsName);
                 VisualElement row = Q<VisualElement>(OrdersScreen.RowName);
                 Assert.That(row.worldBound.height, Is.GreaterThan(0f), "the row is laid out");
-                Assert.That(row.worldBound.yMax, Is.LessThanOrEqualTo(scroll.contentViewport.worldBound.yMax + Slack), "the Russian cards fit the sheet's height");
+                Assert.That(row.worldBound.xMax, Is.LessThanOrEqualTo(scroll.contentViewport.worldBound.xMax + Slack), "records fit across the vertical viewport");
                 List<VisualElement> cards = row.Query<VisualElement>(OrdersScreen.CardName).ToList();
                 Assert.That(cards.Count, Is.EqualTo(4));
                 foreach (VisualElement card in cards)
                 {
+                    var entry = _screen.Root!.Query<Button>(className: "ledger-entry").ToList()[cards.IndexOf(card)];
+                    using (var click = NavigationSubmitEvent.GetPooled())
+                    {
+                        click.target = entry;
+                        entry.SendEvent(click);
+                    }
+                    yield return null;
+                    yield return null;
+                    Assert.That(card.worldBound.height, Is.GreaterThan(0f));
+                    Assert.That(card.worldBound.xMax, Is.LessThanOrEqualTo(scroll.contentViewport.worldBound.xMax + Slack));
                     foreach (VisualElement part in card.Query<VisualElement>().ToList())
                     {
                         if (part == card || !IsShown(part, card))

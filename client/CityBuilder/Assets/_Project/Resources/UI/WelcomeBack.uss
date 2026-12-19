@@ -1,13 +1,15 @@
-/* The welcome-back report's own layout (CR-0014-T2): its look is the kit's dialog, light box and text; this file only spaces the headings
-   and the lines that WelcomeBackPanel makes in the sections. */
+/* Each return-report section reads as a heading and a set of ruled entries. */
 .welcome-heading {
   margin-top: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+  background-color: var(--c-hud-inner);
+  color: var(--c-cream);
+  white-space: normal;
 }
-
 .welcome-line {
-  margin-top: 2px;
+  padding: var(--sp-1) var(--sp-2);
+  border-bottom-width: 1px;
+  border-bottom-color: var(--c-card-edge);
+  white-space: normal;
 }
-
-.welcome-empty {
-  margin-top: var(--sp-2);
-}
+.welcome-empty { padding: var(--sp-3); }

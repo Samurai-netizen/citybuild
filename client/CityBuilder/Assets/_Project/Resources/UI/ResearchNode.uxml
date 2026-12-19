@@ -1,25 +1,24 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-  <!-- One research node of the research screen (M0-52; visual v2, CR-0008-T2): ResearchScreen clones it once per node and writes the texts of
-       ResearchNodeModel into the labels by name. A card, from the top: the name, the picture (the node's picture from UiIcons), the cost and
-       the time, then the effect, the status, the progress while it runs and the note. research-node-finance is the Fund button laid over the
-       whole card, so the card is the thing to tap (CR-0007). On the kit (CR-0014-T2): the kit's card, its state set by ResearchScreen (active
-       while it runs, done, ready to fund, locked), the picture icon-xl, the cost and time plain pills, the progress the kit's gold bar (it was a
-       ring over the picture). Style: Common.uss and Research.uss. -->
+  <!-- Selected ledger record. Commands are separate from browsing. -->
   <ui:VisualElement name="research-node" class="card research-node">
-    <ui:Label name="research-node-name" class="research-node-name t-heading" picking-mode="Ignore" />
-    <ui:VisualElement name="research-node-icon" class="research-node-icon icon-xl" picking-mode="Ignore" />
+    <ui:VisualElement class="card__head">
+      <ui:VisualElement name="research-node-icon" class="research-node-icon icon-xl" />
+      <ui:VisualElement class="ledger-caption">
+        <ui:Label name="research-node-name" class="research-node-name t-title" />
+        <ui:Label name="research-node-effect" class="research-node-effect t-body" />
+      </ui:VisualElement>
+      <ui:Button name="research-node-finance" class="research-node-finance btn btn--primary btn--lg ledger-action" text="@research.fund" />
+    </ui:VisualElement>
     <ui:VisualElement class="research-node-numbers" picking-mode="Ignore">
       <ui:Label name="research-node-cost" class="research-node-chip pill pill--plain" picking-mode="Ignore" />
       <ui:Label name="research-node-time" class="research-node-chip research-node-chip--time pill pill--plain glyph-time" picking-mode="Ignore" />
     </ui:VisualElement>
-    <ui:VisualElement class="research-node-lines" picking-mode="Ignore">
-      <ui:Label name="research-node-effect" class="research-node-effect t-small" picking-mode="Ignore" />
+    <ui:VisualElement class="research-node-lines">
       <ui:Label name="research-node-status" class="research-node-status t-body" picking-mode="Ignore" />
       <ui:VisualElement name="research-node-progress" class="research-node-progress progress progress--gold hidden" picking-mode="Ignore">
         <ui:VisualElement class="progress__fill" picking-mode="Ignore" />
       </ui:VisualElement>
       <ui:Label name="research-node-note" class="research-node-note t-small" picking-mode="Ignore" />
     </ui:VisualElement>
-    <ui:Button name="research-node-finance" class="research-node-finance btn" text="@research.fund" />
   </ui:VisualElement>
 </ui:UXML>

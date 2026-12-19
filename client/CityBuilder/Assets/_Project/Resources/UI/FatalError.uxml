@@ -1,10 +1,8 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-  <!-- The fatal error screen that GameRoot shows when the server's content is invalid (docs/modules/CityBuilder.Client.Presentation.md):
-       the kit's dialog without buttons over a shade (CR-0014-T2), the title on its ribbon and the reason in body text. Style: Common.uss
-       only. -->
+  <!-- Blocking failure report with a full-width alert heading. -->
   <Style src="Common.uss" />
   <ui:VisualElement name="fatal-error" class="layer layer--center scrim">
-    <ui:VisualElement class="dialog panel-parchment">
+    <ui:VisualElement class="dialog panel-parchment panel-parchment--alert">
       <ui:Label name="fatal-error-title" class="ribbon dialog__title" text="@conn.status.cannot_start" />
       <ui:Label name="fatal-error-details" class="t-body" text="" />
     </ui:VisualElement>

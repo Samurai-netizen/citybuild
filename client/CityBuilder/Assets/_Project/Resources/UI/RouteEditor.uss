@@ -28,9 +28,7 @@
 /* The title takes one line; a long one ends in an ellipsis instead of running under the summary. */
 .route-panel .route-title {
   min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
 }
 
 .route-summary {
@@ -45,14 +43,14 @@
 
 .route-note {
   flex-shrink: 0;
-  margin-top: var(--sp-1);
+  margin-top: var(--sp-2);
 }
 
 /* The list takes every unit the header and the footer leave; it never collapses below one action row. */
 .route-scroll {
   flex-grow: 1;
   flex-shrink: 1;
-  min-height: var(--list-min-height);
+  min-height: 0;
   margin-top: var(--sp-2);
 }
 
@@ -66,8 +64,10 @@
 }
 
 .route-stop-card {
+  border-left-width: 3px;
+  border-left-color: var(--c-gold-edge);
   padding: var(--sp-2);
-  margin-right: var(--sp-1);
+  margin-right: var(--sp-2);
 }
 
 .route-stop-head {
@@ -80,37 +80,39 @@
   flex-grow: 1;
   flex-shrink: 1;
   min-width: 0;
-  margin-right: var(--sp-1);
+  margin-right: var(--sp-2);
 }
 
 .route-stop-tool {
   flex-shrink: 0;
-  margin-left: var(--sp-1);
+  margin-left: var(--sp-2);
 }
 
 .route-stop-actions {
   flex-direction: column;
-  margin-top: var(--sp-1);
+  margin-top: var(--sp-2);
 }
 
 .route-action {
   flex-direction: row;
   align-items: center;
-  margin-top: var(--sp-1);
+  margin-top: var(--sp-2);
 }
 
 .route-action-button {
   flex-shrink: 1;
   min-width: 0;
-  margin-right: var(--sp-1);
+  margin-right: var(--sp-2);
 }
 
 .route-action-kind {
+  background-color: var(--c-gold-soft);
   flex-grow: 2;
   flex-basis: 0;
 }
 
 .route-action-item {
+  color: var(--c-go-ink);
   flex-grow: 3;
   flex-basis: 0;
 }
@@ -126,11 +128,14 @@
 
 .route-stop-add {
   align-self: flex-start;
-  margin-top: var(--sp-1);
+  margin-top: var(--sp-2);
 }
 
 /* The walk to the next stop, between two cards: a small line where the courier walks. */
 .route-stop-walk {
+  border-left-width: 2px;
+  border-left-color: var(--c-wood-light);
+  padding-left: var(--sp-2);
   margin: var(--sp-1) 0 var(--sp-2) var(--sp-3);
   -unity-text-align: middle-left;
 }
@@ -149,12 +154,13 @@
 }
 
 .route-footer-buttons {
+  flex-wrap: wrap;
   flex-direction: row;
   justify-content: flex-end;
 }
 
 .route-footer-button {
-  flex-shrink: 0;
+  flex-shrink: 1;
   margin-left: var(--sp-2);
 }
 

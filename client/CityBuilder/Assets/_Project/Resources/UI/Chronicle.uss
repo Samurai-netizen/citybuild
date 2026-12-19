@@ -1,7 +1,4 @@
-/* The Chronicle (M1-04): the goal tracker under the HUD on the left, a dark chip like the HUD's with the kit's inline badge, and a
-   parchment sheet under the HUD with the chapters as headings and the goals as the kit's cards across it (placeholders until AR-M1-04):
-   an open goal plain, a met one done with its Claim button, a claimed one done and faded, a locked chapter greyed. The kit (CR-0014-T2)
-   draws the layer, the sheet header, the badge and the cards; this file says where they sit, with sizes from Common.uss. */
+/* A narrow goal bookmark and a chapter ledger, with the right edge reserved for progress and Claim. */
 .chronicle-root {
   flex-direction: column;
   align-items: flex-start;
@@ -14,7 +11,9 @@
   padding: var(--sp-1) var(--sp-2);
   flex-direction: row;
   align-items: center;
-  border-color: var(--c-hud-inner);
+  border-width: 0;
+  border-left-width: 4px;
+  border-color: var(--c-gold);
   background-color: var(--c-hud);
 }
 
@@ -24,9 +23,7 @@
 }
 
 .chronicle-tracker-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
   color: var(--c-hud-text);
   font-size: var(--font-md);
   -unity-text-align: middle-left;
@@ -41,7 +38,7 @@
   align-self: stretch;
   flex-grow: 1;
   margin-top: var(--hud-height);
-  margin-bottom: var(--sp-2);
+  margin-bottom: var(--dock-lift);
 }
 
 .chronicle-scroll {
@@ -55,17 +52,20 @@
 .chronicle-chapter {
   flex-direction: row;
   align-items: center;
-  margin-top: var(--sp-3);
+  margin-top: var(--sp-2);
+  padding: var(--sp-2);
+  background-color: var(--c-wood);
   margin-bottom: var(--sp-1);
 }
 
+.chronicle-chapter .unity-label { color: var(--c-cream); white-space: normal; }
 .chronicle-chapter-title {
   flex-grow: 1;
   flex-shrink: 1;
 }
 
 .chronicle-chapter--locked .chronicle-chapter-title {
-  color: var(--c-off-ink);
+  color: var(--c-hud-caption);
 }
 
 /* A goal: the kit's card across the sheet, its words left and its progress and Claim right. */
@@ -73,7 +73,8 @@
   width: auto;
   flex-direction: row;
   align-items: center;
-  margin-bottom: var(--sp-2);
+  margin-bottom: var(--sp-1);
+  padding: var(--sp-2) var(--sp-3);
 }
 
 .chronicle-goal--claimed {
@@ -96,3 +97,6 @@
 .chronicle-goal-claim {
   margin-top: var(--sp-1);
 }
+.chronicle-goal-side .t-small { -unity-text-align: middle-right; }
+.chronicle-goal-words .t-small { color: var(--c-go-ink); margin-top: var(--sp-1); }
+.chronicle-goal-side { max-width: 40%; }

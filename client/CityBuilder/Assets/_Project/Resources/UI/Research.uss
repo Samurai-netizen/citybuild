@@ -1,167 +1,27 @@
-/* The research screen (M0-52; visual v2, CR-0008-T2): the gold Research button right of Build, and a parchment sheet under the HUD with a
-   sideways row of node cards in their state's colours. The kit (CR-0014-T2) draws the layer, the sheet header, the cards (active while a
-   node runs, done, ready to fund, locked), the pills and the gold progress bar; this file says where they sit and lays out a node's lines,
-   with sizes from Common.uss. */
+/* Research register and selected record. The index stacks above the detail pane on a phone in portrait. */
 .research-root {
-  flex-direction: column;
   justify-content: flex-end;
   align-items: flex-start;
 }
-
 .research-panel {
   align-self: stretch;
   flex-grow: 1;
+  flex-basis: 0;
+  min-height: 0;
   margin-top: var(--hud-height);
   margin-bottom: var(--sp-2);
 }
-
-/* Portrait: a sheet as tall as its cards, above the dock; landscape keeps the whole height and ResearchScreen scales the row to fit it. */
-.portrait .research-panel {
-  flex-grow: 0;
-}
-
-.portrait .research-scroll {
-  flex-grow: 0;
-}
-
-.research-rule--off {
-  opacity: 0.7;
-}
-
-.research-scroll {
-  flex-grow: 1;
-}
-
-.research-scroll .unity-scroll-view__horizontal-scroller {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  margin-top: 0;
-}
-
-.research-columns {
-  flex-direction: row;
-}
-
-/* The cards stand as tall as the tallest one. */
-.research-row {
-  flex-direction: row;
-  align-items: stretch;
-}
-
-.research-node {
-  flex-shrink: 0;
-  margin: 0 var(--sp-2) var(--sp-2) 0;
-  flex-direction: column;
-}
-
-.card--locked .research-node-icon {
-  opacity: 0.5;
-}
-
-.research-node-name {
-  flex-shrink: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  -unity-text-align: middle-center;
-}
-
-.research-node-icon {
-  align-self: center;
-  margin: var(--sp-1) 0;
-}
-
-.research-node-numbers {
-  flex-shrink: 0;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.research-node-chip {
-  max-width: 62%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* The time carries its glyph at the left. */
-.research-node-chip--time {
-  padding-left: var(--icon-sm);
-  background-size: 11px 11px;
-  background-repeat: no-repeat no-repeat;
-  background-position-x: left 4px;
-  background-position-y: center;
-  -unity-background-image-tint-color: var(--c-ink-soft);
-}
-
-.research-node-lines {
-  flex-grow: 1;
-  flex-shrink: 1;
-  overflow: hidden;
-  flex-direction: column;
-  margin-top: var(--sp-1);
-}
-
-.research-node-effect {
-  -unity-font-definition: url("Fonts/Nunito-ExtraBold.ttf");
-  flex-shrink: 0;
-  color: var(--c-ink);
-}
-
-.research-node-status {
-  -unity-font-definition: url("Fonts/font_display.ttf");
-  flex-shrink: 0;
-  margin-top: var(--sp-1);
-}
-
-.card--done .research-node-status {
-  color: var(--c-go-ink);
-}
-
-.card--active .research-node-status {
-  color: var(--c-warn-ink);
-}
-
-.research-node-progress {
-  margin-top: var(--sp-1);
-}
-
-.research-node-note {
-  flex-shrink: 0;
-  overflow: hidden;
-}
-
 .research-toggle {
   width: var(--dock-width);
   margin-left: var(--dock-next);
   background-image: url("Icons/research.png");
 }
-
-/* The Fund button covers the card: see-through, so the card is the target; it darkens a little while pressed. It stays see-through while
-   it is off too, or the shared .btn:disabled grey would cover the card until the pointer is over it (CR-0008-T3). */
-.research-node-finance,
-.research-node-finance:hover,
-.research-node-finance:active,
-.research-node-finance:disabled {
-  position: absolute;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  min-width: 0;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  border-width: 0;
-  border-radius: var(--radius-md);
-  background-color: transparent;
-  background-image: none;
-  color: transparent;
-}
-
-.research-node-finance:active {
-  background-color: var(--c-shade);
-}
+.research-node-numbers { flex-direction: row; flex-wrap: wrap; margin-top: var(--sp-2); }
+.research-node-chip { white-space: normal; margin-right: var(--sp-2); margin-bottom: var(--sp-2); }
+.research-node-chip--time { background-image: none; }
+.research-node-progress, .research-node-note, .research-node-effect { margin-top: var(--sp-2); }
+.research-rule--off { color: var(--c-ink-soft); }
+.card--locked .research-node-icon { opacity: 0.6; }
+.research-node .research-node-icon { width: var(--touch-lg); height: var(--touch-lg); }
+.research-node-effect { color: var(--c-go-ink); }
+.research-node .research-node-cost, .research-node .research-node-time { white-space: normal; }

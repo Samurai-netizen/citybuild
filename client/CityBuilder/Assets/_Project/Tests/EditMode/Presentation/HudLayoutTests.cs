@@ -15,21 +15,36 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
     /// </summary>
     public sealed class HudLayoutTests
     {
+        /// <summary>Town identity and labour share the masthead, separate from the full-width inventory.</summary>
+        [Test]
+        public void Ledger_MastheadAndInventoryUseSeparateRows()
+        {
+            VisualElement root = Layout("UI/Hud");
+            VisualElement head = root.Q("hud-masthead");
+            Assert.That(head, Is.Not.Null);
+            Assert.That(head.Q("hud-town"), Is.Not.Null);
+            Assert.That(head.Q("hud-suggestion"), Is.Not.Null);
+            Assert.That(root.Q(HudView.EraName), Is.Null);
+            Assert.That(root.Q(HudView.ConnectionTextName), Is.Null);
+            Assert.That(head.Q(HudView.WorkersName), Is.Not.Null);
+            Assert.That(head.Q(HudView.ChipListName), Is.Null);
+            Assert.That(head.parent, Is.SameAs(root.Q(HudView.ChipListName).parent));
+        }
+
         /// <summary>The HUD layout has the root, the chip row, the counters, the research bar, the research labels, the era badge and the connection indicator.</summary>
         [Test]
         public void HudLayout_HasEveryElementTheViewLooksUp()
         {
             VisualElement root = Layout("UI/Hud");
 
-            foreach (string name in new[] { HudView.RootName, HudView.ChipListName, HudView.ResearchProgressName, HudView.ResearchIconName, HudView.ConnectionDotName })
+            foreach (string name in new[] { HudView.RootName, HudView.ChipListName, HudView.ResearchProgressName, HudView.ResearchIconName })
             {
                 Assert.That(root.Q<VisualElement>(name), Is.Not.Null, name);
             }
 
             foreach (string name in new[]
             {
-                HudView.WorkersName, HudView.BuildersName, HudView.ResearchNameName, HudView.ResearchTimeName, HudView.EraName,
-                HudView.ConnectionTextName,
+                HudView.WorkersName, HudView.BuildersName, HudView.ResearchNameName, HudView.ResearchTimeName,
             })
             {
                 Assert.That(root.Q<Label>(name), Is.Not.Null, name);
@@ -67,7 +82,10 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
                 Assert.That(root.Q(name).parent.ClassListContains("chip-dark"), Is.True, name + " sits on a dark chip");
             }
 
-            VisualElement dot = root.Q(HudView.ConnectionDotName);
+            VisualElement about = Layout("UI/Settings").Q("about-panel");
+            Assert.That(about.Q<Label>(HudView.EraName), Is.Not.Null);
+            Assert.That(about.Q<Label>(HudView.ConnectionTextName), Is.Not.Null);
+            VisualElement dot = about.Q<VisualElement>(HudView.ConnectionDotName);
             Assert.That(dot.ClassListContains("dot"), Is.True);
             Assert.That(dot.parent.ClassListContains("pill") && dot.parent.ClassListContains("pill--dark"), Is.True, "the connection is a dark pill");
             Assert.That((HudView.DotOkClass, HudView.DotPendingClass, HudView.DotProblemClass), Is.EqualTo(("dot--go", "dot--warn", "dot--stop")));
@@ -113,6 +131,30 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
 
                 Assert.That(element.pickingMode, Is.EqualTo(PickingMode.Ignore), element.name + " (" + element.GetType().Name + ")");
             }
+        }
+
+        /// <summary>Each user-dismissable page or tool keeps its X outside the scroll content.</summary>
+        [TestCase("BuildMenu", "build-close")]
+        [TestCase("Research", "research-close")]
+        [TestCase("Orders", "orders-close")]
+        [TestCase("Inspector", "inspector-close")]
+        [TestCase("Settings", "about-close")]
+        [TestCase("Settings", "settings-close")]
+        [TestCase("RouteEditor", "route-close")]
+        [TestCase("Chronicle", "chronicle-close")]
+        [TestCase("WelcomeBack", "welcome-x")]
+        [TestCase("ReenergizePrompt", "reenergize-x")]
+        [TestCase("TownDialog", "town-x")]
+        [TestCase("RoadBar", "road-x")]
+        [TestCase("PlacementBar", "placement-x")]
+        [TestCase("TripBar", "trip-x")]
+        public void Close_InFixedHeader(string layout, string name)
+        {
+            var button = Layout("UI/" + layout).Q<Button>(name);
+            Assert.That(button, Is.Not.Null);
+            Assert.That(button.ClassListContains("glyph-close"), Is.True);
+            Assert.That(button.ClassListContains(UiKit.Hidden), Is.False);
+            Assert.That(button.GetFirstAncestorOfType<ScrollView>(), Is.Null);
         }
 
         /// <summary>Loads the layout at <paramref name="path"/> from <c>Resources</c> and builds its tree.</summary>

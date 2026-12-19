@@ -32,11 +32,11 @@ The card implements `IEquatable`, so the view redraws only what changed.
 
 **2. The state: `BuildMenuModel`.** It holds the cards (one per `content.Buildings` entry, in content order) and `Selected`. `Update(city)`
 makes the cards again and raises `CardsChanged` only when one differs; `TryToggle(typeId)` selects or deselects and refuses a locked or
-unknown type. Selecting is display state: the placement flow (M0-46) reads `Selected` through `PlacementFlow`, which also closes the sheet when a card is picked. Test both classes in EditMode with the real content
+unknown type. Selecting is display state: the placement flow (M0-46) reads `Selected` through `PlacementFlow`, which also closes the sheet when Place is pressed. Test both classes in EditMode with the real content
 of `Tests/Fixtures/content.json` (`Tests/EditMode/Presentation/Build/`): every sentence, the lock, each hint, the selection rules.
 
 **3. The layout.** `BuildMenu.uxml` is a kit `layer` root (`picking-mode="Ignore"`, so empty space passes taps to the ground) holding a
-closed parchment sheet (`hidden`) with the kit's sheet header and a horizontal `ScrollView`. `BuildCard.uxml` is one kit `card` whose labels
+closed parchment sheet (`hidden`) with the kit's sheet header and two vertical scroll views for the catalogue and its detail. `BuildCard.uxml` is one kit `card` whose labels
 are found by name. `BuildMenu.uss` only places them.
 Sizes are in panel units: one unit is about one dp on a phone (the panel expands from 400 × 400, so the short side is 400 units in either turn, M0-59), so a `btn` (`--touch`, 40) is a 40 dp touch target and a `btn--sm` (`--touch-sm`, 32) the smallest allowed. Import `Common.uss` and use the kit's pieces (`btn`, `card`, `t-body`, the templates of `Kit/`, ...): a screen's own stylesheet places things and writes no colour, no font size and no pixel size (`SharedLookTests`). A state is a USS class
 (the kit's `card--locked`, `card--active`) switched with `EnableInClassList`; hide with the kit's `hidden` (`UiKit.SetShown`).
@@ -46,7 +46,7 @@ element then fails a test, not a player.
 **4. The component: `BuildMenu`.** `BuildMenu.Create(parent, model)` loads the assets, makes a child object with a `UIDocument` (the shared
 `UI/PanelSettings`, its own sort order) and returns null after one logged error that names a missing asset. The `UIDocument` builds its tree
 when it is enabled, so give it its settings while the object is inactive, and fill the tree in `Start`, not right after activation.
-`Start` clones `BuildCard` once per card, hooks a `Clickable` to `Tap(typeId)` and subscribes to the model. `RefreshCards` writes the texts and
+`Start` clones `BuildCard` once per card, wires Place to `Tap(typeId)` and the index to local browsing and subscribes to the model. `RefreshCards` writes the texts and
 hides an empty line (`style.display`); `RefreshSelection` marks the selected card. `OnDestroy` unsubscribes. Keep what a test needs
 public (`Tap`, `SetOpen`, `Model`, the element names as constants): the PlayMode assembly cannot see `internal`.
 
@@ -67,8 +67,7 @@ give a panel fixed wider than 300 units
 `max-width: 100%`, and use the root's `portrait` class (set by `PadBySafeArea`) to rearrange for the narrow width, as `Hud.uss` and
 the kit's `action-bar` (`.portrait .action-bar` in `Common.uss`) do. In portrait `--hud-height` and `--toast-lift` are larger (`Common.uss`), so a screen that uses them follows by itself.
 A scroll view scrolls one way only (`mode="Vertical"` or `"Horizontal"`, OD-17); when the content is too big across it, or something that does not
-scroll is too big for its space, scale it down with `ScaleToFit.Height` from the `GeometryChangedEvent` of the space and of the content, as
-`ResearchScreen` does for its cards. Never cut content off and never add a second scroll direction.
+scroll is too big for its space, scale it down with `ScaleToFit.Height` from the `GeometryChangedEvent` of the space and of the content. Never cut content off and never add a second scroll direction.
 
 **8. Test in the scene.** `Tests/PlayMode/BuildMenuTests.cs` creates the menu for the real content and a city, waits a frame for `Start`,
 and checks the tree: one card per type, a locked card's lock text and disabled state, that a tap on it selects nothing, that a new city
@@ -84,6 +83,7 @@ updates the cards, that the sheet opens. Click a card with the component's `Tap`
 - [ ] A result needs no code of its own: a command's success or error is shown as a toast by `CommandFeedback` (`FeedbackMessages` holds the sentences); a screen shows an error line only when the player must see it next to the buttons, and then the same sentence, never the code or the server's text.
 - [ ] Hints are hints: the server's check decides; nothing is subtracted or spawned before it answers.
 - [ ] Built from the kit ([ui-kit.md](ui-kit.md)); a button is one of three sizes: 40 (`btn`), 32 inside a card or a row (`btn--sm`), 48 for the one main action of a dialog or a screen (`btn--lg`), never smaller than 32; the safe area respected, pointers over the screen kept from the ground.
+- [ ] Keep an X in the upper-right corner outside scrolling content. Use Close or Cancel so dismissing a page can never submit a command. Mandatory error recovery keeps its recovery action. Check both orientations under the 76 / 132 unit header and use `UiRoot.BindAndPadBySafeArea` for the book surfaces.
 - [ ] The layout imports `Common.uss` before its own stylesheet; every colour is a `var(--c-...)`, every font size a `var(--font-...)`, every size a token, every button has `btn`; a screen that sits under the HUD starts at `var(--hud-height)`; a look at the screen's screenshot at 2400 × 1080 and 1920 × 1080 (`client/README.md`).
 - [ ] Every type and member has an XML doc comment (the repository tests check it); new `.meta` files committed.
 - [ ] Docs: `09` (the built line and the screen's paragraph), `docs/modules/CityBuilder.Client.Presentation.md`, the test index.

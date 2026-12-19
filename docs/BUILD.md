@@ -80,7 +80,7 @@ is on the same network as the computer, with `baseUrl` set to your computer's LA
 Android). This path has not been tried yet.
 
 ## What you should see
-"Connected - Early Middle Ages - Coins: …" and the city, as in the Editor (`docs/testing/LOCAL-E2E.md`). The player's log shows
+The town appears and the startup label clears. Check the connection in **About this town** (`docs/testing/LOCAL-E2E.md`). The player's log shows
 `Request POST /auth/dev-login -> 200`, `GET /content -> 200` and `GET /city -> 200`.
 
 ## When it goes wrong

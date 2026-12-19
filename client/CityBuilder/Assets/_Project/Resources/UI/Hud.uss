@@ -1,217 +1,129 @@
-/* The top HUD, visual v2 (CR-0008-T2; on the kit, CR-0014-T2): no bar, just the kit's dark chips over the map like the UI showcase. Colours
-   and sizes come from Common.uss; the only pixel sizes here are the HUD's three layout numbers, which --hud-height is worked out from
-   (SharedLookTests names them). In landscape the era, the chips and the state sit in one row, 40 high; with the 12 unit gap under it that is --hud-height
-   (52). In portrait they are three rows: the era's ribbon (22), the chips (40) and the state (40) with gaps of 4: 110 high, --hud-height
-   122 under .portrait. The HUD takes no pointer. */
-.hud-root {
-  flex-direction: column;
-  justify-content: flex-start;
-}
-
+/* A single timber masthead over eight inventory columns. Portrait uses two rows of four. */
 .hud-panel {
-  height: 40px;
-  flex-direction: row;
-  align-items: center;
-}
-
-.hud-chips {
-  flex-shrink: 0;
-  flex-direction: row;
-  align-items: center;
-}
-
-/* The counters, the research and the era: the research chip takes what is left and cuts its text, the rest keeps its size. */
-.hud-state {
-  flex-grow: 1;
-  flex-shrink: 1;
-  min-width: 0;
-  flex-direction: row;
-  align-items: center;
-}
-
-/* An item chip: its picture overlaps the chip's left edge, like the showcase's coins and logs. */
-.hud-chip {
-  flex-shrink: 0;
-  min-width: var(--chip-min-width);
-  margin: 0 var(--sp-2) 0 0;
-  padding: 0 var(--sp-3) 0 0;
-  border-width: 2px;
-  border-color: transparent;
-}
-
-.hud-chip--full {
-  border-color: var(--c-gold);
-}
-
-.hud-chip-icon {
-  margin: 0 0 0 -6px;
-  border-radius: 20px;
-  background-color: var(--c-wood);
-  color: var(--c-hud-text);
-  font-size: var(--font-lg);
-  -unity-text-align: middle-center;
-}
-
-/* An item with a picture: the picture replaces the circle and the letter. */
-.hud-chip-icon--picture {
-  border-radius: 0;
-  background-color: transparent;
-  -unity-background-scale-mode: scale-to-fit;
-}
-
-.hud-chip-text {
+  height: 64px;
   flex-direction: column;
-  justify-content: center;
+  background-color: var(--c-hud-strong);
 }
-
-.hud-chip-amount {
+.hud-masthead {
   flex-direction: row;
-  align-items: flex-end;
+  align-items: center;
+  height: var(--touch-sm);
+  padding-right: var(--town-tools);
 }
-
-.hud-value {
-  -unity-font-definition: url("Fonts/font_display.ttf");
-  margin: 0;
-  padding: 0;
-  color: var(--c-hud-text);
-  font-size: var(--font-lg);
+.hud-meta {
+  flex-grow: 1;
+  flex-direction: row;
+  align-items: center;
+  padding-left: var(--sp-2);
 }
-
 .hud-caption {
-  margin: 0 0 1px var(--sp-1);
-  padding: 0;
   color: var(--c-hud-caption);
   font-size: var(--font-xs);
 }
-
+.hud-town {
+  color: var(--c-cream);
+  -unity-font-definition: url("Fonts/font_display.ttf");
+  font-size: var(--font-md);
+  margin-right: var(--sp-2);
+  white-space: normal;
+  flex-shrink: 1;
+}
+.hud-suggestion {
+  color: var(--c-gold-soft);
+  font-size: var(--font-xs);
+  white-space: nowrap;
+  width: var(--town-note);
+  flex-shrink: 0;
+  padding-left: var(--sp-2);
+  border-left-width: 2px;
+  border-left-color: var(--c-gold);
+}
+.hud-state {
+  flex-direction: row;
+  align-items: center;
+  flex-grow: 1;
+  flex-basis: 56%;
+  flex-shrink: 0;
+  min-width: var(--town-state-width);
+}
+.hud-stat, .hud-research {
+  background-color: transparent;
+  padding: 0 var(--sp-1);
+  border-left-color: var(--c-wood);
+}
+/* Two lines for localised queue and rest counts leave room for a running research clock. */
+.hud-stat { flex-shrink: 0; max-width: var(--town-stat-width); }
+.hud-stat-icon { flex-shrink: 0; }
+.hud-stat-icon, .hud-chip-icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  margin-right: var(--sp-1);
+  -unity-background-scale-mode: scale-to-fit;
+  -unity-text-align: middle-center;
+  color: var(--c-hud-text);
+}
+.hud-chips {
+  flex-direction: row;
+  background-color: var(--c-hud-inner);
+  align-items: center;
+  flex-shrink: 0;
+}
+.hud-chip {
+  flex-grow: 1;
+  flex-basis: 0;
+  flex-shrink: 1;
+  padding: 0 var(--sp-1);
+  min-width: 0;
+  background-color: transparent;
+  border-left-color: var(--c-wood);
+}
+.hud-chip--full { border-left-color: var(--c-gold); }
+.hud-chip-text { justify-content: center; align-items: flex-start; flex-basis: 0; flex-grow: 1; min-width: 0; }
+.hud-chip .hud-value, .hud-chip .hud-rate { transform-origin: left center; flex-shrink: 0; white-space: nowrap; }
+.hud-chip-amount { flex-direction: row; align-items: flex-end; }
+.hud-value {
+  -unity-font-definition: url("Fonts/font_display.ttf");
+  color: var(--c-cream);
+  font-size: var(--font-sm);
+}
 .hud-rate {
   -unity-font-definition: url("Fonts/Nunito-ExtraBold.ttf");
-  margin: -2px 0 0 0;
-  padding: 0;
   font-size: var(--font-xs);
   color: var(--c-hud-flat);
 }
-
-.hud-rate--rising {
-  color: var(--c-hud-up);
-}
-
-.hud-rate--falling {
-  color: var(--c-hud-down);
-}
-
-.hud-stat {
-  flex-shrink: 0;
-  margin: 0 var(--sp-2) 0 0;
-  padding: 0 var(--sp-3) 0 2px;
-}
-
-.hud-stat-icon {
-  margin: 0 2px 0 0;
-}
-
-.hud-research {
-  flex-grow: 1;
-  flex-shrink: 1;
-  min-width: 0;
-  overflow: hidden;
-  margin: 0 var(--sp-2) 0 0;
-  padding: 0 var(--sp-3) 0 4px;
-}
-
-/* The research's name and time on one line, the kit's gold bar under them. */
-.hud-research-text {
-  flex-direction: column;
-  flex-grow: 1;
-  flex-shrink: 1;
-  min-width: 0;
-}
-
-.hud-research-line {
-  flex-direction: row;
-  align-items: flex-end;
-  min-width: 0;
-}
-
-.hud-research-progress {
-  margin-top: var(--sp-1);
-}
-
+.hud-rate--rising { color: var(--c-hud-up); }
+.hud-rate--falling { color: var(--c-hud-down); }
+.hud-research, .hud-research-text { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.hud-research-line { flex-direction: row; align-items: center; }
+.hud-research-progress { margin-top: var(--sp-1); }
 .hud-research-name {
-  -unity-font-definition: url("Fonts/font_display.ttf");
   flex-shrink: 1;
-  color: var(--c-hud-text);
-  font-size: var(--font-md);
+  color: var(--c-cream);
+  font-size: var(--font-sm);
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.hud-research-time {
-  -unity-font-definition: url("Fonts/Nunito-ExtraBold.ttf");
-  flex-shrink: 0;
-  margin: 0 0 1px var(--sp-2);
-  color: var(--c-gold);
-  font-size: var(--font-xs);
-  white-space: nowrap;
-}
-
-.hud-meta {
-  flex-direction: column;
-  align-items: flex-start;
-  flex-shrink: 0;
-  margin: 0 var(--sp-2) 0 0;
-}
-
-.hud-era {
-  font-size: var(--font-xs);
-}
-
-/* The town's name above the era (M1-06). */
-.hud-town {
-  margin-bottom: var(--sp-1);
-}
-
-/* The connection: the kit's dark pill holding the kit's status dot and the word. */
-.hud-connection {
-  flex-direction: row;
-  align-items: center;
-  margin-top: 3px;
-}
-
-.hud-connection .hud-caption {
-  margin: 0 0 0 var(--sp-1);
-}
-
-/* Portrait (M0-59): the screen is 400 units wide, too narrow for one row, so the HUD is three rows: the era's ribbon with the connection
-   dot, the chips sharing the width, then the counters and the research. 110 high; --hud-height grows with it under .portrait in Common.uss
-   (110 and the 12 gap). */
-.portrait .hud-meta {
-  height: 22px;
-  margin: 0;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-}
-
-.portrait .hud-connection {
-  margin: 0 0 0 var(--sp-2);
-}
-
-.portrait .hud-panel {
-  height: 110px;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: stretch;
-}
-
-.portrait .hud-chips {
-  margin: 0 -4px;
-}
-
-.portrait .hud-chip {
-  flex-grow: 1;
-  flex-basis: 0;
   min-width: 0;
-  margin: 0 4px;
 }
+.hud-research-time { color: var(--c-gold); font-size: var(--font-xs); margin-left: var(--sp-1); flex-shrink: 0; }
+.narrow-hud .hud-panel {
+  height: 120px;
+  flex-direction: column;
+}
+.narrow-hud .hud-masthead { flex-direction: column; height: auto; padding-right: 0; align-items: stretch; }
+.narrow-hud .hud-meta {
+  height: 32px;
+  padding-right: var(--town-tools);
+  justify-content: space-between;
+}
+.narrow-hud .hud-town { font-size: var(--font-sm); }
+.narrow-hud .hud-state { flex-basis: auto; min-width: 0; }
+.narrow-hud .hud-chips { flex-wrap: wrap; }
+.narrow-hud .hud-chip { flex-basis: 25%; }
+.hud-masthead .chip-dark, .hud-chips .chip-dark { height: var(--touch-sm); }
+.hud-masthead .hud-value { font-size: var(--font-xs); white-space: normal; flex-shrink: 1; }
+.hud-masthead .hud-research-name { font-size: var(--font-xs); }
+.hud-masthead .progress { height: var(--sp-1); margin-top: 0; }
+.narrow-hud .hud-chips .chip-dark { height: var(--town-row); }
+.hud-meta { min-width: 0; }
+.hud-town { min-width: 0; max-height: var(--touch-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

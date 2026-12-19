@@ -13,6 +13,28 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
     /// <summary>What a building's status shows (M0-50): the ring by phase and clock, the bubble by stall reason, the stalled look and the pips.</summary>
     public sealed class BuildingStatusModelTests
     {
+        /// <summary>Progress and storage both read left to right with a flat upper and lower edge.</summary>
+        [Test]
+        public void Ledger_WorldIndicatorsAreLinear()
+        {
+            var art = new StatusArt();
+            try
+            {
+                foreach (var mesh in new[] { art.RingMesh(StatusArt.RingSteps), art.GaugeMesh(StatusArt.GaugeSegments) })
+                {
+                    Assert.That(mesh.bounds.size.x, Is.GreaterThan(mesh.bounds.size.y * 3f));
+                    foreach (var point in mesh.vertices)
+                    {
+                        Assert.That(point.y == mesh.bounds.min.y || point.y == mesh.bounds.max.y, Is.True);
+                    }
+                }
+            }
+            finally
+            {
+                art.Destroy();
+            }
+        }
+
         /// <summary>The real content of the fixtures.</summary>
         private GameContent _content = null!;
 

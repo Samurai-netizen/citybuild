@@ -1,16 +1,13 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-  <!-- The order board that OrdersScreen shows (M1-05): the Orders button at the right of the dock, with a red badge on its corner counting
-       the cards a Trading Post can fulfil now (the HUD's mark), opens a parchment sheet under the HUD: the title with the next caravan's
-       countdown under it and the close button beside them, what a closed board says, and the three slots and the caravan in one row that
-       scrolls sideways (orders-row, scaled down by OrdersScreen when the sheet is lower than a card, OD-17). OrderCard.uxml is one card;
-       OrdersScreen makes one per slot and one for the caravan. Icons (AR-M1-05): orders on the button, caravan beside the countdown.
-       On the kit (CR-0014-T2): a layer, the sheet header, the closed board as an empty state, the badge, hidden by the kit's hidden.
-       Style: Common.uss and Orders.uss. -->
+  <!-- Town register. Browse on the index, act only inside the selected record. -->
   <Style src="Common.uss" />
   <Style src="Orders.uss" />
   <ui:VisualElement name="orders-root" class="layer orders-root" picking-mode="Ignore">
     <ui:VisualElement name="orders-panel" class="orders-panel panel-parchment hidden">
       <ui:VisualElement class="sheet-header">
+        <ui:VisualElement class="book-ribbon" picking-mode="Ignore">
+          <ui:VisualElement class="chapter-mark mark-orders" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:VisualElement class="sheet-header__title">
           <ui:Label name="orders-title" class="orders-title t-heading" />
           <ui:Label name="orders-next-caravan" class="orders-next-caravan t-small" />
@@ -20,9 +17,12 @@
       <ui:VisualElement name="orders-closed-state" class="empty-state hidden">
         <ui:Label name="orders-closed" class="t-small" />
       </ui:VisualElement>
-      <ui:ScrollView name="orders-cards" class="orders-cards themed-scroll" mode="Horizontal">
-        <ui:VisualElement name="orders-row" class="orders-row" />
-      </ui:ScrollView>
+      <ui:VisualElement class="ledger-spread">
+        <ui:ScrollView name="ledger-index" class="themed-scroll ledger-index" mode="Vertical" />
+        <ui:ScrollView name="orders-cards" class="orders-cards themed-scroll ledger-detail" mode="Vertical">
+          <ui:VisualElement name="orders-row" class="orders-row" />
+        </ui:ScrollView>
+      </ui:VisualElement>
     </ui:VisualElement>
     <ui:Button name="orders-toggle" class="orders-toggle btn btn--gold btn--dock" text="@orders.title">
       <ui:Label name="orders-badge" class="badge" picking-mode="Ignore" />

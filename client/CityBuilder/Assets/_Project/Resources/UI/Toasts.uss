@@ -1,13 +1,3 @@
-/* Where the toasts sit (M0-47; visual v2, CR-0008-T2; on the kit, CR-0014-T2): the kit's layer, with the list stacking up from above the dock
-   at the bottom left. The toast itself is the kit's (.toast in Common.uss); --toast-lift is how high the list starts. */
-.toast-root {
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: flex-start;
-}
-
-.toast-list {
-  margin-bottom: var(--toast-lift); /* above the dock; higher in portrait (Common.uss) */
-  flex-direction: column;
-  align-items: flex-start;
-}
+/* Short notices stack in the top centre, leaving the decision and map controls clear. */
+.toast-root { justify-content: flex-start; align-items: center; }
+.toast-list { margin-top: var(--sp-2); align-items: stretch; max-width: var(--toast-width); }

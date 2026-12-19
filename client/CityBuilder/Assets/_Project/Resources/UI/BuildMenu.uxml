@@ -1,25 +1,32 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-  <!-- The build menu that BuildMenu shows (M0-45; visual v2, CR-0008-T2): the green Build button of the dock, with the builders' picture, opens
-       a parchment sheet above it with a title and one card per building type in a row that scrolls sideways; BuildCard.uxml is the card and
-       its cards go into build-cards. On the kit (CR-0014-T2): a layer, the sheet header (the title with its note under it, Roads where a
-       sheet's close button sits: the dock's button closes the sheet), hidden by the kit's hidden. Rename town (M1-06) opens the town's name field. Decorations (M1-06) swaps the
-       cards for the decorations tab: one card per decoration the town has (owned against placed) in build-decos, or the empty line. Style: Common.uss and BuildMenu.uss. -->
+  <!-- Town register. Browse on the index, act only inside the selected record. -->
   <Style src="Common.uss" />
   <Style src="BuildMenu.uss" />
   <ui:VisualElement name="build-root" class="layer build-root" picking-mode="Ignore">
     <ui:VisualElement name="build-panel" class="build-panel panel-parchment hidden">
-      <ui:VisualElement class="sheet-header">
-        <ui:VisualElement class="sheet-header__title">
-          <ui:Label name="build-title" class="t-heading" text="@build.title" />
-          <ui:Label class="t-small" text="@build.hint" />
+      <ui:VisualElement class="build-heading">
+        <ui:Button name="build-close" class="btn btn--round glyph glyph-close book-x" text="" />
+        <ui:VisualElement class="sheet-header sheet-header__main">
+        <ui:VisualElement class="book-ribbon" picking-mode="Ignore">
+          <ui:VisualElement class="chapter-mark mark-build" picking-mode="Ignore" />
         </ui:VisualElement>
-        <ui:Button name="build-rename" class="btn btn--secondary" text="@town.rename_button" />
-        <ui:Button name="build-decorations" class="btn btn--secondary" text="@build.decorations_button" />
-        <ui:Button name="build-roads" class="btn btn--secondary" text="@build.roads_button" />
+          <ui:VisualElement class="sheet-header__title">
+            <ui:Label name="build-title" class="t-heading" text="@build.title" />
+            <ui:Label class="t-small" text="@build.hint" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="sheet-header build-tools">
+          <ui:Button name="build-rename" class="btn btn--secondary btn--sm" text="@town.rename_button" />
+          <ui:Button name="build-decorations" class="btn btn--secondary btn--sm" text="@build.decorations_button" />
+          <ui:Button name="build-roads" class="build-roads btn btn--secondary btn--sm" text="@build.roads_button" />
+        </ui:VisualElement>
       </ui:VisualElement>
-      <ui:ScrollView name="build-cards" class="themed-scroll" mode="Horizontal" />
-      <ui:ScrollView name="build-decos" class="themed-scroll hidden" mode="Horizontal" />
-      <ui:Label name="build-decos-empty" class="t-small hidden" />
+      <ui:VisualElement class="ledger-spread">
+        <ui:ScrollView name="ledger-index" class="themed-scroll ledger-index" mode="Vertical" />
+        <ui:ScrollView name="build-cards" class="themed-scroll ledger-detail" mode="Vertical" />
+        <ui:ScrollView name="build-decos" class="themed-scroll ledger-detail hidden" mode="Vertical" />
+        <ui:Label name="build-decos-empty" class="t-small hidden" />
+      </ui:VisualElement>
     </ui:VisualElement>
     <ui:Button name="build-toggle" class="build-toggle btn btn--primary btn--dock" text="@build.title" />
   </ui:VisualElement>

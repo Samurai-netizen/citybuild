@@ -167,15 +167,17 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         }
 
         /// <summary>
-        /// The HUD is one row in landscape and two in portrait, and in both turns the screens under it start where it ends: the bar's height and
+        /// The HUD is two rows in wide layouts and four in narrow ones, and in both turns the screens under it start where it ends: the bar's height and
         /// the 12 unit gap make <c>--hud-height</c>.
         /// </summary>
         [Test]
         public void TheHud_IsTwoRowsInPortrait_AndTheScreensUnderItFollow()
         {
-            string portraitBar = Rule("Hud.uss", ".portrait .hud-panel");
+            string portraitBar = Rule("Hud.uss", ".narrow-hud .hud-panel");
+            Assert.That(Pixels(portraitBar, "height"), Is.LessThan(160));
+            Assert.That(Pixels(Rule("Hud.uss", ".hud-panel"), "height"), Is.LessThan(80));
             string rootTokens = Rule("Common.uss", ":root");
-            string portraitTokens = Rule("Common.uss", ".portrait");
+            string portraitTokens = Rule("Common.uss", ".narrow-hud");
 
             Assert.That(portraitBar, Does.Contain("flex-direction: column"));
             Assert.That(Pixels(Rule("Hud.uss", ".hud-panel"), "height") + 12, Is.EqualTo(Pixels(rootTokens, "--hud-height")));
@@ -184,7 +186,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
 
         /// <summary>
         /// In portrait the action bars (placement, roads, a trip; the kit's <c>action-bar</c>, CR-0014-T2) sit above the dock instead of beside
-        /// it (they would cover the Research button), and the toasts stack up from higher than in landscape, above the build tray and the bar.
+        /// it (they would cover the Research button). Notices start at the opposite edge in both orientations.
         /// </summary>
         [Test]
         public void InPortrait_TheActionBarSitsAboveTheDock_AndTheToastsAboveIt()
@@ -193,7 +195,9 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
 
             Assert.That(Rule("Common.uss", ".portrait .action-bar"), Does.Contain("margin-bottom: var(--dock-lift)"));
             Assert.That(Pixels(rootTokens, "--dock-lift"), Is.EqualTo(Pixels(rootTokens, "--touch") + Pixels(rootTokens, "--sp-2")));
-            Assert.That(Pixels(Rule("Common.uss", ".portrait"), "--toast-lift"), Is.GreaterThan(Pixels(rootTokens, "--toast-lift")));
+            Assert.That(Rule("Toasts.uss", ".toast-root"), Does.Contain("justify-content: flex-start"));
+            Assert.That(Rule("Toasts.uss", ".toast-list"), Does.Contain("margin-top: var(--sp-2)"));
+            Assert.That(WithoutComments(Read("Toasts.uss")), Does.Not.Contain("flex-end"));
         }
 
         /// <summary>
@@ -216,9 +220,9 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             string pseudoLong = ExpandPseudoLong(sample);
             Assert.That(pseudoLong.Length, Is.GreaterThanOrEqualTo((int)(sample.Length * 1.3)));
 
-            // Single-line truncated titles must declare both overflow: hidden and text-overflow: ellipsis.
+            // The full name remains readable across as many lines as needed.
             string cardName = Rule("BuildMenu.uss", ".card-name");
-            Assert.That(cardName, Does.Contain("overflow: hidden").And.Contain("text-overflow: ellipsis"));
+            Assert.That(cardName, Does.Contain("white-space: normal").And.Not.Contain("ellipsis"));
         }
 
         /// <summary>Expands a Russian string by 30 % with Cyrillic characters to simulate worst-case Russian phrasing in layout tests.</summary>

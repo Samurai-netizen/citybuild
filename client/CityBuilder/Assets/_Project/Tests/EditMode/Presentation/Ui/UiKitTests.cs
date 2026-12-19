@@ -16,6 +16,50 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Ui
     /// </summary>
     public sealed class UiKitTests
     {
+        /// <summary>Browsing never invokes a command and a refreshed index restores only a surviving identity.</summary>
+        [Test]
+        public void LedgerSelection_SurvivesReorderingAndFallsBackAfterRemoval()
+        {
+            var list = new ScrollView();
+            var detail = new ScrollView();
+            var ledger = new LedgerIndex(list, detail);
+            int sent = 0;
+            var first = new Button(() => sent++);
+            var second = new Button(() => sent++);
+            ledger.Add("a", first);
+            ledger.Add("b", second);
+            ledger.Select("b");
+            Assert.That(second.style.display.value, Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(first.style.display.value, Is.EqualTo(DisplayStyle.None));
+            Assert.That(detail.contentContainer.childCount, Is.EqualTo(2));
+            ledger.Clear();
+            ledger.Add("c", first);
+            ledger.Add("b", second);
+            Assert.That(second.style.display.value, Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(first.style.display.value, Is.EqualTo(DisplayStyle.None));
+            ledger.Clear();
+            ledger.Add("c", first);
+            ledger.Finish();
+            Assert.That(detail.contentContainer[0], Is.SameAs(first));
+            Assert.That(list.contentContainer.childCount, Is.EqualTo(1));
+            Assert.That(sent, Is.Zero);
+        }
+
+        /// <summary>All three catalogues keep scrolling local to the index and the selected record.</summary>
+        [TestCase("BuildMenu")]
+        [TestCase("Orders")]
+        [TestCase("Research")]
+        public void LedgerLayout_HasVerticalIndexAndDetail(string screen)
+        {
+            var root = Resources.Load<VisualTreeAsset>("UI/" + screen).Instantiate();
+            foreach (string name in new[] { "ledger-index", "ledger-detail" })
+            {
+                var scroll = root.Q<ScrollView>(className: name);
+                Assert.That(scroll, Is.Not.Null, name);
+                Assert.That(scroll.mode, Is.EqualTo(ScrollViewMode.Vertical));
+            }
+        }
+
         /// <summary>The parts each template must hold, by name and type: what a view will look up after cloning it.</summary>
         private static readonly Dictionary<string, (string Name, System.Type Type)[]> Parts = new Dictionary<string, (string, System.Type)[]>
         {

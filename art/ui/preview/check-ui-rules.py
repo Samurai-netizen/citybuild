@@ -98,7 +98,7 @@ for n in screens:
     if re.search(r"font-size\s*:\s*\d", t):
         fail(f"{n} writes a font-size literal")
 # No pixel size in a screen stylesheet but the HUD's layout numbers that --hud-height is worked out from (SharedLookTests, CR-0014-T2).
-SIZES_ALLOWED = {"Hud.uss .hud-panel height", "Hud.uss .portrait .hud-panel height", "Hud.uss .portrait .hud-meta height"}
+SIZES_ALLOWED = {"Hud.uss .hud-panel height", "Hud.uss .narrow-hud .hud-panel height", "Hud.uss .narrow-hud .hud-meta height"}
 for n in screens:
     for selector, body in re.findall(r"([^{}]+)\{([^}]*)\}", no_comments(read(n))):
         for prop in re.findall(r"(?<![-\w])((?:min-|max-)?(?:width|height))\s*:\s*\d+px", body):
@@ -223,8 +223,8 @@ for n in files(".uss"):
                 fail(f"{n}: {sel.strip()} is wider than 300 without max-width: 100%")
 if wide < 3:
     fail(f"only {wide} panels wider than 300")
-root_tokens, portrait_tokens = rule("Common.uss", ":root"), rule("Common.uss", ".portrait")
-bar, portrait_bar = rule("Hud.uss", ".hud-panel"), rule("Hud.uss", ".portrait .hud-panel")
+root_tokens, portrait_tokens = rule("Common.uss", ":root"), rule("Common.uss", ".narrow-hud")
+bar, portrait_bar = rule("Hud.uss", ".hud-panel"), rule("Hud.uss", ".narrow-hud .hud-panel")
 if "flex-direction: column" not in portrait_bar:
     fail("the portrait HUD is not a column")
 if px(bar, "height") + 12 != px(root_tokens, "--hud-height"):
@@ -235,8 +235,9 @@ if "margin-bottom: var(--dock-lift)" not in rule("Common.uss", ".portrait .actio
     fail("the portrait action bar does not sit above the dock")
 if px(root_tokens, "--dock-lift") != px(root_tokens, "--touch") + px(root_tokens, "--sp-2"):
     fail("--dock-lift is not the touch target and one gap")
-if px(portrait_tokens, "--toast-lift") <= px(root_tokens, "--toast-lift"):
-    fail("the portrait toasts do not start higher")
+if ("justify-content: flex-start" not in rule("Toasts.uss", ".toast-root")
+        or "margin-top: var(--sp-2)" not in rule("Toasts.uss", ".toast-list")):
+    fail("notices must start at the top, clear of the dock and actions")
 
 # Layout tests: every element the views look up, with its type, and the hidden classes ---------------------------------------------------
 TYPE = {"Label": "Label", "Button": "Button", "ScrollView": "ScrollView", "VisualElement": None}
@@ -275,8 +276,11 @@ for n in ("Hud.uxml", "HudChip.uxml", "Toasts.uxml"):
     for tag in re.findall(r"<ui:\w+\b[^>]*>", layout(n)):
         if "picking-mode" not in tag and not tag.startswith(("<ui:UXML", "<ui:Template")):
             fail(f"{n}: an element of the HUD takes the pointer: {tag}")
-if re.search(r'name="research-scroll"[^>]*mode="Horizontal"', read("Research.uxml")) is None:
-    fail("the research cards do not scroll sideways")
+# Both panes in each town register scroll vertically, including when stacked in portrait.
+for screen, detail in [("BuildMenu", "build-cards"), ("Research", "research-scroll"), ("Orders", "orders-cards")]:
+    for pane in ("ledger-index", detail):
+        if re.search(rf'name="{pane}"[^>]*mode="Vertical"', read(screen + ".uxml")) is None:
+            fail(f"{screen}: the {pane} pane must scroll vertically")
 for n in files(".uss"):
     if re.search(r":(first|last|nth)-child|\bgap\s*:", no_comments(read(n))):
         fail(f"{n} uses a selector or property UI Toolkit does not have (:first-child, :last-child, :nth-child, gap)")

@@ -158,11 +158,8 @@ namespace CityBuilder.Client.Presentation.Connection
             _elements = elements;
             elements.Action.clicked += PressAction;
             elements.BlockerAction.clicked += PressAction;
-            root.RegisterCallback<GeometryChangedEvent>(_ =>
-            {
-                UiRoot.PadBySafeArea(root, BasePadding);
-                UiRoot.PadBySafeArea(elements.Blocker, BasePadding);
-            });
+            UiRoot.BindAndPadBySafeArea(root, BasePadding);
+            UiRoot.BindAndPadBySafeArea(elements.Blocker, BasePadding);
             Refresh();
         }
 

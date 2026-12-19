@@ -7,54 +7,41 @@ using UnityEngine;
 namespace CityBuilder.Client.Presentation.City
 {
     /// <summary>
-    /// The pictures every building's status shares (M0-50), made once for a <see cref="CityView"/> and destroyed with it: one ring mesh for each
+    /// The pictures every building's status shares (M0-50), made once for a <see cref="CityView"/> and destroyed with it: one work strip mesh for each
     /// fill step (so showing a different progress swaps a reference and allocates nothing), one store gauge mesh for each filled segment
-    /// (CR-0008 D25), the materials of the ring and the pips, a plain and
-    /// an outlined disc, a one-pixel square, and one sprite for each icon texture that a bubble has shown. Everything is drawn with the render
+    /// (CR-0008 D25), the materials of the strip and the pips, an outlined tick, a one-pixel square, and one sprite for each icon texture that a bubble has shown. Everything is drawn with the render
     /// pipeline's default sprite material, so no shader is looked up by name (a lookup could be stripped from a device build). Display only.
     /// </summary>
     public sealed class StatusArt
     {
-        /// <summary>How many steps the ring is drawn in; a progress is shown to the nearest lower step.</summary>
+        /// <summary>How many steps the strip is drawn in; a progress is shown to the nearest lower step.</summary>
         public const int RingSteps = 32;
 
-        /// <summary>The outer radius of the ring, in world units (a tile is 1 wide).</summary>
-        public const float RingOuterRadius = 0.30f;
-
-        /// <summary>The inner radius of the ring.</summary>
-        public const float RingInnerRadius = 0.22f;
-
-        /// <summary>How many separate segments the store gauge has (CR-0008 D25); a fullness is shown to the nearest lower segment.</summary>
+        /// <summary>How many separate marks show the fullness of a store.</summary>
         public const int GaugeSegments = 10;
 
-        /// <summary>The outer radius of the store gauge: wider than the ring, so the two read differently.</summary>
-        public const float GaugeOuterRadius = 0.34f;
+        /// <summary>Width and half-height of the strip above a building, in tile units.</summary>
+        private const float StripWidth = 0.78f, HalfHeight = 0.05f;
 
-        /// <summary>The inner radius of the store gauge: a thicker band than the ring's.</summary>
-        public const float GaugeInnerRadius = 0.20f;
-
-        /// <summary>The gap between two gauge segments, as a share of one segment's angle.</summary>
+        /// <summary>How much space to leave between adjacent stock marks.</summary>
         private const float GaugeGap = 0.22f;
 
-        /// <summary>How many quads each gauge segment is drawn with, so its edge follows the circle.</summary>
-        private const int GaugeSegmentQuads = 4;
-
-        /// <summary>The side of the square that a bubble's icon is drawn in.</summary>
+        /// <summary>World width of the existing item and worker pictures.</summary>
         public const float IconSize = 0.30f;
 
-        /// <summary>The size of the textures made for the discs, in pixels.</summary>
-        private const int DiscPixels = 64;
+        /// <summary>Resolution of the outlined worker tick.</summary>
+        private const int TickPixels = 64;
 
-        /// <summary>The colour of the part of the ring that is not done yet.</summary>
+        /// <summary>The colour of the part of the strip that is not done yet.</summary>
         public static readonly Color TrackColor = new Color(0.05f, 0.05f, 0.07f, 0.55f);
 
-        /// <summary>The colour of the ring while a building is built.</summary>
+        /// <summary>The colour of the strip while a building is built.</summary>
         public static readonly Color ConstructingColor = new Color(0.96f, 0.76f, 0.26f);
 
-        /// <summary>The colour of the ring while a building is upgraded.</summary>
+        /// <summary>The colour of the strip while a building is upgraded.</summary>
         public static readonly Color UpgradingColor = new Color(0.36f, 0.66f, 0.96f);
 
-        /// <summary>The colour of the ring while a building produces.</summary>
+        /// <summary>The colour of the strip while a building produces.</summary>
         public static readonly Color ProducingColor = new Color(0.46f, 0.82f, 0.36f);
 
         /// <summary>The colour of the store gauge while the store is filling up (more than 75 % full).</summary>
@@ -75,7 +62,7 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The material the sprites are drawn with: the pipeline's default one, shared, never destroyed here.</summary>
         private readonly Material _spriteMaterial;
 
-        /// <summary>The ring meshes, one for each fill step from 0 (nothing) to <see cref="RingSteps"/> (the whole ring).</summary>
+        /// <summary>The work strip meshes, one for each fill step from 0 (nothing) to <see cref="RingSteps"/> (the whole bar).</summary>
         private readonly Mesh[] _ringMeshes = new Mesh[RingSteps + 1];
 
         /// <summary>The store gauge meshes, one for each number of filled segments from 0 to <see cref="GaugeSegments"/>.</summary>
@@ -93,7 +80,7 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The sprite of each icon texture shown so far.</summary>
         private readonly Dictionary<Texture2D, Sprite> _iconSprites = new Dictionary<Texture2D, Sprite>();
 
-        /// <summary>The fill materials by ring kind, in the order of <see cref="StatusRingKind"/> (the first is unused).</summary>
+        /// <summary>The fill materials by strip kind, in the order of <see cref="StatusRingKind"/> (the first is unused).</summary>
         private readonly Material[] _fillMaterials = new Material[5];
 
         /// <summary>Whether <see cref="Destroy"/> has run.</summary>
@@ -109,29 +96,25 @@ namespace CityBuilder.Client.Presentation.City
             _fillMaterials[(int)StatusRingKind.Producing] = Tint(ProducingColor);
             _fillMaterials[(int)StatusRingKind.Storage] = Tint(GaugeColor);
             GaugeFullMaterial = Tint(GaugeFullColor);
-            MakeRingMeshes();
-            MakeGaugeMeshes();
-            Disc = MakeDisc(false);
-            OutlinedDisc = MakeDisc(true);
+            MakeStrips(_ringMeshes, 0f);
+            MakeStrips(_gaugeMeshes, GaugeGap);
+            WorkerTick = MakeTick();
             Square = MakeSquare();
         }
 
         /// <summary>The material of the store gauge's filled segments once a good is at its limit.</summary>
         public Material GaugeFullMaterial { get; }
 
-        /// <summary>The material of the ring's track (the part not done yet).</summary>
+        /// <summary>The material of the strip's track (the part not done yet).</summary>
         public Material TrackMaterial { get; }
 
-        /// <summary>A plain white disc of 1 unit across, to be tinted by the sprite renderer.</summary>
-        public Sprite Disc { get; }
-
-        /// <summary>A white disc of 1 unit across with a dark edge, for the pips.</summary>
-        public Sprite OutlinedDisc { get; }
+        /// <summary>A white tick of 1 unit across with a dark edge, for the pips.</summary>
+        public Sprite WorkerTick { get; }
 
         /// <summary>A white square of 1 unit, to be stretched and tinted (the strike across a missing input).</summary>
         public Sprite Square { get; }
 
-        /// <summary>The step a progress is drawn at: its permille scaled to <see cref="RingSteps"/>, rounded down, so only a finished job shows a full ring.</summary>
+        /// <summary>The step a progress is drawn at: its permille scaled to <see cref="RingSteps"/>, rounded down, so only a finished job shows a full strip.</summary>
         /// <param name="progressPermille">The progress, 0 to 1000; values outside are brought into it.</param>
         /// <returns>0 to <see cref="RingSteps"/>.</returns>
         public static int StepOf(int progressPermille)
@@ -147,16 +130,16 @@ namespace CityBuilder.Client.Presentation.City
             return Math.Max(0, Math.Min(GaugeSegments, (int)((long)Math.Max(0, permille) * GaugeSegments / 1000)));
         }
 
-        /// <summary>The mesh of the store gauge with its first <paramref name="filled"/> segments, clockwise from the top.</summary>
+        /// <summary>The mesh of the store gauge with its first <paramref name="filled"/> segments, from the left.</summary>
         /// <param name="filled">0 to <see cref="GaugeSegments"/>.</param>
         public Mesh GaugeMesh(int filled) => _gaugeMeshes[filled];
 
-        /// <summary>The mesh of a ring filled to <paramref name="step"/> steps, clockwise from the top.</summary>
+        /// <summary>The mesh of a strip filled to <paramref name="step"/> steps, from the left.</summary>
         /// <param name="step">0 (empty) to <see cref="RingSteps"/> (whole).</param>
         public Mesh RingMesh(int step) => _ringMeshes[step];
 
-        /// <summary>The material the filled part of a ring of <paramref name="kind"/> is drawn with.</summary>
-        /// <param name="kind">A ring kind other than <see cref="StatusRingKind.None"/>.</param>
+        /// <summary>The material the filled part of a strip of <paramref name="kind"/> is drawn with.</summary>
+        /// <param name="kind">A strip kind other than <see cref="StatusRingKind.None"/>.</param>
         public Material FillMaterial(StatusRingKind kind) => _fillMaterials[(int)kind];
 
         /// <summary>The colour of the rim of a bubble: amber for no workers, red for a missing input, blue for full storage.</summary>
@@ -192,7 +175,7 @@ namespace CityBuilder.Client.Presentation.City
             return sprite;
         }
 
-        /// <summary>A new renderer material of the default sprite look in <paramref name="color"/>; for the one a mesh ring is drawn with. Owned by the art.</summary>
+        /// <summary>A new renderer material of the default sprite look in <paramref name="color"/>; for the one a mesh strip is drawn with. Owned by the art.</summary>
         public Material Tint(Color color)
         {
             var material = new Material(_spriteMaterial) { color = color };
@@ -257,111 +240,53 @@ namespace CityBuilder.Client.Presentation.City
             }
         }
 
-        /// <summary>Makes the <see cref="RingSteps"/> + 1 ring meshes: the same vertices, and the triangles of the first <c>step</c> segments.</summary>
-        private void MakeRingMeshes()
+        /// <summary>Builds a shared strip per fill step. A gap separates stock marks, while work reads as a solid bar.</summary>
+        private static void MakeStrips(Mesh[] steps, float gap)
         {
-            var vertices = new Vector3[2 * (RingSteps + 1)];
-            var uvs = new Vector2[vertices.Length];
-            for (int k = 0; k <= RingSteps; k++)
+            int count = steps.Length - 1;
+            var vertices = new Vector3[count * 4];
+            var uv = new Vector2[vertices.Length];
+            var triangles = new int[count * 6];
+            float width = StripWidth / count;
+            for (int i = 0; i < count; i++)
             {
-                // Clockwise from the top: the angle starts at 90 degrees and falls.
-                float angle = Mathf.PI / 2f - 2f * Mathf.PI * k / RingSteps;
-                var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-                vertices[2 * k] = direction * RingOuterRadius;
-                vertices[2 * k + 1] = direction * RingInnerRadius;
-                uvs[2 * k] = new Vector2(0.5f, 0.5f);
-                uvs[2 * k + 1] = new Vector2(0.5f, 0.5f);
+                float left = (i + gap / 2f) * width - StripWidth / 2f;
+                float right = left + width * (1f - gap);
+                int v = i * 4;
+                vertices[v] = new Vector3(left, HalfHeight);
+                vertices[v + 1] = new Vector3(left, -HalfHeight);
+                vertices[v + 2] = new Vector3(right, HalfHeight);
+                vertices[v + 3] = new Vector3(right, -HalfHeight);
+                int t = i * 6;
+                triangles[t] = v;
+                triangles[t + 1] = triangles[t + 4] = v + 2;
+                triangles[t + 2] = triangles[t + 3] = v + 1;
+                triangles[t + 5] = v + 3;
             }
 
-            for (int step = 0; step <= RingSteps; step++)
+            for (int step = 0; step <= count; step++)
             {
-                var triangles = new int[6 * step];
-                for (int k = 0; k < step; k++)
-                {
-                    int a = 2 * k;
-                    int t = 6 * k;
-                    triangles[t] = a;
-                    triangles[t + 1] = a + 2;
-                    triangles[t + 2] = a + 1;
-                    triangles[t + 3] = a + 1;
-                    triangles[t + 4] = a + 2;
-                    triangles[t + 5] = a + 3;
-                }
-
-                var mesh = new Mesh { name = "Status ring " + step, vertices = vertices, uv = uvs, triangles = triangles };
-                mesh.RecalculateBounds();
-                _ringMeshes[step] = mesh;
+                var indices = new int[step * 6];
+                Array.Copy(triangles, indices, indices.Length);
+                steps[step] = new Mesh { name = "Status strip " + step, vertices = vertices, uv = uv, triangles = indices };
             }
         }
 
-        /// <summary>
-        /// Makes the <see cref="GaugeSegments"/> + 1 gauge meshes: separate thick segments around the circle with a gap between each two, the
-        /// same vertices in each, and the triangles of the first <c>filled</c> segments.
-        /// </summary>
-        private void MakeGaugeMeshes()
+        /// <summary>Draws a high-contrast frame around a worker tick using the existing status sprite helper.</summary>
+        private Sprite MakeTick()
         {
-            int perSegment = 2 * (GaugeSegmentQuads + 1);
-            var vertices = new Vector3[GaugeSegments * perSegment];
-            var uvs = new Vector2[vertices.Length];
-            float segmentAngle = 2f * Mathf.PI / GaugeSegments;
-            for (int segment = 0; segment < GaugeSegments; segment++)
+            var pixels = new Color32[TickPixels * TickPixels];
+            int inset = TickPixels / 6;
+            for (int i = 0; i < pixels.Length; i++)
             {
-                // Clockwise from the top, each segment shortened by half the gap at both ends.
-                float start = Mathf.PI / 2f - segmentAngle * (segment + GaugeGap / 2f);
-                float sweep = segmentAngle * (1f - GaugeGap);
-                for (int k = 0; k <= GaugeSegmentQuads; k++)
-                {
-                    float angle = start - sweep * k / GaugeSegmentQuads;
-                    var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-                    int v = segment * perSegment + 2 * k;
-                    vertices[v] = direction * GaugeOuterRadius;
-                    vertices[v + 1] = direction * GaugeInnerRadius;
-                    uvs[v] = new Vector2(0.5f, 0.5f);
-                    uvs[v + 1] = new Vector2(0.5f, 0.5f);
-                }
+                int x = i % TickPixels;
+                int y = i / TickPixels;
+                bool edge = x < inset || y < inset || x >= TickPixels - inset || y >= TickPixels - inset;
+                byte shade = edge ? (byte)30 : (byte)255;
+                pixels[i] = new Color32(shade, shade, shade, 255);
             }
 
-            for (int filled = 0; filled <= GaugeSegments; filled++)
-            {
-                var triangles = new int[6 * GaugeSegmentQuads * filled];
-                int t = 0;
-                for (int segment = 0; segment < filled; segment++)
-                {
-                    for (int k = 0; k < GaugeSegmentQuads; k++)
-                    {
-                        int a = segment * perSegment + 2 * k;
-                        triangles[t++] = a;
-                        triangles[t++] = a + 2;
-                        triangles[t++] = a + 1;
-                        triangles[t++] = a + 1;
-                        triangles[t++] = a + 2;
-                        triangles[t++] = a + 3;
-                    }
-                }
-
-                var mesh = new Mesh { name = "Store gauge " + filled, vertices = vertices, uv = uvs, triangles = triangles };
-                mesh.RecalculateBounds();
-                _gaugeMeshes[filled] = mesh;
-            }
-        }
-
-        /// <summary>Makes a white disc that fills its square, 1 unit across; with <paramref name="outlined"/> its edge is dark.</summary>
-        private Sprite MakeDisc(bool outlined)
-        {
-            var pixels = new Color32[DiscPixels * DiscPixels];
-            float center = (DiscPixels - 1) / 2f;
-            for (int y = 0; y < DiscPixels; y++)
-            {
-                for (int x = 0; x < DiscPixels; x++)
-                {
-                    float distance = Mathf.Sqrt((x - center) * (x - center) + (y - center) * (y - center)) / (DiscPixels / 2f);
-                    float alpha = Mathf.Clamp01((1f - distance) * 12f);
-                    byte shade = outlined && distance > 0.68f ? (byte)30 : (byte)255;
-                    pixels[y * DiscPixels + x] = new Color32(shade, shade, shade, (byte)(alpha * 255f));
-                }
-            }
-
-            return MakeSprite(pixels, DiscPixels);
+            return MakeSprite(pixels, TickPixels);
         }
 
         /// <summary>Makes a white 4 by 4 square that is 1 unit across.</summary>

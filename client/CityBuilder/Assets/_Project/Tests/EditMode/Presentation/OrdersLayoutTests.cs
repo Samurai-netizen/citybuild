@@ -147,14 +147,13 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         }
 
         /// <summary>
-        /// The card's buttons carry no dock look (<c>btn--dock</c> grows with the dock in portrait), and a portrait sheet is as tall as its cards
-        /// instead of reaching down to the dock with empty parchment.
+        /// The card's buttons carry no dock look (<c>btn--dock</c> grows with the dock in portrait), and the portrait register fills the available space.
         /// </summary>
         [Test]
-        public void Card_HasNoDockLook_AndThePortraitSheetIsAsTallAsItsCards()
+        public void Card_HasNoDockLook_AndThePortraitRegisterUsesAvailableHeight()
         {
             Assert.That(Read("OrderCard.uxml"), Does.Not.Contain("btn--dock"));
-            Assert.That(Rule("Orders.uss", ".portrait .orders-panel"), Does.Contain("flex-grow: 0"));
+            Assert.That(Rule("Orders.uss", ".portrait .orders-panel"), Does.Contain("flex-grow: 1"));
         }
 
         /// <summary>The text of a file of the UI folder.</summary>

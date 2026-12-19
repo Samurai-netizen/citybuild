@@ -1,6 +1,9 @@
 #nullable enable
 
 using System;
+using System.Globalization;
+using CityBuilder.Client.Presentation.Hud;
+using CityBuilder.Simulation;
 using CityBuilder.Client.Core;
 using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
@@ -107,6 +110,70 @@ namespace CityBuilder.Client.Presentation.Settings
         /// <summary>The settings view-model displayed and edited by this screen.</summary>
         private SettingsModel? _model;
 
+        /// <summary>The read-only town page listens to the same snapshot as the inventory.</summary>
+        private HudModel? _town;
+
+        /// <summary>Whether the town page occupies the common menu slot.</summary>
+        public bool AboutOpen { get; private set; }
+
+        /// <summary>Switch the common top menu to the town page, closing Settings first.</summary>
+        public void SetAboutOpen(bool open)
+        {
+            if (open == AboutOpen || Root == null || _town == null)
+            {
+                return;
+            }
+
+            if (open)
+            {
+                SetOpen(false);
+            }
+
+            AboutOpen = open;
+            UiKit.SetShown(Root.Q("about-panel"), open);
+            if (open)
+            {
+                RefreshTown();
+                Opened?.Invoke();
+            }
+        }
+
+        /// <summary>Another menu opened. Close either page without issuing a command.</summary>
+        public void ClosePages()
+        {
+            SetOpen(false);
+            SetAboutOpen(false);
+        }
+
+        /// <summary>Update the town register on a display or connection change.</summary>
+        private void RefreshTown()
+        {
+            var root = Root;
+            if (root == null || _town == null)
+            {
+                return;
+            }
+
+            root.Q<Label>("about-name").text = _town.TownName;
+            root.Q<Label>(HudView.EraName).text = _town.EraName;
+            root.Q<Label>(HudView.ConnectionTextName).text = _town.ConnectionText;
+            VisualElement dot = root.Q(HudView.ConnectionDotName);
+            dot.EnableInClassList(HudView.DotOkClass, _town.ConnectionLevel == ConnectionLevel.Ok);
+            dot.EnableInClassList(HudView.DotPendingClass, _town.ConnectionLevel == ConnectionLevel.Pending);
+            dot.EnableInClassList(HudView.DotProblemClass, _town.ConnectionLevel == ConnectionLevel.Problem);
+            root.Q<Label>("about-workers").text = _town.WorkersText;
+            root.Q<Label>("about-builders").text = _town.BuildersText;
+            root.Q<Label>("about-buildings").text = _town.BuildingCount.ToString(CultureInfo.InvariantCulture);
+            root.Q<Label>("about-resting").text = _town.RestingText;
+            root.Q<Label>("about-progress").text = _town.Discoveries;
+            var study = _town.Research;
+            bool active = study.TimeLeftText.Length > 0;
+            root.Q<Label>("about-current").text = active ? study.Name + " · " + study.TimeLeftText : study.Name;
+            VisualElement bar = root.Q("about-bar");
+            UiKit.SetShown(bar, active);
+            UiKit.SetProgress(bar, study.Permille, IntegerMath.PermilleScale);
+        }
+
         /// <summary>The top-right gear toggle button.</summary>
         private Button? _toggle;
 
@@ -173,7 +240,8 @@ namespace CityBuilder.Client.Presentation.Settings
         /// <summary>Creates the Settings screen under <paramref name="parent"/> bound to <paramref name="model"/>.</summary>
         /// <param name="parent">Transform to parent the screen object under.</param>
         /// <param name="model">View-model backing the controls.</param>
-        public static SettingsScreen? Create(Transform parent, SettingsModel model)
+        /// <param name="town">The displayed town, when available.</param>
+        public static SettingsScreen? Create(Transform parent, SettingsModel model, HudModel? town = null)
         {
             PanelSettings? panelSettings = Resources.Load<PanelSettings>(PanelSettingsPath);
             VisualTreeAsset? layout = Resources.Load<VisualTreeAsset>(LayoutPath);
@@ -188,6 +256,7 @@ namespace CityBuilder.Client.Presentation.Settings
             host.SetActive(false);
             var screen = host.AddComponent<SettingsScreen>();
             screen._model = model;
+            screen._town = town;
             screen._document = host.AddComponent<UIDocument>();
             screen._document.panelSettings = panelSettings;
             screen._document.visualTreeAsset = layout;
@@ -204,6 +273,11 @@ namespace CityBuilder.Client.Presentation.Settings
             if (IsOpen == open)
             {
                 return;
+            }
+
+            if (open)
+            {
+                SetAboutOpen(false);
             }
 
             IsOpen = open;
@@ -301,8 +375,17 @@ namespace CityBuilder.Client.Presentation.Settings
             VisualElement? layer = root.Q<VisualElement>(RootName);
             if (layer != null)
             {
-                layer.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(layer, 8f));
-                UiRoot.PadBySafeArea(layer, 8f);
+                UiRoot.BindAndPadBySafeArea(layer, 8f);
+            }
+
+            var about = root.Q<Button>("about-toggle");
+            UiKit.SetShown(about, _town != null);
+            if (_town != null)
+            {
+                about.clicked += () => SetAboutOpen(!AboutOpen);
+                root.Q<Button>("about-close").clicked += () => SetAboutOpen(false);
+                _town.Changed += RefreshTown;
+                RefreshTown();
             }
 
             _toggle = root.Q<Button>(ToggleName);
@@ -427,6 +510,11 @@ namespace CityBuilder.Client.Presentation.Settings
         /// <summary>Unsubscribes from the model when this component is destroyed.</summary>
         private void OnDestroy()
         {
+            if (_town != null)
+            {
+                _town.Changed -= RefreshTown;
+            }
+
             if (_model != null)
             {
                 _model.Changed -= Refresh;

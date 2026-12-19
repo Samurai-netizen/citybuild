@@ -7,6 +7,7 @@ using CityBuilder.Client.Core;
 using CityBuilder.Client.Net;
 using CityBuilder.Client.Presentation.Hud;
 using CityBuilder.Client.Presentation.Ui;
+using CityBuilder.Client.Presentation.Settings;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
@@ -33,6 +34,9 @@ namespace CityBuilder.Client.Tests.PlayMode
         /// <summary>The HUD under test, with its elements found (after the first frame).</summary>
         private HudView _hud = null!;
 
+        /// <summary>The town page shares the gear document, separate from the passive inventory.</summary>
+        private SettingsScreen _pages = null!;
+
         /// <summary>Before each test: loads the content and makes a HUD for a new game's city; waits a frame so <c>Start</c> finds the elements.</summary>
         [UnitySetUp]
         public IEnumerator CreateHud()
@@ -46,6 +50,7 @@ namespace CityBuilder.Client.Tests.PlayMode
             HudView? hud = HudView.Create(_host.transform, new HudModel(_content, City(0, 700, null), ConnectionState.Connected));
             Assert.That(hud, Is.Not.Null, "the HUD's assets must be found under Resources");
             _hud = hud!;
+            _pages = SettingsScreen.Create(_host.transform, new SettingsModel(new InMemorySettingsStore()), _hud.Model)!;
             yield return null;
         }
 
@@ -68,6 +73,23 @@ namespace CityBuilder.Client.Tests.PlayMode
 
         /// <summary>The chip elements on the screen, in order.</summary>
         private List<VisualElement> Chips() => _hud.Root!.Query<VisualElement>(HudView.ChipName).ToList();
+
+        /// <summary>When a stock grows beyond the fixed column, its full text stays within its own cell.</summary>
+        [UnityTest]
+        public IEnumerator LongStock_RemainsInsideItsCell()
+        {
+            _hud.Model!.Update(City(0, long.MaxValue, null), ConnectionState.Connected);
+            yield return null;
+            yield return null;
+            var chip = Chips()[0];
+            Label stock = chip.Q<Label>(HudView.ChipStockName);
+            Assert.That(stock.text, Is.EqualTo("9223372036854775807"));
+            Assert.That(stock.worldBound.xMin, Is.GreaterThanOrEqualTo(chip.worldBound.xMin - 1));
+            Assert.That(stock.worldBound.xMax, Is.LessThanOrEqualTo(chip.worldBound.xMax + 1));
+            Assert.That(stock.worldBound.width, Is.GreaterThan(0));
+            Vector2 size = stock.MeasureTextSize(stock.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
+            Assert.That(size.x * stock.resolvedStyle.scale.value.x, Is.LessThanOrEqualTo(stock.worldBound.width + 1));
+        }
 
         /// <summary>There is one chip per item, each with its icon, stock and (for a capped item) cap and rate.</summary>
         [Test]
@@ -121,12 +143,84 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             Assert.That(root.Q<Label>(HudView.WorkersName).text, Is.EqualTo("4 / 4"));
             Assert.That(root.Q<Label>(HudView.BuildersName).text, Is.EqualTo("0 / 2"));
-            Assert.That(root.Q<Label>(HudView.EraName).text, Is.EqualTo("Early Middle Ages"));
-            Assert.That(root.Q<Label>(HudView.ConnectionTextName).text, Is.EqualTo("Online"));
-            Assert.That(root.Q<VisualElement>(HudView.ConnectionDotName).ClassListContains(HudView.DotOkClass), Is.True);
+            Assert.That(_pages.Root!.Q<Label>(HudView.EraName).text, Is.EqualTo("Early Middle Ages"));
+            Assert.That(_pages.Root!.Q<Label>(HudView.ConnectionTextName).text, Is.EqualTo("Online"));
+            Assert.That(_pages.Root!.Q<VisualElement>(HudView.ConnectionDotName).ClassListContains(HudView.DotOkClass), Is.True);
             Assert.That(root.Q<Label>(HudView.ResearchNameName).text, Is.EqualTo("No research"));
             Assert.That(root.Q<Label>(HudView.ResearchTimeName).ClassListContains(UiKit.Hidden), Is.True);
             Assert.That(root.Q(HudView.ResearchProgressName).ClassListContains(UiKit.Hidden), Is.True, "no bar without a research");
+        }
+
+        /// <summary>The pages reuse the same bound paper, while the map strip and buttons use separate grain.</summary>
+        [UnityTest]
+        public IEnumerator BookSurfaces_ReusePaperAndLeaveGlyphsVisible()
+        {
+            _pages.SetAboutOpen(true);
+            yield return null;
+            var root = _pages.Root!;
+            var paper = root.Q("about-panel").style.backgroundImage.value.texture;
+            Assert.That(paper, Is.Not.Null);
+            Assert.That(root.Q("settings-panel").style.backgroundImage.value.texture, Is.SameAs(paper));
+            var leather = _hud.Root!.Q("hud-panel").style.backgroundImage.value.texture;
+            Assert.That(leather, Is.Not.Null.And.Not.SameAs(paper));
+            Assert.That(root.Q("about-toggle").style.backgroundImage.value.texture, Is.Not.Null);
+            Assert.That(root.Q("about-close").resolvedStyle.backgroundImage.texture, Is.Not.Null.And.Not.SameAs(paper));
+            _pages.SetOpen(true);
+            Assert.That(_pages.AboutOpen, Is.False);
+            Assert.That(root.Q("about-panel").ClassListContains(UiKit.Hidden), Is.True);
+        }
+
+        /// <summary>Long state labels share a phone row without pushing the clock into the inventory or past the edge.</summary>
+        [UnityTest]
+        public IEnumerator BusyTown_KeepsResearchInsideTheMasthead()
+        {
+            VisualElement root = _hud.Root!;
+            VisualElement row = root.Q("hud-state");
+            row.style.maxWidth = 380;
+            _hud.Model!.Update(City(450, 900, new ActiveResearch(new ResearchId("sharp_axes"), 0, 1800)), ConnectionState.Connected);
+            root.Q<Label>(HudView.WorkersName).text = "34 / 48";
+            root.Q<Label>(HudView.BuildersName).text = "2 / 3 · 1 в очереди";
+            root.Q<Label>(HudView.RestingName).text = "3 гонца отдыхают";
+            UiKit.SetShown(root.Q(HudView.RestingBoxName), true);
+            root.Q<Label>(HudView.ResearchNameName).text = "Каменное зодчество";
+            yield return null;
+            yield return null;
+
+            foreach (string field in new[] { HudView.BuildersName, HudView.RestingName, HudView.ResearchNameName, HudView.ResearchTimeName })
+            {
+                Rect bounds = root.Q(field).worldBound;
+                Assert.That(bounds.width, Is.GreaterThan(15f), field);
+                Assert.That(bounds.yMax, Is.LessThanOrEqualTo(row.worldBound.yMax + 1), field);
+                Assert.That(bounds.xMax, Is.LessThanOrEqualTo(row.worldBound.xMax + 1), field);
+            }
+        }
+
+        /// <summary>The left control opens live details and the X returns to the city.</summary>
+        [UnityTest]
+        public IEnumerator About_TogglesWithoutOpeningSettings()
+        {
+            VisualElement root = _pages.Root!;
+            Button about = root.Q<Button>("about-toggle");
+            Assert.That(about.worldBound.xMax, Is.LessThan(root.Q<Button>("settings-toggle").worldBound.xMin));
+            Assert.That(_hud.Root!.Q<Label>("hud-suggestion").text, Is.EqualTo("Here will be a suggestion\non how to improve the city"));
+            using (var submit = NavigationSubmitEvent.GetPooled())
+            {
+                submit.target = about;
+                about.SendEvent(submit);
+            }
+            yield return null;
+            Assert.That(root.Q("about-panel").ClassListContains(UiKit.Hidden), Is.False);
+            Assert.That(_pages.IsOpen, Is.False);
+            Assert.That(root.Q<Label>("about-progress").text, Does.Contain("0 / 16"));
+            _hud.Model!.Update(City(0, 700, null), ConnectionState.Offline);
+            Assert.That(root.Q<Label>(HudView.ConnectionTextName).text, Is.EqualTo("Offline"));
+            using (var submit = NavigationSubmitEvent.GetPooled())
+            {
+                Button close = root.Q<Button>("about-close");
+                submit.target = close;
+                close.SendEvent(submit);
+            }
+            Assert.That(root.Q("about-panel").ClassListContains(UiKit.Hidden), Is.True);
         }
 
         /// <summary>A new city and a lost connection are written into the same elements: new stock, the research name and time, and the problem dot.</summary>
@@ -145,8 +239,8 @@ namespace CityBuilder.Client.Tests.PlayMode
             VisualElement progress = root.Q(HudView.ResearchProgressName);
             Assert.That(progress.ClassListContains(UiKit.Hidden), Is.False, "the gold bar shows while a research runs");
             Assert.That(progress.Q(className: UiKit.FillClass).style.width.value, Is.EqualTo(Length.Percent(25f)), "450 s of 1800");
-            Assert.That(root.Q<Label>(HudView.ConnectionTextName).text, Is.EqualTo("Offline"));
-            VisualElement dot = root.Q<VisualElement>(HudView.ConnectionDotName);
+            Assert.That(_pages.Root!.Q<Label>(HudView.ConnectionTextName).text, Is.EqualTo("Offline"));
+            VisualElement dot = _pages.Root!.Q<VisualElement>(HudView.ConnectionDotName);
             Assert.That(dot.ClassListContains(HudView.DotProblemClass), Is.True);
             Assert.That(dot.ClassListContains(HudView.DotOkClass), Is.False);
         }

@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CityBuilder.Client.Presentation.City
 {
     /// <summary>
-    /// The status of one building drawn above it (M0-50): a progress ring, or instead the store gauge (separate amber segments, red at the
+    /// The status of one building drawn above it (M0-50): a linear work strip, or instead the store gauge (separate amber segments, red at the
     /// limit, with the fullest good's icon inside; CR-0008 D25), a bubble that names why the building makes no progress (two bars when paused), and a row of
     /// worker pips, on an object under the <see cref="BuildingView"/> that stands at the model's <c>Anchor_Status</c> (or at a fixed height over
     /// a building drawn from primitives) and faces the camera. A thin component: <see cref="BuildingStatusModel"/> decides what to show,
@@ -20,11 +20,11 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The name of the object that holds the status.</summary>
         public const string RootName = "Status";
 
-        /// <summary>How high above the ring's centre the bubble stands.</summary>
+        /// <summary>How high above the strip's centre the bubble stands.</summary>
         public const float BubbleHeight = 0.62f;
 
-        /// <summary>How far below the ring's centre the pips stand.</summary>
-        public const float PipsHeight = -0.36f;
+        /// <summary>How far below the strip's centre the pips stand.</summary>
+        public const float PipsHeight = -0.16f;
 
         /// <summary>The height, over the ground, of a building drawn from primitives at full height, where its status stands (a model has an anchor).</summary>
         public const float FallbackAnchorHeight = 1.35f;
@@ -59,13 +59,13 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>Whether anything was drawn yet.</summary>
         private bool _hasShown;
 
-        /// <summary>The object that holds the ring's parts, or null before a ring is first needed.</summary>
+        /// <summary>The object that holds the strip's parts, or null before a strip is first needed.</summary>
         private GameObject? _ringGroup;
 
-        /// <summary>The filled part of the ring.</summary>
+        /// <summary>The filled part of the strip.</summary>
         private MeshFilter? _fillFilter;
 
-        /// <summary>Draws the filled part of the ring.</summary>
+        /// <summary>Draws the filled part of the strip.</summary>
         private MeshRenderer? _fillRenderer;
 
         /// <summary>The object that holds the store gauge's parts, or null before a gauge is first needed.</summary>
@@ -104,7 +104,7 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The last status that was drawn, or the empty one before the first call to <see cref="Apply"/>.</summary>
         public BuildingStatus Shown => _shown;
 
-        /// <summary>The step the ring is filled to, 0 to <see cref="StatusArt.RingSteps"/>, or −1 when no ring is shown.</summary>
+        /// <summary>The step the strip is filled to, 0 to <see cref="StatusArt.RingSteps"/>, or −1 when no strip is shown.</summary>
         public int RingStep { get; private set; } = -1;
 
         /// <summary>The number of filled store gauge segments, 0 to <see cref="StatusArt.GaugeSegments"/>, or −1 when no gauge is shown.</summary>
@@ -167,7 +167,7 @@ namespace CityBuilder.Client.Presentation.City
 
         /// <summary>
         /// Draws <paramref name="status"/>: moves the object to the building's anchor (when the body changed) and turns it to the camera, then
-        /// changes the ring, the bubble and the pips that differ from the last call. The same status again changes nothing and allocates nothing.
+        /// changes the strip, the bubble and the pips that differ from the last call. The same status again changes nothing and allocates nothing.
         /// </summary>
         /// <param name="status">What to show.</param>
         internal void Apply(BuildingStatus status)
@@ -205,7 +205,7 @@ namespace CityBuilder.Client.Presentation.City
             }
         }
 
-        /// <summary>Shows the ring of <paramref name="status"/>, or the store gauge instead, or hides both.</summary>
+        /// <summary>Shows the strip of <paramref name="status"/>, or the store gauge instead, or hides both.</summary>
         private void ShowRing(BuildingStatus status)
         {
             ShowGauge(status);
@@ -229,7 +229,7 @@ namespace CityBuilder.Client.Presentation.City
             RingStep = step;
         }
 
-        /// <summary>Shows the store gauge of a <see cref="StatusRingKind.Storage"/> status: its filled segments, amber or red at the limit, and the good's icon; hides it for any other ring.</summary>
+        /// <summary>Shows the store gauge of a <see cref="StatusRingKind.Storage"/> status: its filled segments, amber or red at the limit, and the good's icon; hides it for any other strip.</summary>
         private void ShowGauge(BuildingStatus status)
         {
             if (status.Ring != StatusRingKind.Storage)
@@ -282,7 +282,7 @@ namespace CityBuilder.Client.Presentation.City
             _pauseRight!.enabled = paused;
         }
 
-        /// <summary>Shows <paramref name="count"/> pips in a centred row under the ring and hides the rest.</summary>
+        /// <summary>Shows <paramref name="count"/> pips in a centred row under the strip and hides the rest.</summary>
         private void ShowPips(int count)
         {
             for (int i = 0; i < _pips.Length; i++)
@@ -305,7 +305,7 @@ namespace CityBuilder.Client.Presentation.City
             PipCount = count;
         }
 
-        /// <summary>Makes the track and the fill of the ring, once.</summary>
+        /// <summary>Makes the track and the fill of the strip, once.</summary>
         private void MakeRing()
         {
             if (_ringGroup != null)
@@ -330,8 +330,8 @@ namespace CityBuilder.Client.Presentation.City
             _bubbleGroup = new GameObject("Bubble");
             _bubbleGroup.transform.SetParent(transform, false);
             _bubbleGroup.transform.localPosition = new Vector3(0f, BubbleHeight, 0f);
-            _rim = AddSprite(_bubbleGroup.transform, "Rim", _art.Disc, Color.white, BubbleSize, 2, 0f);
-            AddSprite(_bubbleGroup.transform, "Face", _art.Disc, StatusArt.BubbleFaceColor, BubbleSize * 0.82f, 3, -0.002f);
+            _rim = AddSprite(_bubbleGroup.transform, "Rim", _art.Square, Color.white, BubbleSize, 2, 0f);
+            AddSprite(_bubbleGroup.transform, "Face", _art.Square, StatusArt.BubbleFaceColor, BubbleSize * 0.82f, 3, -0.002f);
             _icon = AddSprite(_bubbleGroup.transform, "Icon", null, Color.white, 1f, 4, -0.004f);
             _strike = AddSprite(_bubbleGroup.transform, "Strike", _art.Square, StatusArt.BubbleColor(StatusBubbleKind.MissingInput), 1f, 5, -0.006f);
             _strike.transform.localScale = new Vector3(BubbleSize * 0.85f, 0.045f, 1f);
@@ -356,13 +356,14 @@ namespace CityBuilder.Client.Presentation.City
             _gaugeGroup.transform.SetParent(transform, false);
             AddMesh(_gaugeGroup.transform, "Track", _art.GaugeMesh(StatusArt.GaugeSegments), _art.TrackMaterial, 0, 0f, out _);
             _gaugeFillRenderer = AddMesh(_gaugeGroup.transform, "Fill", _art.GaugeMesh(0), _art.FillMaterial(StatusRingKind.Storage), 1, -0.002f, out _gaugeFillFilter);
-            _gaugeIcon = AddSprite(_gaugeGroup.transform, "Icon", null, Color.white, 0.75f, 2, -0.004f);
+            _gaugeIcon = AddSprite(_gaugeGroup.transform, "Icon", null, Color.white, 0.58f, 2, -0.004f);
+            _gaugeIcon.transform.localPosition = new Vector3(-0.58f, 0f, -0.004f);
         }
 
         /// <summary>Makes pip number <paramref name="index"/>, hidden.</summary>
         private SpriteRenderer MakePip(int index)
         {
-            SpriteRenderer pip = AddSprite(transform, "Pip " + (index + 1), _art.OutlinedDisc, StatusArt.PipColor, PipSize, 2, -0.004f);
+            SpriteRenderer pip = AddSprite(transform, "Pip " + (index + 1), _art.WorkerTick, StatusArt.PipColor, PipSize, 2, -0.004f);
             _pips[index] = pip;
             return pip;
         }

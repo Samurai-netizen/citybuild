@@ -46,6 +46,16 @@ namespace CityBuilder.Client.Presentation.Ui
         /// <summary>The class a root gets while its panel is taller than wide (M0-59): a screen's USS uses it to rearrange for the 400 unit width.</summary>
         public const string PortraitClass = "portrait";
 
+        /// <summary>Bind the material and safe inset on first display as well as future rotations.
+        /// A document can finish its first layout before its component receives Start.</summary>
+        public static void BindAndPadBySafeArea(VisualElement root, float basePadding)
+        {
+            // Geometry changes must not restore template strings over live status and command labels.
+            UxmlLocalizer.Apply(root);
+            PadBySafeArea(root, basePadding);
+            root.RegisterCallback<GeometryChangedEvent>(_ => PadBySafeArea(root, basePadding));
+        }
+
         /// <summary>Pads <paramref name="root"/> by the screen's safe area on top of <paramref name="basePadding"/>, in panel units, and marks it with <see cref="PortraitClass"/> in portrait.</summary>
         /// <param name="root">The screen's root element, laid out already (its resolved size is read).</param>
         /// <param name="basePadding">The padding in panel units before the safe area is added.</param>
@@ -54,11 +64,14 @@ namespace CityBuilder.Client.Presentation.Ui
             SafeAreaInsets insets = SafeAreaInsets.From(
                 Screen.safeArea, Screen.width, Screen.height, root.resolvedStyle.width, root.resolvedStyle.height);
             root.EnableInClassList(PortraitClass, root.resolvedStyle.height > root.resolvedStyle.width);
+            // A square panel can be landscape yet too narrow for the note, counters and controls on one line.
+            float safeWidth = root.resolvedStyle.width - insets.Left - insets.Right - 2 * basePadding;
+            root.EnableInClassList("narrow-hud", safeWidth < 720);
             root.style.paddingLeft = basePadding + insets.Left;
             root.style.paddingTop = basePadding + insets.Top;
             root.style.paddingRight = basePadding + insets.Right;
             root.style.paddingBottom = basePadding + insets.Bottom;
-            UxmlLocalizer.Apply(root);
+            BookSurface.Apply(root);
         }
     }
 }

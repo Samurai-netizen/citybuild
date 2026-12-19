@@ -27,6 +27,10 @@ self-made assets.** It is tool-agnostic. Claude Code has skills for each part (`
 9. **Make no assets.** Ask for them in an asset request (`27`).
 
 ## A. Session start (every session)
+**Ask before substantial side work.** If the owner hasn't requested an extra deliverable or a large optional task,
+briefly explain what you propose and wait for explicit approval before starting it. Permission to take screenshots
+to check a layout covers that check only. Ask before building a screenshot library, gallery or archive.
+
 1. Read `AGENTS.md`, `core-instructions/02-principles.md` and `core-instructions/13-progress.md`
    (Claude Code loads these automatically). Read nothing else yet.
 2. Look at the repo state: `git status -s`, `git branch --show-current`, `git log --oneline -5`.

@@ -141,6 +141,7 @@ namespace CityBuilder.Client.Presentation.Roads
             e.Remove.style.display = model.ShowsEditExisting ? DisplayStyle.Flex : DisplayStyle.None;
             e.Remove.SetEnabled(model.CanRemove);
             e.Cancel.SetEnabled(model.Phase != RoadPhase.Sending);
+            Root!.Q<Button>("road-x").SetEnabled(e.Cancel.enabledSelf);
         }
 
         /// <summary>Simulates pressing Build road.</summary>
@@ -177,7 +178,8 @@ namespace CityBuilder.Client.Presentation.Roads
             elements.Upgrade.clicked += PressUpgrade;
             elements.Remove.clicked += PressRemove;
             elements.Cancel.clicked += PressCancel;
-            root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
+            root!.Q<Button>("road-x").clicked += PressCancel;
+            UiRoot.BindAndPadBySafeArea(root, BasePadding);
             Refresh();
         }
 

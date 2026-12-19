@@ -153,7 +153,7 @@ namespace CityBuilder.Client.Presentation.Moments
                 return;
             }
 
-            layer.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(layer, BasePadding));
+            UiRoot.BindAndPadBySafeArea(layer, BasePadding);
             _card.RegisterCallback<ClickEvent>(_ => _queue?.DismissActive());
             _flyTokens = new FlyToHudView(flyLayer, _queue.Config.MaxFlyTokens);
             _queue.Changed += Refresh;

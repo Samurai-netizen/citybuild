@@ -20,12 +20,13 @@
   flex-direction: row;
   align-items: center;
   max-width: var(--bar-width);
-  margin-top: var(--sp-2);
+  margin-top: var(--sp-1);
+  border-left-color: var(--c-gold-edge);
   padding: var(--sp-2) var(--sp-3);
 }
 
 .moment-seal {
-  margin-right: var(--sp-2);
+  margin-right: var(--sp-3);
 }
 
 .moment-texts {
@@ -39,7 +40,7 @@
 }
 
 .moment-subtitle {
-  -unity-text-align: middle-center;
+  -unity-text-align: middle-left;
 }
 
 .moment-fly-layer {
@@ -55,6 +56,8 @@
   flex-direction: row;
   align-items: center;
   padding: var(--sp-1) var(--sp-2);
+  border-left-color: var(--c-gold);
+  border-left-width: 3px;
 }
 
 .moment-fly-icon {

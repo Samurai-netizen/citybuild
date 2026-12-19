@@ -1,14 +1,15 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-  <!-- The manual trip bar that TripBar shows at the bottom of the screen while the player sets up a manual trip (CR-0008; the kit's action
-       bar, CR-0014-T2): the prompt, walk detail and refusal hint, a row of small buttons (the item, then All, Half, Quarter, and a
-       percentage once unlocked), and Cancel and Send. Style: Common.uss only (layer, action-bar). -->
+  <!-- Cargo summary, load choices and final confirmation on separate lines. -->
   <Style src="Common.uss" />
   <ui:VisualElement name="trip-root" class="layer layer--bottom" picking-mode="Ignore">
     <ui:VisualElement name="trip-bar" class="action-bar panel-parchment hidden">
-      <ui:VisualElement class="action-bar__texts">
-        <ui:Label name="trip-prompt" class="t-heading" />
-        <ui:Label name="trip-detail" class="t-small" />
-        <ui:Label name="trip-hint" class="t-error" />
+      <ui:VisualElement class="tool-heading">
+        <ui:Button name="trip-x" class="btn btn--round glyph glyph-close book-x" text="" />
+        <ui:VisualElement class="action-bar__texts">
+          <ui:Label name="trip-prompt" class="t-heading" />
+          <ui:Label name="trip-detail" class="t-small t-number" />
+          <ui:Label name="trip-hint" class="t-error" />
+        </ui:VisualElement>
       </ui:VisualElement>
       <ui:VisualElement class="action-bar__buttons">
         <ui:Button name="trip-item" class="btn btn--sm btn--secondary" text="" />

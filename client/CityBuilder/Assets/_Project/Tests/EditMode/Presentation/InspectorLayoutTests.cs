@@ -14,6 +14,22 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
     /// </summary>
     public sealed class InspectorLayoutTests
     {
+        /// <summary>Show controls with their consequences and keep destructive actions out of the work section.</summary>
+        [Test]
+        public void Ledger_GroupsProductionGoodsAndTownActions()
+        {
+            VisualElement root = Layout();
+            foreach (string name in new[] { "inspector-recipe", "inspector-stepper", "inspector-preview" })
+            {
+                Assert.That(root.Q("inspector-work").Q(name), Is.Not.Null, name);
+            }
+
+            Assert.That(root.Q("inspector-stock").Q("inspector-store"), Is.Not.Null);
+            Assert.That(root.Q("inspector-stock").Q("inspector-send-trip"), Is.Not.Null);
+            Assert.That(root.Q("inspector-manage").parent, Is.Not.SameAs(root.Q("inspector-upgrade").parent));
+            Assert.That(root.Q("inspector-status").GetFirstAncestorOfType<ScrollView>(), Is.Null);
+        }
+
         /// <summary>The layout has every label, the stepper row, the four buttons and the icon, and the panel starts hidden.</summary>
         [Test]
         public void Layout_HasEveryElementTheComponentLooksUp_AndStartsHidden()
