@@ -1,13 +1,14 @@
 /* Where the connection banner sits (M0-55; CR-0014-T2): top left, under the HUD, as wide as the kit's bar. Its look is the kit's alert
    parchment and text, and the blocking screen is the kit's dialog. */
 .connection-root {
-  align-items: flex-start;
+  align-items: center;
 }
 
 .connection-banner {
-  width: var(--bar-width);
+  width: var(--side-width);
   max-width: 100%;
   margin-top: var(--hud-height);
+  border-left-color: var(--c-stop);
 }
 
 .connection-banner-row {

@@ -9,7 +9,7 @@
 - **Task:** CR-0015-T1 · task/CR-0015-T1-town-ledger-ui · docs/build-log/2026/2026-12-19-02-CR-0015-T1.md
 - **Part / step:** A kit and catalogues complete, B inspector, map and remaining screens
 - **Last completed:** M1-08 — Game feel: audio, moments, effects, life (PR #119 merged; `AR-M1-09.md` ready to send).
-- **Next step:** B. Test inspector grouping, HUD and building indicators. A is green at this checkpoint.
+- **Next step:** B layout checks green. Verify long numbers and final bilingual renders before quality.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with

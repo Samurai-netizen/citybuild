@@ -12,6 +12,13 @@ Everything the player sees and touches: the composition root, scene objects crea
 what `CityBuilder.Client.Core` holds and forwards player intent to `CityBuilder.Client.Net`. It is **not** responsible for game rules,
 for balances or for any decision: it only displays server state.
 
+## Reading a town record
+
+The HUD reserves the full width for inventory below the masthead. A portrait phone wraps the eight goods into two rows.
+The inspector keeps state and timing in its heading. Work, storage and courier controls collapse when they do not apply.
+Move and Demolish follow the upgrade section. The world view uses the same progress steps as before, displayed on straight
+strips with a separate item icon. Settings has two columns in landscape and one in portrait.
+
 ## Key types
 | Type | Responsibility |
 |---|---|

@@ -46,12 +46,12 @@ One panel unit is about one dp on a phone (M0-59).
 | `--list-min-height` | 120 | the least a list in a panel keeps when the panel is short |
 | `--dot-size`, `--toast-width` | 8, 320 | a status dot; the widest a toast grows |
 | `--badge-size`, `--progress-height` | 20, 8 | a badge, a progress bar's track |
-| `--hud-height`, `--dock-lift`, `--toast-lift` | | where a screen under the HUD starts, what sits above the dock, the toasts |
+| `--hud-height` | 92 / 172 | masthead and inventory plus the gap below them |
 
 ## 3. The pieces
 | Piece | Classes or template | Notes |
 |---|---|---|
-| Button | `btn` + a role + an optional size | Roles: `btn--primary` (green, the main action), `btn--secondary` (wood, a second action), `btn--quiet` (cream, Cancel and Close), `btn--gold` (research, the era, a paid action), `btn--danger` (red, remove). Sizes: see **Button size** below; `btn--round` with `glyph glyph-close` (a 32-unit square, retaining its original class name), `btn--dock`; `btn--picture` a compact button with a picture left of its word (the screen names the picture: Fulfil, Dismiss) |
+| Button | `btn` + a role + an optional size | Roles: `btn--primary` (green, the main action), `btn--secondary` (wood, a second action), `btn--quiet` (cream, Cancel and Close), `btn--gold` (research, the era, a paid action), `btn--danger` (red, remove). Sizes: see **Button size** below; `btn--round` with `glyph glyph-close` (a 32-unit square with its historical class name), `btn--dock`; `btn--picture` a compact button with a picture left of its word (the screen names the picture: Fulfil, Dismiss) |
 | Text | `t-title`, `t-heading`, `t-body`, `t-small`, `t-note` (a warning), `t-error` (why an action is refused, the last error), `t-caps`, `t-number`; `ribbon` | Pogost Display Bold (`font_display.ttf`, full Cyrillic, AR-M1-07) for titles, buttons and numbers; Nunito (`Nunito-Bold.ttf`, `Nunito-ExtraBold.ttf`) for body text |
 | Surfaces | `sheet`, `panel-parchment` (`panel-parchment--alert`: a red left edge, a warning banner), `panel-wood`, `box`, `box--light`, `chip-dark`, `scrim`, `divider`, `seal` | Straight USS edges and cream glyphs (`Resources/UI/Icons/glyph_*.png`); parchment for panels, wood for HUD/tray, red wax `seal` for moments |
 | Tabs | `tab`, `tab--active` | Timber with a brass active face |
@@ -62,12 +62,12 @@ One panel unit is about one dp on a phone (M0-59).
 | Progress bar | template `Progress`: `kit-fill`; `progress--gold` | Set it with `UiKit.SetProgress(bar, done, total)` |
 | Timer | template `Timer` (`timer`, `timer__text`): `kit-text`, `kit-fill` | The time left of a job over its progress bar (the inspector). Hide the whole timer while the job has no end. A screen's own bar keeps its names: `SetProgress` finds a fill by `progress__fill` |
 | Badge | `badge` (on a button's corner), `badge--inline` (after words) | A count |
-| Pill | `pill` + `pill--go`, `pill--warn`, `pill--stop`, `pill--info`; `pill--plain` (cream); `pill--dark` (over the map) | A status word; `pill--plain` a number on a card (a cost, a time) |
+| Pill | `pill` + `pill--go`, `pill--warn`, `pill--stop`, `pill--info`; `pill--plain` (cream); `pill--dark` (over the map) | A status word; `pill--plain` a square quantity label (a cost, a time) |
 | Dot | `dot` + `dot--go`, `dot--warn`, `dot--stop` (none: nothing known yet) | A status light in a `pill--dark` (the HUD's connection) |
 | Toast | `toast` + `toast--success`, `toast--error` | A short note over the map; `ToastHost` makes them |
 | Empty state | template `EmptyState`: `kit-text`, `kit-action` | What is not there yet, and the way to get it |
 | Action bar | template `ActionBar`: `kit-prompt`, `kit-detail`, `kit-hint`, `kit-buttons` | Put Cancel (`btn--quiet`) before the main action |
-| Dialog | template `Dialog`: `kit-title` (`ribbon dialog__title`, over the card's top edge), `kit-text`, `kit-buttons` (`dialog__buttons`) | The shade takes the pointer; quiet first, the one `btn--lg` last |
+| Dialog | template `Dialog`: `kit-title` (`ribbon dialog__title`, across the top of the decision), `kit-text`, `kit-buttons` (`dialog__buttons`) | The shade takes the pointer; quiet first, the one `btn--lg` last |
 | Hide | `hidden`; `UiKit.SetShown(element, shown)` | No screen needs a hidden class of its own |
 
 **Button size:** pick one of three, never a height of your own.

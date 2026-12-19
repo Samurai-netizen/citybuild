@@ -84,7 +84,7 @@
   --wide-width: 1080px; /* the widest a panel in the middle of the screen grows (the inspector, CR-0014-T2) */
   --badge-size: 20px; /* a count on a button's corner */
   --progress-height: 8px; /* a progress bar's track */
-  --hud-height: 52px; /* the HUD's row (40) and the gap under it (Hud.uss): every screen that sits below the HUD starts here */
+  --hud-height: 92px; /* masthead and inventory and the gap under it (Hud.uss): every screen that sits below the HUD starts here */
   --dock-width: 156px; /* the Build button; the Research button sits right of it */
   --dock-next: 164px; /* where the button after Build starts: the dock width and one gap */
   --dock-lift: 48px; /* the dock buttons (--touch) and one gap: what sits above the dock starts here */
@@ -94,7 +94,8 @@
 /* Portrait (M0-59), set on each screen root by UiRoot.PadBySafeArea: the HUD is two rows (Hud.uss), so every screen under it starts lower;
    the toasts stack up from above the build sheet and the placement bar, which sit above the dock in portrait, so a toast never covers them. */
 .portrait {
-  --hud-height: 122px;
+  --hud-height: 172px;
+  --settings-offset: 128px;
   --toast-lift: 240px;
   --dock-width: 120px; /* Build, Research and Orders side by side: three widths and two gaps fit 400 less the padding (M1-05) */
   --dock-next: 128px;
@@ -462,30 +463,41 @@
   width: var(--dialog-width);
   max-width: 100%;
   max-height: 100%;
-  margin-top: var(--sp-4); /* room for the title's ribbon over the top edge */
+  padding-bottom: var(--sp-3);
   padding-top: var(--sp-2);
   border-width: 2px;
 }
 
-/* A dialog's title: its ribbon sits over the card's top edge (CR-0014-T2, as the welcome-back report had it). */
+/* A docket heading spans the width of the decision, with consequences directly above its actions. */
 .dialog__title {
   flex-shrink: 0;
-  align-self: center;
-  margin: -24px 0 var(--sp-2) 0;
-  padding: var(--sp-1) var(--sp-4);
+  align-self: stretch;
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
   font-size: var(--font-xl);
-  letter-spacing: 0;
+  -unity-text-align: middle-left;
 }
-
 .dialog__buttons {
   flex-direction: row;
   flex-wrap: wrap;
   flex-shrink: 0;
-  justify-content: flex-end;
   align-items: center;
-  margin-top: var(--sp-3);
+  justify-content: flex-end;
+  border-top-width: 1px;
+  border-top-color: var(--c-card-edge);
+  margin-top: var(--sp-2);
 }
-
+.dialog .unity-text-field { margin: var(--sp-2) 0; min-height: var(--touch); }
+.dialog .unity-text-field__input {
+  border-radius: 0;
+  background-color: var(--c-cream);
+  border-color: var(--c-wood-light);
+  color: var(--c-ink);
+  font-size: var(--font-lg);
+  padding: var(--sp-2);
+}
+.dialog .t-error { margin-top: var(--sp-1); }
+.dialog .dialog__buttons > .btn { flex-grow: 1; }
 
 /* Registers pair an illustrated index with a single selected entry. */
 .ledger-spread { flex-direction: row; flex-grow: 1; flex-basis: 0; min-height: 0; }
@@ -712,7 +724,9 @@
   margin-bottom: var(--sp-1);
   padding: var(--sp-2) var(--sp-4);
   border-width: 2px;
-  border-color: transparent;
+  border-width: 0;
+  border-left-width: 5px;
+  border-color: var(--c-gold-line);
   color: var(--c-ink);
   background-color: var(--c-cream);
   font-size: var(--font-md);
@@ -768,8 +782,9 @@
 /* An action bar over the map while a flow runs (placement, roads, a trip): its lines, then its buttons at the right. In portrait it
    sits above the dock. */
 .action-bar {
-  width: var(--bar-width);
+  width: var(--side-width);
   max-width: 100%;
+  margin-bottom: var(--dock-lift);
   flex-direction: column;
   align-items: stretch;
   padding: var(--sp-2) var(--sp-3);
@@ -781,22 +796,28 @@
 
 .action-bar__texts {
   flex-direction: column;
+  border-left-width: 3px;
+  border-left-color: var(--c-gold-edge);
+  padding-left: var(--sp-2);
 }
 
 .action-bar__buttons {
   flex-direction: row;
   flex-wrap: wrap;
   justify-content: flex-end;
-  margin-top: var(--sp-2);
 }
 
 /* Two buttons in a row of actions sit --sp-2 apart (CR-0014: two touch targets are never closer). */
 .action-bar__buttons > .btn,
 .dialog__buttons > .btn {
+  margin-top: var(--sp-2);
   margin-left: var(--sp-2);
 }
 
 /* An empty state: what is not there yet and, when there is one, the way to get it. */
+.action-bar__buttons > .btn { flex-grow: 1; }
+.action-bar__buttons > .btn--primary { flex-grow: 2; }
+.action-bar__buttons > .btn--sm { background-color: var(--c-hud-inner); }
 .empty-state {
   align-items: center;
   padding: var(--sp-4);

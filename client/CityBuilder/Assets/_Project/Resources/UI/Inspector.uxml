@@ -1,13 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-  <!-- The building inspector that BuildingInspector shows (M0-51; visual v2, CR-0008-T2; centred and larger, CR-0008 D22): a parchment panel
-       framed in wood in the middle of the screen. A header with the building's big picture, its name and level and a round close button;
-       then a body that scrolls up and down only (OD-17) with three columns in landscape and one in portrait: a box with its status, the kit's timer (the time over a progress bar, hidden while the job has no end),
-       the Pause / Resume button and its note (a paused courier station's wait, CR-0008 D23 and D24), store, recipe and rates, the Send delivery button and a Trading Post's Order board button (M1-05), and a box with the worker stepper (red minus, the count, green plus; hidden with its box for a building that
-       takes no workers); the courier station's box with its couriers, the route buttons first (so they stay in view on a small screen), then
-       each courier's deliveries (a Cancel per line and Cancel all, made by BuildingInspector from the model);
-       and a box with the upgrade and its button, then Move and Demolish (M1-06). The root lets presses through, so the map around the panel stays tappable. Hidden while no
-       building is selected. On the kit (CR-0014-T2): a centred layer, the sheet header, the stepper, the kit's text, hidden by the kit's
-       hidden. Style: Common.uss and Inspector.uss. -->
+  <!-- Pin the state and clock above work, delivery and investment. Town actions follow the scrollable record. -->
   <Style src="Common.uss" />
   <Style src="Inspector.uss" />
   <ui:VisualElement name="inspector-root" class="layer layer--center inspector-root" picking-mode="Ignore">
@@ -18,38 +10,40 @@
           <ui:Label name="inspector-name" class="t-title" />
           <ui:Label name="inspector-level" class="t-small" />
         </ui:VisualElement>
+        <ui:VisualElement class="inspector-summary">
+          <ui:Label name="inspector-status" class="inspector-status t-heading" />
+          <ui:VisualElement name="inspector-timer" class="timer hidden">
+            <ui:Label name="inspector-time" class="timer__text t-body" />
+            <ui:VisualElement name="inspector-progress" class="progress">
+              <ui:VisualElement class="progress__fill" />
+            </ui:VisualElement>
+          </ui:VisualElement>
+        </ui:VisualElement>
         <ui:Button name="inspector-close" class="btn btn--round glyph glyph-close" text="" />
       </ui:VisualElement>
       <ui:ScrollView name="inspector-scroll" class="inspector-scroll themed-scroll" mode="Vertical" horizontal-scroller-visibility="Hidden">
         <ui:VisualElement name="inspector-body" class="inspector-body">
-          <ui:VisualElement class="inspector-column">
-            <ui:VisualElement class="inspector-status-box box">
-              <ui:Label name="inspector-status" class="inspector-status t-heading" />
-              <ui:VisualElement name="inspector-timer" class="timer hidden">
-                <ui:Label name="inspector-time" class="timer__text t-body" />
-                <ui:VisualElement name="inspector-progress" class="progress">
-                  <ui:VisualElement class="progress__fill" />
-                </ui:VisualElement>
-              </ui:VisualElement>
-              <ui:Button name="inspector-pause" class="inspector-action btn btn--secondary" text="@inspector.pause" />
-              <ui:Label name="inspector-pause-note" class="inspector-pause-note t-error" />
-              <ui:Label name="inspector-needs" class="inspector-needs t-small" />
-              <ui:Label name="inspector-store" class="inspector-store t-small" />
-              <ui:Label name="inspector-trips" class="inspector-trips t-small" />
-              <ui:Label name="inspector-recipe" class="t-body" />
-              <ui:Label name="inspector-rates" class="t-small" />
-              <ui:Button name="inspector-send-trip" class="inspector-action btn btn--secondary" text="@inspector.send_delivery" />
-              <ui:Button name="inspector-order-board" class="inspector-action btn btn--gold" text="@inspector.order_board" />
-            </ui:VisualElement>
+          <ui:VisualElement class="inspector-column inspector-work box" name="inspector-work">
+            <ui:Label name="inspector-recipe" class="t-heading" />
+            <ui:Label name="inspector-rates" class="t-small" />
             <ui:VisualElement name="inspector-workers-box" class="inspector-workers-box box box--light">
               <ui:VisualElement name="inspector-stepper" class="stepper">
                 <ui:Button name="inspector-minus" class="btn btn--sm btn--danger glyph glyph-minus" text="" />
                 <ui:Label name="inspector-workers" class="stepper__value" />
                 <ui:Button name="inspector-plus" class="btn btn--sm btn--primary glyph glyph-plus" text="" />
               </ui:VisualElement>
-              <ui:Label name="inspector-preview" class="inspector-preview t-small" />
+              <ui:Label name="inspector-preview" class="inspector-preview t-body" />
               <ui:Label name="inspector-stepper-note" class="t-note" />
             </ui:VisualElement>
+            <ui:Button name="inspector-pause" class="inspector-action btn btn--secondary btn--sm" text="@inspector.pause" />
+            <ui:Label name="inspector-pause-note" class="inspector-pause-note t-error" />
+          </ui:VisualElement>
+          <ui:VisualElement class="inspector-column inspector-stock box" name="inspector-stock">
+            <ui:Label name="inspector-needs" class="inspector-needs t-note" />
+            <ui:Label name="inspector-store" class="inspector-store t-body" />
+            <ui:Button name="inspector-send-trip" class="inspector-action btn btn--secondary" text="@inspector.send_delivery" />
+            <ui:Button name="inspector-order-board" class="inspector-action btn btn--gold" text="@inspector.order_board" />
+            <ui:Label name="inspector-trips" class="inspector-trips t-small" />
           </ui:VisualElement>
           <ui:VisualElement name="inspector-courier-column" class="inspector-column inspector-courier-column">
             <ui:VisualElement class="inspector-courier-box box">
@@ -67,12 +61,12 @@
             <ui:Label name="inspector-upgrade-time" class="inspector-upgrade-time t-small glyph-time" />
             <ui:Label name="inspector-upgrade-gain" class="t-small" />
             <ui:Label name="inspector-upgrade-note" class="inspector-upgrade-note t-error" />
-            <ui:Button name="inspector-upgrade" class="inspector-upgrade-button btn btn--primary" text="@inspector.upgrade" />
-            <ui:VisualElement name="inspector-manage" class="inspector-manage">
-              <ui:Button name="inspector-move" class="btn btn--secondary" text="@inspector.move" />
-              <ui:Button name="inspector-demolish" class="btn btn--danger" text="@inspector.demolish" />
-            </ui:VisualElement>
+            <ui:Button name="inspector-upgrade" class="inspector-upgrade-button btn btn--primary btn--lg" text="@inspector.upgrade" />
           </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="inspector-manage" class="inspector-manage">
+          <ui:Button name="inspector-move" class="btn btn--secondary btn--sm" text="@inspector.move" />
+          <ui:Button name="inspector-demolish" class="btn btn--danger btn--sm" text="@inspector.demolish" />
         </ui:VisualElement>
       </ui:ScrollView>
     </ui:VisualElement>

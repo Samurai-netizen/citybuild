@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CityBuilder.Client.Presentation.City
 {
     /// <summary>
-    /// The status of one building drawn above it (M0-50): a progress ring, or instead the store gauge (separate amber segments, red at the
+    /// The status of one building drawn above it (M0-50): a linear work strip, or instead the store gauge (separate amber segments, red at the
     /// limit, with the fullest good's icon inside; CR-0008 D25), a bubble that names why the building makes no progress (two bars when paused), and a row of
     /// worker pips, on an object under the <see cref="BuildingView"/> that stands at the model's <c>Anchor_Status</c> (or at a fixed height over
     /// a building drawn from primitives) and faces the camera. A thin component: <see cref="BuildingStatusModel"/> decides what to show,
@@ -24,7 +24,7 @@ namespace CityBuilder.Client.Presentation.City
         public const float BubbleHeight = 0.62f;
 
         /// <summary>How far below the ring's centre the pips stand.</summary>
-        public const float PipsHeight = -0.36f;
+        public const float PipsHeight = -0.16f;
 
         /// <summary>The height, over the ground, of a building drawn from primitives at full height, where its status stands (a model has an anchor).</summary>
         public const float FallbackAnchorHeight = 1.35f;
@@ -330,8 +330,8 @@ namespace CityBuilder.Client.Presentation.City
             _bubbleGroup = new GameObject("Bubble");
             _bubbleGroup.transform.SetParent(transform, false);
             _bubbleGroup.transform.localPosition = new Vector3(0f, BubbleHeight, 0f);
-            _rim = AddSprite(_bubbleGroup.transform, "Rim", _art.Disc, Color.white, BubbleSize, 2, 0f);
-            AddSprite(_bubbleGroup.transform, "Face", _art.Disc, StatusArt.BubbleFaceColor, BubbleSize * 0.82f, 3, -0.002f);
+            _rim = AddSprite(_bubbleGroup.transform, "Rim", _art.Square, Color.white, BubbleSize, 2, 0f);
+            AddSprite(_bubbleGroup.transform, "Face", _art.Square, StatusArt.BubbleFaceColor, BubbleSize * 0.82f, 3, -0.002f);
             _icon = AddSprite(_bubbleGroup.transform, "Icon", null, Color.white, 1f, 4, -0.004f);
             _strike = AddSprite(_bubbleGroup.transform, "Strike", _art.Square, StatusArt.BubbleColor(StatusBubbleKind.MissingInput), 1f, 5, -0.006f);
             _strike.transform.localScale = new Vector3(BubbleSize * 0.85f, 0.045f, 1f);
@@ -356,13 +356,14 @@ namespace CityBuilder.Client.Presentation.City
             _gaugeGroup.transform.SetParent(transform, false);
             AddMesh(_gaugeGroup.transform, "Track", _art.GaugeMesh(StatusArt.GaugeSegments), _art.TrackMaterial, 0, 0f, out _);
             _gaugeFillRenderer = AddMesh(_gaugeGroup.transform, "Fill", _art.GaugeMesh(0), _art.FillMaterial(StatusRingKind.Storage), 1, -0.002f, out _gaugeFillFilter);
-            _gaugeIcon = AddSprite(_gaugeGroup.transform, "Icon", null, Color.white, 0.75f, 2, -0.004f);
+            _gaugeIcon = AddSprite(_gaugeGroup.transform, "Icon", null, Color.white, 0.58f, 2, -0.004f);
+            _gaugeIcon.transform.localPosition = new Vector3(-0.58f, 0f, -0.004f);
         }
 
         /// <summary>Makes pip number <paramref name="index"/>, hidden.</summary>
         private SpriteRenderer MakePip(int index)
         {
-            SpriteRenderer pip = AddSprite(transform, "Pip " + (index + 1), _art.OutlinedDisc, StatusArt.PipColor, PipSize, 2, -0.004f);
+            SpriteRenderer pip = AddSprite(transform, "Pip " + (index + 1), _art.WorkerTick, StatusArt.PipColor, PipSize, 2, -0.004f);
             _pips[index] = pip;
             return pip;
         }
