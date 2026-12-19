@@ -170,6 +170,31 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(root.Q("about-panel").ClassListContains(UiKit.Hidden), Is.True);
         }
 
+        /// <summary>Long state labels share a phone row without pushing the clock into the inventory or past the edge.</summary>
+        [UnityTest]
+        public IEnumerator BusyTown_KeepsResearchInsideTheMasthead()
+        {
+            VisualElement root = _hud.Root!;
+            VisualElement row = root.Q("hud-state");
+            row.style.maxWidth = 380;
+            _hud.Model!.Update(City(450, 900, new ActiveResearch(new ResearchId("sharp_axes"), 0, 1800)), ConnectionState.Connected);
+            root.Q<Label>(HudView.WorkersName).text = "34 / 48";
+            root.Q<Label>(HudView.BuildersName).text = "2 / 3 · 1 в очереди";
+            root.Q<Label>(HudView.RestingName).text = "3 гонца отдыхают";
+            UiKit.SetShown(root.Q(HudView.RestingBoxName), true);
+            root.Q<Label>(HudView.ResearchNameName).text = "Каменное зодчество";
+            yield return null;
+            yield return null;
+
+            foreach (string field in new[] { HudView.BuildersName, HudView.RestingName, HudView.ResearchNameName, HudView.ResearchTimeName })
+            {
+                Rect bounds = root.Q(field).worldBound;
+                Assert.That(bounds.width, Is.GreaterThan(15f), field);
+                Assert.That(bounds.yMax, Is.LessThanOrEqualTo(row.worldBound.yMax + 1), field);
+                Assert.That(bounds.xMax, Is.LessThanOrEqualTo(row.worldBound.xMax + 1), field);
+            }
+        }
+
         /// <summary>The left control opens live details and the X returns to the city.</summary>
         [UnityTest]
         public IEnumerator About_TogglesWithoutOpeningSettings()
