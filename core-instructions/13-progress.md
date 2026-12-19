@@ -7,7 +7,7 @@
 ## Resume point
 - **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** CR-0016-T2 — One inventory row and PT Serif
-- **Part / step:** A. Test the narrow row, landscape breakpoint and UI typography.
+- **Part / step:** A green. Run quality and open the separate PR based on #120.
 - **Last completed:** CR-0016-T1 — Town book and compact HUD, in review with CR-0015-T1 on #120 (merged with M1-09 from `main`, PR #121). See `docs/build-log/2026/2026-12-19-03-CR-0016-T1.md` and `docs/build-log/2026/2026-12-19-02-M1-09.md`.
 - **Next step:** After #120 merges, mark CR-0015, CR-0016 and both tasks Done. Next milestone task: M1-10 — Tutorial and the first session (`AR-M1-10.md` ready).
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
