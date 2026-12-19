@@ -216,9 +216,9 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             string pseudoLong = ExpandPseudoLong(sample);
             Assert.That(pseudoLong.Length, Is.GreaterThanOrEqualTo((int)(sample.Length * 1.3)));
 
-            // Single-line truncated titles must declare both overflow: hidden and text-overflow: ellipsis.
+            // The full name remains readable across as many lines as needed.
             string cardName = Rule("BuildMenu.uss", ".card-name");
-            Assert.That(cardName, Does.Contain("overflow: hidden").And.Contain("text-overflow: ellipsis"));
+            Assert.That(cardName, Does.Contain("white-space: normal").And.Not.Contain("ellipsis"));
         }
 
         /// <summary>Expands a Russian string by 30 % with Cyrillic characters to simulate worst-case Russian phrasing in layout tests.</summary>

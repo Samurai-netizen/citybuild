@@ -188,8 +188,7 @@ namespace CityBuilder.Client.Tests.PlayMode
         }
 
         /// <summary>
-        /// A card whose Fund button is off shows its picture and words without a pointer over it: the button laid over the card stays see-through
-        /// and its "Fund" text unseen, as on a card that can be funded (CR-0008-T3, playtest issue 3: the shared <c>.btn:disabled</c> grey covered the card).
+        /// Finance stays legible in normal flow below the record, including when disabled.
         /// </summary>
         [UnityTest]
         public IEnumerator ACardWhoseButtonIsOff_IsNotCoveredByTheButton()
@@ -200,8 +199,8 @@ namespace CityBuilder.Client.Tests.PlayMode
             foreach (string id in new[] { "frame_saw", "trade_charter" })
             {
                 Button finance = _screen.FinanceButton(id)!;
-                Assert.That(finance.resolvedStyle.backgroundColor.a, Is.EqualTo(0f), id + ": the button's background");
-                Assert.That(finance.resolvedStyle.color.a, Is.EqualTo(0f), id + ": the button's text");
+                Assert.That(finance.resolvedStyle.position, Is.EqualTo(Position.Relative), id + ": no overlay");
+                Assert.That(finance.resolvedStyle.color.a, Is.GreaterThan(0f), id + ": the button's text");
                 Assert.That(finance.resolvedStyle.backgroundImage.texture, Is.Null, id + ": no picture over the card");
             }
 

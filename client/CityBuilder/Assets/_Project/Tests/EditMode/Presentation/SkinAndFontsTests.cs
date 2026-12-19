@@ -101,11 +101,10 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         }
 
         /// <summary>
-        /// All 15 nine-slice skin sprites from <c>AR-M1-07</c> load from <c>Resources/UI/Skin/</c> and are applied to the UI kit classes in
-        /// <c>Common.uss</c> with <c>-unity-slice-scale</c> so 2x sprites scale cleanly onto the 400-unit mobile panel.
+        /// Keep the entire art delivery loadable while drawing straight edges in the runtime kit.
         /// </summary>
         [Test]
-        public void SkinSprites_LoadAndAreAppliedToTheUiKitInCommonStylesheet()
+        public void SkinSprites_LoadButTheLedgerUsesSquareEdges()
         {
             string common = WithoutComments(File.ReadAllText(Path.Combine(UiFolder, "Common.uss")));
 
@@ -113,10 +112,14 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             {
                 Texture2D? texture = Resources.Load<Texture2D>("UI/Skin/" + id);
                 Assert.That(texture, Is.Not.Null, "missing skin texture Resources/UI/Skin/" + id + ".png");
-                Assert.That(common, Does.Contain("Skin/" + id + ".png"), "Common.uss does not wire " + id);
+                Assert.That(common, Does.Not.Contain("Skin/" + id + ".png"), "rounded skin still applied " + id);
             }
 
-            Assert.That(common, Does.Contain("-unity-slice-scale:"), "Common.uss must set -unity-slice-scale for 2x skin sprites");
+            Assert.That(common, Does.Contain("border-radius: 0").And.Contain(".ledger-entry"));
+            foreach (string file in Directory.GetFiles(UiFolder, "*.uss"))
+            {
+                Assert.That(WithoutComments(File.ReadAllText(file)), Does.Not.Match(@"radius: *(?!0(?:px)?;)\S"), file);
+            }
         }
 
         /// <summary>

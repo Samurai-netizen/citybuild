@@ -88,16 +88,15 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         }
 
         /// <summary>
-        /// The cards scroll sideways only (owner directive OD-17, M0-59): when the panel is lower than a card the component scales the row down
-        /// (<c>ScaleToFit</c>) instead of adding a second scroll direction.
+        /// The syllabus has one vertical scroll direction, including on narrow screens.
         /// </summary>
         [Test]
-        public void Screen_TheCardsScrollSidewaysOnly()
+        public void Screen_TheSyllabusScrollsVerticallyOnly()
         {
             ScrollView? scroll = Layout("UI/Research").Q<ScrollView>(ResearchScreen.ScrollName);
 
             Assert.That(scroll, Is.Not.Null);
-            Assert.That(scroll!.mode, Is.EqualTo(ScrollViewMode.Horizontal));
+            Assert.That(scroll!.mode, Is.EqualTo(ScrollViewMode.Vertical));
         }
 
         /// <summary>The node layout has the root, the picture, the progress bar, the labels and the Finance button.</summary>
