@@ -48,15 +48,16 @@ A task is one PR, made of **parts**; a part is made of **steps**.
    IN PROGRESS → commit and push.
 2. **Step: tests first.** Write the failing test, run only it (`scripts/dev/test.sh <area> <Class>`), make it pass, tidy.
    **Save** after each green step: commit and push, nothing else.
-3. **Part: checkpoint.** `test.sh changed` green → build log (five lines, decisions) and resume point → commit, push → shed context
+3. **Part: checkpoint.** affected tests green → build log (five lines, decisions) and resume point → commit, push → shed context
    (`/compact`, or a new session and `/resume`).
-4. **Finish:** the one full run (`quality.sh`) → Definition of Done (`11`), every Docs impact row closed → review → the next task's
+4. **Finish:** verify affected behaviour → Definition of Done (`11`), every Docs impact row closed → review → the next task's
    asset request (`27`) → PR. The owner merges.
 
 ## Hard rules (full list in `02`, `15`, `18`)
 - Only work on a task from `docs/plan/` or an **approved** CR. New ideas → `docs/changes/CR-NNNN-*.md` (Proposed), then stop.
-- **Tests before code,** and the smallest test run that can fail: focused in the loop, the touched areas at a checkpoint, everything
-  once at the finish (`08`). Never the full suite after every change.
+- **Tests before code.** At every step, checkpoint and finish, run only tests affected by the diff, including relevant
+  callers. Reuse passing results for unchanged code. Run the full local suite only when the owner explicitly requests it
+  (`08`, OD-24). Automated CI stays unchanged.
 - **Make no game assets** (models, pictures, audio, fonts): list them in an asset request, one task ahead; code runs on placeholders (`27`).
 - **Spend tokens on code and tests** (`16` §H): read by section, run quietly, short logs and reports, one part per context.
 - **Log every decision** in the build log entry as you make it, one row (`17` §4 says what counts). Write owner instructions into the
@@ -93,7 +94,7 @@ dotnet tool restore                                                    # once pe
 dotnet ef migrations add <Name> --project server/src/CityBuilder.Infrastructure --startup-project server/src/CityBuilder.Api --output-dir Persistence/Migrations
 bash scripts/dev/test-unity.sh                                         # needs UNITY_EDITOR; close the Unity Editor first
 blender -b --factory-startup --python art/blender/build_all.py         # rebuild the art; writes the FBX files into the Unity project (art/README.md)
-bash scripts/dev/quality.sh                                            # everything CI runs, locally (skips are named): once, at the finish
+bash scripts/dev/quality.sh                                            # full local suite only on explicit owner request
 dotnet run --project tools/DocTools -- generate                        # regenerate docs/reference/generated (`check`: as CI)
 dotnet run --project tools/BalanceSim -- --help                        # balance simulator; no options = all strategies × patterns, 72 h
 bash server-panel/panel.sh metrics [--exclude devtest]                  # player metrics page of the local database (tools/MetricsReport), opened

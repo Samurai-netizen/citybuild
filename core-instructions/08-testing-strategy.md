@@ -41,19 +41,20 @@ A test is written, and seen failing, **before** the code it tests (owner directi
 The evidence is in git: a `test(<ID>): red, …` save before the `feat(<ID>): …` that makes it green.
 
 ## Test tiers: what to run, and when
-Run the smallest set that can fail (OD-21). `scripts/dev/test.sh` prints one line per area and only the failing tests.
+Run the smallest set that can fail (OD-24). `scripts/dev/test.sh` prints one line per area and only the failing tests.
 
 | Tier | Runs | When | Command |
 |---|---|---|---|
 | **T0 focus** | The class or method under work | Every red and green of the loop | `bash scripts/dev/test.sh sim CourierRouteTests` |
-| **T1 area** | The test projects of the files a part changed | At each checkpoint | `bash scripts/dev/test.sh changed` (`client/` or `shared/` changed: `test-unity.sh` too, where `UNITY_EDITOR` is set) |
-| **T2 full** | Everything CI runs, locally | **Once, at the finish**, and at the early points below | `bash scripts/dev/quality.sh` |
-| **T3 CI** | Everything, on a clean machine | Every PR | GitHub Actions (`18`) |
+| **T1 affected** | Changed behaviour and callers that depend on it | At checkpoints and finish, fill gaps in existing results | Filter by relevant class or method, or use Unity `-testFilter` |
+| **T2 full** | Everything CI runs, locally | Only on explicit owner request | `bash scripts/dev/quality.sh` |
+| **T3 CI** | Configured automated checks | Every PR | GitHub Actions (`18`) |
 
-**An early full run (T2, or `test.sh fast`) is worth its cost** only when a part: changes the engine's shared rules or a type the
-server and the client both use · changes content JSON or a golden fixture · renames or moves across projects · merges `main` into the
-branch · comes right before a `[MANUAL]` playtest or a question that depends on everything working. The task spec's "Full run" line
-names these points; outside them, T0 and T1 are enough, and CI is the net.
+Choose tests from the diff and what can break downstream. Reuse passing results when the relevant code and inputs
+have not changed. For a HUD layout fix, run the affected Unity layout and view tests. For shared logic, include
+the specific client and server behaviours that consume it. For documentation alone, run the relevant documentation checks.
+Use `test.sh changed` only if its selection matches the affected tests. Older “Full run” lines do not override OD-24.
+Report the tests run and any affected behaviour left unverified.
 
 Areas of `test.sh`: `sim` (engine) · `domain` · `app` · `int` (in-process, no Docker) · `int-db` (PostgreSQL, needs Docker) · `repo`
 (documentation and architecture checks over the source tree) · `doctools` · `fast` (all but `int-db`) · `changed`.
@@ -112,7 +113,7 @@ that says what it builds (`14` → Documentation in code).
 ## Commands
 ```
 bash scripts/dev/test.sh <area> [filter]                               # T0 and T1: quiet, focused (areas above)
-bash scripts/dev/quality.sh                                            # T2: everything CI runs
+bash scripts/dev/quality.sh                                            # T2: only on explicit owner request
 dotnet test server/CityBuilder.slnx --filter "Category!=Integration"   # the fast suite, raw output
 dotnet test server/CityBuilder.slnx --filter "Category=Integration"    # needs Docker
 UNITY_EDITOR=<Unity program> scripts/dev/test-unity.sh  (or .ps1)     # Unity batchmode; the Editor must be closed

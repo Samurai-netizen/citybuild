@@ -37,5 +37,5 @@ Run:
 6. Then work part by part, **tests first** (`16` §C): write the part's failing tests, run only them
    (`bash scripts/dev/test.sh <area> <TestClass>`), save `test(<ID>): red, …`; write the code until the same run is green, save
    `feat(<ID>): …`. A save is a commit and a push, nothing else. At the end of a part: run the `checkpoint` skill, then suggest `/compact`
-   before the next part. No full suite before the finish, except where the spec's "Full run" line says so. Log a decision when you make
+   before the next part. Run only affected tests through the finish (OD-24). Log a decision when you make
    one. Make no assets: a missing one is a row in the asset request.

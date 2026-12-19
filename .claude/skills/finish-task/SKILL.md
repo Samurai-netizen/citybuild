@@ -13,9 +13,8 @@ description: Complete the current task - Definition of Done, docs per change rec
    Update every doc the recipe lists and close every **Docs impact** row in the build log entry (`updated`, `new`, `deleted` or
    `no change: <why>`). Set `Last updated: <ID>` in the module docs you touched.
 3. Once `tools/DocTools` exists, run `dotnet run --project tools/DocTools -- generate`.
-4. **The one full run:** `bash scripts/dev/quality.sh > /tmp/quality.log 2>&1; tail -15 /tmp/quality.log` (everything CI runs: the docs
-   checks, the handbook, format, the Release build, the fast suite, integration, DocTools, Unity; name any step it skipped in the
-   report). Fix what it reports and re-run only the failed step (`--only <step>`).
+4. Verify only changed behaviour and affected callers. Reuse current passing results and report any gaps.
+   Run the full local suite only on explicit owner request (`08`, OD-24).
 5. **Review:** `git diff --stat origin/main...HEAD` first; then read line by line only where a mistake is expensive (the engine,
    persistence, security, contracts, content: `git diff origin/main...HEAD -- <path> ':!*.meta'`), by area elsewhere. Fix blocking
    findings, and log them and the fixes in the build log.

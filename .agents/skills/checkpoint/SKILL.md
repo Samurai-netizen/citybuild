@@ -10,9 +10,8 @@ Run `git branch --show-current; git status --short | head -30`.
 
 ## Do this (`core-instructions/16-session-protocol.md` §D)
 A checkpoint ends a **part**. After a single green step, only save: `git add`, commit, `git push`.
-1. Run the tests of the areas this part touched: `bash scripts/dev/test.sh changed` (tier T1; run `test-unity.sh` only when `client/` or
-   `shared/` changed and `UNITY_EDITOR` is set, and read `Logs/test-unity/*.xml` for `result="Failed"`, never the whole log). Not the
-   full suite, unless the spec's "Full run" line names this point. If they're red, either fix them or record precisely what's broken
+1. Verify only tests affected by this part, including relevant callers. Reuse current passing results (`08`, OD-24).
+   If they're red, either fix them or record precisely what's broken
    under "Known broken" in the resume point and use a `wip(...)` commit.
 2. Docs: the pages this step changed are in this commit, and their **Docs impact** rows say so (a page you didn't plan for gets a row).
 3. Build log entry (path in the resume point), current session section:

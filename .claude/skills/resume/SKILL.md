@@ -15,8 +15,8 @@ argument-hint: "[optional task id]"
 3. Compare the resume point with the git state above:
    - Is the branch right and pushed?
    - Are uncommitted changes explained? If not, follow `core-instructions/16-session-protocol.md` §F.
-4. Baseline: trust it when `HEAD` is a merged commit of `main` or the resume point's last green commit. Otherwise run the touched
-   areas only: `bash scripts/dev/test.sh changed`. Note the results.
+4. Baseline: trust it when `HEAD` is a merged commit of `main` or the resume point's last green commit. Otherwise run only tests
+   affected by the diff (OD-24). Note the results.
 5. Report to the owner in ≤ 15 lines:
    - where things stand;
    - anything inconsistent;
