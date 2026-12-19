@@ -40,6 +40,10 @@
               <ui:Button name="settings-sound-plus" class="btn btn--sm btn--quiet glyph glyph-plus" text="" />
             </ui:VisualElement>
           </ui:VisualElement>
+          <ui:VisualElement class="settings-row">
+            <ui:Label class="t-body settings-row-label" text="@settings.haptics" />
+            <ui:Button name="settings-haptics" class="btn btn--sm btn--primary" text="@settings.on" />
+          </ui:VisualElement>
         </ui:VisualElement>
 
         <ui:VisualElement class="settings-section box">

@@ -131,6 +131,9 @@ namespace CityBuilder.Client.Presentation.Settings
         /// <summary>The sound effects mute toggle button.</summary>
         private Button? _soundMute;
 
+        /// <summary>The haptics toggle button (M1-08 part B).</summary>
+        private Button? _haptics;
+
         /// <summary>The orders notification toggle button.</summary>
         private Button? _notifyOrders;
 
@@ -254,6 +257,7 @@ namespace CityBuilder.Client.Presentation.Settings
 
             UpdateMute(_musicMute, _model.MusicMuted);
             UpdateMute(_soundMute, _model.SoundMuted);
+            UpdateToggle(_haptics, _model.HapticsEnabled);
 
             UpdateToggle(_notifyOrders, _model.NotifyOrders);
             UpdateToggle(_notifyResearch, _model.NotifyResearch);
@@ -309,6 +313,7 @@ namespace CityBuilder.Client.Presentation.Settings
             _soundValue = root.Q<Label>(SoundValueName);
             _musicMute = root.Q<Button>(MusicMuteName);
             _soundMute = root.Q<Button>(SoundMuteName);
+            _haptics = root.Q<Button>(HapticsName);
             _notifyOrders = root.Q<Button>(NotifyOrdersName);
             _notifyResearch = root.Q<Button>(NotifyResearchName);
             _notifyConstruction = root.Q<Button>(NotifyConstructionName);
@@ -371,6 +376,11 @@ namespace CityBuilder.Client.Presentation.Settings
             if (_soundMute != null)
             {
                 _soundMute.clicked += () => _model.ToggleSoundMuted();
+            }
+
+            if (_haptics != null)
+            {
+                _haptics.clicked += () => _model.ToggleHaptics();
             }
 
             if (_notifyOrders != null)

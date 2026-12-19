@@ -1,5 +1,7 @@
 #nullable enable
 
+using System;
+
 namespace CityBuilder.Client.Presentation.Moments
 {
     /// <summary>
@@ -7,11 +9,20 @@ namespace CityBuilder.Client.Presentation.Moments
     /// </summary>
     public sealed class CounterTicker
     {
+        /// <summary>Animation duration in seconds.</summary>
+        private readonly double _durationSeconds;
+
+        /// <summary>Starting integer value of the current animation.</summary>
+        private long _startValue;
+
+        /// <summary>Elapsed time in the current animation, in seconds.</summary>
+        private double _elapsedSeconds;
+
         /// <summary>Creates a ticker with the given animation duration.</summary>
         /// <param name="durationSeconds">Seconds to animate from current value to target.</param>
         public CounterTicker(double durationSeconds)
         {
-            _ = durationSeconds;
+            _durationSeconds = Math.Max(0.01, durationSeconds);
         }
 
         /// <summary>Currently displayed integer value.</summary>
@@ -27,8 +38,10 @@ namespace CityBuilder.Client.Presentation.Moments
         /// <param name="value">New value.</param>
         public void SetImmediate(long value)
         {
+            _startValue = value;
             Current = value;
             Target = value;
+            _elapsedSeconds = 0.0;
             IsAnimating = false;
         }
 
@@ -36,16 +49,44 @@ namespace CityBuilder.Client.Presentation.Moments
         /// <param name="target">Authoritative target value.</param>
         public void SetTarget(long target)
         {
-            // Stub for Red phase; implemented in Step 2.
+            if (target == Target)
+            {
+                return;
+            }
+
+            if (target == Current)
+            {
+                Target = target;
+                IsAnimating = false;
+                return;
+            }
+
+            _startValue = Current;
             Target = target;
+            _elapsedSeconds = 0.0;
+            IsAnimating = true;
         }
 
         /// <summary>Advances the animation by <paramref name="deltaSeconds"/>.</summary>
         /// <param name="deltaSeconds">Elapsed frame time in seconds.</param>
         public void Tick(double deltaSeconds)
         {
-            // Stub for Red phase; implemented in Step 2.
-            _ = deltaSeconds;
+            if (!IsAnimating || deltaSeconds <= 0.0)
+            {
+                return;
+            }
+
+            _elapsedSeconds += deltaSeconds;
+            if (_elapsedSeconds >= _durationSeconds)
+            {
+                Current = Target;
+                IsAnimating = false;
+                return;
+            }
+
+            double t = _elapsedSeconds / _durationSeconds;
+            double eased = 1.0 - (1.0 - t) * (1.0 - t);
+            Current = _startValue + (long)Math.Round((Target - _startValue) * eased);
         }
     }
 }

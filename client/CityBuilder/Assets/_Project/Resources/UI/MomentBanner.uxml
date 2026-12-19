@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <!-- Celebration moment banner and pooled fly-to-HUD layer (M1-08 part B). Uses Common.uss kit tokens; starts hidden and ignores pointer hits unless input blocking is briefly active. -->
+  <Style src="Common.uss" />
+  <Style src="MomentBanner.uss" />
+  <ui:VisualElement name="moment-root" class="layer moment-root" picking-mode="Ignore">
+    <ui:VisualElement name="moment-scrim" class="moment-scrim hidden" picking-mode="Position" />
+    <ui:VisualElement name="moment-card" class="panel-parchment moment-card hidden" picking-mode="Position">
+      <ui:VisualElement name="moment-seal" class="seal moment-seal hidden" picking-mode="Ignore" />
+      <ui:VisualElement class="moment-texts" picking-mode="Ignore">
+        <ui:Label name="moment-title" class="ribbon moment-title" text="" picking-mode="Ignore" />
+        <ui:Label name="moment-subtitle" class="t-body moment-subtitle" text="" picking-mode="Ignore" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="moment-fly-layer" class="moment-fly-layer" picking-mode="Ignore" />
+  </ui:VisualElement>
+</ui:UXML>

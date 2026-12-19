@@ -272,6 +272,18 @@
   background-color: var(--c-shade);
 }
 
+/* Panel and sheet open motion (M1-08 part B). */
+.ui-motion {
+  transition-property: opacity, scale;
+  transition-duration: 160ms;
+  transition-timing-function: ease-out;
+}
+
+.ui-motion--enter {
+  opacity: 0;
+  scale: 0.96 0.96;
+}
+
 .divider {
   height: 2px;
   margin: var(--sp-2) 0;
@@ -300,6 +312,9 @@
   font-size: var(--font-lg);
   -unity-text-align: middle-center;
   -unity-background-image-tint-color: var(--c-white);
+  transition-property: scale, translate;
+  transition-duration: 90ms;
+  transition-timing-function: ease-out;
 }
 
 .btn:hover {
@@ -307,7 +322,8 @@
 }
 
 .btn:active {
-  margin-top: 2px;
+  scale: 0.96 0.96;
+  translate: 0 2px;
 }
 
 .btn:disabled {

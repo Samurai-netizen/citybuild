@@ -27,6 +27,9 @@ namespace CityBuilder.Client.Presentation.Settings
         /// <summary>Storage key for the sound effects mute toggle (0/1, M1-08).</summary>
         private const string SoundMutedKey = "sound_muted";
 
+        /// <summary>Storage key for the haptics toggle (0/1, M1-08 part B).</summary>
+        private const string HapticsEnabledKey = "haptics_enabled";
+
         /// <summary>Storage key for the order-board notification toggle (M1-11).</summary>
         private const string NotifyOrdersKey = "notify_orders";
 
@@ -59,6 +62,7 @@ namespace CityBuilder.Client.Presentation.Settings
             SoundVolume = Clamp01(_store.GetFloat(SoundVolumeKey, DefaultSoundVolume));
             MusicMuted = _store.GetInt(MusicMutedKey, 0) != 0;
             SoundMuted = _store.GetInt(SoundMutedKey, 0) != 0;
+            HapticsEnabled = _store.GetInt(HapticsEnabledKey, 1) != 0;
             NotifyOrders = _store.GetInt(NotifyOrdersKey, 1) != 0;
             NotifyResearch = _store.GetInt(NotifyResearchKey, 1) != 0;
             NotifyConstruction = _store.GetInt(NotifyConstructionKey, 1) != 0;
@@ -127,8 +131,10 @@ namespace CityBuilder.Client.Presentation.Settings
         /// <param name="enabled">True to enable haptic pulses.</param>
         public void SetHapticsEnabled(bool enabled)
         {
-            // Stub for Red phase; implemented in Step 2.
-            _ = enabled;
+            HapticsEnabled = enabled;
+            _store.SetInt(HapticsEnabledKey, enabled ? 1 : 0);
+            _store.Save();
+            Changed?.Invoke();
         }
 
         /// <summary>Toggles and persists the haptic feedback setting.</summary>

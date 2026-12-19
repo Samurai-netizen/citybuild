@@ -60,7 +60,8 @@ namespace CityBuilder.Client.Presentation.Audio
             }
 
             if (name.Contains("-mute", StringComparison.Ordinal)
-                || name.Contains("notify-", StringComparison.Ordinal))
+                || name.Contains("notify-", StringComparison.Ordinal)
+                || name.Contains("haptics", StringComparison.Ordinal))
             {
                 return UiAudioAction.Toggle;
             }

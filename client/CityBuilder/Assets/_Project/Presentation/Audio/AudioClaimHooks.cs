@@ -15,17 +15,22 @@ namespace CityBuilder.Client.Presentation.Audio
         /// <summary>Callback invoked with the canonical sound id to play.</summary>
         private readonly Action<string> _playSound;
 
-        /// <summary>Creates claim hooks backed by <paramref name="playSound"/>.</summary>
+        /// <summary>Optional visual effect callback invoked when a goal reward is claimed (M1-08 part B).</summary>
+        private readonly Action<GoalId>? _onEffect;
+
+        /// <summary>Creates claim hooks backed by <paramref name="playSound"/> and optional visual effect callback.</summary>
         /// <param name="playSound">Callback invoked with the canonical reward claim sound id.</param>
-        public AudioClaimHooks(Action<string> playSound)
+        /// <param name="onEffect">Optional callback invoked for visual celebration moments.</param>
+        public AudioClaimHooks(Action<string> playSound, Action<GoalId>? onEffect = null)
         {
             _playSound = playSound ?? throw new ArgumentNullException(nameof(playSound));
+            _onEffect = onEffect;
         }
 
         /// <inheritdoc />
         public void PlayEffect(GoalId goal)
         {
-            // Visual celebration moments are wired in M1-08 Part B.
+            _onEffect?.Invoke(goal);
         }
 
         /// <inheritdoc />

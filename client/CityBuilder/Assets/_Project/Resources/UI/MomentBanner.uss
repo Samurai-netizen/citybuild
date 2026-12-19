@@ -1,0 +1,62 @@
+/* Layout for the celebration moment banner and fly-to-HUD layer (M1-08 part B).
+   Takes every colour, font, and size from Common.uss tokens. */
+.moment-root {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: var(--hud-height);
+}
+
+.moment-scrim {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background-color: transparent;
+}
+
+.moment-card {
+  flex-direction: row;
+  align-items: center;
+  max-width: var(--bar-width);
+  margin-top: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+}
+
+.moment-seal {
+  margin-right: var(--sp-2);
+}
+
+.moment-texts {
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 1;
+}
+
+.moment-title {
+  margin-bottom: var(--sp-1);
+}
+
+.moment-subtitle {
+  -unity-text-align: middle-center;
+}
+
+.moment-fly-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.moment-fly-token {
+  position: absolute;
+  flex-direction: row;
+  align-items: center;
+  padding: var(--sp-1) var(--sp-2);
+}
+
+.moment-fly-icon {
+  margin-right: var(--sp-1);
+}

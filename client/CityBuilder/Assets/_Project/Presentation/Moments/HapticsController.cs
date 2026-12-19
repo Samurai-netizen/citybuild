@@ -10,6 +10,21 @@ namespace CityBuilder.Client.Presentation.Moments
     /// </summary>
     public sealed class HapticsController
     {
+        /// <summary>Player settings storing the haptics toggle.</summary>
+        private readonly SettingsModel _settings;
+
+        /// <summary>Platform vibration sink.</summary>
+        private readonly IHapticsPlatform _platform;
+
+        /// <summary>Configuration providing cooldown timing.</summary>
+        private readonly MomentConfig _config;
+
+        /// <summary>Monotonic clock returning seconds.</summary>
+        private readonly Func<double> _clock;
+
+        /// <summary>Timestamp of the last dispatched pulse.</summary>
+        private double _lastPulseTime = double.NegativeInfinity;
+
         /// <summary>Creates a haptics controller.</summary>
         /// <param name="settings">Player settings storing the haptics toggle.</param>
         /// <param name="platform">Platform vibration sink.</param>
@@ -21,19 +36,30 @@ namespace CityBuilder.Client.Presentation.Moments
             MomentConfig config,
             Func<double>? clock = null)
         {
-            _ = settings ?? throw new ArgumentNullException(nameof(settings));
-            _ = platform ?? throw new ArgumentNullException(nameof(platform));
-            _ = config ?? throw new ArgumentNullException(nameof(config));
-            _ = clock;
+            _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+            _platform = platform ?? throw new ArgumentNullException(nameof(platform));
+            _config = config ?? throw new ArgumentNullException(nameof(config));
+            _clock = clock ?? (() => 0.0);
         }
 
         /// <summary>Attempts to trigger a haptic pulse; returns true when dispatched to the platform.</summary>
         /// <param name="strength">Requested pulse strength.</param>
         public bool Trigger(HapticStrength strength)
         {
-            // Stub for Red phase; implemented in Step 2.
-            _ = strength;
-            return false;
+            if (!_settings.HapticsEnabled)
+            {
+                return false;
+            }
+
+            double now = _clock();
+            if (now - _lastPulseTime < _config.HapticCooldownSeconds)
+            {
+                return false;
+            }
+
+            _lastPulseTime = now;
+            _platform.Vibrate(strength);
+            return true;
         }
     }
 }

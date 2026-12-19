@@ -207,7 +207,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Moments
             CommandSender sender = CreateSender(store, out FakeTransport transport);
             var queue = new MomentQueue(MomentConfig.Default);
 
-            string snapshotJson = Fixtures.Read("snapshot-city.json");
+            string snapshotJson = Fixtures.Read("snapshot-city-start.json");
             transport.Answer(200, snapshotJson);
 
             using (var detector = new MomentDetector(sender, store, content, queue, timeScale: 1))

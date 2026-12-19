@@ -11,6 +11,7 @@ using CityBuilder.Client.Presentation.Feedback;
 using CityBuilder.Client.Presentation.Hud;
 using CityBuilder.Client.Presentation.Inspector;
 using CityBuilder.Client.Presentation.Localization;
+using CityBuilder.Client.Presentation.Moments;
 using CityBuilder.Client.Presentation.Orders;
 using CityBuilder.Client.Presentation.Chronicle;
 using CityBuilder.Client.Presentation.Research;
@@ -209,6 +210,18 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>Last placement tile echoed through audio so unchanged refreshes stay silent.</summary>
         private GridCoordinate? _lastAudioPlacementTile;
 
+        /// <summary>Haptics controller gated by player settings (M1-08 part B).</summary>
+        private HapticsController? _haptics;
+
+        /// <summary>Sequential celebration moment queue (M1-08 part B).</summary>
+        private MomentQueue? _momentQueue;
+
+        /// <summary>Celebration banner and fly-to-HUD view (M1-08 part B).</summary>
+        private MomentBannerView? _momentBanner;
+
+        /// <summary>Detects finished events and enqueues celebration moments (M1-08 part B).</summary>
+        private MomentDetector? _momentDetector;
+
         /// <summary>The audio service (M1-08 part A); null only before <c>Awake</c> has run.</summary>
         internal AudioService? Audio => _audio;
 
@@ -315,6 +328,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             worldObject.transform.SetParent(transform, false);
             _world = worldObject.AddComponent<CityWorld>();
             _audio = AudioService.Create(transform, _settings, _world.Camera);
+            _haptics = new HapticsController(_settings, new UnityHapticsPlatform(), MomentConfig.Default, () => Time.realtimeSinceStartupAsDouble);
             _status = ConnectionStatusView.Create(transform);
         }
 
@@ -417,6 +431,16 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             }
 
             _productionAudio = new ProductionAudioEmitter(AudioConfig.Default, id => _audio?.PlaySfx(id));
+            _momentQueue = new MomentQueue(MomentConfig.Default);
+            _momentQueue.MomentStarted += OnMomentStarted;
+            _momentBanner = MomentBannerView.Create(transform, _momentQueue);
+            if (_commandSender != null)
+            {
+                _momentDetector = new MomentDetector(_commandSender, _cityStore, content, _momentQueue, timeScale);
+                _momentDetector.BuildingFinished += OnBuildingFinished;
+                _momentDetector.RewardEarned += OnRewardEarned;
+            }
+
             ShowBuildings();
             // The label and the buttons follow the monitor's state; before the monitor exists (the start) this does nothing.
             OnConnectionChanged();
@@ -443,6 +467,15 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _townFlow?.Dispose();
             _audioBridge?.Dispose();
             _audioBridge = null;
+            _momentDetector?.Dispose();
+            _momentDetector = null;
+            if (_momentQueue != null)
+            {
+                _momentQueue.MomentStarted -= OnMomentStarted;
+                _momentQueue.Clear();
+                _momentQueue = null;
+            }
+
             _productionAudio = null;
             _lastAudioPlacementTile = null;
             Loc.LanguageChanged -= OnLanguageChanged;
@@ -466,6 +499,8 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             DestroyView(_reenergizePrompt);
             DestroyView(_townDialog);
             DestroyView(_settingsScreen);
+            DestroyView(_momentBanner);
+            _momentBanner = null;
             _settingsScreen = null;
             _townDialog = null;
             _townFlow = null;
@@ -516,6 +551,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         {
             _displayCity?.Refresh();
             _ = _monitor?.TickAsync(destroyCancellationToken);
+            _momentQueue?.Tick(Time.unscaledDeltaTime);
             if (_audio != null && _displayCity?.Current != null && _content != null && _world?.Rig != null)
             {
                 Vector2 focus = _world.Rig.Model.Focus;
@@ -544,6 +580,12 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _reenergizeFlow?.Dispose();
             _townFlow?.Dispose();
             _audioBridge?.Dispose();
+            _momentDetector?.Dispose();
+            if (_momentQueue != null)
+            {
+                _momentQueue.MomentStarted -= OnMomentStarted;
+            }
+
             _connectionFlow?.Dispose();
             _feedback?.Dispose();
             Loc.LanguageChanged -= OnLanguageChanged;
@@ -654,6 +696,10 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             }
 
             _hud = HudView.Create(transform, new HudModel(content, city, _monitor?.State ?? ConnectionState.Connected));
+            if (_hud != null)
+            {
+                _hud.AnimateCounters = true;
+            }
         }
 
         /// <summary>
@@ -909,7 +955,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 return;
             }
 
-            var flow = _chronicleFlow = new ChronicleFlow(content, _commandSender, _cityStore, _chronicleScreen, new AudioClaimHooks(id => _audio?.PlaySfx(id)), destroyCancellationToken);
+            var flow = _chronicleFlow = new ChronicleFlow(content, _commandSender, _cityStore, _chronicleScreen, new AudioClaimHooks(id => _audio?.PlaySfx(id), OnGoalClaimEffect), destroyCancellationToken);
             _chronicleScreen.Opened += _menus.Join(flow.Close).NotifyOpened;
             _chronicleScreen.Opened += NotifyMenuAudio;
             _world!.IsPointerOverUi = IsOverUi;
@@ -1007,6 +1053,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 || (_reenergizePrompt != null && _reenergizePrompt.IsOverUi(screenPosition))
                 || (_townDialog != null && _townDialog.IsOverUi(screenPosition))
                 || (_settingsScreen != null && _settingsScreen.IsOverUi(screenPosition))
+                || (_momentBanner != null && _momentBanner.IsOverUi(screenPosition))
                 || (_connectionBanner != null && _connectionBanner.IsOverUi(screenPosition));
         }
 
@@ -1101,6 +1148,41 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             for (int i = 0; i < docs.Length; i++)
             {
                 UiAudioHooks.Attach(docs[i].rootVisualElement, action => _audio?.PlayUi(action));
+                UiMotionHooks.Attach(docs[i].rootVisualElement, strength => _haptics?.Trigger(strength));
+            }
+        }
+
+        /// <summary>Triggers haptic feedback when a celebration moment starts (M1-08 part B).</summary>
+        private void OnMomentStarted(MomentItem moment)
+        {
+            _haptics?.Trigger(moment.IsGrand ? HapticStrength.Celebration : HapticStrength.Medium);
+        }
+
+        /// <summary>Plays building completion rise, FX burst, and haptic feedback (M1-08 part B).</summary>
+        private void OnBuildingFinished(int buildingId, bool isUpgrade)
+        {
+            _world?.CelebrateBuildingFinished(buildingId, isUpgrade);
+            _haptics?.Trigger(HapticStrength.Medium);
+        }
+
+        /// <summary>Spawns a fly-to-HUD token when the player earns currency (M1-08 part B).</summary>
+        private void OnRewardEarned(CityBuilder.Simulation.ItemId item, long amount)
+        {
+            if (_hud != null && _momentBanner != null && _hud.TryGetChipCenter(item, out Vector2 target))
+            {
+                _momentBanner.SpawnFlyToHud(item, amount, target);
+            }
+        }
+
+        /// <summary>Plays visual and haptic celebration feedback when a Chronicle goal reward is claimed (M1-08 part B).</summary>
+        private void OnGoalClaimEffect(CityBuilder.Simulation.GoalId goal)
+        {
+            _ = goal;
+            _haptics?.Trigger(HapticStrength.Celebration);
+            if (_world?.Rig != null)
+            {
+                Vector2 focus = _world.Rig.Model.Focus;
+                _world.EmitBurst(FxTextureKind.Sparkle, new Vector3(focus.x, 0f, focus.y));
             }
         }
 
