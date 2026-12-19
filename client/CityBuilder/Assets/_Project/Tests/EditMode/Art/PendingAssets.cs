@@ -28,6 +28,25 @@ namespace CityBuilder.Client.Tests.EditMode.Art
         /// <summary>The UI icons (<c>item_</c>, <c>bld_</c>, <c>res_</c> and the id) still shown as initials tiles: none since BATCH-01 (2026-11-24).</summary>
         public static readonly string[] Icons = System.Array.Empty<string>();
 
+        /// <summary>The final <c>AR-M1-08</c> audio clips still running on demo/procedural placeholders or silence.</summary>
+        public static readonly string[] Audio =
+        {
+            "music_day", "music_day_b", "music_evening", "music_night",
+            "amb_day", "amb_night", "amb_river",
+            "sfx_ui_tap", "sfx_ui_open", "sfx_ui_close", "sfx_ui_tab", "sfx_ui_error", "sfx_ui_toggle",
+            "sfx_place_ok", "sfx_place_bad", "sfx_build_start", "sfx_build_done", "sfx_upgrade_done",
+            "sfx_demolish", "sfx_move", "sfx_road_place", "sfx_bridge_place",
+            "sfx_worker_assign", "sfx_worker_remove",
+            "sfx_axe_chop", "sfx_saw", "sfx_stone_chisel", "sfx_quarry_hit",
+            "sfx_windmill_creak", "sfx_bakery_oven", "sfx_farm_rustle",
+            "sfx_coin_gain", "sfx_coin_spend", "sfx_goods_drop",
+            "sfx_courier_go", "sfx_courier_rest", "sfx_courier_wake",
+            "sfx_research_start", "sfx_research_done", "sfx_research_cancel",
+            "sfx_goal_done", "sfx_reward_claim", "sfx_chapter_open", "sfx_chapter_done",
+            "sfx_order_new", "sfx_order_done", "sfx_order_dismiss", "sfx_caravan_arrive",
+            "sfx_land_open", "sfx_deco_place", "sfx_charter_fanfare", "sfx_notify",
+        };
+
         /// <summary>Whether a name is on one of the lists.</summary>
         /// <param name="list">The list.</param>
         /// <param name="name">The name.</param>

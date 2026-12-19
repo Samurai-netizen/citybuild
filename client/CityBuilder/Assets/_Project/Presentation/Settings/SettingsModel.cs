@@ -74,6 +74,32 @@ namespace CityBuilder.Client.Presentation.Settings
         /// <summary>Sound effects volume as a whole percentage 0..100.</summary>
         public int SoundPercent => (int)Math.Round(SoundVolume * 100f);
 
+        /// <summary>Whether music playback is muted (M1-08 part A).</summary>
+        public bool MusicMuted { get; private set; }
+
+        /// <summary>Whether sound effects playback is muted (M1-08 part A).</summary>
+        public bool SoundMuted { get; private set; }
+
+        /// <summary>Effective music volume after applying <see cref="MusicMuted"/>.</summary>
+        public float EffectiveMusicVolume => throw new NotImplementedException();
+
+        /// <summary>Effective sound effects volume after applying <see cref="SoundMuted"/>.</summary>
+        public float EffectiveSoundVolume => throw new NotImplementedException();
+
+        /// <summary>Updates and persists whether music is muted.</summary>
+        /// <param name="muted">True to mute music.</param>
+        public void SetMusicMuted(bool muted) => throw new NotImplementedException();
+
+        /// <summary>Updates and persists whether sound effects are muted.</summary>
+        /// <param name="muted">True to mute sound effects.</param>
+        public void SetSoundMuted(bool muted) => throw new NotImplementedException();
+
+        /// <summary>Toggles and persists the music mute state.</summary>
+        public void ToggleMusicMuted() => throw new NotImplementedException();
+
+        /// <summary>Toggles and persists the sound effects mute state.</summary>
+        public void ToggleSoundMuted() => throw new NotImplementedException();
+
         /// <summary>Whether order-board notifications are enabled (used by M1-11).</summary>
         public bool NotifyOrders { get; private set; }
 

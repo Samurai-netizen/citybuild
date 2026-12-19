@@ -22,6 +22,10 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Settings
             Assert.That(model.Language, Is.EqualTo(Language.Ru));
             Assert.That(model.MusicPercent, Is.EqualTo(70));
             Assert.That(model.SoundPercent, Is.EqualTo(80));
+            Assert.That(model.MusicMuted, Is.False);
+            Assert.That(model.SoundMuted, Is.False);
+            Assert.That(model.EffectiveMusicVolume, Is.EqualTo(0.7f).Within(0.001f));
+            Assert.That(model.EffectiveSoundVolume, Is.EqualTo(0.8f).Within(0.001f));
             Assert.That(model.NotifyOrders, Is.True);
             Assert.That(model.NotifyResearch, Is.True);
             Assert.That(model.NotifyConstruction, Is.True);
@@ -39,6 +43,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Settings
                 first.SetLanguage(Language.En);
                 first.SetMusicVolume(0.3f);
                 first.SetSoundVolume(0.5f);
+                first.SetMusicMuted(true);
+                first.SetSoundMuted(true);
                 first.SetNotifyOrders(false);
                 first.SetNotifyResearch(false);
                 first.SetNotifyConstruction(false);
@@ -48,6 +54,10 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Settings
                 Assert.That(restarted.Language, Is.EqualTo(Language.En));
                 Assert.That(restarted.MusicPercent, Is.EqualTo(30));
                 Assert.That(restarted.SoundPercent, Is.EqualTo(50));
+                Assert.That(restarted.MusicMuted, Is.True);
+                Assert.That(restarted.SoundMuted, Is.True);
+                Assert.That(restarted.EffectiveMusicVolume, Is.EqualTo(0f));
+                Assert.That(restarted.EffectiveSoundVolume, Is.EqualTo(0f));
                 Assert.That(restarted.NotifyOrders, Is.False);
                 Assert.That(restarted.NotifyResearch, Is.False);
                 Assert.That(restarted.NotifyConstruction, Is.False);

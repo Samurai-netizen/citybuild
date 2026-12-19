@@ -30,9 +30,11 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             Assert.That(tree.Q<Button>(SettingsScreen.MusicMinusName), Is.Not.Null);
             Assert.That(tree.Q<Label>(SettingsScreen.MusicValueName), Is.Not.Null);
             Assert.That(tree.Q<Button>(SettingsScreen.MusicPlusName), Is.Not.Null);
+            Assert.That(tree.Q<Button>(SettingsScreen.MusicMuteName), Is.Not.Null);
             Assert.That(tree.Q<Button>(SettingsScreen.SoundMinusName), Is.Not.Null);
             Assert.That(tree.Q<Label>(SettingsScreen.SoundValueName), Is.Not.Null);
             Assert.That(tree.Q<Button>(SettingsScreen.SoundPlusName), Is.Not.Null);
+            Assert.That(tree.Q<Button>(SettingsScreen.SoundMuteName), Is.Not.Null);
             Assert.That(tree.Q<Button>(SettingsScreen.NotifyOrdersName), Is.Not.Null);
             Assert.That(tree.Q<Button>(SettingsScreen.NotifyResearchName), Is.Not.Null);
             Assert.That(tree.Q<Button>(SettingsScreen.NotifyConstructionName), Is.Not.Null);

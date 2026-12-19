@@ -68,6 +68,12 @@ namespace CityBuilder.Client.Presentation.Settings
         /// <summary>The sound volume increase button name.</summary>
         public const string SoundPlusName = "settings-sound-plus";
 
+        /// <summary>The music mute toggle button name.</summary>
+        public const string MusicMuteName = "settings-music-mute";
+
+        /// <summary>The sound mute toggle button name.</summary>
+        public const string SoundMuteName = "settings-sound-mute";
+
         /// <summary>The orders notification toggle button name.</summary>
         public const string NotifyOrdersName = "settings-notify-orders";
 
