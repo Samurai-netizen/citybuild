@@ -62,7 +62,7 @@
 .orders-card-merchant {
   flex-grow: 1;
   flex-shrink: 1;
-  -unity-font-definition: url("Fonts/Nunito-ExtraBold.ttf");
+  -unity-font-definition: url("Fonts/PTSerif-Bold.ttf");
   color: var(--c-ink);
   font-size: var(--font-lg);
   white-space: normal;
@@ -80,7 +80,7 @@
 
 .orders-card-price {
   margin-left: var(--sp-2);
-  -unity-font-definition: url("Fonts/Nunito-ExtraBold.ttf");
+  -unity-font-definition: url("Fonts/PTSerif-Bold.ttf");
   color: var(--c-go-ink);
   font-size: var(--font-md);
 }

@@ -167,7 +167,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         }
 
         /// <summary>
-        /// The HUD is two rows in wide layouts and four in narrow ones, and in both turns the screens under it start where it ends: the bar's height and
+        /// The HUD is two rows in wide layouts and three in narrow ones, and in both turns the screens under it start where it ends: the bar's height and
         /// the 12 unit gap make <c>--hud-height</c>.
         /// </summary>
         [Test]
