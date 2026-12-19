@@ -50,6 +50,8 @@ namespace CityBuilder.Client.Presentation.Ui
         /// A document can finish its first layout before its component receives Start.</summary>
         public static void BindAndPadBySafeArea(VisualElement root, float basePadding)
         {
+            // Geometry changes must not restore template strings over live status and command labels.
+            UxmlLocalizer.Apply(root);
             PadBySafeArea(root, basePadding);
             root.RegisterCallback<GeometryChangedEvent>(_ => PadBySafeArea(root, basePadding));
         }
@@ -69,7 +71,6 @@ namespace CityBuilder.Client.Presentation.Ui
             root.style.paddingTop = basePadding + insets.Top;
             root.style.paddingRight = basePadding + insets.Right;
             root.style.paddingBottom = basePadding + insets.Bottom;
-            UxmlLocalizer.Apply(root);
             BookSurface.Apply(root);
         }
     }

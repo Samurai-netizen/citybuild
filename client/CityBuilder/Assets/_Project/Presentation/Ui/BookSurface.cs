@@ -105,7 +105,8 @@ namespace CityBuilder.Client.Presentation.Ui
                 || element.ClassListContains("progress") || element.ClassListContains("progress__fill")
                 || element.ClassListContains("seal") || element.ClassListContains("unity-base-slider__dragger"))
             {
-                if (element.ClassListContains("glyph") || element.ClassListContains("btn--picture") || element.ClassListContains("btn--dock"))
+                if (element.ClassListContains("glyph") || element.ClassListContains("btn--picture")
+                    || element.ClassListContains("btn--dock") || element.ClassListContains("ledger-action"))
                 {
                     _dye ??= Make(208, 64, Dye);
                     element.generateVisualContent -= Emboss;
@@ -128,7 +129,7 @@ namespace CityBuilder.Client.Presentation.Ui
             e.style.unitySliceBottom = edge;
         }
 
-        /// <summary>Draw a low-opacity grain over pictured buttons without replacing their glyphs.</summary>
+        /// <summary>Draw grain inside the control while leaving picture slots and inline catalogue actions clear.</summary>
         private static void Emboss(MeshGenerationContext context)
         {
             Rect r = context.visualElement.localBound;

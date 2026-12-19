@@ -5,6 +5,6 @@
   <Style src="Common.uss" />
   <Style src="ConnectionStatus.uss" />
   <ui:VisualElement name="connection-status-root" class="layer connection-status-root" picking-mode="Ignore">
-    <ui:Label name="connection-status" class="pill pill--dark connection-status" text="@conn.status.initial" />
+    <ui:Label name="connection-status" class="pill pill--dark connection-status" />
   </ui:VisualElement>
 </ui:UXML>
