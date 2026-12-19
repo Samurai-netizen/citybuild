@@ -176,7 +176,7 @@ namespace CityBuilder.Client.Presentation.Build
             _place.clicked += PressPlace;
             _cancel.clicked += PressCancel;
             root!.Q<Button>("placement-x").clicked += PressCancel;
-            root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
+            UiRoot.BindAndPadBySafeArea(root, BasePadding);
             _model.Changed += Refresh;
             Refresh();
         }

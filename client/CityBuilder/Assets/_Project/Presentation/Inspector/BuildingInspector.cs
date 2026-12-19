@@ -456,7 +456,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             elements.Close.clicked += PressClose;
             elements.Move.clicked += PressMove;
             elements.Demolish.clicked += PressDemolish;
-            root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
+            UiRoot.BindAndPadBySafeArea(root, BasePadding);
             Refresh();
         }
 
@@ -584,6 +584,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                 cancelAll.AddToClassList("btn--danger");
                 cancelAll.AddToClassList(QueueCancelAllClass);
                 box.Add(cancelAll);
+                BookSurface.Apply(box);
                 holder.Add(box);
             }
         }

@@ -76,6 +76,8 @@ namespace CityBuilder.Client.Presentation.Ui
             button.Add(corner);
             _entries.Add(entry);
             _list.Add(button);
+            BookSurface.Apply(button);
+            BookSurface.Apply(record);
             _host.Add(record);
             record.style.display = DisplayStyle.None;
             if (id == _selected)

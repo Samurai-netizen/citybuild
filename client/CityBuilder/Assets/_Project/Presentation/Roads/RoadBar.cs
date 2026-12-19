@@ -179,7 +179,7 @@ namespace CityBuilder.Client.Presentation.Roads
             elements.Remove.clicked += PressRemove;
             elements.Cancel.clicked += PressCancel;
             root!.Q<Button>("road-x").clicked += PressCancel;
-            root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
+            UiRoot.BindAndPadBySafeArea(root, BasePadding);
             Refresh();
         }
 

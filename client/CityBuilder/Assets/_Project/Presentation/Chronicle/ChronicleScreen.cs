@@ -303,7 +303,7 @@ namespace CityBuilder.Client.Presentation.Chronicle
             elements.Title.text = ChronicleScreenModel.TitleText;
             elements.Tracker.clicked += () => SetOpen(!IsOpen);
             elements.Close.clicked += () => SetOpen(false);
-            root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
+            UiRoot.BindAndPadBySafeArea(root, BasePadding);
             UxmlLocalizer.Apply(root);
             SetOpen(IsOpen);
             Refresh();
@@ -409,12 +409,14 @@ namespace CityBuilder.Client.Presentation.Chronicle
                 status.AddToClassList("t-small");
                 heading.Add(title);
                 heading.Add(status);
+                BookSurface.Apply(heading);
                 e.Chapters.Add(heading);
                 _chapterTitle.Add(title);
                 _chapterStatus.Add(status);
                 foreach (GoalCardModel goal in chapter.Goals)
                 {
                     GoalElements elements = MakeGoal(goal.Id);
+                    BookSurface.Apply(elements.Root);
                     e.Chapters.Add(elements.Root);
                     _goals.Add(elements);
                 }

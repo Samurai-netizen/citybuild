@@ -113,7 +113,7 @@ namespace CityBuilder.Client.Presentation.Feedback
                 return;
             }
 
-            root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
+            UiRoot.BindAndPadBySafeArea(root, BasePadding);
             _queue.Changed += Refresh;
             Refresh();
         }
@@ -148,6 +148,7 @@ namespace CityBuilder.Client.Presentation.Feedback
                 var label = new Label(toast.Text) { pickingMode = PickingMode.Ignore };
                 label.AddToClassList(ToastClass);
                 label.AddToClassList(toast.Kind == ToastKind.Error ? ErrorClass : SuccessClass);
+                BookSurface.Apply(label);
                 _list.Add(label);
             }
         }

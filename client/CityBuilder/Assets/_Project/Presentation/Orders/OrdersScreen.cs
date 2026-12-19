@@ -341,7 +341,7 @@ namespace CityBuilder.Client.Presentation.Orders
             elements.Title.text = TitleText;
             elements.Toggle.clicked += () => SetOpen(!IsOpen);
             elements.Close.clicked += () => SetOpen(false);
-            root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
+            UiRoot.BindAndPadBySafeArea(root, BasePadding);
             _ledger = new LedgerIndex(root.Q<ScrollView>("ledger-index"), elements.Scroll, elements.Row);
             UxmlLocalizer.Apply(root);
             SetOpen(IsOpen);

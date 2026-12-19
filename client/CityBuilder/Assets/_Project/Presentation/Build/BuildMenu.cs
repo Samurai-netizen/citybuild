@@ -387,7 +387,7 @@ namespace CityBuilder.Client.Presentation.Build
             {
                 rename.clicked += PressRename;
             }
-            root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
+            UiRoot.BindAndPadBySafeArea(root, BasePadding);
             for (int index = 0; index < model.Cards.Count; index++)
             {
                 BuildingTypeId typeId = model.Cards[index].TypeId;
@@ -464,6 +464,7 @@ namespace CityBuilder.Client.Presentation.Build
             root.SetEnabled(entry.CanPlace);
             DecorationId id = entry.Id;
             root.Q<Button>("card-place").clicked += () => PressDecoration(id);
+            BookSurface.Apply(clone);
             return clone;
         }
 

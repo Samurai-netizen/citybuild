@@ -375,8 +375,7 @@ namespace CityBuilder.Client.Presentation.Settings
             VisualElement? layer = root.Q<VisualElement>(RootName);
             if (layer != null)
             {
-                layer.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(layer, 8f));
-                UiRoot.PadBySafeArea(layer, 8f);
+                UiRoot.BindAndPadBySafeArea(layer, 8f);
             }
 
             var about = root.Q<Button>("about-toggle");

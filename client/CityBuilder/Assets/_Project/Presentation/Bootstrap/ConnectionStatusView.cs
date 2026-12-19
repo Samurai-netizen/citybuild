@@ -138,7 +138,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 return;
             }
 
-            element.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(element, basePadding));
+            UiRoot.BindAndPadBySafeArea(element, basePadding);
         }
 
         /// <summary>Sets the text of the label called <paramref name="labelName"/> under <paramref name="root"/>; logs an error when the layout lacks it.</summary>

@@ -258,7 +258,7 @@ namespace CityBuilder.Client.Presentation.Hud
             ShowFixedIcon(buildersIcon, UiIcons.Builders);
             ShowFixedIcon(researchIcon, UiIcons.Research);
             ShowFixedIcon(restingIcon, UiIcons.Couriers);
-            root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
+            UiRoot.BindAndPadBySafeArea(root, BasePadding);
             _model.Changed += Refresh;
             Refresh();
         }

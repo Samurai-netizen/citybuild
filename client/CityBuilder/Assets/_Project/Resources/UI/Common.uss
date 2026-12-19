@@ -4,18 +4,18 @@
   -unity-font-definition: url("Fonts/Nunito-Bold.ttf");
 
   /* Ink and paper */
-  --c-ink: rgb(39, 38, 31);
+  --c-ink: rgb(54, 32, 18);
   --c-ink-soft: rgb(92, 75, 55);
-  --c-parchment: rgb(241, 227, 194);
-  --c-card: rgb(250, 241, 216);
+  --c-parchment: rgb(239, 214, 157);
+  --c-card: rgb(248, 227, 180);
   --c-card-edge: rgb(189, 163, 116);
   --c-cream: rgb(255, 248, 224);
-  --c-wood: rgb(77, 51, 37);
+  --c-wood: rgb(101, 52, 29);
   --c-wood-shadow: rgb(40, 30, 25);
   --c-wood-light: rgb(178, 126, 66);
 
   /* Signals: gold for research and the era, green for go and working, red for stopped and short, blue for information */
-  --c-gold: rgb(236, 187, 94);
+  --c-gold: rgb(247, 197, 100);
   --c-gold-edge: rgb(184, 134, 47);
   --c-gold-line: rgb(195, 139, 55);
   --c-gold-soft: rgb(255, 243, 201);
@@ -38,13 +38,13 @@
 
   /* Over the map: the dark chips of the HUD, the toasts, the scrim behind a dialog */
   --c-hud: rgba(40, 31, 26, 0.96);
-  --c-hud-strong: rgba(32, 26, 24, 0.98);
+  --c-hud-strong: rgba(62, 33, 22, 0.98);
   --c-hud-text: rgb(255, 246, 227);
   --c-hud-caption: rgb(217, 203, 176);
   --c-hud-up: rgb(165, 222, 134);
   --c-hud-down: rgb(255, 164, 143);
   --c-hud-flat: rgb(226, 211, 181);
-  --c-hud-inner: rgb(61, 43, 33);
+  --c-hud-inner: rgb(88, 48, 30);
   --c-shade: rgba(30, 18, 8, 0.45);
   --c-white: rgb(255, 255, 255);
 
@@ -69,6 +69,9 @@
   --town-row: 28px;
   --town-inset: 44px;
   --town-note: 168px;
+  --folio-edge: 20px;
+  --folio-side: 22px;
+  --folio-wash: rgba(255, 242, 205, 0.45);
 
   /* Kit sizes (CR-0014): a screen takes its sizes from these, as it takes its colours */
   --icon-sm: 16px; /* an icon inside a line of text */
@@ -155,15 +158,12 @@
   letter-spacing: 1px;
 }
 
-/* Bound edges and horizontal rules carry the grouping. */
+/* Reserve the leather and the stacked edge outside the reading area. */
 .panel-parchment {
-  padding: var(--sp-2) var(--sp-3);
+  padding: var(--folio-edge) var(--folio-side);
   background-color: var(--c-parchment);
   border-width: 1px;
-  border-left-width: 6px;
-  border-color: var(--c-wood);
-  border-top-width: 3px;
-  border-top-color: var(--c-gold-line);
+  border-color: var(--c-wood-shadow);
 }
 .panel-parchment--alert { border-left-color: var(--c-stop); }
 .sheet { padding: var(--sp-3); background-color: var(--c-parchment); border-top-width: 3px; border-top-color: var(--c-gold-edge); }
@@ -464,8 +464,8 @@
   width: var(--dialog-width);
   max-width: 100%;
   max-height: 100%;
-  padding-bottom: var(--sp-3);
-  padding-top: var(--sp-2);
+  padding-bottom: var(--folio-edge);
+  padding-top: var(--folio-edge);
   border-width: 2px;
 }
 
@@ -506,9 +506,9 @@
   width: 39%;
   flex-grow: 0;
   flex-shrink: 0;
-  margin-right: var(--sp-3);
+  margin-right: var(--folio-edge);
   padding-right: var(--sp-2);
-  border-right-width: 1px;
+  border-right-width: 0;
   border-right-color: var(--c-card-edge);
 }
 .ledger-detail { flex-grow: 1; flex-basis: 0; min-width: 0; min-height: 0; }
@@ -557,7 +557,7 @@
 .portrait .ledger-action { margin: var(--sp-2) 0 0 0; width: 100%; }
 .portrait .ledger-detail .card__head { flex-wrap: wrap; }
 .portrait .ledger-detail .ledger-caption { flex-basis: 60%; }
-.ledger-detail .card { padding: var(--sp-2); }
+.ledger-detail .card { padding: var(--sp-2); background-color: var(--folio-wash); }
 .ledger-detail .card__head { flex-shrink: 0; }
 .ledger-detail .card__head .t-title { white-space: normal; }
 .card {
@@ -867,6 +867,18 @@
 /* Keep each exit above the scroll, including transient tools and confirmation pages. */
 .tool-heading { flex-shrink: 0; min-height: var(--touch-sm); padding-right: var(--touch); }
 .book-x { position: absolute; top: 0; right: 0; }
-.dialog > .book-x { top: var(--sp-3); right: var(--sp-3); }
+.dialog > .book-x { top: var(--folio-side); right: var(--folio-side); }
 .dialog > .dialog__title { margin-right: var(--town-inset); min-height: var(--touch); }
 .build-heading { padding-right: var(--touch); min-height: var(--touch-sm); }
+
+/* Ruled manuscript entries and page headings share a left margin. */
+.ledger-entry { background-color: var(--folio-wash); border-bottom-color: var(--c-wood-light); }
+.ledger-entry.ledger-current { background-color: var(--c-wood); border-left-color: var(--c-gold); }
+.panel-parchment .sheet-header .t-heading { font-size: var(--font-xl); }
+.portrait .panel-parchment .sheet-header .t-heading { font-size: var(--font-lg); }
+.panel-parchment .box { background-color: var(--folio-wash); }
+.panel-parchment .glyph-close { background-color: var(--c-stop); border-bottom-color: var(--c-stop-edge); }
+.panel-parchment .sheet-header { border-bottom-color: var(--c-gold-edge); }
+.action-bar.panel-parchment, .route-panel.panel-parchment, .moment-card.panel-parchment {
+  padding: var(--folio-edge) var(--folio-side);
+}

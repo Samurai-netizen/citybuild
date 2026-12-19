@@ -304,7 +304,7 @@ namespace CityBuilder.Client.Presentation.Routes
             elements.Revert.clicked += PressRevert;
             elements.Confirm.clicked += PressConfirm;
             elements.Close.clicked += PressClose;
-            root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
+            UiRoot.BindAndPadBySafeArea(root, BasePadding);
             elements.Panel.EnableInClassList(HiddenClass, !IsOpen);
             Refresh();
         }
@@ -316,6 +316,7 @@ namespace CityBuilder.Client.Presentation.Routes
             for (int index = 0; index < model.Lines.Count; index++)
             {
                 VisualElement card = MakeCard(index, model.Lines[index]);
+                BookSurface.Apply(card);
                 e.Stops.Add(card);
             }
         }

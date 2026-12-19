@@ -164,7 +164,7 @@ namespace CityBuilder.Client.Presentation.Feedback
             elements.Reenergize.clicked += PressReenergize;
             elements.NotNow.clicked += Dismiss;
             root!.Q<Button>("reenergize-x").clicked += Dismiss;
-            elements.Scrim.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(elements.Scrim, BasePadding));
+            UiRoot.BindAndPadBySafeArea(elements.Scrim, BasePadding);
             UxmlLocalizer.Apply(root);
             Refresh();
         }

@@ -208,7 +208,7 @@ namespace CityBuilder.Client.Presentation.Trips
             elements.Confirm.clicked += PressConfirm;
             elements.Cancel.clicked += PressCancel;
             root!.Q<Button>("trip-x").clicked += PressCancel;
-            root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
+            UiRoot.BindAndPadBySafeArea(root, BasePadding);
             Refresh();
         }
 

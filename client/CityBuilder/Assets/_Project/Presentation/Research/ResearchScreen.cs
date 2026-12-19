@@ -322,7 +322,7 @@ namespace CityBuilder.Client.Presentation.Research
             UiRoot.HideInDock(elements.Toggle, IsDockHidden);
             elements.Close.clicked += () => SetOpen(false);
             elements.Cancel.clicked += PressCancel;
-            root.RegisterCallback<GeometryChangedEvent>(_ => UiRoot.PadBySafeArea(root, BasePadding));
+            UiRoot.BindAndPadBySafeArea(root, BasePadding);
             _ledger = new LedgerIndex(root.Q<ScrollView>("ledger-index"), elements.Scroll, elements.Columns);
             UxmlLocalizer.Apply(root);
             SetOpen(IsOpen);
