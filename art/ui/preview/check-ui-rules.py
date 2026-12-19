@@ -235,8 +235,9 @@ if "margin-bottom: var(--dock-lift)" not in rule("Common.uss", ".portrait .actio
     fail("the portrait action bar does not sit above the dock")
 if px(root_tokens, "--dock-lift") != px(root_tokens, "--touch") + px(root_tokens, "--sp-2"):
     fail("--dock-lift is not the touch target and one gap")
-if px(portrait_tokens, "--toast-lift") <= px(root_tokens, "--toast-lift"):
-    fail("the portrait toasts do not start higher")
+if ("justify-content: flex-start" not in rule("Toasts.uss", ".toast-root")
+        or "margin-top: var(--sp-2)" not in rule("Toasts.uss", ".toast-list")):
+    fail("notices must start at the top, clear of the dock and actions")
 
 # Layout tests: every element the views look up, with its type, and the hidden classes ---------------------------------------------------
 TYPE = {"Label": "Label", "Button": "Button", "ScrollView": "ScrollView", "VisualElement": None}

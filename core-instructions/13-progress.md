@@ -5,11 +5,11 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** CR-0015-T1 · task/CR-0015-T1-town-ledger-ui · docs/build-log/2026/2026-12-19-02-CR-0015-T1.md
-- **Part / step:** A and B complete, including bilingual PlayMode renders
-- **Last completed:** M1-08 — Game feel: audio, moments, effects, life (PR #119 merged; `AR-M1-09.md` ready to send).
-- **Next step:** Run quality, review, finish the log and open the draft PR.
+- **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
+- **Task:** —
+- **Part / step:** —
+- **Last completed:** CR-0015-T1 — Town ledger UI (in review). See `docs/build-log/2026/2026-12-19-02-CR-0015-T1.md`.
+- **Next step:** After merge, mark CR-0015 and its task Done. M1-09 — Era I art into the client and the asset checker. AR-M1-09 and AR-M1-10 ready.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with

@@ -88,15 +88,12 @@
   --dock-width: 156px; /* the Build button; the Research button sits right of it */
   --dock-next: 164px; /* where the button after Build starts: the dock width and one gap */
   --dock-lift: 48px; /* the dock buttons (--touch) and one gap: what sits above the dock starts here */
-  --toast-lift: 52px; /* the toasts stack up from above the dock (--touch and a wider gap) */
 }
 
-/* Portrait (M0-59), set on each screen root by UiRoot.PadBySafeArea: the HUD is two rows (Hud.uss), so every screen under it starts lower;
-   the toasts stack up from above the build sheet and the placement bar, which sit above the dock in portrait, so a toast never covers them. */
+/* UiRoot sets portrait after safe area changes. The taller masthead and wrapped inventory need four rows. */
 .portrait {
   --hud-height: 172px;
   --settings-offset: 128px;
-  --toast-lift: 240px;
   --dock-width: 120px; /* Build, Research and Orders side by side: three widths and two gaps fit 400 less the padding (M1-05) */
   --dock-next: 128px;
 }

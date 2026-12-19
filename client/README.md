@@ -115,16 +115,10 @@ new: if your open Editor shows new `.meta` files under it, they are the committe
 ## [MANUAL] Look at the building status (M0-50)
 The tests check the values; only a person can say the status reads well. Nothing here is saved or committed. The test world is a few buildings: use the
 server of `docs/testing/LOCAL-E2E.md` and play a minute.
-1. Open the **Bootstrap** scene and press **Play**; place a Woodcutter's Hut. While it is built you see the construction site with a yellow ring that fills
-   clockwise. When it is done and has workers, a green ring fills over each cycle, and one small pale dot per worker sits under it (at most six).
-2. Set its workers to 0 with the stepper of the inspector (tap the building, press −; M0-51): an amber bubble with the workers picture
-   shows and the hut looks slightly washed out. Since CR-0008 a Sawmill first waits as a site for its 10 logs, which only walkers deliver: until
-   CR-0008-T2 brings the trip screen, send a `start-trip` from the hut (`docs/api/smoke.http`). Once it stands with workers and no logs in its own
-   store: a red bubble with the logs picture and a strike across it. Fill the hut's store to its limit (`bash server-panel/panel.sh goods set logs
-   40 <hut id>`): a blue bubble with the logs.
-3. Zoom in and out and pan: the ring, bubble and dots keep their size on the building and face the screen. Check that nothing hides behind the building in front,
-   that the dots can be told apart on a yellow roof, and that the washed-out look is slight and not dirty (`StalledTint.Mix` and `Grey` are the two numbers).
-4. Tell the AI coder "status looks right", or what looks wrong (too big, too small, too strong a tint, a bubble you cannot read). Stop Play mode without saving the scene.
+1. In **Bootstrap**, place a Woodcutter's Hut and check that a yellow strip fills from the left during construction. A green strip tracks each production cycle. Count the pale worker ticks beneath it (up to six).
+2. Set workers to zero. Check the amber worker flag and the subdued colour of the idle hut. Deliver logs to a Sawmill site. Once it is staffed and out of logs, look for the red flag with a crossed-out log. Fill the hut to capacity and check the item flag and red segmented gauge.
+3. Pan and zoom. Check that the marks face the camera, remain legible above bright roofs and clear the nearby buildings.
+4. Record any unreadable icon, obstruction or excessive tint. Exit Play mode without saving the scene.
 
 ## [MANUAL] Look at the building inspector (M0-51)
 The tests check the words and the buttons; only a person can say the panel reads well and is easy to press. Nothing here is saved or committed. Use the
@@ -210,7 +204,7 @@ with the `devtest` goods (`CR-0006-T1`), a phone-sized Game view (2400 × 1080, 
    as its main one. After pressing it the courier walks again.
 7. **Pause and the store gauge (CR-0008-T3).** A producer's menu has **Pause** (`Stops after this batch`, then the grey `Paused` bubble) and **Resume**;
    a courier station's shows `Couriers home in 0:42` until `All couriers are home`. A store above three quarters full shows the amber segmented gauge
-   with the good's icon instead of the ring (red when full). While a building's menu is open the dock's Build and Research buttons are gone.
+   with the good's icon in place of the work strip (red when full). While a building's menu is open the dock's Build and Research buttons are gone.
 8. Tell the AI coder "logistics looks decent", or what looks wrong (which screen, which size). Stop Play mode without saving the scene.
 
 ## [MANUAL] Check the town ledger (CR-0015)

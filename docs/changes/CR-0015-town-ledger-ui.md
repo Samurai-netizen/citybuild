@@ -44,17 +44,25 @@ switching. When an entry disappears, clear or replace its selection without disp
 
 ## Acceptance criteria
 
-- [ ] Review every runtime UXML template, every control built in C#, the world indicators and the kit gallery.
+- [x] Review every runtime UXML template, every control built in C#, the world indicators and the kit gallery.
   The new shared kit covers normal, focused, pressed, disabled, busy, selected, empty and error states.
-- [ ] All surfaces above use the new geometry and hierarchy. Verify a stalled producer, waiting site, busy courier
+- [x] All surfaces above use the new geometry and hierarchy. Verify a stalled producer, waiting site, busy courier
   station, locked discovery, short order, caravan and completed goal. Existing actions, reasons and confirmations remain reachable.
-- [ ] Switching menus closes the previous one. Touch targets stay at least 32 units, standard actions 40 and main
+- [x] Switching menus closes the previous one. Touch targets stay at least 32 units, standard actions 40 and main
   actions 48, with 8 between targets. Respect safe areas, one scroll axis per view and map input outside editing panels.
-- [ ] Check Unity captures in English and Russian, portrait and landscape, on 19.5:9 and 20:9 phones.
+- [x] Check Unity captures in English and Russian, portrait and landscape, on 19.5:9 and 20:9 phones.
   Exercise long names, maximum displayed counts, live timers and language changes with a menu open.
   No clipped text, overlap, missing glyphs, obscured actions or hidden final rows. Record the checks and any gaps.
-- [ ] Preserve every existing model, texture, illustration, icon, font and audio file. Preserve simulation, commands,
+- [x] Preserve every existing model, texture, illustration, icon, font and audio file. Preserve simulation, commands,
   localization coverage, sound and haptic triggers. Verify the diff and run relevant Unity tests.
+
+### Verification scope
+
+Unity 6000.3.25f1 passed 1,781 EditMode and 210 PlayMode tests. The Editor review used 112 offscreen
+renders of 14 fixture views plus eight synthetic long-name examples. The panel aspect ratios approximate
+19.5:9 and 20:9 in both orientations. PlayMode exercises language switching and the maximum inventory value.
+Some states, including queued work and expiries, have automated coverage only. The flat fixture background
+leaves roof visibility, simultaneous overlays and physical safe areas for the device review in `client/README.md`.
 
 ## Out of scope
 
@@ -88,7 +96,7 @@ Unity Editor tools outside the kit gallery, the handbook site's appearance and t
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0015-T1 | Town ledger UI | O | In progress |
+| CR-0015-T1 | Town ledger UI | O | In review |
 
 ### CR-0015-T1 — Town ledger UI [MANUAL]
 

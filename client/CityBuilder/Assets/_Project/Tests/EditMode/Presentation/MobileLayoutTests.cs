@@ -184,7 +184,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
 
         /// <summary>
         /// In portrait the action bars (placement, roads, a trip; the kit's <c>action-bar</c>, CR-0014-T2) sit above the dock instead of beside
-        /// it (they would cover the Research button), and the toasts stack up from higher than in landscape, above the build tray and the bar.
+        /// it (they would cover the Research button). Notices start at the opposite edge in both orientations.
         /// </summary>
         [Test]
         public void InPortrait_TheActionBarSitsAboveTheDock_AndTheToastsAboveIt()
@@ -193,7 +193,9 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
 
             Assert.That(Rule("Common.uss", ".portrait .action-bar"), Does.Contain("margin-bottom: var(--dock-lift)"));
             Assert.That(Pixels(rootTokens, "--dock-lift"), Is.EqualTo(Pixels(rootTokens, "--touch") + Pixels(rootTokens, "--sp-2")));
-            Assert.That(Pixels(Rule("Common.uss", ".portrait"), "--toast-lift"), Is.GreaterThan(Pixels(rootTokens, "--toast-lift")));
+            Assert.That(Rule("Toasts.uss", ".toast-root"), Does.Contain("justify-content: flex-start"));
+            Assert.That(Rule("Toasts.uss", ".toast-list"), Does.Contain("margin-top: var(--sp-2)"));
+            Assert.That(WithoutComments(Read("Toasts.uss")), Does.Not.Contain("flex-end"));
         }
 
         /// <summary>
