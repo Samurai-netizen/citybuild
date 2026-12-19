@@ -97,7 +97,8 @@ namespace CityBuilder.Client.Presentation.City
                 float t = life - Mathf.Floor(life);
                 float size = PeakScale * Mathf.Pow(Mathf.Sin(Mathf.PI * t), 0.8f) * intensity;
                 Transform puff = _puffs[i];
-                puff.localPosition = new Vector3(DriftUnits * t * (i % 2 == 0 ? 1f : -0.6f), RiseUnits * t, DriftUnits * 0.5f * t);
+                float sway = Mathf.Sin((_seconds + i * 0.7f) * 1.4f) * 0.025f * t;
+                puff.localPosition = new Vector3(DriftUnits * t * (i % 2 == 0 ? 1f : -0.6f) + sway, RiseUnits * t, DriftUnits * 0.5f * t + sway * 0.4f);
                 puff.localScale = new Vector3(size, size, size);
             }
         }

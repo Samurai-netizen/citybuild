@@ -1,0 +1,460 @@
+#nullable enable
+
+using System;
+using System.Collections.Generic;
+using CityBuilder.Client.Presentation.City;
+using CityBuilder.Simulation.Content;
+using CityBuilder.Simulation.State;
+using UnityEngine;
+using Object = UnityEngine.Object;
+using Terrain = CityBuilder.Simulation.Content.Terrain;
+
+namespace CityBuilder.Client.Presentation.Life
+{
+    /// <summary>
+    /// Renders pooled ambient townsfolk, animals (from the five accepted <c>AR-M1-08</c> FBX models with <see cref="MotionRig"/> walk cycles),
+    /// and lightweight circling birds overhead (M1-08 part C). Strictly governed by <see cref="FrameBudgetGovernor"/> and allocates nothing in
+    /// <see cref="Tick"/>.
+    /// </summary>
+    public sealed class AmbientLifeView
+    {
+        /// <summary>One pooled ambient figure instance.</summary>
+        private sealed class FigureSlot
+        {
+            /// <summary>Root GameObject placed in the scene.</summary>
+            public GameObject Root = null!;
+
+            /// <summary>Optional <see cref="MotionRig"/> for ground figures.</summary>
+            public MotionRig? Rig;
+
+            /// <summary>Optional left wing transform for procedural birds.</summary>
+            public Transform? LeftWing;
+
+            /// <summary>Optional right wing transform for procedural birds.</summary>
+            public Transform? RightWing;
+
+            /// <summary>Figure kind instantiated in this slot.</summary>
+            public AmbientFigureKind Kind;
+
+            /// <summary>Anchor position in tile coordinates.</summary>
+            public float AnchorX;
+
+            /// <summary>Anchor position in tile coordinates.</summary>
+            public float AnchorZ;
+
+            /// <summary>Current position in tile coordinates.</summary>
+            public float PosX;
+
+            /// <summary>Current position in tile coordinates.</summary>
+            public float PosZ;
+
+            /// <summary>Current wander target in tile coordinates.</summary>
+            public float TargetX;
+
+            /// <summary>Current wander target in tile coordinates.</summary>
+            public float TargetZ;
+
+            /// <summary>Remaining idle pause duration in seconds.</summary>
+            public float PauseTimer;
+
+            /// <summary>Deterministic phase/PRNG state for this slot.</summary>
+            public uint Rng;
+
+            /// <summary>Circle orbit radius in tiles for birds.</summary>
+            public float OrbitRadius;
+
+            /// <summary>Circle orbit height in world units for birds.</summary>
+            public float OrbitHeight;
+
+            /// <summary>Current orbit angle in radians for birds.</summary>
+            public float OrbitAngle;
+
+            /// <summary>Whether this slot is currently active inside the budget cap.</summary>
+            public bool Active;
+
+            /// <summary>Whether the ground figure rig is currently reset to rest pose.</summary>
+            public bool AtRest = true;
+        }
+
+        /// <summary>Life tuning configuration.</summary>
+        private readonly LifeConfig _config;
+
+        /// <summary>Grid dimensions used for bounds checking.</summary>
+        private readonly CityGrid _grid;
+
+        /// <summary>Frame-budget governor throttling active ambient figures.</summary>
+        private readonly FrameBudgetGovernor _governor;
+
+        /// <summary>Deterministic ambient figure planner.</summary>
+        private readonly AmbientPlanner _planner;
+
+        /// <summary>Root object holding all ambient figures.</summary>
+        private readonly GameObject _root;
+
+        /// <summary>Cached model prefabs indexed by <see cref="AmbientFigureKind"/>.</summary>
+        private readonly GameObject?[] _prefabs = new GameObject?[6];
+
+        /// <summary>Shared material created for procedural birds; destroyed in <see cref="Destroy"/>.</summary>
+        private readonly Material _birdMaterial;
+
+        /// <summary>Active pooled slots matching the latest plan.</summary>
+        private readonly List<FigureSlot> _slots = new List<FigureSlot>();
+
+        /// <summary>Last city shown, for water avoidance during wandering.</summary>
+        private CityState? _city;
+
+        /// <summary>Last content shown, for terrain/open-land avoidance during wandering.</summary>
+        private GameContent? _content;
+
+        /// <summary>Last applied cap from <see cref="FrameBudgetGovernor"/>.</summary>
+        private int _appliedCap = -1;
+
+        /// <summary>Total elapsed animation time in seconds.</summary>
+        private float _time;
+
+        /// <summary>Whether <see cref="Destroy"/> has run.</summary>
+        private bool _destroyed;
+
+        /// <summary>Creates the ambient life view under <paramref name="parent"/>.</summary>
+        /// <param name="grid">City grid dimensions.</param>
+        /// <param name="parent">Parent transform hosting the <c>AmbientLife</c> root.</param>
+        /// <param name="config">Optional life configuration.</param>
+        public AmbientLifeView(CityGrid grid, Transform parent, LifeConfig? config = null)
+        {
+            _grid = grid ?? throw new ArgumentNullException(nameof(grid));
+            if (parent == null)
+            {
+                throw new ArgumentNullException(nameof(parent));
+            }
+
+            _config = config ?? LifeConfig.Default;
+            _governor = new FrameBudgetGovernor(_config);
+            _planner = new AmbientPlanner(_config);
+
+            _root = new GameObject("AmbientLife");
+            _root.transform.SetParent(parent, false);
+            _birdMaterial = PlaceholderArt.CreateMaterial(new Color(0.28f, 0.25f, 0.22f));
+
+            for (int i = 0; i < 5; i++)
+            {
+                AmbientFigureKind kind = (AmbientFigureKind)i;
+                string? path = AmbientModelPaths.For(kind);
+                if (path != null)
+                {
+                    _prefabs[i] = Resources.Load<GameObject>(path);
+                }
+            }
+        }
+
+        /// <summary>Current effective ambient cap from the frame-budget governor.</summary>
+        public int CurrentCap => _governor.CurrentCap;
+
+        /// <summary>Updates ambient placements from the latest city snapshot.</summary>
+        /// <param name="city">Displayed city state (read-only).</param>
+        /// <param name="content">Game content carrying map/open-land rules.</param>
+        public void Show(CityState city, GameContent? content)
+        {
+            if (_destroyed)
+            {
+                return;
+            }
+
+            _city = city;
+            _content = content;
+            IReadOnlyList<AmbientPlacement> plan = _planner.Plan(city, content, _grid.Width, _grid.Height, _governor.CurrentCap);
+            RebuildSlots(plan);
+            _appliedCap = _governor.CurrentCap;
+        }
+
+        /// <summary>Advances all active ambient figures and updates the frame-budget governor. Allocates nothing.</summary>
+        /// <param name="deltaSeconds">Frame duration in seconds.</param>
+        public void Tick(float deltaSeconds)
+        {
+            if (_destroyed || deltaSeconds <= 0f)
+            {
+                return;
+            }
+
+            _time += deltaSeconds;
+            _governor.RecordFrame(deltaSeconds);
+            int cap = _governor.CurrentCap;
+            if (cap != _appliedCap)
+            {
+                _appliedCap = cap;
+                ApplyCap(cap);
+            }
+
+            for (int i = 0; i < _slots.Count; i++)
+            {
+                FigureSlot slot = _slots[i];
+                if (!slot.Active)
+                {
+                    continue;
+                }
+
+                if (slot.Kind == AmbientFigureKind.Bird)
+                {
+                    TickBird(slot, deltaSeconds);
+                }
+                else
+                {
+                    TickGroundFigure(slot, deltaSeconds);
+                }
+            }
+        }
+
+        /// <summary>Destroys all ambient GameObjects and shared procedural materials. Safe to call twice.</summary>
+        public void Destroy()
+        {
+            if (_destroyed)
+            {
+                return;
+            }
+
+            _destroyed = true;
+            _slots.Clear();
+            PlaceholderArt.Destroy(_root);
+            PlaceholderArt.Destroy(_birdMaterial);
+        }
+
+        /// <summary>Rebuilds the pooled slot list when the city layout updates.</summary>
+        private void RebuildSlots(IReadOnlyList<AmbientPlacement> plan)
+        {
+            for (int i = 0; i < _slots.Count; i++)
+            {
+                PlaceholderArt.Destroy(_slots[i].Root);
+            }
+
+            _slots.Clear();
+            for (int i = 0; i < plan.Count; i++)
+            {
+                AmbientPlacement p = plan[i];
+                FigureSlot slot = CreateSlot(p, i);
+                _slots.Add(slot);
+            }
+        }
+
+        /// <summary>Instantiates one ambient figure slot from a model prefab or procedural bird.</summary>
+        private FigureSlot CreateSlot(AmbientPlacement p, int index)
+        {
+            uint rng = (uint)(p.Seed ^ (index * 7919) ^ 0x51A7F3Du);
+            if (rng == 0u)
+            {
+                rng = 1u;
+            }
+
+            var slot = new FigureSlot
+            {
+                Kind = p.Kind,
+                AnchorX = p.AnchorX,
+                AnchorZ = p.AnchorZ,
+                PosX = p.AnchorX,
+                PosZ = p.AnchorZ,
+                TargetX = p.AnchorX,
+                TargetZ = p.AnchorZ,
+                PauseTimer = NextUnit(ref rng) * 2.5f,
+                Rng = rng,
+                OrbitRadius = 2.5f + NextUnit(ref rng) * 3.0f,
+                OrbitHeight = 3.2f + NextUnit(ref rng) * 1.1f,
+                OrbitAngle = NextUnit(ref rng) * Mathf.PI * 2f,
+                Active = true,
+            };
+
+            var root = new GameObject("Ambient_" + p.Kind + "_" + index);
+            root.transform.SetParent(_root.transform, false);
+            slot.Root = root;
+
+            if (p.Kind == AmbientFigureKind.Bird)
+            {
+                slot.LeftWing = CreateWing("WingL", root.transform, -0.09f, -1f);
+                slot.RightWing = CreateWing("WingR", root.transform, 0.09f, 1f);
+                root.transform.localPosition = new Vector3(
+                    (p.AnchorX + Mathf.Cos(slot.OrbitAngle) * slot.OrbitRadius) * CityGrid.TileSize,
+                    slot.OrbitHeight,
+                    (p.AnchorZ + Mathf.Sin(slot.OrbitAngle) * slot.OrbitRadius) * CityGrid.TileSize);
+            }
+            else
+            {
+                GameObject? prefab = _prefabs[(int)p.Kind];
+                if (prefab != null)
+                {
+                    GameObject body = Object.Instantiate(prefab, root.transform, false);
+                    body.name = "Body";
+                    slot.Rig = MotionRig.Find(body.transform);
+                }
+                else
+                {
+                    GameObject fallback = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                    PlaceholderArt.Destroy(fallback.GetComponent<Collider>());
+                    fallback.name = "Body";
+                    fallback.transform.SetParent(root.transform, false);
+                    fallback.transform.localScale = new Vector3(0.08f, 0.08f, 0.08f);
+                    fallback.transform.localPosition = new Vector3(0f, 0.08f, 0f);
+                }
+
+                root.transform.localPosition = new Vector3(p.AnchorX * CityGrid.TileSize, 0f, p.AnchorZ * CityGrid.TileSize);
+            }
+
+            return slot;
+        }
+
+        /// <summary>Builds one flat flapping wing quad for a procedural bird.</summary>
+        private Transform CreateWing(string name, Transform parent, float offsetX, float side)
+        {
+            GameObject wing = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            PlaceholderArt.Destroy(wing.GetComponent<Collider>());
+            wing.name = name;
+            wing.transform.SetParent(parent, false);
+            wing.transform.localScale = new Vector3(0.18f, 0.015f, 0.07f);
+            wing.transform.localPosition = new Vector3(offsetX, 0f, 0f);
+            wing.transform.localRotation = Quaternion.Euler(0f, side * -15f, 0f);
+            wing.GetComponent<Renderer>().sharedMaterial = _birdMaterial;
+            return wing.transform;
+        }
+
+        /// <summary>Activates at most <paramref name="cap"/> pooled slots without destroying or allocating anything.</summary>
+        private void ApplyCap(int cap)
+        {
+            int limit = Math.Min(Math.Max(0, cap), _config.MaxAmbientFigures);
+            for (int i = 0; i < _slots.Count; i++)
+            {
+                bool shouldBeActive = i < limit;
+                FigureSlot slot = _slots[i];
+                if (slot.Active != shouldBeActive)
+                {
+                    slot.Active = shouldBeActive;
+                    slot.Root.SetActive(shouldBeActive);
+                }
+            }
+        }
+
+        /// <summary>Advances one circling bird overhead.</summary>
+        private void TickBird(FigureSlot slot, float deltaSeconds)
+        {
+            float angularSpeed = _config.BirdSpeedTilesPerSec / Math.Max(1f, slot.OrbitRadius);
+            slot.OrbitAngle += angularSpeed * deltaSeconds;
+
+            float x = slot.AnchorX + Mathf.Cos(slot.OrbitAngle) * slot.OrbitRadius;
+            float z = slot.AnchorZ + Mathf.Sin(slot.OrbitAngle) * slot.OrbitRadius;
+            float bob = Mathf.Sin(_time * 1.4f + slot.OrbitAngle) * 0.08f;
+
+            float dx = -Mathf.Sin(slot.OrbitAngle);
+            float dz = Mathf.Cos(slot.OrbitAngle);
+            slot.Root.transform.localPosition = new Vector3(x * CityGrid.TileSize, slot.OrbitHeight + bob, z * CityGrid.TileSize);
+            slot.Root.transform.localRotation = Quaternion.Euler(0f, Mathf.Atan2(dx, dz) * Mathf.Rad2Deg, 0f);
+
+            float flap = Mathf.Sin(_time * 7.5f + slot.OrbitAngle * 2f) * 28f;
+            if (slot.LeftWing != null)
+            {
+                slot.LeftWing.localRotation = Quaternion.Euler(0f, 15f, flap);
+            }
+
+            if (slot.RightWing != null)
+            {
+                slot.RightWing.localRotation = Quaternion.Euler(0f, -15f, -flap);
+            }
+        }
+
+        /// <summary>Advances one wandering ground figure (villager or animal) and drives its <see cref="MotionRig"/>.</summary>
+        private void TickGroundFigure(FigureSlot slot, float deltaSeconds)
+        {
+            if (slot.PauseTimer > 0f)
+            {
+                slot.PauseTimer -= deltaSeconds;
+                if (!slot.AtRest)
+                {
+                    slot.AtRest = true;
+                    slot.Rig?.Rest();
+                }
+
+                if (slot.PauseTimer <= 0f)
+                {
+                    PickNextTarget(slot);
+                }
+
+                return;
+            }
+
+            float dx = slot.TargetX - slot.PosX;
+            float dz = slot.TargetZ - slot.PosZ;
+            float distSq = dx * dx + dz * dz;
+            if (distSq < 0.0025f)
+            {
+                slot.PauseTimer = 1.2f + NextUnit(ref slot.Rng) * 3.0f;
+                return;
+            }
+
+            float dist = Mathf.Sqrt(distSq);
+            bool isVillager = slot.Kind == AmbientFigureKind.Villager || slot.Kind == AmbientFigureKind.VillagerB;
+            float speed = isVillager ? _config.VillagerSpeedTilesPerSec : _config.AnimalSpeedTilesPerSec;
+            float step = Math.Min(dist, speed * deltaSeconds);
+
+            slot.PosX += (dx / dist) * step;
+            slot.PosZ += (dz / dist) * step;
+            slot.AtRest = false;
+
+            Transform t = slot.Root.transform;
+            t.localPosition = new Vector3(slot.PosX * CityGrid.TileSize, 0f, slot.PosZ * CityGrid.TileSize);
+            // Ambient FBX models face Unity -Z.
+            t.localRotation = Quaternion.Euler(0f, Mathf.Atan2(-dx, -dz) * Mathf.Rad2Deg, 0f);
+            slot.Rig?.Advance(deltaSeconds, 1f);
+        }
+
+        /// <summary>Selects a nearby open non-water wander target around the figure's anchor.</summary>
+        private void PickNextTarget(FigureSlot slot)
+        {
+            float radius = _config.WanderRadiusTiles;
+            for (int attempt = 0; attempt < 6; attempt++)
+            {
+                float angle = NextUnit(ref slot.Rng) * Mathf.PI * 2f;
+                float dist = (0.35f + 0.65f * NextUnit(ref slot.Rng)) * radius;
+                float cx = slot.AnchorX + Mathf.Cos(angle) * dist;
+                float cz = slot.AnchorZ + Mathf.Sin(angle) * dist;
+                int tx = Mathf.FloorToInt(cx);
+                int ty = Mathf.FloorToInt(cz);
+                if (IsWalkable(tx, ty))
+                {
+                    slot.TargetX = cx;
+                    slot.TargetZ = cz;
+                    return;
+                }
+            }
+
+            slot.TargetX = slot.AnchorX;
+            slot.TargetZ = slot.AnchorZ;
+        }
+
+        /// <summary>Returns true when (<paramref name="x"/>, <paramref name="y"/>) is inside the grid, open, and not water.</summary>
+        private bool IsWalkable(int x, int y)
+        {
+            if (x < 0 || y < 0 || x >= _grid.Width || y >= _grid.Height)
+            {
+                return false;
+            }
+
+            if (_city != null && _content != null)
+            {
+                if (!CityQueries.IsLandOpen(_city, _content, x, y))
+                {
+                    return false;
+                }
+
+                if (_content.Map != null && _content.Map.TerrainAt(x, y) == Terrain.Water)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>Deterministic xorshift32 unit float in [0, 1).</summary>
+        private static float NextUnit(ref uint state)
+        {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            return (state & 0x00FFFFFFu) / 16777216f;
+        }
+    }
+}

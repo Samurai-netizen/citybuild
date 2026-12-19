@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using CityBuilder.Client.Net;
+using CityBuilder.Client.Presentation.Life;
 using CityBuilder.Client.Presentation.Moments;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.Map;
@@ -55,6 +56,18 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>Short rise animation controller for newly finished buildings (M1-08 part B).</summary>
         private readonly ConstructionRiseMotion _riseMotion = new ConstructionRiseMotion();
 
+        /// <summary>Directional sun light created in <c>Awake</c> and driven by <see cref="_dayNight"/>.</summary>
+        private Light? _sun;
+
+        /// <summary>Device-time day/night light cycle controller (M1-08 part C).</summary>
+        private DayNightLightCycle? _dayNight;
+
+        /// <summary>Ambient villagers, animals, and birds view (M1-08 part C).</summary>
+        private AmbientLifeView? _ambientLife;
+
+        /// <summary>Subtle water shimmer and drifting leaf breeze view (M1-08 part C).</summary>
+        private WaterAndBreezeLifeView? _waterAndBreeze;
+
         /// <summary>The clock of the last city shown, used for the walkers when <see cref="DisplayNow"/> is not set.</summary>
         private long _shownClock;
 
@@ -97,6 +110,9 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The walkers on the map; null until <see cref="ShowCity"/> got the content.</summary>
         public CityWalkers? Walkers => _walkers;
 
+        /// <summary>The directional sun light; created in <c>Awake</c>.</summary>
+        public Light? Sun => _sun;
+
         /// <summary>Unity calls it once, right after the component is created: it makes the camera and the light.</summary>
         private void Awake()
         {
@@ -115,6 +131,8 @@ namespace CityBuilder.Client.Presentation.City
             var sun = lightObject.AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.shadows = LightShadows.None;
+            _sun = sun;
+            _dayNight = new DayNightLightCycle(_sun);
         }
 
         /// <summary>How many completed research the camera limits were last made for; -1 before the first city of a grid (M1-03).</summary>
@@ -136,6 +154,8 @@ namespace CityBuilder.Client.Presentation.City
             _caravan?.Destroy();
             _walkers?.Destroy();
             _walkers = null;
+            _ambientLife?.Destroy();
+            _waterAndBreeze?.Destroy();
             _fx?.Destroy();
             _fx = new BillboardFxPool(transform, MomentConfig.Default.FxPoolSize);
             _riseMotion.Clear();
@@ -148,6 +168,8 @@ namespace CityBuilder.Client.Presentation.City
             _decorations = new DecorationViews(grid, transform);
             _ghosts = new PlacementGhosts(grid, transform);
             _caravan = new CaravanMarker(grid, transform);
+            _ambientLife = new AmbientLifeView(grid, transform);
+            _waterAndBreeze = new WaterAndBreezeLifeView(grid, transform);
             Rig = new CityCameraRig(Camera, grid, Selection);
             _input = new CityInputReader(Rig, Screen.dpi, position => IsPointerOverUi != null && IsPointerOverUi(position));
         }
@@ -167,6 +189,8 @@ namespace CityBuilder.Client.Presentation.City
             }
 
             _walkers?.Show(city);
+            _ambientLife?.Show(city, content);
+            _waterAndBreeze?.Show(city, content);
             if (content != null && city.CompletedResearch.Count != _limitsResearchCount)
             {
                 FollowOpenLand(city, content);
@@ -270,6 +294,9 @@ namespace CityBuilder.Client.Presentation.City
             _mist?.Tick(Time.deltaTime);
             _riseMotion.Tick(Time.deltaTime);
             _fx?.Tick(Time.deltaTime, Camera != null ? Camera.transform : null);
+            _ambientLife?.Tick(Time.deltaTime);
+            _waterAndBreeze?.Tick(Time.deltaTime, _fx);
+            _dayNight?.Tick(Time.deltaTime);
         }
 
         /// <summary>Unity calls it when the object is destroyed: the ground takes its listener off the selection, and the buildings' and ghosts' materials go.</summary>
@@ -282,6 +309,8 @@ namespace CityBuilder.Client.Presentation.City
             _ghosts?.Destroy();
             _caravan?.Destroy();
             _walkers?.Destroy();
+            _ambientLife?.Destroy();
+            _waterAndBreeze?.Destroy();
             _fx?.Destroy();
             _riseMotion.Clear();
         }

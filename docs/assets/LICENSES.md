@@ -167,5 +167,10 @@
 | `Resources/Audio/sfx_windmill_creak.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio_v2.zip`) | 2026-12-19 | Owner-provided project asset |
 | `Resources/Audio/sfx_worker_assign.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio_v2.zip`) | 2026-12-19 | Owner-provided project asset |
 | `Resources/Audio/sfx_worker_remove.wav` | AR-M1-08 via BATCH-02 | Owner-delivered Era I audio pack (`Era_I_Unity_Audio_v2.zip`) | 2026-12-19 | Owner-provided project asset |
+| `Art/Resources/Models/common/villager.fbx` | AR-M1-08 | OpenAI Codex (GPT-6), Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/common/villager_b.fbx` | AR-M1-08 | OpenAI Codex (GPT-6), Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/common/hen.fbx` | AR-M1-08 | OpenAI Codex (GPT-6), Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/common/goat.fbx` | AR-M1-08 | OpenAI Codex (GPT-6), Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output; uses the existing project palette |
+| `Art/Resources/Models/common/dog.fbx` | AR-M1-08 | OpenAI Codex (GPT-6), Blender 4.3.2 | 2026-11-23 | OpenAI account terms for generated output; uses the existing project palette |
 
 Paths are under `client/CityBuilder/Assets/_Project/`.
