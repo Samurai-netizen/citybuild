@@ -7,9 +7,9 @@
 ## Resume point
 - **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** M1-09 — Era I art into the client and the asset checker (`task/M1-09-era1-art-asset-checker`)
-- **Part / step:** Part A (asset checker) — starting red tests
+- **Part / step:** Part A done (asset checker green); starting Part B (integrate AR-M1-04 & AR-M1-09 art)
 - **Last completed:** M1-08 — Game feel: audio, moments, effects, life (PR #119 merged).
-- **Next step:** Write `scripts/dev/test-check-assets.sh` (red), then implement `scripts/dev/check-assets.sh`.
+- **Next step:** Inspect client art loaders/tests, write failing Part B scan & motion/fill/load tests, then copy and wire AR-M1-04 and AR-M1-09 assets.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
