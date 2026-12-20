@@ -228,6 +228,18 @@ namespace CityBuilder.Client.Presentation.Settings
         /// <summary>The construction notification toggle button.</summary>
         private Button? _notifyConstruction;
 
+        /// <summary>The courier rest notification toggle button (M1-11).</summary>
+        private Button? _notifyCouriers;
+
+        /// <summary>The storage full notification toggle button (M1-11).</summary>
+        private Button? _notifyStorage;
+
+        /// <summary>The quiet hours toggle button (M1-11).</summary>
+        private Button? _quietHours;
+
+        /// <summary>The quiet hours range label (M1-11).</summary>
+        private Label? _quietHoursRange;
+
         /// <summary>The privacy policy link button.</summary>
         private Button? _privacy;
 
@@ -354,6 +366,13 @@ namespace CityBuilder.Client.Presentation.Settings
             UpdateToggle(_notifyOrders, _model.NotifyOrders);
             UpdateToggle(_notifyResearch, _model.NotifyResearch);
             UpdateToggle(_notifyConstruction, _model.NotifyConstruction);
+            UpdateToggle(_notifyCouriers, _model.NotifyCouriers);
+            UpdateToggle(_notifyStorage, _model.NotifyStorage);
+            UpdateToggle(_quietHours, _model.QuietHoursEnabled);
+            if (_quietHoursRange != null)
+            {
+                _quietHoursRange.text = Loc.Format("settings.quiet_hours_range", _model.QuietStartHour, _model.QuietEndHour);
+            }
             if (_tutorialSkip != null)
             {
                 _tutorialSkip.text = Loc.Get(_model.TutorialSkipped ? "settings.tutorial_skipped" : "settings.skip_tutorial");
@@ -424,6 +443,10 @@ namespace CityBuilder.Client.Presentation.Settings
             _notifyOrders = root.Q<Button>(NotifyOrdersName);
             _notifyResearch = root.Q<Button>(NotifyResearchName);
             _notifyConstruction = root.Q<Button>(NotifyConstructionName);
+            _notifyCouriers = root.Q<Button>(NotifyCouriersName);
+            _notifyStorage = root.Q<Button>(NotifyStorageName);
+            _quietHours = root.Q<Button>(QuietHoursName);
+            _quietHoursRange = root.Q<Label>(QuietHoursRangeName);
             _tutorialSkip = root.Q<Button>(TutorialSkipName);
             _privacy = root.Q<Button>(PrivacyName);
             _support = root.Q<Button>(SupportName);
@@ -504,6 +527,21 @@ namespace CityBuilder.Client.Presentation.Settings
             if (_notifyConstruction != null)
             {
                 _notifyConstruction.clicked += () => _model.SetNotifyConstruction(!_model.NotifyConstruction);
+            }
+
+            if (_notifyCouriers != null)
+            {
+                _notifyCouriers.clicked += () => _model.SetNotifyCouriers(!_model.NotifyCouriers);
+            }
+
+            if (_notifyStorage != null)
+            {
+                _notifyStorage.clicked += () => _model.SetNotifyStorage(!_model.NotifyStorage);
+            }
+
+            if (_quietHours != null)
+            {
+                _quietHours.clicked += () => _model.SetQuietHoursEnabled(!_model.QuietHoursEnabled);
             }
 
             if (_tutorialSkip != null)

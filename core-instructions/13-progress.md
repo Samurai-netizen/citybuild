@@ -7,9 +7,9 @@
 ## Resume point
 - **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** M1-11 — Notifications and return hooks (`task/M1-11-notifications`, log: `docs/build-log/2026/2026-12-20-01-M1-11.md`)
-- **Part / step:** Part B (Platform) in progress — `com.unity.mobile.notifications` approved; implementing Android adapter, coordinator, tap routing, and Settings UI.
-- **Last completed:** M1-10 — Tutorial and the first session (#123 merged); M1-11 Part A (Planner, 27/27 affected EditMode + 46/46 Repository tests green).
-- **Next step:** After owner approves `com.unity.mobile.notifications` (G-Dependency, decision 8), start Part B (Platform: Android adapter, pause/resume scheduling, tap routing, Settings UI toggles).
+- **Part / step:** Part B (Platform) done and checkpointed; starting Part C (HUD "next" strip).
+- **Last completed:** M1-10 — Tutorial and the first session (#123 merged); M1-11 Parts A & B (36/36 affected EditMode + 46/46 Repository tests green).
+- **Next step:** Part C (HUD "next" strip) — EditMode tests first, wire into `HudModel`/`HudView`/`Hud.uxml`/`GameRoot`, then finish task.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
