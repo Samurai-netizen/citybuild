@@ -67,6 +67,65 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Life
             Assert.That(hasBird, Is.True, "Expected overhead birds.");
         }
 
+        /// <summary>Track actual flights through repeated city updates on both normal and tiny maps.</summary>
+        [TestCase(18, 14)]
+        [TestCase(3, 2)]
+        public void BirdsVisitOuterQuartersWithoutLeavingMapOrJumping(int width, int height)
+        {
+            var host = new GameObject("FlightTest");
+            var view = new AmbientLifeView(new CityGrid(width, height), host.transform);
+            try
+            {
+                var city = MakeCity(new Building[0]);
+                view.Show(city, null);
+                var birds = new List<Transform>();
+                foreach (Transform child in host.transform.Find("AmbientLife"))
+                {
+                    if (child.name.StartsWith("Ambient_Bird_"))
+                    {
+                        birds.Add(child);
+                    }
+                }
+
+                Assert.That(birds.Count, Is.EqualTo(4));
+                Vector3[] previous = birds.ConvertAll(b => b.localPosition).ToArray();
+                int corners = 0;
+                float longestStep = 0f;
+                float margin = 1f;
+                for (int frame = 0; frame < 90 * 30; frame++)
+                {
+                    if (frame % 30 == 0)
+                    {
+                        view.Show(city, null);
+                    }
+
+                    view.Tick(1f / 30f);
+                    for (int i = 0; i < birds.Count; i++)
+                    {
+                        Vector3 point = birds[i].localPosition;
+                        longestStep = Mathf.Max(longestStep, Vector3.Distance(previous[i], point));
+                        previous[i] = point;
+                        float x = point.x / (width * CityGrid.TileSize);
+                        float z = point.z / (height * CityGrid.TileSize);
+                        margin = Mathf.Min(margin, Mathf.Min(x, 1f - x), Mathf.Min(z, 1f - z));
+                        if (Mathf.Abs(x - 0.5f) > 0.25f && Mathf.Abs(z - 0.5f) > 0.25f)
+                        {
+                            corners |= 1 << ((x > 0.5f ? 1 : 0) + (z > 0.5f ? 2 : 0));
+                        }
+                    }
+                }
+
+                Assert.That(margin, Is.GreaterThanOrEqualTo(0f));
+                Assert.That(longestStep, Is.LessThan(0.08f));
+                Assert.That(corners, Is.EqualTo(15), "Each corner should see a flyover.");
+            }
+            finally
+            {
+                view.Destroy();
+                Object.DestroyImmediate(host);
+            }
+        }
+
         /// <summary>Total planned figures never exceed effectiveCap or MaxAmbientFigures even in a large city.</summary>
         [Test]
         public void LargeCity_StrictlyRespectsEffectiveCapAndConfigMax()
