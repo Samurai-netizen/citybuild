@@ -57,7 +57,7 @@ namespace CityBuilder.Client.Presentation.City
                 {
                     mesh = mesh,
                     transform = Matrix4x4.TRS(new Vector3(px, 0.035f, pz), Quaternion.Euler(0, seed % 360, 0),
-                        new Vector3(1.48f, height / mesh.bounds.size.y, 1.28f)),
+                        new Vector3(1.65f, height / mesh.bounds.size.y, 1.50f)),
                 });
             }
 
@@ -85,8 +85,10 @@ namespace CityBuilder.Client.Presentation.City
                 var patch = new GameObject("Billows");
                 patch.transform.SetParent(_root.transform, false);
                 patch.transform.localPosition = new Vector3(x + (i % nx + 0.5f) * width / nx, 0f, z + (i / nx + 0.5f) * length / nz);
-                patch.transform.localScale = new Vector3(width / (nx * Side), 1f, length / (nz * Side));
-                patch.transform.localRotation = Quaternion.Euler(0, 180 * (GroundVariants.Hash((int)x + i, (int)z) & 1), 0);
+                uint turn = GroundVariants.Hash((int)x + i, (int)z) & 3;
+                float sx = width / (nx * Side), sz = length / (nz * Side);
+                patch.transform.localScale = turn % 2 == 0 ? new Vector3(sx, 1f, sz) : new Vector3(sz, 1f, sx);
+                patch.transform.localRotation = Quaternion.Euler(0, 90 * turn, 0);
                 patch.AddComponent<MeshFilter>().sharedMesh = _patch;
                 patch.AddComponent<MeshRenderer>().sharedMaterial = clouds;
             }

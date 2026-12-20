@@ -374,7 +374,7 @@ namespace CityBuilder.Client.Presentation.City
         {
             GameObject? bank = Resources.Load<GameObject>("Models/common/cloud_bank_1");
             return bank == null ? PlaceholderArt.CreateMaterial(PuffTint)
-                : new Material(bank.GetComponentInChildren<Renderer>().sharedMaterial) { color = new Color(0.78f, 0.85f, 0.91f) };
+                : new Material(bank.GetComponentInChildren<Renderer>().sharedMaterial) { color = new Color(0.68f, 0.75f, 0.84f) };
         }
 
         /// <summary>Adds one model (or its placeholder box) under a mist tile at a spot and a turn about the vertical axis.</summary>
