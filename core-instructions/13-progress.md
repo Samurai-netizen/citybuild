@@ -5,9 +5,9 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** —
-- **Part / step:** —
+- **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
+- **Task:** CR-0018-T1 (task/CR-0018-proposal, PR #127)
+- **Part / step:** A. Cloud assets, cover and reveal. B. Placement privacy and verification.
 - **Last completed:** M1-10 — Tutorial and the first session, in review on #123. See `docs/build-log/2026/2026-12-19-06-M1-10.md`. #122 merged.
 - **Next step:** After #123 merges (and `[MANUAL]` playtest in `docs/testing/FIRST-SESSION-PLAYTEST.md`), mark M1-10 Done. Next milestone task: M1-11 — Notifications and return hooks.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
