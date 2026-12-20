@@ -42,7 +42,7 @@ It never decides outcomes.
 | `CityBuilder.Simulation` | `shared/Simulation/Runtime` (local package, `noEngineReferences: true`) | — |
 | `CityBuilder.Client.Core` | `Assets/_Project/Core` | Simulation |
 | `CityBuilder.Client.Net` | `Assets/_Project/Net` | Core, Simulation, Newtonsoft |
-| `CityBuilder.Client.Presentation` | `Assets/_Project/Presentation` | Core, Net, Simulation, Input System (UI Toolkit is an engine module: no entry) |
+| `CityBuilder.Client.Presentation` | `Assets/_Project/Presentation` | Core, Net, Simulation, Input System, `Unity.Notifications.Android` (decision 058). UI Toolkit is an engine module and needs no reference. |
 | `CityBuilder.Client.Editor` | `Assets/_Project/Editor` (Editor only; the art's import, CR-0005-T2) | — |
 | `CityBuilder.Client.Tests.EditMode` / `.PlayMode` | `Assets/_Project/Tests/…` | as needed |
 

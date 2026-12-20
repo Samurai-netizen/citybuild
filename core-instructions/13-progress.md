@@ -9,7 +9,7 @@
 - **Task:** none (M1-11 in review on `task/M1-11-notifications`)
 - **Part / step:** —
 - **Last completed:** M1-11 — Notifications and return hooks (in review; 79/79 affected EditMode + 46/46 Repository tests green)
-- **Next step:** Owner review & `[MANUAL]` phone check of M1-11 PR; next task on board: M1-12 — Guest accounts, recovery, deletion.
+- **Next step:** Owner review & `[MANUAL]` phone check of M1-11 PR #125; next task on board: M1-12 — Guest accounts, recovery, deletion.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
