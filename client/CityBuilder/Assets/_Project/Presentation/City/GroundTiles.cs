@@ -240,13 +240,13 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The object that holds every tile and marker.</summary>
         public GameObject Root { get; }
 
-        /// <summary>Disable the whole terrain model, including tall trees and rocks, until the survey begins to lift.</summary>
+        /// <summary>Only the translucent fringe and surveyed ground may show their terrain meshes.</summary>
         public void ShowOpenLand(MistView mist)
         {
             for (int i = 0; i < _tileObjects.Length; i++)
             {
                 var tile = new GridCoordinate(i % _grid.Width, i / _grid.Width);
-                _tileObjects[i].SetActive(!mist.HasMistAt(tile));
+                _tileObjects[i].SetActive(!mist.HasMistAt(tile) || mist.IsEdgeAt(tile));
             }
 
             Root.SetActive(true);

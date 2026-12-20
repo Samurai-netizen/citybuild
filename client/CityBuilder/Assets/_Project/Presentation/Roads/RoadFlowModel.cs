@@ -600,7 +600,7 @@ namespace CityBuilder.Client.Presentation.Roads
         }
 
         /// <summary>
-        /// What the picked tiles cost to build, as the server prices them: a water tile the bridge's cost (M1-03), every other tile a level-1
+        /// What the picked tiles cost to build, with unexplored terrain priced uniformly: a surveyed water tile the bridge's cost (M1-03), every other tile a level-1
         /// road's.
         /// </summary>
         /// <returns>The coins.</returns>
@@ -611,7 +611,8 @@ namespace CityBuilder.Client.Presentation.Roads
             for (int i = 0; i < _tiles.Count; i++)
             {
                 GridCoordinate tile = _tiles[i];
-                bool water = _grid.Contains(tile) && _content.Bridge != null && _content.TerrainAt(tile.X, tile.Y) == Terrain.Water;
+                bool water = _grid.Contains(tile) && _content.Bridge != null && _city != null
+                    && CityQueries.IsLandOpen(_city, _content, tile.X, tile.Y) && _content.TerrainAt(tile.X, tile.Y) == Terrain.Water;
                 total = checked(total + (water ? CoinsOf(_content.Bridge!.Cost) : road));
             }
 
@@ -619,8 +620,8 @@ namespace CityBuilder.Client.Presentation.Roads
         }
 
         /// <summary>
-        /// The refusal reason for <c>place-roads</c> in <see cref="RoadRules.PlaceRoads"/> order, or empty when allowed: the connection, a
-        /// tile past the map, forest or rock, closed land, water without bridges (M1-03), an occupied tile, the coins.
+        /// The local refusal reason for <c>place-roads</c>, or empty when allowed: the connection, a
+        /// tile past the map, closed land, forest or rock, water without bridges (M1-03), an occupied tile, the coins.
         /// </summary>
         private string PlaceRefusalReason()
         {
@@ -638,7 +639,16 @@ namespace CityBuilder.Client.Presentation.Roads
                 }
             }
 
-            // The map's checks (M1-03), each over the whole line before the next, as the server runs them.
+            // Survey status takes priority so a route cannot identify hidden trees or rocks.
+            for (int i = 0; i < _tiles.Count; i++)
+            {
+                GridCoordinate tile = _tiles[i];
+                if (!CityQueries.IsLandOpen(_city!, _content, tile.X, tile.Y))
+                {
+                    return Loc.Format("roads.reason.at_tile", LandClosedReason, tile.ToString());
+                }
+            }
+
             for (int i = 0; i < _tiles.Count; i++)
             {
                 GridCoordinate tile = _tiles[i];
@@ -646,15 +656,6 @@ namespace CityBuilder.Client.Presentation.Roads
                 if (terrain == Terrain.Forest || terrain == Terrain.Rock)
                 {
                     return Loc.Format("roads.reason.at_tile", TerrainBlockedReason, tile.ToString());
-                }
-            }
-
-            for (int i = 0; i < _tiles.Count; i++)
-            {
-                GridCoordinate tile = _tiles[i];
-                if (!CityQueries.IsLandOpen(_city!, _content, tile.X, tile.Y))
-                {
-                    return Loc.Format("roads.reason.at_tile", LandClosedReason, tile.ToString());
                 }
             }
 

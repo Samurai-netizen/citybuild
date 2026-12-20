@@ -10,7 +10,7 @@ using Object = UnityEngine.Object;
 namespace CityBuilder.Client.Presentation.City
 {
     /// <summary>
-    /// Opaque cloud banks over undiscovered land. Survey stakes and low banks trace the frontier.
+    /// Cloud banks over undiscovered land. Survey stakes and a translucent fringe trace the frontier.
     /// The hidden terrain stays independent of moving wisps. Only a change to the open mask starts a reveal.
     /// </summary>
     public sealed class MistView
@@ -48,8 +48,8 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>Elapsed display time. Ordinary city updates leave it alone.</summary>
         private double _time;
 
-        /// <summary>The placeholder materials, made when first needed and destroyed with the view: the puff, the stake.</summary>
-        private readonly Material?[] _materials = new Material?[3];
+        /// <summary>Shared floor, fallback stake, model tint and translucent fringe materials.</summary>
+        private readonly Material?[] _materials = new Material?[4];
 
         /// <summary>Which tiles were open at the last <see cref="Show"/>, row by row; null before the first.</summary>
         private bool[]? _open;
@@ -150,6 +150,7 @@ namespace CityBuilder.Client.Presentation.City
                 {
                     _revealing.RemoveAt(i);
                     Transform tile = _tiles[index]!.transform;
+                    tile.GetChild(0).gameObject.SetActive(true);
                     tile.localScale = Vector3.one;
                     tile.localPosition = _grid.ToWorldCenter(new GridCoordinate(index % _grid.Width, index / _grid.Width));
                 }
@@ -226,7 +227,7 @@ namespace CityBuilder.Client.Presentation.City
                 float phase = (float)((_time * (0.25 + 0.025 * part.Phase) + part.Phase) % (2 * Math.PI));
                 float swell = Mathf.Sin(phase);
                 part.Bank!.localScale = new Vector3(part.Scale.x, part.Scale.y * (1f + 0.085f * swell), part.Scale.z);
-                part.Wisp.localPosition = new Vector3(0.36f * Mathf.Cos(phase), 0.62f * part.Scale.y + 0.07f * swell, 0.47f + 0.12f * swell);
+                part.Wisp.localPosition = new Vector3(0.36f * Mathf.Cos(phase), 0.34f + 0.045f * swell, 0.39f + 0.12f * swell);
             }
         }
 
@@ -236,8 +237,14 @@ namespace CityBuilder.Client.Presentation.City
             for (int i = _revealing.Count - 1; i >= 0; i--)
             {
                 (int index, float seconds, float delay) = _revealing[i];
-                seconds += deltaSeconds;
                 GameObject? tile = _tiles[index];
+                // Disperse the cloud alone, without lifting a square of its ground veil into the air.
+                if (tile != null && seconds <= delay && seconds + deltaSeconds > delay)
+                {
+                    tile.transform.GetChild(0).gameObject.SetActive(false);
+                }
+
+                seconds += deltaSeconds;
                 if (tile == null || seconds >= RevealSeconds)
                 {
                     PlaceholderArt.Destroy(tile);
@@ -285,31 +292,40 @@ namespace CityBuilder.Client.Presentation.City
             var tile = new GameObject("Mist " + new GridCoordinate(x, y));
             tile.transform.SetParent(Root.transform, false);
             tile.transform.localPosition = _grid.ToWorldCenter(new GridCoordinate(x, y));
+            // The first child stays on the ground during the reveal.
             var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
             floor.name = "Cloud floor";
             PlaceholderArt.Destroy(floor.GetComponent<Collider>());
             floor.transform.SetParent(tile.transform, false);
             floor.transform.localScale = new Vector3(CityGrid.TileSize, 0.08f, CityGrid.TileSize);
-            floor.GetComponent<Renderer>().sharedMaterial = _materials[PuffSlot] ??= PlaceholderArt.CreateMaterial(PuffTint);
+            floor.GetComponent<Renderer>().sharedMaterial = edge
+                ? (_materials[FringeSlot] ??= PlaceholderArt.CreateTranslucentMaterial(PuffTint, 0.26f))
+                : (_materials[PuffSlot] ??= PlaceholderArt.CreateMaterial(PuffTint));
 
             uint hash = GroundVariants.Hash(x, y);
             string family = edge ? "edge" : "bank";
             string path = $"Models/common/cloud_{family}_{1 + hash % 6}";
-            float height = (edge ? 0.77f : 0.42f + depth * 0.15f) + ((hash >> 12) & 15u) * 0.025f;
-            float width = edge ? 1f : 1.08f + ((hash >> 9) & 7u) * 0.06f;
-            Transform bank = AddPart(tile.transform, "Bank", path, Vector3.up * 0.035f, hash % 359, PuffSlot);
-            bank.localScale = new Vector3(width, height, edge ? 1f : 1.13f);
+            // The six interior silhouettes are wider and overlap. Normalise all crests to the same low range.
+            float width = edge ? 0.44f + ((hash >> 9) & 7u) * 0.036f : Mathf.Min(1.48f, 0.88f + depth * 0.135f);
+            float offset = edge ? 0.17f : 0.06f;
+            Vector3 spot = new Vector3(((hash >> 4) % 3 - 1f) * offset, 0.035f, ((hash >> 7) % 3 - 1f) * offset);
+            Transform bank = AddPart(tile.transform, "Bank", path, spot, hash % 359, PuffSlot);
+            float height = 0.275f + ((hash >> 12) & 15u) * 0.006f;
+            float importedHeight = bank.GetComponentInChildren<Renderer>().bounds.size.y;
+            bank.localScale = Vector3.Scale(bank.localScale, new Vector3(width, height / importedHeight, width * 0.94f));
             _motion[index] = default;
             if (edge)
             {
                 float dx = IsOpen(x + 1, y) ? 1f : IsOpen(x - 1, y) ? -1f : 0f;
                 float dz = IsOpen(x, y + 1) ? 1f : IsOpen(x, y - 1) ? -1f : 0f;
-                AddPart(tile.transform, StakeName, GroundLooks.SurveyStakePath, new Vector3(dx * 0.43f, 0.20f, dz * 0.43f), 0f, StakeSlot);
+                AddPart(tile.transform, StakeName, GroundLooks.SurveyStakePath, new Vector3(dx * 0.43f, 0.07f, dz * 0.43f), 0f, StakeSlot);
             }
-            else if ((hash & 3u) == 0)
+
+            if ((hash & 3u) == 0)
             {
                 string wispPath = $"Models/common/cloud_wisp_{1 + ((hash >> 6) & 3u)}";
                 Transform wisp = AddPart(tile.transform, "Wisp", wispPath, Vector3.zero, hash % 45, PuffSlot);
+                wisp.localScale *= edge ? 0.58f : 0.94f;
                 _motion[index] = (bank, wisp, bank.localScale, (hash >> 16) * 0.000096f);
             }
 
@@ -325,6 +341,9 @@ namespace CityBuilder.Client.Presentation.City
 
         /// <summary>One shared tint keeps sunlit white crests below clipping without changing the town palette.</summary>
         private const int BankSlot = 2;
+
+        /// <summary>The translucent ground veil on the first row only.</summary>
+        private const int FringeSlot = 3;
 
         /// <summary>Adds one model (or its placeholder box) under a mist tile at a spot and a turn about the vertical axis.</summary>
         private Transform AddPart(Transform tile, string name, string path, Vector3 spot, float turn, int placeholderSlot)
