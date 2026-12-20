@@ -26,7 +26,7 @@ public sealed class RefreshSessionTests
     public async Task ExecuteAsync_ValidToken_RotatesWithinSameFamily()
     {
         var harness = new GuestAuthTests.AuthHarness(_clock);
-        GuestAuthResult initial = await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken);
+        GuestAuthResult initial = (await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken))!;
         _clock.Advance(TimeSpan.FromDays(5));
 
         RefreshSessionResult rotated = await harness.RefreshSession.ExecuteAsync(
@@ -53,7 +53,7 @@ public sealed class RefreshSessionTests
     public async Task Security_ExecuteAsync_ReusedRotatedToken_RevokesEntireFamily()
     {
         var harness = new GuestAuthTests.AuthHarness(_clock);
-        GuestAuthResult initial = await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken);
+        GuestAuthResult initial = (await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken))!;
         RefreshSessionResult rotated = await harness.RefreshSession.ExecuteAsync(
             initial.RefreshToken, _refreshLifetime, TestContext.Current.CancellationToken);
         Assert.True(rotated.IsSuccess);
@@ -79,7 +79,7 @@ public sealed class RefreshSessionTests
     public async Task ExecuteAsync_ExpiredToken_FailsWithExpired()
     {
         var harness = new GuestAuthTests.AuthHarness(_clock);
-        GuestAuthResult initial = await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken);
+        GuestAuthResult initial = (await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken))!;
         _clock.Advance(_refreshLifetime);
 
         RefreshSessionResult result = await harness.RefreshSession.ExecuteAsync(

@@ -52,7 +52,7 @@ public sealed class RecoveryAndDeletionTests
     public async Task IssueRecoveryCode_StoresHashedOnlyAndReplacesPrevious()
     {
         var harness = new GuestAuthTests.AuthHarness(_clock);
-        GuestAuthResult guest = await harness.GuestAuth.ExecuteAsync(_oldSecret, _refreshLifetime, TestContext.Current.CancellationToken);
+        GuestAuthResult guest = (await harness.GuestAuth.ExecuteAsync(_oldSecret, _refreshLifetime, TestContext.Current.CancellationToken))!;
         var issue = new IssueRecoveryCode(harness.Players, harness.UnitOfWork);
 
         string? code1 = await issue.ExecuteAsync(guest.PlayerId, TestContext.Current.CancellationToken);
@@ -74,7 +74,7 @@ public sealed class RecoveryAndDeletionTests
     public async Task RecoverAccount_ValidCode_TransfersInstallSecretConsumesCodeAndRevokesOldSessions()
     {
         var harness = new GuestAuthTests.AuthHarness(_clock);
-        GuestAuthResult guest = await harness.GuestAuth.ExecuteAsync(_oldSecret, _refreshLifetime, TestContext.Current.CancellationToken);
+        GuestAuthResult guest = (await harness.GuestAuth.ExecuteAsync(_oldSecret, _refreshLifetime, TestContext.Current.CancellationToken))!;
         var issue = new IssueRecoveryCode(harness.Players, harness.UnitOfWork);
         string code = (await issue.ExecuteAsync(guest.PlayerId, TestContext.Current.CancellationToken))!;
 
@@ -109,7 +109,7 @@ public sealed class RecoveryAndDeletionTests
     public async Task DeleteAccount_MarksPendingRevokesSessionsAndPurgesAfterGracePeriod()
     {
         var harness = new GuestAuthTests.AuthHarness(_clock);
-        GuestAuthResult guest = await harness.GuestAuth.ExecuteAsync(_oldSecret, _refreshLifetime, TestContext.Current.CancellationToken);
+        GuestAuthResult guest = (await harness.GuestAuth.ExecuteAsync(_oldSecret, _refreshLifetime, TestContext.Current.CancellationToken))!;
         var delete = new DeleteAccount(harness.Players, harness.RefreshTokens, harness.UnitOfWork, _clock);
         var purge = new PurgeDeletedAccounts(harness.Players, _clock);
 

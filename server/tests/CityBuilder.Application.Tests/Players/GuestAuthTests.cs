@@ -59,7 +59,7 @@ public sealed class GuestAuthTests
     {
         var harness = new AuthHarness(_clock);
 
-        GuestAuthResult result = await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken);
+        GuestAuthResult result = (await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken))!;
 
         Assert.True(result.IsNewPlayer);
         Assert.NotEqual(Guid.Empty, result.PlayerId);
@@ -85,9 +85,9 @@ public sealed class GuestAuthTests
     public async Task ExecuteAsync_ExistingInstallSecret_ReturnsSamePlayerAndIssuesNewRefreshToken()
     {
         var harness = new AuthHarness(_clock);
-        GuestAuthResult first = await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken);
+        GuestAuthResult first = (await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken))!;
 
-        GuestAuthResult second = await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken);
+        GuestAuthResult second = (await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken))!;
 
         Assert.False(second.IsNewPlayer);
         Assert.Equal(first.PlayerId, second.PlayerId);
@@ -112,7 +112,7 @@ public sealed class GuestAuthTests
             harness.Players.Stored.Add(Player.CreateGuest(winnerId, hash));
         };
 
-        GuestAuthResult result = await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken);
+        GuestAuthResult result = (await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken))!;
 
         Assert.False(result.IsNewPlayer);
         Assert.Equal(winnerId, result.PlayerId);
