@@ -115,6 +115,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
             typeof(CityWorld).GetMethod("Awake", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(world, null);
             world.ShowGrid(new CityGrid(18, 14), _content.Map);
             world.ShowCity(BuildMenuTestData.StartCity(), _content);
+            world.ShowCity(BuildMenuTestData.StartCity(), _content);
             world.ShowCity(BuildMenuTestData.City(800, 0, 0, new[] { "open_fields" }, 0), _content);
             Transform tiles = world.Ground!.Root.transform;
             Assert.That(tiles.Find("Tile (1, 5)").gameObject.activeSelf, Is.True, "A glimpse through the fringe");
@@ -143,6 +144,31 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
 
             Assert.That(fringe.Find("Bank").GetComponentInChildren<Renderer>().bounds.size.x, Is.LessThan(1f));
             Assert.That(deep.Find("Bank").GetComponentInChildren<Renderer>().bounds.size.x, Is.GreaterThan(1f));
+        }
+
+        /// <summary>Placement colours cannot disclose site validity under the patchy veil.</summary>
+        [Test]
+        public void CloudFringeKeepsItsGroundColourUnderPlacementHints()
+        {
+            var grid = new CityGrid(18, 14);
+            var ground = new GroundTiles(grid, new TileSelection(grid), _parent.transform, _content.Map);
+            try
+            {
+                ground.ShowOpenLand(_mist);
+                Renderer fringe = ground.Root.transform.Find("Tile (13, 5)").GetComponentInChildren<Renderer>();
+                Material original = fringe.sharedMaterial;
+                var hints = new TileHint[18 * 14];
+                hints[5 * 18 + 13] = TileHint.Blocked;
+                ground.ShowHints(hints);
+                Assert.That(fringe.sharedMaterial, Is.SameAs(original));
+                _mist.Show(BuildMenuTestData.City(800, 0, 0, new[] { "open_fields" }, 0), _content);
+                ground.ShowOpenLand(_mist);
+                Assert.That(fringe.sharedMaterial, Is.Not.SameAs(original));
+            }
+            finally
+            {
+                ground.Destroy();
+            }
         }
 
         /// <summary>Every tile of areas B and C has mist, no tile of area A has: 18 × 14 tiles, 110 of them open.</summary>
