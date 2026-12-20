@@ -5,12 +5,12 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** none
-- **Part / step:** —
-- **Last completed:** M1-12 — Guest accounts, recovery, deletion, in review on `task/M1-12-guest-accounts` (PR #128). See `docs/build-log/2026/2026-12-20-01-M1-12.md`. (#124 M1-08a, #125 M1-11, #126 CR-0017, #127 CR-0018/CR-0019 merged.)
-- **Next step:** After M1-12 PR #128 merges, mark M1-12 Done. Next milestone task: M1-13 — Hosting and operations.
-- **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
+- **State:** AWAITING OWNER <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
+- **Task:** M1-13 — Hosting and operations (`task/M1-13-hosting-and-operations`, log `docs/build-log/2026/2026-12-20-04-M1-13.md`)
+- **Part / step:** Part A (Plan) — awaiting owner approval
+- **Last completed:** M1-12 — Guest accounts, recovery, deletion (PR #128 merged). See `docs/build-log/2026/2026-12-20-01-M1-12.md`.
+- **Next step:** Record owner approval and answers to Part A decisions (provider, budget, domain, deploy method, G-Dependency), then begin Part B (Image and deploy, tests first).
+- **Open questions for the owner:** 14 rows in `docs/owner-queue.md` + M1-13 Part A plan approval (hosting provider, budget, domain, deploy pipeline, alerts).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
   `git update-index --skip-worktree` in the owner's clone (undo: `--no-skip-worktree`). The untracked `docs/assets/ready-assets/` (asset
