@@ -27,8 +27,8 @@ public sealed class CharterHttpTests(PostgresServer server) : PostgresTest(serve
     /// <summary>The player's display name; logging in again with it finds the same player.</summary>
     private const string _name = "charter";
 
-    /// <summary>How long the player uses one login before it logs in again: well inside the token's 12 hours.</summary>
-    private const long _loginSeconds = 6 * 3600;
+    /// <summary>How long the player uses one login before it logs in again: well inside the token's 15-minute default lifetime.</summary>
+    private const long _loginSeconds = 10 * 60;
 
     /// <summary>
     /// The player sends the script over HTTP: each act answers 200; at the end the stored city equals the engine's, the Town Charter and
