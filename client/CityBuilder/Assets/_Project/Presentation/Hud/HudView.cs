@@ -83,6 +83,9 @@ namespace CityBuilder.Client.Presentation.Hud
         /// <summary>The name of the town's name label (M1-06).</summary>
         public const string TownName = "hud-town";
 
+        /// <summary>The name of the passive "next" event strip label (M1-11 part C).</summary>
+        public const string NextEventName = "hud-next";
+
         /// <summary>The name of the connection indicator's dot.</summary>
         public const string ConnectionDotName = "hud-connection-dot";
 
@@ -163,6 +166,9 @@ namespace CityBuilder.Client.Presentation.Hud
 
         /// <summary>The town's name label (M1-06); null when the layout lacks it.</summary>
         private Label? _town;
+
+        /// <summary>The passive "next" upcoming event strip label (M1-11 part C); null when the layout lacks it.</summary>
+        private Label? _nextEvent;
 
         /// <summary>The model the screen shows (<c>09</c> HUD); null before <see cref="Create"/>.</summary>
         public HudModel? Model => _model;
@@ -245,6 +251,7 @@ namespace CityBuilder.Client.Presentation.Hud
             _researchName = root?.Q<Label>(ResearchNameName);
             _researchTime = root?.Q<Label>(ResearchTimeName);
             _town = root?.Q<Label>(TownName);
+            _nextEvent = root?.Q<Label>(NextEventName);
             if (_model == null || root == null || _chipList == null || _workers == null || _builders == null || _researchProgress == null
                 || _researchName == null || _researchTime == null
                 || workersIcon == null || buildersIcon == null || researchIcon == null || _resting == null || _restingBox == null || restingIcon == null)
@@ -307,6 +314,12 @@ namespace CityBuilder.Client.Presentation.Hud
             {
                 _town.text = _model.TownName;
                 UiKit.SetShown(_town, _model.TownName.Length > 0);
+            }
+
+            if (_nextEvent != null)
+            {
+                _nextEvent.text = _model.NextEventText;
+                UiKit.SetShown(_nextEvent, _model.NextEventText.Length > 0);
             }
         }
 

@@ -44,7 +44,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
 
             foreach (string name in new[]
             {
-                HudView.WorkersName, HudView.BuildersName, HudView.ResearchNameName, HudView.ResearchTimeName,
+                HudView.WorkersName, HudView.BuildersName, HudView.ResearchNameName, HudView.ResearchTimeName, HudView.NextEventName,
             })
             {
                 Assert.That(root.Q<Label>(name), Is.Not.Null, name);

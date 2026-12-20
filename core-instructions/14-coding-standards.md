@@ -79,7 +79,7 @@ OpenAPI file for DocTools; M0-61, decision 052), `Microsoft.EntityFrameworkCore.
 `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk`, `Microsoft.AspNetCore.Mvc.Testing`,
 `Testcontainers.PostgreSql`, `Microsoft.Extensions.TimeProvider.Testing`, `coverlet.collector`, `Microsoft.CodeAnalysis.CSharp` (the parser
 of the documentation checks in `CityBuilder.Repository.Tests`, CR-0003).
-Unity: `com.unity.nuget.newtonsoft-json`, `com.unity.inputsystem`, `com.unity.test-framework`, built-in UI Toolkit and the built-in modules
+Unity: `com.unity.nuget.newtonsoft-json`, `com.unity.inputsystem`, `com.unity.test-framework`, `com.unity.mobile.notifications` (`2.5.0`, M1-11, decision 058), built-in UI Toolkit and the built-in modules
 `com.unity.modules.unitywebrequest` and `com.unity.modules.audio` (M1-08, decision 056). A package that arrives without anyone asking for it (a new project, the Hub, the Editor, Package Manager) is not approved by that (decision 025).
 Handbook site (`website/`, Node.js 20 or newer): `@docusaurus/core`, `@docusaurus/preset-classic`, `@docusaurus/theme-mermaid`, `prism-react-renderer`,
 `react`, `react-dom`, `@easyops-cn/docusaurus-search-local` (CR-0002), each pinned exactly in `website/package.json` and locked by `package-lock.json`.

@@ -12,12 +12,14 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 ## Entries
 <!-- entries: newest first -->
 - [BL-20261220-01 · M1-12 · Guest accounts, recovery, deletion](2026/2026-12-20-01-M1-12.md) — Done
+- [BL-20261220-01 · M1-11 · Notifications and return hooks](2026/2026-12-20-01-M1-11.md) — Done
 - [BL-20261219-06 · M1-10 · Tutorial and the first session](2026/2026-12-19-06-M1-10.md) — Done
 - [BL-20261219-05 · CR-0016-T2 · One inventory row and PT Serif](2026/2026-12-19-05-CR-0016-T2.md) — Done
 - [BL-20261219-03 · CR-0016-T1 · Town book and compact HUD](2026/2026-12-19-03-CR-0016-T1.md) — Done
 - [BL-20261219-02 · CR-0015-T1 · Town ledger UI](2026/2026-12-19-02-CR-0015-T1.md) — Done
 - [BL-20261219-02 · M1-09 · Era I art into the client and the asset checker](2026/2026-12-19-02-M1-09.md) — Done
 - [BL-20261219-01 · M1-08 · Game feel: audio, animation, effects, life](2026/2026-12-19-01-M1-08.md) — Done
+  - [BL-20261220-01 · M1-08a · Continuous town animation](2026/2026-12-20-01-M1-08a.md) — Done
 - [BL-20261218-01 · M1-07 · Russian localization, UI skin, settings](2026/2026-12-18-01-M1-07.md) — Done
 - [BL-20261207-03 · M1-06 · Town management: name, move, demolish, decorations, cancel research](2026/2026-12-07-03-M1-06.md) — Done
 - [BL-20261207-02 · CR-0014-T2 · Every screen onto the UI kit](2026/2026-12-07-02-CR-0014-T2.md) — Done
