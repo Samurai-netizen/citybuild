@@ -215,4 +215,6 @@ Those two are **not** tests: both need a second scene asset that a test can load
 - Tutorial and first session (M1-10): `Presentation/Tutorial/` (`TutorialGuideModel`, `TutorialOverlay`, `FirstRunFlowModel`, `FirstRunOverlay`, `NotificationPromptModel` + `INotificationPermissionPrompt`), `Presentation/Inspector/StallExplainerModel`, `Presentation/Ui/EmptyStates`, `SettingsModel.TutorialSkipped`, and `WelcomeBackPanel`'s advisor header are covered by EditMode unit and layout tests; the 15-minute `[MANUAL]` playtest with three first-time players (`docs/testing/FIRST-SESSION-PLAYTEST.md`) remains for the owner.
 - Notifications (M1-11): planner, coordinator, payload routing, HUD "next" strip, and Settings layout are covered by EditMode tests; the `[MANUAL]` physical-phone check (Android 13 permission dialog, 2-minute scheduled delivery with `DevTimeScale`, quiet hours, and tap routing) remains for the owner.
 
-Last updated: CR-0019-T1
+- `Presentation/Account/` (M1-12): `AccountModel` (pure-C# view-model for one-time recovery code display, fresh-install town restore, and delete with localized typed confirmation `УДАЛИТЬ` / `DELETE`), `AccountSectionView`, and `StartupFlow` silent guest login constructor.
+
+Last updated: M1-12

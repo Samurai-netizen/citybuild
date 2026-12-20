@@ -154,11 +154,13 @@ public sealed class HttpEndToEndTests(PostgresServer server) : PostgresTest(serv
         Assert.Equal(stored, await StoredAsync(restarted, player.PlayerId));
     }
 
-    /// <summary>The tests' server with the loop's frozen content; it shares the factory's clock and database.</summary>
+    /// <summary>The tests' server with the loop's frozen content and a 12-hour token lifetime (valid for the 6-hour play session, expired after the 30-hour absence); it shares the factory's clock and database.</summary>
     /// <param name="factory">The server on the test's database.</param>
     /// <returns>The server; the caller disposes it.</returns>
     private static WebApplicationFactory<Program> WithLoopContent(PostgresApiFactory factory) =>
-        factory.WithWebHostBuilder(host => host.UseSetting("Content:FilePath", EraOneLoop.ContentPath));
+        factory.WithWebHostBuilder(host => host
+            .UseSetting("Content:FilePath", EraOneLoop.ContentPath)
+            .UseSetting("Auth:TokenLifetimeMinutes", "720"));
 
     /// <summary>
     /// Plays the whole script over HTTP: the clock moves to each step's time; at <see cref="EraOneLoop.ReturnTime"/> the old token is tried

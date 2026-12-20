@@ -6,10 +6,10 @@
 
 ## Resume point
 - **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** —
+- **Task:** none
 - **Part / step:** —
-- **Last completed:** CR-0019-T1 — Wider map and drifting frontier, in review with CR-0018 on #127. See `docs/build-log/2026/2026-12-21-02-CR-0019-T1.md`. (#124 M1-08a, #125 M1-11, #126 CR-0017 merged.)
-- **Next step:** Check cloud motion on a phone. Mark CR-0018 and CR-0019 Done after merge. Next milestone task is M1-12 — Guest accounts, recovery, deletion (PR #128).
+- **Last completed:** M1-12 — Guest accounts, recovery, deletion, in review on `task/M1-12-guest-accounts` (PR #128). See `docs/build-log/2026/2026-12-20-01-M1-12.md`. (#124 M1-08a, #125 M1-11, #126 CR-0017, #127 CR-0018/CR-0019 merged.)
+- **Next step:** After M1-12 PR #128 merges, mark M1-12 Done. Next milestone task: M1-13 — Hosting and operations.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with

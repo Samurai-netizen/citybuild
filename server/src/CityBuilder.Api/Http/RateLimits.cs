@@ -37,6 +37,7 @@ public static class RateLimits
         }
 
         options.ValidateOnStart();
+        services.AddSingleton<DeviceRateLimiter>();
         services.AddRateLimiter(_ => { });
         services.AddOptions<RateLimiterOptions>().Configure<IOptions<RateLimitOptions>>((limiter, limits) =>
         {
@@ -76,6 +77,12 @@ public static class RateLimits
         ("City", all => all.City),
         ("Content", all => all.Content),
         ("DevLogin", all => all.DevLogin),
+        ("GuestAuth", all => all.GuestAuth),
+        ("GuestAuthPerDevice", all => all.GuestAuthPerDevice),
+        ("Refresh", all => all.Refresh),
+        ("RefreshPerDevice", all => all.RefreshPerDevice),
+        ("Recover", all => all.Recover),
+        ("Account", all => all.Account),
     ];
 
     /// <summary>Whether a limit and its window are in range.</summary>
@@ -93,7 +100,11 @@ public static class RateLimits
             LimiterFor(RateLimitClass.Commands, limits.Commands.Sustained, PlayerKey),
             LimiterFor(RateLimitClass.City, limits.City, PlayerKey),
             LimiterFor(RateLimitClass.Content, limits.Content, PlayerKey),
-            LimiterFor(RateLimitClass.DevLogin, limits.DevLogin, AddressKey));
+            LimiterFor(RateLimitClass.DevLogin, limits.DevLogin, AddressKey),
+            LimiterFor(RateLimitClass.GuestAuth, limits.GuestAuth, AddressKey),
+            LimiterFor(RateLimitClass.Refresh, limits.Refresh, AddressKey),
+            LimiterFor(RateLimitClass.Recover, limits.Recover, AddressKey),
+            LimiterFor(RateLimitClass.Account, limits.Account, PlayerKey));
 
     /// <summary>A limiter that counts the requests of one class, each partition (player or address) in its own fixed window.</summary>
     /// <param name="limitClass">The class it applies to.</param>

@@ -32,7 +32,10 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>Receives the first snapshot.</summary>
         private readonly ClientCityStore _store;
 
-        /// <summary>Creates the flow.</summary>
+        /// <summary>Optional guest auth service (M1-12); when set, silent guest login is used instead of dev login.</summary>
+        private readonly GuestAuthService? _guestAuth;
+
+        /// <summary>Creates the flow using development login.</summary>
         /// <param name="auth">The auth service over <paramref name="api"/>.</param>
         /// <param name="content">The content service over <paramref name="api"/>.</param>
         /// <param name="api">The client; the city is fetched with it.</param>
@@ -47,13 +50,28 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _store = store;
         }
 
+        /// <summary>Creates the flow using silent guest authentication (M1-12 Part C).</summary>
+        /// <param name="guestAuth">The guest auth service over <paramref name="api"/>.</param>
+        /// <param name="content">The content service over <paramref name="api"/>.</param>
+        /// <param name="api">The client; the city is fetched with it.</param>
+        /// <param name="store">Receives the first snapshot.</param>
+        public StartupFlow(GuestAuthService guestAuth, ContentService content, ApiClient api, ClientCityStore store)
+        {
+            _guestAuth = guestAuth;
+            _auth = null!;
+            _content = content;
+            _api = api;
+            _displayName = string.Empty;
+            _store = store;
+        }
+
         /// <summary>Runs login, content and city in that order and stops at the first step that fails.</summary>
         /// <param name="cancellationToken">Cancels the requests; the call then throws (the app is closing).</param>
         /// <returns>How it ended; never throws for a server or network problem.</returns>
         /// <exception cref="System.OperationCanceledException">The token was cancelled.</exception>
         public async Task<StartupOutcome> RunAsync(CancellationToken cancellationToken)
         {
-            bool restored = _auth.TryRestore(_displayName);
+            bool restored = _guestAuth == null && _auth.TryRestore(_displayName);
             if (!restored)
             {
                 StartupOutcome? loginFailure = await LoginAsync(cancellationToken);
@@ -111,9 +129,15 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             return StartupOutcome.Connected(content.Content!, content.TimeScale, city.Value!);
         }
 
-        /// <summary>Logs in; returns the failed outcome, or null when logged in.</summary>
+        /// <summary>Logs in (silently as guest when <see cref="_guestAuth"/> is configured, otherwise dev login); returns the failed outcome, or null when logged in.</summary>
         private async Task<StartupOutcome?> LoginAsync(CancellationToken cancellationToken)
         {
+            if (_guestAuth != null)
+            {
+                AuthState guestState = await _guestAuth.EnsureSignedInAsync(cancellationToken);
+                return guestState == AuthState.LoggedIn ? null : StartupOutcome.Failed(_guestAuth.LastError!);
+            }
+
             AuthState state = await _auth.LoginAsync(_displayName, cancellationToken);
             return state == AuthState.LoggedIn ? null : StartupOutcome.Failed(_auth.LastError!);
         }

@@ -53,7 +53,7 @@ public sealed class DevLoginDatabaseTests(PostgresServer server) : PostgresTest(
         CityState expected = CityFactory.CreateStarterCity(ContentOf(Factory));
 
         Assert.Equal((playerId, "dev1"), (player.Id, player.DevName));
-        Assert.Equal(PostgresApiFactory.Start.AddHours(12), login.ExpiresAtUtc);
+        Assert.Equal(PostgresApiFactory.Start.AddMinutes(15), login.ExpiresAtUtc);
         Assert.Equal(
             (playerId, (short)expected.Era, 0L, PostgresApiFactory.Start.ToUnixTimeSeconds(), 1L, ContentOf(Factory).ContentVersion),
             (city.PlayerId, city.Era, city.ClockSeconds, city.LastSettledUnix, city.StateVersion, city.ContentVersion));

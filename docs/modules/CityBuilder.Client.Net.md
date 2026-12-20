@@ -147,4 +147,6 @@ captured from the real server, and the round-trip test. A new error code: add it
   matching builds.
 - The real transport was walked against a running server once (M0-37 build log); it is not in CI (Unity tests are not).
 
-Last updated: M1-07
+- Guest auth & account lifecycle (M1-12): `Dtos/GuestAuthDtos.cs`, `IGuestCredentialStore` / `LocalFileGuestCredentialStore` (AES-256-CBC + HMAC-SHA256 device-bound file under `Application.persistentDataPath`), `GuestAuthService` (silent first registration, sliding refresh rotation, recovery, deletion), and `ApiClient` methods for `/auth/guest`, `/auth/refresh`, `/auth/recover`, `/account/recovery-code`, and `/account/delete`.
+
+Last updated: M1-12

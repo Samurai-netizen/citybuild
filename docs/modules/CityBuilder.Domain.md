@@ -40,4 +40,6 @@ Run: `dotnet test server/CityBuilder.slnx --filter "Category!=Integration"`.
 ## Known limitations
 - The settlement record lives in Application (`Cities/Settlement`, M0-23), because only the settle use case builds and reads it.
 
-Last updated: M1-06
+- `Players/RefreshToken.cs` (M1-12): immutable refresh token entity (`FamilyId`, SHA-256 `TokenHash`, `ExpiresAt`, `RevokedAt`, `ReplacedById`); `Player` extended with nullable `DevName`, `InstallSecretHash`, recovery code fields, and deletion timestamps.
+
+Last updated: M1-12

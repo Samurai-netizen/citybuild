@@ -27,11 +27,13 @@ internal static class GoldenScenario1Http
     /// </summary>
     public static string ContentPath { get; } = Path.Combine(AppContext.BaseDirectory, "Fixtures", "content-golden-v2.json");
 
-    /// <summary>The test's server with the frozen content in place of the real one; it shares the factory's clock and database.</summary>
+    /// <summary>The test's server with the frozen content in place of the real one and a 12-hour token lifetime for multi-hour golden scripts; it shares the factory's clock and database.</summary>
     /// <param name="factory">The test's server on its database.</param>
     /// <returns>The server; the caller disposes it.</returns>
     public static WebApplicationFactory<Program> WithGoldenContent(PostgresApiFactory factory) =>
-        factory.WithWebHostBuilder(host => host.UseSetting("Content:FilePath", ContentPath));
+        factory.WithWebHostBuilder(host => host
+            .UseSetting("Content:FilePath", ContentPath)
+            .UseSetting("Auth:TokenLifetimeMinutes", "720"));
 
     /// <summary>Sends the script's commands due at <paramref name="time"/> for the player, over HTTP.</summary>
     /// <param name="player">The player.</param>

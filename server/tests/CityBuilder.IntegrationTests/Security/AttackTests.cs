@@ -199,11 +199,13 @@ public sealed class AttackTests(PostgresServer server) : PostgresTest(server)
         ("cancel-delivery", """{"requestId":"{0}","stationId":6,"slot":1,"lineId":null}"""),
     ];
 
-    /// <summary>The server with the suite's frozen content.</summary>
+    /// <summary>The server with the suite's frozen content and a 12-hour token lifetime so the multi-minute setup and replay run on one login.</summary>
     /// <param name="factory">The test's factory.</param>
     /// <returns>The server.</returns>
     private static WebApplicationFactory<Program> WithLoopContent(PostgresApiFactory factory) =>
-        factory.WithWebHostBuilder(host => host.UseSetting("Content:FilePath", EraOneLoop.ContentPath));
+        factory.WithWebHostBuilder(host => host
+            .UseSetting("Content:FilePath", EraOneLoop.ContentPath)
+            .UseSetting("Auth:TokenLifetimeMinutes", "720"));
 
     /// <summary>A body with its request id filled in.</summary>
     /// <param name="body">The body, request id as <c>{0}</c>.</param>

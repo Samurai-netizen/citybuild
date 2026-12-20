@@ -251,4 +251,6 @@ player, city and starting grant, the same name again, two names, the token, two 
 - The rate limits are in memory, per process, in fixed windows (`07` → Known limitations).
 - A failed start is reported by the runtime as an unhandled exception in plain text on stderr, not as a JSON log line.
 
-Last updated: M1-06
+- `Auth/`, `Contracts/`, `Endpoints/AuthEndpoints.cs`, `Http/` (M1-12): `POST /api/v1/auth/guest`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/recover`, `POST /api/v1/account/recovery-code`, `POST /api/v1/account/delete`; `AuthOptions.RefreshTokenLifetimeDays` (default 30, access token default 15 min), `AccountOptions.DeletionGraceDays` (default 30), per-address & per-device rate limits (`DeviceRateLimiter`), and `AuthLog` events 4004–4012.
+
+Last updated: M1-12

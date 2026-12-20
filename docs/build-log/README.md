@@ -11,6 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
+- [BL-20261220-01 · M1-12 · Guest accounts, recovery, deletion](2026/2026-12-20-01-M1-12.md) — Done
 - [BL-20261221-02 · CR-0019-T1 · Wider map and drifting frontier](2026/2026-12-21-02-CR-0019-T1.md) — Done
 - [BL-20261221-01 · CR-0018-T1 · Living cloud cover](2026/2026-12-21-01-CR-0018-T1.md) — Done
 - [BL-20261220-01 · M1-11 · Notifications and return hooks](2026/2026-12-20-01-M1-11.md) — Done

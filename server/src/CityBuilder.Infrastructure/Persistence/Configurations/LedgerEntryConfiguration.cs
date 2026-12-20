@@ -24,8 +24,6 @@ public sealed class LedgerEntryConfiguration : IEntityTypeConfiguration<LedgerEn
         builder.Property(e => e.CreatedAt).HasColumnName("created_at");
 
         builder.HasIndex(e => new { e.CityId, e.CreatedAt }).HasDatabaseName("ix_ledger_entries_city_id_created_at");
-        // The ledger is the audit trail: a city with entries can't be deleted.
-        builder.HasOne<CityRow>().WithMany().HasForeignKey(e => e.CityId)
-            .HasConstraintName("fk_ledger_entries_cities_city_id").OnDelete(DeleteBehavior.Restrict);
+        // No FK to cities (M1-12 Part B): when a deleted player's town is purged after the grace period, ledger_entries stays intact and auditable.
     }
 }
