@@ -42,6 +42,87 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
             Object.DestroyImmediate(_parent);
         }
 
+        /// <summary>The full family imports with one shared town material and within its mobile triangle budget.</summary>
+        [Test]
+        public void CloudModelsFitBudget()
+        {
+            var meshes = new System.Collections.Generic.HashSet<Mesh>();
+            Material? palette = null;
+            foreach (string family in new[] { "edge", "bank", "wisp" })
+            {
+                for (int i = 1; i <= (family == "wisp" ? 4 : 6); i++)
+                {
+                    string path = $"Models/common/cloud_{family}_{i}";
+                    GameObject model = Resources.Load<GameObject>(path);
+                    Assert.That(model, Is.Not.Null, path);
+                    Mesh mesh = model.GetComponentInChildren<MeshFilter>().sharedMesh;
+                    Assert.That(mesh.GetIndexCount(0) / 3, Is.InRange(1, 300));
+                    Assert.That(meshes.Add(mesh), Is.True);
+                    Material material = model.GetComponentInChildren<Renderer>().sharedMaterial;
+                    palette ??= material;
+                    Assert.That(material, Is.SameAs(palette));
+                }
+            }
+        }
+
+        /// <summary>Even the edge has an opaque floor. Only the detached pieces drift between snapshots.</summary>
+        [Test]
+        public void CloudCoverStaysStillWhileWispsMove()
+        {
+            Transform? wisp = null;
+            foreach (Transform tile in _mist.Root.transform)
+            {
+                Transform cover = tile.Find("Cloud floor");
+                Assert.That(cover, Is.Not.Null);
+                Bounds bounds = cover.GetComponent<Renderer>().bounds;
+                Assert.That(bounds.size.x, Is.GreaterThanOrEqualTo(1f));
+                Assert.That(bounds.size.z, Is.GreaterThanOrEqualTo(1f));
+                wisp ??= tile.Find("Wisp");
+            }
+
+            Assert.That(wisp, Is.Not.Null);
+            Vector3 start = wisp!.localPosition;
+            _mist.Tick(2f);
+            Vector3 moved = wisp.localPosition;
+            Assert.That(Vector3.Distance(start, moved), Is.InRange(0.001f, 0.25f));
+            _mist.Show(BuildMenuTestData.StartCity(), _content);
+            Assert.That(wisp.localPosition, Is.EqualTo(moved));
+        }
+
+        /// <summary>The survey starts at the old boundary. A corrected snapshot can close the area again mid-wave.</summary>
+        [Test]
+        public void CloudWaveFollowsSurveyAndSurvivesRollback()
+        {
+            _mist.Show(BuildMenuTestData.City(800, 0, 0, new[] { "open_fields" }, 0), _content);
+            _mist.Tick(MistView.RevealSeconds * 0.4f);
+            Transform near = _mist.Root.transform.Find("Mist (13, 5)");
+            Transform far = _mist.Root.transform.Find("Mist (17, 5)");
+            Assert.That(near.localScale.x, Is.LessThan(far.localScale.x));
+            _mist.Show(BuildMenuTestData.StartCity(), _content);
+            _mist.Tick(MistView.RevealSeconds);
+            Assert.That(_mist.Root.transform.Find("Mist (13, 5)").localScale, Is.EqualTo(Vector3.one));
+            _mist.Show(BuildMenuTestData.City(800, 0, 0, new[] { "open_fields", "land_survey" }, 0), _content);
+            _mist.Tick(MistView.RevealSeconds);
+            Assert.That(_mist.Root.transform.childCount, Is.Zero);
+        }
+
+        /// <summary>Closed terrain meshes cannot poke through, even on a swap between saves with equal research counts.</summary>
+        [Test]
+        public void CloudWorldHidesOnlyUndiscoveredGround()
+        {
+            CityWorld world = _parent.AddComponent<CityWorld>();
+            world.SendMessage("Awake");
+            world.ShowGrid(new CityGrid(18, 14), _content.Map);
+            world.ShowCity(BuildMenuTestData.City(800, 0, 0, new[] { "open_fields" }, 0), _content);
+            Transform tiles = world.Ground!.Root.transform;
+            Assert.That(tiles.Find("Tile (0, 0)").gameObject.activeSelf, Is.False);
+            Assert.That(tiles.Find("Tile (16, 5)").gameObject.activeSelf, Is.True);
+            world.ShowCity(BuildMenuTestData.City(800, 0, 0, new[] { "land_survey" }, 0), _content);
+            Assert.That(tiles.Find("Tile (0, 0)").gameObject.activeSelf, Is.True);
+            Assert.That(tiles.Find("Tile (16, 5)").gameObject.activeSelf, Is.False);
+            world.SendMessage("OnDestroy");
+        }
+
         /// <summary>Every tile of areas B and C has mist, no tile of area A has: 18 × 14 tiles, 110 of them open.</summary>
         [Test]
         public void Show_TheStartCity_PutsMistOnEveryClosedTile()
