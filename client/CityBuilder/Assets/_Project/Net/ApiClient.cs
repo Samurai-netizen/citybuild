@@ -102,6 +102,38 @@ namespace CityBuilder.Client.Net
             return SendAsync<DevLoginResponseDto>("POST", "/auth/dev-login", new DevLoginRequestDto(displayName), false, cancellationToken);
         }
 
+        /// <summary><c>POST /auth/guest</c>: registers or signs in a guest account bound to <paramref name="installSecret"/> (M1-12).</summary>
+        public Task<ApiResult<GuestAuthResponseDto>> GuestAuthAsync(string installSecret, CancellationToken cancellationToken)
+        {
+            return SendAsync<GuestAuthResponseDto>("POST", "/auth/guest", new GuestAuthRequestDto(installSecret), false, cancellationToken);
+        }
+
+        /// <summary><c>POST /auth/refresh</c>: rotates a refresh token and returns a fresh access token (M1-12).</summary>
+        public Task<ApiResult<GuestAuthResponseDto>> RefreshAsync(string refreshToken, CancellationToken cancellationToken)
+        {
+            return SendAsync<GuestAuthResponseDto>("POST", "/auth/refresh", new RefreshTokenRequestDto(refreshToken), false, cancellationToken);
+        }
+
+        /// <summary><c>POST /auth/recover</c>: transfers a town to <paramref name="newInstallSecret"/> using a recovery code (M1-12).</summary>
+        public Task<ApiResult<GuestAuthResponseDto>> RecoverAccountAsync(
+            string recoveryCode, string newInstallSecret, CancellationToken cancellationToken)
+        {
+            return SendAsync<GuestAuthResponseDto>(
+                "POST", "/auth/recover", new RecoverAccountRequestDto(recoveryCode, newInstallSecret), false, cancellationToken);
+        }
+
+        /// <summary><c>POST /account/recovery-code</c>: issues a single-use recovery code for the signed-in player (M1-12).</summary>
+        public Task<ApiResult<RecoveryCodeResponseDto>> IssueRecoveryCodeAsync(CancellationToken cancellationToken)
+        {
+            return SendAsync<RecoveryCodeResponseDto>("POST", "/account/recovery-code", null, true, cancellationToken);
+        }
+
+        /// <summary><c>POST /account/delete</c>: requests deletion of the signed-in account with a grace period (M1-12).</summary>
+        public Task<ApiResult<DeleteAccountResponseDto>> DeleteAccountAsync(bool confirm, CancellationToken cancellationToken)
+        {
+            return SendAsync<DeleteAccountResponseDto>("POST", "/account/delete", new DeleteAccountRequestDto(confirm), true, cancellationToken);
+        }
+
         /// <summary><c>GET /content</c>: the game content, the same for every player.</summary>
         public Task<ApiResult<ContentResponseDto>> GetContentAsync(CancellationToken cancellationToken)
         {

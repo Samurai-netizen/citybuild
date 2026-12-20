@@ -124,7 +124,7 @@ public sealed class PlayerRepository(CityBuilderDbContext db, TimeProvider timeP
         // Delete city (cascades to all city_* tables), receipts, events, and refresh tokens; ledger_entries stays intact and auditable.
         await _db.Cities.Where(c => playerIds.Contains(c.PlayerId)).ExecuteDeleteAsync(cancellationToken);
         await _db.CommandReceipts.Where(r => playerIds.Contains(r.PlayerId)).ExecuteDeleteAsync(cancellationToken);
-        await _db.PlayerEvents.Where(e => playerIds.Contains(e.PlayerId)).ExecuteDeleteAsync(cancellationToken);
+        await PlayerEventRepository.DeleteForPlayersAsync(_db, playerIds, cancellationToken);
         await _db.RefreshTokens.Where(t => playerIds.Contains(t.PlayerId)).ExecuteDeleteAsync(cancellationToken);
         await _db.Players
             .Where(p => playerIds.Contains(p.Id))

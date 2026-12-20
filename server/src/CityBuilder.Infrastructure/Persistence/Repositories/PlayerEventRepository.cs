@@ -1,6 +1,7 @@
 using CityBuilder.Application.Metrics;
 using CityBuilder.Domain.Metrics;
 using CityBuilder.Infrastructure.Persistence.Rows;
+using Microsoft.EntityFrameworkCore;
 
 namespace CityBuilder.Infrastructure.Persistence.Repositories;
 
@@ -23,6 +24,15 @@ public sealed class PlayerEventRepository(CityBuilderDbContext db) : IPlayerEven
         // Staged in the given order: the identity numbers them in it, and it orders one request's events (they share created_at).
         _db.PlayerEvents.AddRange(events.Select(ToRow));
     }
+
+    /// <summary>Deletes all event rows for purged player accounts inside an open purge transaction (M1-12 Part B, write-only).</summary>
+    /// <param name="db">The active database context.</param>
+    /// <param name="playerIds">The purged player ids.</param>
+    /// <param name="cancellationToken">Cancels the deletion.</param>
+    /// <returns>The number of deleted rows.</returns>
+    internal static Task<int> DeleteForPlayersAsync(
+        CityBuilderDbContext db, IReadOnlyList<Guid> playerIds, CancellationToken cancellationToken) =>
+        db.PlayerEvents.Where(e => playerIds.Contains(e.PlayerId)).ExecuteDeleteAsync(cancellationToken);
 
     /// <summary>The row of an event; <c>created_at</c> is the time the event was recorded, the database numbers <c>id</c>.</summary>
     /// <param name="playerEvent">The event.</param>
