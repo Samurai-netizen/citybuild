@@ -21,14 +21,24 @@ public sealed class PlayerRepository(CityBuilderDbContext db, TimeProvider timeP
     {
         // A read that changes nothing: not tracked (06, EF Core conventions).
         PlayerRow? row = await _db.Players.AsNoTracking().SingleOrDefaultAsync(player => player.DevName == devName, cancellationToken);
-        return row is null ? null : new Player(row.Id, row.DevName);
+        return row is null ? null : new Player(row.Id, row.DevName, row.InstallSecretHash);
     }
+
+    /// <inheritdoc />
+    public Task<Player?> FindByInstallSecretHashAsync(byte[] installSecretHash, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
 
     /// <inheritdoc />
     public void Add(Player player)
     {
         ArgumentNullException.ThrowIfNull(player);
 
-        _db.Players.Add(new PlayerRow { Id = player.Id, DevName = player.DevName, CreatedAt = _timeProvider.GetUtcNow() });
+        _db.Players.Add(new PlayerRow
+        {
+            Id = player.Id,
+            DevName = player.DevName,
+            InstallSecretHash = player.InstallSecretHash,
+            CreatedAt = _timeProvider.GetUtcNow(),
+        });
     }
 }

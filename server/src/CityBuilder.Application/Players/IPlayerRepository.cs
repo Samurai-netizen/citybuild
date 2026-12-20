@@ -14,6 +14,12 @@ public interface IPlayerRepository
     /// <returns>The player, or <see langword="null"/> when no player has that name.</returns>
     Task<Player?> FindByDevNameAsync(string devName, CancellationToken cancellationToken);
 
+    /// <summary>Finds the guest player bound to the given install secret SHA-256 hash.</summary>
+    /// <param name="installSecretHash">The 32-byte SHA-256 hash of the install secret.</param>
+    /// <param name="cancellationToken">Cancels the lookup.</param>
+    /// <returns>The player, or <see langword="null"/> when no player has that hash.</returns>
+    Task<Player?> FindByInstallSecretHashAsync(byte[] installSecretHash, CancellationToken cancellationToken);
+
     /// <summary>Stages a new player for the next <see cref="Persistence.IUnitOfWork.SaveChangesAsync"/>.</summary>
     /// <param name="player">The new player; its id and name must not be stored yet.</param>
     void Add(Player player);
