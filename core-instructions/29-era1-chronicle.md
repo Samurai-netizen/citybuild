@@ -45,7 +45,7 @@ in `server/content/era1-content.json`.
 
 | Ch | Name, when | Goals (in order shown; any order to complete) and rewards | Final event |
 |---|---|---|---|
-| 1 | The Crossing · first session, 10–15 min (tutorial) | name the town 50c · build a Cottage 50c · build a Woodcutter's Hut 50c · produce 10 logs 50c · build the Scriptorium 50c · research `trade_charter` 100c · produce 5 planks 100c · produce 20 coins at the Trading Post (`Produced(coins, 20)`) · Well | the first sale |
+| 1 | The Crossing · first session, 10–15 min (tutorial) | name the town 50c · build a Cottage 50c · build a Woodcutter's Hut 50c · produce 4 logs 50c · build the Scriptorium 50c · research `trade_charter` 100c · produce 2 planks 100c · produce 10 coins at the Trading Post (`Produced(coins, 10)`) · Well | the first sale |
 | 2 | Roads and Carriers · day 1 | build a Courier Station 100c · set a route 100c · lay 8 road tiles 100c · Woodcutter's Hut at level 2 150c · build a Warehouse 100c · fulfil 2 orders · Signpost · research `stone_cutting` 150c · fulfil a caravan 200c · Banner | the first caravan |
 | 3 | Stone and the River · days 2–3 | build a Quarry 150c · build a Stonemason 150c · produce 50 cut_stone 200c · Sawmill at level 2 150c · research `land_survey` 200c · research `bridge_building` 200c · build a bridge 300c · Market Cross | the bridge |
 | 4 | Bread for the Town · days 4–5 | research `open_fields` 250c · 2 Farms 200c · produce 100 grain 200c · research `timber_framing` 250c · any building at level 3 300c · fulfil 10 orders · Flower Bed · research `milling` 300c · build the Windmill 400c | the windmill turns |
