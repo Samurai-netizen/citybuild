@@ -39,6 +39,12 @@ namespace CityBuilder.Client.Presentation.Settings
         /// <summary>Storage key for the construction-complete notification toggle (M1-11).</summary>
         private const string NotifyConstructionKey = "notify_construction";
 
+        /// <summary>Storage key for whether the player skipped the Chapter 1 tutorial (0/1, M1-10).</summary>
+        private const string TutorialSkippedKey = "tutorial_skipped";
+
+        /// <summary>Storage key for whether the first-long-research notification pre-prompt was shown (0/1, M1-10/M1-11).</summary>
+        private const string NotificationPromptAskedKey = "notification_prompt_asked";
+
         /// <summary>Default music volume for a fresh install.</summary>
         private const float DefaultMusicVolume = 0.7f;
 
@@ -66,6 +72,8 @@ namespace CityBuilder.Client.Presentation.Settings
             NotifyOrders = _store.GetInt(NotifyOrdersKey, 1) != 0;
             NotifyResearch = _store.GetInt(NotifyResearchKey, 1) != 0;
             NotifyConstruction = _store.GetInt(NotifyConstructionKey, 1) != 0;
+            TutorialSkipped = _store.GetInt(TutorialSkippedKey, 0) != 0;
+            NotificationPromptAsked = _store.GetInt(NotificationPromptAskedKey, 0) != 0;
         }
 
         /// <summary>Raised whenever a setting or info value changes.</summary>
@@ -148,6 +156,12 @@ namespace CityBuilder.Client.Presentation.Settings
 
         /// <summary>Whether construction-complete notifications are enabled (used by M1-11).</summary>
         public bool NotifyConstruction { get; private set; }
+
+        /// <summary>Whether the player chose "Skip tutorial" in Settings (M1-10 part B).</summary>
+        public bool TutorialSkipped { get; private set; }
+
+        /// <summary>Whether the one-time notification permission prompt has already been asked (M1-10 part C / M1-11).</summary>
+        public bool NotificationPromptAsked { get; private set; }
 
         /// <summary>Player identifier shown in the About section.</summary>
         public string PlayerId { get; private set; } = UnknownValue;
@@ -241,6 +255,33 @@ namespace CityBuilder.Client.Presentation.Settings
         {
             NotifyConstruction = enabled;
             _store.SetInt(NotifyConstructionKey, enabled ? 1 : 0);
+            _store.Save();
+            Changed?.Invoke();
+        }
+
+        /// <summary>Updates and persists whether the Chapter 1 tutorial is skipped (M1-10 part B).</summary>
+        /// <param name="skipped">True to skip the tutorial guide.</param>
+        public void SetTutorialSkipped(bool skipped)
+        {
+            TutorialSkipped = skipped;
+            _store.SetInt(TutorialSkippedKey, skipped ? 1 : 0);
+            _store.Save();
+            Changed?.Invoke();
+        }
+
+        /// <summary>Marks the tutorial as skipped and persists it.</summary>
+        public void SkipTutorial() => SetTutorialSkipped(true);
+
+        /// <summary>Records that the one-time notification permission pre-prompt has been shown (M1-10 part C).</summary>
+        public void MarkNotificationPromptAsked()
+        {
+            if (NotificationPromptAsked)
+            {
+                return;
+            }
+
+            NotificationPromptAsked = true;
+            _store.SetInt(NotificationPromptAskedKey, 1);
             _store.Save();
             Changed?.Invoke();
         }

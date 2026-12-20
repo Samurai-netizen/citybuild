@@ -89,6 +89,9 @@ namespace CityBuilder.Client.Presentation.Settings
         /// <summary>The construction notification toggle button name.</summary>
         public const string NotifyConstructionName = "settings-notify-construction";
 
+        /// <summary>The skip-tutorial toggle button name (M1-10 part B).</summary>
+        public const string TutorialSkipName = "settings-tutorial-skip";
+
         /// <summary>The privacy policy link button name.</summary>
         public const string PrivacyName = "settings-privacy";
 
@@ -203,6 +206,9 @@ namespace CityBuilder.Client.Presentation.Settings
 
         /// <summary>The orders notification toggle button.</summary>
         private Button? _notifyOrders;
+
+        /// <summary>The skip-tutorial toggle button (M1-10 part B).</summary>
+        private Button? _tutorialSkip;
 
         /// <summary>The research notification toggle button.</summary>
         private Button? _notifyResearch;
@@ -336,6 +342,12 @@ namespace CityBuilder.Client.Presentation.Settings
             UpdateToggle(_notifyOrders, _model.NotifyOrders);
             UpdateToggle(_notifyResearch, _model.NotifyResearch);
             UpdateToggle(_notifyConstruction, _model.NotifyConstruction);
+            if (_tutorialSkip != null)
+            {
+                _tutorialSkip.text = Loc.Get(_model.TutorialSkipped ? "settings.tutorial_skipped" : "settings.skip_tutorial");
+                _tutorialSkip.EnableInClassList("btn--primary", _model.TutorialSkipped);
+                _tutorialSkip.EnableInClassList("btn--quiet", !_model.TutorialSkipped);
+            }
 
             if (_privacy != null)
             {
@@ -400,6 +412,7 @@ namespace CityBuilder.Client.Presentation.Settings
             _notifyOrders = root.Q<Button>(NotifyOrdersName);
             _notifyResearch = root.Q<Button>(NotifyResearchName);
             _notifyConstruction = root.Q<Button>(NotifyConstructionName);
+            _tutorialSkip = root.Q<Button>(TutorialSkipName);
             _privacy = root.Q<Button>(PrivacyName);
             _support = root.Q<Button>(SupportName);
             _playerId = root.Q<Label>(PlayerIdName);
@@ -479,6 +492,11 @@ namespace CityBuilder.Client.Presentation.Settings
             if (_notifyConstruction != null)
             {
                 _notifyConstruction.clicked += () => _model.SetNotifyConstruction(!_model.NotifyConstruction);
+            }
+
+            if (_tutorialSkip != null)
+            {
+                _tutorialSkip.clicked += () => _model.SetTutorialSkipped(!_model.TutorialSkipped);
             }
 
             if (_privacy != null)

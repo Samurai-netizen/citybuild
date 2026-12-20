@@ -114,6 +114,13 @@
               </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="settings-section box">
+              <ui:Label class="t-caps settings-section-title" text="@settings.tutorial" />
+              <ui:VisualElement class="settings-row">
+                <ui:Label class="t-body settings-row-label" text="@settings.skip_tutorial" />
+                <ui:Button name="settings-tutorial-skip" class="btn btn--sm btn--quiet" text="@settings.tutorial_active" />
+              </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="settings-section box">
               <ui:Label class="t-caps settings-section-title" text="@settings.links" />
               <ui:VisualElement class="settings-links-row">
                 <ui:Button name="settings-privacy" class="btn btn--sm btn--quiet settings-link-btn" text="@settings.privacy_policy" />

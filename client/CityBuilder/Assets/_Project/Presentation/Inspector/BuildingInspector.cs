@@ -53,6 +53,15 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>The name of the status label.</summary>
         public const string StatusName = "inspector-status";
 
+        /// <summary>The name of the stall explainer container (M1-10 part B).</summary>
+        public const string StallBoxName = "inspector-stall";
+
+        /// <summary>The name of the stall explanation label (M1-10 part B).</summary>
+        public const string StallTextName = "inspector-stall-text";
+
+        /// <summary>The name of the stall fix action button (M1-10 part B).</summary>
+        public const string StallFixName = "inspector-stall-fix";
+
         /// <summary>The name of the time label.</summary>
         public const string TimeName = "inspector-time";
 
@@ -311,6 +320,35 @@ namespace CityBuilder.Client.Presentation.Inspector
             }
         }
 
+        /// <summary>Raised when the stall explainer's fix button asks to open the Build menu (M1-10 part B).</summary>
+        public event Action? OpenBuildRequested;
+
+        /// <summary>The player pressed the stall explainer's fix button (M1-10 part B).</summary>
+        public void PressStallFix()
+        {
+            StallExplainerModel? stall = _model?.StallExplainer;
+            if (stall == null)
+            {
+                return;
+            }
+
+            switch (stall.Action)
+            {
+                case StallFixAction.AssignWorker:
+                    PressPlus();
+                    break;
+                case StallFixAction.OpenBuildMenu:
+                    OpenBuildRequested?.Invoke();
+                    break;
+                case StallFixAction.SendDelivery:
+                    PressSendTrip();
+                    break;
+                case StallFixAction.Resume:
+                    PressPause();
+                    break;
+            }
+        }
+
         /// <summary>The player pressed Order board: what a finger on the button does, as a call. Does nothing unless the model has the button (M1-05).</summary>
         public void PressOrderBoard()
         {
@@ -453,6 +491,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             elements.EditRoutes.clicked += PressEditRoutes;
             elements.Reenergize.clicked += PressReenergize;
             elements.Pause.clicked += PressPause;
+            elements.StallFix.clicked += PressStallFix;
             elements.Close.clicked += PressClose;
             elements.Move.clicked += PressMove;
             elements.Demolish.clicked += PressDemolish;
@@ -496,7 +535,13 @@ namespace CityBuilder.Client.Presentation.Inspector
             e.Time.text = model.TimeText;
             UiKit.SetShown(e.Timer, model.ProgressPermille.HasValue);
             UiKit.SetProgress(e.Progress, model.ProgressPermille ?? 0, 1000);
-            UiKit.SetShown(e.Work, model.HasStepper || model.HasPause || model.RecipeText.Length > 0 || model.RatesText.Length > 0);
+            UiKit.SetShown(e.Work, model.HasStepper || model.HasPause || model.StallExplainer != null || model.RecipeText.Length > 0 || model.RatesText.Length > 0);
+            UiKit.SetShown(e.StallBox, model.StallExplainer != null);
+            if (model.StallExplainer != null)
+            {
+                e.StallText.text = model.StallExplainer.ExplanationText;
+                e.StallFix.text = model.StallExplainer.ActionText;
+            }
             UiKit.SetShown(e.Stock, model.HasSendTrip || model.HasOrderBoard || model.StoreText.Length > 0
                 || model.NeedsText.Length > 0 || model.TripsText.Length > 0);
             SetLine(e.Recipe, model.RecipeText);
@@ -609,7 +654,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             public VisualElement Icon = null!;
 
             /// <summary>The element that holds the worker stepper, and the box around it.</summary>
-            public VisualElement Stepper = null!, WorkersBox = null!;
+            public VisualElement Stepper = null!, WorkersBox = null!, StallBox = null!;
 
             /// <summary>The scroll view around the body.</summary>
             public ScrollView Scroll = null!;
@@ -621,12 +666,12 @@ namespace CityBuilder.Client.Presentation.Inspector
             public VisualElement CourierColumn = null!, Queues = null!;
 
             /// <summary>The labels the inspector writes.</summary>
-            public Label Name = null!, Level = null!, Status = null!, Time = null!, Recipe = null!, Rates = null!, Store = null!, Needs = null!,
+            public Label Name = null!, Level = null!, Status = null!, StallText = null!, Time = null!, Recipe = null!, Rates = null!, Store = null!, Needs = null!,
                 Trips = null!, Couriers = null!, RoutesNote = null!, Workers = null!, Preview = null!, StepperNote = null!, UpgradeTitle = null!, UpgradeCost = null!, UpgradeTime = null!,
                 UpgradeGain = null!, UpgradeNote = null!, PauseNote = null!;
 
             /// <summary>The buttons.</summary>
-            public Button Minus = null!, Plus = null!, Upgrade = null!, SendTrip = null!, OrderBoard = null!, EditRoutes = null!, Reenergize = null!, Pause = null!, Close = null!, Move = null!, Demolish = null!;
+            public Button Minus = null!, Plus = null!, Upgrade = null!, SendTrip = null!, OrderBoard = null!, EditRoutes = null!, Reenergize = null!, Pause = null!, StallFix = null!, Close = null!, Move = null!, Demolish = null!;
 
             /// <summary>Finds every element in <paramref name="root"/>; null when one is missing.</summary>
             public static Elements? Find(VisualElement root)
@@ -672,6 +717,9 @@ namespace CityBuilder.Client.Presentation.Inspector
                     Reenergize = root.Q<Button>(ReenergizeName),
                     Pause = root.Q<Button>(PauseName),
                     PauseNote = root.Q<Label>(PauseNoteName),
+                    StallBox = root.Q<VisualElement>(StallBoxName),
+                    StallText = root.Q<Label>(StallTextName),
+                    StallFix = root.Q<Button>(StallFixName),
                     Close = root.Q<Button>(CloseName),
                     Move = root.Q<Button>(MoveName),
                     Demolish = root.Q<Button>(DemolishName),
@@ -683,7 +731,8 @@ namespace CityBuilder.Client.Presentation.Inspector
                     && found.UpgradeNote != null && found.Minus != null && found.Plus != null && found.Upgrade != null
                     && found.SendTrip != null && found.OrderBoard != null && found.EditRoutes != null && found.Reenergize != null && found.Pause != null && found.PauseNote != null && found.Close != null
                     && found.Move != null && found.Demolish != null
-                    && found.Work != null && found.Stock != null && found.CourierColumn != null && found.Queues != null && found.RoutesNote != null && found.WorkersBox != null && found.Scroll != null;
+                    && found.Work != null && found.Stock != null && found.CourierColumn != null && found.Queues != null && found.RoutesNote != null && found.WorkersBox != null && found.Scroll != null
+                    && found.StallBox != null && found.StallText != null && found.StallFix != null;
                 return complete ? found : null;
             }
         }
