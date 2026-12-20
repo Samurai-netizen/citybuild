@@ -19,7 +19,19 @@ public sealed partial class PersistenceModelTests
     /// <summary>Every column of every table as 06 lists it: name, PostgreSQL type and whether it may be null.</summary>
     private static readonly Dictionary<string, (string Name, string Type, bool Nullable)[]> _expectedColumns = new()
     {
-        ["players"] = [("id", "uuid", false), ("dev_name", "text", false), ("created_at", "timestamp with time zone", false)],
+        ["players"] =
+        [
+            ("id", "uuid", false), ("dev_name", "text", true), ("install_secret_hash", "bytea", true),
+            ("recovery_code_lookup", "bytea", true), ("recovery_code_hash", "bytea", true), ("recovery_code_salt", "bytea", true),
+            ("deletion_requested_at", "timestamp with time zone", true), ("deleted_at", "timestamp with time zone", true),
+            ("created_at", "timestamp with time zone", false),
+        ],
+        ["refresh_tokens"] =
+        [
+            ("id", "uuid", false), ("player_id", "uuid", false), ("family_id", "uuid", false), ("token_hash", "bytea", false),
+            ("created_at", "timestamp with time zone", false), ("expires_at", "timestamp with time zone", false),
+            ("revoked_at", "timestamp with time zone", true), ("replaced_by_id", "uuid", true),
+        ],
         ["cities"] =
         [
             ("id", "uuid", false), ("player_id", "uuid", false), ("era", "smallint", false), ("clock_seconds", "bigint", false),
@@ -174,6 +186,7 @@ public sealed partial class PersistenceModelTests
     [InlineData("command_receipts", "player_id,request_id")]
     [InlineData("ledger_entries", "id")]
     [InlineData("player_events", "id")]
+    [InlineData("refresh_tokens", "id")]
     public void PrimaryKey_EachTable_IsTheKeyOfTheDataModel(string tableName, string keyColumns)
     {
         IPrimaryKeyConstraint key = Assert.IsAssignableFrom<IPrimaryKeyConstraint>(Table(tableName).PrimaryKey);
@@ -191,6 +204,9 @@ public sealed partial class PersistenceModelTests
                 ("cities", "ux_cities_player_id", "player_id"),
                 ("city_buildings", "ux_city_buildings_city_id_x_y", "city_id,x,y"),
                 ("players", "ux_players_dev_name", "dev_name"),
+                ("players", "ux_players_install_secret_hash", "install_secret_hash"),
+                ("players", "ux_players_recovery_code_lookup", "recovery_code_lookup"),
+                ("refresh_tokens", "ux_refresh_tokens_token_hash", "token_hash"),
             ],
             Tables().SelectMany(t => t.Indexes.Where(i => i.IsUnique).Select(i => (t.Name, i.Name, Columns(i.Columns))))
                 .OrderBy(i => i.Item2, StringComparer.Ordinal));
@@ -208,6 +224,8 @@ public sealed partial class PersistenceModelTests
                 ("ledger_entries", "ix_ledger_entries_city_id_created_at", "city_id,created_at"),
                 ("player_events", "ix_player_events_event_type_detail", "event_type,detail"),
                 ("player_events", "ix_player_events_player_id_created_at", "player_id,created_at"),
+                ("refresh_tokens", "ix_refresh_tokens_family_id", "family_id"),
+                ("refresh_tokens", "ix_refresh_tokens_player_id", "player_id"),
             ],
             Tables().SelectMany(t => t.Indexes.Where(i => !i.IsUnique).Select(i => (t.Name, i.Name, Columns(i.Columns))))
                 .OrderBy(i => i.Item2, StringComparer.Ordinal));
@@ -305,8 +323,8 @@ public sealed partial class PersistenceModelTests
                 ("city_stores", "fk_city_stores_city_buildings_building_id", "city_id,building_id", "city_buildings", ReferentialAction.Cascade),
                 ("city_trips", "fk_city_trips_cities_city_id", "city_id", "cities", ReferentialAction.Cascade),
                 ("command_receipts", "fk_command_receipts_players_player_id", "player_id", "players", ReferentialAction.Restrict),
-                ("ledger_entries", "fk_ledger_entries_cities_city_id", "city_id", "cities", ReferentialAction.Restrict),
                 ("player_events", "fk_player_events_players_player_id", "player_id", "players", ReferentialAction.Cascade),
+                ("refresh_tokens", "fk_refresh_tokens_players", "player_id", "players", ReferentialAction.Cascade),
             ],
             Tables().SelectMany(t => t.ForeignKeyConstraints.Select(f =>
                     (t.Name, f.Name, Columns(f.Columns), f.PrincipalTable.Name, f.OnDeleteAction)))

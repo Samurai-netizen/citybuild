@@ -39,6 +39,13 @@ public static class AuthServiceCollectionExtensions
                 "(core-instructions/07-security-model.md).")
             .ValidateOnStart();
 
+        services.AddOptions<AccountOptions>()
+            .Bind(configuration.GetSection(AccountOptions.SectionName))
+            .Validate(options => options.DeletionGraceDays is >= AccountOptions.MinDeletionGraceDays
+                    and <= AccountOptions.MaxDeletionGraceDays,
+                $"Account:DeletionGraceDays must be between {AccountOptions.MinDeletionGraceDays} and {AccountOptions.MaxDeletionGraceDays}.")
+            .ValidateOnStart();
+
         services.AddSingleton<AccessTokens>();
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)

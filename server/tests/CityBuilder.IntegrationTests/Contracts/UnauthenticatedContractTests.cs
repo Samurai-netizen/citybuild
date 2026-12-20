@@ -178,7 +178,7 @@ public sealed class UnauthenticatedContractTests(ApiFactory factory) : IClassFix
             .Select(endpoint => endpoint.RoutePattern.RawText!)
             .Order(StringComparer.Ordinal)];
 
-        Assert.Equal(["/api/v1/auth/dev-login", "/api/v1/auth/guest", "/api/v1/auth/refresh"], open);
+        Assert.Equal(["/api/v1/auth/dev-login", "/api/v1/auth/guest", "/api/v1/auth/recover", "/api/v1/auth/refresh"], open);
     }
 
     /// <summary>A valid token is not refused: the content endpoint answers 200 (the city endpoint needs a city, which the snapshot tests give it).</summary>

@@ -69,9 +69,9 @@ public sealed class GuestAuth(
     /// <param name="installSecret">The client-generated install secret.</param>
     /// <param name="refreshLifetime">How long the issued refresh token lives.</param>
     /// <param name="cancellationToken">Cancels the operation.</param>
-    /// <returns>The player id, whether the player is new, and the refresh token with its expiry.</returns>
+    /// <returns>The player id, whether the player is new, and the refresh token with its expiry; or <see langword="null"/> if the account is pending deletion.</returns>
     /// <exception cref="ArgumentException">The install secret is not valid or <paramref name="refreshLifetime"/> is not positive.</exception>
-    public async Task<GuestAuthResult> ExecuteAsync(string installSecret, TimeSpan refreshLifetime, CancellationToken cancellationToken)
+    public async Task<GuestAuthResult?> ExecuteAsync(string installSecret, TimeSpan refreshLifetime, CancellationToken cancellationToken)
     {
         if (!IsValidInstallSecret(installSecret))
         {
@@ -89,7 +89,9 @@ public sealed class GuestAuth(
         Player? existing = await _players.FindByInstallSecretHashAsync(secretHash, cancellationToken);
         if (existing is not null)
         {
-            return await IssueTokenForExistingAsync(existing.Id, refreshLifetime, cancellationToken);
+            return existing.IsDeletionPendingOrDeleted
+                ? null
+                : await IssueTokenForExistingAsync(existing.Id, refreshLifetime, cancellationToken);
         }
 
         try
@@ -100,7 +102,9 @@ public sealed class GuestAuth(
         {
             Player winner = await _players.FindByInstallSecretHashAsync(secretHash, cancellationToken)
                 ?? throw new InvalidOperationException("Guest registration hit a duplicate key, but no player matched the install secret hash.");
-            return await IssueTokenForExistingAsync(winner.Id, refreshLifetime, cancellationToken);
+            return winner.IsDeletionPendingOrDeleted
+                ? null
+                : await IssueTokenForExistingAsync(winner.Id, refreshLifetime, cancellationToken);
         }
     }
 

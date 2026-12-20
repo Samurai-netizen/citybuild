@@ -20,6 +20,12 @@ public enum RateLimitClass
 
     /// <summary><c>POST /auth/refresh</c>: per remote address (plus a per-device limit in <see cref="DeviceRateLimiter"/>).</summary>
     Refresh,
+
+    /// <summary><c>POST /auth/recover</c>: per remote address (stops recovery-code brute force).</summary>
+    Recover,
+
+    /// <summary>Authenticated account endpoints (<c>/account/recovery-code</c>, <c>/account/delete</c>): per player.</summary>
+    Account,
 }
 
 /// <summary>

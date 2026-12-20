@@ -22,14 +22,26 @@ public static class AuthEndpoints
         api.MapPost("/auth/dev-login", DevLoginAsync).AllowAnonymous().RequireRateLimit(RateLimitClass.DevLogin);
 
     /// <summary>
-    /// Maps <c>POST /auth/guest</c> and <c>POST /auth/refresh</c> on the <c>/api/v1</c> group in every environment, open to requests
-    /// without a bearer token and rate-limited per remote address and per device (M1-12).
+    /// Maps <c>POST /auth/guest</c>, <c>POST /auth/refresh</c>, and <c>POST /auth/recover</c> on the <c>/api/v1</c> group in every
+    /// environment, open to requests without a bearer token and rate-limited (M1-12).
     /// </summary>
     /// <param name="api">The <c>/api/v1</c> route group.</param>
     public static void MapGuestAuth(this RouteGroupBuilder api)
     {
         api.MapPost("/auth/guest", GuestAuthAsync).AllowAnonymous().RequireRateLimit(RateLimitClass.GuestAuth);
         api.MapPost("/auth/refresh", RefreshAsync).AllowAnonymous().RequireRateLimit(RateLimitClass.Refresh);
+        api.MapPost("/auth/recover", RecoverAsync).AllowAnonymous().RequireRateLimit(RateLimitClass.Recover);
+    }
+
+    /// <summary>
+    /// Maps the authenticated account endpoints on <c>/api/v1</c>: <c>POST /account/recovery-code</c> and <c>POST /account/delete</c>
+    /// (M1-12 Part B).
+    /// </summary>
+    /// <param name="api">The <c>/api/v1</c> route group.</param>
+    public static void MapAccountEndpoints(this RouteGroupBuilder api)
+    {
+        api.MapPost("/account/recovery-code", IssueRecoveryCodeAsync).RequireRateLimit(RateLimitClass.Account);
+        api.MapPost("/account/delete", DeleteAccountAsync).RequireRateLimit(RateLimitClass.Account);
     }
 
     /// <summary>
@@ -96,7 +108,14 @@ public static class AuthEndpoints
         }
 
         TimeSpan refreshLifetime = TimeSpan.FromDays(authOptions.Value.RefreshTokenLifetimeDays);
-        GuestAuthResult result = await guestAuth.ExecuteAsync(request.InstallSecret, refreshLifetime, cancellationToken);
+        GuestAuthResult? result = await guestAuth.ExecuteAsync(request.InstallSecret, refreshLifetime, cancellationToken);
+        if (result is null)
+        {
+            AuthLog.GuestAuthRefused(logger, ErrorCatalogue.AuthenticationRequired.Code);
+            httpContext.Response.Headers.WWWAuthenticate = "Bearer";
+            return ApiProblem.Of(ErrorCatalogue.AuthenticationRequired);
+        }
+
         AccessToken access = tokens.Issue(result.PlayerId);
         AuthLog.GuestAuthSucceeded(logger, result.PlayerId, result.IsNewPlayer);
         return TypedResults.Ok(new GuestAuthResponse(access.Token, access.ExpiresAt, result.RefreshToken, result.RefreshExpiresAt));
@@ -158,6 +177,114 @@ public static class AuthEndpoints
         AccessToken access = tokens.Issue(result.PlayerId!.Value);
         AuthLog.RefreshSucceeded(logger, result.PlayerId.Value);
         return TypedResults.Ok(new GuestAuthResponse(access.Token, access.ExpiresAt, result.RefreshToken!, result.RefreshExpiresAt!.Value));
+    }
+
+    /// <summary>
+    /// Transfers a player's town to <c>newInstallSecret</c> using a single-use recovery code, revoking all prior sessions. Wrong or
+    /// reused codes answer 401 <c>AUTHENTICATION_REQUIRED</c> and are rate-limited per remote address.
+    /// </summary>
+    /// <param name="request">The body, or <see langword="null"/>.</param>
+    /// <param name="httpContext">The HTTP context.</param>
+    /// <param name="recoverAccount">The recovery use case.</param>
+    /// <param name="tokens">Issues the signed JWT access token.</param>
+    /// <param name="authOptions">Provides <see cref="AuthOptions.RefreshTokenLifetimeDays"/>.</param>
+    /// <param name="loggers">Provides loggers.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>200 with fresh tokens, 400 on invalid shape, or 401 on wrong/reused code.</returns>
+    private static async Task<Results<Ok<GuestAuthResponse>, ProblemHttpResult>> RecoverAsync(
+        RecoverAccountRequest? request,
+        HttpContext httpContext,
+        RecoverAccount recoverAccount,
+        AccessTokens tokens,
+        IOptions<AuthOptions> authOptions,
+        ILoggerFactory loggers,
+        CancellationToken cancellationToken)
+    {
+        ILogger logger = loggers.CreateLogger(typeof(AuthEndpoints).FullName!);
+        if (request is null
+            || string.IsNullOrWhiteSpace(request.RecoveryCode)
+            || !GuestAuth.IsValidInstallSecret(request.NewInstallSecret))
+        {
+            AuthLog.AccountRecoveryRefused(logger, ErrorCatalogue.InvalidArgument.Code);
+            return ApiProblem.Of(ErrorCatalogue.InvalidArgument.WithDetail(
+                "recoveryCode and a valid newInstallSecret are required."));
+        }
+
+        TimeSpan refreshLifetime = TimeSpan.FromDays(authOptions.Value.RefreshTokenLifetimeDays);
+        RecoverAccountResult result = await recoverAccount.ExecuteAsync(
+            request.RecoveryCode, request.NewInstallSecret, refreshLifetime, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            AuthLog.AccountRecoveryRefused(logger, result.FailureReason?.ToString() ?? "Unknown");
+            httpContext.Response.Headers.WWWAuthenticate = "Bearer";
+            return ApiProblem.Of(ErrorCatalogue.AuthenticationRequired);
+        }
+
+        AccessToken access = tokens.Issue(result.PlayerId!.Value);
+        AuthLog.AccountRecovered(logger, result.PlayerId.Value);
+        return TypedResults.Ok(new GuestAuthResponse(access.Token, access.ExpiresAt, result.RefreshToken!, result.RefreshExpiresAt!.Value));
+    }
+
+    /// <summary>Generates a single-use recovery code for the authenticated player (shown once, stored hashed).</summary>
+    /// <param name="currentPlayer">The authenticated player from the JWT.</param>
+    /// <param name="httpContext">The HTTP context.</param>
+    /// <param name="issueRecoveryCode">The recovery-code use case.</param>
+    /// <param name="loggers">Provides loggers.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>200 with the recovery code, or 401 if the player is missing or pending deletion.</returns>
+    private static async Task<Results<Ok<RecoveryCodeResponse>, ProblemHttpResult>> IssueRecoveryCodeAsync(
+        ICurrentPlayer currentPlayer,
+        HttpContext httpContext,
+        IssueRecoveryCode issueRecoveryCode,
+        ILoggerFactory loggers,
+        CancellationToken cancellationToken)
+    {
+        ILogger logger = loggers.CreateLogger(typeof(AuthEndpoints).FullName!);
+        string? code = await issueRecoveryCode.ExecuteAsync(currentPlayer.PlayerId, cancellationToken);
+        if (code is null)
+        {
+            httpContext.Response.Headers.WWWAuthenticate = "Bearer";
+            return ApiProblem.Of(ErrorCatalogue.AuthenticationRequired);
+        }
+
+        AuthLog.RecoveryCodeIssued(logger, currentPlayer.PlayerId);
+        return TypedResults.Ok(new RecoveryCodeResponse(code));
+    }
+
+    /// <summary>Marks the authenticated player's account for deletion with a grace period and immediately revokes all refresh tokens.</summary>
+    /// <param name="request">The confirmation body.</param>
+    /// <param name="currentPlayer">The authenticated player from the JWT.</param>
+    /// <param name="httpContext">The HTTP context.</param>
+    /// <param name="deleteAccount">The deletion use case.</param>
+    /// <param name="accountOptions">Provides <see cref="AccountOptions.DeletionGraceDays"/>.</param>
+    /// <param name="loggers">Provides loggers.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>200 with deletion timestamps, 400 when <c>confirm</c> is not <see langword="true"/>, or 401 if missing/deleted.</returns>
+    private static async Task<Results<Ok<DeleteAccountResponse>, ProblemHttpResult>> DeleteAccountAsync(
+        DeleteAccountRequest? request,
+        ICurrentPlayer currentPlayer,
+        HttpContext httpContext,
+        DeleteAccount deleteAccount,
+        IOptions<AccountOptions> accountOptions,
+        ILoggerFactory loggers,
+        CancellationToken cancellationToken)
+    {
+        if (request?.Confirm != true)
+        {
+            return ApiProblem.Of(ErrorCatalogue.InvalidArgument.WithDetail("confirm must be true to delete the account."));
+        }
+
+        TimeSpan grace = TimeSpan.FromDays(accountOptions.Value.DeletionGraceDays);
+        DeleteAccountResult? result = await deleteAccount.ExecuteAsync(currentPlayer.PlayerId, grace, cancellationToken);
+        if (result is null)
+        {
+            httpContext.Response.Headers.WWWAuthenticate = "Bearer";
+            return ApiProblem.Of(ErrorCatalogue.AuthenticationRequired);
+        }
+
+        ILogger logger = loggers.CreateLogger(typeof(AuthEndpoints).FullName!);
+        AuthLog.AccountDeletionRequested(logger, currentPlayer.PlayerId, result.PurgeAfterUtc);
+        return TypedResults.Ok(new DeleteAccountResponse(result.RequestedAtUtc, result.PurgeAfterUtc));
     }
 
     /// <summary>Writes the <c>Retry-After</c> header, logs the rate-limit event without any secret or address, and returns 429.</summary>

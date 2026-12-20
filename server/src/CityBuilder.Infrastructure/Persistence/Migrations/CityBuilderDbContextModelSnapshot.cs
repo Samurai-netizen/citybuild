@@ -989,6 +989,14 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<DateTimeOffset?>("DeletionRequestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deletion_requested_at");
+
                     b.Property<string>("DevName")
                         .HasColumnType("text")
                         .HasColumnName("dev_name");
@@ -996,6 +1004,18 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                     b.Property<byte[]>("InstallSecretHash")
                         .HasColumnType("bytea")
                         .HasColumnName("install_secret_hash");
+
+                    b.Property<byte[]>("RecoveryCodeHash")
+                        .HasColumnType("bytea")
+                        .HasColumnName("recovery_code_hash");
+
+                    b.Property<byte[]>("RecoveryCodeLookup")
+                        .HasColumnType("bytea")
+                        .HasColumnName("recovery_code_lookup");
+
+                    b.Property<byte[]>("RecoveryCodeSalt")
+                        .HasColumnType("bytea")
+                        .HasColumnName("recovery_code_salt");
 
                     b.HasKey("Id")
                         .HasName("pk_players");
@@ -1007,6 +1027,10 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                     b.HasIndex("InstallSecretHash")
                         .IsUnique()
                         .HasDatabaseName("ux_players_install_secret_hash");
+
+                    b.HasIndex("RecoveryCodeLookup")
+                        .IsUnique()
+                        .HasDatabaseName("ux_players_recovery_code_lookup");
 
                     b.ToTable("players", (string)null);
                 });
@@ -1250,16 +1274,6 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_command_receipts_players_player_id");
-                });
-
-            modelBuilder.Entity("CityBuilder.Infrastructure.Persistence.Rows.LedgerEntryRow", b =>
-                {
-                    b.HasOne("CityBuilder.Infrastructure.Persistence.Rows.CityRow", null)
-                        .WithMany()
-                        .HasForeignKey("CityId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_ledger_entries_cities_city_id");
                 });
 
             modelBuilder.Entity("CityBuilder.Infrastructure.Persistence.Rows.PlayerEventRow", b =>

@@ -37,6 +37,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<INewCityRepository, CityRepository>();
         services.AddScoped<IPlayerRepository, PlayerRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddScoped<IPlayerDataExportRepository, PlayerDataExportRepository>();
         services.AddScoped<ICommandReceiptRepository, CommandReceiptRepository>();
         services.AddScoped<IPlayerEventRepository, PlayerEventRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();

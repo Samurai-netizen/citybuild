@@ -74,4 +74,29 @@ internal static partial class AuthLog
     /// <param name="familyId">The revoked rotation family id.</param>
     [LoggerMessage(EventId = 4008, Level = LogLevel.Warning, Message = "Refresh token reuse detected for player {PlayerId}; revoked family {FamilyId}")]
     public static partial void RefreshTokenReuseDetected(ILogger logger, Guid playerId, Guid familyId);
+
+    /// <summary>Logs recovery code issuance for a player (event id 4009). Never logs the code.</summary>
+    /// <param name="logger">The logger of the endpoint.</param>
+    /// <param name="playerId">The player whose recovery code was issued.</param>
+    [LoggerMessage(EventId = 4009, Level = LogLevel.Information, Message = "Recovery code issued for player {PlayerId}")]
+    public static partial void RecoveryCodeIssued(ILogger logger, Guid playerId);
+
+    /// <summary>Logs successful town recovery to a new install (event id 4010). Never logs codes or secrets.</summary>
+    /// <param name="logger">The logger of the endpoint.</param>
+    /// <param name="playerId">The recovered player.</param>
+    [LoggerMessage(EventId = 4010, Level = LogLevel.Information, Message = "Account recovered for player {PlayerId}; prior sessions revoked")]
+    public static partial void AccountRecovered(ILogger logger, Guid playerId);
+
+    /// <summary>Logs a failed recovery attempt (event id 4011). Never logs the code or address.</summary>
+    /// <param name="logger">The logger of the endpoint.</param>
+    /// <param name="reason">Why recovery failed.</param>
+    [LoggerMessage(EventId = 4011, Level = LogLevel.Warning, Message = "Account recovery refused: {Reason}")]
+    public static partial void AccountRecoveryRefused(ILogger logger, string reason);
+
+    /// <summary>Logs an account deletion request (event id 4012).</summary>
+    /// <param name="logger">The logger of the endpoint.</param>
+    /// <param name="playerId">The player who requested deletion.</param>
+    /// <param name="purgeAfterUtc">When the grace period ends (UTC).</param>
+    [LoggerMessage(EventId = 4012, Level = LogLevel.Information, Message = "Account deletion requested for player {PlayerId}; purge after {PurgeAfterUtc}")]
+    public static partial void AccountDeletionRequested(ILogger logger, Guid playerId, DateTimeOffset purgeAfterUtc);
 }

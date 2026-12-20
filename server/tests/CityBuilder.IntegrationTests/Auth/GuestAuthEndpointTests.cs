@@ -212,6 +212,88 @@ public sealed class GuestAuthEndpointTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(HttpStatusCode.TooManyRequests, refresh2.StatusCode);
     }
 
+    /// <summary>
+    /// End-to-end Part B over HTTP: issue recovery code, recover on a new install secret (old refresh token revoked), wrong recovery
+    /// codes are rate-limited (429), and requesting account deletion revokes sessions and blocks re-login (401).
+    /// </summary>
+    [Fact]
+    public async Task Security_RecoveryAndDeletion_EndToEndOverHttp()
+    {
+        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 20, 12, 0, 0, TimeSpan.Zero));
+        var state = new InMemoryAuthStore();
+        await using WebApplicationFactory<Program> server = CreateServerWithStore(
+            state,
+            clock,
+            Environments.Production,
+            settings: new Dictionary<string, string?>
+            {
+                ["RateLimits:Recover:Limit"] = "3",
+                ["RateLimits:Recover:WindowSeconds"] = "60",
+            });
+        using HttpClient client = server.CreateClient();
+
+        // 1. Register guest on device A.
+        using HttpResponseMessage guestRes = await client.PostAsJsonAsync(
+            _guestAuth, new { installSecret = _validSecretA }, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, guestRes.StatusCode);
+        GuestAuthResponse initial = (await guestRes.Content.ReadFromJsonAsync<GuestAuthResponse>(TestContext.Current.CancellationToken))!;
+
+        // 2. Issue recovery code.
+        using var codeReq = new HttpRequestMessage(HttpMethod.Post, "/api/v1/account/recovery-code");
+        codeReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", initial.AccessToken);
+        using HttpResponseMessage codeRes = await client.SendAsync(codeReq, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, codeRes.StatusCode);
+        RecoveryCodeResponse codeBody = (await codeRes.Content.ReadFromJsonAsync<RecoveryCodeResponse>(TestContext.Current.CancellationToken))!;
+        Assert.Equal(19, codeBody.RecoveryCode.Length);
+
+        // 3. Recover on device B: succeeds and revokes device A's refresh token.
+        using HttpResponseMessage recoverOk = await client.PostAsJsonAsync(
+            "/api/v1/auth/recover",
+            new { recoveryCode = codeBody.RecoveryCode, newInstallSecret = _validSecretB },
+            TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, recoverOk.StatusCode);
+        GuestAuthResponse recovered = (await recoverOk.Content.ReadFromJsonAsync<GuestAuthResponse>(TestContext.Current.CancellationToken))!;
+
+        using HttpResponseMessage oldRefresh = await client.PostAsJsonAsync(
+            _refresh, new { refreshToken = initial.RefreshToken }, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.Unauthorized, oldRefresh.StatusCode);
+
+        // 4. Wrong recovery codes are 401 and rate-limited (429) on the 4th total attempt (1 ok + 2 wrong = 3, 4th = 429).
+        for (int i = 0; i < 2; i++)
+        {
+            using HttpResponseMessage wrong = await client.PostAsJsonAsync(
+                "/api/v1/auth/recover",
+                new { recoveryCode = "0000-0000-0000-0000", newInstallSecret = _validSecretA },
+                TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.Unauthorized, wrong.StatusCode);
+        }
+
+        using HttpResponseMessage rateLimited = await client.PostAsJsonAsync(
+            "/api/v1/auth/recover",
+            new { recoveryCode = "0000-0000-0000-0000", newInstallSecret = _validSecretA },
+            TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.TooManyRequests, rateLimited.StatusCode);
+
+        // 5. Request account deletion: requires confirm=true, returns grace-period timestamps, revokes refresh, blocks guest login.
+        using var deleteReq = new HttpRequestMessage(HttpMethod.Post, "/api/v1/account/delete")
+        {
+            Content = JsonContent.Create(new { confirm = true }),
+        };
+        deleteReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", recovered.AccessToken);
+        using HttpResponseMessage deleteRes = await client.SendAsync(deleteReq, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, deleteRes.StatusCode);
+        DeleteAccountResponse delBody = (await deleteRes.Content.ReadFromJsonAsync<DeleteAccountResponse>(TestContext.Current.CancellationToken))!;
+        Assert.Equal(clock.GetUtcNow().AddDays(30), delBody.PurgeAfterUtc);
+
+        using HttpResponseMessage refreshAfterDelete = await client.PostAsJsonAsync(
+            _refresh, new { refreshToken = recovered.RefreshToken }, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.Unauthorized, refreshAfterDelete.StatusCode);
+
+        using HttpResponseMessage guestAfterDelete = await client.PostAsJsonAsync(
+            _guestAuth, new { installSecret = _validSecretB }, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.Unauthorized, guestAfterDelete.StatusCode);
+    }
+
     /// <summary>Builds an in-memory server wired to <paramref name="store"/> and <paramref name="clock"/>.</summary>
     /// <param name="store">The in-memory persistence store.</param>
     /// <param name="clock">The fake server clock.</param>
