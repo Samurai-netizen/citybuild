@@ -311,16 +311,16 @@ public sealed class ApiAttackContractTests(ApiFactory factory) : IClassFixture<A
     }
 
     /// <summary>
-    /// Coordinates past the 18 × 14 map, up to the limits of <c>int</c> and past the stored <c>smallint</c>, can never be on it: the server runs
+    /// Coordinates past the 36 × 28 map, up to the limits of <c>int</c> and past the stored <c>smallint</c>, can never be on it: the server runs
     /// one map for every city (M1-03), so they are <c>INVALID_ARGUMENT</c> (400) before the city is locked (OD-13; before M1-03 the rule's
     /// <c>OUT_OF_BOUNDS</c> after the lock), and no building is stored at a wrapped tile.
     /// </summary>
     /// <param name="x">The column.</param>
     /// <param name="y">The row.</param>
     [Theory]
-    [InlineData(18, 14)]
-    [InlineData(18, 0)]
-    [InlineData(0, 14)]
+    [InlineData(36, 28)]
+    [InlineData(36, 0)]
+    [InlineData(0, 28)]
     [InlineData(0, int.MaxValue)]
     [InlineData(32767, 0)]
     [InlineData(32768, 0)]
