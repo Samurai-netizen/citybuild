@@ -1,0 +1,72 @@
+/* Layout and placement for the Chapter 1 advisor guide banner and pointer (M1-10 part B). */
+
+.tutorial-root {
+    justify-content: flex-end;
+    align-items: center;
+    padding-top: var(--hud-height);
+    padding-bottom: var(--sp-3);
+    padding-left: var(--sp-2);
+    padding-right: var(--sp-2);
+}
+
+.tutorial-banner {
+    flex-direction: row;
+    align-items: center;
+    max-width: 100%;
+    padding: var(--sp-2);
+}
+
+.tutorial-portrait-box {
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-right: var(--sp-2);
+    padding: var(--sp-1);
+    min-width: var(--touch);
+    min-height: var(--touch);
+}
+
+.tutorial-portrait {
+    width: var(--touch);
+    height: var(--touch);
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.tutorial-initials {
+    -unity-text-align: middle-center;
+}
+
+.tutorial-copy {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-right: var(--sp-2);
+}
+
+.tutorial-line {
+    white-space: normal;
+}
+
+.tutorial-hint {
+    margin-top: var(--sp-1);
+    white-space: normal;
+}
+
+.tutorial-dismiss {
+    flex-shrink: 0;
+}
+
+.tutorial-pointer-wrap {
+    align-items: center;
+    justify-content: center;
+    margin-top: var(--sp-1);
+}
+
+.tutorial-pointer {
+    width: var(--touch);
+    height: var(--touch);
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.tutorial-pointer-fallback {
+    -unity-text-align: middle-center;
+}

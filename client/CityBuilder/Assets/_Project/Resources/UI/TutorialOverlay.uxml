@@ -1,0 +1,23 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <!-- Non-blocking Chapter 1 advisor guide banner and spotlight pointer (M1-10 part B). -->
+  <Style src="Common.uss" />
+  <Style src="TutorialOverlay.uss" />
+  <ui:VisualElement name="tutorial-root" class="layer tutorial-root" picking-mode="Ignore">
+    <ui:VisualElement name="tutorial-banner" class="panel-parchment tutorial-banner hidden">
+      <ui:VisualElement name="tutorial-portrait-box" class="tutorial-portrait-box box box--light" picking-mode="Ignore">
+        <ui:VisualElement name="tutorial-portrait" class="tutorial-portrait" picking-mode="Ignore" />
+        <ui:Label name="tutorial-initials" class="t-title tutorial-initials" picking-mode="Ignore" />
+      </ui:VisualElement>
+      <ui:VisualElement class="tutorial-copy" picking-mode="Ignore">
+        <ui:Label name="tutorial-advisor-name" class="t-heading tutorial-advisor-name" />
+        <ui:Label name="tutorial-line" class="t-body tutorial-line" />
+        <ui:Label name="tutorial-hint" class="t-small tutorial-hint" />
+      </ui:VisualElement>
+      <ui:Button name="tutorial-dismiss" class="btn btn--sm btn--quiet tutorial-dismiss" text="@tutorial.dismiss" />
+    </ui:VisualElement>
+    <ui:VisualElement name="tutorial-pointer-wrap" class="tutorial-pointer-wrap hidden" picking-mode="Ignore">
+      <ui:VisualElement name="tutorial-pointer" class="tutorial-pointer" picking-mode="Ignore" />
+      <ui:Label name="tutorial-pointer-fallback" class="t-title tutorial-pointer-fallback" text="@tutorial.pointer_fallback" picking-mode="Ignore" />
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

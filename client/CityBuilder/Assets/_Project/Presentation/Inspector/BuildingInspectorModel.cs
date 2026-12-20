@@ -45,6 +45,9 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>What the building is doing or waiting for, such as <c>Producing</c> or <c>Waiting for Logs</c>.</summary>
         public string StatusText { get; private set; } = string.Empty;
 
+        /// <summary>Why the building is stalled and a one-tap fix button, or null when not stalled (M1-10 part B).</summary>
+        public StallExplainerModel? StallExplainer { get; private set; }
+
         /// <summary>The time to the next event, such as <c>Next batch in 12s</c>; empty when nothing is scheduled (idle, or a frozen cycle).</summary>
         public string TimeText { get; private set; } = string.Empty;
 
@@ -214,6 +217,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                 Name = Loc.BuildingName(content, building.TypeId),
                 LevelText = Loc.Format("inspector.level_of", Number(building.Level), Number(CityQueries.MaxLevel(city, content, building.TypeId))),
                 StatusText = StatusTextFor(content, city, building),
+                StallExplainer = StallExplainerModel.Create(content, city, building),
                 TimeText = TimeTextFor(city, building),
                 RecipeText = RecipeTextFor(content, level),
                 StoreText = StoreTextFor(content, city, building),

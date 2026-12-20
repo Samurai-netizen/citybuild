@@ -1,0 +1,41 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <!-- Opening premise cards, name-your-town dialog, and one-time notification pre-prompt (M1-10 part C). -->
+  <Style src="Common.uss" />
+  <Style src="FirstRunOverlay.uss" />
+  <ui:VisualElement name="firstrun-root" class="layer" picking-mode="Ignore">
+    <ui:VisualElement name="firstrun-scrim" class="layer layer--center scrim hidden">
+      <ui:VisualElement name="firstrun-premise-card" class="dialog panel-parchment firstrun-card hidden">
+        <ui:Button name="firstrun-premise-close" class="btn btn--round glyph glyph-close book-x" text="" />
+        <ui:Label name="firstrun-premise-title" class="ribbon dialog__title" />
+        <ui:VisualElement name="firstrun-premise-picture" class="firstrun-picture box box--light" picking-mode="Ignore" />
+        <ui:Label name="firstrun-premise-body" class="t-body firstrun-body" />
+        <ui:VisualElement class="dialog__buttons">
+          <ui:Button name="firstrun-premise-skip" class="btn btn--quiet" text="@premise.skip" />
+          <ui:Button name="firstrun-premise-next" class="btn btn--primary btn--lg" text="@premise.next" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+
+      <ui:VisualElement name="firstrun-name-card" class="dialog panel-parchment firstrun-card hidden">
+        <ui:Button name="firstrun-name-close" class="btn btn--round glyph glyph-close book-x" text="" />
+        <ui:Label name="firstrun-name-title" class="ribbon dialog__title" text="@firstrun.name.title" />
+        <ui:Label name="firstrun-name-subtitle" class="t-body firstrun-body" text="@firstrun.name.subtitle" />
+        <ui:TextField name="firstrun-name-input" class="firstrun-input" />
+        <ui:Label name="firstrun-name-error" class="t-error firstrun-error" />
+        <ui:VisualElement class="dialog__buttons">
+          <ui:Button name="firstrun-name-later" class="btn btn--quiet" text="@firstrun.name.later" />
+          <ui:Button name="firstrun-name-confirm" class="btn btn--primary btn--lg" text="@firstrun.name.confirm" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+
+      <ui:VisualElement name="firstrun-notify-card" class="dialog panel-parchment firstrun-card hidden">
+        <ui:Button name="firstrun-notify-close" class="btn btn--round glyph glyph-close book-x" text="" />
+        <ui:Label name="firstrun-notify-title" class="ribbon dialog__title" text="@notify_prompt.title" />
+        <ui:Label name="firstrun-notify-body" class="t-body firstrun-body" text="@notify_prompt.body" />
+        <ui:VisualElement class="dialog__buttons">
+          <ui:Button name="firstrun-notify-later" class="btn btn--quiet" text="@notify_prompt.not_now" />
+          <ui:Button name="firstrun-notify-allow" class="btn btn--primary btn--lg" text="@notify_prompt.allow" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

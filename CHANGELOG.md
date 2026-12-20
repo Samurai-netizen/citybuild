@@ -6,6 +6,7 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 ## Unreleased
 
 ### Added
+- Tutorial and the first session (M1-10): added `FirstSessionScenario` + `FirstSessionScenarioTests` in `tools/BalanceSim` and tuned Chapter 1 pacing in `era1-content.json` (`era1-6`: `trade_charter` 180 s, `sawmill` L1 150c+2 logs/60 s, `trading_post` L1 200c/75 s, `c1_logs` 4, `c1_planks` 2, `c1_first_coins` 10); imported and accepted all 12 `AR-M1-10` assets (8 advisor portraits, 3 premise cards, pointer); added snapshot-only `TutorialGuideModel` + `TutorialOverlay`, `StallExplainerModel` + Inspector fix button, `EmptyStates`, `SettingsModel.TutorialSkipped`, `FirstRunFlowModel` + `FirstRunOverlay` (3 premise cards, town naming, one-time long-research notification pre-prompt hook for M1-11), refreshed `WelcomeBackPanel` advisor header, and `docs/testing/FIRST-SESSION-PLAYTEST.md`.
 - One inventory row and PT Serif (CR-0016-T2). All eight goods stay together on narrow screens, with more room for the town. English and Russian share a book typeface.
 - Town book (CR-0016-T1). Bound the pages in stitched leather, made room for the map and added About this town beside Settings. Menus close at the upper right and Merchant Orders uses the full height below the HUD.
 - Town ledger interface (CR-0015-T1). Rebuilt the HUD, building inspector, catalogues, Chronicle, route tools, settings, dialogs and world indicators around angular controls and the original illustrations. Build, Research and Orders now pair a vertical index with a selected record.
@@ -34,6 +35,9 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ### Changed
 - Every screen on the UI kit (CR-0014-T2): the action bars, dialogs, inspector, order board, build menu, research, Chronicle, route editor, HUD and toasts use the kit's classes and templates (Cancel `btn--quiet`, Fulfil and Dismiss `btn--sm`, the kit's `hidden`); the HUD's and research's rings are the kit's gold progress bar and the inspector's time a `Timer`; the kit gains `t-error`, `dialog__title`, `panel-parchment--alert`, `pill--dark`, `pill--plain`, `card--ready`, `card--done`, `icon-xl`, `btn--picture`, `dot`, `toast` and their size tokens; screen stylesheets write no pixel size but three named HUD row heights; `check-ui-rules.py` reads template instances and checks the gallery.
+
+### Fixed
+- Continuous town animation (M1-08a). Villagers, animals, and birds keep moving across town refreshes. Walkers turn before moving and ease into stops. River glints, drifting leaves, and smoke animate more smoothly.
 
 ## 0.1.0 — M0 (2026-11-17)
 The technical vertical slice of Era I (`core-instructions/10-milestones.md`); the handoff is `docs/HANDOFF-M0.md`.

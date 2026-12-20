@@ -5,11 +5,11 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** M1-08a
-- **Part / step:** Verify and fix ambient motion continuity.
-- **Last completed:** CR-0016-T2 — One inventory row and PT Serif, in review on #122. See `docs/build-log/2026/2026-12-19-05-CR-0016-T2.md`. #120 merged.
-- **Next step:** After #122 merges, mark CR-0016 and T2 Done. Next milestone task: M1-10 — Tutorial and the first session (`AR-M1-10.md` ready).
+- **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
+- **Task:** —
+- **Part / step:** —
+- **Last completed:** M1-10 — Tutorial and the first session, in review on #123. See `docs/build-log/2026/2026-12-19-06-M1-10.md`. #122 merged.
+- **Next step:** After #123 merges (and `[MANUAL]` playtest in `docs/testing/FIRST-SESSION-PLAYTEST.md`), mark M1-10 Done. Next milestone task: M1-11 — Notifications and return hooks.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
@@ -18,6 +18,8 @@
   CR-0008-T1: decision 38 lowered two property coverage floors (reported in the PR, G-Tests). (`ConnectionMonitorTests.Tick_WithNoPollDue_AllocatesNothing` failed once in a cold full run, flaky; build log M0-55; `PerformanceBudgetTests` fails when the machine is heavily loaded, re-run it alone: CR-0008-T1 build log, C3)
 - **Verify with:** in the loop `bash scripts/dev/test.sh <area> [filter]`, at a checkpoint `bash scripts/dev/test.sh changed`, at the finish
   `bash scripts/dev/quality.sh` (as CI; `08` → Test tiers) · `UNITY_EDITOR=/Applications/Unity/Hub/Editor/6000.3.25f1/Unity.app bash scripts/dev/test-unity.sh` (Editor closed)
+
+- **Also in review:** M1-08a, continuous town animation (PR #124). The device motion check is pending.
 
 ## Milestone
 **M0 — vertical slice of Era I** · board: `docs/plan/M0-PLAN.md` (remaining tasks grouped in `docs/plan/M1-PLAN.md` §3) · tasks done: 87 / 88 (M0-71 skipped) · next milestone: `docs/plan/M1-PLAN.md` (approved 2026-11-23, CR-0011)

@@ -41,13 +41,13 @@ workers it provides. Store = the limit per item at L1 / L2 / L3.
 |---|---|---|---|---|---|---|---|
 | `house` (Cottage) | house | start | 50c · 30 s | 120c + 30 logs · 90 s | 300c + 40 planks + 20 cut_stone · 300 s (`timber_framing`) | 4 / 6 / 9 | — |
 | `woodcutter` | producer | start | 80c · 60 s | 150c + 20 planks · 120 s | 350c + 40 planks + 10 cut_stone · 300 s (`timber_framing`) | 2 / 4 / 5 | logs 40 / 80 / 120 |
-| `sawmill` | producer | start | 150c + 10 logs · 120 s | 250c + 30 planks · 180 s | 500c + 40 planks + 20 cut_stone · 420 s (`timber_framing`) | 3 / 6 / 9 | logs 40/80/120, planks 20/40/60 |
+| `sawmill` | producer | start | 150c + 2 logs · 60 s | 250c + 30 planks · 180 s | 500c + 40 planks + 20 cut_stone · 420 s (`timber_framing`) | 3 / 6 / 9 | logs 40/80/120, planks 20/40/60 |
 | `quarry` | producer | `stone_cutting` | 120c + 20 planks · 90 s | 250c + 30 planks · 180 s | 450c + 30 planks + 20 cut_stone · 360 s (`masonry`) | 2 / 4 / 6 | stone 40 / 80 / 120 |
 | `stonemason` | producer | `stone_cutting` | 200c + 20 planks + 20 stone · 150 s | 350c + 40 planks · 240 s | 600c + 40 planks + 30 cut_stone · 480 s (`masonry`) | 3 / 6 / 9 | stone 40/80/120, cut_stone 20/40/60 |
 | `farm` | producer | `open_fields` | 150c + 20 planks · 90 s | 300c + 30 planks + 10 cut_stone · 180 s | 500c + 40 planks + 20 cut_stone · 360 s (`timber_framing`) | 2 / 4 / 6 | grain 40 / 80 / 120 |
 | `windmill` | producer | `milling` | 300c + 30 planks + 20 cut_stone · 240 s | 450c + 40 planks + 20 cut_stone · 300 s | 700c + 50 planks + 40 cut_stone · 600 s (`masonry`) | 3 / 6 / 9 | grain 40/80/120, flour 20/40/60 |
 | `bakery` | producer | `milling` | 250c + 20 planks + 20 cut_stone · 180 s | 400c + 30 planks + 20 cut_stone · 240 s | 650c + 40 planks + 30 cut_stone · 480 s (`masonry`) | 2 / 4 / 6 | flour 40/80/120, bread 20/40/60 |
-| `trading_post` | producer | `trade_charter` | 200c + 5 planks · 180 s | 400c + 40 planks · 300 s | 700c + 50 planks + 30 cut_stone · 600 s (`masonry`) | 2 / 4 / 6 | every good 40 / 80 / 120 (orders are filled from it) |
+| `trading_post` | producer | `trade_charter` | 200c · 75 s | 400c + 40 planks · 300 s | 700c + 50 planks + 30 cut_stone · 600 s (`masonry`) | 2 / 4 / 6 | every good 40 / 80 / 120 (orders are filled from it) |
 | `courier_station` | courierStation | start | 120c · 60 s | 250c + 30 planks · 180 s | 500c + 40 planks + 30 cut_stone · 420 s (`masonry`) | couriers 2 / 4 / 6 | carry 10 / 15 / 20 · stamina 4 h / 8 h / 12 h |
 | `warehouse` | warehouse | start | 100c + 20 logs · 60 s | 200c + 30 planks · 120 s | 450c + 40 planks + 30 cut_stone · 360 s (`masonry`) | — | every good 100 / 200 / 400 |
 | `scriptorium` | science | start | 100c · 30 s | — | — | — | research goods (as M0) |
@@ -85,7 +85,7 @@ orders and the caravan; they are needed for level 3, the Town Hall and late rese
 
 | Branch | id | Cost | Time | Requires | Effects |
 |---|---|---|---|---|---|
-| Trade | `trade_charter` | 150c | 10 min | — | unlock `trading_post` |
+| Trade | `trade_charter` | 150c | 3 min | — | unlock `trading_post` |
 | Trade | `honest_scales` | 600c + 60 planks | 2 h | `trade_charter` | Trading Post labor −200 ‰ |
 | Trade | `town_charter` | 3000c + 100 planks + 150 cut_stone + 150 bread | 8 h | every other node | `GrantCharter`: Era I complete (`25`) |
 | Production | `sharp_axes` | 250c | 30 min | — | Woodcutter labor −200 ‰ |

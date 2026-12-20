@@ -17,11 +17,11 @@ public sealed class Era1ContentTests
     /// <summary>The content under test, read and checked once (the test fails with every error if it is not valid).</summary>
     private static readonly GameContent _content = ContentAssert.Valid(ContentFile.ReadServer("era1-content.json"));
 
-    /// <summary>The file loads as a valid content with the version <c>era1-4</c>, one era, 8 goods and the currency, 13 building types and 16 nodes.</summary>
+    /// <summary>The file loads as a valid content with the version <c>era1-6</c>, one era, 8 goods and the currency, 13 building types and 16 nodes.</summary>
     [Fact]
     public void Load_Era1Content_IsValidWithTheCountsOf28()
     {
-        Assert.Equal("era1-5", _content.ContentVersion);
+        Assert.Equal("era1-6", _content.ContentVersion);
         Assert.Single(_content.Eras);
         Assert.Equal(8, _content.Items.Count);
         Assert.Equal(13, _content.Buildings.Count);

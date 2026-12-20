@@ -13,3 +13,20 @@
   white-space: normal;
 }
 .welcome-empty { padding: var(--sp-3); }
+.welcome-advisor {
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+}
+.welcome-advisor-portrait {
+  width: var(--touch);
+  height: var(--touch);
+  flex-shrink: 0;
+  margin-right: var(--sp-2);
+  -unity-background-scale-mode: scale-to-fit;
+}
+.welcome-advisor-line {
+  flex-grow: 1;
+  white-space: normal;
+}

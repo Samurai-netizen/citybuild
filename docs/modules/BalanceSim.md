@@ -79,7 +79,7 @@ Every step of a check-in runs, in order: research, builds and upgrades, workers,
 `dotnet test server/CityBuilder.slnx --filter "Category!=Integration"`. It covers the check-in patterns, the check-in list, the
 timeline rows, every strategy with every default pattern (research starts and coins arrive in the first check-in, the engine rejects no
 action), ResearchRush finishing all research, Balanced with a larger purse still earning coins in the first check-in (`ConstructionTests`), the chain read from the real content, merchant orders fulfilled when a Trading Post holds the goods (`OrdersTests`), the command line and its errors, and byte-identical
-output for the same arguments.
+output for the same arguments, and the scripted first-session scenario (`FirstSessionScenario`, M1-10: `FirstSessionScenarioTests` verifies first reward within 60 s, completion cadence ≤ 90 s in the first 10 minutes, Chapter 1 + first coins within 15 minutes, first Courier Station in early Chapter 2, and a > 15 min research underway at session end).
 
 ## Known limitations
 - The strategies are simple heuristics. A bottleneck can come from them (for example route lengths) rather than from the content; the
@@ -89,4 +89,4 @@ output for the same arguments.
 - No roads, no warehouses, no pausing; one row-major layout.
 - `RepositoryRoot` repeats DocTools' ten lines: the tools share no project.
 
-Last updated: M1-05
+Last updated: M1-10

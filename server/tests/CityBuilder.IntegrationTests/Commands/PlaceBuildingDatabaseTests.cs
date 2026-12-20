@@ -59,7 +59,7 @@ public sealed class PlaceBuildingDatabaseTests(PostgresServer server) : Postgres
             (building.BuildingId, building.TypeId, building.X, building.Y, building.Level, building.AssignedWorkers, building.Phase,
                 building.PhaseStartedAt, building.PhaseEndsAt));
         CityProjectNeedRow need = await db.CityProjectNeeds.AsNoTracking().SingleAsync(TestContext.Current.CancellationToken);
-        Assert.Equal((1, "logs", 10L), (need.BuildingId, need.ItemId, need.Quantity));
+        Assert.Equal((1, "logs", 2L), (need.BuildingId, need.ItemId, need.Quantity));
         Assert.Equal(2, row.NextBuildingId);
 
         List<LedgerEntryRow> ledger = await LedgerAsync(Database, city);
