@@ -10,11 +10,8 @@ using Object = UnityEngine.Object;
 namespace CityBuilder.Client.Presentation.City
 {
     /// <summary>
-    /// The mist over land research has not opened yet (M1-03, AR-M1-03). Each closed tile holds a <c>Mist (x, y)</c> object with two puffs;
-    /// a closed tile beside open land is the edge: its puffs are the flatter edge puff, and it carries a survey stake. When an area opens,
-    /// its tiles' mist lifts (the puffs rise and shrink to nothing over <see cref="RevealSeconds"/>; the palette material has no alpha to fade)
-    /// and is then destroyed. Without the art the puffs are white boxes and the stake a red post. Display only: which land is open comes from
-    /// the engine (<see cref="CityQueries.IsLandOpen"/>).
+    /// Cloud banks over undiscovered land. Survey stakes and a translucent fringe trace the frontier.
+    /// The hidden terrain stays independent of moving wisps. Only a change to the open mask starts a reveal.
     /// </summary>
     public sealed class MistView
     {
@@ -28,7 +25,7 @@ namespace CityBuilder.Client.Presentation.City
         private const float RevealRise = 0.6f;
 
         /// <summary>The colour of a placeholder puff while the mist model is missing.</summary>
-        private static readonly Color PuffTint = new Color(0.92f, 0.93f, 0.95f);
+        private static readonly Color PuffTint = new Color(0.59f, 0.70f, 0.79f);
 
         /// <summary>The colour of a placeholder survey stake while its model is missing.</summary>
         private static readonly Color StakeTint = new Color(0.75f, 0.15f, 0.12f);
@@ -39,14 +36,26 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The mist object of each tile, row by row; null where there is none (open, or lifted).</summary>
         private readonly GameObject?[] _tiles;
 
-        /// <summary>Whether each tile's mist is the edge kind, row by row.</summary>
-        private readonly bool[] _edges;
+        /// <summary>Distance in tiles from the open frontier, row by row.</summary>
+        private readonly int[] _depth;
 
-        /// <summary>The tiles whose mist is lifting, with the seconds lifted so far.</summary>
-        private readonly List<(int Index, float Seconds)> _revealing = new List<(int Index, float Seconds)>();
+        /// <summary>Surveyed tiles with elapsed wave time and staggered start delay.</summary>
+        private readonly List<(int Index, float Seconds, float Delay)> _revealing = new List<(int Index, float Seconds, float Delay)>();
 
-        /// <summary>The placeholder materials, made when first needed and destroyed with the view: the puff, the stake.</summary>
-        private readonly Material?[] _materials = new Material?[2];
+        /// <summary>Selected moving shoulders, with their original scale and altitude, indexed by tile.</summary>
+        private readonly (Transform? Bank, Transform? Wisp, Vector3 Scale, float Phase)[] _motion;
+
+        /// <summary>Elapsed display time. Ordinary city updates leave it alone.</summary>
+        private double _time;
+
+        /// <summary>Shared floor, fallback stake, model tint and translucent fringe materials.</summary>
+        private readonly Material?[] _materials = new Material?[6];
+
+        /// <summary>Backdrop outside all playable cells, including after the last survey.</summary>
+        private CloudHorizon? _horizon;
+
+        /// <summary>Only the fourth row and beyond hide the underlying meshes completely.</summary>
+        public bool ConcealsTerrain(GridCoordinate tile) => HasMistAt(tile) && _depth[Index(tile.X, tile.Y)] >= 4;
 
         /// <summary>Which tiles were open at the last <see cref="Show"/>, row by row; null before the first.</summary>
         private bool[]? _open;
@@ -69,7 +78,8 @@ namespace CityBuilder.Client.Presentation.City
             Root = new GameObject("Mist");
             Root.transform.SetParent(parent, false);
             _tiles = new GameObject?[grid.Width * grid.Height];
-            _edges = new bool[grid.Width * grid.Height];
+            _depth = new int[grid.Width * grid.Height];
+            _motion = new (Transform?, Transform?, Vector3, float)[_tiles.Length];
             _scratchOpen = new bool[grid.Width * grid.Height];
         }
 
@@ -95,7 +105,7 @@ namespace CityBuilder.Client.Presentation.City
         /// <returns>Whether it is the edge.</returns>
         public bool IsEdgeAt(GridCoordinate tile)
         {
-            return HasMistAt(tile) && _edges[Index(tile.X, tile.Y)];
+            return HasMistAt(tile) && _depth[Index(tile.X, tile.Y)] == 1;
         }
 
         /// <summary>
@@ -105,7 +115,8 @@ namespace CityBuilder.Client.Presentation.City
         /// <param name="city">The displayed city.</param>
         /// <param name="content">The content with the map; without one every tile is open and there is no mist.</param>
         /// <exception cref="ArgumentNullException">An argument is null.</exception>
-        public void Show(CityState city, GameContent content)
+        /// <returns>True on first display or when the set of open tiles changed.</returns>
+        public bool Show(CityState city, GameContent content)
         {
             if (city == null)
             {
@@ -132,12 +143,26 @@ namespace CityBuilder.Client.Presentation.City
 
             if (!changed)
             {
-                return;
+                return false;
             }
 
             bool[]? before = _open;
             _open = open;
             _scratchOpen = before ?? new bool[_tiles.Length];
+            // A corrected snapshot can reclaim a tile before the previous wave finishes.
+            for (int i = _revealing.Count - 1; i >= 0; i--)
+            {
+                int index = _revealing[i].Index;
+                if (!open[index])
+                {
+                    _revealing.RemoveAt(i);
+                    Transform tile = _tiles[index]!.transform;
+                    tile.GetChild(0).gameObject.SetActive(true);
+                    tile.localScale = Vector3.one;
+                    tile.localPosition = _grid.ToWorldCenter(new GridCoordinate(index % _grid.Width, index / _grid.Width));
+                }
+            }
+
             MistTileCount = 0;
             for (int y = 0; y < _grid.Height; y++)
             {
@@ -148,20 +173,45 @@ namespace CityBuilder.Client.Presentation.City
                     {
                         if (before != null && !before[index] && _tiles[index] != null)
                         {
-                            _revealing.Add((index, 0f));
+                            _revealing.Add((index, 0f, (FrontierDistance(x, y, before) - 1) * 0.1f * RevealSeconds));
                         }
 
                         continue;
                     }
 
                     MistTileCount++;
-                    bool edge = IsOpen(x + 1, y) || IsOpen(x - 1, y) || IsOpen(x, y + 1) || IsOpen(x, y - 1);
-                    if (_tiles[index] == null || _edges[index] != edge)
+                    int depth = FrontierDistance(x, y, open);
+                    if (_tiles[index] == null || _depth[index] != depth)
                     {
-                        BuildTile(x, y, edge);
+                        BuildTile(x, y, depth);
                     }
                 }
             }
+
+            if (first && content.Map != null)
+            {
+                _materials[PuffSlot] ??= PlaceholderArt.CreateMaterial(PuffTint);
+                _materials[BankSlot] ??= CloudMaterial();
+                _horizon = new CloudHorizon(_grid, Root.transform.parent, _materials[PuffSlot]!, _materials[BankSlot]!);
+            }
+
+            AnimateBanks(0f);
+            return true;
+        }
+
+        /// <summary>Distance to the nearest discovered tile, capped at six for wave timing and bank depth.</summary>
+        private int FrontierDistance(int x, int y, bool[] before)
+        {
+            int distance = 6;
+            for (int i = 0; i < before.Length; i++)
+            {
+                if (before[i])
+                {
+                    distance = Math.Min(distance, Math.Abs(i % _grid.Width - x) + Math.Abs(i / _grid.Width - y));
+                }
+            }
+
+            return distance;
         }
 
         /// <summary>Moves the lifting mist on by <paramref name="deltaSeconds"/>; mist that has lifted for <see cref="RevealSeconds"/> is destroyed. Allocates nothing.</summary>
@@ -173,21 +223,53 @@ namespace CityBuilder.Client.Presentation.City
                 return;
             }
 
+            AnimateBanks(deltaSeconds);
+            LiftTiles(deltaSeconds);
+        }
+
+        /// <summary>Oscillate selected crowns and their smaller veils at independent phases.</summary>
+        private void AnimateBanks(float deltaSeconds)
+        {
+            _time += deltaSeconds;
+            foreach (var part in _motion)
+            {
+                if (part.Wisp == null)
+                {
+                    continue;
+                }
+
+                float phase = (float)((_time * (0.25 + 0.025 * part.Phase) + part.Phase) % (2 * Math.PI));
+                float swell = Mathf.Sin(phase);
+                part.Bank!.localScale = new Vector3(part.Scale.x, part.Scale.y * (1f + 0.085f * swell), part.Scale.z);
+                part.Wisp.localPosition = new Vector3(0.36f * Mathf.Cos(phase), 0.34f + 0.045f * swell, 0.39f + 0.12f * swell);
+            }
+        }
+
+        /// <summary>Disperse newly surveyed banks in order of distance from the frontier.</summary>
+        private void LiftTiles(float deltaSeconds)
+        {
             for (int i = _revealing.Count - 1; i >= 0; i--)
             {
-                (int index, float seconds) = _revealing[i];
-                seconds += deltaSeconds;
+                (int index, float seconds, float delay) = _revealing[i];
                 GameObject? tile = _tiles[index];
+                // Disperse the cloud alone, without lifting a square of its ground veil into the air.
+                if (tile != null && seconds <= delay && seconds + deltaSeconds > delay)
+                {
+                    tile.transform.GetChild(0).gameObject.SetActive(false);
+                }
+
+                seconds += deltaSeconds;
                 if (tile == null || seconds >= RevealSeconds)
                 {
                     PlaceholderArt.Destroy(tile);
                     _tiles[index] = null;
+                    _motion[index] = default;
                     _revealing.RemoveAt(i);
                     continue;
                 }
 
-                _revealing[i] = (index, seconds);
-                float left = 1f - (seconds / RevealSeconds);
+                _revealing[i] = (index, seconds, delay);
+                float left = Mathf.SmoothStep(1f, 0f, (seconds - delay) / (RevealSeconds - delay));
                 tile.transform.localScale = new Vector3(left, left, left);
                 Vector3 position = tile.transform.localPosition;
                 tile.transform.localPosition = new Vector3(position.x, RevealRise * (1f - left), position.z);
@@ -197,6 +279,7 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>Destroys every object and material the view made.</summary>
         public void Destroy()
         {
+            _horizon?.Destroy();
             PlaceholderArt.Destroy(Root);
             foreach (Material? material in _materials)
             {
@@ -215,28 +298,63 @@ namespace CityBuilder.Client.Presentation.City
             return x >= 0 && y >= 0 && x < _grid.Width && y < _grid.Height && _open![Index(x, y)];
         }
 
-        /// <summary>
-        /// Builds (or rebuilds) the mist of one closed tile: two puffs at fixed spots by the tile's hash, the edge puff and a survey stake on an
-        /// edge tile.
-        /// </summary>
-        private void BuildTile(int x, int y, bool edge)
+        /// <summary>The ground veil is translucent only at the frontier and independent of moving shoulders.</summary>
+        private void BuildTile(int x, int y, int depth)
         {
+            bool edge = depth == 1;
             int index = Index(x, y);
             PlaceholderArt.Destroy(_tiles[index]);
             var tile = new GameObject("Mist " + new GridCoordinate(x, y));
             tile.transform.SetParent(Root.transform, false);
             tile.transform.localPosition = _grid.ToWorldCenter(new GridCoordinate(x, y));
+            // The first child stays on the ground during the reveal.
+            var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            floor.name = "Cloud floor";
+            PlaceholderArt.Destroy(floor.GetComponent<Collider>());
+            floor.transform.SetParent(tile.transform, false);
+            floor.transform.localScale = new Vector3(CityGrid.TileSize, 0.08f, CityGrid.TileSize);
+            floor.GetComponent<Renderer>().sharedMaterial = depth < 4
+                ? (_materials[FringeSlot + depth - 1] ??= PlaceholderArt.CreateTranslucentMaterial(PuffTint, depth * 0.14f))
+                : (_materials[PuffSlot] ??= PlaceholderArt.CreateMaterial(PuffTint));
+
             uint hash = GroundVariants.Hash(x, y);
-            string puffPath = edge ? GroundLooks.MistEdgePuffPath : GroundLooks.MistPuffPath;
-            AddPart(tile.transform, "Puff a", puffPath, new Vector3(-0.2f, 0f, -0.15f + (hash & 3u) * 0.1f), 90f * ((hash >> 2) & 3u), PuffSlot);
-            AddPart(tile.transform, "Puff b", puffPath, new Vector3(0.2f, 0f, 0.15f - ((hash >> 4) & 3u) * 0.1f), 90f * ((hash >> 6) & 3u), PuffSlot);
+            string family = edge || (depth == 2 && (hash & 1) == 0) ? "edge" : "bank";
+            string path = $"Models/common/cloud_{family}_{1 + hash % 6}";
+            // The six interior silhouettes are wider and overlap. Normalise all crests to the same low range.
+            // Seed each shoulder independently. Tangential drift and overlap break the rectangular silhouette.
+            float jitter = ((hash >> 3) & 255) / 255f;
+            float width = depth switch
+            {
+                1 => 0.36f + 0.24f * jitter,
+                2 => 0.55f + 0.37f * jitter,
+                3 => 0.85f + 0.36f * jitter,
+                _ => 1.18f + 0.32f * jitter,
+            };
+            float spread = depth < 4 ? 0.72f : 0.40f;
+            Vector3 spot = new Vector3((((hash >> 16) & 255) / 255f - 0.5f) * spread, 0.035f,
+                ((hash >> 24) / 255f - 0.5f) * spread);
+            Transform bank = AddPart(tile.transform, "Bank", path, spot, hash % 359, PuffSlot);
+            float height = 0.275f + ((hash >> 12) & 15u) * 0.006f;
+            float importedHeight = bank.GetComponentInChildren<Renderer>().bounds.size.y;
+            bank.localScale = Vector3.Scale(bank.localScale, new Vector3(width, height / importedHeight, width * 0.94f));
+            _motion[index] = default;
             if (edge)
             {
-                AddPart(tile.transform, StakeName, GroundLooks.SurveyStakePath, new Vector3(0.35f, 0f, 0.35f), 0f, StakeSlot);
+                float dx = IsOpen(x + 1, y) ? 1f : IsOpen(x - 1, y) ? -1f : 0f;
+                float dz = IsOpen(x, y + 1) ? 1f : IsOpen(x, y - 1) ? -1f : 0f;
+                AddPart(tile.transform, StakeName, GroundLooks.SurveyStakePath, new Vector3(dx * 0.43f, 0.07f, dz * 0.43f), 0f, StakeSlot);
+            }
+
+            if ((hash & 3u) == 0 || (depth == 3 && (hash & 1u) != 0))
+            {
+                string wispPath = $"Models/common/cloud_wisp_{1 + ((hash >> 6) & 3u)}";
+                Transform wisp = AddPart(tile.transform, "Wisp", wispPath, Vector3.zero, hash % 45, PuffSlot);
+                wisp.localScale *= edge ? 0.58f : 0.94f;
+                _motion[index] = (bank, wisp, bank.localScale, (hash >> 16) * 0.000096f);
             }
 
             _tiles[index] = tile;
-            _edges[index] = edge;
+            _depth[index] = depth;
         }
 
         /// <summary>The slot of <see cref="_materials"/> that holds the placeholder puff's colour.</summary>
@@ -245,14 +363,34 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The slot of <see cref="_materials"/> that holds the placeholder stake's colour.</summary>
         private const int StakeSlot = 1;
 
+        /// <summary>One shared tint keeps sunlit white crests below clipping without changing the town palette.</summary>
+        private const int BankSlot = 2;
+
+        /// <summary>First of three translucent ground veil materials.</summary>
+        private const int FringeSlot = 3;
+
+        /// <summary>Share the model tint with the horizon, even when loading a fully surveyed save.</summary>
+        private static Material CloudMaterial()
+        {
+            GameObject? bank = Resources.Load<GameObject>("Models/common/cloud_bank_1");
+            return bank == null ? PlaceholderArt.CreateMaterial(PuffTint)
+                : new Material(bank.GetComponentInChildren<Renderer>().sharedMaterial) { color = new Color(0.68f, 0.75f, 0.84f) };
+        }
+
         /// <summary>Adds one model (or its placeholder box) under a mist tile at a spot and a turn about the vertical axis.</summary>
-        private void AddPart(Transform tile, string name, string path, Vector3 spot, float turn, int placeholderSlot)
+        private Transform AddPart(Transform tile, string name, string path, Vector3 spot, float turn, int placeholderSlot)
         {
             GameObject? model = Resources.Load<GameObject>(path);
             GameObject part;
             if (model != null)
             {
                 part = Object.Instantiate(model, tile, false);
+                if (placeholderSlot == PuffSlot)
+                {
+                    Renderer renderer = part.GetComponentInChildren<Renderer>();
+                    renderer.sharedMaterial = _materials[BankSlot] ??= CloudMaterial();
+                }
+
                 part.transform.localRotation = Quaternion.Euler(0f, turn, 0f) * part.transform.localRotation;
             }
             else
@@ -267,6 +405,7 @@ namespace CityBuilder.Client.Presentation.City
 
             part.name = name;
             part.transform.localPosition = spot;
+            return part.transform;
         }
     }
 }

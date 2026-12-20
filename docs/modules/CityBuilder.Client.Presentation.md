@@ -102,12 +102,15 @@ field to assign them to: `PanelSettings.asset` (the owner's; its theme is `Asset
 ### The map (M1-03)
 - `City.GroundLooks` picks each tile's model and quarter turns by terrain and tile hash (grass 8 variants, forest/rock/soil 3, water 2; soil
   and water turn by half turns only) and the placeholder tint; `GroundTiles` draws terrain tiles and bridges (turned to meet the roads).
-- `City.MistView`: mist on every closed tile, edge puffs and a survey stake beside open land; an opened area's mist lifts over
+- `City.MistView` (CR-0018-T1) places survey stakes at the boundary. CR-0019-T1 increases density over four rows and extends
+  `City.CloudHorizon` beyond the 36 × 28 grid using rotated patches of the existing bank meshes. The first three rows allow glimpses.
+  Deeper tiles use overlapping banks and an opaque base with the terrain disabled. Selected wisps drift independently.
+  The reveal advances from the old boundary over
   `RevealSeconds` (1.5 s). `City.CameraLimits.Of(city, content)` and `CityCameraModel.SetLimits`: the camera stays over the open land and
   widens without a jump.
 - `Build.PlacementFlowModel` hints per picked type: `Free`, `Occupied`, `Blocked` (grey: the type can never stand there) and `Closed` (under
-  mist), from `CityQueries.SiteError` and `IsLandOpen`; only `Free` can be confirmed and the bar gives the server's sentence.
-- `Roads.RoadFlowModel` refuses forest or rock, closed land and water before the bridge research, prices water at the bridge's cost and
+  mist), from `CityQueries.SiteError` and `IsLandOpen`; only `Free` can be confirmed. Unexplored tiles show the land-closed message and keep their original material.
+- `Roads.RoadFlowModel` checks survey status before terrain, prices only surveyed water as a bridge and
   never upgrades a bridge; `ResearchEffectText` words the new effects.
 
 ### The Chronicle (M1-04)
@@ -212,4 +215,4 @@ Those two are **not** tests: both need a second scene asset that a test can load
 - Tutorial and first session (M1-10): `Presentation/Tutorial/` (`TutorialGuideModel`, `TutorialOverlay`, `FirstRunFlowModel`, `FirstRunOverlay`, `NotificationPromptModel` + `INotificationPermissionPrompt`), `Presentation/Inspector/StallExplainerModel`, `Presentation/Ui/EmptyStates`, `SettingsModel.TutorialSkipped`, and `WelcomeBackPanel`'s advisor header are covered by EditMode unit and layout tests; the 15-minute `[MANUAL]` playtest with three first-time players (`docs/testing/FIRST-SESSION-PLAYTEST.md`) remains for the owner.
 - Notifications (M1-11): planner, coordinator, payload routing, HUD "next" strip, and Settings layout are covered by EditMode tests; the `[MANUAL]` physical-phone check (Android 13 permission dialog, 2-minute scheduled delivery with `DevTimeScale`, quiet hours, and tap routing) remains for the owner.
 
-Last updated: M1-11
+Last updated: CR-0019-T1

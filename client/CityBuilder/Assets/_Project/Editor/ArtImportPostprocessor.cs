@@ -128,7 +128,8 @@ namespace CityBuilder.Client.Editor
             importer.importAnimation = false;
             importer.animationType = ModelImporterAnimationType.None;
             importer.addCollider = false;
-            importer.isReadable = false;
+            // The horizon batches these six small meshes once when the city opens.
+            importer.isReadable = assetPath.StartsWith(_modelsFolder + "common/cloud_bank_", System.StringComparison.Ordinal);
             // The flat shading comes from the file's face normals; URP Lit without a normal map needs no tangents.
             importer.importNormals = ModelImporterNormals.Import;
             importer.importTangents = ModelImporterTangents.None;

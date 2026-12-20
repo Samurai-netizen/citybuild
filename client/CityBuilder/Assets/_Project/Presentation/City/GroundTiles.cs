@@ -145,6 +145,9 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The hint each tile shows now, row by row; null while the tile shows its ground colour.</summary>
         private readonly TileHint?[] _shownHints;
 
+        /// <summary>Tiles still awaiting a survey retain their original material in placement mode.</summary>
+        private readonly bool[] _underMist;
+
         /// <summary>Whether <see cref="Destroy"/> has run.</summary>
         private bool _destroyed;
 
@@ -210,6 +213,7 @@ namespace CityBuilder.Client.Presentation.City
             _tileRenderers = new Renderer[grid.Width * grid.Height];
             _groundMaterials = new Material[grid.Width * grid.Height];
             _shownHints = new TileHint?[grid.Width * grid.Height];
+            _underMist = new bool[_shownHints.Length];
             _roadLevels = new int[grid.Width * grid.Height];
             _scratchRoadLevels = new int[grid.Width * grid.Height];
             if (tileModel == null)
@@ -239,6 +243,23 @@ namespace CityBuilder.Client.Presentation.City
 
         /// <summary>The object that holds every tile and marker.</summary>
         public GameObject Root { get; }
+
+        /// <summary>Only the three translucent rows and surveyed ground may show their terrain meshes.</summary>
+        public void ShowOpenLand(MistView mist)
+        {
+            for (int i = 0; i < _tileObjects.Length; i++)
+            {
+                var tile = new GridCoordinate(i % _grid.Width, i / _grid.Width);
+                _underMist[i] = mist.HasMistAt(tile);
+                _tileObjects[i].SetActive(!mist.ConcealsTerrain(tile));
+                if (_shownHints[i] is TileHint hint)
+                {
+                    _tileRenderers[i].sharedMaterial = HintMaterial(hint, i);
+                }
+            }
+
+            Root.SetActive(true);
+        }
 
         /// <summary>The marker that sits on the hovered tile; inactive while no tile is hovered.</summary>
         public GameObject HoverMarker { get; }
@@ -290,6 +311,11 @@ namespace CityBuilder.Client.Presentation.City
         /// <returns>The material.</returns>
         private Material HintMaterial(TileHint hint, int index)
         {
+            if (_underMist[index])
+            {
+                return _groundMaterials[index];
+            }
+
             switch (hint)
             {
                 case TileHint.Occupied:

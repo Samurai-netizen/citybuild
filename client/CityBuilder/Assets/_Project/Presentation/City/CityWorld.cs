@@ -135,8 +135,8 @@ namespace CityBuilder.Client.Presentation.City
             _dayNight = new DayNightLightCycle(_sun);
         }
 
-        /// <summary>How many completed research the camera limits were last made for; -1 before the first city of a grid (M1-03).</summary>
-        private int _limitsResearchCount = -1;
+        /// <summary>Whether the camera has framed the initial surveyed land on this grid.</summary>
+        private bool _framed;
 
         /// <summary>
         /// Builds the ground, the selection, the camera controls and the (empty) building views for a grid, and frames the camera on it.
@@ -159,10 +159,11 @@ namespace CityBuilder.Client.Presentation.City
             _fx?.Destroy();
             _fx = new BillboardFxPool(transform, MomentConfig.Default.FxPoolSize);
             _riseMotion.Clear();
-            _limitsResearchCount = -1;
+            _framed = false;
             Grid = grid;
             Selection = new TileSelection(grid);
             _ground = new GroundTiles(grid, Selection, transform, map);
+            _ground.Root.SetActive(map == null);
             _mist = new MistView(grid, transform);
             _buildings = new CityView(grid, transform, Camera.transform);
             _decorations = new DecorationViews(grid, transform);
@@ -191,7 +192,7 @@ namespace CityBuilder.Client.Presentation.City
             _walkers?.Show(city);
             _ambientLife?.Show(city, content);
             _waterAndBreeze?.Show(city, content);
-            if (content != null && city.CompletedResearch.Count != _limitsResearchCount)
+            if (content != null && _mist != null && _mist.Show(city, content))
             {
                 FollowOpenLand(city, content);
             }
@@ -206,17 +207,16 @@ namespace CityBuilder.Client.Presentation.City
         /// <param name="content">The game content with the map.</param>
         private void FollowOpenLand(CityState city, GameContent content)
         {
-            bool first = _limitsResearchCount < 0;
-            _limitsResearchCount = city.CompletedResearch.Count;
-            _mist?.Show(city, content);
+            _ground!.ShowOpenLand(_mist!);
             if (Rig == null)
             {
                 return;
             }
 
             Rig.Model.SetLimits(CameraLimits.Of(city, content));
-            if (first)
+            if (!_framed)
             {
+                _framed = true;
                 Rig.Model.Frame(Camera.aspect);
             }
 

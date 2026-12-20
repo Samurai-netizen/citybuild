@@ -10,7 +10,7 @@
 
 | Rule | Value |
 |---|---|
-| Map | 18 × 14 tiles, terrain per tile (`29` → Map); the city starts with area A (10 × 10); areas B and C open by research |
+| Map | 36 × 28 tiles, terrain per tile (`29` → Map); the city starts with area A (10 × 10); areas B and C open by research |
 | Builder slots / research slots | 2 / 1; +1 builder slot from `guild_of_masons` |
 | Building levels | 1–3; level 3 needs a research (`MaxLevelBonus`), except the Town Hall (3 from the start) |
 | Terrain needs | `woodcutter`: a forest tile beside it · `quarry`: a rock tile beside it · `farm`: stands on fertile soil (`22`, G43) |

@@ -16,7 +16,7 @@ namespace CityBuilder.IntegrationTests.Commands;
 
 /// <summary>
 /// <c>POST /api/v1/commands/place-roads</c>, <c>upgrade-roads</c> and <c>remove-roads</c> end to end on PostgreSQL over HTTP (CR-0008-T1 part
-/// D): the server's real content (the 18 × 14 map; Dirt path, 5 coins a tile; Log road, 15 coins a tile to upgrade to, the last level),
+/// D): the server's real content (the 36 × 28 map; Dirt path, 5 coins a tile; Log road, 15 coins a tile to upgrade to, the last level),
 /// endpoints, pipeline and repositories, the server clock a <c>FakeTimeProvider</c> at <see cref="PostgresApiFactory.Start"/>. Each test
 /// stores a city built by hand at clock 0 (a house at (4,4), a woodcutter at (5,5); <see cref="HandBuiltCities.StoreCityWithRoadsAsync"/>)
 /// and checks what was stored, not only the status: the <c>city_roads</c> rows, the stock, the ledger and the receipts.
