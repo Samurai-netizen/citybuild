@@ -42,17 +42,23 @@ namespace CityBuilder.Client.Presentation.Life
             /// <summary>Anchor position in tile coordinates.</summary>
             public float AnchorZ;
 
-            /// <summary>Current position in tile coordinates.</summary>
-            public float PosX;
+            /// <summary>Placement identity, independent of the current list order and the advancing random sequence.</summary>
+            public int Seed;
 
-            /// <summary>Current position in tile coordinates.</summary>
-            public float PosZ;
+            /// <summary>World position at the start of this walking leg, in parent space.</summary>
+            public Vector3 Departure;
 
-            /// <summary>Current wander target in tile coordinates.</summary>
-            public float TargetX;
+            /// <summary>Local destination of this walking leg.</summary>
+            public Vector3 Destination;
 
-            /// <summary>Current wander target in tile coordinates.</summary>
-            public float TargetZ;
+            /// <summary>Elapsed fraction of this walking leg.</summary>
+            public float Progress;
+
+            /// <summary>Time for the current walk, including acceleration and braking.</summary>
+            public float Duration;
+
+            /// <summary>Facing direction for the model's negative Z forward axis.</summary>
+            public Quaternion Heading;
 
             /// <summary>Remaining idle pause duration in seconds.</summary>
             public float PauseTimer;
@@ -72,8 +78,6 @@ namespace CityBuilder.Client.Presentation.Life
             /// <summary>Whether this slot is currently active inside the budget cap.</summary>
             public bool Active;
 
-            /// <summary>Whether the ground figure rig is currently reset to rest pose.</summary>
-            public bool AtRest = true;
         }
 
         /// <summary>Life tuning configuration.</summary>
@@ -161,8 +165,9 @@ namespace CityBuilder.Client.Presentation.Life
 
             _city = city;
             _content = content;
-            IReadOnlyList<AmbientPlacement> plan = _planner.Plan(city, content, _grid.Width, _grid.Height, _governor.CurrentCap);
-            RebuildSlots(plan);
+            IReadOnlyList<AmbientPlacement> plan = _planner.Plan(city, content, _grid.Width, _grid.Height, _config.MaxAmbientFigures);
+            MatchSlots(plan);
+            ApplyCap(_governor.CurrentCap);
             _appliedCap = _governor.CurrentCap;
         }
 
@@ -217,20 +222,44 @@ namespace CityBuilder.Client.Presentation.Life
             PlaceholderArt.Destroy(_birdMaterial);
         }
 
-        /// <summary>Rebuilds the pooled slot list when the city layout updates.</summary>
-        private void RebuildSlots(IReadOnlyList<AmbientPlacement> plan)
+        /// <summary>Reuse matching figures even when another building disappears or changes the plan order.
+        /// The matched prefix stays in budget priority order. Only the unmatched tail is retired.</summary>
+        private void MatchSlots(IReadOnlyList<AmbientPlacement> plan)
         {
-            for (int i = 0; i < _slots.Count; i++)
-            {
-                PlaceholderArt.Destroy(_slots[i].Root);
-            }
-
-            _slots.Clear();
             for (int i = 0; i < plan.Count; i++)
             {
-                AmbientPlacement p = plan[i];
-                FigureSlot slot = CreateSlot(p, i);
-                _slots.Add(slot);
+                AmbientPlacement placement = plan[i];
+                int found = i;
+                while (found < _slots.Count)
+                {
+                    FigureSlot slot = _slots[found];
+                    if (slot.Kind == placement.Kind && slot.Seed == placement.Seed &&
+                        slot.AnchorX == placement.AnchorX && slot.AnchorZ == placement.AnchorZ)
+                    {
+                        break;
+                    }
+
+                    found++;
+                }
+
+                if (found == _slots.Count)
+                {
+                    _slots.Insert(i, CreateSlot(placement, i));
+                }
+                else if (found != i)
+                {
+                    FigureSlot match = _slots[found];
+                    _slots[found] = _slots[i];
+                    _slots[i] = match;
+                }
+            }
+
+            while (_slots.Count > plan.Count)
+            {
+                int last = _slots.Count - 1;
+                _slots[last].Root.SetActive(false);
+                PlaceholderArt.Destroy(_slots[last].Root);
+                _slots.RemoveAt(last);
             }
         }
 
@@ -248,15 +277,12 @@ namespace CityBuilder.Client.Presentation.Life
                 Kind = p.Kind,
                 AnchorX = p.AnchorX,
                 AnchorZ = p.AnchorZ,
-                PosX = p.AnchorX,
-                PosZ = p.AnchorZ,
-                TargetX = p.AnchorX,
-                TargetZ = p.AnchorZ,
-                PauseTimer = NextUnit(ref rng) * 2.5f,
-                Rng = rng,
+                Seed = p.Seed,
+                PauseTimer = 0.2f + NextUnit(ref rng) * 2.3f,
                 OrbitRadius = 2.5f + NextUnit(ref rng) * 3.0f,
                 OrbitHeight = 3.2f + NextUnit(ref rng) * 1.1f,
                 OrbitAngle = NextUnit(ref rng) * Mathf.PI * 2f,
+                Rng = rng,
                 Active = true,
             };
 
@@ -268,10 +294,7 @@ namespace CityBuilder.Client.Presentation.Life
             {
                 slot.LeftWing = CreateWing("WingL", root.transform, -0.09f, -1f);
                 slot.RightWing = CreateWing("WingR", root.transform, 0.09f, 1f);
-                root.transform.localPosition = new Vector3(
-                    (p.AnchorX + Mathf.Cos(slot.OrbitAngle) * slot.OrbitRadius) * CityGrid.TileSize,
-                    slot.OrbitHeight,
-                    (p.AnchorZ + Mathf.Sin(slot.OrbitAngle) * slot.OrbitRadius) * CityGrid.TileSize);
+                TickBird(slot, 0f);
             }
             else
             {
@@ -343,7 +366,9 @@ namespace CityBuilder.Client.Presentation.Life
             slot.Root.transform.localPosition = new Vector3(x * CityGrid.TileSize, slot.OrbitHeight + bob, z * CityGrid.TileSize);
             slot.Root.transform.localRotation = Quaternion.Euler(0f, Mathf.Atan2(dx, dz) * Mathf.Rad2Deg, 0f);
 
-            float flap = Mathf.Sin(_time * 7.5f + slot.OrbitAngle * 2f) * 28f;
+            // Interleave flapping with long glides, staggered by orbit.
+            float effort = Mathf.SmoothStep(0f, 1f, 0.45f + 0.65f * Mathf.Sin(_time * 0.72f + slot.OrbitAngle));
+            float flap = Mathf.Lerp(6f, Mathf.Sin(_time * 7.5f + slot.OrbitAngle * 2f) * 28f, effort);
             if (slot.LeftWing != null)
             {
                 slot.LeftWing.localRotation = Quaternion.Euler(0f, 15f, flap);
@@ -361,67 +386,87 @@ namespace CityBuilder.Client.Presentation.Life
             if (slot.PauseTimer > 0f)
             {
                 slot.PauseTimer -= deltaSeconds;
-                if (!slot.AtRest)
+                if (slot.PauseTimer > 0f)
                 {
-                    slot.AtRest = true;
-                    slot.Rig?.Rest();
+                    return;
                 }
 
-                if (slot.PauseTimer <= 0f)
+                if (!BeginWalk(slot))
                 {
-                    PickNextTarget(slot);
+                    slot.PauseTimer = 1f;
+                    return;
                 }
-
-                return;
             }
 
-            float dx = slot.TargetX - slot.PosX;
-            float dz = slot.TargetZ - slot.PosZ;
-            float distSq = dx * dx + dz * dz;
-            if (distSq < 0.0025f)
+            Transform body = slot.Root.transform;
+            body.localRotation = Quaternion.RotateTowards(body.localRotation, slot.Heading, 165f * deltaSeconds);
+            if (Quaternion.Angle(body.localRotation, slot.Heading) > 5f)
             {
-                slot.PauseTimer = 1.2f + NextUnit(ref slot.Rng) * 3.0f;
                 return;
             }
 
-            float dist = Mathf.Sqrt(distSq);
-            bool isVillager = slot.Kind == AmbientFigureKind.Villager || slot.Kind == AmbientFigureKind.VillagerB;
-            float speed = isVillager ? _config.VillagerSpeedTilesPerSec : _config.AnimalSpeedTilesPerSec;
-            float step = Math.Min(dist, speed * deltaSeconds);
-
-            slot.PosX += (dx / dist) * step;
-            slot.PosZ += (dz / dist) * step;
-            slot.AtRest = false;
-
-            Transform t = slot.Root.transform;
-            t.localPosition = new Vector3(slot.PosX * CityGrid.TileSize, 0f, slot.PosZ * CityGrid.TileSize);
-            // Ambient FBX models face Unity -Z.
-            t.localRotation = Quaternion.Euler(0f, Mathf.Atan2(-dx, -dz) * Mathf.Rad2Deg, 0f);
-            slot.Rig?.Advance(deltaSeconds, 1f);
+            // SmoothStep starts and ends at zero velocity. Its derivative drives the stride
+            // so the feet ease to rest without rewinding the rig between destinations.
+            slot.Progress = Mathf.Min(1f, slot.Progress + deltaSeconds / slot.Duration);
+            float t = slot.Progress;
+            body.localPosition = Vector3.Lerp(slot.Departure, slot.Destination, Mathf.SmoothStep(0f, 1f, t));
+            slot.Rig?.Advance(deltaSeconds, 4f * t * (1f - t));
+            if (t >= 1f)
+            {
+                slot.PauseTimer = 0.8f + NextUnit(ref slot.Rng) * 2.6f;
+            }
         }
 
-        /// <summary>Selects a nearby open non-water wander target around the figure's anchor.</summary>
-        private void PickNextTarget(FigureSlot slot)
+        /// <summary>Pick a reachable destination with enough room for several steps, or retry after a pause.</summary>
+        private bool BeginWalk(FigureSlot slot)
         {
+            bool villager = slot.Kind == AmbientFigureKind.Villager || slot.Kind == AmbientFigureKind.VillagerB;
+            float speed = villager ? _config.VillagerSpeedTilesPerSec : _config.AnimalSpeedTilesPerSec;
             float radius = _config.WanderRadiusTiles;
-            for (int attempt = 0; attempt < 6; attempt++)
+            if (speed <= 0f || radius <= 0f)
+            {
+                return false;
+            }
+
+            slot.Departure = slot.Root.transform.localPosition;
+            for (int attempt = 0; attempt < 10; attempt++)
             {
                 float angle = NextUnit(ref slot.Rng) * Mathf.PI * 2f;
                 float dist = (0.35f + 0.65f * NextUnit(ref slot.Rng)) * radius;
                 float cx = slot.AnchorX + Mathf.Cos(angle) * dist;
                 float cz = slot.AnchorZ + Mathf.Sin(angle) * dist;
-                int tx = Mathf.FloorToInt(cx);
-                int ty = Mathf.FloorToInt(cz);
-                if (IsWalkable(tx, ty))
+                Vector3 target = new Vector3(cx, 0f, cz) * CityGrid.TileSize;
+                Vector3 offset = target - slot.Departure;
+                float length = offset.magnitude / CityGrid.TileSize;
+                if (length < Mathf.Min(radius * 0.4f, 1f) || !CanCross(slot.Departure, target, length))
                 {
-                    slot.TargetX = cx;
-                    slot.TargetZ = cz;
-                    return;
+                    continue;
+                }
+
+                slot.Destination = target;
+                slot.Heading = Quaternion.LookRotation(-offset);
+                slot.Progress = 0f;
+                slot.Duration = Mathf.Max(1.6f, 1.5f * length / speed);
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Check the short stroll at quarter-tile intervals, including the destination.</summary>
+        private bool CanCross(Vector3 from, Vector3 to, float length)
+        {
+            int steps = Mathf.CeilToInt(length * 4f);
+            for (int i = 1; i <= steps; i++)
+            {
+                Vector3 point = Vector3.Lerp(from, to, (float)i / steps) / CityGrid.TileSize;
+                if (!IsWalkable(Mathf.FloorToInt(point.x), Mathf.FloorToInt(point.z)))
+                {
+                    return false;
                 }
             }
 
-            slot.TargetX = slot.AnchorX;
-            slot.TargetZ = slot.AnchorZ;
+            return true;
         }
 
         /// <summary>Returns true when (<paramref name="x"/>, <paramref name="y"/>) is inside the grid, open, and not water.</summary>

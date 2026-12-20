@@ -306,10 +306,17 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Life
         /// <summary>Creates a minimal city with explicit buildings.</summary>
         private static CityState MakeCity(IReadOnlyList<Building> buildings)
         {
+            // Demolition leaves gaps in the surviving building IDs.
+            int nextId = 1;
+            foreach (Building building in buildings)
+            {
+                nextId = System.Math.Max(nextId, building.Id + 1);
+            }
+
             return new CityState(
                 clock: 100,
                 era: 1,
-                nextBuildingId: buildings.Count + 1,
+                nextBuildingId: nextId,
                 purse: 500,
                 buildings: buildings,
                 completedResearch: new List<ResearchId>(),
