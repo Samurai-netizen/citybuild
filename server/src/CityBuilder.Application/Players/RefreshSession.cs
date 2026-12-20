@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using CityBuilder.Application.Persistence;
+using CityBuilder.Domain.Players;
 
 namespace CityBuilder.Application.Players;
 
@@ -54,6 +55,9 @@ public sealed record RefreshSessionResult(
 /// against the server clock, rotates it within its family, and revokes the whole family when a revoked/rotated token is reused
 /// (<c>07-security-model.md</c>). Scoped.
 /// </summary>
+/// <param name="refreshTokens">The stored refresh tokens.</param>
+/// <param name="unitOfWork">The transaction and writes.</param>
+/// <param name="timeProvider">The server clock.</param>
 public sealed class RefreshSession(IRefreshTokenRepository refreshTokens, IUnitOfWork unitOfWork, TimeProvider timeProvider)
 {
     /// <summary>The shortest allowed refresh token text.</summary>
@@ -62,20 +66,77 @@ public sealed class RefreshSession(IRefreshTokenRepository refreshTokens, IUnitO
     /// <summary>The longest allowed refresh token text.</summary>
     public const int MaxRefreshTokenLength = 128;
 
+    /// <summary>The stored refresh tokens.</summary>
+    private readonly IRefreshTokenRepository _refreshTokens = refreshTokens ?? throw new ArgumentNullException(nameof(refreshTokens));
+    /// <summary>Manages transactions and persistence commits.</summary>
+    private readonly IUnitOfWork _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
+    /// <summary>The server clock.</summary>
+    private readonly TimeProvider _timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
+
     /// <summary>Whether a refresh token has the required length and URL-safe ASCII alphabet (<c>[A-Za-z0-9_-]</c>).</summary>
     /// <param name="refreshToken">The token, or <see langword="null"/>.</param>
     /// <returns><see langword="true"/> when the token shape is allowed.</returns>
     public static bool IsValidRefreshToken([NotNullWhen(true)] string? refreshToken) =>
-        throw new NotImplementedException();
+        SecretHasher.IsUrlSafeSecret(refreshToken, MinRefreshTokenLength, MaxRefreshTokenLength);
 
     /// <summary>Rotates <paramref name="refreshToken"/> or revokes its family on reuse.</summary>
     /// <param name="refreshToken">The raw refresh token presented by the client.</param>
     /// <param name="refreshLifetime">The sliding lifetime for the successor token.</param>
     /// <param name="cancellationToken">Cancels the operation.</param>
     /// <returns>The rotation result or failure reason.</returns>
-    public Task<RefreshSessionResult> ExecuteAsync(string refreshToken, TimeSpan refreshLifetime, CancellationToken cancellationToken)
+    /// <exception cref="ArgumentException">The token shape is invalid or <paramref name="refreshLifetime"/> is not positive.</exception>
+    public async Task<RefreshSessionResult> ExecuteAsync(string refreshToken, TimeSpan refreshLifetime, CancellationToken cancellationToken)
     {
-        _ = (refreshTokens, unitOfWork, timeProvider, refreshToken, refreshLifetime, cancellationToken);
-        throw new NotImplementedException();
+        if (!IsValidRefreshToken(refreshToken))
+        {
+            throw new ArgumentException(
+                $"A refresh token must be {MinRefreshTokenLength} to {MaxRefreshTokenLength} URL-safe ASCII characters.",
+                nameof(refreshToken));
+        }
+
+        if (refreshLifetime <= TimeSpan.Zero)
+        {
+            throw new ArgumentException("Refresh lifetime must be positive.", nameof(refreshLifetime));
+        }
+
+        DateTimeOffset now = DateTimeOffset.FromUnixTimeSeconds(_timeProvider.GetUtcNow().ToUnixTimeSeconds());
+        byte[] hash = SecretHasher.HashUtf8(refreshToken);
+
+        await using IUnitOfWorkTransaction transaction = await _unitOfWork.BeginTransactionAsync(cancellationToken);
+        RefreshToken? existing = await _refreshTokens.FindByTokenHashForUpdateAsync(hash, cancellationToken);
+        if (existing is null)
+        {
+            return RefreshSessionResult.Failed(RefreshFailureReason.NotFound);
+        }
+
+        if (existing.IsRevoked)
+        {
+            // Stolen-token reuse detection: revoke every active token in this family immediately.
+            await _refreshTokens.RevokeFamilyAsync(existing.FamilyId, now, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return RefreshSessionResult.Failed(RefreshFailureReason.Reused, existing.PlayerId, existing.FamilyId);
+        }
+
+        if (existing.IsExpiredAt(now))
+        {
+            return RefreshSessionResult.Failed(RefreshFailureReason.Expired, existing.PlayerId, existing.FamilyId);
+        }
+
+        string nextRaw = SecretHasher.GenerateToken();
+        var nextToken = new RefreshToken(
+            id: Guid.CreateVersion7(now),
+            playerId: existing.PlayerId,
+            familyId: existing.FamilyId,
+            tokenHash: SecretHasher.HashUtf8(nextRaw),
+            createdAt: now,
+            expiresAt: now.Add(refreshLifetime));
+
+        _refreshTokens.Add(nextToken);
+        await _refreshTokens.MarkRevokedAsync(existing.Id, now, nextToken.Id, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return RefreshSessionResult.Succeeded(existing.PlayerId, existing.FamilyId, nextRaw, nextToken.ExpiresAt);
     }
 }

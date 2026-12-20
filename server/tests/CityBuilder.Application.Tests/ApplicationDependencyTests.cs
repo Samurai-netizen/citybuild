@@ -54,13 +54,13 @@ public sealed class ApplicationDependencyTests
     }
 
     /// <summary>
-    /// Only <see cref="DevLogin"/> holds an <see cref="INewCityRepository"/>: the insert of a new player's city, the one city write without a
-    /// row lock, has one caller, and no use case can use it to write over an existing city.
+    /// Only <see cref="DevLogin"/> and <see cref="GuestAuth"/> hold an <see cref="INewCityRepository"/>: the insert of a new player's city,
+    /// the one city write without a row lock, has only the first-login callers, and no use case can use it to write over an existing city.
     /// </summary>
     [Fact]
     public void Types_OfApplication_OnlyTheFirstLoginDependsOnTheNewCityRepository()
     {
-        Assert.Empty(HoldersOf(typeof(INewCityRepository), typeof(DevLogin)));
+        Assert.Empty(HoldersOf(typeof(INewCityRepository), typeof(DevLogin), typeof(GuestAuth)));
     }
 
     /// <summary>

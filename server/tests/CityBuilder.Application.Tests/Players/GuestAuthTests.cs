@@ -104,7 +104,13 @@ public sealed class GuestAuthTests
         var harness = new AuthHarness(_clock);
         var winnerId = Guid.CreateVersion7(_clock.GetUtcNow());
         byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(ValidSecret));
-        harness.UnitOfWork.SimulateRaceInsert = () => harness.Players.Stored.Add(Player.CreateGuest(winnerId, hash));
+        harness.UnitOfWork.SimulateRaceInsert = () =>
+        {
+            // Roll back the loser's uncommitted staged rows and leave only the winner's committed player.
+            harness.Players.Stored.Clear();
+            harness.RefreshTokens.Stored.Clear();
+            harness.Players.Stored.Add(Player.CreateGuest(winnerId, hash));
+        };
 
         GuestAuthResult result = await harness.GuestAuth.ExecuteAsync(ValidSecret, RefreshLifetime, TestContext.Current.CancellationToken);
 
