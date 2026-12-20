@@ -11,6 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
+- [BL-20261220-01 · CR-0019-T1 · Wider map and drifting frontier](2026/2026-12-20-01-CR-0019-T1.md) — In progress
 - [BL-20261221-01 · CR-0018-T1 · Living cloud cover](2026/2026-12-21-01-CR-0018-T1.md) — Done
 - [BL-20261219-06 · M1-10 · Tutorial and the first session](2026/2026-12-19-06-M1-10.md) — Done
 - [BL-20261219-05 · CR-0016-T2 · One inventory row and PT Serif](2026/2026-12-19-05-CR-0016-T2.md) — Done

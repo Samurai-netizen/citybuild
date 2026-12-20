@@ -5,9 +5,9 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** —
-- **Part / step:** —
+- **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
+- **Task:** CR-0019-T1 (PR #127)
+- **Part / step:** A. Map, B. Clouds and verification.
 - **Last completed:** CR-0018-T1 — Living cloud cover, in review on #127. See `docs/build-log/2026/2026-12-21-01-CR-0018-T1.md`.
 - **Next step:** Check cloud motion on a phone. Mark CR-0018 Done after merge. M1-11 is in review on #125. Next milestone task is M1-12 — Guest accounts, recovery, deletion.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).

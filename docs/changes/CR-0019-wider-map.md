@@ -1,6 +1,6 @@
 # CR-0019 — Four-row cloud transition and larger playable map
 
-- **Status:** Proposed
+- **Status:** In progress
 - **Type:** Design change
 - **Requested by:** owner · **Date:** 2026-12-21
 - **Milestone / era:** M1 / Era I
@@ -10,7 +10,7 @@
 The first cloud row changes too abruptly into opaque tiles. The owner wants an irregular three-to-four-row gradient, twice the map and uninterrupted clouds beyond it.
 
 ## Proposal
-- Grow the 18 × 14 map to 24 × 21 (504 tiles, twice the area) or 36 × 28 if the owner means twice each dimension. Preserve every existing coordinate, starting plot, terrain and research unlock. Extend the river, western survey and eastern fields toward positive X and Y. Bump the content version.
+- Grow the 18 × 14 map to 36 × 28 (1,008 playable tiles). Preserve every existing coordinate, starting plot, terrain and research unlock. Extend the river, western survey and eastern fields toward positive X and Y. Bump the content version.
 - Vary horizontal coverage, offsets and opacity with distance and seeded variation. Leave glimpses near the frontier. Fully conceal the ground by row four without increasing height.
 - Continue the existing 16 cloud models into a dense, non-interactive backdrop beyond every map edge. Bound its rendering cost and keep it through the last survey.
 
@@ -40,6 +40,9 @@ The first cloud row changes too abruptly into opaque tiles. The owner wants an i
 ## Tasks (filled in after approval)
 | ID | Title | Model | Status |
 |---|---|---|---|
+| CR-0019-T1 | Wider map and drifting frontier | S | In progress |
+
+Read first: `19` content recipe, `29` map and `09` camera. Test map bounds, unlocks, cloud falloff and backdrop.
 
 ## Owner approval
-- Pending.
+- 2026-12-21. “Go with 36 x 28”. “Approve CR-0019 and those targeted updates”.
