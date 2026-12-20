@@ -62,10 +62,10 @@ public sealed class StartResearchDatabaseTests(PostgresServer server) : Postgres
     }
 
     /// <summary>
-    /// Trade Charter, started at 0, ends at 600, and its effect applies in the settle of the first request at that second. At 599 the
-    /// trading post is still <c>BUILDING_LOCKED</c> (422); at 600 the place request's settle completes the research before the mutation
-    /// (its settlement block names it, the slot is free, the completion is stored at 600) and the trading post is placed, constructing from
-    /// 600 as a construction site waiting for its 5 planks (CR-0008), paid with 200 coins.
+    /// Trade Charter, started at 0, ends at 180, and its effect applies in the settle of the first request at that second. At 179 the
+    /// trading post is still <c>BUILDING_LOCKED</c> (422); at 180 the place request's settle completes the research before the mutation
+    /// (its settlement block names it, the slot is free, the completion is stored at 180) and the trading post is placed, constructing from
+    /// 180 to 255 (75 s, paid with 200 coins, no goods needed since era1-6).
     /// </summary>
     [Fact]
     public async Task Post_TradeCharter_MakesTheTradingPostPlaceableWhenItCompletes()
@@ -73,7 +73,7 @@ public sealed class StartResearchDatabaseTests(PostgresServer server) : Postgres
         (Guid player, Guid city) = await StoreCityAsync(Factory, "researcher", 1000, House(1), Scriptorium(2));
         Assert.Equal(HttpStatusCode.OK, (await StartAsync(player, _requestId, "trade_charter")).Status);
 
-        Factory.Clock.Advance(TimeSpan.FromSeconds(599));
+        Factory.Clock.Advance(TimeSpan.FromSeconds(179));
         ApiResponse early = await PlaceTradingPostAsync(player);
         Factory.Clock.Advance(TimeSpan.FromSeconds(1));
         ApiResponse placed = await PlaceTradingPostAsync(player);
@@ -83,9 +83,9 @@ public sealed class StartResearchDatabaseTests(PostgresServer server) : Postgres
         JsonNode snapshot = placed.Json();
         Assert.Equal("""["trade_charter"]""", snapshot["settlement"]!["completedResearch"]!.ToJsonString());
         Assert.Equal("""{"activeId":null,"startedAt":null,"endsAt":null,"needs":{},"completed":["trade_charter"]}""", snapshot["city"]!["research"]!.ToJsonString());
-        Assert.Equal("none, completed: trade_charter 600", await ResearchAsync(city));
-        Assert.Equal("3 trading_post L1 Constructing - target 0 workers 0", await BuildingAsync(Database, city, 3));
-        Assert.Equal("""{"planks":5}""", snapshot["city"]!["buildings"]![2]!["needs"]!.ToJsonString());
+        Assert.Equal("none, completed: trade_charter 180", await ResearchAsync(city));
+        Assert.Equal("3 trading_post L1 Constructing 180-255 target 0 workers 0", await BuildingAsync(Database, city, 3));
+        Assert.Equal("""{}""", snapshot["city"]!["buildings"]![2]!["needs"]!.ToJsonString());
         Assert.Equal("coins 650", await StockAsync(Database, city));
     }
 
@@ -155,7 +155,7 @@ public sealed class StartResearchDatabaseTests(PostgresServer server) : Postgres
         Factory.Clock.Advance(TimeSpan.FromSeconds(2700));
         JsonNode completed = (await ApiClient.GetAsync(Factory, "/api/v1/city", player)).Json();
         Assert.Equal("""{"bread":140,"cut_stone":140,"flour":140,"grain":140,"logs":140,"planks":140,"stone":140}""", completed["city"]!["buildings"]![2]!["storeLimits"]!.ToJsonString());
-        Assert.Equal("none, completed: storehouses 3315, trade_charter 600", await ResearchAsync(city));
+        Assert.Equal("none, completed: storehouses 3315, trade_charter 180", await ResearchAsync(city));
     }
 
     /// <summary>Without a completed science building research can't start: <c>NO_SCIENCE_BUILDING</c> (422), and nothing is stored (CR-0008 D11).</summary>
@@ -325,7 +325,7 @@ public sealed class StartResearchDatabaseTests(PostgresServer server) : Postgres
     {
         (Guid player, Guid city) = await StoreCityAsync(Factory, "researcher", 1000, House(1), Scriptorium(2));
         (string Node, Guid RequestId, long Cost, long Seconds)[] starts =
-            [("sharp_axes", Guid.CreateVersion7(), 250, 1800), ("trade_charter", Guid.CreateVersion7(), 150, 600)];
+            [("sharp_axes", Guid.CreateVersion7(), 250, 1800), ("trade_charter", Guid.CreateVersion7(), 150, 180)];
 
         ApiResponse[] responses = await Task.WhenAll(starts.Select(start => StartAsync(player, start.RequestId, start.Node)));
 

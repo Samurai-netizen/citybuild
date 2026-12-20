@@ -461,15 +461,19 @@ internal sealed class RandomHttpPlayer : IDisposable
         yield return Trip(2, 4, "logs");
         yield return Trip(2, 4, "logs");
         yield return Assign(4);
+        // A random cancel rarely finds a research running, so the opening changes its mind once (M1-06): start Sharp Axes, then cancel it.
+        yield return ("start-research", requestId => new { requestId, researchId = "sharp_axes" });
+        yield return ("cancel-research", requestId => new { requestId, researchId = "sharp_axes" });
+        yield return ("upgrade-building", requestId => new { requestId, buildingId = 1 });
         yield return Place("trading_post", 6, 6);
-        for (int round = 0; round < 8; round++)
+        for (int round = 0; round < 3; round++)
         {
             yield return Trip(2, 4, "logs");
             yield return Trip(4, 5, "planks");
         }
 
         yield return Assign(5);
-        for (int round = 0; round < 6; round++)
+        for (int round = 0; round < 3; round++)
         {
             yield return Trip(2, 4, "logs");
             yield return Trip(4, 5, "planks");
@@ -493,12 +497,10 @@ internal sealed class RandomHttpPlayer : IDisposable
                 new { buildingId = 5, actions = new[] { new { kind = "put", itemId = "planks", amount = "all" } } },
             },
         });
-        yield return ("upgrade-building", requestId => new { requestId, buildingId = 1 });
         yield return ("assign-workers", requestId => new { requestId, buildingId = 5, workers = 0 });
 
-        // A random cancel rarely finds a research running, so the opening changes its mind once (M1-06): start Sharp Axes, then cancel it.
-        yield return ("start-research", requestId => new { requestId, researchId = "sharp_axes" });
-        yield return ("cancel-research", requestId => new { requestId, researchId = "sharp_axes" });
+        // Claim the first-sale goal so the city owns a decoration (Well) before random place/put-away steps run.
+        yield return ("claim-goal-reward", requestId => new { requestId, goalId = "c1_first_coins" });
     }
 
     /// <summary>An opening step that places a building.</summary>
