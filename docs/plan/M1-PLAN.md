@@ -426,7 +426,7 @@ Out of scope: voice acting, weather, cutscenes.
 
 #### M1-08a — Continuous town animation [MANUAL]
 Owner-reported M1-08 C defect. Keep motion continuous across city refreshes, ease turns and pauses and vary scenery cycles.
-Test motion through repeated updates with existing assets and preserve the frame budget. Presentation only.
+Spread bird flights across all four map quarters without leaving the map. Test motion through repeated updates with existing assets and preserve the frame budget. Presentation only.
 
 #### M1-09 — Era I art into the client and the asset checker · [S] [ASSETS] [MANUAL]
 ```text

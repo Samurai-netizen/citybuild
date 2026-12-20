@@ -56,7 +56,7 @@ goes to or from it or a courier walks to a stop there.
 ## Smoke
 `Anchor_Smoke` (Cottage, Woodcutter's Hut, Sawmill level 2, Scriptorium, Courier Station) is where `SmokePuffs` loops three instances
 of `Models/common/fx_smoke_puff` while the building works: each rises 0.34, drifts and grows to its middle, then shrinks to nothing over
-2.4 s. Opaque, so the city keeps one material.
+4.8 s. The puff reaches zero size and zero growth rate at the loop boundary. Opaque, so the city keeps one material.
 
 ## Roads
 Each road level has three models, `Models/common/road_l<level>`, `road_l<level>_b` and `road_l<level>_c` (`RoadArms.PathOf(level,
