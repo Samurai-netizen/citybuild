@@ -36,6 +36,9 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 ### Changed
 - Every screen on the UI kit (CR-0014-T2): the action bars, dialogs, inspector, order board, build menu, research, Chronicle, route editor, HUD and toasts use the kit's classes and templates (Cancel `btn--quiet`, Fulfil and Dismiss `btn--sm`, the kit's `hidden`); the HUD's and research's rings are the kit's gold progress bar and the inspector's time a `Timer`; the kit gains `t-error`, `dialog__title`, `panel-parchment--alert`, `pill--dark`, `pill--plain`, `card--ready`, `card--done`, `icon-xl`, `btn--picture`, `dot`, `toast` and their size tokens; screen stylesheets write no pixel size but three named HUD row heights; `check-ui-rules.py` reads template instances and checks the gallery.
 
+### Fixed
+- Continuous town animation (M1-08a). Villagers, animals, and birds keep moving across town refreshes. Birds fly over all four quarters of the map. Walkers turn before moving and ease into stops. River glints, drifting leaves, and smoke animate more smoothly.
+
 ## 0.1.0 — M0 (2026-11-17)
 The technical vertical slice of Era I (`core-instructions/10-milestones.md`); the handoff is `docs/HANDOFF-M0.md`.
 

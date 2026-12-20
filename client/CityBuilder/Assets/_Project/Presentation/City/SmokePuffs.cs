@@ -18,7 +18,7 @@ namespace CityBuilder.Client.Presentation.City
         private const int PuffCount = 3;
 
         /// <summary>How long one puff lives, in seconds.</summary>
-        private const float LifeSeconds = 2.4f;
+        private const float LifeSeconds = 4.8f;
 
         /// <summary>How far a puff rises over its life, in world units.</summary>
         private const float RiseUnits = 0.34f;
@@ -95,9 +95,11 @@ namespace CityBuilder.Client.Presentation.City
             {
                 float life = _seconds / LifeSeconds + (float)i / PuffCount;
                 float t = life - Mathf.Floor(life);
-                float size = PeakScale * Mathf.Pow(Mathf.Sin(Mathf.PI * t), 0.8f) * intensity;
+                // Zero slope and size at both ends hide the jump back to the chimney.
+                float envelope = Mathf.Sin(Mathf.PI * t);
+                float size = PeakScale * envelope * envelope * intensity;
                 Transform puff = _puffs[i];
-                float sway = Mathf.Sin((_seconds + i * 0.7f) * 1.4f) * 0.025f * t;
+                float sway = Mathf.Sin(_seconds * 0.82f + i * 0.7f) * 0.025f * t;
                 puff.localPosition = new Vector3(DriftUnits * t * (i % 2 == 0 ? 1f : -0.6f) + sway, RiseUnits * t, DriftUnits * 0.5f * t + sway * 0.4f);
                 puff.localScale = new Vector3(size, size, size);
             }

@@ -103,11 +103,11 @@ namespace CityBuilder.Client.Presentation.Life
                 }
             }
 
-            // 4. Overhead birds centered over the map (always inside the total cap).
-            float centerX = width * 0.5f;
-            float centerZ = height * 0.5f;
+            // Fill opposite quarters first. Adding another bird must never move an existing flight.
             for (int i = 0; i < birdTarget && _result.Count < cap; i++)
             {
+                float centerX = width * ((i & 1) == 0 ? 0.31f : 0.65f);
+                float centerZ = height * ((i & 3) is 0 or 3 ? 0.35f : 0.70f);
                 _result.Add(new AmbientPlacement(AmbientFigureKind.Bird, centerX, centerZ, Hash(i + 1, 79)));
             }
 
