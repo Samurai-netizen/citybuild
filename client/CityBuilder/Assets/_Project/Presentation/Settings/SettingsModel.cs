@@ -39,6 +39,21 @@ namespace CityBuilder.Client.Presentation.Settings
         /// <summary>Storage key for the construction-complete notification toggle (M1-11).</summary>
         private const string NotifyConstructionKey = "notify_construction";
 
+        /// <summary>Storage key for the couriers-resting notification toggle (M1-11).</summary>
+        private const string NotifyCouriersKey = "notify_couriers";
+
+        /// <summary>Storage key for the store-full notification toggle (M1-11).</summary>
+        private const string NotifyStorageKey = "notify_storage";
+
+        /// <summary>Storage key for whether notification quiet hours are enabled (0/1, M1-11).</summary>
+        private const string QuietHoursEnabledKey = "quiet_hours_enabled";
+
+        /// <summary>Storage key for quiet hours start hour in local time (0..23, M1-11).</summary>
+        private const string QuietStartHourKey = "quiet_start_hour";
+
+        /// <summary>Storage key for quiet hours end hour in local time (0..23, M1-11).</summary>
+        private const string QuietEndHourKey = "quiet_end_hour";
+
         /// <summary>Storage key for whether the player skipped the Chapter 1 tutorial (0/1, M1-10).</summary>
         private const string TutorialSkippedKey = "tutorial_skipped";
 
@@ -72,6 +87,11 @@ namespace CityBuilder.Client.Presentation.Settings
             NotifyOrders = _store.GetInt(NotifyOrdersKey, 1) != 0;
             NotifyResearch = _store.GetInt(NotifyResearchKey, 1) != 0;
             NotifyConstruction = _store.GetInt(NotifyConstructionKey, 1) != 0;
+            NotifyCouriers = _store.GetInt(NotifyCouriersKey, 1) != 0;
+            NotifyStorage = _store.GetInt(NotifyStorageKey, 1) != 0;
+            QuietHoursEnabled = _store.GetInt(QuietHoursEnabledKey, 1) != 0;
+            QuietStartHour = ClampHour(_store.GetInt(QuietStartHourKey, 22));
+            QuietEndHour = ClampHour(_store.GetInt(QuietEndHourKey, 8));
             TutorialSkipped = _store.GetInt(TutorialSkippedKey, 0) != 0;
             NotificationPromptAsked = _store.GetInt(NotificationPromptAskedKey, 0) != 0;
         }
@@ -156,6 +176,21 @@ namespace CityBuilder.Client.Presentation.Settings
 
         /// <summary>Whether construction-complete notifications are enabled (used by M1-11).</summary>
         public bool NotifyConstruction { get; private set; }
+
+        /// <summary>Whether couriers-resting notifications are enabled (M1-11).</summary>
+        public bool NotifyCouriers { get; private set; }
+
+        /// <summary>Whether store-full notifications are enabled (M1-11).</summary>
+        public bool NotifyStorage { get; private set; }
+
+        /// <summary>Whether notification quiet hours are enabled (M1-11).</summary>
+        public bool QuietHoursEnabled { get; private set; }
+
+        /// <summary>Local hour (0..23) when quiet hours begin (default 22).</summary>
+        public int QuietStartHour { get; private set; }
+
+        /// <summary>Local hour (0..23) when quiet hours end (default 8).</summary>
+        public int QuietEndHour { get; private set; }
 
         /// <summary>Whether the player chose "Skip tutorial" in Settings (M1-10 part B).</summary>
         public bool TutorialSkipped { get; private set; }
@@ -259,6 +294,49 @@ namespace CityBuilder.Client.Presentation.Settings
             Changed?.Invoke();
         }
 
+        /// <summary>Updates and persists the couriers-resting notifications toggle (M1-11).</summary>
+        /// <param name="enabled">Whether courier notifications are enabled.</param>
+        public void SetNotifyCouriers(bool enabled)
+        {
+            NotifyCouriers = enabled;
+            _store.SetInt(NotifyCouriersKey, enabled ? 1 : 0);
+            _store.Save();
+            Changed?.Invoke();
+        }
+
+        /// <summary>Updates and persists the store-full notifications toggle (M1-11).</summary>
+        /// <param name="enabled">Whether storage notifications are enabled.</param>
+        public void SetNotifyStorage(bool enabled)
+        {
+            NotifyStorage = enabled;
+            _store.SetInt(NotifyStorageKey, enabled ? 1 : 0);
+            _store.Save();
+            Changed?.Invoke();
+        }
+
+        /// <summary>Updates and persists whether quiet hours are enabled (M1-11).</summary>
+        /// <param name="enabled">Whether quiet hours are enabled.</param>
+        public void SetQuietHoursEnabled(bool enabled)
+        {
+            QuietHoursEnabled = enabled;
+            _store.SetInt(QuietHoursEnabledKey, enabled ? 1 : 0);
+            _store.Save();
+            Changed?.Invoke();
+        }
+
+        /// <summary>Updates and persists the quiet hours start and end hours, clamped to 0..23 (M1-11).</summary>
+        /// <param name="startHour">Local start hour (0..23).</param>
+        /// <param name="endHour">Local end hour (0..23).</param>
+        public void SetQuietHours(int startHour, int endHour)
+        {
+            QuietStartHour = ClampHour(startHour);
+            QuietEndHour = ClampHour(endHour);
+            _store.SetInt(QuietStartHourKey, QuietStartHour);
+            _store.SetInt(QuietEndHourKey, QuietEndHour);
+            _store.Save();
+            Changed?.Invoke();
+        }
+
         /// <summary>Updates and persists whether the Chapter 1 tutorial is skipped (M1-10 part B).</summary>
         /// <param name="skipped">True to skip the tutorial guide.</param>
         public void SetTutorialSkipped(bool skipped)
@@ -301,6 +379,9 @@ namespace CityBuilder.Client.Presentation.Settings
             SupportUrl = supportUrl?.Trim() ?? string.Empty;
             Changed?.Invoke();
         }
+
+        /// <summary>Clamps <paramref name="hour"/> to the inclusive range [0, 23].</summary>
+        private static int ClampHour(int hour) => hour < 0 ? 0 : (hour > 23 ? 23 : hour);
 
         /// <summary>Clamps <paramref name="value"/> to the inclusive range [0, 1].</summary>
         private static float Clamp01(float value) => value < 0f ? 0f : (value > 1f ? 1f : value);
