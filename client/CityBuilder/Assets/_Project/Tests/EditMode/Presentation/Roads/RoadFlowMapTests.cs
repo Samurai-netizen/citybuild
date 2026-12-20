@@ -42,6 +42,18 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Roads
             Assert.That(_model.HintText, Is.EqualTo(RoadFlowModel.TerrainBlockedReason + " at (2, 3)"));
         }
 
+        /// <summary>Hidden trees and water give the same road preview as other unexplored ground.</summary>
+        [Test]
+        public void CloudRoadPreviewConcealsTerrain()
+        {
+            _model.SelectLine(new GridCoordinate(0, 0), new GridCoordinate(0, 0));
+            Assert.That(_model.HintText, Is.EqualTo(RoadFlowModel.LandClosedReason + " at (0, 0)"));
+            long price = _model.TotalCoins;
+            _model.SelectLine(new GridCoordinate(12, 0), new GridCoordinate(12, 0));
+            Assert.That(_model.TotalCoins, Is.EqualTo(price));
+            Assert.That(_model.CanPlace, Is.False);
+        }
+
         /// <summary>A road on land under mist is refused, naming the tile.</summary>
         [Test]
         public void Place_OnClosedLand_IsRefused()

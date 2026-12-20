@@ -126,14 +126,14 @@ public sealed class ApiAttackDatabaseTests(PostgresServer server) : PostgresTest
     }
 
     /// <summary>
-    /// Coordinates past the 18 × 14 map (past the <c>smallint</c> columns the tile is stored in, and the limits of <c>int</c>) can never be on
+    /// Coordinates past the 36 × 28 map (past the <c>smallint</c> columns the tile is stored in, and the limits of <c>int</c>) can never be on
     /// the server's one map, so they are <c>INVALID_ARGUMENT</c> (400) before the city is locked (OD-13, M1-03), five minutes after the last
     /// settle, and nothing is stored, not even the five minutes: no building row at a wrapped or clipped tile, no cost paid.
     /// </summary>
     /// <param name="x">The column.</param>
     /// <param name="y">The row.</param>
     [Theory]
-    [InlineData(18, 0)]
+    [InlineData(36, 0)]
     [InlineData(32768, 0)]
     [InlineData(65536, 65536)]
     [InlineData(0, int.MaxValue)]

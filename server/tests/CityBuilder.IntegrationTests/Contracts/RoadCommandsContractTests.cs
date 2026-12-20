@@ -65,10 +65,10 @@ public sealed class RoadCommandsContractTests(ApiFactory factory) : IClassFixtur
                 }
             }
 
-            // Tiles no road can ever take on the server's one map (M1-03): past it, on forest, on rock.
+            // Tiles no road can ever take on the server's one map (M1-03, CR-0019-T1): past it, on forest, on rock.
             foreach (string tiles in new[]
             {
-                """[{"x":18,"y":4}]""", """[{"x":4,"y":4},{"x":4,"y":14}]""", """[{"x":5,"y":5},{"x":2,"y":3}]""", """[{"x":9,"y":3}]""",
+                """[{"x":36,"y":4}]""", """[{"x":4,"y":4},{"x":4,"y":28}]""", """[{"x":5,"y":5},{"x":2,"y":3}]""", """[{"x":9,"y":3}]""",
             })
             {
                 data.Add(_place, tiles);

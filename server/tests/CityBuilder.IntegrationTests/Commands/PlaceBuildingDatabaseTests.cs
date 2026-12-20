@@ -16,7 +16,7 @@ namespace CityBuilder.IntegrationTests.Commands;
 /// <summary>
 /// <c>POST /api/v1/commands/place-building</c> end to end on PostgreSQL over HTTP: the server's real content (house 50 coins and 30 s,
 /// woodcutter 80 coins and 60 s, sawmill 150 coins, 30 logs and 120 s, the trading post locked until <c>trade_charter</c>; 2 builders, an
-/// 18 × 14 map), endpoint, pipeline and repositories, the server clock a <c>FakeTimeProvider</c> at <see cref="PostgresApiFactory.Start"/>. Each
+/// 36 × 28 map), endpoint, pipeline and repositories, the server clock a <c>FakeTimeProvider</c> at <see cref="PostgresApiFactory.Start"/>. Each
 /// player starts with the starter city (700 coins, 40 logs, 10 planks, nothing built). Every test checks what was stored, not only the
 /// status: the city, its buildings and stock, the ledger rows and the receipts.
 /// </summary>

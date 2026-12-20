@@ -81,8 +81,10 @@ and outputs land when it ends.
   (`29`). Forest and rock hold no building or road; a Woodcutter's Hut needs a forest tile beside it (4 directions), a Quarry a rock
   tile beside it, a Farm stands on fertile soil. Water blocks building and walking, except where a **bridge** (a road kind, by research)
   crosses it. Terrain never runs out and never changes.
-- The start is a plot of about 10×10 (8×8 in M0). Land beyond the border lies under **mist**: visible, not usable. **Land Survey**
-  research opens more of the map.
+- The start is a plot of about 10×10 (8×8 in M0). Land beyond the border stays unusable under **mist**. Cloud density increases
+  over four rows. The first three show diminishing glimpses of terrain, with full cover from the fourth row.
+  Beyond the 36 × 28 playable map, continuous low clouds remain after every survey.
+  **Land Survey** and **Open Fields** reveal land and move the mist to the new frontier.
 - In Era V, power coverage adds a second reason to place buildings carefully.
 
 ## Storage, builders, offline · Era I

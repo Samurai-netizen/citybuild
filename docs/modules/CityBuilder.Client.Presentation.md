@@ -102,12 +102,15 @@ field to assign them to: `PanelSettings.asset` (the owner's; its theme is `Asset
 ### The map (M1-03)
 - `City.GroundLooks` picks each tile's model and quarter turns by terrain and tile hash (grass 8 variants, forest/rock/soil 3, water 2; soil
   and water turn by half turns only) and the placeholder tint; `GroundTiles` draws terrain tiles and bridges (turned to meet the roads).
-- `City.MistView`: mist on every closed tile, edge puffs and a survey stake beside open land; an opened area's mist lifts over
+- `City.MistView` (CR-0018-T1) places survey stakes at the boundary. CR-0019-T1 increases density over four rows and extends
+  `City.CloudHorizon` beyond the 36 × 28 grid using rotated patches of the existing bank meshes. The first three rows allow glimpses.
+  Deeper tiles use overlapping banks and an opaque base with the terrain disabled. Selected wisps drift independently.
+  The reveal advances from the old boundary over
   `RevealSeconds` (1.5 s). `City.CameraLimits.Of(city, content)` and `CityCameraModel.SetLimits`: the camera stays over the open land and
   widens without a jump.
 - `Build.PlacementFlowModel` hints per picked type: `Free`, `Occupied`, `Blocked` (grey: the type can never stand there) and `Closed` (under
-  mist), from `CityQueries.SiteError` and `IsLandOpen`; only `Free` can be confirmed and the bar gives the server's sentence.
-- `Roads.RoadFlowModel` refuses forest or rock, closed land and water before the bridge research, prices water at the bridge's cost and
+  mist), from `CityQueries.SiteError` and `IsLandOpen`; only `Free` can be confirmed. Unexplored tiles show the land-closed message and keep their original material.
+- `Roads.RoadFlowModel` checks survey status before terrain, prices only surveyed water as a bridge and
   never upgrades a bridge; `ResearchEffectText` words the new effects.
 
 ### The Chronicle (M1-04)

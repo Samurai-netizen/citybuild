@@ -262,5 +262,21 @@
 | `Resources/UI/Pictures/premise_2.png` | AR-M1-10 | OpenAI ImageGen via ChatGPT | 2026-11-24 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
 | `Resources/UI/Pictures/premise_3.png` | AR-M1-10 | OpenAI ImageGen via ChatGPT | 2026-11-24 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
 | `Resources/UI/Icons/tutorial_pointer.png` | AR-M1-10 | OpenAI ImageGen via ChatGPT | 2026-11-24 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Art/Resources/Models/common/cloud_bank_1.fbx` | AR-CR-0018-T1 | Codex GPT-6 with Blender, project palette | 2026-12-21 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Art/Resources/Models/common/cloud_bank_2.fbx` | AR-CR-0018-T1 | Codex GPT-6 with Blender, project palette | 2026-12-21 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Art/Resources/Models/common/cloud_bank_3.fbx` | AR-CR-0018-T1 | Codex GPT-6 with Blender, project palette | 2026-12-21 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Art/Resources/Models/common/cloud_bank_4.fbx` | AR-CR-0018-T1 | Codex GPT-6 with Blender, project palette | 2026-12-21 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Art/Resources/Models/common/cloud_bank_5.fbx` | AR-CR-0018-T1 | Codex GPT-6 with Blender, project palette | 2026-12-21 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Art/Resources/Models/common/cloud_bank_6.fbx` | AR-CR-0018-T1 | Codex GPT-6 with Blender, project palette | 2026-12-21 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Art/Resources/Models/common/cloud_edge_1.fbx` | AR-CR-0018-T1 | Codex GPT-6 with Blender, project palette | 2026-12-21 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Art/Resources/Models/common/cloud_edge_2.fbx` | AR-CR-0018-T1 | Codex GPT-6 with Blender, project palette | 2026-12-21 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Art/Resources/Models/common/cloud_edge_3.fbx` | AR-CR-0018-T1 | Codex GPT-6 with Blender, project palette | 2026-12-21 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Art/Resources/Models/common/cloud_edge_4.fbx` | AR-CR-0018-T1 | Codex GPT-6 with Blender, project palette | 2026-12-21 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Art/Resources/Models/common/cloud_edge_5.fbx` | AR-CR-0018-T1 | Codex GPT-6 with Blender, project palette | 2026-12-21 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Art/Resources/Models/common/cloud_edge_6.fbx` | AR-CR-0018-T1 | Codex GPT-6 with Blender, project palette | 2026-12-21 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Art/Resources/Models/common/cloud_wisp_1.fbx` | AR-CR-0018-T1 | Codex GPT-6 with Blender, project palette | 2026-12-21 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Art/Resources/Models/common/cloud_wisp_2.fbx` | AR-CR-0018-T1 | Codex GPT-6 with Blender, project palette | 2026-12-21 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Art/Resources/Models/common/cloud_wisp_3.fbx` | AR-CR-0018-T1 | Codex GPT-6 with Blender, project palette | 2026-12-21 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Art/Resources/Models/common/cloud_wisp_4.fbx` | AR-CR-0018-T1 | Codex GPT-6 with Blender, project palette | 2026-12-21 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
 
 Paths are under `client/CityBuilder/Assets/_Project/`.
