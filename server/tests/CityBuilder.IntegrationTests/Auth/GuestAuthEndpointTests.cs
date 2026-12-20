@@ -274,7 +274,65 @@ public sealed class GuestAuthEndpointTests(ApiFactory factory) : IClassFixture<A
             Task.FromResult(_players.SingleOrDefault(p => p.InstallSecretHash is not null && p.InstallSecretHash.AsSpan().SequenceEqual(installSecretHash)));
 
         /// <inheritdoc />
+        public Task<Player?> FindByIdAsync(Guid playerId, CancellationToken cancellationToken) =>
+            Task.FromResult(_players.SingleOrDefault(p => p.Id == playerId));
+
+        /// <inheritdoc />
+        public Task<Player?> FindByRecoveryCodeLookupAsync(byte[] recoveryCodeLookup, CancellationToken cancellationToken) =>
+            Task.FromResult(_players.SingleOrDefault(p => p.RecoveryCodeLookup is not null && p.RecoveryCodeLookup.AsSpan().SequenceEqual(recoveryCodeLookup)));
+
+        /// <inheritdoc />
         public void Add(Player player) => _players.Add(player);
+
+        /// <inheritdoc />
+        public Task SetRecoveryCodeAsync(Guid playerId, byte[] lookup, byte[] hash, byte[] salt, CancellationToken cancellationToken)
+        {
+            ReplacePlayer(playerId, p => new Player(p.Id, p.DevName, p.InstallSecretHash, lookup, hash, salt, p.DeletionRequestedAt, p.DeletedAt));
+            return Task.CompletedTask;
+        }
+
+        /// <inheritdoc />
+        public Task TransferInstallSecretAndClearRecoveryAsync(Guid playerId, byte[] newInstallSecretHash, CancellationToken cancellationToken)
+        {
+            ReplacePlayer(playerId, p => new Player(p.Id, p.DevName, newInstallSecretHash, null, null, null, p.DeletionRequestedAt, p.DeletedAt));
+            return Task.CompletedTask;
+        }
+
+        /// <inheritdoc />
+        public Task RequestDeletionAsync(Guid playerId, DateTimeOffset requestedAt, CancellationToken cancellationToken)
+        {
+            ReplacePlayer(playerId, p => new Player(p.Id, p.DevName, p.InstallSecretHash, null, null, null, requestedAt, p.DeletedAt));
+            return Task.CompletedTask;
+        }
+
+        /// <inheritdoc />
+        public Task<int> PurgeExpiredDeletionsAsync(DateTimeOffset cutoff, DateTimeOffset purgedAt, CancellationToken cancellationToken)
+        {
+            int count = 0;
+            for (int i = 0; i < _players.Count; i++)
+            {
+                Player p = _players[i];
+                if (p.DeletionRequestedAt is { } req && req <= cutoff && p.DeletedAt is null)
+                {
+                    _players[i] = new Player(p.Id, null, null, null, null, null, req, purgedAt);
+                    count++;
+                }
+            }
+
+            return Task.FromResult(count);
+        }
+
+        /// <summary>Replaces a stored player by id.</summary>
+        /// <param name="playerId">The player's id.</param>
+        /// <param name="update">The update projection.</param>
+        private void ReplacePlayer(Guid playerId, Func<Player, Player> update)
+        {
+            int index = _players.FindIndex(p => p.Id == playerId);
+            if (index >= 0)
+            {
+                _players[index] = update(_players[index]);
+            }
+        }
 
         /// <inheritdoc />
         public void Add(CityAggregate city, IReadOnlyList<LedgerEntry> startingGrant) { }

@@ -26,21 +26,34 @@ public sealed class Player
         DevName = devName;
     }
 
-    /// <summary>Creates a player with an optional dev name and optional install secret hash (used by guest auth and persistence).</summary>
+    /// <summary>Creates a player with all persisted account fields (dev name, install secret hash, recovery code, deletion timestamps).</summary>
     /// <param name="id">The player's id; not <see cref="Guid.Empty"/>.</param>
-    /// <param name="devName">The dev login name, or <see langword="null"/> for a guest account.</param>
-    /// <param name="installSecretHash">The 32-byte SHA-256 hash of the install secret, or <see langword="null"/> for a dev-only account.</param>
-    /// <exception cref="ArgumentException">The id is empty, both credentials are missing, or the hash is not 32 bytes.</exception>
-    public Player(Guid id, string? devName, byte[]? installSecretHash)
+    /// <param name="devName">The dev login name, or <see langword="null"/> for a guest or deleted account.</param>
+    /// <param name="installSecretHash">The 32-byte SHA-256 hash of the install secret, or <see langword="null"/>.</param>
+    /// <param name="recoveryCodeLookup">The 32-byte lookup digest of an active recovery code, or <see langword="null"/>.</param>
+    /// <param name="recoveryCodeHash">The 32-byte salted hash of an active recovery code, or <see langword="null"/>.</param>
+    /// <param name="recoveryCodeSalt">The 16-byte salt of an active recovery code, or <see langword="null"/>.</param>
+    /// <param name="deletionRequestedAt">When account deletion was requested (UTC), or <see langword="null"/>.</param>
+    /// <param name="deletedAt">When the account was permanently purged (UTC), or <see langword="null"/>.</param>
+    /// <exception cref="ArgumentException">The id is empty, an active player has neither credential, or a hash length is wrong.</exception>
+    public Player(
+        Guid id,
+        string? devName,
+        byte[]? installSecretHash,
+        byte[]? recoveryCodeLookup = null,
+        byte[]? recoveryCodeHash = null,
+        byte[]? recoveryCodeSalt = null,
+        DateTimeOffset? deletionRequestedAt = null,
+        DateTimeOffset? deletedAt = null)
     {
         if (id == Guid.Empty)
         {
             throw new ArgumentException("A player id must not be empty.", nameof(id));
         }
 
-        if (string.IsNullOrWhiteSpace(devName) && installSecretHash is null)
+        if (deletedAt is null && string.IsNullOrWhiteSpace(devName) && installSecretHash is null)
         {
-            throw new ArgumentException("A player must have a dev name or an install secret hash.", nameof(installSecretHash));
+            throw new ArgumentException("An active player must have a dev name or an install secret hash.", nameof(installSecretHash));
         }
 
         if (installSecretHash is not null && installSecretHash.Length != SecretHashBytes)
@@ -51,6 +64,11 @@ public sealed class Player
         Id = id;
         DevName = devName;
         InstallSecretHash = installSecretHash is null ? null : [.. installSecretHash];
+        RecoveryCodeLookup = recoveryCodeLookup is null ? null : [.. recoveryCodeLookup];
+        RecoveryCodeHash = recoveryCodeHash is null ? null : [.. recoveryCodeHash];
+        RecoveryCodeSalt = recoveryCodeSalt is null ? null : [.. recoveryCodeSalt];
+        DeletionRequestedAt = deletionRequestedAt;
+        DeletedAt = deletedAt;
     }
 
     /// <summary>Creates a guest player bound to a hashed install secret.</summary>
@@ -62,9 +80,27 @@ public sealed class Player
     /// <summary>The player's id; the city and the command receipts belong to it.</summary>
     public Guid Id { get; }
 
-    /// <summary>The name the dev login uses, unique per player when present; <see langword="null"/> for guest accounts.</summary>
+    /// <summary>The name the dev login uses, unique per player when present; <see langword="null"/> for guest or deleted accounts.</summary>
     public string? DevName { get; }
 
-    /// <summary>The 32-byte SHA-256 hash of the guest install secret, or <see langword="null"/> for dev-only accounts.</summary>
+    /// <summary>The 32-byte SHA-256 hash of the guest install secret, or <see langword="null"/> for dev-only or deleted accounts.</summary>
     public byte[]? InstallSecretHash { get; }
+
+    /// <summary>The 32-byte indexed lookup digest of an active recovery code, or <see langword="null"/>.</summary>
+    public byte[]? RecoveryCodeLookup { get; }
+
+    /// <summary>The 32-byte salted SHA-256 hash of an active recovery code, or <see langword="null"/>.</summary>
+    public byte[]? RecoveryCodeHash { get; }
+
+    /// <summary>The 16-byte salt of an active recovery code, or <see langword="null"/>.</summary>
+    public byte[]? RecoveryCodeSalt { get; }
+
+    /// <summary>When account deletion was requested (UTC), or <see langword="null"/> while active.</summary>
+    public DateTimeOffset? DeletionRequestedAt { get; }
+
+    /// <summary>When the account was permanently purged (UTC), or <see langword="null"/> while not yet purged.</summary>
+    public DateTimeOffset? DeletedAt { get; }
+
+    /// <summary>Whether deletion has been requested or completed (the account may no longer authenticate or play).</summary>
+    public bool IsDeletionPendingOrDeleted => DeletionRequestedAt is not null || DeletedAt is not null;
 }
