@@ -83,6 +83,9 @@ namespace CityBuilder.Client.Presentation.Hud
         /// <summary>The name of the town's name label (M1-06).</summary>
         public const string TownName = "hud-town";
 
+        /// <summary>The name of the passive "next" event strip label (M1-11 part C).</summary>
+        public const string NextEventName = "hud-next";
+
         /// <summary>The name of the connection indicator's dot.</summary>
         public const string ConnectionDotName = "hud-connection-dot";
 
