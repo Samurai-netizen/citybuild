@@ -28,7 +28,7 @@ sewn cover, paper, leather, button grain, centre fold and chapter ribbon. Keep c
 the translucent relief. Use a child for a chapter picture so it can sit on the cloth.
 
 Give each dismissible page an upper-right X outside its scroll views. Exit an unfinished tool through Cancel.
-Reserve 76 units below the safe top in landscape and 132 in portrait. The info and settings controls sit in
+Reserve 76 units below the safe top, or 108 when the usable width is below 680. Keep the eight goods in one row. The info and settings controls sit in
 the space reserved by `--town-tools`. The two lines of suggestion text are passive. Opening Orders hides all
 three dock buttons until the board closes.
 
@@ -54,17 +54,17 @@ One panel unit is about one dp on a phone (M0-59).
 | `--card-width` | 184 | legacy width token, records now fill their pane |
 | `--bar-width`, `--dialog-width` | 360, 400 | an action bar, a dialog (both shrink to the screen) |
 | `--wide-width`, `--side-width` | 1080, 460 | the widest a panel in the middle (the inspector) or down the side (the route editor) grows |
-| `--chip-width`, `--chip-min-width` | 260, 112 | the widest a chip over the map grows (the Chronicle tracker); the least an item chip keeps (the HUD) |
+| `--chip-width`, `--chip-min-width` | 260, 112 | the widest a chip over the map grows (the Chronicle tracker); legacy minimum, unused by the equal-width inventory |
 | `--list-min-height` | 120 | the least a list in a panel keeps when the panel is short |
 | `--dot-size`, `--toast-width` | 8, 320 | a status dot; the widest a toast grows |
 | `--badge-size`, `--progress-height` | 20, 8 | a badge, a progress bar's track |
-| `--hud-height` | 76 / 132 | masthead and inventory plus the gap below them |
+| `--hud-height` | 76 / 108 | masthead and inventory plus the gap below them |
 
 ## 3. The pieces
 | Piece | Classes or template | Notes |
 |---|---|---|
 | Button | `btn` + a role + an optional size | Roles: `btn--primary` (green, the main action), `btn--secondary` (wood, a second action), `btn--quiet` (cream, Cancel and Close), `btn--gold` (research, the era, a paid action), `btn--danger` (red, remove). Sizes: see **Button size** below; `btn--round` with `glyph glyph-close` (a 32-unit square with its historical class name), `btn--dock`; `btn--picture` a compact button with a picture left of its word (the screen names the picture: Fulfil, Dismiss) |
-| Text | `t-title`, `t-heading`, `t-body`, `t-small`, `t-note` (a warning), `t-error` (why an action is refused, the last error), `t-caps`, `t-number`; `ribbon` | Pogost Display Bold (`font_display.ttf`, full Cyrillic, AR-M1-07) for titles, buttons and numbers; Nunito (`Nunito-Bold.ttf`, `Nunito-ExtraBold.ttf`) for body text |
+| Text | `t-title`, `t-heading`, `t-body`, `t-small`, `t-note` (a warning), `t-error` (why an action is refused, the last error), `t-caps`, `t-number`; `ribbon` | PT Serif Bold for headings, buttons and figures. PT Serif Regular for copy. Both support Cyrillic. |
 | Surfaces | `sheet`, `panel-parchment` (`panel-parchment--alert`: a red left edge, a warning banner), `panel-wood`, `box`, `box--light`, `chip-dark`, `scrim`, `divider`, `seal` | Straight USS edges and cream glyphs (`Resources/UI/Icons/glyph_*.png`); parchment for panels, wood for HUD/tray, red wax `seal` for moments |
 | Tabs | `tab`, `tab--active` | Timber with a brass active face |
 | Sheet header | template `SheetHeader`: `kit-title`, `kit-close` | One header for every sheet |

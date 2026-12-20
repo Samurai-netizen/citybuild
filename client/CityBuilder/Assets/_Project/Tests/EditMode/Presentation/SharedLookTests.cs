@@ -372,8 +372,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
 
         /// <summary>
         /// The only pixel sizes a screen stylesheet may write of its own (CR-0014-T2), each named by stylesheet, selector and property: the HUD's
-        /// layout numbers, which <c>--hud-height</c> is worked out from (<see cref="MobileLayoutTests"/>): its row in landscape (40), its three rows
-        /// in portrait (110) and the era's line in them (22). Every other size comes from a token of <c>Common.uss</c>.
+        /// layout numbers, which <c>--hud-height</c> is worked out from (<see cref="MobileLayoutTests"/>): the wide panel (64), the narrow panel (96)
+        /// and the top line in the narrow masthead (32). Every other size comes from a token of <c>Common.uss</c>.
         /// </summary>
         private static readonly HashSet<string> SizeLiteralsAllowed = new HashSet<string>
         {

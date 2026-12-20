@@ -25,7 +25,7 @@ These rules apply to every task and every AI coder. If a request conflicts with 
 13. Simple, explicit code (`14`). Add an abstraction only when it removes real duplication or crosses a layer boundary.
 14. Dependency direction is fixed (`03`); architecture tests enforce it.
 15. **Tests first:** new behaviour → its failing test, then the code; bug fix → regression test. Never weaken, skip or delete a test to
-    get green (G-Tests). Run the smallest test set that can fail; the full suite at the finish (`08`).
+    get green (G-Tests). Run only tests affected by the change, including at the finish. Full local runs require an explicit owner request (`08`, OD-24).
 16. A task with failing build or tests is not done. Never commit secrets.
 
 ## Process (the repo is the only memory)

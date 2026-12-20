@@ -214,6 +214,7 @@ In Bootstrap, use Device Simulator with an iPhone XR and a 20:9 Android phone. T
 Russian and English. Test the live switch in Settings. Keep the notch and gesture bar visible.
 
 1. Check the masthead, worker counts, eight inventory cells, research, settings gear and Chronicle tracker.
+   Check all eight goods on one line at 2414 × 1322 and in portrait. Check PT Serif text and digits in both languages.
    Check the two-line suggestion in both languages and the i button left of the gear. About this town should show the
    current era, connection, research, workforce and building figures. Check a reconnect and confirm there is no success line.
    Look for crowded labels at high stock values, with resting couriers, a queue and a running research clock.
@@ -301,7 +302,7 @@ new sizes. Nothing here is saved or committed.
 4. Tell the AI coder "kit gallery looks right", or what looks wrong. Close the scene without saving.
 5. Every screen is now built from the kit (CR-0014-T2). Press **Play** in the **Bootstrap** scene and, in the **Simulator** (an iPhone XR
    and a 20:9 Android, both turns), look at each:
-   - the HUD: every chip's picture the same size (16), the research's gold bar under its name only while a research runs, the
+   - the HUD: equal inventory cells with 16-unit pictures on wide screens and 12 on narrow ones, the research's gold bar under its name only while a research runs, the
      connection indicator in About this town, with colour and text;
    - the placement, road and trip bars: Cancel (cream) first, the main action last, the trip's choices compact;
    - re-energize, welcome back, the connection blocker and the fatal error: one dialog look, the ribbon title over the card's edge;

@@ -11,7 +11,7 @@ self-made assets.** It is tool-agnostic. Claude Code has skills for each part (`
 ## Units of work
 | Unit | Size | Ends with |
 |---|---|---|
-| **Task** | One PR. M0: about an hour. From M1: one to three days | `/finish-task`: full checks, review, PR |
+| **Task** | One PR. M0: about an hour. From M1: one to three days | `/finish-task`: affected checks, review, PR |
 | **Part** (A, B, C… in the task spec) | One coherent slice; fits one context | A **checkpoint**: area tests, resume point, build log, push |
 | **Step** | One red → green cycle, minutes | A **save**: commit and push, nothing else |
 
@@ -20,7 +20,7 @@ self-made assets.** It is tool-agnostic. Claude Code has skills for each part (`
 2. **Write ahead.** Record what you're about to do *before* doing it (resume point + build log plan).
 3. **Tests first.** For every behaviour, the failing test exists and was seen failing before its code (`08` → Test-first loop).
 4. **Save after every green step; checkpoint after every part.** A session can end at any moment, and only pushed work survives.
-5. **Run the smallest test set that can fail** (`08` → Test tiers). The full suite runs at the finish and at the points a spec names.
+5. **Run the smallest test set that can fail** (`08` → Test tiers). At every stage, including finish, run only affected tests. Full local suites require an explicit owner request (OD-24).
 6. **Spend tokens on the work, not on ceremony** (§H).
 7. **Never leave `main` dirty,** and never work on `main`. Work happens on `task/<ID>-<slug>` branches.
 8. **Ask at the gates** in `15-change-control.md`. Don't guess design; don't expand scope silently.
@@ -37,7 +37,7 @@ to check a layout covers that check only. Ask before building a screenshot libra
 3. Check that `git config core.hooksPath` is `.githooks`; if not, run `bash scripts/dev/setup-hooks.sh`.
 4. If the resume point says **IN PROGRESS**, go to §F (resume). Otherwise wait for the owner's instruction.
 5. **Baseline:** trust it when `HEAD` is a merged commit of `main` (CI ran there) or the resume point's last green commit. Only
-   otherwise, or when the first build fails, run `bash scripts/dev/test.sh fast`. If it's red and that isn't your task, stop and report.
+   otherwise, or when the first build fails, run only the affected tests. If it's red and that isn't your task, stop and report.
 
 ## B. Start a task
 1. **Preconditions:** the task exists in `docs/plan/` with status `Todo` (or the CR is `Approved`); the tasks it
@@ -84,7 +84,7 @@ What is not test-first, and what replaces the test: pure looks (USS, layout, art
 commit subject says what works now; when the session may end soon, its body says the next step in one line.
 
 **Checkpoint** (after every part, before any pause, before asking the owner a question):
-1. `bash scripts/dev/test.sh changed` is green (tier T1; `client/` or `shared/` changed and `UNITY_EDITOR` is set: `test-unity.sh` too),
+1. Tests covering the changed behaviour and affected callers pass (tier T1),
    or the part is explicitly marked broken in the resume point and committed as `wip(<ID>): …`.
 2. Build log, current session: what the part did in at most five lines, its decision rows, owner input, Docs impact rows; the **next
    part's test list**.
@@ -97,9 +97,8 @@ commit subject says what works now; when the session may end soon, its body says
    recipe (`19`).
 2. Close every Docs impact row (`updated`, `new`, `deleted` or `no change: <why>`). Regenerate the generated docs
    (`dotnet run --project tools/DocTools -- generate`) when code or content they show changed.
-3. **The one full run** (tier T2): `bash scripts/dev/quality.sh > /tmp/quality.log 2>&1; tail -15 /tmp/quality.log` (everything CI runs:
-   docs checks, handbook, format, Release build, the fast suite, integration with Docker, DocTools, Unity with `UNITY_EDITOR`; it names
-   what it skipped). Fix what it reports and re-run only the failed step (`--only <step>`).
+3. **Verify the diff** (tier T1). Reuse passing tests for unchanged inputs. Run only missing or invalidated checks
+   for the changed behaviour and its dependents. Record the results and any gaps.
 4. **Review your own branch:** `git diff --stat origin/main...HEAD` first; then line by line only where a mistake is expensive (the engine,
    persistence, security, contracts, content), by area elsewhere; never `.meta` or binary files. Fix blocking findings and log them. Don't
    start an agent for this on your own (OD-9, `15`). The owner can start a fresh session as the independent reviewer.
@@ -137,8 +136,8 @@ Tokens buy code and tests. Everything else is kept small.
   models, logs. Don't re-read a file you just wrote. Don't re-read finished parts after a `/compact`.
 - **Run quietly.** `bash scripts/dev/test.sh` prints one line per area and only the failing tests; `git status -s`, `git diff --stat`,
   `git log --oneline`; `dotnet build -v q`. Send any long output to a file and print its tail only when it failed.
-- **Run less.** The focused test (T0) in the loop, the touched areas (T1) at a checkpoint, everything (T2) once at the finish and at
-  the points the spec names (`08` → Test tiers). Never the full suite "to be sure" after a small change.
+- **Run less.** Focus on the current behaviour (T0), then verify affected callers (T1). Leave broad coverage to CI
+  unless the owner explicitly requests a full local run (OD-24).
 - **Write less.** A build log part is at most five lines; a decision is one row; nothing is narrated twice (the commit says what, the
   log says why). Docs: change only the pages a step made wrong, and link instead of copying (`17` §6). Chat: no file dumps, no
   restating the spec; a checkpoint is one line; the task report follows `11`, at most about 40 lines.

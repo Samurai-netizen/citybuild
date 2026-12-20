@@ -1,7 +1,7 @@
 /* Town ledger. Paper, iron gall ink, dark timber and brass are shared by all runtime views.
    Safe area roots use the 400-unit short side. Keep navigation, notes and command targets distinct. */
 :root {
-  -unity-font-definition: url("Fonts/Nunito-Bold.ttf");
+  -unity-font-definition: url("Fonts/PTSerif-Regular.ttf");
 
   /* Ink and paper */
   --c-ink: rgb(54, 32, 18);
@@ -68,7 +68,8 @@
   --town-stat-width: 98px;
   --town-state-width: 380px;
   --town-tools: 80px;
-  --town-row: 28px;
+  --inventory-icon: 12px;
+  --inventory-inset: 2px;
   --town-inset: 44px;
   --town-note: 168px;
   --folio-edge: 20px;
@@ -99,10 +100,10 @@
   --dock-lift: 48px; /* the dock buttons (--touch) and one gap: what sits above the dock starts here */
 }
 
-/* UiRoot sets portrait after safe area changes. The taller masthead and wrapped inventory need four rows. */
+/* Only the masthead stacks on narrow screens. Reserve two lines plus one inventory strip. */
 .narrow-hud {
-  --hud-height: 132px;
-  --settings-offset: 100px;
+  --hud-height: 108px;
+  --settings-offset: 76px;
 }
 .portrait {
   --dock-width: 120px; /* Build, Research and Orders side by side: three widths and two gaps fit 400 less the padding (M1-05) */
@@ -111,14 +112,14 @@
 
 /* Text */
 .t-title {
-  -unity-font-definition: url("Fonts/font_display.ttf");
+  -unity-font-definition: url("Fonts/PTSerif-Bold.ttf");
   color: var(--c-ink);
   font-size: var(--font-xl);
   white-space: normal;
 }
 
 .t-heading {
-  -unity-font-definition: url("Fonts/font_display.ttf");
+  -unity-font-definition: url("Fonts/PTSerif-Bold.ttf");
   color: var(--c-ink);
   font-size: var(--font-lg);
   white-space: normal;
@@ -137,7 +138,7 @@
 }
 
 .t-note {
-  -unity-font-definition: url("Fonts/Nunito-ExtraBold.ttf");
+  -unity-font-definition: url("Fonts/PTSerif-Bold.ttf");
   color: var(--c-warn-ink);
   font-size: var(--font-sm);
   white-space: normal;
@@ -145,18 +146,18 @@
 
 /* Why an action is refused, or the last error (CR-0014-T2: the bars' hint and the placement error). */
 .t-error {
-  -unity-font-definition: url("Fonts/Nunito-ExtraBold.ttf");
+  -unity-font-definition: url("Fonts/PTSerif-Bold.ttf");
   color: var(--c-stop-ink);
   font-size: var(--font-sm);
   white-space: normal;
 }
 
 .t-number {
-  -unity-font-definition: url("Fonts/font_display.ttf");
+  -unity-font-definition: url("Fonts/PTSerif-Bold.ttf");
 }
 
 .t-caps {
-  -unity-font-definition: url("Fonts/Nunito-ExtraBold.ttf");
+  -unity-font-definition: url("Fonts/PTSerif-Bold.ttf");
   color: var(--c-ink-soft);
   font-size: var(--font-xs);
   letter-spacing: 1px;
@@ -190,7 +191,7 @@
   border-left-color: var(--c-wood-light);
 }
 .ribbon {
-  -unity-font-definition: url("Fonts/font_display.ttf");
+  -unity-font-definition: url("Fonts/PTSerif-Bold.ttf");
   padding: var(--sp-1) var(--sp-3);
   background-color: var(--c-wood);
   color: var(--c-cream);
@@ -207,7 +208,7 @@
 
 /* Buttons have a square face and a short lower edge that moves on press. */
 .btn {
-  -unity-font-definition: url("Fonts/font_display.ttf");
+  -unity-font-definition: url("Fonts/PTSerif-Bold.ttf");
   min-width: var(--touch);
   min-height: var(--touch);
   margin: 0;
@@ -540,7 +541,7 @@
   -unity-text-align: middle-left;
 }
 .ledger-caption { min-width: 0; flex-grow: 1; flex-shrink: 1; margin-left: var(--sp-2); }
-.ledger-caption .t-body { -unity-font-definition: url("Fonts/Nunito-ExtraBold.ttf"); }
+.ledger-caption .t-body { -unity-font-definition: url("Fonts/PTSerif-Bold.ttf"); }
 .ledger-ready { border-left-color: var(--c-go); }
 .ledger-branch { margin-left: var(--sp-3); }
 .ledger-leaf { margin-left: var(--sp-3); padding-left: var(--sp-4); }
@@ -619,7 +620,7 @@
 }
 
 .stepper__value {
-  -unity-font-definition: url("Fonts/font_display.ttf");
+  -unity-font-definition: url("Fonts/PTSerif-Bold.ttf");
   min-width: var(--touch);
   margin: 0 var(--sp-2);
   color: var(--c-ink);
@@ -670,7 +671,7 @@
 
 /* A status word: green go, amber a warning, red stop, blue information. */
 .pill {
-  -unity-font-definition: url("Fonts/Nunito-ExtraBold.ttf");
+  -unity-font-definition: url("Fonts/PTSerif-Bold.ttf");
   padding: 1px var(--sp-2);
   font-size: var(--font-xs);
   -unity-text-align: middle-center;
@@ -780,7 +781,7 @@
 }
 
 .goods-row__amount {
-  -unity-font-definition: url("Fonts/font_display.ttf");
+  -unity-font-definition: url("Fonts/PTSerif-Bold.ttf");
   margin-left: var(--sp-1);
   color: var(--c-ink);
   font-size: var(--font-md);

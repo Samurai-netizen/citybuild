@@ -112,6 +112,8 @@
 | `Resources/UI/Icons/glyph_sound_off.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
 | `Resources/UI/Icons/glyph_music.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
 | `Resources/UI/Icons/glyph_language.png` | AR-M1-07 | OpenAI Codex with Pillow | 2026-11-23 | [OpenAI terms](https://openai.com/policies/) |
+| `Resources/UI/Fonts/PTSerif-Regular.ttf` | CR-0016-T2 | [ParaType Ltd.](https://github.com/google/fonts/blob/main/ofl/ptserif/PT_Serif-Web-Regular.ttf) | 2010 | SIL Open Font License 1.1 (`Resources/UI/Fonts/OFL-PTSerif.txt`) |
+| `Resources/UI/Fonts/PTSerif-Bold.ttf` | CR-0016-T2 | [ParaType Ltd.](https://github.com/google/fonts/blob/main/ofl/ptserif/PT_Serif-Web-Bold.ttf) | 2010 | SIL Open Font License 1.1 (`Resources/UI/Fonts/OFL-PTSerif.txt`) |
 | `Resources/UI/Fonts/font_display.ttf` | AR-M1-07 | OpenAI Codex with FontTools and Qt (Pogost Display Bold) | 2026-11-23 | SIL Open Font License 1.1 (`Resources/UI/Fonts/Pogost-Display-OFL.txt`) |
 | `Resources/UI/Fonts/Nunito-Bold.ttf` | AR-M1-07 (M1-01 D12) | The Nunito Project Authors | 2014 | SIL Open Font License 1.1 (`Resources/UI/Fonts/OFL-Nunito.txt`) |
 | `Resources/UI/Fonts/Nunito-ExtraBold.ttf` | AR-M1-07 (M1-01 D12) | The Nunito Project Authors | 2014 | SIL Open Font License 1.1 (`Resources/UI/Fonts/OFL-Nunito.txt`) |

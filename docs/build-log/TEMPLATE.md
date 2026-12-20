@@ -49,8 +49,7 @@
 - —
 
 ## Verification
-<!-- The focused runs are not listed. List the red → green evidence in one line per part (the test and feat commits), the checkpoint
-     runs (test.sh changed) as counts, and the one full run (quality.sh) with what it skipped. -->
+<!-- Record red → green commits, affected tests and counts, and any gaps. Include full local results only if requested. -->
 | Command | Result |
 |---|---|
 | | |

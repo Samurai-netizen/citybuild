@@ -10,7 +10,7 @@ flowchart LR
   P[Plan task: Todo] --> S
   T --> S[/start-task: branch + log + resume point/]
   S --> W[Parts: failing tests, then code and docs; save each step, checkpoint each part]
-  W --> F[/finish-task: full run, DoD, review, next asset request/]
+  W --> F[/finish-task: affected tests, DoD, review, next asset request/]
   F --> PR[PR + CI] --> M{Owner merges}
   M --> N[Next task]
 ```
@@ -61,8 +61,7 @@ Roles:
   module docs show `Last updated: <ID>`.
 - [ ] `scripts/dev/check-docs.sh --base origin/main` passes; the handbook builds (`bash scripts/dev/docs-site.sh build`); generated docs
   are current (from M0-61).
-- [ ] `bash scripts/dev/quality.sh` passes, run once at the finish (everything CI runs); the report names every step it skipped (no
-  Docker, no Node.js, no `UNITY_EDITOR`).
+- [ ] Tests covering the change and affected callers pass. Report coverage gaps. A full local run requires an explicit owner request (OD-24).
 - [ ] Assets: no asset was made or edited by the coder; every placeholder left is a `requested` row; the request of the next `[ASSETS]`
   task is complete (`27`).
 - [ ] Build log entry complete and short (`17` §4): sessions, every decision, owner input, verification, follow-ups.
@@ -75,7 +74,7 @@ Roles:
 ```
 ## Summary            — what changed, in 2–4 lines
 ## Acceptance criteria — each one: met / not met (why)
-## Tests              — counts before → after; the full run's result; what was not run and why
+## Tests              — counts before → after; affected tests and any gaps
 ## Decisions          — count + the ones the owner should know (the rest is in the build log entry)
 ## Owner actions      — the PR link; [MANUAL] steps; questions; the asset request that is ready to send
 ## Known limitations  — honest list

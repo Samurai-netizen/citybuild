@@ -61,7 +61,7 @@ The client's USS variables (`--c-*` in `client/CityBuilder/Assets/_Project/Resou
   `item_<id>`, `bld_<id>`, `res_<id>`, `deco_<id>`, `road_<kind>`, or a plain word for a HUD icon.
 - **9-slice panels:** PNG at 2× (for 1080 px wide screens), borders given in the request in pixels; the middle stretches, so it is
   plain colour or a texture that stretches without showing it.
-- **Fonts** Pogost Display for headings and figures, Nunito for copy. Both cover Cyrillic.
+- **Fonts** PT Serif Bold for headings, buttons and figures. PT Serif Regular for copy. Both weights cover English and Russian.
 
 ## Portraits and illustrations
 - **Advisors and merchants** (names in `32`): a head-and-shoulders bust, three-quarter view facing the screen's centre, in the 3D

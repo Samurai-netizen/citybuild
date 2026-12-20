@@ -85,7 +85,8 @@ and modifications to existing art. Keep the other M1 feature work separate.
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0016-T1 | Town book, compact HUD and About | O | In review |
+| CR-0016-T1 | Town book, compact HUD and About | O | Done |
+| CR-0016-T2 | One inventory row and PT Serif | O | In review |
 
 ### CR-0016-T1 — Town book, compact HUD and About [MANUAL]
 
@@ -96,3 +97,11 @@ Implement as one coordinated UI change. Review both languages at phone scale.
 ## Owner approval
 
 2026-12-20, owner in chat, “Approve CR-0016 and targeted test replacements” and “Keep working on same PR” (#120).
+
+
+### CR-0016-T2 — One inventory row and PT Serif [MANUAL]
+
+Owner follow-up, 2026-12-20. Keep all eight item icons, amounts and rates in one row even on narrow screens.
+Reclaim the unused header space and check the supplied 2414×1322 landscape layout, portrait and both languages.
+Use the approved PT Serif Regular and Bold files across the UI with their licence. Keep the existing art intact.
+Check HUD geometry, glyph coverage and a representative menu. Open a separate PR based on #120 with owner approval.
