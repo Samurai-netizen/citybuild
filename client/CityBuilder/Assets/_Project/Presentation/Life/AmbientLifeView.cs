@@ -66,10 +66,10 @@ namespace CityBuilder.Client.Presentation.Life
             /// <summary>Deterministic phase/PRNG state for this slot.</summary>
             public uint Rng;
 
-            /// <summary>Circle orbit radius in tiles for birds.</summary>
-            public float OrbitRadius;
+            /// <summary>Flight ellipse radii in tiles along the map axes.</summary>
+            public Vector2 OrbitRadii;
 
-            /// <summary>Circle orbit height in world units for birds.</summary>
+            /// <summary>Flight height in world units for birds.</summary>
             public float OrbitHeight;
 
             /// <summary>Current orbit angle in radians for birds.</summary>
@@ -266,7 +266,8 @@ namespace CityBuilder.Client.Presentation.Life
         /// <summary>Instantiates one ambient figure slot from a model prefab or procedural bird.</summary>
         private FigureSlot CreateSlot(AmbientPlacement p, int index)
         {
-            uint rng = (uint)(p.Seed ^ (index * 7919) ^ 0x51A7F3Du);
+            int salt = p.Kind == AmbientFigureKind.Bird ? 0 : index * 7919;
+            uint rng = (uint)(p.Seed ^ salt ^ 0x51A7F3Du);
             if (rng == 0u)
             {
                 rng = 1u;
@@ -279,7 +280,6 @@ namespace CityBuilder.Client.Presentation.Life
                 AnchorZ = p.AnchorZ,
                 Seed = p.Seed,
                 PauseTimer = 0.2f + NextUnit(ref rng) * 2.3f,
-                OrbitRadius = 2.5f + NextUnit(ref rng) * 3.0f,
                 OrbitHeight = 3.2f + NextUnit(ref rng) * 1.1f,
                 OrbitAngle = NextUnit(ref rng) * Mathf.PI * 2f,
                 Rng = rng,
@@ -292,6 +292,11 @@ namespace CityBuilder.Client.Presentation.Life
 
             if (p.Kind == AmbientFigureKind.Bird)
             {
+                // Leave wing clearance at the closest edge, even on a narrow map.
+                float reach = 0.88f + NextUnit(ref rng) * 0.12f;
+                slot.OrbitRadii = new Vector2(
+                    Mathf.Max(0.01f, Mathf.Min(p.AnchorX, _grid.Width - p.AnchorX) - 0.21f),
+                    Mathf.Max(0.01f, Mathf.Min(p.AnchorZ, _grid.Height - p.AnchorZ) - 0.21f)) * reach;
                 slot.LeftWing = CreateWing("WingL", root.transform, -0.09f, -1f);
                 slot.RightWing = CreateWing("WingR", root.transform, 0.09f, 1f);
                 TickBird(slot, 0f);
@@ -354,15 +359,19 @@ namespace CityBuilder.Client.Presentation.Life
         /// <summary>Advances one circling bird overhead.</summary>
         private void TickBird(FigureSlot slot, float deltaSeconds)
         {
-            float angularSpeed = _config.BirdSpeedTilesPerSec / Math.Max(1f, slot.OrbitRadius);
-            slot.OrbitAngle += angularSpeed * deltaSeconds;
+            // The tangent length converts tile speed to radians. Limit turns on tiny maps.
+            Vector2 radii = slot.OrbitRadii;
+            var tangent = new Vector2(-Mathf.Sin(slot.OrbitAngle) * radii.x, Mathf.Cos(slot.OrbitAngle) * radii.y);
+            float angularSpeed = _config.BirdSpeedTilesPerSec / Mathf.Max(1f, tangent.magnitude);
+            slot.OrbitAngle = Mathf.Repeat(slot.OrbitAngle + angularSpeed * deltaSeconds, Mathf.PI * 2f);
 
-            float x = slot.AnchorX + Mathf.Cos(slot.OrbitAngle) * slot.OrbitRadius;
-            float z = slot.AnchorZ + Mathf.Sin(slot.OrbitAngle) * slot.OrbitRadius;
+            float cos = Mathf.Cos(slot.OrbitAngle);
+            float sin = Mathf.Sin(slot.OrbitAngle);
+            float x = slot.AnchorX + cos * radii.x;
+            float z = slot.AnchorZ + sin * radii.y;
             float bob = Mathf.Sin(_time * 1.4f + slot.OrbitAngle) * 0.08f;
-
-            float dx = -Mathf.Sin(slot.OrbitAngle);
-            float dz = Mathf.Cos(slot.OrbitAngle);
+            float dx = -sin * radii.x;
+            float dz = cos * radii.y;
             slot.Root.transform.localPosition = new Vector3(x * CityGrid.TileSize, slot.OrbitHeight + bob, z * CityGrid.TileSize);
             slot.Root.transform.localRotation = Quaternion.Euler(0f, Mathf.Atan2(dx, dz) * Mathf.Rad2Deg, 0f);
 
