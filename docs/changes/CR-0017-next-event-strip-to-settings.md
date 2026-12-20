@@ -1,6 +1,6 @@
 # CR-0017 — Move the next-event notification strip from the HUD to Settings (debug)
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Type:** Design change
 - **Requested by:** owner · **Date:** 2026-12-21
 - **Milestone / era:** M1 / Era I
@@ -61,10 +61,10 @@ PR #125 (`M1-11`) places a passive "Next: ..." notification countdown strip (`hu
 - **Risk — Merge conflicts with PR #124 / PR #125:** mitigated by strictly waiting until PR #124 and PR #125 are merged into `main` before branching and implementing this CR.
 - **Risk — Forgetting to remove the debug readout before release:** mitigated by marking the UI element/comment clearly as temporary debug UI and tracking removal in the pre-release polish checklist.
 
-## Tasks (filled in after approval)
+## Tasks
 | ID | Title | Model | Status |
 |---|---|---|---|
-| | | | |
+| CR-0017-T1 | Move the next-event notification strip from the HUD to Settings (debug) | S | Todo |
 
 ## Owner approval
-- Approved on: — (quote the owner's words)
+- Approved on: 2026-12-21 ("I approve. Do not run too much test, as I will give you much more details to work on before we will close this task")
