@@ -60,7 +60,7 @@ public sealed class StartTripDatabaseTests(PostgresServer server) : PostgresTest
         JsonNode settled = (await ApiClient.GetAsync(Factory, "/api/v1/city", player)).Json();
 
         Assert.Equal("""{"logs":10}""", settled["settlement"]!["delivered"]!.ToJsonString());
-        Assert.Equal("2 sawmill L1 Constructing 5-125 target 0 workers 0", await BuildingAsync(Database, city, 2));
+        Assert.Equal("2 sawmill L1 Constructing 5-65 target 0 workers 0", await BuildingAsync(Database, city, 2));
         await using (CityBuilderDbContext db = Database.CreateContext())
         {
             CityTripRow back = await db.CityTrips.AsNoTracking().SingleAsync(TestContext.Current.CancellationToken);

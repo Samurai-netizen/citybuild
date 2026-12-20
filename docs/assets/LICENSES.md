@@ -250,5 +250,17 @@
 | `Art/Resources/Models/common/carry_grain.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
 | `Art/Resources/Models/common/carry_flour.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
 | `Art/Resources/Models/common/carry_bread.fbx` | AR-M1-09 | OpenAI Codex and Blender 4.3.2 | 2026-11-24 | OpenAI account terms for generated output; uses the existing project palette |
+| `Resources/UI/Portraits/adv_builder_calm.png` | AR-M1-10 | OpenAI ImageGen via ChatGPT | 2026-11-24 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Portraits/adv_builder_glad.png` | AR-M1-10 | OpenAI ImageGen via ChatGPT | 2026-11-24 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Portraits/adv_merchant_calm.png` | AR-M1-10 | OpenAI ImageGen via ChatGPT | 2026-11-24 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Portraits/adv_merchant_glad.png` | AR-M1-10 | OpenAI ImageGen via ChatGPT | 2026-11-24 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Portraits/adv_scribe_calm.png` | AR-M1-10 | OpenAI ImageGen via ChatGPT | 2026-11-24 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Portraits/adv_scribe_glad.png` | AR-M1-10 | OpenAI ImageGen via ChatGPT | 2026-11-24 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Portraits/adv_courier_calm.png` | AR-M1-10 | OpenAI ImageGen via ChatGPT | 2026-11-24 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Portraits/adv_courier_glad.png` | AR-M1-10 | OpenAI ImageGen via ChatGPT | 2026-11-24 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Pictures/premise_1.png` | AR-M1-10 | OpenAI ImageGen via ChatGPT | 2026-11-24 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Pictures/premise_2.png` | AR-M1-10 | OpenAI ImageGen via ChatGPT | 2026-11-24 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Pictures/premise_3.png` | AR-M1-10 | OpenAI ImageGen via ChatGPT | 2026-11-24 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Icons/tutorial_pointer.png` | AR-M1-10 | OpenAI ImageGen via ChatGPT | 2026-11-24 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
 
 Paths are under `client/CityBuilder/Assets/_Project/`.

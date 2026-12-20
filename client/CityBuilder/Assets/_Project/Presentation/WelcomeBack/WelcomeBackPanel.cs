@@ -213,6 +213,16 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
             elements.Reenergize.clicked += PressReenergize;
             // The scrim fills the screen and holds the padding, so a press anywhere is the scrim's while the report is open.
             UiRoot.BindAndPadBySafeArea(elements.Scrim, BasePadding);
+            VisualElement? portrait = root!.Q<VisualElement>("welcome-advisor-portrait");
+            if (portrait != null)
+            {
+                Texture2D? scribe = Resources.Load<Texture2D>("UI/Portraits/adv_scribe_calm");
+                if (scribe != null)
+                {
+                    portrait.style.backgroundImage = new StyleBackground(scribe);
+                }
+            }
+
             Refresh();
         }
 

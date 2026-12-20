@@ -8,7 +8,7 @@ Per-hour rates are at full staffing (the level's max workers) and without resear
 
 ## era1-content.json
 
-Content version `era1-5`. The starting city is in era 1 with 1000 `coins` and no buildings.
+Content version `era1-6`. The starting city is in era 1 with 1000 `coins` and no buildings.
 
 ### Rules
 
@@ -61,11 +61,11 @@ Content version `era1-5`. The starting city is in era 1 with 1000 `coins` and no
 | `farm` | Farm | `Producer` | 1 | research `open_fields` | — | 150 `coins`, 20 `planks` | 90 s (1 min 30 s) | 3 | 2 |
 | `house` | Cottage | `House` | 1 | at start | — | 50 `coins` | 30 s | 3 | 2 |
 | `quarry` | Quarry | `Producer` | 1 | research `stone_cutting` | — | 120 `coins`, 20 `planks` | 90 s (1 min 30 s) | 3 | 2 |
-| `sawmill` | Sawmill | `Producer` | 1 | at start | — | 150 `coins`, 10 `logs` | 120 s (2 min) | 3 | 2 |
+| `sawmill` | Sawmill | `Producer` | 1 | at start | — | 150 `coins`, 2 `logs` | 60 s (1 min) | 3 | 2 |
 | `scriptorium` | Scriptorium | `Science` | 1 | at start | 1 | 100 `coins` | 30 s | 1 | 1 |
 | `stonemason` | Stonemason's Yard | `Producer` | 1 | research `stone_cutting` | — | 200 `coins`, 20 `planks`, 20 `stone` | 150 s (2 min 30 s) | 3 | 2 |
 | `town_hall` | Town Hall | `House` | 1 | research `masonry` | 1 | 600 `coins`, 40 `cut_stone`, 60 `planks` | 600 s (10 min) | 3 | 3 |
-| `trading_post` | Trading Post | `Producer` | 1 | research `trade_charter` | — | 200 `coins`, 5 `planks` | 180 s (3 min) | 3 | 2 |
+| `trading_post` | Trading Post | `Producer` | 1 | research `trade_charter` | — | 200 `coins` | 75 s (1 min 15 s) | 3 | 2 |
 | `warehouse` | Warehouse | `Warehouse` | 1 | at start | — | 100 `coins`, 20 `logs` | 60 s (1 min) | 3 | 2 |
 | `windmill` | Windmill | `Producer` | 1 | research `milling` | — | 300 `coins`, 20 `cut_stone`, 30 `planks` | 240 s (4 min) | 3 | 2 |
 | `woodcutter` | Woodcutter's Hut | `Producer` | 1 | at start | — | 80 `coins` | 60 s (1 min) | 3 | 2 |
@@ -255,7 +255,7 @@ flowchart LR
 | `tally_sticks` | Tally Sticks | 1 | 150 `coins` | 900 s (15 min) | `trade_charter` | unlocks the amount mode `Percent` |
 | `timber_framing` | Timber Framing | 1 | 600 `coins`, 80 `planks` | 7200 s (2 h) | `frame_saw` | +1 max level for `house`; +1 max level for `woodcutter`; +1 max level for `sawmill`; +1 max level for `farm` |
 | `town_charter` | Town Charter | 1 | 150 `bread`, 3000 `coins`, 150 `cut_stone`, 100 `planks` | 28800 s (8 h) | `bridge_building`, `frame_saw`, `guild_of_masons`, `honest_scales`, `land_survey`, `masonry`, `milling`, `open_fields`, `sharp_axes`, `stone_cutting`, `storehouses`, `sturdy_boots`, `tally_sticks`, `timber_framing`, `trade_charter` | grants the town charter (the era's last node) |
-| `trade_charter` | Trade Charter | 1 | 150 `coins` | 600 s (10 min) | — | unlocks `trading_post` |
+| `trade_charter` | Trade Charter | 1 | 150 `coins` | 180 s (3 min) | — | unlocks `trading_post` |
 
 ## mvp-content.json
 

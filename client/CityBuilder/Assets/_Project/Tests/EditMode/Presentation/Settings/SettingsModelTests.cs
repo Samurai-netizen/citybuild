@@ -30,6 +30,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Settings
             Assert.That(model.NotifyOrders, Is.True);
             Assert.That(model.NotifyResearch, Is.True);
             Assert.That(model.NotifyConstruction, Is.True);
+            Assert.That(model.TutorialSkipped, Is.False);
+            Assert.That(model.NotificationPromptAsked, Is.False);
         }
 
         /// <summary>Every preference survives a simulated restart when a new <see cref="SettingsModel"/> reads the same store.</summary>
@@ -50,6 +52,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Settings
                 first.SetNotifyOrders(false);
                 first.SetNotifyResearch(false);
                 first.SetNotifyConstruction(false);
+                first.SkipTutorial();
+                first.MarkNotificationPromptAsked();
 
                 var restarted = new SettingsModel(store);
 
@@ -58,6 +62,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Settings
                 Assert.That(restarted.SoundPercent, Is.EqualTo(50));
                 Assert.That(restarted.MusicMuted, Is.True);
                 Assert.That(restarted.SoundMuted, Is.True);
+                Assert.That(restarted.TutorialSkipped, Is.True);
+                Assert.That(restarted.NotificationPromptAsked, Is.True);
                 Assert.That(restarted.EffectiveMusicVolume, Is.EqualTo(0f));
                 Assert.That(restarted.EffectiveSoundVolume, Is.EqualTo(0f));
                 Assert.That(restarted.HapticsEnabled, Is.False);

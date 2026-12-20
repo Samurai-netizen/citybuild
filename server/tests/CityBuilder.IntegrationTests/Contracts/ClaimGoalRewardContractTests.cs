@@ -93,7 +93,7 @@ public sealed class ClaimGoalRewardContractTests(ApiFactory factory) : IClassFix
     }
 
     /// <summary>
-    /// A goal of the open chapter in progress shows its progress: <c>c1_logs</c> wants 10 logs and none were made, so 0 of 10 and no times.
+    /// A goal of the open chapter in progress shows its progress: <c>c1_logs</c> wants 4 logs and none were made, so 0 of 4 and no times.
     /// </summary>
     [Fact]
     public async Task Get_OpenGoal_ShowsItsProgress()
@@ -104,7 +104,7 @@ public sealed class ClaimGoalRewardContractTests(ApiFactory factory) : IClassFix
         JsonNode city = (await ApiClient.GetAsync(server, "/api/v1/city", _playerId)).Json();
 
         Assert.Equal(
-            """{"id":"c1_logs","chapter":1,"current":0,"target":10,"completedAt":null,"claimedAt":null}""",
+            """{"id":"c1_logs","chapter":1,"current":0,"target":4,"completedAt":null,"claimedAt":null}""",
             Goal(city["city"]!["chronicle"]!, "c1_logs").ToJsonString());
         Assert.Equal("{}", city["city"]!["decorations"]!.ToJsonString());
     }

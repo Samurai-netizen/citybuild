@@ -1,0 +1,42 @@
+# First-Session Playtest Script and Form (M1-10)
+
+This script guides the `[MANUAL]` acceptance check for M1-10: **three people who have never seen the game play the first 15 minutes** while the owner watches silently and notes every hesitation.
+
+## Setup
+1. Start the local server with a fresh guest/dev player account (never reuse an existing town).
+2. Use normal real-time speed (`DevTimeScale = 1`) on the target phone or editor resolution.
+3. Sit beside the player with a timer and the observation form below.
+
+## Rules for the observer
+- **Do not explain, hint, or point** while the player is thinking. Let them find the answer in the UI.
+- If a player is completely stuck for more than 90 seconds on a single step, note it as a **P0/P1** hesitation, give the minimum verbal nudge to keep the session moving, and record what was missing from the UI.
+- At the end of 15 minutes (or once Chapter 1 is claimed and a longer research is started), ask three short questions:
+  1. What felt unclear or confusing?
+  2. Did you ever feel stuck waiting with nothing to do?
+  3. What would make you open the town again in an hour?
+
+## Expected milestones (target: under 15 minutes)
+| Step | Milestone | Target window |
+|---|---|---|
+| 1 | Read/skip the 3 premise cards and name the town (`c1_name_town`) | 0–1 min |
+| 2 | Claim first Chronicle reward | < 1 min |
+| 3 | Build Cottage (`c1_cottage`) and Woodcutter's Hut (`c1_woodcutter`) | 1–2 min |
+| 4 | Assign workers and produce 4 logs (`c1_logs`) | 2–4 min |
+| 5 | Build Scriptorium (`c1_scriptorium`) and start `trade_charter` | 2–4 min |
+| 6 | Build Sawmill and produce 2 planks (`c1_planks`) | 4–8 min |
+| 7 | Build Trading Post and earn first 10 coins (`c1_first_coins`) | 6–12 min |
+| 8 | Claim Chapter 1 reward, open Chapter 2, start a long research (> 15 min) | 8–15 min |
+| 9 | Kill and relaunch the app once mid-chapter to confirm tutorial recovers the right step | any step |
+
+## Observation form
+
+| Player | Time to Ch 1 | Unassisted? (Y/N) | Hesitations / P0–P1 notes | App-kill recovery OK? |
+|---|---|---|---|---|
+| Player 1 | | | | |
+| Player 2 | | | | |
+| Player 3 | | | | |
+
+## Severity guide
+- **P0 (blocker):** player cannot finish Chapter 1 without help, or hits a crash/softlock.
+- **P1 (major):** player hesitates > 30 s, taps the wrong control repeatedly, or misunderstands a stall/timer.
+- **P2 (polish):** minor copy, visual, or pacing improvement to queue for M1-18.

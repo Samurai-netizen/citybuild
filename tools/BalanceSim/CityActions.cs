@@ -120,6 +120,18 @@ public sealed class CityActions
         return applied;
     }
 
+    /// <summary>Names or renames the town (<see cref="CityRules.NameTown"/>).</summary>
+    /// <param name="name">The chosen town name.</param>
+    /// <returns>Whether it applied.</returns>
+    public bool RenameTown(string name) =>
+        Apply("NameTown", CityRules.NameTown(_city, _content, name), null);
+
+    /// <summary>Claims the reward of a completed Chronicle goal (<see cref="GoalRules.ClaimGoalReward"/>).</summary>
+    /// <param name="goalId">The goal's id.</param>
+    /// <returns>Whether it applied.</returns>
+    public bool ClaimGoalReward(GoalId goalId) =>
+        Apply("ClaimGoalReward", GoalRules.ClaimGoalReward(_city, _content, goalId), null);
+
     /// <summary>Records a rule's result and, when it applied, the coins it spent and the request's closing zero-length advance.</summary>
     /// <param name="action">The rule's name, for the rejection table.</param>
     /// <param name="result">What the rule returned.</param>

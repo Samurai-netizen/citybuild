@@ -24,6 +24,10 @@
       <ui:ScrollView name="inspector-scroll" class="inspector-scroll themed-scroll" mode="Vertical" horizontal-scroller-visibility="Hidden">
         <ui:VisualElement name="inspector-body" class="inspector-body">
           <ui:VisualElement class="inspector-column inspector-work box" name="inspector-work">
+            <ui:VisualElement name="inspector-stall" class="inspector-stall box box--light hidden">
+              <ui:Label name="inspector-stall-text" class="t-body" />
+              <ui:Button name="inspector-stall-fix" class="inspector-action btn btn--primary btn--sm" text="@stall.action.assign_worker" />
+            </ui:VisualElement>
             <ui:Label name="inspector-recipe" class="t-heading" />
             <ui:Label name="inspector-rates" class="t-small" />
             <ui:VisualElement name="inspector-workers-box" class="inspector-workers-box box box--light">
