@@ -11,6 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
+- [BL-20261220-01 · M1-12 · Guest accounts, recovery, deletion](2026/2026-12-20-01-M1-12.md) — In progress
 - [BL-20261219-06 · M1-10 · Tutorial and the first session](2026/2026-12-19-06-M1-10.md) — Done
 - [BL-20261219-05 · CR-0016-T2 · One inventory row and PT Serif](2026/2026-12-19-05-CR-0016-T2.md) — Done
 - [BL-20261219-03 · CR-0016-T1 · Town book and compact HUD](2026/2026-12-19-03-CR-0016-T1.md) — Done

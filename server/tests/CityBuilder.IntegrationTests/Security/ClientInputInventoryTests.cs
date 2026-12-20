@@ -30,6 +30,8 @@ public sealed class ClientInputInventoryTests(ApiFactory factory) : IClassFixtur
         var expected = new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
             ["POST /api/v1/auth/dev-login"] = ["Body:displayName"],
+            ["POST /api/v1/auth/guest"] = ["Body:installSecret"],
+            ["POST /api/v1/auth/refresh"] = ["Body:refreshToken"],
             ["GET /api/v1/city"] = [],
             ["GET /api/v1/content"] = [],
             ["POST /api/v1/commands/place-building"] = ["Body:requestId", "Body:buildingTypeId", "Body:x", "Body:y"],
@@ -85,7 +87,7 @@ public sealed class ClientInputInventoryTests(ApiFactory factory) : IClassFixtur
             .Where(path => path.StartsWith("/api/v1/", StringComparison.Ordinal))
             .Order(StringComparer.Ordinal)];
 
-        Assert.Equal(24, routed.Length);
+        Assert.Equal(26, routed.Length);
         Assert.Equal(routed, described);
     }
 

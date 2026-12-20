@@ -165,8 +165,8 @@ public sealed class UnauthenticatedContractTests(ApiFactory factory) : IClassFix
     }
 
     /// <summary>
-    /// Every routed endpoint of <c>/api/v1</c> requires a token, except the dev login, the one that opts out (M0-80): a new endpoint that
-    /// left the group or opted out fails here, so the auth rule never depends on someone remembering a test above.
+    /// Every routed endpoint of <c>/api/v1</c> requires a token, except the explicit auth entrypoints (dev-login in Development, guest,
+    /// refresh; M1-12): a new endpoint that left the group or opted out fails here.
     /// </summary>
     [Fact]
     public void Security_EveryApiEndpoint_RequiresAToken()
@@ -175,9 +175,10 @@ public sealed class UnauthenticatedContractTests(ApiFactory factory) : IClassFix
             .OfType<RouteEndpoint>()
             .Where(endpoint => endpoint.RoutePattern.RawText!.StartsWith("/api/v1/", StringComparison.Ordinal))
             .Where(endpoint => !endpoint.Metadata.OfType<IAuthorizeData>().Any() || endpoint.Metadata.OfType<IAllowAnonymous>().Any())
-            .Select(endpoint => endpoint.RoutePattern.RawText!)];
+            .Select(endpoint => endpoint.RoutePattern.RawText!)
+            .Order(StringComparer.Ordinal)];
 
-        Assert.Equal(["/api/v1/auth/dev-login"], open);
+        Assert.Equal(["/api/v1/auth/dev-login", "/api/v1/auth/guest", "/api/v1/auth/refresh"], open);
     }
 
     /// <summary>A valid token is not refused: the content endpoint answers 200 (the city endpoint needs a city, which the snapshot tests give it).</summary>

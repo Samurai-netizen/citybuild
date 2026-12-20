@@ -21,10 +21,10 @@ namespace CityBuilder.Application.Tests.Players;
 public sealed class GuestAuthTests
 {
     /// <summary>A valid 43-character URL-safe install secret used by tests.</summary>
-    private const string ValidSecret = "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG";
+    private const string _validSecret = "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG";
 
     /// <summary>The sliding refresh lifetime used by tests.</summary>
-    private static readonly TimeSpan RefreshLifetime = TimeSpan.FromDays(30);
+    private static readonly TimeSpan _refreshLifetime = TimeSpan.FromDays(30);
 
     /// <summary>The test server clock.</summary>
     private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 12, 20, 12, 0, 0, TimeSpan.Zero));
@@ -34,7 +34,7 @@ public sealed class GuestAuthTests
     [Theory]
     [InlineData("0123456789abcdef0123456789abcdef")]
     [InlineData("abcdefghijklmnopqrstuvwxyz0123456789_-ABCDEFG")]
-    public void IsValidInstallSecret_ValidSecret_ReturnsTrue(string secret)
+    public void IsValidInstallSecret__validSecret_ReturnsTrue(string secret)
     {
         Assert.True(GuestAuth.IsValidInstallSecret(secret));
     }
@@ -59,17 +59,17 @@ public sealed class GuestAuthTests
     {
         var harness = new AuthHarness(_clock);
 
-        GuestAuthResult result = await harness.GuestAuth.ExecuteAsync(ValidSecret, RefreshLifetime, TestContext.Current.CancellationToken);
+        GuestAuthResult result = await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken);
 
         Assert.True(result.IsNewPlayer);
         Assert.NotEqual(Guid.Empty, result.PlayerId);
         Assert.True(RefreshSession.IsValidRefreshToken(result.RefreshToken));
-        Assert.Equal(_clock.GetUtcNow().Add(RefreshLifetime), result.RefreshExpiresAt);
+        Assert.Equal(_clock.GetUtcNow().Add(_refreshLifetime), result.RefreshExpiresAt);
 
         Player stored = Assert.Single(harness.Players.Stored);
         Assert.Equal(result.PlayerId, stored.Id);
         Assert.Null(stored.DevName);
-        Assert.Equal(SHA256.HashData(Encoding.UTF8.GetBytes(ValidSecret)), stored.InstallSecretHash);
+        Assert.Equal(SHA256.HashData(Encoding.UTF8.GetBytes(_validSecret)), stored.InstallSecretHash);
 
         Assert.Single(harness.NewCities.Added);
         Assert.NotEmpty(harness.Events.Added);
@@ -85,9 +85,9 @@ public sealed class GuestAuthTests
     public async Task ExecuteAsync_ExistingInstallSecret_ReturnsSamePlayerAndIssuesNewRefreshToken()
     {
         var harness = new AuthHarness(_clock);
-        GuestAuthResult first = await harness.GuestAuth.ExecuteAsync(ValidSecret, RefreshLifetime, TestContext.Current.CancellationToken);
+        GuestAuthResult first = await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken);
 
-        GuestAuthResult second = await harness.GuestAuth.ExecuteAsync(ValidSecret, RefreshLifetime, TestContext.Current.CancellationToken);
+        GuestAuthResult second = await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken);
 
         Assert.False(second.IsNewPlayer);
         Assert.Equal(first.PlayerId, second.PlayerId);
@@ -103,7 +103,7 @@ public sealed class GuestAuthTests
     {
         var harness = new AuthHarness(_clock);
         var winnerId = Guid.CreateVersion7(_clock.GetUtcNow());
-        byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(ValidSecret));
+        byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(_validSecret));
         harness.UnitOfWork.SimulateRaceInsert = () =>
         {
             // Roll back the loser's uncommitted staged rows and leave only the winner's committed player.
@@ -112,7 +112,7 @@ public sealed class GuestAuthTests
             harness.Players.Stored.Add(Player.CreateGuest(winnerId, hash));
         };
 
-        GuestAuthResult result = await harness.GuestAuth.ExecuteAsync(ValidSecret, RefreshLifetime, TestContext.Current.CancellationToken);
+        GuestAuthResult result = await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken);
 
         Assert.False(result.IsNewPlayer);
         Assert.Equal(winnerId, result.PlayerId);
@@ -126,7 +126,7 @@ public sealed class GuestAuthTests
         var harness = new AuthHarness(_clock);
 
         await Assert.ThrowsAsync<ArgumentException>(
-            () => harness.GuestAuth.ExecuteAsync("short", RefreshLifetime, TestContext.Current.CancellationToken));
+            () => harness.GuestAuth.ExecuteAsync("short", _refreshLifetime, TestContext.Current.CancellationToken));
 
         Assert.Empty(harness.Players.Stored);
         Assert.Empty(harness.RefreshTokens.Stored);

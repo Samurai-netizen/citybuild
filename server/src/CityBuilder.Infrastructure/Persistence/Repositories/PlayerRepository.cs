@@ -25,8 +25,14 @@ public sealed class PlayerRepository(CityBuilderDbContext db, TimeProvider timeP
     }
 
     /// <inheritdoc />
-    public Task<Player?> FindByInstallSecretHashAsync(byte[] installSecretHash, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+    public async Task<Player?> FindByInstallSecretHashAsync(byte[] installSecretHash, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(installSecretHash);
+
+        PlayerRow? row = await _db.Players.AsNoTracking()
+            .SingleOrDefaultAsync(player => player.InstallSecretHash == installSecretHash, cancellationToken);
+        return row is null ? null : new Player(row.Id, row.DevName, row.InstallSecretHash);
+    }
 
     /// <inheritdoc />
     public void Add(Player player)

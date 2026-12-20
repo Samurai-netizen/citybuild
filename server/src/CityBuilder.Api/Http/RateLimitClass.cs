@@ -14,6 +14,12 @@ public enum RateLimitClass
 
     /// <summary><c>GET /content</c>: per player, a budget of its own.</summary>
     Content,
+
+    /// <summary><c>POST /auth/guest</c>: per remote address (plus a per-device limit in <see cref="DeviceRateLimiter"/>).</summary>
+    GuestAuth,
+
+    /// <summary><c>POST /auth/refresh</c>: per remote address (plus a per-device limit in <see cref="DeviceRateLimiter"/>).</summary>
+    Refresh,
 }
 
 /// <summary>

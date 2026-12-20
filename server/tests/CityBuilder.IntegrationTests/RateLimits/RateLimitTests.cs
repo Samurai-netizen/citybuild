@@ -264,6 +264,8 @@ public sealed class RateLimitTests(ApiFactory factory, DefaultRateLimitsApiFacto
         var expected = new Dictionary<string, RateLimitClass?>(StringComparer.Ordinal)
         {
             ["/api/v1/auth/dev-login"] = RateLimitClass.DevLogin,
+            ["/api/v1/auth/guest"] = RateLimitClass.GuestAuth,
+            ["/api/v1/auth/refresh"] = RateLimitClass.Refresh,
             ["/api/v1/city"] = RateLimitClass.City,
             ["/api/v1/content"] = RateLimitClass.Content,
             ["/api/v1/commands/place-building"] = RateLimitClass.Commands,

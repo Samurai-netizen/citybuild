@@ -107,6 +107,8 @@ builder.Services.AddCityBuilderAuthentication(builder.Configuration, builder.Env
 builder.Services.AddScoped<SettleCity>();
 builder.Services.AddScoped<CommandPipeline>();
 builder.Services.AddScoped<DevLogin>();
+builder.Services.AddScoped<GuestAuth>();
+builder.Services.AddScoped<RefreshSession>();
 
 // The ledger audit (M0-64) has no endpoint: the integration tests resolve it in a scope of their own and run it.
 builder.Services.AddScoped<LedgerAuditor>();
@@ -175,6 +177,9 @@ if (auth.DevLoginEnabled && app.Environment.IsDevelopment())
 {
     api.MapDevLogin();
 }
+
+// Guest registration and refresh tokens (M1-12): mapped in every environment, AllowAnonymous, rate-limited per address and per device.
+api.MapGuestAuth();
 
 // The game endpoints: all of them require the token.
 api.MapContent();

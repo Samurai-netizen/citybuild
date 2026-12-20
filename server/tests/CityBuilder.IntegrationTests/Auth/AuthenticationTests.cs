@@ -39,17 +39,17 @@ public sealed class AuthenticationTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Equal(_playerId.ToString("D"), await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 
-    /// <summary>A token is still valid in the last second of its lifetime (12 hours by default).</summary>
+    /// <summary>A token is still valid in the last second of its lifetime (15 minutes by default, M1-12).</summary>
     [Fact]
     public async Task GetCurrentPlayer_LastSecondOfLifetime_ReturnsItsPlayer()
     {
         await using WebApplicationFactory<Program> server = Server();
         AccessToken token = server.Services.GetRequiredService<AccessTokens>().Issue(_playerId);
-        _clock.Advance(TimeSpan.FromHours(12) - TimeSpan.FromSeconds(1));
+        _clock.Advance(TimeSpan.FromMinutes(15) - TimeSpan.FromSeconds(1));
 
         using HttpResponseMessage response = await GetCurrentPlayerAsync(server, "Bearer", token.Token);
 
-        Assert.Equal(_start.AddHours(12), token.ExpiresAt);
+        Assert.Equal(_start.AddMinutes(15), token.ExpiresAt);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
@@ -87,7 +87,7 @@ public sealed class AuthenticationTests(ApiFactory factory) : IClassFixture<ApiF
     {
         await using WebApplicationFactory<Program> server = Server();
         string token = server.Services.GetRequiredService<AccessTokens>().Issue(_playerId).Token;
-        _clock.Advance(TimeSpan.FromHours(12));
+        _clock.Advance(TimeSpan.FromMinutes(15));
 
         using HttpResponseMessage response = await GetCurrentPlayerAsync(server, "Bearer", token);
 

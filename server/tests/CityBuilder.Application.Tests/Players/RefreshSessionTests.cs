@@ -13,10 +13,10 @@ namespace CityBuilder.Application.Tests.Players;
 public sealed class RefreshSessionTests
 {
     /// <summary>A valid 43-character URL-safe install secret used to seed a session.</summary>
-    private const string ValidSecret = "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG";
+    private const string _validSecret = "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG";
 
     /// <summary>The sliding refresh lifetime used by tests.</summary>
-    private static readonly TimeSpan RefreshLifetime = TimeSpan.FromDays(30);
+    private static readonly TimeSpan _refreshLifetime = TimeSpan.FromDays(30);
 
     /// <summary>The test server clock.</summary>
     private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 12, 20, 12, 0, 0, TimeSpan.Zero));
@@ -26,17 +26,17 @@ public sealed class RefreshSessionTests
     public async Task ExecuteAsync_ValidToken_RotatesWithinSameFamily()
     {
         var harness = new GuestAuthTests.AuthHarness(_clock);
-        GuestAuthResult initial = await harness.GuestAuth.ExecuteAsync(ValidSecret, RefreshLifetime, TestContext.Current.CancellationToken);
+        GuestAuthResult initial = await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken);
         _clock.Advance(TimeSpan.FromDays(5));
 
         RefreshSessionResult rotated = await harness.RefreshSession.ExecuteAsync(
-            initial.RefreshToken, RefreshLifetime, TestContext.Current.CancellationToken);
+            initial.RefreshToken, _refreshLifetime, TestContext.Current.CancellationToken);
 
         Assert.True(rotated.IsSuccess);
         Assert.Equal(initial.PlayerId, rotated.PlayerId);
         Assert.NotNull(rotated.RefreshToken);
         Assert.NotEqual(initial.RefreshToken, rotated.RefreshToken);
-        Assert.Equal(_clock.GetUtcNow().Add(RefreshLifetime), rotated.RefreshExpiresAt);
+        Assert.Equal(_clock.GetUtcNow().Add(_refreshLifetime), rotated.RefreshExpiresAt);
 
         Assert.Equal(2, harness.RefreshTokens.Stored.Count);
         RefreshToken firstRow = harness.RefreshTokens.Stored[0];
@@ -53,14 +53,14 @@ public sealed class RefreshSessionTests
     public async Task Security_ExecuteAsync_ReusedRotatedToken_RevokesEntireFamily()
     {
         var harness = new GuestAuthTests.AuthHarness(_clock);
-        GuestAuthResult initial = await harness.GuestAuth.ExecuteAsync(ValidSecret, RefreshLifetime, TestContext.Current.CancellationToken);
+        GuestAuthResult initial = await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken);
         RefreshSessionResult rotated = await harness.RefreshSession.ExecuteAsync(
-            initial.RefreshToken, RefreshLifetime, TestContext.Current.CancellationToken);
+            initial.RefreshToken, _refreshLifetime, TestContext.Current.CancellationToken);
         Assert.True(rotated.IsSuccess);
 
         // Replay the first (already rotated) refresh token: attacker or victim re-presenting a stolen token.
         RefreshSessionResult replay = await harness.RefreshSession.ExecuteAsync(
-            initial.RefreshToken, RefreshLifetime, TestContext.Current.CancellationToken);
+            initial.RefreshToken, _refreshLifetime, TestContext.Current.CancellationToken);
 
         Assert.False(replay.IsSuccess);
         Assert.Equal(RefreshFailureReason.Reused, replay.FailureReason);
@@ -69,7 +69,7 @@ public sealed class RefreshSessionTests
 
         // The successor token from the same family is now dead as well.
         RefreshSessionResult afterRevoke = await harness.RefreshSession.ExecuteAsync(
-            rotated.RefreshToken!, RefreshLifetime, TestContext.Current.CancellationToken);
+            rotated.RefreshToken!, _refreshLifetime, TestContext.Current.CancellationToken);
         Assert.False(afterRevoke.IsSuccess);
         Assert.Equal(RefreshFailureReason.Reused, afterRevoke.FailureReason);
     }
@@ -79,11 +79,11 @@ public sealed class RefreshSessionTests
     public async Task ExecuteAsync_ExpiredToken_FailsWithExpired()
     {
         var harness = new GuestAuthTests.AuthHarness(_clock);
-        GuestAuthResult initial = await harness.GuestAuth.ExecuteAsync(ValidSecret, RefreshLifetime, TestContext.Current.CancellationToken);
-        _clock.Advance(RefreshLifetime);
+        GuestAuthResult initial = await harness.GuestAuth.ExecuteAsync(_validSecret, _refreshLifetime, TestContext.Current.CancellationToken);
+        _clock.Advance(_refreshLifetime);
 
         RefreshSessionResult result = await harness.RefreshSession.ExecuteAsync(
-            initial.RefreshToken, RefreshLifetime, TestContext.Current.CancellationToken);
+            initial.RefreshToken, _refreshLifetime, TestContext.Current.CancellationToken);
 
         Assert.False(result.IsSuccess);
         Assert.Equal(RefreshFailureReason.Expired, result.FailureReason);
@@ -96,7 +96,7 @@ public sealed class RefreshSessionTests
         var harness = new GuestAuthTests.AuthHarness(_clock);
 
         RefreshSessionResult result = await harness.RefreshSession.ExecuteAsync(
-            "unknown_token_that_is_at_least_32_characters_long_1234", RefreshLifetime, TestContext.Current.CancellationToken);
+            "unknown_token_that_is_at_least_32_characters_long_1234", _refreshLifetime, TestContext.Current.CancellationToken);
 
         Assert.False(result.IsSuccess);
         Assert.Equal(RefreshFailureReason.NotFound, result.FailureReason);

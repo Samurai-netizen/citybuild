@@ -53,6 +53,23 @@ public sealed class AuthStartupTests(ApiFactory factory) : IClassFixture<ApiFact
             failure => failure.StartsWith("Auth:TokenLifetimeMinutes must be between 1 and 1440", StringComparison.Ordinal));
     }
 
+    /// <summary>A refresh token lifetime of 0, below it, or above 365 days fails the options validation at startup.</summary>
+    /// <param name="days">The setting's value.</param>
+    [Theory]
+    [InlineData("0")]
+    [InlineData("-1")]
+    [InlineData("366")]
+    public void Start_RefreshTokenLifetimeOutOfRange_FailsValidation(string days)
+    {
+        using WebApplicationFactory<Program> broken =
+            factory.WithWebHostBuilder(host => host.UseSetting("Auth:RefreshTokenLifetimeDays", days));
+
+        OptionsValidationException exception = Assert.Throws<OptionsValidationException>(() => broken.Services);
+
+        Assert.Contains(exception.Failures,
+            failure => failure.StartsWith("Auth:RefreshTokenLifetimeDays must be between 1 and 365", StringComparison.Ordinal));
+    }
+
     /// <summary>The dev login switched on outside Development stops the start: nobody can log in by name alone in production.</summary>
     /// <param name="environment">An environment other than Development.</param>
     [Theory]

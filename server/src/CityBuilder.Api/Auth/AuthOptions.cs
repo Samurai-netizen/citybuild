@@ -17,8 +17,14 @@ public sealed class AuthOptions
     /// <summary>The shortest allowed <see cref="TokenLifetimeMinutes"/>.</summary>
     public const int MinTokenLifetimeMinutes = 1;
 
-    /// <summary>The longest allowed <see cref="TokenLifetimeMinutes"/>: a day. M0 can't revoke a token, so a token must not live long.</summary>
+    /// <summary>The longest allowed <see cref="TokenLifetimeMinutes"/>: a day.</summary>
     public const int MaxTokenLifetimeMinutes = 1440;
+
+    /// <summary>The shortest allowed <see cref="RefreshTokenLifetimeDays"/>.</summary>
+    public const int MinRefreshTokenLifetimeDays = 1;
+
+    /// <summary>The longest allowed <see cref="RefreshTokenLifetimeDays"/>: one year.</summary>
+    public const int MaxRefreshTokenLifetimeDays = 365;
 
     /// <summary>
     /// <c>Auth:SigningKey</c>: the secret the access tokens are signed and checked with (HMAC-SHA256), at least
@@ -28,10 +34,16 @@ public sealed class AuthOptions
     public string SigningKey { get; set; } = string.Empty;
 
     /// <summary>
-    /// <c>Auth:TokenLifetimeMinutes</c>: how long an access token is valid after it was issued. Default 720 (12 hours); between
+    /// <c>Auth:TokenLifetimeMinutes</c>: how long an access token is valid after it was issued. Default 15 minutes (M1-12); between
     /// <see cref="MinTokenLifetimeMinutes"/> and <see cref="MaxTokenLifetimeMinutes"/>, or the start stops.
     /// </summary>
-    public int TokenLifetimeMinutes { get; set; } = 720;
+    public int TokenLifetimeMinutes { get; set; } = 15;
+
+    /// <summary>
+    /// <c>Auth:RefreshTokenLifetimeDays</c>: how long a sliding refresh token stays valid after it was issued (M1-12). Default 30 days;
+    /// between <see cref="MinRefreshTokenLifetimeDays"/> and <see cref="MaxRefreshTokenLifetimeDays"/>, or the start stops.
+    /// </summary>
+    public int RefreshTokenLifetimeDays { get; set; } = 30;
 
     /// <summary>
     /// <c>Auth:DevLoginEnabled</c>: map <c>POST /api/v1/auth/dev-login</c>, which logs anyone in by name alone. Only allowed in Development

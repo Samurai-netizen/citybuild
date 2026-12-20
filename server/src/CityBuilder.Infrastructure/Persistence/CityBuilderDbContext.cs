@@ -14,6 +14,9 @@ public sealed class CityBuilderDbContext(DbContextOptions<CityBuilderDbContext> 
     /// <summary>The <c>players</c> table.</summary>
     public DbSet<PlayerRow> Players => Set<PlayerRow>();
 
+    /// <summary>The <c>refresh_tokens</c> table (M1-12): hashed refresh tokens for guest sessions and rotation families.</summary>
+    public DbSet<RefreshTokenRow> RefreshTokens => Set<RefreshTokenRow>();
+
     /// <summary>The <c>cities</c> table.</summary>
     public DbSet<CityRow> Cities => Set<CityRow>();
 
@@ -84,6 +87,7 @@ public sealed class CityBuilderDbContext(DbContextOptions<CityBuilderDbContext> 
         ArgumentNullException.ThrowIfNull(modelBuilder);
 
         modelBuilder.ApplyConfiguration(new PlayerConfiguration());
+        modelBuilder.ApplyConfiguration(new RefreshTokenConfiguration());
         modelBuilder.ApplyConfiguration(new CityConfiguration());
         modelBuilder.ApplyConfiguration(new CityBuildingConfiguration());
         modelBuilder.ApplyConfiguration(new CityStoreConfiguration());

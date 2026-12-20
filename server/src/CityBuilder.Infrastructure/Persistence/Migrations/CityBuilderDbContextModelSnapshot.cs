@@ -990,9 +990,12 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         .HasColumnName("created_at");
 
                     b.Property<string>("DevName")
-                        .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("dev_name");
+
+                    b.Property<byte[]>("InstallSecretHash")
+                        .HasColumnType("bytea")
+                        .HasColumnName("install_secret_hash");
 
                     b.HasKey("Id")
                         .HasName("pk_players");
@@ -1001,7 +1004,62 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_players_dev_name");
 
+                    b.HasIndex("InstallSecretHash")
+                        .IsUnique()
+                        .HasDatabaseName("ux_players_install_secret_hash");
+
                     b.ToTable("players", (string)null);
+                });
+
+            modelBuilder.Entity("CityBuilder.Infrastructure.Persistence.Rows.RefreshTokenRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("FamilyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("family_id");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("player_id");
+
+                    b.Property<Guid?>("ReplacedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("replaced_by_id");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<byte[]>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("token_hash");
+
+                    b.HasKey("Id")
+                        .HasName("pk_refresh_tokens");
+
+                    b.HasIndex("FamilyId")
+                        .HasDatabaseName("ix_refresh_tokens_family_id");
+
+                    b.HasIndex("PlayerId")
+                        .HasDatabaseName("ix_refresh_tokens_player_id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ux_refresh_tokens_token_hash");
+
+                    b.ToTable("refresh_tokens", (string)null);
                 });
 
             modelBuilder.Entity("CityBuilder.Infrastructure.Persistence.Rows.CityBuildingRow", b =>
@@ -1212,6 +1270,16 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_player_events_players_player_id");
+                });
+
+            modelBuilder.Entity("CityBuilder.Infrastructure.Persistence.Rows.RefreshTokenRow", b =>
+                {
+                    b.HasOne("CityBuilder.Infrastructure.Persistence.Rows.PlayerRow", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_refresh_tokens_players");
                 });
 #pragma warning restore 612, 618
         }

@@ -7,9 +7,9 @@
 ## Resume point
 - **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** M1-12 — Guest accounts, recovery, deletion (`task/M1-12-guest-accounts`)
-- **Part / step:** Part A — Guest accounts & refresh tokens (writing red tests)
+- **Part / step:** Part A done (checkpointed) → Part B next (recovery code, account deletion, data export)
 - **Last completed:** M1-10 — Tutorial and the first session, merged (#123). See `docs/build-log/2026/2026-12-19-06-M1-10.md`.
-- **Next step:** Write Part A red tests (guest registration, refresh rotation & reuse revocation, per-address & per-device rate limits, dev-login Production guard, security & logging), then implement Part A and run affected + integration tests.
+- **Next step:** Write Part B red tests (`RecoveryCode`, `RecoverAccount`, `DeleteAccount`, grace-period purge, and player data export), then implement Part B (DB migration, Application, Infrastructure, Api, export tool).
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with

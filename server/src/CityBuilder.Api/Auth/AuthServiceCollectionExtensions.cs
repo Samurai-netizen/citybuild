@@ -31,6 +31,9 @@ public static class AuthServiceCollectionExtensions
             .Validate(options => options.TokenLifetimeMinutes is >= AuthOptions.MinTokenLifetimeMinutes
                     and <= AuthOptions.MaxTokenLifetimeMinutes,
                 $"Auth:TokenLifetimeMinutes must be between {AuthOptions.MinTokenLifetimeMinutes} and {AuthOptions.MaxTokenLifetimeMinutes}.")
+            .Validate(options => options.RefreshTokenLifetimeDays is >= AuthOptions.MinRefreshTokenLifetimeDays
+                    and <= AuthOptions.MaxRefreshTokenLifetimeDays,
+                $"Auth:RefreshTokenLifetimeDays must be between {AuthOptions.MinRefreshTokenLifetimeDays} and {AuthOptions.MaxRefreshTokenLifetimeDays}.")
             .Validate(options => !options.DevLoginEnabled || environment.IsDevelopment(),
                 "Auth:DevLoginEnabled may be true only in Development: the dev login lets anyone in by name alone " +
                 "(core-instructions/07-security-model.md).")

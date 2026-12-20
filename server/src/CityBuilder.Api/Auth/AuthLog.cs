@@ -42,4 +42,36 @@ internal static partial class AuthLog
     /// <param name="reason">Why no player was authenticated.</param>
     [LoggerMessage(EventId = 4003, Level = LogLevel.Warning, Message = "Request {Method} {Path} refused without a working access token: {Reason}")]
     public static partial void TokenRefused(ILogger logger, string method, string path, string reason);
+
+    /// <summary>Logs a guest registration or login that issued tokens (event id 4004). Never logs the install secret or tokens.</summary>
+    /// <param name="logger">The logger of the endpoint.</param>
+    /// <param name="playerId">The authenticated player.</param>
+    /// <param name="isNewPlayer">Whether this request created the player and starter city.</param>
+    [LoggerMessage(EventId = 4004, Level = LogLevel.Information, Message = "Guest auth of player {PlayerId} (new player: {IsNewPlayer})")]
+    public static partial void GuestAuthSucceeded(ILogger logger, Guid playerId, bool isNewPlayer);
+
+    /// <summary>Logs a guest auth request refused for its body (event id 4005). Never logs the install secret.</summary>
+    /// <param name="logger">The logger of the endpoint.</param>
+    /// <param name="code">The error code of the answer.</param>
+    [LoggerMessage(EventId = 4005, Level = LogLevel.Information, Message = "Guest auth refused with {Code}")]
+    public static partial void GuestAuthRefused(ILogger logger, string code);
+
+    /// <summary>Logs a successful refresh token rotation (event id 4006). Never logs tokens.</summary>
+    /// <param name="logger">The logger of the endpoint.</param>
+    /// <param name="playerId">The player whose session rotated.</param>
+    [LoggerMessage(EventId = 4006, Level = LogLevel.Information, Message = "Refresh token rotated for player {PlayerId}")]
+    public static partial void RefreshSucceeded(ILogger logger, Guid playerId);
+
+    /// <summary>Logs a failed refresh attempt (event id 4007). Never logs the token.</summary>
+    /// <param name="logger">The logger of the endpoint.</param>
+    /// <param name="reason">Why the refresh was refused.</param>
+    [LoggerMessage(EventId = 4007, Level = LogLevel.Warning, Message = "Refresh refused: {Reason}")]
+    public static partial void RefreshRefused(ILogger logger, string reason);
+
+    /// <summary>Logs stolen refresh token reuse that revoked an entire rotation family (event id 4008). Never logs tokens.</summary>
+    /// <param name="logger">The logger of the endpoint.</param>
+    /// <param name="playerId">The player whose family was revoked.</param>
+    /// <param name="familyId">The revoked rotation family id.</param>
+    [LoggerMessage(EventId = 4008, Level = LogLevel.Warning, Message = "Refresh token reuse detected for player {PlayerId}; revoked family {FamilyId}")]
+    public static partial void RefreshTokenReuseDetected(ILogger logger, Guid playerId, Guid familyId);
 }
