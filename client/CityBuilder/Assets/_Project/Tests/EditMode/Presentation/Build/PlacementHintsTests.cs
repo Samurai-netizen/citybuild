@@ -102,6 +102,18 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Build
             Assert.That((_flow.CanConfirm, _flow.HintText), Is.EqualTo((true, string.Empty)));
         }
 
+        /// <summary>The same refusal protects a hidden forest for buildings and decorations.</summary>
+        [Test]
+        public void CloudMessageDoesNotIdentifyHiddenForest()
+        {
+            _flow.SetType(Sawmill);
+            _flow.SetTile(new GridCoordinate(0, 0));
+            Assert.That(_flow.HintText, Is.EqualTo("That land is still unexplored. Research opens it"));
+            _flow.StartDecoration(new DecorationId("well"));
+            _flow.SetTile(new GridCoordinate(0, 0));
+            Assert.That(_flow.HintText, Is.EqualTo("That land is still unexplored. Research opens it"));
+        }
+
         /// <summary>With no type picked, only buildings and roads mark tiles: every other tile is free.</summary>
         [Test]
         public void Hints_WithoutAType_MarkOnlyWhatStandsOnTheTiles()

@@ -117,12 +117,32 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
             world.ShowCity(BuildMenuTestData.StartCity(), _content);
             world.ShowCity(BuildMenuTestData.City(800, 0, 0, new[] { "open_fields" }, 0), _content);
             Transform tiles = world.Ground!.Root.transform;
+            Assert.That(tiles.Find("Tile (1, 5)").gameObject.activeSelf, Is.True, "A glimpse through the fringe");
+            Assert.That(tiles.Find("Tile (0, 5)").gameObject.activeSelf, Is.False, "Solid cover behind the fringe");
             Assert.That(tiles.Find("Tile (0, 0)").gameObject.activeSelf, Is.False);
             Assert.That(tiles.Find("Tile (16, 5)").gameObject.activeSelf, Is.True);
             world.ShowCity(BuildMenuTestData.City(800, 0, 0, new[] { "land_survey" }, 0), _content);
             Assert.That(tiles.Find("Tile (0, 0)").gameObject.activeSelf, Is.True);
             Assert.That(tiles.Find("Tile (16, 5)").gameObject.activeSelf, Is.False);
             typeof(CityWorld).GetMethod("OnDestroy", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(world, null);
+        }
+
+        /// <summary>The frontier has gaps on a translucent veil. Depth changes coverage, keeping the same low skyline.</summary>
+        [Test]
+        public void CloudDensityIncreasesWithoutGrowingTaller()
+        {
+            Transform fringe = _mist.Root.transform.Find("Mist (13, 5)");
+            Transform deep = _mist.Root.transform.Find("Mist (17, 5)");
+            Assert.That(fringe.Find("Cloud floor").GetComponent<Renderer>().sharedMaterial.color.a, Is.InRange(0.1f, 0.5f));
+            Assert.That(deep.Find("Cloud floor").GetComponent<Renderer>().sharedMaterial.color.a, Is.EqualTo(1f));
+            foreach (Transform tile in _mist.Root.transform)
+            {
+                Bounds bank = tile.Find("Bank").GetComponentInChildren<Renderer>().bounds;
+                Assert.That(bank.size.y, Is.InRange(0.24f, 0.42f), tile.name);
+            }
+
+            Assert.That(fringe.Find("Bank").GetComponentInChildren<Renderer>().bounds.size.x, Is.LessThan(1f));
+            Assert.That(deep.Find("Bank").GetComponentInChildren<Renderer>().bounds.size.x, Is.GreaterThan(1f));
         }
 
         /// <summary>Every tile of areas B and C has mist, no tile of area A has: 18 × 14 tiles, 110 of them open.</summary>
