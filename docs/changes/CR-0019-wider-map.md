@@ -15,10 +15,10 @@ The first cloud row changes too abruptly into opaque tiles. The owner wants an i
 - Continue the existing 16 cloud models into a dense, non-interactive backdrop beyond every map edge. Bound its rendering cost and keep it through the last survey.
 
 ## Acceptance criteria
-- [ ] Every original tile and research area is unchanged. The new map loads with the approved dimensions and consistent terrain and areas.
-- [ ] Clouds overlap irregularly, covering more terrain over three or four rows. Discovery moves the transition and keeps idle motion continuous.
-- [ ] Cloud cover beyond the playable area hides the void at camera limits, even with all surveys complete. No off-map input or simulated tiles.
-- [ ] Check affected map, discovery, camera and placement tests and near and far Unity views.
+- [x] Every original tile and research area is unchanged. The new map loads with the approved dimensions and consistent terrain and areas.
+- [x] Clouds overlap irregularly, covering more terrain over three or four rows. Discovery moves the transition and keeps idle motion continuous.
+- [x] Cloud cover beyond the playable area hides the void at camera limits, even with all surveys complete. No off-map input or simulated tiles.
+- [x] Check affected map, discovery, camera and placement tests and near and far Unity views.
 
 ## Out of scope
 - New research, moving existing towns, changing costs, new dependencies or new model files.
@@ -34,13 +34,13 @@ The first cloud row changes too abruptly into opaque tiles. The owner wants an i
 | Tests | Replace only obsolete size, single-row and empty-border expectations. Retain the playable-area checks | Unity and affected server tests |
 
 ## Risks and alternatives
-- Expanding equally on all sides requires migrating saved positions. Keeping the original origin leaves a narrow strip at the north and west. Blend into offshore clouds there.
+- Expanding equally on all sides requires migrating saved positions. Keeping the original origin leaves a narrow strip at the north and west. The backdrop meets the shorter gradient there.
 - A per-tile sky out to the camera far plane is expensive. Prefer shared geometry and a bounded backdrop.
 
 ## Tasks (filled in after approval)
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0019-T1 | Wider map and drifting frontier | S | In progress |
+| CR-0019-T1 | Wider map and drifting frontier | S | In review |
 
 Read first: `19` content recipe, `29` map and `09` camera. Test map bounds, unlocks, cloud falloff and backdrop.
 

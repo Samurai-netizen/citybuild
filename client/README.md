@@ -237,8 +237,8 @@ server's dev database must be migrated (the M1-03 reset deletes old cities, so e
 2. The camera frames the open land (area A, the middle of the map): forest on the west, rock to the north-east, the river running north to
    south at column 12, fertile soil on the east bank beyond it. The terrain tiles (AR-M1-03) meet the grass edge to edge, with no gaps or
    steps; the river surface sits a little below the grass. Pan: the camera stops a little past the open land.
-3. Check the survey stakes at both zoom limits. A thin veil and scattered puffs leave glimpses of terrain on the first closed row.
-   Beyond it, overlapping banks hide the ground completely at the same low height. Watch a wisp drift over a cloud shoulder for 30 seconds.
+3. Check the survey stakes at both zoom limits. Check for a broken fringe across three rows and solid cover by the fourth.
+   Once both areas open, pan to the corners of the 36 × 28 map. Only clouds should appear beyond the playable tiles. Watch a wisp drift over a cloud shoulder for 30 seconds.
    Confirm that the movement continues through city updates and that neither placement colours nor road prices reveal hidden ground.
 4. **Build** → **Woodcutter's Hut**: tiles beside forest show green, open grass without forest beside it and every forest, rock and river tile
    show grey, the land under mist keeps its look. Tap a grey tile: the bar says why (needs forest, or nothing can be built there) and

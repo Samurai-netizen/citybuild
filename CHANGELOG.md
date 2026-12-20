@@ -6,6 +6,7 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 ## Unreleased
 
 ### Added
+- Crossing expanded to 36 × 28 (CR-0019-T1, `era1-7`). The original 252 cells retain their coordinates. The survey frontier thickens across four rows and clouds continue beyond the map.
 - Living cloud cover (CR-0018-T1). Sixteen new cloud shapes drift over unexplored land. Gaps near the survey stakes give way to dense low banks that retreat as plots open.
 - Tutorial and the first session (M1-10): added `FirstSessionScenario` + `FirstSessionScenarioTests` in `tools/BalanceSim` and tuned Chapter 1 pacing in `era1-content.json` (`era1-6`: `trade_charter` 180 s, `sawmill` L1 150c+2 logs/60 s, `trading_post` L1 200c/75 s, `c1_logs` 4, `c1_planks` 2, `c1_first_coins` 10); imported and accepted all 12 `AR-M1-10` assets (8 advisor portraits, 3 premise cards, pointer); added snapshot-only `TutorialGuideModel` + `TutorialOverlay`, `StallExplainerModel` + Inspector fix button, `EmptyStates`, `SettingsModel.TutorialSkipped`, `FirstRunFlowModel` + `FirstRunOverlay` (3 premise cards, town naming, one-time long-research notification pre-prompt hook for M1-11), refreshed `WelcomeBackPanel` advisor header, and `docs/testing/FIRST-SESSION-PLAYTEST.md`.
 - One inventory row and PT Serif (CR-0016-T2). All eight goods stay together on narrow screens, with more room for the town. English and Russian share a book typeface.

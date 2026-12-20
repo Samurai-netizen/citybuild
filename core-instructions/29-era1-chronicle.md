@@ -5,31 +5,45 @@
 > Rules: `22` (the Chronicle, orders, terrain, ownership), `24` (faucets and pacing), decisions G24–G44 in `12`.
 
 ## Map (one hand-made map, the same for every player)
-18 × 14 tiles, x left to right, y top to bottom. `.` grass · `F` forest · `R` rock · `S` fertile soil · `W` water (bridges only).
+36 × 28 tiles, x left to right, y top to bottom. `.` grass · `F` forest · `R` rock · `S` fertile soil · `W` water (bridges only).
 
 ```text
-     x 0         1
-       012345678901234567      areas
-y  0   FFFFFF..RRRRW..SSS      BBBBBBBBBBBBBCCCCC
-   1   FF....FF..RRW.SSSS      BBBBBBBBBBBBBCCCCC
-   2   FFFF......RRW.SSSS      BBAAAAAAAAAAACCCCC
-   3   FFFF.....RRRWSSSS.      BBAAAAAAAAAAACCCCC
-   4   F.FF........WSSSS.      BBAAAAAAAAAAACCCCC
-   5   FFFF........WSS.FF      BBAAAAAAAAAAACCCCC
-   6   F...........WSS.FF      BBAAAAAAAAAAACCCCC
-   7   FF..........WSSSS.      BBAAAAAAAAAAACCCCC
-   8   F...........W.SSSS      BBAAAAAAAAAAACCCCC
-   9   FF......F...W.SSSS      BBAAAAAAAAAAACCCCC
-  10   F......FF...W..SS.      BBAAAAAAAAAAACCCCC
-  11   FF..........W.....      BBAAAAAAAAAAACCCCC
-  12   ..RR....FF..WRRR..      BBBBBBBBBBBBBCCCCC
-  13   .RRRR..FFF..WRRR..      BBBBBBBBBBBBBCCCCC
+     x 0         1         2         3
+       012345678901234567890123456789012345      areas
+    0   FFFFFF..RRRRW..SSS.FFFFFFF....RRRRRR      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
+    1   FF....FF..RRW.SSSS.FFFFFFF..RRRRRRRR      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
+    2   FFFF......RRW.SSSS.FFFFFFF..RRRRRRRR      BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC
+    3   FFFF.....RRRWSSSS...FFFFFF..FFRRRRRR      BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC
+    4   F.FF........WSSSS....F....FFFFFRRRRR      BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC
+    5   FFFF........WSS.FF.......FFFFFFRRRRR      BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC
+    6   F...........WSS.FF.......FFFFFFRRRRR      BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC
+    7   FF..........WSSSS..SSS....FFFFFR..R.      BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC
+    8   F...........W.SSSSSSSSS...FFFFF.....      BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC
+    9   FF......F...W.SSSS.SSS.FF..FF......F      BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC
+   10   F......FF...W..SS...S.FFFFF.....FFFF      BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC
+   11   FF..........W........FFFFFF.....FFFF      BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC
+   12   ..RR....FF..WRRR......FFFFF.....FFFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
+   13   .RRRR..FFF..WRRR.........F...S..FFFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
+   14   .........RRRW.S..........SSSSSSS.FFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
+   15   ..F..FF..RRRWSSSSS...RR..SSSSSSS.FF.      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
+   16   .FFFFFFF.RRRWSSSSSSRRRRR.SSSSSSFFFFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
+   17   FFFFFFFFF.R.WSSSSSSRRRRR...S...FFFFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
+   18   FFFFFFFFF...WSSSSS.RRRRRR......FFFFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
+   19   ...FF..SS...WSSSSS.RRRRRR......FFFFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
+   20   .......SSS..W...S..RRRRR.......FFFFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
+   21   RR....SSSSS.W...FF..RR.........FFFFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
+   22   RRR..SSSSSS.W...FFF......FF....FFFFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
+   23   RRRRRSSSSSS.W.FFFFFF.FFFFFFF.F.FFFFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
+   24   RRRRR.SSSSS.W.FFFFFF.FFFFFFFFFF.FFF.      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
+   25   RRRRR.SSSSS.W.FFFFFFFFFFFFFFFFFR..F.      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
+   26   RRRRR.SSSSS.W..FFFFFFFFFFFFFFFRRRRR.      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
+   27   RRRRR..SS...W...F..FFFFFFFFFFFRRRRRR      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
 ```
 
 - **Area A** (the start): x 2–12, y 2–11: 10 × 10 of land and the river beside it. 11 forest and 5 rock tiles, 19 grass tiles beside a
   forest (Woodcutter spots), 7 beside rock (Quarry spots), no fertile soil.
-- **Area B** (`land_survey`): the rim, x 0–1 and y 0–1 and y 12–13 west of x 13: more forest and rock, room for houses.
-- **Area C** (`open_fields`): the east bank, x 13–17: 37 fertile soil tiles for farms. It is reached over a bridge.
+- **Area B** (`land_survey`): the land west of x 13 outside area A: more forest and rock, room for houses.
+- **Area C** (`open_fields`): the east bank, x 13–35: 100 fertile soil tiles for farms. It is reached over a bridge.
 - Unopened areas lie under mist (`22`). A building needs every tile it stands on to be open; walkers may only walk open tiles.
 - As built (M1-03): the map is `map` in `server/content/era1-content.json` (`tiles` and `areas` as above, start area A); forest and rock
   take 10 s per tile to cross (twice the ground); a forest or rock tile beside a site may lie under mist (`04` §17).

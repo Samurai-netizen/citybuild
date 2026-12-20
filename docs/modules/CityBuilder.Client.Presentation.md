@@ -101,7 +101,8 @@ field to assign them to: `PanelSettings.asset` (the owner's; its theme is `Asset
 ### The map (M1-03)
 - `City.GroundLooks` picks each tile's model and quarter turns by terrain and tile hash (grass 8 variants, forest/rock/soil 3, water 2; soil
   and water turn by half turns only) and the placeholder tint; `GroundTiles` draws terrain tiles and bridges (turned to meet the roads).
-- `City.MistView` (CR-0018-T1) leaves terrain visible through gaps in the first closed row, with stakes marking the survey boundary.
+- `City.MistView` (CR-0018-T1) places survey stakes at the boundary. CR-0019-T1 increases density over four rows and extends
+  `City.CloudHorizon` beyond the 36 × 28 grid using rotated patches of the existing bank meshes. The first three rows allow glimpses.
   Deeper tiles use overlapping banks and an opaque base with the terrain disabled. Selected wisps drift independently.
   The reveal advances from the old boundary over
   `RevealSeconds` (1.5 s). `City.CameraLimits.Of(city, content)` and `CityCameraModel.SetLimits`: the camera stays over the open land and
@@ -212,4 +213,4 @@ Those two are **not** tests: both need a second scene asset that a test can load
 - The connection banner (M0-55) was checked by tests only, not looked at in the Editor or on a device: its position under the HUD (it starts at the `--hud-height` token) and how it sits next to the inspector at the right and the toasts at the top centre, its wrapping on a narrow screen, and the blocking card. A command's buttons also stay on until the sender has given up (up to its repeats and timeouts), because only then does the monitor hear of the lost connection.
 - Tutorial and first session (M1-10): `Presentation/Tutorial/` (`TutorialGuideModel`, `TutorialOverlay`, `FirstRunFlowModel`, `FirstRunOverlay`, `NotificationPromptModel` + `INotificationPermissionPrompt`), `Presentation/Inspector/StallExplainerModel`, `Presentation/Ui/EmptyStates`, `SettingsModel.TutorialSkipped`, and `WelcomeBackPanel`'s advisor header are covered by EditMode unit and layout tests; the 15-minute `[MANUAL]` playtest with three first-time players (`docs/testing/FIRST-SESSION-PLAYTEST.md`) remains for the owner.
 
-Last updated: CR-0018-T1
+Last updated: CR-0019-T1

@@ -34,8 +34,8 @@ Additions for Era I (M1):
   four trees in the M0 tree style on darker grass), rock (grey boulders with a cut face), fertile soil (brown furrows with a grass
   rim), water (flat water with a little foam at the banks; banks are tile edges, not separate models).
 - **Bridge:** a log bridge on two trestles that spans one water tile, joining road tiles on both banks.
-- **Mist:** soft white-blue banks with pale crests and blue-grey bellies. Leave gaps over the translucent fringe and let the
-  silhouettes overlap farther out until no terrain shows. Keep a low skyline. Animate a few detached wisps independently.
+- **Mist:** soft white-blue banks with pale crests and blue-grey bellies. Scatter the silhouettes across tile edges and overlap them more over four rows.
+  Keep clouds beyond the last playable tile. Keep a low skyline. Animate a few detached wisps independently.
 - **People and animals:** the M0 worker's size (about 0.17) and style: round head, simple body, no faces at that size. Townsfolk wear
   palette colours (a red or blue tunic, a straw hat); animals are hens, a goat, a dog, a cat (about 0.06–0.1). ≤ 600 triangles each.
 - **Decorations:** one tile, ≤ 1,500 triangles, lower than a Cottage, open enough that walkers can be seen behind them.
