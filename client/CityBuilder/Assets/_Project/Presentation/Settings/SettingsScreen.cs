@@ -89,6 +89,18 @@ namespace CityBuilder.Client.Presentation.Settings
         /// <summary>The construction notification toggle button name.</summary>
         public const string NotifyConstructionName = "settings-notify-construction";
 
+        /// <summary>The courier rest notification toggle button name (M1-11).</summary>
+        public const string NotifyCouriersName = "settings-notify-couriers";
+
+        /// <summary>The storage full notification toggle button name (M1-11).</summary>
+        public const string NotifyStorageName = "settings-notify-storage";
+
+        /// <summary>The quiet hours toggle button name (M1-11).</summary>
+        public const string QuietHoursName = "settings-quiet-hours";
+
+        /// <summary>The quiet hours range label name (M1-11).</summary>
+        public const string QuietHoursRangeName = "settings-quiet-hours-range";
+
         /// <summary>The skip-tutorial toggle button name (M1-10 part B).</summary>
         public const string TutorialSkipName = "settings-tutorial-skip";
 
