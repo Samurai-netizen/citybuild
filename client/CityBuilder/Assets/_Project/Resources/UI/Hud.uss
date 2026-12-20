@@ -133,3 +133,17 @@
 .hud-masthead .progress { height: var(--sp-1); margin-top: 0; }
 .hud-meta { min-width: 0; }
 .hud-town { min-width: 0; max-height: var(--touch-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hud-next {
+  align-self: flex-start;
+  margin-top: var(--sp-1);
+  padding: 2px var(--sp-2);
+  background-color: var(--c-hud-strong);
+  border-left-width: 2px;
+  border-left-color: var(--c-gold);
+  color: var(--c-gold-soft);
+  font-size: var(--font-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}

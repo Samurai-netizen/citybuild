@@ -85,7 +85,14 @@ namespace CityBuilder.Client.Presentation.Hud
         /// <param name="text">Formatted next-event text, or empty to hide the strip.</param>
         public void SetNextEvent(string? text)
         {
-            throw new NotImplementedException();
+            string normalized = text ?? string.Empty;
+            if (normalized == NextEventText)
+            {
+                return;
+            }
+
+            NextEventText = normalized;
+            Changed?.Invoke();
         }
 
         /// <summary>Raised after any value changed; never when an update changes nothing.</summary>

@@ -678,6 +678,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 }
 
                 _hud?.Model?.Update(city, _monitor?.State ?? ConnectionState.Connected);
+                _hud?.Model?.SetNextEvent(_notifications != null ? NextEventStripModel.Format(_notifications.Schedule.Events, city.Clock) : string.Empty);
                 _buildMenu?.Model?.Update(city);
                 _placement?.Update(city);
                 _trips?.Update(city);
@@ -767,6 +768,11 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             if (_cityStore.Snapshot != null)
             {
                 _notifications?.OnSnapshot(_cityStore.Snapshot);
+                CityState? city = _displayCity?.Current;
+                if (city != null && _notifications != null)
+                {
+                    _hud?.Model?.SetNextEvent(NextEventStripModel.Format(_notifications.Schedule.Events, city.Clock));
+                }
             }
         }
 
