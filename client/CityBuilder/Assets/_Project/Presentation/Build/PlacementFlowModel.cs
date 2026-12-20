@@ -204,7 +204,7 @@ namespace CityBuilder.Client.Presentation.Build
                 }
 
                 // Keep server validation order internally, but never identify a closed tile by its refusal.
-                if (_city != null && !CityQueries.IsLandOpen(_city, _content, Tile!.Value.X, Tile.Value.Y))
+                if (_city != null && Tile is GridCoordinate tile && _grid.Contains(tile) && !CityQueries.IsLandOpen(_city, _content, tile.X, tile.Y))
                 {
                     return SentenceOf(ApiErrorCodes.LandClosed);
                 }

@@ -39,7 +39,7 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>Distance in tiles from the open frontier, row by row.</summary>
         private readonly int[] _depth;
 
-        /// <summary>The tiles whose mist is lifting, with the seconds lifted so far.</summary>
+        /// <summary>Surveyed tiles with elapsed wave time and staggered start delay.</summary>
         private readonly List<(int Index, float Seconds, float Delay)> _revealing = new List<(int Index, float Seconds, float Delay)>();
 
         /// <summary>Selected moving shoulders, with their original scale and altitude, indexed by tile.</summary>
@@ -109,6 +109,7 @@ namespace CityBuilder.Client.Presentation.City
         /// <param name="city">The displayed city.</param>
         /// <param name="content">The content with the map; without one every tile is open and there is no mist.</param>
         /// <exception cref="ArgumentNullException">An argument is null.</exception>
+        /// <returns>True on first display or when the set of open tiles changed.</returns>
         public bool Show(CityState city, GameContent content)
         {
             if (city == null)
@@ -283,7 +284,7 @@ namespace CityBuilder.Client.Presentation.City
             return x >= 0 && y >= 0 && x < _grid.Width && y < _grid.Height && _open![Index(x, y)];
         }
 
-        /// <summary>Keep full coverage at ground level even when the shoulders separate or art is missing.</summary>
+        /// <summary>The ground veil is translucent only at the frontier and independent of moving shoulders.</summary>
         private void BuildTile(int x, int y, int depth)
         {
             bool edge = depth == 1;

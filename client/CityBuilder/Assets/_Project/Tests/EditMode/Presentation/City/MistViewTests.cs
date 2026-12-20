@@ -66,7 +66,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
             }
         }
 
-        /// <summary>Even the edge has an opaque floor. Only the detached pieces drift between snapshots.</summary>
+        /// <summary>Every tile has a continuous floor. Detached pieces drift between snapshots.</summary>
         [Test]
         public void CloudCoverStaysStillWhileWispsMove()
         {
@@ -107,7 +107,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
             Assert.That(_mist.Root.transform.childCount, Is.Zero);
         }
 
-        /// <summary>Closed terrain meshes cannot poke through, even on a swap between saves with equal research counts.</summary>
+        /// <summary>Deep terrain meshes cannot poke through, even on a swap between saves with equal research counts.</summary>
         [Test]
         public void CloudWorldHidesOnlyUndiscoveredGround()
         {
