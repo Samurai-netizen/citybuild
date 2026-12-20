@@ -66,6 +66,48 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
             }
         }
 
+        /// <summary>Opacity climbs over four rows with local variation and no extra height.</summary>
+        [Test]
+        public void FrontierOpacityBuildsAcrossFourRows()
+        {
+            float last = 0f;
+            for (int x = 13; x <= 16; x++)
+            {
+                Transform tile = _mist.Root.transform.Find($"Mist ({x}, 5)");
+                float opacity = tile.Find("Cloud floor").GetComponent<Renderer>().sharedMaterial.color.a;
+                Assert.That(opacity, Is.GreaterThan(last));
+                last = opacity;
+            }
+
+            Assert.That(last, Is.EqualTo(1f));
+            var offsets = new System.Collections.Generic.HashSet<Vector3>();
+            for (int y = 2; y < 12; y++)
+            {
+                offsets.Add(_mist.Root.transform.Find($"Mist (14, {y})/Bank").localPosition);
+            }
+
+            Assert.That(offsets.Count, Is.GreaterThanOrEqualTo(8));
+        }
+
+        /// <summary>Even the last survey leaves a bounded cloud backdrop outside every playable edge.</summary>
+        [Test]
+        public void FrontierBackdropSurvivesFinalSurvey()
+        {
+            _mist.Show(BuildMenuTestData.City(800, 0, 0, new[] { "open_fields", "land_survey" }, 0), _content);
+            _mist.Tick(MistView.RevealSeconds);
+            Transform horizon = _parent.transform.Find("Cloud horizon");
+            Assert.That(horizon, Is.Not.Null);
+            var renderers = horizon.GetComponentsInChildren<MeshRenderer>();
+            Assert.That(renderers.Length, Is.InRange(2, 150));
+            foreach (Vector3 spot in new[] { new Vector3(-30, 0, 7), new Vector3(50, 0, 7), new Vector3(9, 0, -30), new Vector3(9, 0, 55) })
+            {
+                Assert.That(System.Array.Exists(renderers, r => r.bounds.Contains(spot)), Is.True, spot.ToString());
+            }
+
+            Assert.That(horizon.GetComponentsInChildren<Collider>(), Is.Empty);
+            Assert.That(_mist.MistTileCount, Is.Zero);
+        }
+
         /// <summary>Every tile has a continuous floor. Detached pieces drift between snapshots.</summary>
         [Test]
         public void CloudCoverStaysStillWhileWispsMove()
@@ -119,7 +161,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
             world.ShowCity(BuildMenuTestData.City(800, 0, 0, new[] { "open_fields" }, 0), _content);
             Transform tiles = world.Ground!.Root.transform;
             Assert.That(tiles.Find("Tile (1, 5)").gameObject.activeSelf, Is.True, "A glimpse through the fringe");
-            Assert.That(tiles.Find("Tile (0, 5)").gameObject.activeSelf, Is.False, "Solid cover behind the fringe");
+            Assert.That(tiles.Find("Tile (0, 5)").gameObject.activeSelf, Is.True, "Second row remains partly translucent");
             Assert.That(tiles.Find("Tile (0, 0)").gameObject.activeSelf, Is.False);
             Assert.That(tiles.Find("Tile (16, 5)").gameObject.activeSelf, Is.True);
             world.ShowCity(BuildMenuTestData.City(800, 0, 0, new[] { "land_survey" }, 0), _content);
