@@ -7,6 +7,10 @@
       <ui:VisualElement name="welcome-card" class="dialog panel-parchment">
         <ui:Button name="welcome-x" class="btn btn--round glyph glyph-close book-x" text="" />
         <ui:Label name="welcome-title" class="ribbon dialog__title" />
+        <ui:VisualElement name="welcome-advisor" class="welcome-advisor box box--light" picking-mode="Ignore">
+          <ui:VisualElement name="welcome-advisor-portrait" class="welcome-advisor-portrait" picking-mode="Ignore" />
+          <ui:Label name="welcome-advisor-line" class="t-small welcome-advisor-line" text="@welcome.advisor_line" />
+        </ui:VisualElement>
         <ui:ScrollView name="welcome-scroll" class="box box--light themed-scroll" mode="Vertical">
           <ui:VisualElement name="welcome-sections" class="welcome-sections" />
           <ui:Label name="welcome-empty" class="welcome-empty t-body" />

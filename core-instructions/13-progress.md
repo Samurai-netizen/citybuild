@@ -5,11 +5,11 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** M1-10 — Tutorial and the first session (`task/M1-10-tutorial-first-session`, stacked on PR #122 per owner) · log: `docs/build-log/2026/2026-12-19-06-M1-10.md`
-- **Part / step:** Part B done (AR-M1-10 assets, tutorial guide, stall explainer, empty states, Settings skip); starting Part C — First run & welcome-back
-- **Last completed:** CR-0016-T2 — One inventory row and PT Serif, in review on #122. See `docs/build-log/2026/2026-12-19-05-CR-0016-T2.md`. #120 merged.
-- **Next step:** Build Part C (`FirstRunFlowModel` + `FirstRunOverlay` premise cards & town naming, `NotificationPromptModel` hook for M1-11, refreshed `WelcomeBack`, `docs/testing/FIRST-SESSION-PLAYTEST.md`), run Unity EditMode + PlayMode affected tests, finish M1-10 and open PR.
+- **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
+- **Task:** —
+- **Part / step:** —
+- **Last completed:** M1-10 — Tutorial and the first session, in review on `task/M1-10-tutorial-first-session` (stacked on #122). See `docs/build-log/2026/2026-12-19-06-M1-10.md`.
+- **Next step:** After #122 and M1-10 merge (and `[MANUAL]` playtest in `docs/testing/FIRST-SESSION-PLAYTEST.md`), mark M1-10 Done. Next milestone task: M1-11 — Notifications and return hooks.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with

@@ -97,6 +97,15 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>The Chapter 1 tutorial advisor guide overlay (M1-10 part B); null until connected or when its assets are missing.</summary>
         private TutorialOverlay? _tutorialOverlay;
 
+        /// <summary>The first-run premise/naming overlay and notification pre-prompt (M1-10 part C).</summary>
+        private FirstRunOverlay? _firstRunOverlay;
+
+        /// <summary>State machine for the opening 3 premise cards and town-naming moment (M1-10 part C).</summary>
+        private FirstRunFlowModel? _firstRunFlow;
+
+        /// <summary>Platform notification permission hook (M1-10 part C; native OS call wired in M1-11).</summary>
+        private INotificationPermissionPrompt _notificationPrompt = NullNotificationPermissionPrompt.Instance;
+
         /// <summary>Transient tutorial step whose advisor banner the player dismissed in this session (M1-10 part B).</summary>
         private TutorialStepId _dismissedTutorialStep = TutorialStepId.None;
 
@@ -515,10 +524,13 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             DestroyView(_townDialog);
             DestroyView(_settingsScreen);
             DestroyView(_tutorialOverlay);
+            DestroyView(_firstRunOverlay);
             DestroyView(_momentBanner);
             _momentBanner = null;
             _settingsScreen = null;
             _tutorialOverlay = null;
+            _firstRunOverlay = null;
+            _firstRunFlow = null;
             _townDialog = null;
             _townFlow = null;
             _placement = null;
@@ -1099,6 +1111,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 || (_townDialog != null && _townDialog.IsOverUi(screenPosition))
                 || (_settingsScreen != null && _settingsScreen.IsOverUi(screenPosition))
                 || (_tutorialOverlay != null && _tutorialOverlay.IsOverUi(screenPosition))
+                || (_firstRunOverlay != null && _firstRunOverlay.IsOverUi(screenPosition))
                 || (_momentBanner != null && _momentBanner.IsOverUi(screenPosition))
                 || (_connectionBanner != null && _connectionBanner.IsOverUi(screenPosition));
         }
@@ -1136,6 +1149,34 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             {
                 RefreshTutorial(_displayCity.Current);
             }
+
+            _firstRunFlow = new FirstRunFlowModel();
+            _firstRunOverlay = FirstRunOverlay.Create(transform, _firstRunFlow);
+            if (_firstRunOverlay != null)
+            {
+                _firstRunOverlay.TownNameSubmitted += name =>
+                {
+                    if (_commandSender != null)
+                    {
+                        _ = _commandSender.SendAsync(CommandIntent.RenameCity(name), destroyCancellationToken);
+                    }
+                };
+                _firstRunOverlay.NotificationsAllowed += () =>
+                {
+                    _settings?.MarkNotificationPromptAsked();
+                    _notificationPrompt.RequestPermission();
+                };
+                _firstRunOverlay.NotificationsDeferred += () => _settings?.MarkNotificationPromptAsked();
+                if (_displayCity?.Current != null && _content != null)
+                {
+                    _firstRunOverlay.SetTownContext(_content, _displayCity.Current);
+                    _firstRunFlow.TryStart(
+                        _content,
+                        _displayCity.Current,
+                        _cityStore?.Snapshot?.Chronicle,
+                        _settings != null && _settings.TutorialSkipped);
+                }
+            }
         }
 
         /// <summary>Recomputes the snapshot-only tutorial guide model and pushes it to <see cref="_tutorialOverlay"/>.</summary>
@@ -1154,6 +1195,17 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 skipped,
                 _dismissedTutorialStep);
             _tutorialOverlay.Show(model);
+
+            if (_firstRunOverlay != null)
+            {
+                _firstRunOverlay.SetTownContext(_content, city);
+                bool asked = _settings != null && _settings.NotificationPromptAsked;
+                if (NotificationPromptModel.ShouldPrompt(_content, city, asked))
+                {
+                    _settings?.MarkNotificationPromptAsked();
+                    _firstRunOverlay.ShowNotificationPrompt();
+                }
+            }
         }
 
         /// <summary>A delivery or a route needs a resting courier: opens the re-energize popup (M0-C-5).</summary>

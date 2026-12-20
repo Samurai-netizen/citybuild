@@ -123,5 +123,6 @@ Every test `07` names was checked to exist (M0-81: 81 of 81). The rows below say
 - `UNSUPPORTED_CLIENT_VERSION` is reserved: it gets a producing test when the server first refuses a build.
 - `COURIER_BUSY` from assign-workers (a removed courier carrying goods its store can't take back, M0-C-3) is held by the engine
   (`StoreLimitRuleTests`) and the shared error mapping, not by its own HTTP test.
+- First-session pacing (`FirstSessionScenarioTests` in `tools/BalanceSim.Tests`) and snapshot-only tutorial recovery (`TutorialGuideModelTests`, `StallExplainerTests`, `EmptyStateTests`, `FirstRunFlowModelTests`, `NotificationPromptModelTests`, `TutorialLayoutTests`, `FirstRunLayoutTests` in EditMode) cover M1-10; the 3-player `[MANUAL]` playtest is tracked in `docs/testing/FIRST-SESSION-PLAYTEST.md`.
 
-Last updated: M1-02
+Last updated: M1-10

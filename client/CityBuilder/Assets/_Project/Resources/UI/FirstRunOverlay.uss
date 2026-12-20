@@ -1,0 +1,31 @@
+/* Layout for the opening premise cards, town naming dialog, and notification pre-prompt (M1-10 part C). */
+
+.firstrun-card {
+    max-width: 100%;
+    padding: var(--sp-3);
+}
+
+.firstrun-picture {
+    width: 100%;
+    min-height: var(--hud-height);
+    flex-grow: 1;
+    margin-top: var(--sp-2);
+    margin-bottom: var(--sp-2);
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.firstrun-body {
+    white-space: normal;
+    margin-top: var(--sp-1);
+    margin-bottom: var(--sp-2);
+}
+
+.firstrun-input {
+    margin-top: var(--sp-1);
+    margin-bottom: var(--sp-1);
+}
+
+.firstrun-error {
+    white-space: normal;
+    margin-bottom: var(--sp-1);
+}
