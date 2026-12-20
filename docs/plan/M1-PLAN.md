@@ -189,9 +189,10 @@ Status values: `Todo` · `In progress` · `In review` · `Done` · `Blocked` · 
 | M1-06 | B | Town management: name, move, demolish, decorations, cancel research | O ASSETS | Done |
 | M1-07 | C | Russian localization, UI skin, settings | S ASSETS MANUAL | Done |
 | M1-08 | C | Game feel: audio, animation, effects, life | S ASSETS MANUAL | Done |
+| M1-08a | C | Continuous town animation | MANUAL | In review |
 | M1-09 | C | Era I art into the client and the asset checker | S ASSETS MANUAL | Done |
-| M1-10 | C | Tutorial and the first session | O PLAN ASSETS MANUAL | In review |
-| M1-11 | C | Notifications and return hooks | S MANUAL | Todo |
+| M1-10 | C | Tutorial and the first session | O PLAN ASSETS MANUAL | Done |
+| M1-11 | C | Notifications and return hooks | S MANUAL | In review |
 | M1-12 | D | Guest accounts, recovery, deletion | O PLAN | Todo |
 | M1-13 | D | Hosting and operations | O PLAN MANUAL | Todo |
 | M1-14 | D | Android release build and performance | S MANUAL | Todo |
@@ -422,6 +423,10 @@ Acceptance: the [MANUAL] list has no open "dead action"; 30 fps holds on the ref
 inside the budget in STYLE.md.
 Out of scope: voice acting, weather, cutscenes.
 ```
+
+#### M1-08a — Continuous town animation [MANUAL]
+Owner-reported M1-08 C defect. Keep motion continuous across city refreshes, ease turns and pauses and vary scenery cycles.
+Spread bird flights across all four map quarters without leaving the map. Test motion through repeated updates with existing assets and preserve the frame budget. Presentation only.
 
 #### M1-09 — Era I art into the client and the asset checker · [S] [ASSETS] [MANUAL]
 ```text

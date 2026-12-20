@@ -78,6 +78,23 @@ namespace CityBuilder.Client.Presentation.Hud
         /// <summary>The town's name (M1-06): the city's from the snapshot, else the content's default, else empty.</summary>
         public string TownName { get; private set; }
 
+        /// <summary>The passive "next" upcoming event strip text (M1-11 part C); empty when no event is scheduled.</summary>
+        public string NextEventText { get; private set; } = string.Empty;
+
+        /// <summary>Updates <see cref="NextEventText"/> and raises <see cref="Changed"/> if the text differs.</summary>
+        /// <param name="text">Formatted next-event text, or empty to hide the strip.</param>
+        public void SetNextEvent(string? text)
+        {
+            string normalized = text ?? string.Empty;
+            if (normalized == NextEventText)
+            {
+                return;
+            }
+
+            NextEventText = normalized;
+            Changed?.Invoke();
+        }
+
         /// <summary>Raised after any value changed; never when an update changes nothing.</summary>
         public event Action? Changed;
 

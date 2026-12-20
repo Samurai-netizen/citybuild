@@ -8,8 +8,8 @@
 - **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** —
 - **Part / step:** —
-- **Last completed:** CR-0019-T1 — Wider map and drifting frontier, in review with CR-0018 on #127. See `docs/build-log/2026/2026-12-21-02-CR-0019-T1.md`.
-- **Next step:** Check cloud motion on a phone. Mark CR-0018 and CR-0019 Done after merge. M1-11 is in review on #125. Next milestone task is M1-12 — Guest accounts, recovery, deletion.
+- **Last completed:** CR-0019-T1 — Wider map and drifting frontier, in review with CR-0018 on #127. See `docs/build-log/2026/2026-12-21-02-CR-0019-T1.md`. (#124 M1-08a, #125 M1-11, #126 CR-0017 merged.)
+- **Next step:** Check cloud motion on a phone. Mark CR-0018 and CR-0019 Done after merge. Next milestone task is M1-12 — Guest accounts, recovery, deletion (PR #128).
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
@@ -18,6 +18,7 @@
   CR-0008-T1: decision 38 lowered two property coverage floors (reported in the PR, G-Tests). (`ConnectionMonitorTests.Tick_WithNoPollDue_AllocatesNothing` failed once in a cold full run, flaky; build log M0-55; `PerformanceBudgetTests` fails when the machine is heavily loaded, re-run it alone: CR-0008-T1 build log, C3)
 - **Verify with:** in the loop `bash scripts/dev/test.sh <area> [filter]`, at a checkpoint `bash scripts/dev/test.sh changed`, at the finish
   `bash scripts/dev/quality.sh` (as CI; `08` → Test tiers) · `UNITY_EDITOR=/Applications/Unity/Hub/Editor/6000.3.25f1/Unity.app bash scripts/dev/test-unity.sh` (Editor closed)
+- **Also in review:** M1-08a, continuous town animation (PR #124). The device motion check is pending.
 
 ## Milestone
 **M0 — vertical slice of Era I** · board: `docs/plan/M0-PLAN.md` (remaining tasks grouped in `docs/plan/M1-PLAN.md` §3) · tasks done: 87 / 88 (M0-71 skipped) · next milestone: `docs/plan/M1-PLAN.md` (approved 2026-11-23, CR-0011)

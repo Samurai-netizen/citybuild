@@ -160,10 +160,11 @@ namespace CityBuilder.Client.Presentation.Life
             for (int i = 0; i < _activeGlints; i++)
             {
                 Vector3 basePos = _waterCenters[i];
-                float phase = _time * 0.7f + i * 1.15f;
+                float phase = _time * (0.46f + i * 0.013f) + i * 1.15f;
                 float driftX = Mathf.Sin(phase) * 0.16f;
                 float driftZ = Mathf.Cos(phase * 0.5f) * 0.10f;
-                float pulse = 0.45f + 0.55f * Mathf.Abs(Mathf.Sin(phase * 0.9f));
+                // Combine two smooth ripples so the glints never reverse abruptly or pulse in lockstep.
+                float pulse = 0.71f + 0.21f * Mathf.Cos(phase) + 0.08f * Mathf.Sin(phase * 1.73f);
 
                 Transform glint = _glints[i];
                 glint.localPosition = new Vector3(basePos.x + driftX, basePos.y, basePos.z + driftZ);
@@ -175,10 +176,10 @@ namespace CityBuilder.Client.Presentation.Life
                 _leafTimer -= deltaSeconds;
                 if (_leafTimer <= 0f)
                 {
-                    _leafTimer = LeafIntervalSeconds;
+                    _leafTimer += LeafIntervalSeconds + Mathf.Sin(_time * 0.43f);
                     Vector3 origin = _breezeOrigins[_breezeCursor % _breezeOrigins.Count];
                     _breezeCursor++;
-                    fx.EmitBurst(FxTextureKind.Leaf, origin, count: 1, speed: 0.25f, gravity: 0.08f, lifeSeconds: 3.2f, size: 0.14f);
+                    fx.EmitBurst(FxTextureKind.Leaf, origin, count: 1, speed: 0.25f, gravity: 0.085f, lifeSeconds: 5.2f, size: 0.14f);
                 }
             }
         }
