@@ -33,3 +33,4 @@ as a CR. That's how the owner keeps control over what gets built (`core-instruct
 | [CR-0015](CR-0015-town-ledger-ui.md) | Rebuild every in-game screen around the town ledger | Design change | Done |
 | [CR-0016](CR-0016-town-book.md) | A leather-bound town book and a compact map header | Design change | In progress |
 | [CR-0018](CR-0018-cloud-frontier.md) | Living cloud cover over undiscovered land | Design change | In progress |
+| [CR-0019](CR-0019-wider-map.md) | Four-row cloud transition and larger playable map | Design change | Proposed |
