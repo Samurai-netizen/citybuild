@@ -5,11 +5,11 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** —
-- **Part / step:** —
-- **Last completed:** M1-10 — Tutorial and the first session, in review on #123. See `docs/build-log/2026/2026-12-19-06-M1-10.md`. #122 merged.
-- **Next step:** After #123 merges (and `[MANUAL]` playtest in `docs/testing/FIRST-SESSION-PLAYTEST.md`), mark M1-10 Done. Next milestone task: M1-11 — Notifications and return hooks.
+- **State:** AWAITING OWNER <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
+- **Task:** M1-12 — Guest accounts, recovery, deletion (`task/M1-12-guest-accounts`)
+- **Part / step:** Start (`[PLAN]` approval pending before Part A red tests)
+- **Last completed:** M1-10 — Tutorial and the first session, merged (#123). See `docs/build-log/2026/2026-12-19-06-M1-10.md`.
+- **Next step:** Record owner's approval and answers to the M1-12 `[PLAN]` decisions in `docs/build-log/2026/2026-12-20-01-M1-12.md`, then start Part A (red tests for guest registration, refresh rotation/reuse revocation, rate limits, dev-login guard).
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
