@@ -38,5 +38,6 @@
       </ui:VisualElement>
       <ui:VisualElement name="hud-chips" class="hud-chips" picking-mode="Ignore" />
     </ui:VisualElement>
+    <ui:Label name="hud-next" class="hud-next hidden" picking-mode="Ignore" />
   </ui:VisualElement>
 </ui:UXML>

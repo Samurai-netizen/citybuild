@@ -12,6 +12,7 @@ using CityBuilder.Client.Presentation.Hud;
 using CityBuilder.Client.Presentation.Inspector;
 using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Moments;
+using CityBuilder.Client.Presentation.Notifications;
 using CityBuilder.Client.Presentation.Orders;
 using CityBuilder.Client.Presentation.Chronicle;
 using CityBuilder.Client.Presentation.Research;
@@ -105,6 +106,12 @@ namespace CityBuilder.Client.Presentation.Bootstrap
 
         /// <summary>Platform notification permission hook (M1-10 part C; native OS call wired in M1-11).</summary>
         private INotificationPermissionPrompt _notificationPrompt = NullNotificationPermissionPrompt.Instance;
+
+        /// <summary>OS local notification platform adapter (M1-11 part B); persists across content reloads.</summary>
+        private ILocalNotificationPlatform? _notificationPlatform;
+
+        /// <summary>Coordinates notification planning, pause/resume scheduling, and tap routing (M1-11 part B).</summary>
+        private NotificationCoordinator? _notifications;
 
         /// <summary>Transient tutorial step whose advisor banner the player dismissed in this session (M1-10 part B).</summary>
         private TutorialStepId _dismissedTutorialStep = TutorialStepId.None;
@@ -348,6 +355,10 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _world = worldObject.AddComponent<CityWorld>();
             _audio = AudioService.Create(transform, _settings, _world.Camera, deferMusicStart: true);
             _haptics = new HapticsController(_settings, new UnityHapticsPlatform(), MomentConfig.Default, () => Time.realtimeSinceStartupAsDouble);
+            _notificationPlatform = Application.platform == RuntimePlatform.Android
+                ? (ILocalNotificationPlatform)new AndroidLocalNotificationPlatform()
+                : NullLocalNotificationPlatform.Instance;
+            _notificationPlatform.Initialize();
             _status = ConnectionStatusView.Create(transform);
         }
 
@@ -443,6 +454,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             CreateOrders(content);
             CreateWelcomeBack(content, timeScale);
             CreateSettings(content);
+            CreateNotifications(content, timeScale);
             CreateTutorial();
             AttachUiAudio();
             if (_commandSender != null)
@@ -464,6 +476,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             ShowBuildings();
             // The label and the buttons follow the monitor's state; before the monitor exists (the start) this does nothing.
             OnConnectionChanged();
+            _notifications?.RoutePendingLaunchNotification();
             if (_welcomePanel == null || !_welcomePanel.IsOpen)
             {
                 _audio?.ScheduleMusicStart();
@@ -489,6 +502,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _welcomeFlow?.Dispose();
             _reenergizeFlow?.Dispose();
             _townFlow?.Dispose();
+            TearDownNotifications();
             _audioBridge?.Dispose();
             _audioBridge = null;
             _momentDetector?.Dispose();
@@ -601,6 +615,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         private void OnApplicationPause(bool pauseStatus)
         {
             _monitor?.SetPaused(pauseStatus);
+            _notifications?.OnApplicationPause(pauseStatus);
         }
 
         /// <summary>Unity calls it when the object is destroyed: the placement flow and the monitor no longer report to a screen that is gone.</summary>
@@ -616,6 +631,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _welcomeFlow?.Dispose();
             _reenergizeFlow?.Dispose();
             _townFlow?.Dispose();
+            TearDownNotifications();
             _audioBridge?.Dispose();
             _momentDetector?.Dispose();
             if (_momentQueue != null)
@@ -662,6 +678,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 }
 
                 _hud?.Model?.Update(city, _monitor?.State ?? ConnectionState.Connected);
+                _hud?.Model?.SetNextEvent(_notifications != null ? NextEventStripModel.Format(_notifications.Schedule.Events, city.Clock) : string.Empty);
                 _buildMenu?.Model?.Update(city);
                 _placement?.Update(city);
                 _trips?.Update(city);
@@ -701,6 +718,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _chronicleScreen?.RefreshLanguage();
             _reenergizePrompt?.RefreshLanguage();
             _settingsScreen?.Refresh();
+            _notifications?.OnSettingsChanged();
         }
 
         /// <summary>Creates the Settings screen and registers it with the shared <see cref="MenuGroup"/> (M1-07 part C).</summary>
@@ -713,6 +731,115 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             {
                 screen.Opened += _menus.Join(screen.ClosePages).NotifyOpened;
                 screen.Opened += NotifyMenuAudio;
+            }
+        }
+
+        /// <summary>Creates the local notification coordinator and wires snapshot, settings, and permission hooks (M1-11 part B).</summary>
+        private void CreateNotifications(GameContent content, int timeScale)
+        {
+            _settings ??= new SettingsModel(new PlayerPrefsSettingsStore());
+            ILocalNotificationPlatform platform = _notificationPlatform ?? NullLocalNotificationPlatform.Instance;
+            _notifications = new NotificationCoordinator(platform, new GameRootNotificationRouter(this), content, _settings, timeScale);
+            _notificationPrompt = _notifications;
+            _cityStore.SnapshotChanged += OnNotificationSnapshotChanged;
+            _settings.Changed += OnNotificationSettingsChanged;
+            if (_cityStore.Snapshot != null)
+            {
+                _notifications.OnSnapshot(_cityStore.Snapshot);
+            }
+        }
+
+        /// <summary>Unsubscribes and clears the local notification coordinator on content reload or destroy.</summary>
+        private void TearDownNotifications()
+        {
+            _cityStore.SnapshotChanged -= OnNotificationSnapshotChanged;
+            if (_settings != null)
+            {
+                _settings.Changed -= OnNotificationSettingsChanged;
+            }
+
+            _notifications = null;
+            _notificationPrompt = NullNotificationPermissionPrompt.Instance;
+        }
+
+        /// <summary>Updates the notification schedule whenever a new server snapshot arrives.</summary>
+        private void OnNotificationSnapshotChanged()
+        {
+            if (_cityStore.Snapshot != null)
+            {
+                _notifications?.OnSnapshot(_cityStore.Snapshot);
+                CityState? city = _displayCity?.Current;
+                if (city != null && _notifications != null)
+                {
+                    _hud?.Model?.SetNextEvent(NextEventStripModel.Format(_notifications.Schedule.Events, city.Clock));
+                }
+            }
+        }
+
+        /// <summary>Updates the notification schedule whenever player notification settings change.</summary>
+        private void OnNotificationSettingsChanged()
+        {
+            _notifications?.OnSettingsChanged();
+        }
+
+        /// <summary>Routes tapped local notifications to the right in-game screen (M1-11 part B).</summary>
+        private sealed class GameRootNotificationRouter : INotificationRouter
+        {
+            /// <summary>Owning composition root.</summary>
+            private readonly GameRoot _root;
+
+            /// <summary>Creates a router bound to <paramref name="root"/>.</summary>
+            public GameRootNotificationRouter(GameRoot root)
+            {
+                _root = root;
+            }
+
+            /// <inheritdoc/>
+            public void OpenResearch()
+            {
+                _root._researchScreen?.SetOpen(true);
+            }
+
+            /// <inheritdoc/>
+            public void OpenBuilding(int? buildingId)
+            {
+                CityState? city = _root._displayCity?.Current;
+                if (city == null || !buildingId.HasValue)
+                {
+                    return;
+                }
+
+                if (city.TryGetBuilding(buildingId.Value, out Building? building))
+                {
+                    _root._world?.Selection?.Tap(new GridCoordinate(building.X, building.Y));
+                }
+            }
+
+            /// <inheritdoc/>
+            public void OpenCouriers(int? buildingId)
+            {
+                CityState? city = _root._displayCity?.Current;
+                if (city == null)
+                {
+                    return;
+                }
+
+                if (buildingId.HasValue && city.TryGetBuilding(buildingId.Value, out Building? requested))
+                {
+                    _root._world?.Selection?.Tap(new GridCoordinate(requested.X, requested.Y));
+                    return;
+                }
+
+                if (city.Couriers.Count > 0 && city.TryGetBuilding(city.Couriers[0].StationId, out Building? station))
+                {
+                    _root._world?.Selection?.Tap(new GridCoordinate(station.X, station.Y));
+                }
+            }
+
+            /// <inheritdoc/>
+            public void OpenOrders()
+            {
+                _root._ordersScreen?.SetOpen(true);
             }
         }
 

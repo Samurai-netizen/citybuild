@@ -115,7 +115,7 @@ flowchart LR
 | `CityBuilder.Client.Core` | `client/CityBuilder/Assets/_Project/Core/CityBuilder.Client.Core.asmdef` | all | `CityBuilder.Simulation` | — |
 | `CityBuilder.Client.Editor` | `client/CityBuilder/Assets/_Project/Editor/CityBuilder.Client.Editor.asmdef` | Editor | — | — |
 | `CityBuilder.Client.Net` | `client/CityBuilder/Assets/_Project/Net/CityBuilder.Client.Net.asmdef` | all | `CityBuilder.Client.Core`, `CityBuilder.Simulation` | — |
-| `CityBuilder.Client.Presentation` | `client/CityBuilder/Assets/_Project/Presentation/CityBuilder.Client.Presentation.asmdef` | all | `CityBuilder.Client.Core`, `CityBuilder.Client.Net`, `CityBuilder.Simulation` | `Unity.InputSystem` |
+| `CityBuilder.Client.Presentation` | `client/CityBuilder/Assets/_Project/Presentation/CityBuilder.Client.Presentation.asmdef` | all | `CityBuilder.Client.Core`, `CityBuilder.Client.Net`, `CityBuilder.Simulation` | `Unity.InputSystem`, `Unity.Notifications.Android` |
 | `CityBuilder.Client.Tests.EditMode` | `client/CityBuilder/Assets/_Project/Tests/EditMode/CityBuilder.Client.Tests.EditMode.asmdef` | Editor | `CityBuilder.Client.Core`, `CityBuilder.Client.Net`, `CityBuilder.Client.Presentation`, `CityBuilder.Simulation` | `UnityEditor.TestRunner`, `UnityEngine.TestRunner` |
 | `CityBuilder.Client.Tests.PlayMode` | `client/CityBuilder/Assets/_Project/Tests/PlayMode/CityBuilder.Client.Tests.PlayMode.asmdef` | all | `CityBuilder.Client.Core`, `CityBuilder.Client.Net`, `CityBuilder.Client.Presentation`, `CityBuilder.Simulation` | `Unity.InputSystem`, `Unity.InputSystem.TestFramework`, `UnityEditor.TestRunner`, `UnityEngine.TestRunner` |
 | `CityBuilder.Simulation` | `shared/Simulation/Runtime/CityBuilder.Simulation.asmdef` | all | — | — |

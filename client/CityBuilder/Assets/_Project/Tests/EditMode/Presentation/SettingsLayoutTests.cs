@@ -39,6 +39,10 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             Assert.That(tree.Q<Button>(SettingsScreen.NotifyOrdersName), Is.Not.Null);
             Assert.That(tree.Q<Button>(SettingsScreen.NotifyResearchName), Is.Not.Null);
             Assert.That(tree.Q<Button>(SettingsScreen.NotifyConstructionName), Is.Not.Null);
+            Assert.That(tree.Q<Button>(SettingsScreen.NotifyCouriersName), Is.Not.Null);
+            Assert.That(tree.Q<Button>(SettingsScreen.NotifyStorageName), Is.Not.Null);
+            Assert.That(tree.Q<Button>(SettingsScreen.QuietHoursName), Is.Not.Null);
+            Assert.That(tree.Q<Label>(SettingsScreen.QuietHoursRangeName), Is.Not.Null);
             Assert.That(tree.Q<Button>(SettingsScreen.PrivacyName), Is.Not.Null);
             Assert.That(tree.Q<Button>(SettingsScreen.SupportName), Is.Not.Null);
             Assert.That(tree.Q<Label>(SettingsScreen.PlayerIdName), Is.Not.Null);

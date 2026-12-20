@@ -5,7 +5,8 @@
     "CityBuilder.Client.Core",
     "CityBuilder.Client.Net",
     "CityBuilder.Simulation",
-    "Unity.InputSystem"
+    "Unity.InputSystem",
+    "Unity.Notifications.Android"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

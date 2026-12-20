@@ -112,6 +112,21 @@
                 <ui:Label class="t-body settings-row-label" text="@settings.notify_construction" />
                 <ui:Button name="settings-notify-construction" class="btn btn--sm btn--primary" text="@settings.on" />
               </ui:VisualElement>
+              <ui:VisualElement class="settings-row">
+                <ui:Label class="t-body settings-row-label" text="@settings.notify_couriers" />
+                <ui:Button name="settings-notify-couriers" class="btn btn--sm btn--primary" text="@settings.on" />
+              </ui:VisualElement>
+              <ui:VisualElement class="settings-row">
+                <ui:Label class="t-body settings-row-label" text="@settings.notify_storage" />
+                <ui:Button name="settings-notify-storage" class="btn btn--sm btn--primary" text="@settings.on" />
+              </ui:VisualElement>
+              <ui:VisualElement class="settings-row">
+                <ui:Label class="t-body settings-row-label" text="@settings.quiet_hours" />
+                <ui:VisualElement class="settings-row-controls">
+                  <ui:Label name="settings-quiet-hours-range" class="t-small" />
+                  <ui:Button name="settings-quiet-hours" class="btn btn--sm btn--primary" text="@settings.on" />
+                </ui:VisualElement>
+              </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="settings-section box">
               <ui:Label class="t-caps settings-section-title" text="@settings.tutorial" />
