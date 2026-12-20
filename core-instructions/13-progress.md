@@ -5,9 +5,9 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** —
-- **Part / step:** —
+- **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
+- **Task:** M1-08a
+- **Part / step:** Verify and fix ambient motion continuity.
 - **Last completed:** CR-0016-T2 — One inventory row and PT Serif, in review on #122. See `docs/build-log/2026/2026-12-19-05-CR-0016-T2.md`. #120 merged.
 - **Next step:** After #122 merges, mark CR-0016 and T2 Done. Next milestone task: M1-10 — Tutorial and the first session (`AR-M1-10.md` ready).
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
