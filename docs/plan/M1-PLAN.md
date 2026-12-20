@@ -190,8 +190,8 @@ Status values: `Todo` · `In progress` · `In review` · `Done` · `Blocked` · 
 | M1-07 | C | Russian localization, UI skin, settings | S ASSETS MANUAL | Done |
 | M1-08 | C | Game feel: audio, animation, effects, life | S ASSETS MANUAL | Done |
 | M1-09 | C | Era I art into the client and the asset checker | S ASSETS MANUAL | Done |
-| M1-10 | C | Tutorial and the first session | O PLAN ASSETS MANUAL | In review |
-| M1-11 | C | Notifications and return hooks | S MANUAL | Todo |
+| M1-10 | C | Tutorial and the first session | O PLAN ASSETS MANUAL | Done |
+| M1-11 | C | Notifications and return hooks | S MANUAL | In progress |
 | M1-12 | D | Guest accounts, recovery, deletion | O PLAN | Todo |
 | M1-13 | D | Hosting and operations | O PLAN MANUAL | Todo |
 | M1-14 | D | Android release build and performance | S MANUAL | Todo |
