@@ -49,7 +49,13 @@ namespace CityBuilder.Client.Presentation.City
         private double _time;
 
         /// <summary>Shared floor, fallback stake, model tint and translucent fringe materials.</summary>
-        private readonly Material?[] _materials = new Material?[4];
+        private readonly Material?[] _materials = new Material?[6];
+
+        /// <summary>Backdrop outside all playable cells, including after the last survey.</summary>
+        private CloudHorizon? _horizon;
+
+        /// <summary>Only the fourth row and beyond hide the underlying meshes completely.</summary>
+        public bool ConcealsTerrain(GridCoordinate tile) => HasMistAt(tile) && _depth[Index(tile.X, tile.Y)] >= 4;
 
         /// <summary>Which tiles were open at the last <see cref="Show"/>, row by row; null before the first.</summary>
         private bool[]? _open;
@@ -182,6 +188,13 @@ namespace CityBuilder.Client.Presentation.City
                 }
             }
 
+            if (first && content.Map != null)
+            {
+                _materials[PuffSlot] ??= PlaceholderArt.CreateMaterial(PuffTint);
+                _materials[BankSlot] ??= CloudMaterial();
+                _horizon = new CloudHorizon(_grid, Root.transform.parent, _materials[PuffSlot]!, _materials[BankSlot]!);
+            }
+
             AnimateBanks(0f);
             return true;
         }
@@ -266,6 +279,7 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>Destroys every object and material the view made.</summary>
         public void Destroy()
         {
+            _horizon?.Destroy();
             PlaceholderArt.Destroy(Root);
             foreach (Material? material in _materials)
             {
@@ -299,17 +313,26 @@ namespace CityBuilder.Client.Presentation.City
             PlaceholderArt.Destroy(floor.GetComponent<Collider>());
             floor.transform.SetParent(tile.transform, false);
             floor.transform.localScale = new Vector3(CityGrid.TileSize, 0.08f, CityGrid.TileSize);
-            floor.GetComponent<Renderer>().sharedMaterial = edge
-                ? (_materials[FringeSlot] ??= PlaceholderArt.CreateTranslucentMaterial(PuffTint, 0.26f))
+            floor.GetComponent<Renderer>().sharedMaterial = depth < 4
+                ? (_materials[FringeSlot + depth - 1] ??= PlaceholderArt.CreateTranslucentMaterial(PuffTint, depth * 0.14f))
                 : (_materials[PuffSlot] ??= PlaceholderArt.CreateMaterial(PuffTint));
 
             uint hash = GroundVariants.Hash(x, y);
-            string family = edge ? "edge" : "bank";
+            string family = edge || (depth == 2 && (hash & 1) == 0) ? "edge" : "bank";
             string path = $"Models/common/cloud_{family}_{1 + hash % 6}";
             // The six interior silhouettes are wider and overlap. Normalise all crests to the same low range.
-            float width = edge ? 0.44f + ((hash >> 9) & 7u) * 0.036f : Mathf.Min(1.48f, 0.88f + depth * 0.135f);
-            float offset = edge ? 0.17f : 0.06f;
-            Vector3 spot = new Vector3(((hash >> 4) % 3 - 1f) * offset, 0.035f, ((hash >> 7) % 3 - 1f) * offset);
+            // Seed each shoulder independently. Tangential drift and overlap break the rectangular silhouette.
+            float jitter = ((hash >> 3) & 255) / 255f;
+            float width = depth switch
+            {
+                1 => 0.36f + 0.24f * jitter,
+                2 => 0.55f + 0.37f * jitter,
+                3 => 0.85f + 0.36f * jitter,
+                _ => 1.18f + 0.32f * jitter,
+            };
+            float spread = depth < 4 ? 0.72f : 0.40f;
+            Vector3 spot = new Vector3((((hash >> 16) & 255) / 255f - 0.5f) * spread, 0.035f,
+                ((hash >> 24) / 255f - 0.5f) * spread);
             Transform bank = AddPart(tile.transform, "Bank", path, spot, hash % 359, PuffSlot);
             float height = 0.275f + ((hash >> 12) & 15u) * 0.006f;
             float importedHeight = bank.GetComponentInChildren<Renderer>().bounds.size.y;
@@ -322,7 +345,7 @@ namespace CityBuilder.Client.Presentation.City
                 AddPart(tile.transform, StakeName, GroundLooks.SurveyStakePath, new Vector3(dx * 0.43f, 0.07f, dz * 0.43f), 0f, StakeSlot);
             }
 
-            if ((hash & 3u) == 0)
+            if ((hash & 3u) == 0 || (depth == 3 && (hash & 1u) != 0))
             {
                 string wispPath = $"Models/common/cloud_wisp_{1 + ((hash >> 6) & 3u)}";
                 Transform wisp = AddPart(tile.transform, "Wisp", wispPath, Vector3.zero, hash % 45, PuffSlot);
@@ -343,8 +366,16 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>One shared tint keeps sunlit white crests below clipping without changing the town palette.</summary>
         private const int BankSlot = 2;
 
-        /// <summary>The translucent ground veil on the first row only.</summary>
+        /// <summary>First of three translucent ground veil materials.</summary>
         private const int FringeSlot = 3;
+
+        /// <summary>Share the model tint with the horizon, even when loading a fully surveyed save.</summary>
+        private static Material CloudMaterial()
+        {
+            GameObject? bank = Resources.Load<GameObject>("Models/common/cloud_bank_1");
+            return bank == null ? PlaceholderArt.CreateMaterial(PuffTint)
+                : new Material(bank.GetComponentInChildren<Renderer>().sharedMaterial) { color = new Color(0.78f, 0.85f, 0.91f) };
+        }
 
         /// <summary>Adds one model (or its placeholder box) under a mist tile at a spot and a turn about the vertical axis.</summary>
         private Transform AddPart(Transform tile, string name, string path, Vector3 spot, float turn, int placeholderSlot)
@@ -357,10 +388,7 @@ namespace CityBuilder.Client.Presentation.City
                 if (placeholderSlot == PuffSlot)
                 {
                     Renderer renderer = part.GetComponentInChildren<Renderer>();
-                    renderer.sharedMaterial = _materials[BankSlot] ??= new Material(renderer.sharedMaterial)
-                    {
-                        color = new Color(0.78f, 0.85f, 0.91f),
-                    };
+                    renderer.sharedMaterial = _materials[BankSlot] ??= CloudMaterial();
                 }
 
                 part.transform.localRotation = Quaternion.Euler(0f, turn, 0f) * part.transform.localRotation;

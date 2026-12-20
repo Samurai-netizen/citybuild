@@ -244,14 +244,14 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The object that holds every tile and marker.</summary>
         public GameObject Root { get; }
 
-        /// <summary>Only the translucent fringe and surveyed ground may show their terrain meshes.</summary>
+        /// <summary>Only the three translucent rows and surveyed ground may show their terrain meshes.</summary>
         public void ShowOpenLand(MistView mist)
         {
             for (int i = 0; i < _tileObjects.Length; i++)
             {
                 var tile = new GridCoordinate(i % _grid.Width, i / _grid.Width);
                 _underMist[i] = mist.HasMistAt(tile);
-                _tileObjects[i].SetActive(!_underMist[i] || mist.IsEdgeAt(tile));
+                _tileObjects[i].SetActive(!mist.ConcealsTerrain(tile));
                 if (_shownHints[i] is TileHint hint)
                 {
                     _tileRenderers[i].sharedMaterial = HintMaterial(hint, i);
