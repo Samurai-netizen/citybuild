@@ -163,6 +163,7 @@ namespace CityBuilder.Client.Presentation.City
             Grid = grid;
             Selection = new TileSelection(grid);
             _ground = new GroundTiles(grid, Selection, transform, map);
+            _ground.Root.SetActive(map == null);
             _mist = new MistView(grid, transform);
             _buildings = new CityView(grid, transform, Camera.transform);
             _decorations = new DecorationViews(grid, transform);
@@ -191,7 +192,7 @@ namespace CityBuilder.Client.Presentation.City
             _walkers?.Show(city);
             _ambientLife?.Show(city, content);
             _waterAndBreeze?.Show(city, content);
-            if (content != null && city.CompletedResearch.Count != _limitsResearchCount)
+            if (content != null && _mist != null && _mist.Show(city, content))
             {
                 FollowOpenLand(city, content);
             }
@@ -208,7 +209,7 @@ namespace CityBuilder.Client.Presentation.City
         {
             bool first = _limitsResearchCount < 0;
             _limitsResearchCount = city.CompletedResearch.Count;
-            _mist?.Show(city, content);
+            _ground!.ShowOpenLand(_mist!);
             if (Rig == null)
             {
                 return;

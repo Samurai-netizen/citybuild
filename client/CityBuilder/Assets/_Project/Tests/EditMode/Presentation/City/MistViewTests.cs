@@ -1,5 +1,6 @@
 #nullable enable
 
+using System.Reflection;
 using CityBuilder.Client.Presentation.City;
 using CityBuilder.Client.Tests.EditMode.Core;
 using CityBuilder.Client.Tests.EditMode.Presentation.Build;
@@ -111,8 +112,9 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
         public void CloudWorldHidesOnlyUndiscoveredGround()
         {
             CityWorld world = _parent.AddComponent<CityWorld>();
-            world.SendMessage("Awake");
+            typeof(CityWorld).GetMethod("Awake", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(world, null);
             world.ShowGrid(new CityGrid(18, 14), _content.Map);
+            world.ShowCity(BuildMenuTestData.StartCity(), _content);
             world.ShowCity(BuildMenuTestData.City(800, 0, 0, new[] { "open_fields" }, 0), _content);
             Transform tiles = world.Ground!.Root.transform;
             Assert.That(tiles.Find("Tile (0, 0)").gameObject.activeSelf, Is.False);
@@ -120,7 +122,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
             world.ShowCity(BuildMenuTestData.City(800, 0, 0, new[] { "land_survey" }, 0), _content);
             Assert.That(tiles.Find("Tile (0, 0)").gameObject.activeSelf, Is.True);
             Assert.That(tiles.Find("Tile (16, 5)").gameObject.activeSelf, Is.False);
-            world.SendMessage("OnDestroy");
+            typeof(CityWorld).GetMethod("OnDestroy", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(world, null);
         }
 
         /// <summary>Every tile of areas B and C has mist, no tile of area A has: 18 × 14 tiles, 110 of them open.</summary>

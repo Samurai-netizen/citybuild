@@ -43,7 +43,7 @@ def roll(mesh, x, y, rx, ry, height, spin):
     """Loft a flattened blue underbelly through a broad shoulder to a sunlit cap."""
     sides = 8
     first = len(mesh.verts)
-    for radius, level in ((.67, 0), (1, .34), (.83, .74), (.42, .96)):
+    for radius, level in ((.67, 0), (1, .32), (.83, .72), (.38, .98)):
         for j in range(sides):
             angle = math.tau * j / sides + spin
             mesh.verts.append((x + rx * radius * math.cos(angle), y + ry * radius * math.sin(angle), height * level))
@@ -72,7 +72,11 @@ def build():
                 roll(model, x, y, r, r * (.72 if family == "wisp" else .94), h, i * .33)
             name = f"cloud_{family}_{number}"
             assert model.tris() <= 300
-            lib.export_fbx(model.to_object(name), str(DEST / (name + ".fbx")))
+            root = model.to_object(name)
+            # Round the light across the crests while retaining the low-poly outline.
+            for face in root.data.polygons:
+                face.use_smooth = True
+            lib.export_fbx(root, str(DEST / (name + ".fbx")))
 
 
 if __name__ == "__main__":

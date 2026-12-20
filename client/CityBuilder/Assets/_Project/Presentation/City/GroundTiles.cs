@@ -240,6 +240,18 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The object that holds every tile and marker.</summary>
         public GameObject Root { get; }
 
+        /// <summary>Disable the whole terrain model, including tall trees and rocks, until the survey begins to lift.</summary>
+        public void ShowOpenLand(MistView mist)
+        {
+            for (int i = 0; i < _tileObjects.Length; i++)
+            {
+                var tile = new GridCoordinate(i % _grid.Width, i / _grid.Width);
+                _tileObjects[i].SetActive(!mist.HasMistAt(tile));
+            }
+
+            Root.SetActive(true);
+        }
+
         /// <summary>The marker that sits on the hovered tile; inactive while no tile is hovered.</summary>
         public GameObject HoverMarker { get; }
 
