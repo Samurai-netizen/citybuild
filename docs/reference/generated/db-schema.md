@@ -27,9 +27,10 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | `city_stores` | 4 | `city_id`, `building_id`, `item_id` | `city_buildings` |
 | `city_trips` | 10 | `city_id`, `trip_id` | `cities` |
 | `command_receipts` | 6 | `player_id`, `request_id` | `players` |
-| `ledger_entries` | 9 | `id` | `cities` |
+| `ledger_entries` | 9 | `id` | — |
 | `player_events` | 8 | `id` | `players` |
-| `players` | 3 | `id` | — |
+| `players` | 9 | `id` | — |
+| `refresh_tokens` | 8 | `id` | `players` |
 
 ## cities
 
@@ -430,7 +431,6 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | Constraint or index | Kind | Definition |
 |---|---|---|
 | `pk_ledger_entries` | primary key | `id` |
-| `fk_ledger_entries_cities_city_id` | foreign key | `city_id` → `cities` (`id`), on delete `Restrict` |
 | `ix_ledger_entries_city_id_created_at` | index | `city_id`, `created_at` |
 
 ## player_events
@@ -460,12 +460,41 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 |---|---|---|---|
 | `id` | `uuid` | no | — |
 | `created_at` | `timestamp with time zone` | no | — |
-| `dev_name` | `text` | no | — |
+| `deleted_at` | `timestamp with time zone` | yes | — |
+| `deletion_requested_at` | `timestamp with time zone` | yes | — |
+| `dev_name` | `text` | yes | — |
+| `install_secret_hash` | `bytea` | yes | — |
+| `recovery_code_hash` | `bytea` | yes | — |
+| `recovery_code_lookup` | `bytea` | yes | — |
+| `recovery_code_salt` | `bytea` | yes | — |
 
 | Constraint or index | Kind | Definition |
 |---|---|---|
 | `pk_players` | primary key | `id` |
 | `ux_players_dev_name` | unique index | `dev_name` |
+| `ux_players_install_secret_hash` | unique index | `install_secret_hash` |
+| `ux_players_recovery_code_lookup` | unique index | `recovery_code_lookup` |
+
+## refresh_tokens
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| `id` | `uuid` | no | — |
+| `created_at` | `timestamp with time zone` | no | — |
+| `expires_at` | `timestamp with time zone` | no | — |
+| `family_id` | `uuid` | no | — |
+| `player_id` | `uuid` | no | — |
+| `replaced_by_id` | `uuid` | yes | — |
+| `revoked_at` | `timestamp with time zone` | yes | — |
+| `token_hash` | `bytea` | no | — |
+
+| Constraint or index | Kind | Definition |
+|---|---|---|
+| `pk_refresh_tokens` | primary key | `id` |
+| `fk_refresh_tokens_players` | foreign key | `player_id` → `players` (`id`), on delete `Cascade` |
+| `ix_refresh_tokens_family_id` | index | `family_id` |
+| `ix_refresh_tokens_player_id` | index | `player_id` |
+| `ux_refresh_tokens_token_hash` | unique index | `token_hash` |
 
 ## Migrations
 
@@ -489,3 +518,5 @@ In the order they apply (`server/src/CityBuilder.Infrastructure/Persistence/Migr
 | 14 | `20261201162600_AddChronicle` |
 | 15 | `20261206213947_AddMerchantOrders` |
 | 16 | `20261207234125_AddTownManagement` |
+| 17 | `20261220221125_AddGuestAuthAndRefreshTokens` |
+| 18 | `20261220222242_AddRecoveryAndDeletion` |

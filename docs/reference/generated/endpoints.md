@@ -9,6 +9,11 @@ In the order the server maps them. "Bearer" means the request sends the access t
 | Method | Path | Auth | Request body | Success |
 |---|---|---|---|---|
 | POST | `/api/v1/auth/dev-login` | none | [DevLoginRequest](#devloginrequest) (application/json) | 200 [DevLoginResponse](#devloginresponse) (application/json) |
+| POST | `/api/v1/auth/guest` | none | [GuestAuthRequest](#guestauthrequest) (application/json) | 200 [GuestAuthResponse](#guestauthresponse) (application/json) |
+| POST | `/api/v1/auth/refresh` | none | [RefreshTokenRequest](#refreshtokenrequest) (application/json) | 200 [GuestAuthResponse](#guestauthresponse) (application/json) |
+| POST | `/api/v1/auth/recover` | none | [RecoverAccountRequest](#recoveraccountrequest) (application/json) | 200 [GuestAuthResponse](#guestauthresponse) (application/json) |
+| POST | `/api/v1/account/recovery-code` | Bearer | — | 200 [RecoveryCodeResponse](#recoverycoderesponse) (application/json) |
+| POST | `/api/v1/account/delete` | Bearer | [DeleteAccountRequest](#deleteaccountrequest) (application/json) | 200 [DeleteAccountResponse](#deleteaccountresponse) (application/json) |
 | GET | `/api/v1/content` | Bearer | — | 200 [ContentResponse](#contentresponse) (application/json) |
 | GET | `/api/v1/city` | Bearer | — | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/place-building` | Bearer | [PlaceBuildingRequest](#placebuildingrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
@@ -345,6 +350,19 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `deny` | `string`[] | yes | no |
 | `defaultName` | `string` | yes | no |
 
+### DeleteAccountRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `confirm` | `boolean` | yes | yes |
+
+### DeleteAccountResponse
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `deletionRequestedAtUtc` | `date-time` | yes | no |
+| `purgeAfterUtc` | `date-time` | yes | no |
+
 ### DemolishBuildingRequest
 
 | Property | Type | Required | Null |
@@ -383,6 +401,21 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `slot` | `int32` | yes | yes |
 | `orderNumber` | `int64` | yes | no |
 
+### GuestAuthRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `installSecret` | `string` | yes | yes |
+
+### GuestAuthResponse
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `accessToken` | `string` | yes | no |
+| `expiresAtUtc` | `date-time` | yes | no |
+| `refreshToken` | `string` | yes | no |
+| `refreshExpiresAtUtc` | `date-time` | yes | no |
+
 ### MoveBuildingRequest
 
 | Property | Type | Required | Null |
@@ -418,11 +451,30 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `x` | `int32` | yes | no |
 | `y` | `int32` | yes | no |
 
+### RecoverAccountRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `recoveryCode` | `string` | yes | yes |
+| `newInstallSecret` | `string` | yes | yes |
+
+### RecoveryCodeResponse
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `recoveryCode` | `string` | yes | no |
+
 ### ReenergizeCouriersRequest
 
 | Property | Type | Required | Null |
 |---|---|---|---|
 | `requestId` | `uuid` | yes | no |
+
+### RefreshTokenRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `refreshToken` | `string` | yes | yes |
 
 ### RenameCityRequest
 

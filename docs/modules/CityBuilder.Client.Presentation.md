@@ -210,4 +210,6 @@ Those two are **not** tests: both need a second scene asset that a test can load
 - The connection banner (M0-55) was checked by tests only, not looked at in the Editor or on a device: its position under the HUD (it starts at the `--hud-height` token) and how it sits next to the inspector at the right and the toasts at the top centre, its wrapping on a narrow screen, and the blocking card. A command's buttons also stay on until the sender has given up (up to its repeats and timeouts), because only then does the monitor hear of the lost connection.
 - Tutorial and first session (M1-10): `Presentation/Tutorial/` (`TutorialGuideModel`, `TutorialOverlay`, `FirstRunFlowModel`, `FirstRunOverlay`, `NotificationPromptModel` + `INotificationPermissionPrompt`), `Presentation/Inspector/StallExplainerModel`, `Presentation/Ui/EmptyStates`, `SettingsModel.TutorialSkipped`, and `WelcomeBackPanel`'s advisor header are covered by EditMode unit and layout tests; the 15-minute `[MANUAL]` playtest with three first-time players (`docs/testing/FIRST-SESSION-PLAYTEST.md`) remains for the owner.
 
-Last updated: M1-10
+- `Presentation/Account/` (M1-12): `AccountModel` (pure-C# view-model for one-time recovery code display, fresh-install town restore, and delete with localized typed confirmation `УДАЛИТЬ` / `DELETE`), `AccountSectionView`, and `StartupFlow` silent guest login constructor.
+
+Last updated: M1-12

@@ -143,4 +143,6 @@ a ledger row planted by hand, with a `DEV_ADJUST` reason, found).
 - A deadlock (`40P01`) or a serialization failure isn't mapped to a conflict: with one row lock per transaction, taken first, neither can
   happen in M0. The market's lock ordering (M2, `06`) revisits it.
 
-Last updated: M1-06
+- `Persistence/` (M1-12): `RefreshTokenRow`, `RefreshTokenConfiguration`, `RefreshTokenRepository` (`FOR UPDATE` rotation and family revocation), `PlayerDataExportRepository`, updated `PlayerRow`/`PlayerConfiguration` (guest secret hash, recovery code lookup/hash/salt, deletion timestamps), `LedgerEntryConfiguration` (detached FK so purged towns leave `ledger_entries` auditable), and migrations `AddGuestAuthAndRefreshTokens` and `AddRecoveryAndDeletion`.
+
+Last updated: M1-12

@@ -170,4 +170,6 @@ back in time, so a clock behind is a last settled second ahead of now. The conte
   PostgreSQL (`CityBuilder.IntegrationTests`, `Auth/DevLoginDatabaseTests`, also its CR-0009 events: two at the first login, none at a
   later one, two in total for two first logins at once, none from a lost race).
 
-Last updated: M1-06
+- `Players/` (M1-12): `SecretHasher`, `GuestAuth`, `RefreshSession`, `IRefreshTokenRepository`, `RecoveryCodeGenerator`, `IssueRecoveryCode`, `RecoverAccount`, `DeleteAccount`, `PurgeDeletedAccounts`, and read-only `IPlayerDataExportRepository` / `PlayerDataExport`.
+
+Last updated: M1-12
