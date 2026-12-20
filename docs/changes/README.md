@@ -32,3 +32,4 @@ as a CR. That's how the owner keeps control over what gets built (`core-instruct
 | [CR-0014](CR-0014-ui-kit.md) | UI kit: one set of components for every screen, and smaller touch targets | Design change | In progress |
 | [CR-0015](CR-0015-town-ledger-ui.md) | Rebuild every in-game screen around the town ledger | Design change | Done |
 | [CR-0016](CR-0016-town-book.md) | A leather-bound town book and a compact map header | Design change | In progress |
+| [CR-0017](CR-0017-next-event-strip-to-settings.md) | Move the next-event notification strip from the HUD to Settings (debug) | Design change | Approved |
