@@ -237,15 +237,16 @@ server's dev database must be migrated (the M1-03 reset deletes old cities, so e
 2. The camera frames the open land (area A, the middle of the map): forest on the west, rock to the north-east, the river running north to
    south at column 12, fertile soil on the east bank beyond it. The terrain tiles (AR-M1-03) meet the grass edge to edge, with no gaps or
    steps; the river surface sits a little below the grass. Pan: the camera stops a little past the open land.
-3. Mist covers the land around it (the far west strip, the north and south rows, the east bank); the tiles next to open land have flatter
-   puffs and a red-topped survey stake. The mist is quieter than the buildings.
+3. Check the survey stakes at both zoom limits. A thin veil and scattered puffs leave glimpses of terrain on the first closed row.
+   Beyond it, overlapping banks hide the ground completely at the same low height. Watch a wisp drift over a cloud shoulder for 30 seconds.
+   Confirm that the movement continues through city updates and that neither placement colours nor road prices reveal hidden ground.
 4. **Build** → **Woodcutter's Hut**: tiles beside forest show green, open grass without forest beside it and every forest, rock and river tile
    show grey, the land under mist keeps its look. Tap a grey tile: the bar says why (needs forest, or nothing can be built there) and
    **Place** is off. Do the same with the **Sawmill**: all open grass is green.
 5. **Roads**: drag a road onto forest, onto the mist and onto the river; each is refused with its reason (the river: research Bridge
    Building first). Once **Bridge Building** is researched (dev time scale), a road across the river becomes a bridge (a log deck, turned to meet the
    roads on both banks) and costs the bridge's price per water tile.
-6. Finish **Land Survey** or **Open Fields** (dev time scale): when the research completes, that area's mist rises and shrinks away in about a
+6. Finish **Land Survey** or **Open Fields** (dev time scale): the mist rolls back across the newly surveyed area from the old frontier in about a
    second and a half, the stakes move to the new edge, and the camera may now pan over the new land without jumping.
 7. Remove the bridge while a courier or a delivery is on the far bank: it stands still where it waits, the inspector says "Stuck: no
    path", and it walks on as soon as a bridge is back.

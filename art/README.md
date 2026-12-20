@@ -21,6 +21,12 @@ which also brings the art into the Unity client, task by task.
 | `client/CityBuilder/Assets/_Project/Resources/UI/Glyphs/` | The 8 white 96 px UI glyphs (`alert`, `close`, `done`, `lock`, `makes`, `minus`, `plus`, `time`), written by `art/ui/preview/render-glyphs.js` and tinted by USS |
 | `client/CityBuilder/Assets/_Project/Resources/UI/Fonts/` | `Fredoka-SemiBold.ttf`, `Nunito-Bold.ttf` and `Nunito-ExtraBold.ttf` with their OFL licences |
 
+## Survey clouds (CR-0018-T1)
+The 16 models in `Models/common/cloud_*.fbx` share the existing palette. Six edge shapes, six broad banks and four wisps
+come from `art/blender/clouds.py`. The owner approved this source for CR-0018 only. The standalone command
+`blender -b --factory-startup --python-exit-code 1 --python art/blender/clouds.py` exports just these models.
+Unity scales the horizontal footprint independently of the crest height and animates the loose pieces.
+
 ## Rebuild
 
 Needs Blender 5.2 (an art tool on the artist's machine; CI and the game build do not use it). From the repository root:

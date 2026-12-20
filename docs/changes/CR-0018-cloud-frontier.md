@@ -17,10 +17,10 @@ Two puffs per tile leave the next river, forest and rocks visible before a surve
 - Use the existing asset pipeline for specifications, provenance and checks. Owner granted a one-task exception to OD-22 for Codex to produce only these models and their source. No permanent rule changes.
 
 ## Acceptance criteria
-- [ ] Only the fringe lets terrain show. No terrain-specific placement or road previews disclose a closed tile. Adjacent open land remains usable.
-- [ ] All 16 assets resolve. The bank varies in density and silhouette across the map. Moving parts loop continuously without visible jumps, exposing deeper terrain or restarting on ordinary snapshots.
-- [ ] Each survey reveals only its own land, updates the frontier and leaves no stale cover. Reopening the city and completing the last survey work.
-- [ ] Existing stakes, camera limits, gameplay and server checks remain intact. Animation has no per-frame object creation. Verify with focused Unity tests and a visual check at near and far zoom.
+- [x] Only the fringe lets terrain show. No terrain-specific placement or road previews disclose a closed tile. Adjacent open land remains usable.
+- [x] All 16 assets resolve. The bank varies in density and silhouette across the map. Moving parts loop continuously without visible jumps, exposing deeper terrain or restarting on ordinary snapshots.
+- [x] Each survey reveals only its own land, updates the frontier and leaves no stale cover. Reopening the city and completing the last survey work.
+- [x] Existing stakes, camera limits, gameplay and server checks remain intact. Animation has no per-frame object creation. Verify with focused Unity tests and a visual check at near and far zoom.
 
 ## Out of scope
 - New exploration mechanics, hiding content files from inspection, changing research or costs, weather, unrelated art and new dependencies.
@@ -44,9 +44,9 @@ Two puffs per tile leave the next river, forest and rocks visible before a surve
 ## Tasks (filled in after approval)
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0018-T1 | Living cloud cover [ASSETS] [MANUAL] | S | In progress |
+| CR-0018-T1 | Living cloud cover [ASSETS] [MANUAL] | S | In review |
 
-Read first: `09` (map), `27`, `docs/assets/STYLE.md`, `AR-CR-0018-T1.md`. Tests first: load and budget all shapes, hide closed tiles and hints, verify motion and changing survey boundaries. Then check near and far views.
+Read first: `09` (map), `27`, `docs/assets/STYLE.md`, `AR-CR-0018-T1.md`. Tests first: load and budget all shapes, hide deep terrain and closed tile hints, verify motion and changing survey boundaries. Then check near and far views.
 
 ## Owner approval
 - Approved on 2026-12-21. “Approve CR-0018, the visibility rule edit and implementation in #127” and “Yes, create the 16 cloud models”.

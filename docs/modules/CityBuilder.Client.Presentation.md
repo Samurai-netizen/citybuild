@@ -101,12 +101,14 @@ field to assign them to: `PanelSettings.asset` (the owner's; its theme is `Asset
 ### The map (M1-03)
 - `City.GroundLooks` picks each tile's model and quarter turns by terrain and tile hash (grass 8 variants, forest/rock/soil 3, water 2; soil
   and water turn by half turns only) and the placeholder tint; `GroundTiles` draws terrain tiles and bridges (turned to meet the roads).
-- `City.MistView`: mist on every closed tile, edge puffs and a survey stake beside open land; an opened area's mist lifts over
+- `City.MistView` (CR-0018-T1) leaves terrain visible through gaps in the first closed row, with stakes marking the survey boundary.
+  Deeper tiles use overlapping banks and an opaque base with the terrain disabled. Selected wisps drift independently.
+  The reveal advances from the old boundary over
   `RevealSeconds` (1.5 s). `City.CameraLimits.Of(city, content)` and `CityCameraModel.SetLimits`: the camera stays over the open land and
   widens without a jump.
 - `Build.PlacementFlowModel` hints per picked type: `Free`, `Occupied`, `Blocked` (grey: the type can never stand there) and `Closed` (under
-  mist), from `CityQueries.SiteError` and `IsLandOpen`; only `Free` can be confirmed and the bar gives the server's sentence.
-- `Roads.RoadFlowModel` refuses forest or rock, closed land and water before the bridge research, prices water at the bridge's cost and
+  mist), from `CityQueries.SiteError` and `IsLandOpen`; only `Free` can be confirmed. Unexplored tiles show the land-closed message and keep their original material.
+- `Roads.RoadFlowModel` checks survey status before terrain, prices only surveyed water as a bridge and
   never upgrades a bridge; `ResearchEffectText` words the new effects.
 
 ### The Chronicle (M1-04)
@@ -210,4 +212,4 @@ Those two are **not** tests: both need a second scene asset that a test can load
 - The connection banner (M0-55) was checked by tests only, not looked at in the Editor or on a device: its position under the HUD (it starts at the `--hud-height` token) and how it sits next to the inspector at the right and the toasts at the top centre, its wrapping on a narrow screen, and the blocking card. A command's buttons also stay on until the sender has given up (up to its repeats and timeouts), because only then does the monitor hear of the lost connection.
 - Tutorial and first session (M1-10): `Presentation/Tutorial/` (`TutorialGuideModel`, `TutorialOverlay`, `FirstRunFlowModel`, `FirstRunOverlay`, `NotificationPromptModel` + `INotificationPermissionPrompt`), `Presentation/Inspector/StallExplainerModel`, `Presentation/Ui/EmptyStates`, `SettingsModel.TutorialSkipped`, and `WelcomeBackPanel`'s advisor header are covered by EditMode unit and layout tests; the 15-minute `[MANUAL]` playtest with three first-time players (`docs/testing/FIRST-SESSION-PLAYTEST.md`) remains for the owner.
 
-Last updated: M1-10
+Last updated: CR-0018-T1
