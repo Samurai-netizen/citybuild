@@ -59,6 +59,10 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
                     Mesh mesh = model.GetComponentInChildren<MeshFilter>().sharedMesh;
                     Assert.That(mesh.GetIndexCount(0) / 3, Is.InRange(1, 300));
                     Assert.That(meshes.Add(mesh), Is.True);
+                    if (family == "bank")
+                    {
+                        Assert.That(mesh.isReadable, Is.True, "Player builds combine the six banks into the horizon.");
+                    }
                     Material material = model.GetComponentInChildren<Renderer>().sharedMaterial;
                     palette ??= material;
                     Assert.That(material, Is.SameAs(palette));
