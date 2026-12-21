@@ -1,5 +1,5 @@
 {
-  "contentVersion": "era1-7",
+  "contentVersion": "era1-8",
   "rules": {
     "gridWidth": 36,
     "gridHeight": 28,
@@ -1400,7 +1400,7 @@
       "name": "Town Charter",
       "era": 1,
       "cost": {
-        "coins": 3000,
+        "coins": 10000,
         "planks": 100,
         "cut_stone": 150,
         "bread": 150

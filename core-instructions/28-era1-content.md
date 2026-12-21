@@ -1,8 +1,8 @@
 # Era I Content (M1) — items, buildings, recipes, research
 
-> The design of the full Era I (M1-01, CR-0011). **Every number is a first pass for the balance simulator (M1-15)**, not a promise.
-> M1-02 copied it into `server/content/era1-content.json` (content version `era1-1`); from then on the JSON is the source of truth and
-> this file is updated in the same commit as the JSON (as `23` was for M0). `23` stays the record of M0 (`mvp-3`).
+> The design of the full Era I (M1-01, CR-0011). Since M1-02, `server/content/era1-content.json` is the source of truth.
+> Update this file in the same commit as the JSON. M1-15 raised the Town Charter price in `era1-8`
+> ([ten-day comparison](../docs/balance/REPORT-era1-1.md)). `23` stays the record of M0 (`mvp-3`).
 > The map, the Chronicle, merchant orders and decorations: `29-era1-chronicle.md`. Russian and English names: `32-era1-names.md`.
 > Rules behind the numbers: `22`, `24` (small-integer ratios), `25` (effects, Era I durations 10 min–8 h).
 
@@ -87,7 +87,7 @@ orders and the caravan; they are needed for level 3, the Town Hall and late rese
 |---|---|---|---|---|---|
 | Trade | `trade_charter` | 150c | 3 min | — | unlock `trading_post` |
 | Trade | `honest_scales` | 600c + 60 planks | 2 h | `trade_charter` | Trading Post labor −200 ‰ |
-| Trade | `town_charter` | 3000c + 100 planks + 150 cut_stone + 150 bread | 8 h | every other node | `GrantCharter`: Era I complete (`25`) |
+| Trade | `town_charter` | 10000c + 100 planks + 150 cut_stone + 150 bread | 8 h | every other node | `GrantCharter`: Era I complete (`25`) |
 | Production | `sharp_axes` | 250c | 30 min | — | Woodcutter labor −200 ‰ |
 | Production | `frame_saw` | 400c + 30 planks | 1 h | `sharp_axes` | Sawmill labor −200 ‰ |
 | Production | `stone_cutting` | 400c + 40 planks | 45 min | `trade_charter` | unlock `quarry`, `stonemason` |

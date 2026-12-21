@@ -8,7 +8,7 @@ Per-hour rates are at full staffing (the level's max workers) and without resear
 
 ## era1-content.json
 
-Content version `era1-7`. The starting city is in era 1 with 1000 `coins` and no buildings.
+Content version `era1-8`. The starting city is in era 1 with 1000 `coins` and no buildings.
 
 ### Rules
 
@@ -254,7 +254,7 @@ flowchart LR
 | `sturdy_boots` | Sturdy Boots | 1 | 200 `coins`, 20 `logs` | 1200 s (20 min) | — | 20 % faster walking |
 | `tally_sticks` | Tally Sticks | 1 | 150 `coins` | 900 s (15 min) | `trade_charter` | unlocks the amount mode `Percent` |
 | `timber_framing` | Timber Framing | 1 | 600 `coins`, 80 `planks` | 7200 s (2 h) | `frame_saw` | +1 max level for `house`; +1 max level for `woodcutter`; +1 max level for `sawmill`; +1 max level for `farm` |
-| `town_charter` | Town Charter | 1 | 150 `bread`, 3000 `coins`, 150 `cut_stone`, 100 `planks` | 28800 s (8 h) | `bridge_building`, `frame_saw`, `guild_of_masons`, `honest_scales`, `land_survey`, `masonry`, `milling`, `open_fields`, `sharp_axes`, `stone_cutting`, `storehouses`, `sturdy_boots`, `tally_sticks`, `timber_framing`, `trade_charter` | grants the town charter (the era's last node) |
+| `town_charter` | Town Charter | 1 | 150 `bread`, 10000 `coins`, 150 `cut_stone`, 100 `planks` | 28800 s (8 h) | `bridge_building`, `frame_saw`, `guild_of_masons`, `honest_scales`, `land_survey`, `masonry`, `milling`, `open_fields`, `sharp_axes`, `stone_cutting`, `storehouses`, `sturdy_boots`, `tally_sticks`, `timber_framing`, `trade_charter` | grants the town charter (the era's last node) |
 | `trade_charter` | Trade Charter | 1 | 150 `coins` | 180 s (3 min) | — | unlocks `trading_post` |
 
 ## mvp-content.json

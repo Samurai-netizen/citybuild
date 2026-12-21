@@ -4,8 +4,8 @@
 all 108 visits in the first 72 hours included a decision, and orders paid 35.1–43.7% of earned coins.
 The smallest purse at the start of Charter research was 22,426 coins against a price of 3,000.
 
-**Recommendation for the owner** — raise the Charter price to 10,000 coins (P1). This uses some of the surplus
-at the end of the research tree. Keeping current prices also meets the targets. No live numbers have changed.
+**Owner decision** — P1 raised the Town Charter to 10,000 coins in `era1-8`. All nine target runs still passed.
+The [before and after comparison](#before-and-after) shows where the extra 7,000 coins came from.
 
 ## Baseline
 
@@ -95,7 +95,7 @@ within 1.3 percentage points of the 45% share ceiling.
 ## Price options for Part C
 
 I ran the same 15 combinations per option with temporary copies supplied via `--content`, changing only the
-listed `research` entries' `cost.coins`. These are alternative proposals. The owner chooses one or keeps the baseline.
+listed `research` entries' `cost.coins`. The table shows the alternatives considered before the owner chose P1.
 
 | Option | Guild of Masons | Town Charter | Expected effect |
 |---|---|---|---|
@@ -115,3 +115,24 @@ two wood lines and a second unstaffed Trading Post for orders. Players may choos
 buy decorations or keep upgrading. A successful order counts as a decision even if it feels repetitive.
 Playtesting must check whether the tutorial is readable, players understand a stalled route and the last purchase
 feels worthwhile. These runs cannot establish the best research path across all seeds or predict retention.
+
+## Before and after
+
+On 2026-12-21 the owner approved P1. Only the Town Charter price changed, from 3,000 to 10,000 coins.
+Guild of Masons still costs 1,500. A finisher now spends 18,750 coins on research, up from 11,750.
+The smallest purse going into a Charter visit covered the new price with 12,426 coins to spare.
+
+I repeated the [ten-day command](../how-to/run-balance-simulator.md#run-ten-days-of-era-i) on `era1-8` with
+the same simulator. Each cell shows the range of day-ten purses across the three strategies.
+
+| Visits/day | Before · `era1-7` | After · `era1-8` | Charter day in both |
+|---|---|---|---|
+| 1 | 14,371–17,323 | 14,371–17,323 | Unreached |
+| 3 | 73,975–79,306 | 66,975–72,306 | 6–7 |
+| 4 | 102,306–108,726 | 95,306–101,726 | 5–6 |
+| 5 | 111,743–118,475 | 104,743–111,475 | 5 |
+| 6 | 163,432–168,224 | 156,432–161,224 | 4 |
+
+Across 15 summaries and 14,415 timeline samples, the only differences were the version, research spend and
+the purse after buying the Charter. The nine target runs still had zero empty visits in the first 72 hours
+and 35.1–43.7% order income. The one-time purchase leaves a substantial surplus for towns that keep trading.
