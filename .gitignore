@@ -3,6 +3,9 @@
 # --- secrets and local settings (never commit) ---
 .env
 *.local.json
+*.keystore
+*.jks
+*.p12
 CLAUDE.local.md
 .claude/settings.local.json
 .local/
