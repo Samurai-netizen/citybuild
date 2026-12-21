@@ -139,7 +139,12 @@ namespace CityBuilder.Client.Tests.PlayMode
                 }
 
                 activeRenderers++;
-                totalTriangles += filters[i].sharedMesh.triangles.Length / 3;
+                Mesh mesh = filters[i].sharedMesh;
+                for (int s = 0; s < mesh.subMeshCount; s++)
+                {
+                    totalTriangles += (int)(mesh.GetIndexCount(s) / 3);
+                }
+
                 Material[] mats = renderer.sharedMaterials;
                 for (int m = 0; m < mats.Length; m++)
                 {

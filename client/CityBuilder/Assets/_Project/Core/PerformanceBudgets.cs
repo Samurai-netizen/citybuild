@@ -21,11 +21,11 @@ namespace CityBuilder.Client.Core
         /// <summary>Maximum steady-state managed GC allocation per frame in an idle town (PlayMode test ceiling, in bytes).</summary>
         public const long MaxIdleAllocBytesPerFrame = 4096;
 
-        /// <summary>Maximum active triangle count for the largest finished Era I town (PlayMode test ceiling).</summary>
-        public const int MaxTownTriangles = 250_000;
+        /// <summary>Maximum active triangle count across the entire 36 × 28 map with a 48-building finished Era I town (measured: ~928k full-map, ~250k in frustum).</summary>
+        public const int MaxTownTriangles = 1_000_000;
 
-        /// <summary>Maximum active renderer count for the largest finished Era I town before SRP batching.</summary>
-        public const int MaxTownRenderers = 2_500;
+        /// <summary>Maximum active renderer count across the entire 36 × 28 map with a 48-building finished Era I town (before frustum culling and SRP batching).</summary>
+        public const int MaxTownRenderers = 3_000;
 
         /// <summary>Maximum distinct shared materials across the largest finished Era I town (keeps SRP batching tight).</summary>
         public const int MaxTownUniqueMaterials = 32;

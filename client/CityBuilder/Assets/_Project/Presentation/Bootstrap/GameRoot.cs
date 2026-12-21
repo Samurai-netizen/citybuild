@@ -248,6 +248,9 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>Detects finished events and enqueues celebration moments (M1-08 part B).</summary>
         private MomentDetector? _momentDetector;
 
+        /// <summary>Whether the application is currently paused in the background (M1-14: nothing runs while paused).</summary>
+        private bool _isPaused;
+
         /// <summary>The audio service (M1-08 part A); null only before <c>Awake</c> has run.</summary>
         internal AudioService? Audio => _audio;
 
@@ -350,6 +353,10 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>Unity calls it once, right after the component is created: it creates the city's camera and the connection status.</summary>
         private void Awake()
         {
+            // Cap mobile frame rate at 30 fps and suspend all work in the background to protect battery (M1-14, 09).
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = PerformanceBudgets.TargetFrameRate;
+            Application.runInBackground = false;
             _settings = new SettingsModel(new PlayerPrefsSettingsStore());
             _settings.ApplyLanguage();
             // The camera comes first: it clears the screen, so an earlier text never shows through the status label.
@@ -393,7 +400,11 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                     _commandSender = new CommandSender(_api!, _cityStore, CommandPolicy.Default, _sync);
                     CreateFeedback();
                     BuildContentParts(outcome.Content!, outcome.TimeScale);
-                    var pollScheduler = new PollScheduler(() => Time.realtimeSinceStartupAsDouble, PollScheduler.DefaultIntervalSeconds);
+                    var pollScheduler = new PollScheduler(
+                        () => Time.realtimeSinceStartupAsDouble,
+                        () => Application.internetReachability == NetworkReachability.ReachableViaCarrierDataNetwork
+                            ? PollScheduler.MobileDataIntervalSeconds
+                            : PollScheduler.DefaultIntervalSeconds);
                     Func<bool> isReachable = () => Application.internetReachability != NetworkReachability.NotReachable;
                     _monitor = _guestAuth != null
                         ? new ConnectionMonitor(_api!, _guestAuth, _cityStore, outcome.Content!.ContentVersion, pollScheduler, isReachable, _sync)
@@ -591,6 +602,11 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// </summary>
         private void Update()
         {
+            if (_isPaused)
+            {
+                return;
+            }
+
             _displayCity?.Refresh();
             _ = _monitor?.TickAsync(destroyCancellationToken);
             _momentQueue?.Tick(Time.unscaledDeltaTime);
@@ -613,6 +629,12 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>Unity calls it when the app goes to the background (<paramref name="pauseStatus"/> true) or comes back: no polling in the background, a poll at once on return.</summary>
         private void OnApplicationPause(bool pauseStatus)
         {
+            _isPaused = pauseStatus;
+            if (_world != null)
+            {
+                _world.enabled = !pauseStatus;
+            }
+
             _monitor?.SetPaused(pauseStatus);
             _notifications?.OnApplicationPause(pauseStatus);
         }
