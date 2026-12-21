@@ -1,6 +1,6 @@
 # CR-0017 — Move the next-event notification strip from the HUD to Settings (debug)
 
-- **Status:** Approved
+- **Status:** Superseded (by [CR-0021](CR-0021-walker-facing-and-hud-next.md): owner chose to move `hud-next` into the HUD masthead slot instead of Settings)
 - **Type:** Design change
 - **Requested by:** owner · **Date:** 2026-12-21
 - **Milestone / era:** M1 / Era I

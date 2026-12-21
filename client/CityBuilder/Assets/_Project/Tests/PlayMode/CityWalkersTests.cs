@@ -114,6 +114,20 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(view.HasLoad, Is.True);
         }
 
+        /// <summary>A walking courier faces its travel direction so its back pack (<c>Anchor_Load</c>) trails behind the root.</summary>
+        [Test]
+        public void Courier_FacesWalkingDirection_WithLoadAnchorBehindRoot()
+        {
+            _walkers.Show(City(couriers: new[] { new Courier(StationId, 1, CourierState.Walking, 1, 100, 115, 600) }));
+            _walkers.Tick(0.016f, 107.5);
+
+            WalkerView view = _walkers.CourierView(StationId, 1)!;
+            Transform? anchor = BuildingViewFactory.FindByName(view.Root.transform, WalkerView.LoadAnchorName);
+            Assert.That(anchor, Is.Not.Null, "courier model must carry Anchor_Load");
+            // Walking along +X (column 0 -> column 3): backpack sits behind the walker (-X relative to root).
+            Assert.That(anchor!.position.x, Is.LessThan(view.Root.transform.position.x));
+        }
+
         /// <summary>A trip that ended is gone, and the next trip reuses its view.</summary>
         [Test]
         public void Views_AreRecycledThroughThePool()

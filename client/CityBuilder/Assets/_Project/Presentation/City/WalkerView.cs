@@ -48,6 +48,8 @@ namespace CityBuilder.Client.Presentation.City
             {
                 GameObject body = UnityEngine.Object.Instantiate(model, _root.transform, false);
                 body.name = "Body";
+                // Blender's _person faces +Y, which FBX exports as -Z in Unity; turn the body so forward is +Z.
+                body.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
                 _rig = MotionRig.Find(body.transform);
                 _loadAnchor = BuildingViewFactory.FindByName(body.transform, LoadAnchorName);
                 if (_loadAnchor == null)
