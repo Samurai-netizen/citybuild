@@ -8,7 +8,7 @@
 - **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** none
 - **Part / step:** —
-- **Last completed:** M1-14 — Android release build and performance, in review on `task/M1-14-android-release-build` (`docs/build-log/2026/2026-12-21-04-M1-14.md`). `[MANUAL]` three-phone smoke (`docs/testing/RELEASE-SMOKE.md`) pending owner run.
+- **Last completed:** M1-14 — Android release build and performance, in review in PR #133 (`docs/build-log/2026/2026-12-21-06-M1-14.md`). `[MANUAL]` three-phone smoke (`docs/testing/RELEASE-SMOKE.md`) pending owner run.
 - **Next step:** After M1-14 PR merges, mark M1-14 Done. Next milestone task: M1-15 — Balance for a week of Era I.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
