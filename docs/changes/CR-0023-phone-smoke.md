@@ -1,6 +1,6 @@
 # CR-0023 — Android smoke fixes for map overlays, naming and orientation
 
-- **Status:** Proposed
+- **Status:** In progress
 - **Type:** Bug
 - **Requested by:** owner · **Date:** 2026-12-22
 - **Milestone / era:** M1 / Era I
@@ -48,9 +48,17 @@ New art, a schema change, rewriting old names, removing portrait layouts and a g
 - Existing names with adjacent punctuation must still load. Apply stricter checks only to new submissions.
 - Verify the keyboard leaves Confirm reachable in landscape.
 
-## Tasks (filled in after approval)
+## Tasks
 | ID | Title | Model | Status |
 |---|---|---|---|
+| CR-0023-T1 | Android phone smoke fixes | O | In progress |
+
+### CR-0023-T1
+Read first: `05` rename-city, `06` cities, `07` input, `09` city and first run, M1-14 device checklist.
+A. Tests first for stable input, separator validation, PostgreSQL round trips, render materials and landscape.
+Then fix the shared rules, first-run flow and Android presentation together. Verify the acceptance criteria above.
+[MANUAL] Repeat on a phone with a new town and Russian keyboard.
 
 ## Owner approval
-- Approved on: —
+- 2026-12-22, “Approve CR-0023 and proceed with Unity 6.3”
+- “Stack on PR #135 and leave the rescue branch untouched”
