@@ -242,42 +242,11 @@ public static class FirstSessionScenario
             return;
         }
 
-        (int X, int Y)? tile = FindBestTile(turn.City, turn.Content, definition);
+        (int X, int Y)? tile = Construction.FindBestTile(turn.City, turn.Content, definition);
         if (tile.HasValue)
         {
             turn.Actions.Place(definition.Id, tile.Value.X, tile.Value.Y);
         }
-    }
-
-    /// <summary>Finds a valid open ground tile for <paramref name="definition"/>, preferring tiles close to existing buildings.</summary>
-    private static (int X, int Y)? FindBestTile(CityState city, GameContent content, BuildingDefinition definition)
-    {
-        (int X, int Y)? best = null;
-        int bestDistance = int.MaxValue;
-        int anchorX = city.Buildings.Count > 0 ? city.Buildings[0].X : content.Rules.GridWidth / 2;
-        int anchorY = city.Buildings.Count > 0 ? city.Buildings[0].Y : content.Rules.GridHeight / 2;
-
-        for (int y = 0; y < content.Rules.GridHeight; y++)
-        {
-            for (int x = 0; x < content.Rules.GridWidth; x++)
-            {
-                if (CityQueries.TileAt(city, x, y) != TileContent.Ground
-                    || !CityQueries.IsLandOpen(city, content, x, y)
-                    || CityQueries.SiteError(content, definition, x, y).HasValue)
-                {
-                    continue;
-                }
-
-                int distance = Math.Abs(x - anchorX) + Math.Abs(y - anchorY);
-                if (distance < bestDistance)
-                {
-                    bestDistance = distance;
-                    best = (x, y);
-                }
-            }
-        }
-
-        return best;
     }
 
     /// <summary>Returns whether at least <paramref name="count"/> buildings of <paramref name="typeId"/> exist in any phase.</summary>

@@ -18,21 +18,23 @@ public sealed class OrdersTests
 
     /// <summary>One load pays only one card. Skip the unaffordable caravan or prefer it when it pays more.</summary>
     [Theory]
-    [InlineData(2, 30)]
-    [InlineData(3, 25)]
-    public void Fulfil_CompetingCards_PaysHighestFeasiblePrice(int caravanNeed, long expected)
+    [InlineData(2, 30, 30)]
+    [InlineData(3, 30, 25)]
+    [InlineData(2, 25, 25)]
+    public void Fulfil_CompetingCards_PaysHighestFeasiblePrice(int caravanNeed, long caravanPrice, long expected)
     {
         var logs = new ItemId("logs");
         var merchant = new MerchantId("woodmonger");
         var first = new MerchantOrder(1, merchant, [new(logs, 2)], 10, 0);
         var second = new MerchantOrder(2, merchant, [new(logs, 2)], 25, 0);
-        var caravan = new MerchantOrder(1, new MerchantId("river_trader"), [new(logs, caravanNeed)], 30, 0);
+        var caravan = new MerchantOrder(1, new MerchantId("river_trader"), [new(logs, caravanNeed)], caravanPrice, 0);
         var board = new OrderBoard(0, 0, true, [new(first), new(second), new(600)], 4, caravan, 3600, 1);
         (Turn turn, RunRecorder recorder) = Arrange(2, board);
 
         Orders.Fulfil(turn);
 
         Assert.Equal(expected, recorder.CoinsFromOrders);
+        Assert.Equal(expected > second.Price, board.Caravan is null);
         Assert.Empty(recorder.Rejections);
     }
 

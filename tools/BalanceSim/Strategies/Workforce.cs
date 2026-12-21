@@ -23,6 +23,7 @@ public static class Workforce
         long pool = CityQueries.WorkersProvided(city, turn.Content) - city.Trips.Count - HandDeliveryReserve(turn);
         var desired = new SortedDictionary<int, int>();
         var producers = new List<(Building Building, int Max, int Order)>();
+        Building? orderPost = EraTown.OrderPost(turn);
         foreach (Building building in city.Buildings)
         {
             BuildingDefinition definition = turn.DefinitionOf(building);
@@ -32,7 +33,7 @@ public static class Workforce
             }
 
             desired[building.Id] = 0;
-            int max = building.Phase == BuildingPhase.Upgrading ? 0 : definition.GetLevel(building.Level).MaxWorkers;
+            int max = building.Phase == BuildingPhase.Upgrading || building == orderPost ? 0 : definition.GetLevel(building.Level).MaxWorkers;
             if (definition.Kind == BuildingKind.CourierStation)
             {
                 int give = (int)Math.Clamp(pool, 0, max);

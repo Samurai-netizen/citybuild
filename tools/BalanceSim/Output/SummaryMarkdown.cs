@@ -39,19 +39,28 @@ public static class SummaryMarkdown
         Line(text, "## Milestones");
         Line(text);
         Table(text, ["Milestone", "Time"], Milestones(result));
+        Line(text);
+        Line(text, $"Nothing affordable (H:MM:SS): {Format.Clock(recorder.NothingAffordableSeconds)}");
+        Line(text);
+        Line(text, "Check-ins without decisions: " + (recorder.EmptyVisits.Count == 0
+            ? "None" : string.Join(", ", recorder.EmptyVisits.Select(Format.Clock))));
 
         Line(text);
         Line(text, "## Coins");
         Line(text);
         var coins = new List<string[]>
         {
-            new[] { "Produced", Format.Number(recorder.CoinsProduced) },
+            new[] { "Produced (plain sales)", Format.Number(recorder.CoinsProduced) },
+            new[] { "Orders including caravans", Format.Number(recorder.CoinsFromOrders) },
+            new[] { "Claimed goals", Format.Number(recorder.CoinsFromGoals) },
+            new[] { "Order share", Format.Percent(recorder.CoinsFromOrders, recorder.CoinsProduced + recorder.CoinsFromOrders + recorder.CoinsFromGoals) },
             new[] { "Per hour over the run", Format.Number(Format.PerHour(recorder.CoinsProduced, options.RunSeconds)) },
         };
         coins.AddRange(recorder.CoinsPerDay.Select(day => new[] { $"Produced on day {day.Key + 1}", Format.Number(day.Value) }));
         coins.Add(["Spent on placements", Format.Number(recorder.SpentOn(SpendCategory.Placement))]);
         coins.Add(["Spent on upgrades", Format.Number(recorder.SpentOn(SpendCategory.Upgrade))]);
         coins.Add(["Spent on research", Format.Number(recorder.SpentOn(SpendCategory.Research))]);
+        coins.Add(["Spent on roads", Format.Number(recorder.SpentOn(SpendCategory.Roads))]);
         coins.Add(["Purse at the end", Format.Number(result.City.Purse)]);
         Table(text, ["Coins", "Value"], coins);
 
@@ -184,6 +193,16 @@ public static class SummaryMarkdown
             new[] { "First research started", Format.Clock(recorder.ResearchStarts.Count > 0 ? recorder.ResearchStarts[0].At : null) },
             new[] { "First coins (at the step resolution)", Format.Clock(recorder.FirstCoinsAt) },
         };
+        foreach (ChapterDefinition chapter in result.Content.Chapters)
+        {
+            rows.Add([$"Chapter {chapter.Number} opened", recorder.ChapterStarts.TryGetValue(chapter.Number, out long at) ? Format.Clock(at) : "—"]);
+        }
+
+        if (result.Content.Chapters.Count > 0)
+        {
+            rows.Add(["Town Charter", Format.Clock(recorder.CharterAt)]);
+        }
+
         foreach (ResearchDefinition node in result.Content.Research.Where(node => node.Era == result.City.Era))
         {
             long? started = recorder.ResearchStarts.Where(start => start.Research == node.Id).Select(start => (long?)start.At).FirstOrDefault();

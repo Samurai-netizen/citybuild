@@ -37,6 +37,21 @@ bad command line (the usage is printed).
 - `every 4h`, `every 90min`: a fixed interval from the start.
 - `once a day`: the same as `08:00 daily`.
 
+## Run ten days of Era I
+
+Run the three strategies for each of the target daily schedules and both comparison patterns.
+
+```bash
+dotnet run -c Release --project tools/BalanceSim -- --hours 240 --content server/content/era1-content.json \
+  --sessions "08:00,13:00,20:00 daily" --sessions "08:00,12:00,16:00,20:00 daily" \
+  --sessions "08:00,11:00,14:00,17:00,20:00 daily" --sessions "every 4h" --sessions "once a day" \
+  --out artifacts/balance-era1
+```
+
+In each summary, read **Town Charter** separately from the opening of chapter 6, which also requires the other chapter 5 goals.
+Check the first 72 hours for visits without decisions and compare the order share with the target. **Nothing affordable**
+measures coin shortages across the run, including time away. The [module guide](../modules/BalanceSim.md) defines both measures.
+
 ## Compare a content change
 1. Run it on `main`'s content and keep the folder:
    `dotnet run --project tools/BalanceSim -- --out artifacts/balance-before`.
@@ -60,4 +75,4 @@ dotnet run --project tools/BalanceSim -- --strategy Balanced --sessions "every 4
 - **Rejected actions** should say "None". Anything else is a strategy bug, not a content finding.
 - `timeline.csv` opens in any spreadsheet. Its columns are described in [BalanceSim.md](../modules/BalanceSim.md) → Output.
 
-Last updated: M0-67
+Last updated: M1-15

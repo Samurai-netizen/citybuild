@@ -18,6 +18,9 @@ public enum SpendCategory
 
     /// <summary>Starting a research node.</summary>
     Research,
+
+    /// <summary>Road tiles and bridges.</summary>
+    Roads,
 }
 
 /// <summary>
@@ -28,7 +31,10 @@ public enum SpendCategory
 public sealed class RunRecorder
 {
     /// <summary>Seconds from the start when each Chronicle chapter opened.</summary>
-    public IReadOnlyDictionary<int, long> ChapterStarts { get; } = new SortedDictionary<int, long>();
+    public IReadOnlyDictionary<int, long> ChapterStarts => _chapterStarts;
+
+    /// <summary>Ordered by chapter number for stable reports.</summary>
+    private readonly SortedDictionary<int, long> _chapterStarts = [];
 
     /// <summary>Time of the research effect that grants the Charter, if reached.</summary>
     public long? CharterAt { get; private set; }
@@ -40,7 +46,16 @@ public sealed class RunRecorder
     public long NothingAffordableSeconds { get; private set; }
 
     /// <summary>Start times of visits with no productive decision.</summary>
-    public IReadOnlyList<long> EmptyVisits { get; } = [];
+    public IReadOnlyList<long> EmptyVisits => _emptyVisits;
+
+    /// <summary>Visits that ended without a decision, in run order.</summary>
+    private readonly List<long> _emptyVisits = [];
+
+    /// <summary>Records a whole visit without a useful action.</summary>
+    internal void EmptyVisit(long start) => _emptyVisits.Add(start);
+
+    /// <summary>Counts only the purse increase of a successful claim.</summary>
+    internal void GoalPaid(long coins) => CoinsFromGoals = checked(CoinsFromGoals + coins);
 
     /// <summary>The game content.</summary>
     private readonly GameContent _content;
@@ -49,7 +64,7 @@ public sealed class RunRecorder
     private readonly Timeline _timeline;
 
     /// <summary>The coins spent per category.</summary>
-    private readonly long[] _spent = new long[3];
+    private readonly long[] _spent = new long[Enum.GetValues<SpendCategory>().Length];
 
     /// <summary>The rejected actions, by "action: error code".</summary>
     private readonly SortedDictionary<string, int> _rejections = new(StringComparer.Ordinal);
@@ -234,6 +249,12 @@ public sealed class RunRecorder
         var stamina = city.Couriers.ToDictionary(courier => (courier.StationId, courier.Slot), courier => courier.Stamina);
         SettlementReport report = Simulator.Advance(city, _content, elapsedSeconds, absentFrom);
         Settled(report, city.Clock);
+        while (_chapterStarts.Count < city.Chronicle.OpenChapter)
+        {
+            int chapter = _chapterStarts.Count + 1;
+            _chapterStarts[chapter] = chapter == 1 ? 0 : _content.Chapters[chapter - 2].Goals.Max(goal =>
+                city.Chronicle.TryGetGoal(goal.Id, out GoalRecord? record) ? record.CompletedAt : city.Clock);
+        }
         foreach (Courier courier in city.Couriers)
         {
             if (stamina.TryGetValue((courier.StationId, courier.Slot), out long before) && before > courier.Stamina)
@@ -244,7 +265,12 @@ public sealed class RunRecorder
 
         foreach (ResearchId done in report.CompletedResearch)
         {
-            _researchDone.Add((done, done == running && researchEnds.HasValue ? researchEnds.Value : city.Clock));
+            long at = done == running && researchEnds.HasValue ? researchEnds.Value : city.Clock;
+            _researchDone.Add((done, at));
+            if (_content.TryGetResearch(done, out ResearchDefinition? node) && node.Effects.OfType<GrantCharterEffect>().Any())
+            {
+                CharterAt = at;
+            }
         }
 
         foreach (int id in report.CompletedBuildings)
@@ -273,6 +299,10 @@ public sealed class RunRecorder
     public void Measure(CityState city, long seconds)
     {
         MeasuredSeconds += seconds;
+        if (!HasAffordableProject(city))
+        {
+            NothingAffordableSeconds += seconds;
+        }
         long free = CityQueries.FreeWorkers(city, _content);
         IdleWorkerSeconds = checked(IdleWorkerSeconds + (free * seconds));
         ProvidedWorkerSeconds = checked(ProvidedWorkerSeconds + (CityQueries.WorkersProvided(city, _content) * seconds));
@@ -299,6 +329,29 @@ public sealed class RunRecorder
 
             states[state] = states.GetValueOrDefault(state) + seconds;
         }
+    }
+
+    /// <summary>Can the purse fund an unlocked build, upgrade or available research? Goods can arrive later.</summary>
+    private bool HasAffordableProject(CityState city)
+    {
+        // Only coins are due when a project is ordered.
+        bool Affordable(IReadOnlyList<ItemQuantity> cost) =>
+            cost.All(part => part.Item != _content.Currency || part.Quantity <= city.Purse);
+
+        if (_content.Buildings.Any(type => Affordable(type.Cost) && CityQueries.IsUnlocked(city, _content, type.Id)
+            && (type.MaxPerCity is null || CityQueries.CountOfType(city, type.Id) < type.MaxPerCity)))
+        {
+            return true;
+        }
+
+        return city.Buildings.Any(building => building.Phase is BuildingPhase.Idle or BuildingPhase.Producing
+                && !building.HasUpgradeWaiting && !building.HasUpgradeQueued
+                && building.Level < CityQueries.MaxLevel(city, _content, building.TypeId)
+                && _content.TryGetBuilding(building.TypeId, out BuildingDefinition? type)
+                && Affordable(type.GetLevel(building.Level + 1).UpgradeCost))
+            || (city.ActiveResearch is null && CityQueries.ScienceBuilding(city, _content) is not null
+                && _content.Research.Any(node => node.Era == city.Era && !city.HasCompletedResearch(node.Id)
+                    && node.Prerequisites.All(city.HasCompletedResearch) && Affordable(node.Cost)));
     }
 
     /// <summary>Writes a timeline row for the city as it stands.</summary>

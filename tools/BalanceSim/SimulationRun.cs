@@ -32,6 +32,7 @@ public static class SimulationRun
         CityState city = CityFactory.CreateStarterCity(content);
         var recorder = new RunRecorder(content);
         var actions = new CityActions(city, content, recorder);
+        recorder.Advance(city, 0);
         ContentChain chain = ContentChain.Of(content);
         Strategy strategy = Strategy.Create(options.Strategy);
         IReadOnlyList<(long Start, long End)> sessions = Sessions(options);
@@ -57,6 +58,11 @@ public static class SimulationRun
 
             if (present)
             {
+                if (sessionStart)
+                {
+                    actions.MadeDecision = false;
+                }
+
                 strategy.Act(new Turn(city, content, chain, actions, sessionStart));
             }
 
@@ -67,6 +73,10 @@ public static class SimulationRun
 
             recorder.Measure(city, next - now);
             recorder.Advance(city, next - now, absentFrom);
+            if (present && next == boundary && !actions.MadeDecision)
+            {
+                recorder.EmptyVisit(sessions[session].Start);
+            }
 
             if (city.Clock == nextSample)
             {

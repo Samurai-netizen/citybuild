@@ -129,8 +129,24 @@ public sealed class CityActions
     /// <summary>Claims the reward of a completed Chronicle goal (<see cref="GoalRules.ClaimGoalReward"/>).</summary>
     /// <param name="goalId">The goal's id.</param>
     /// <returns>Whether it applied.</returns>
-    public bool ClaimGoalReward(GoalId goalId) =>
-        Apply("ClaimGoalReward", GoalRules.ClaimGoalReward(_city, _content, goalId), null);
+    public bool ClaimGoalReward(GoalId goalId)
+    {
+        long before = _city.Purse;
+        if (!Apply("ClaimGoalReward", GoalRules.ClaimGoalReward(_city, _content, goalId), null))
+        {
+            return false;
+        }
+
+        _recorder.GoalPaid(_city.Purse - before);
+        return true;
+    }
+
+    /// <summary>Places a path or bridge through the engine, charging the roads budget.</summary>
+    public bool PlaceRoad(int x, int y) =>
+        Apply("PlaceRoads", RoadRules.PlaceRoads(_city, _content, [(x, y)]), SpendCategory.Roads);
+
+    /// <summary>Whether this visit changed the town beyond recurring courier upkeep.</summary>
+    internal bool MadeDecision { get; set; }
 
     /// <summary>Records a rule's result and, when it applied, the coins it spent and the request's closing zero-length advance.</summary>
     /// <param name="action">The rule's name, for the rejection table.</param>
@@ -145,6 +161,7 @@ public sealed class CityActions
             return false;
         }
 
+        MadeDecision |= action is not ("ReenergizeCouriers" or "SetRoute" or "StartTrip");
         if (category.HasValue)
         {
             foreach (ItemQuantity spent in result.Spent)

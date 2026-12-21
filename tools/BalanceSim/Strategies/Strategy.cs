@@ -45,6 +45,12 @@ public abstract class Strategy
     public void Act(Turn turn)
     {
         ArgumentNullException.ThrowIfNull(turn);
+        if (turn.Content.Chapters.Count > 0)
+        {
+            EraTown.Act(turn, Kind);
+            return;
+        }
+
         if (turn.City.ActiveResearch is null && Simulation.State.CityQueries.ScienceBuilding(turn.City, turn.Content) is not null
             && ChooseResearch(turn) is { } research
             && turn.City.Purse - (UnlocksMissingChainType(turn, research) ? 0 : Construction.BasicReserve(turn)) >= turn.CoinsOfResearch(research))
