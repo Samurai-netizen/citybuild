@@ -11,6 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
+- [BL-20261221-04 · CR-0021-T1 · Fix courier walker 180-degree rotation and move HUD next-event strip into masthead](2026/2026-12-21-04-CR-0021-T1.md) — Done
 - [BL-20261221-03 · CR-0020-T1 · Fix Unity compiler errors in M1-12 EditMode tests](2026/2026-12-21-03-CR-0020-T1.md) — Done
 - [BL-20261220-01 · M1-12 · Guest accounts, recovery, deletion](2026/2026-12-20-01-M1-12.md) — Done
 - [BL-20261221-02 · CR-0019-T1 · Wider map and drifting frontier](2026/2026-12-21-02-CR-0019-T1.md) — Done

@@ -32,7 +32,8 @@ as a CR. That's how the owner keeps control over what gets built (`core-instruct
 | [CR-0014](CR-0014-ui-kit.md) | UI kit: one set of components for every screen, and smaller touch targets | Design change | In progress |
 | [CR-0015](CR-0015-town-ledger-ui.md) | Rebuild every in-game screen around the town ledger | Design change | Done |
 | [CR-0016](CR-0016-town-book.md) | A leather-bound town book and a compact map header | Design change | In progress |
-| [CR-0017](CR-0017-next-event-strip-to-settings.md) | Move the next-event notification strip from the HUD to Settings (debug) | Design change | Approved |
+| [CR-0017](CR-0017-next-event-strip-to-settings.md) | Move the next-event notification strip from the HUD to Settings (debug) | Design change | Superseded |
 | [CR-0018](CR-0018-cloud-frontier.md) | Living cloud cover over undiscovered land | Design change | In progress |
 | [CR-0019](CR-0019-wider-map.md) | Four-row cloud transition and larger playable map | Design change | In progress |
 | [CR-0020](CR-0020-fix-unity-compile-errors.md) | Fix Unity EditMode test compiler errors from M1-12 | Bug | Done |
+| [CR-0021](CR-0021-walker-facing-and-hud-next.md) | Fix courier walker 180° rotation and move HUD next-event strip into masthead | Bug | Done |

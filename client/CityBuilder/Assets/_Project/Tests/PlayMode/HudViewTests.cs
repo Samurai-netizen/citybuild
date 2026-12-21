@@ -254,7 +254,11 @@ namespace CityBuilder.Client.Tests.PlayMode
             VisualElement root = _pages.Root!;
             Button about = root.Q<Button>("about-toggle");
             Assert.That(about.worldBound.xMax, Is.LessThan(root.Q<Button>("settings-toggle").worldBound.xMin));
-            Assert.That(_hud.Root!.Q<Label>("hud-suggestion").text, Is.EqualTo("Here will be a suggestion\non how to improve the city"));
+            _hud.Model!.SetNextEvent("Next: Research · 1m 44s");
+            Label next = _hud.Root!.Q("hud-masthead").Q<Label>(HudView.NextEventName);
+            Assert.That(next, Is.Not.Null);
+            Assert.That(next.text, Is.EqualTo("Next: Research · 1m 44s"));
+            Assert.That(next.ClassListContains(UiKit.Hidden), Is.False);
             using (var submit = NavigationSubmitEvent.GetPooled())
             {
                 submit.target = about;

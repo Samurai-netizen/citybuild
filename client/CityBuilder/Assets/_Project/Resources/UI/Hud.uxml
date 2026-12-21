@@ -7,7 +7,7 @@
       <ui:VisualElement class="hud-masthead" name="hud-masthead" picking-mode="Ignore">
         <ui:VisualElement class="hud-meta" picking-mode="Ignore">
           <ui:Label name="hud-town" class="hud-town hud-caption" picking-mode="Ignore" />
-          <ui:Label name="hud-suggestion" class="hud-suggestion" text="@hud.suggestion" picking-mode="Ignore" />
+          <ui:Label name="hud-next" class="hud-next hidden" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="hud-state" class="hud-state" picking-mode="Ignore">
           <ui:VisualElement class="hud-stat chip-dark" picking-mode="Ignore">
@@ -38,6 +38,5 @@
       </ui:VisualElement>
       <ui:VisualElement name="hud-chips" class="hud-chips" picking-mode="Ignore" />
     </ui:VisualElement>
-    <ui:Label name="hud-next" class="hud-next hidden" picking-mode="Ignore" />
   </ui:VisualElement>
 </ui:UXML>
