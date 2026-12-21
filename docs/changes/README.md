@@ -37,3 +37,4 @@ as a CR. That's how the owner keeps control over what gets built (`core-instruct
 | [CR-0019](CR-0019-wider-map.md) | Four-row cloud transition and larger playable map | Design change | In progress |
 | [CR-0020](CR-0020-fix-unity-compile-errors.md) | Fix Unity EditMode test compiler errors from M1-12 | Bug | Done |
 | [CR-0021](CR-0021-walker-facing-and-hud-next.md) | Fix courier walker 180° rotation and move HUD next-event strip into masthead | Bug | Done |
+| [CR-0022](CR-0022-ci-path-filter-and-nuget-cache.md) | Path-filter the CI server job and cache NuGet packages | Process | Done |

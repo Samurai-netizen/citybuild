@@ -49,7 +49,7 @@ AI coders must never bypass hooks or set `ALLOW_MAIN_COMMIT`.
 | Job | Steps | Active from |
 |---|---|---|
 | `docs` | `check-docs.sh` (+ PR checks against the base branch) → commit subjects (PRs) → the handbook builds (`docs-site.sh build`: links, anchors, sidebar) | Day 0; the site build CR-0002 |
-| `server` | restore (locked) → `dotnet format --verify-no-changes` → build → fast tests → integration tests (Docker) | M0-02 (skips until `server/CityBuilder.slnx` exists) |
+| `server` | path check on PRs (skips if nothing changed under `server/`, `shared/`, `tools/`, `deploy/`, `scripts/ops/`, `docs/reference/generated/`, `Dockerfile`, `.dockerignore`, `global.json`, `.editorconfig`, `dotnet-tools.json`, or `.github/workflows/ci.yml`; always runs on `main`) → restore (locked, NuGet cache keyed on `**/packages.lock.json`) → `dotnet format --verify-no-changes` → build → fast tests → integration tests (Docker) | M0-02; path filter and NuGet cache CR-0022 |
 | `server` (last step) | generated docs are current: `dotnet run --project tools/DocTools -- check` (fails with a summary of each page that differs) | M0-61 |
 The workflow `.github/workflows/docs-site.yml` ("Handbook site") builds the handbook again on every push to `main` and publishes it to
 GitHub Pages (https://samurai-netizen.github.io/citybuild/); it has a `workflow_dispatch` trigger for a manual rerun.

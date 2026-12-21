@@ -8,9 +8,9 @@
 - **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** none
 - **Part / step:** —
-- **Last completed:** CR-0021-T1 — Fix courier walker 180° rotation and move HUD next-event strip into masthead, in review on `task/CR-0021-T1-walker-facing-and-hud-next` (stacked on CR-0020-T1 #130). See `docs/build-log/2026/2026-12-21-04-CR-0021-T1.md`.
-- **Next step:** After M1-12 PR #128 merges, mark M1-12 Done. Next milestone task: M1-13 — Hosting and operations.
-- **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
+- **Last completed:** CR-0021-T1 — Fix courier walker 180° rotation and move HUD next-event strip into masthead, in review on `task/CR-0021-T1-walker-facing-and-hud-next` (PR #131). See `docs/build-log/2026/2026-12-21-04-CR-0021-T1.md`.
+- **Next step:** After M1-13 PR merges, mark M1-13 Done and complete manual VPS/DNS setup (`docs/operations/vps-setup.md`). Next milestone task: M1-14 — Android release build and performance.
+- **Open questions for the owner:** 14 rows in `docs/owner-queue.md`.
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
   `git update-index --skip-worktree` in the owner's clone (undo: `--no-skip-worktree`). The untracked `docs/assets/ready-assets/` (asset
