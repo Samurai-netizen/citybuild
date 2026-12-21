@@ -34,7 +34,7 @@ public sealed class EraOneCommandTests(PostgresServer server) : PostgresTest(ser
     public async Task Security_NewCommand_RejectsImpossibleIntentAndIsolatesOldReceipts(string command, string fields, string invalid, string? otherCode)
     {
         (Guid owner, Guid city) = await PrepareAsync(command);
-        (Guid other, Guid otherCity) = await StoreCityAsync(Factory, "visitor", 50, Scriptorium(1));
+        (Guid other, _) = await StoreCityAsync(Factory, "visitor", 50, Scriptorium(1));
         Guid id = Guid.NewGuid();
         string before = await StoredAsync(Factory, Database, owner, city);
         Factory.Clock.Advance(TimeSpan.FromSeconds(1));
@@ -79,7 +79,35 @@ public sealed class EraOneCommandTests(PostgresServer server) : PostgresTest(ser
     /// <summary>Creates the exact city in which this intent is legal.</summary>
     /// <param name="command">The command to prepare.</param>
     /// <returns>The owner and city ids.</returns>
-    private Task<(Guid Player, Guid City)> PrepareAsync(string command) => throw new NotImplementedException();
+    private async Task<(Guid Player, Guid City)> PrepareAsync(string command)
+    {
+        if (command is "fulfil-order" or "dismiss-order")
+        {
+            return await StoreOrderCityAsync(Factory, Database);
+        }
+
+        (Guid player, Guid city) = await StoreAuditedCityAsync(
+            Factory, Database, 200, House(1), command == "move-building" ? Warehouse(2, 12, 3) : Woodcutter(2, BuildingPhase.Idle, 0, logs: 30), Scriptorium(3));
+        if (command == "cancel-research")
+        {
+            ApiResponse start = await SendAsync(player, "start-research", Guid.NewGuid(), "\"researchId\":\"trade_charter\"");
+            Assert.Equal(HttpStatusCode.OK, start.Status);
+        }
+
+        if (command is "place-decoration" or "put-away-decoration")
+        {
+            await using var db = Database.CreateContext();
+            db.CityDecorations.Add(new CityDecorationRow { CityId = city, DecorationId = "well", Count = 1 });
+            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+            if (command == "put-away-decoration")
+            {
+                ApiResponse placed = await SendAsync(player, "place-decoration", Guid.NewGuid(), "\"decorationId\":\"well\",\"x\":7,\"y\":9");
+                Assert.Equal(HttpStatusCode.OK, placed.Status);
+            }
+        }
+
+        return (player, city);
+    }
 
     /// <summary>Posts the same intent under the specified player's token.</summary>
     /// <param name="player">The authenticated player.</param>
