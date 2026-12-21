@@ -51,4 +51,5 @@ in chapters, with every backticked path and spec number as a link (`website/READ
 | `operations/` | Hosting runbook (deploy, roll back, backups & restore, secret rotation, Telegram uptime alerts), VPS setup checklist, restore drill log (M1-13) | AI, kept current |
 | `testing/` | How to run the test suites (integration tests need Docker), test checklists, the coverage matrix of invariants, error codes and threats | AI, kept current |
 | `balance/` | Balance reports: simulator runs against the economy goals, proposed number changes (`balance/README.md`) | AI, per task |
+| [Era I security report](SECURITY-REPORT-M1.md) | Tested safeguards, deletion window and rooted-device limits | AI, M1-16 |
 | `security/` | Security reports: what the system protects and which tests show it (`security/README.md`) | AI, per task |
