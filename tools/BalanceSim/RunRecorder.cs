@@ -27,6 +27,21 @@ public enum SpendCategory
 /// </summary>
 public sealed class RunRecorder
 {
+    /// <summary>Seconds from the start when each Chronicle chapter opened.</summary>
+    public IReadOnlyDictionary<int, long> ChapterStarts { get; } = new SortedDictionary<int, long>();
+
+    /// <summary>Time of the research effect that grants the Charter, if reached.</summary>
+    public long? CharterAt { get; private set; }
+
+    /// <summary>One-time coins claimed from goals.</summary>
+    public long CoinsFromGoals { get; private set; }
+
+    /// <summary>Seconds without an affordable project.</summary>
+    public long NothingAffordableSeconds { get; private set; }
+
+    /// <summary>Start times of visits with no productive decision.</summary>
+    public IReadOnlyList<long> EmptyVisits { get; } = [];
+
     /// <summary>The game content.</summary>
     private readonly GameContent _content;
 
