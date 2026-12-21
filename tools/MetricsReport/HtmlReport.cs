@@ -21,8 +21,14 @@ public static class HtmlReport
     /// <param name="file">The checkpoint file.</param>
     /// <param name="settings">What the overview says about the run.</param>
     /// <param name="player">The timeline of <c>--player</c>, or none.</param>
+    /// <param name="tutorialSummary">Optional Era I tutorial, retention, and stalls summary (M1-13).</param>
     /// <returns>The page.</returns>
-    public static string Render(ReportContext context, CheckpointFile file, ReportSettings settings, OnePlayerTimeline? player)
+    public static string Render(
+        ReportContext context,
+        CheckpointFile file,
+        ReportSettings settings,
+        OnePlayerTimeline? player,
+        TutorialSummaryReport? tutorialSummary = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(file);
@@ -38,10 +44,17 @@ public static class HtmlReport
             .Line("</head>")
             .Line("<body>")
             .Line("<h1>Player metrics</h1>")
-            .Line("<nav><a href=\"#overview\">Overview</a><a href=\"#explorer\">Checkpoint explorer</a><a href=\"#funnels\">Funnels</a>"
+            .Line("<nav><a href=\"#overview\">Overview</a>"
+                + (tutorialSummary is null ? "" : "<a href=\"#tutorial\">Era I summary</a>")
+                + "<a href=\"#explorer\">Checkpoint explorer</a><a href=\"#funnels\">Funnels</a>"
                 + "<a href=\"#actions\">Actions</a><a href=\"#friction\">Friction</a><a href=\"#return\">Return</a>"
                 + (player is null ? "" : "<a href=\"#player\">One player</a>") + "</nav>");
         Overview(html, context, settings);
+        if (tutorialSummary is not null)
+        {
+            TutorialSummarySection(html, tutorialSummary);
+        }
+
         ExplorerSection(html, context, file);
         FunnelsSection(html, context, file);
         ActionsSection(html, context);
@@ -310,6 +323,47 @@ public static class HtmlReport
         {
             html.Line("<tr>").TextCell(Time(row.CreatedAt)).DurationCell(row.CityClock).TextCell(row.EventType)
                 .TextCell(row.Detail ?? "").TextCell(row.Outcome ?? "").NumberCell(row.Value).Line("</tr>");
+        }
+
+        html.TableEnd().Line("</section>");
+    }
+
+    /// <summary>The Era I tutorial, aggregate retention, and stalls-by-reason section (M1-13).</summary>
+    /// <param name="html">The page.</param>
+    /// <param name="summary">The computed summary.</param>
+    private static void TutorialSummarySection(HtmlBuilder html, TutorialSummaryReport summary)
+    {
+        html.Line("<section id=\"tutorial\">").Line("<h2>Era I summary</h2>")
+            .Line("<dl>");
+        Term(html, "Registered", Count(summary.Registered));
+        Term(html, "Claimed Chapter 1", Count(summary.ClaimedChapter1));
+        html.Line("</dl>");
+
+        html.Line("<h3>Chapter 1 tutorial goals</h3>")
+            .TableStart(null, ("Goal", false), ("Claimed", true), ("Share", true));
+        foreach (TutorialGoalRow goal in summary.TutorialGoals)
+        {
+            html.Line("<tr>").TextCell(goal.GoalId).NumberCell(goal.Players).RateCell(goal.Share).Line("</tr>");
+        }
+
+        html.TableEnd();
+
+        html.Line("<h3>Retention (aggregate)</h3>")
+            .TableStart(null, ("Day", true), ("Eligible", true), ("Returned", true), ("Share", true));
+        foreach (RetentionDaySummary day in summary.Retention)
+        {
+            html.Line("<tr>").NumberCell(day.Day).NumberCell(day.EligiblePlayers).NumberCell(day.ReturnedPlayers)
+                .RateCell(day.Rate).Line("</tr>");
+        }
+
+        html.TableEnd();
+
+        html.Line("<h3>Stalls by reason</h3>")
+            .TableStart(null, ("Reason", false), ("Players", true), ("Share", true), ("Times", true));
+        foreach (StallReasonRow stall in summary.StallsByReason)
+        {
+            html.Line("<tr>").TextCell(stall.Reason).NumberCell(stall.Players).RateCell(stall.Share)
+                .NumberCell(stall.Times).Line("</tr>");
         }
 
         html.TableEnd().Line("</section>");

@@ -1,0 +1,46 @@
+{
+  "checkpoints": [
+    {"id": "registered", "title": "Registered a town", "event": "player.created"},
+    {"id": "goal_c1_name_town", "title": "Claimed Chapter 1 goal: Name the Town", "event": "command.claim-goal-reward", "detail": "c1_name_town", "outcome": "accepted"},
+    {"id": "goal_c1_cottage", "title": "Claimed Chapter 1 goal: First Cottage", "event": "command.claim-goal-reward", "detail": "c1_cottage", "outcome": "accepted"},
+    {"id": "goal_c1_woodcutter", "title": "Claimed Chapter 1 goal: Woodcutter's Hut", "event": "command.claim-goal-reward", "detail": "c1_woodcutter", "outcome": "accepted"},
+    {"id": "goal_c1_logs", "title": "Claimed Chapter 1 goal: First Logs", "event": "command.claim-goal-reward", "detail": "c1_logs", "outcome": "accepted"},
+    {"id": "goal_c1_scriptorium", "title": "Claimed Chapter 1 goal: Scriptorium", "event": "command.claim-goal-reward", "detail": "c1_scriptorium", "outcome": "accepted"},
+    {"id": "goal_c1_trade_charter", "title": "Claimed Chapter 1 goal: Trade Charter", "event": "command.claim-goal-reward", "detail": "c1_trade_charter", "outcome": "accepted"},
+    {"id": "goal_c1_planks", "title": "Claimed Chapter 1 goal: First Planks", "event": "command.claim-goal-reward", "detail": "c1_planks", "outcome": "accepted"},
+    {"id": "goal_c1_first_coins", "title": "Claimed Chapter 1 goal: First Coins", "event": "command.claim-goal-reward", "detail": "c1_first_coins", "outcome": "accepted"},
+    {"id": "placed_house", "title": "Placed a Cottage", "event": "command.place-building", "detail": "house", "outcome": "accepted"},
+    {"id": "placed_woodcutter", "title": "Placed a Woodcutter's Hut", "event": "command.place-building", "detail": "woodcutter", "outcome": "accepted"},
+    {"id": "placed_sawmill", "title": "Placed a Sawmill", "event": "command.place-building", "detail": "sawmill", "outcome": "accepted"},
+    {"id": "placed_trading_post", "title": "Placed a Trading Post", "event": "command.place-building", "detail": "trading_post", "outcome": "accepted"},
+    {"id": "placed_scriptorium", "title": "Placed a Scriptorium", "event": "command.place-building", "detail": "scriptorium", "outcome": "accepted"},
+    {"id": "placed_courier_station", "title": "Placed a Courier Station", "event": "command.place-building", "detail": "courier_station", "outcome": "accepted"},
+    {"id": "placed_warehouse", "title": "Placed a Warehouse", "event": "command.place-building", "detail": "warehouse", "outcome": "accepted"},
+    {"id": "first_upgrade", "title": "Upgraded a building", "event": "command.upgrade-building", "outcome": "accepted"},
+    {"id": "started_research", "title": "Started a research", "event": "command.start-research", "outcome": "accepted"},
+    {"id": "researched_trade_charter", "title": "Completed the research Trade Charter", "event": "research.completed", "detail": "trade_charter"},
+    {"id": "produced_logs", "title": "First logs produced", "event": "production.first", "detail": "logs"},
+    {"id": "produced_planks", "title": "First planks produced", "event": "production.first", "detail": "planks"},
+    {"id": "came_back", "title": "Came back a second time", "event": "session.start", "atLeast": 2},
+    {"id": "came_back_5", "title": "Came back five times", "event": "session.start", "atLeast": 5},
+    {"id": "ran_out_placing", "title": "Could not pay for a building", "event": "command.place-building", "outcome": "INSUFFICIENT_RESOURCE"},
+    {"id": "ran_out_upgrading", "title": "Could not pay for an upgrade", "event": "command.upgrade-building", "outcome": "INSUFFICIENT_RESOURCE"}
+  ],
+  "funnels": [
+    {
+      "name": "Chapter 1 tutorial",
+      "steps": [
+        "registered",
+        "goal_c1_name_town",
+        "goal_c1_cottage",
+        "goal_c1_woodcutter",
+        "goal_c1_logs",
+        "goal_c1_scriptorium",
+        "goal_c1_trade_charter",
+        "goal_c1_planks",
+        "goal_c1_first_coins"
+      ]
+    },
+    { "name": "First session", "steps": ["placed_woodcutter", "produced_logs", "placed_sawmill", "produced_planks", "started_research", "came_back"] }
+  ]
+}

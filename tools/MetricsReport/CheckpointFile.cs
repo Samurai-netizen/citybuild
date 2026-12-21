@@ -102,6 +102,7 @@ public sealed partial record CheckpointFile(IReadOnlyList<Checkpoint> Checkpoint
             _contentIds.UnionWith(content.Buildings.Select(building => building.Id.Value));
             _contentIds.UnionWith(content.Research.Select(research => research.Id.Value));
             _contentIds.UnionWith(content.Items.Select(item => item.Id.Value));
+            _contentIds.UnionWith(content.Chapters.SelectMany(chapter => chapter.Goals).Select(goal => goal.Id.Value));
             _fileName = fileName;
         }
 

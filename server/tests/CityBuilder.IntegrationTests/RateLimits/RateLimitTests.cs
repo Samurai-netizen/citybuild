@@ -269,6 +269,7 @@ public sealed class RateLimitTests(ApiFactory factory, DefaultRateLimitsApiFacto
             ["/api/v1/auth/recover"] = RateLimitClass.Recover,
             ["/api/v1/account/recovery-code"] = RateLimitClass.Account,
             ["/api/v1/account/delete"] = RateLimitClass.Account,
+            ["/api/v1/client-errors"] = RateLimitClass.ClientErrors,
             ["/api/v1/city"] = RateLimitClass.City,
             ["/api/v1/content"] = RateLimitClass.Content,
             ["/api/v1/commands/place-building"] = RateLimitClass.Commands,

@@ -80,6 +80,9 @@ public sealed class CityBuilderDbContext(DbContextOptions<CityBuilderDbContext> 
     /// <summary>The <c>player_events</c> table (CR-0009): written by <c>PlayerEventRepository</c>, read only by the report tool.</summary>
     public DbSet<PlayerEventRow> PlayerEvents => Set<PlayerEventRow>();
 
+    /// <summary>The <c>client_error_reports</c> table (M1-13): bounded, personal-data-free client diagnostic reports.</summary>
+    public DbSet<ClientErrorReportRow> ClientErrorReports => Set<ClientErrorReportRow>();
+
     /// <summary>Applies the configuration of every table, one by one, so the list of tables is visible here.</summary>
     /// <param name="modelBuilder">The builder of the model.</param>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -109,5 +112,6 @@ public sealed class CityBuilderDbContext(DbContextOptions<CityBuilderDbContext> 
         modelBuilder.ApplyConfiguration(new CommandReceiptConfiguration());
         modelBuilder.ApplyConfiguration(new LedgerEntryConfiguration());
         modelBuilder.ApplyConfiguration(new PlayerEventConfiguration());
+        modelBuilder.ApplyConfiguration(new ClientErrorReportConfiguration());
     }
 }

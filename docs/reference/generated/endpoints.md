@@ -16,6 +16,7 @@ In the order the server maps them. "Bearer" means the request sends the access t
 | POST | `/api/v1/account/delete` | Bearer | [DeleteAccountRequest](#deleteaccountrequest) (application/json) | 200 [DeleteAccountResponse](#deleteaccountresponse) (application/json) |
 | GET | `/api/v1/content` | Bearer | — | 200 [ContentResponse](#contentresponse) (application/json) |
 | GET | `/api/v1/city` | Bearer | — | 200 [CitySnapshot](#citysnapshot) (application/json) |
+| POST | `/api/v1/client-errors` | Bearer | [ClientErrorRequest](#clienterrorrequest) (application/json) | 202 |
 | POST | `/api/v1/commands/place-building` | Bearer | [PlaceBuildingRequest](#placebuildingrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/upgrade-building` | Bearer | [UpgradeBuildingRequest](#upgradebuildingrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/assign-workers` | Bearer | [AssignWorkersRequest](#assignworkersrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
@@ -83,6 +84,17 @@ The request and response bodies. The document types numbers as `integer` or `str
 |---|---|---|---|
 | `requestId` | `uuid` | yes | no |
 | `goalId` | `string` | yes | yes |
+
+### ClientErrorRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `clientVersion` | `string` | yes | yes |
+| `platform` | `string` | yes | yes |
+| `errorType` | `string` | yes | yes |
+| `message` | `string` | yes | yes |
+| `stackTrace` | `string` | yes | yes |
+| `context` | `string` | yes | yes |
 
 ### ContentAmountPreset
 

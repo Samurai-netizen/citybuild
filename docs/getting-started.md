@@ -85,6 +85,8 @@ Also only one API can listen on port 8080 (Troubleshooting).
 | Are the committed reference pages current? (as CI) | `dotnet run --project tools/DocTools -- check`: exit 1 lists each page that differs | M0-61 |
 | Tests while working: one area or one class, quiet (one line per area, only failures shown; `core-instructions/08-testing-strategy.md` → Test tiers) | `bash scripts/dev/test.sh sim CourierRouteTests` · `bash scripts/dev/test.sh changed` (the areas of the files you changed) · `bash scripts/dev/test.sh fast` | CR-0010 |
 | Everything CI runs, locally (docs checks, commit subjects, handbook, format, build, fast and integration tests, DocTools check, Unity tests); a step that cannot run here is skipped with a message and named in the summary (no Docker, no Node.js, `UNITY_EDITOR` unset) | `bash scripts/dev/quality.sh` (PowerShell: `pwsh scripts/dev/quality.ps1`); a quick run: `--only format,build` or `--skip integration,unity` (`-Only` / `-Skip` in PowerShell); exit 1 = a step failed | M0-62 |
+| Deploy API to staging or production (`docs/operations/README.md`) | `DEPLOY_HOST=root@<vps-ip> bash scripts/ops/deploy.sh <staging\|production>` (builds `Dockerfile`, runs `--migrate`, swaps container, verifies HTTPS `/health`, auto-rolls back on failure) | M1-13 |
+| Back up / restore PostgreSQL or run external Telegram uptime check (`docs/operations/README.md`) | `bash scripts/ops/backup-db.sh`, `bash scripts/ops/restore-db.sh <dump> <db>`, `bash scripts/ops/uptime-check.sh` | M1-13 |
 
 ## Configuration
 The API reads `server/src/CityBuilder.Api/appsettings.json`, and `dotnet run` applies the launch profile `http`
