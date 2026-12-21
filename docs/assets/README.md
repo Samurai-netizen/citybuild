@@ -22,8 +22,8 @@ AI coders make no game assets; another AI model, run by the owner, makes them fr
 The game runs before the files arrive: every asset has a placeholder made in code (`27` → Placeholders).
 
 ## Requests
-M1-01 wrote one per `[ASSETS]` task of M1 (2026-11-23). AR-M1-03 and AR-M1-04 are complete and can be sent; the others are in outline
-(ids and rows final, descriptions finished one task ahead, `27`). A model and its icon may share an id (`road_l1.fbx`, `road_l1.png`).
+M1-01 wrote one outline per `[ASSETS]` task of M1 (2026-11-23). See the table for each request's state.
+A model and its icon may share an id (`road_l1.fbx`, `road_l1.png`).
 
 | Request | For | Rows | State |
 |---|---|---|---|
@@ -35,6 +35,6 @@ M1-01 wrote one per `[ASSETS]` task of M1 (2026-11-23). AR-M1-03 and AR-M1-04 ar
 | `requests/AR-M1-08.md` | music, ambience, sound effects, effect textures, townsfolk | 63 | 52 audio + 6 FX accepted; 5 models delivered for Part C |
 | `requests/AR-M1-09.md` | Era I buildings and levels, fills, stockpiles, loads, icons | 84 | ready to send |
 | `requests/AR-M1-10.md` | advisor portraits, premise cards, pointer | 12 | ready to send |
-| `requests/AR-M1-17.md` | store graphics | 5 | outline |
+| [AR-M1-17](requests/AR-M1-17.md) | store graphics | 5 | delivered in the store package, placement and visual review in M1-17 |
 | `requests/BATCH-01-pictures.md` | not a request: the 54 pictures still missing from AR-M1-03, 05, 06, 08, 09 in one sheet, to make at once (owner, 2026-11-24); statuses stay in the source requests | 54 | delivered 2026-11-24, all accepted |
 | `requests/BATCH-02-audio.md` | not a request: all 52 audio files of AR-M1-08 in one self-contained ChatGPT-ready sheet with thorough sonic descriptions; statuses stay in AR-M1-08 | 52 | delivered 2026-12-19, all 52 accepted |
