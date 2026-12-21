@@ -1,0 +1,8 @@
+{
+  "version": "0.1.0",
+  "buildNumber": 1,
+  "applicationIdentifier": "com.pogost.citybuilder",
+  "minSdkVersion": 26,
+  "targetSdkVersion": 35,
+  "maxApkSizeMb": 80
+}

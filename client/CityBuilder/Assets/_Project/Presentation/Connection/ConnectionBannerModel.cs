@@ -17,6 +17,12 @@ namespace CityBuilder.Client.Presentation.Connection
         /// <summary>The banner's line while the server answers with a fault of its own.</summary>
         public static string ServerErrorMessage => Loc.Get("conn.banner.server_error");
 
+        /// <summary>The banner's line while a server update or restart is in progress (HTTP 502/503/504, M1-14).</summary>
+        public static string MaintenanceMessage => Loc.Get("conn.banner.maintenance");
+
+        /// <summary>The store button's text on the update-required blocking screen (M1-14).</summary>
+        public static string OpenStoreText => Loc.Get("conn.banner.open_store");
+
         /// <summary>The banner's line while the server does not accept the login.</summary>
         public static string UnauthorizedMessage => Loc.Get("conn.banner.unauthorized");
 
@@ -67,11 +73,22 @@ namespace CityBuilder.Client.Presentation.Connection
         /// <summary>The blocking screen's message, or empty when it is not shown.</summary>
         public string BlockingMessageText { get; private set; } = string.Empty;
 
+        /// <summary>Whether the blocking screen shows a button to open the app store page (M1-14).</summary>
+        public bool HasStoreButton { get; private set; }
+
+        /// <summary>The store button's text when <see cref="HasStoreButton"/> is true.</summary>
+        public string StoreButtonText { get; private set; } = string.Empty;
+
         /// <summary>Whether anything is shown.</summary>
         public bool IsAnythingShown => IsBannerShown || IsBlocking;
 
         /// <summary>Makes the words for how the connection stands.</summary>
-        public static ConnectionBannerModel Create(ConnectionState state, long secondsSinceSync, bool isRetrying)
+        public static ConnectionBannerModel Create(
+            ConnectionState state,
+            long secondsSinceSync,
+            bool isRetrying,
+            bool isMaintenance = false,
+            string? storeUrl = null)
         {
             var model = new ConnectionBannerModel();
             switch (state)
@@ -80,7 +97,7 @@ namespace CityBuilder.Client.Presentation.Connection
                     model.ShowBanner(OfflineMessage, TryAgainText, secondsSinceSync, isRetrying);
                     break;
                 case ConnectionState.ServerError:
-                    model.ShowBanner(ServerErrorMessage, TryAgainText, secondsSinceSync, isRetrying);
+                    model.ShowBanner(isMaintenance ? MaintenanceMessage : ServerErrorMessage, TryAgainText, secondsSinceSync, isRetrying);
                     break;
                 case ConnectionState.Unauthorized:
                     model.ShowBanner(UnauthorizedMessage, SignInAgainText, secondsSinceSync, isRetrying);
@@ -91,9 +108,43 @@ namespace CityBuilder.Client.Presentation.Connection
                     model.BlockingMessageText = BlockingMessage;
                     model.ActionText = isRetrying ? TryingText : CheckAgainText;
                     model.ActionEnabled = !isRetrying;
+                    model.HasStoreButton = !string.IsNullOrWhiteSpace(storeUrl);
+                    model.StoreButtonText = model.HasStoreButton ? OpenStoreText : string.Empty;
                     break;
             }
 
+            return model;
+        }
+
+        /// <summary>Whether <paramref name="error"/> indicates a transient server deployment or gateway restart (502, 503, 504).</summary>
+        public static bool IsMaintenanceError(CityBuilder.Client.Net.ApiError? error)
+        {
+            return error != null && (error.Status == 502 || error.Status == 503 || error.Status == 504);
+        }
+
+        /// <summary>Builds a retryable banner or blocking update screen for a failed startup attempt (M1-14 part C).</summary>
+        /// <param name="error">The API error returned during startup.</param>
+        /// <param name="isRetrying">Whether a retry is currently in flight.</param>
+        /// <param name="storeUrl">Optional store page URL for the M0-58 update gate.</param>
+        /// <returns>The banner or blocker model.</returns>
+        public static ConnectionBannerModel ForStartupFailure(CityBuilder.Client.Net.ApiError error, bool isRetrying, string? storeUrl = null)
+        {
+            if (error == null)
+            {
+                throw new ArgumentNullException(nameof(error));
+            }
+
+            if (error.Code == CityBuilder.Client.Net.ApiErrorCodes.UnsupportedClientVersion)
+            {
+                return Create(ConnectionState.IncompatibleVersion, 0, isRetrying, false, storeUrl);
+            }
+
+            ConnectionState state = error.Code == CityBuilder.Client.Net.ApiErrorCodes.ClientNetworkError
+                || error.Code == CityBuilder.Client.Net.ApiErrorCodes.ClientTimeout
+                ? ConnectionState.Offline
+                : ConnectionState.ServerError;
+            ConnectionBannerModel model = Create(state, 0, isRetrying, IsMaintenanceError(error), storeUrl);
+            model.SyncedText = string.Empty;
             return model;
         }
 
@@ -108,7 +159,9 @@ namespace CityBuilder.Client.Presentation.Connection
                 && ActionText == other.ActionText
                 && ActionEnabled == other.ActionEnabled
                 && BlockingTitleText == other.BlockingTitleText
-                && BlockingMessageText == other.BlockingMessageText;
+                && BlockingMessageText == other.BlockingMessageText
+                && HasStoreButton == other.HasStoreButton
+                && StoreButtonText == other.StoreButtonText;
         }
 
         /// <summary>See <see cref="Equals(ConnectionBannerModel?)"/>.</summary>

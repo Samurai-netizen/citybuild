@@ -194,8 +194,8 @@ Status values: `Todo` · `In progress` · `In review` · `Done` · `Blocked` · 
 | M1-10 | C | Tutorial and the first session | O PLAN ASSETS MANUAL | Done |
 | M1-11 | C | Notifications and return hooks | S MANUAL | Done |
 | M1-12 | D | Guest accounts, recovery, deletion | O PLAN | Done |
-| M1-13 | D | Hosting and operations | O PLAN MANUAL | In review |
-| M1-14 | D | Android release build and performance | S MANUAL | Todo |
+| M1-13 | D | Hosting and operations | O PLAN MANUAL | Done |
+| M1-14 | D | Android release build and performance | S MANUAL | In review |
 | M1-15 | E | Balance for a week of Era I | O MANUAL decision | Todo |
 | M1-16 | E | Cross-system suites and security report | O | Todo |
 | M1-17 | F | RuStore listing and closed alpha | S ASSETS MANUAL | Todo |

@@ -25,6 +25,12 @@ namespace CityBuilder.Client.Presentation.Connection
         /// <summary>The screen.</summary>
         private readonly ConnectionBanner _banner;
 
+        /// <summary>Optional app store page URL opened from the update-required gate (M1-14).</summary>
+        private readonly string _storeUrl;
+
+        /// <summary>Opens an external URL (defaults to <c>UnityEngine.Application.OpenURL</c>).</summary>
+        private readonly Action<string> _openUrl;
+
         /// <summary>Whether the player pressed the action and the poll it asked for has not ended.</summary>
         private bool _retrying;
 
@@ -36,15 +42,23 @@ namespace CityBuilder.Client.Presentation.Connection
         /// <param name="store">The city store.</param>
         /// <param name="banner">The screen.</param>
         /// <exception cref="ArgumentNullException">An argument is null.</exception>
-        public ConnectionFlow(ConnectionMonitor monitor, ClientCityStore store, ConnectionBanner banner)
+        public ConnectionFlow(
+            ConnectionMonitor monitor,
+            ClientCityStore store,
+            ConnectionBanner banner,
+            string? storeUrl = null,
+            Action<string>? openUrl = null)
         {
             _monitor = monitor ?? throw new ArgumentNullException(nameof(monitor));
             _store = store ?? throw new ArgumentNullException(nameof(store));
             _banner = banner != null ? banner : throw new ArgumentNullException(nameof(banner));
+            _storeUrl = storeUrl ?? string.Empty;
+            _openUrl = openUrl ?? UnityEngine.Application.OpenURL;
             _monitor.StateChanged += Refresh;
             _monitor.PollFinished += OnPollFinished;
             _store.SnapshotChanged += Refresh;
             _banner.ActionRequested += OnAction;
+            _banner.StoreRequested += OnStoreRequested;
             Refresh();
         }
 
@@ -69,6 +83,7 @@ namespace CityBuilder.Client.Presentation.Connection
             if (_banner != null)
             {
                 _banner.ActionRequested -= OnAction;
+                _banner.StoreRequested -= OnStoreRequested;
             }
         }
 
@@ -80,7 +95,21 @@ namespace CityBuilder.Client.Presentation.Connection
                 return;
             }
 
-            _banner.Show(ConnectionBannerModel.Create(_monitor.State, _store.WholeSecondsSinceReceived, _retrying));
+            _banner.Show(ConnectionBannerModel.Create(
+                _monitor.State,
+                _store.WholeSecondsSinceReceived,
+                _retrying,
+                ConnectionBannerModel.IsMaintenanceError(_monitor.LastError),
+                _storeUrl));
+        }
+
+        /// <summary>Opens the configured store page when the player taps the store button on the update gate (M1-14).</summary>
+        private void OnStoreRequested()
+        {
+            if (!string.IsNullOrWhiteSpace(_storeUrl))
+            {
+                _openUrl(_storeUrl);
+            }
         }
 
         /// <summary>The action was pressed: the button says "Trying…" and the monitor is asked for a poll.</summary>

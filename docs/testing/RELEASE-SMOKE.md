@@ -1,0 +1,35 @@
+# Android Release Smoke Checklist (M1-14)
+
+Walk this checklist on **three phones** before releasing a signed Android APK:
+1. **Reference phone:** Google Pixel 5 (Android 8.0+, owner decision G32).
+2. **Small phone:** compact screen (~360 dp short side).
+3. **Tall phone:** 20:9 / 21:9 screen with notch and gesture bar.
+
+Mark each check Pass / Fail and note the severity (`P0` crash/data-loss/blocker, `P1` broken core flow or unreadable UI, `P2` cosmetic). Acceptance for M1-14: **zero open P0 or P1**.
+
+## 1. Build and install
+- [ ] Built with `bash scripts/dev/build-android-release.sh` (IL2CPP, ARM64, non-Development, signed with external keystore, `PROD_SERVER_URL=https://...`).
+- [ ] `bash scripts/dev/check-release-build.sh --manifest client/CityBuilder/Builds/Android/release-manifest.json` printed `check-release-build: OK`.
+- [ ] APK size is at or under **80 MB** (`release-config.json` `maxApkSizeMb`).
+- [ ] APK installs cleanly from file (`adb install -r client/CityBuilder/Builds/Android/CityBuilder-release.apk` or sideloaded on the phone) without uninstalling an earlier signed build.
+- [ ] First launch creates a silent guest account automatically (no dev login, no login form), loads content over HTTPS, and opens the town in Russian.
+
+## 2. Performance and battery budgets (reference phone: Pixel 5)
+Measure with `adb logcat -s Unity`, Android Studio Profiler, or `adb shell dumpsys gfxinfo com.pogost.citybuilder` + `adb shell dumpsys meminfo com.pogost.citybuilder`:
+- [ ] **Cold start to interactive town:** `<= 4.0 s` on Wi-Fi.
+- [ ] **Frame time:** 30 fps cap active (`<= 33.3 ms` p95 while panning and zooming a populated town).
+- [ ] **Memory (PSS):** `<= 350 MB` after 5 minutes of play and opening Build, Research, Orders, Chronicle, and Settings.
+- [ ] **Idle / background:** Press Home for 2 minutes — zero network polls while paused, zero CPU burn, and returning to the app triggers one immediate sync.
+- [ ] **Mobile data poll rate:** Switch to cellular data — foreground background polls occur every 5 minutes (300 s), not every 2 minutes.
+
+## 3. Rough edges
+- [ ] **No network at start:** Turn on Airplane Mode, launch the app. A clear Russian offline banner appears with a **Повторить** button (no crash, no dead screen). Disable Airplane Mode and tap **Повторить** — the town loads normally.
+- [ ] **Lost connection mid-command:** Start a build or assign workers, immediately enable Airplane Mode before the response arrives. Command buttons disable with the offline banner; after restoring network and tapping **Повторить**, the command settles cleanly with no duplicate effect (`requestId` idempotency).
+- [ ] **App killed in the background:** Background the app and force-stop it (`adb shell am force-stop com.pogost.citybuilder` or swipe away from Recents). Reopen the app — the same guest town restores silently without losing progress (and shows the welcome-back report if away `>= 5` minutes).
+- [ ] **Server update in progress:** While playing, restart the API container (`scripts/ops/deploy.sh` or `docker compose restart api-prod` so Caddy briefly answers 502/503). The banner shows the Russian server-update message (*«Идёт обновление сервера…»*) with **Повторить**; once the server returns `200 Healthy`, tapping **Повторить** resumes normally.
+- [ ] **Old client gate (M0-58):** Point a test build or staging server with a higher `MinimumClientVersion` at this APK (so the server returns `426 UNSUPPORTED_CLIENT_VERSION`). The full-screen Russian **«Нужно обновление»** dialog blocks the city, displays **«Открыть магазин»** (opens the configured store page when tapped) and **«Проверить снова»**.
+
+## 4. Layout on all three phones (portrait and landscape)
+- [ ] Reference phone (Pixel 5): HUD, Chronicle tracker, dock, Build, Research, Orders, Inspector, and Settings fit inside safe area with no overlap or clipped Russian text.
+- [ ] Small phone: all eight inventory cells and buttons stay readable and tappable (`>= 32 dp` compact, `>= 40 dp` standard) in both orientations.
+- [ ] Tall phone: notch and gesture bar never cover the HUD, dock, close `×`, or banners in either orientation.

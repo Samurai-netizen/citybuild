@@ -216,5 +216,6 @@ Those two are **not** tests: both need a second scene asset that a test can load
 - Notifications (M1-11): planner, coordinator, payload routing, HUD "next" strip, and Settings layout are covered by EditMode tests; the `[MANUAL]` physical-phone check (Android 13 permission dialog, 2-minute scheduled delivery with `DevTimeScale`, quiet hours, and tap routing) remains for the owner.
 
 - `Presentation/Account/` (M1-12): `AccountModel` (pure-C# view-model for one-time recovery code display, fresh-install town restore, and delete with localized typed confirmation `УДАЛИТЬ` / `DELETE`), `AccountSectionView`, and `StartupFlow` silent guest login constructor.
+- Android release guards & rough edges (M1-14): `GameRoot` caps frame rate at 30 fps (`PerformanceBudgets.TargetFrameRate`), disables `Application.runInBackground`, suspends `Update` and `CityWorld` while paused, slows polling to 300 s on mobile data, guards `AuthService` (dev login) behind `#if UNITY_EDITOR || DEVELOPMENT_BUILD` (using `GuestAuthService` in release builds), and shows a retryable `ConnectionBanner` on startup failures (offline, 502/503 server update in progress, and 426 outdated client). `ConnectionBanner`, `ConnectionBannerModel`, `ConnectionBanner.uxml`, and `ConnectionFlow` add the `connection-blocker-store` (**Открыть магазин** / **Open store**) button for the M0-58 update gate and the 502/503 maintenance message.
 
-Last updated: CR-0021-T1
+Last updated: M1-14

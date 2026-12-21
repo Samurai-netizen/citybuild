@@ -18,6 +18,7 @@
         <ui:Label name="connection-blocker-title" class="ribbon dialog__title" />
         <ui:Label name="connection-blocker-message" class="t-body" />
         <ui:VisualElement class="dialog__buttons">
+          <ui:Button name="connection-blocker-store" class="btn btn--gold btn--lg hidden" text="@conn.banner.open_store" />
           <ui:Button name="connection-blocker-action" class="btn btn--primary btn--lg" text="@conn.banner.check_again" />
         </ui:VisualElement>
       </ui:VisualElement>

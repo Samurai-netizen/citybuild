@@ -71,8 +71,11 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>The way every view gives the server a command; null until the start has connected.</summary>
         private CommandSender? _commandSender;
 
-        /// <summary>The login service the start flow and the connection monitor share; null until the settings were read.</summary>
+        /// <summary>The development login service (Editor and development builds only); null in release builds.</summary>
         private AuthService? _auth;
+
+        /// <summary>The silent guest auth service used in release builds (M1-12, M1-14); null in development builds.</summary>
+        private GuestAuthService? _guestAuth;
 
         /// <summary>The content the start loaded; the status words and the monitor's content version come from it. Null until connected.</summary>
         private GameContent? _content;
@@ -88,6 +91,15 @@ namespace CityBuilder.Client.Presentation.Bootstrap
 
         /// <summary>Support URL read from <see cref="ApiClientSettings"/> (filled in M1-17).</summary>
         private string _supportUrl = string.Empty;
+
+        /// <summary>App store URL read from <see cref="ApiClientSettings"/> for the M0-58 update gate (M1-14).</summary>
+        private string _storeUrl = string.Empty;
+
+        /// <summary>Last startup failure shown on the startup retry banner; null once connected.</summary>
+        private ApiError? _startupError;
+
+        /// <summary>Whether a startup retry is currently in progress.</summary>
+        private bool _retryingStartup;
 
         /// <summary>Player settings persisted across restarts (M1-07 part C).</summary>
         private SettingsModel? _settings;
@@ -245,6 +257,9 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>Detects finished events and enqueues celebration moments (M1-08 part B).</summary>
         private MomentDetector? _momentDetector;
 
+        /// <summary>Whether the application is currently paused in the background (M1-14: nothing runs while paused).</summary>
+        private bool _isPaused;
+
         /// <summary>The audio service (M1-08 part A); null only before <c>Awake</c> has run.</summary>
         internal AudioService? Audio => _audio;
 
@@ -347,6 +362,10 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>Unity calls it once, right after the component is created: it creates the city's camera and the connection status.</summary>
         private void Awake()
         {
+            // Cap mobile frame rate at 30 fps and suspend all work in the background to protect battery (M1-14, 09).
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = PerformanceBudgets.TargetFrameRate;
+            Application.runInBackground = false;
             _settings = new SettingsModel(new PlayerPrefsSettingsStore());
             _settings.ApplyLanguage();
             // The camera comes first: it clears the screen, so an earlier text never shows through the status label.
@@ -369,20 +388,43 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// </summary>
         private async void Start()
         {
+            await RunStartupAsync();
+        }
+
+        /// <summary>Runs or retries the startup flow; on recoverable failure or 426 shows the retry/store banner (M1-14 part C).</summary>
+        private async System.Threading.Tasks.Task RunStartupAsync()
+        {
             try
             {
+                _retryingStartup = true;
+                if (_startupError != null && _connectionBanner != null)
+                {
+                    _connectionBanner.Show(ConnectionBannerModel.ForStartupFailure(_startupError, true, _storeUrl));
+                }
+
                 // The document has built its tree by now (it does so when enabled), so the label can be set.
                 Show(ConnectionStatusModel.Connecting());
                 StartupFlow? flow = BuildStartupFlow();
                 if (flow == null)
                 {
+                    _retryingStartup = false;
                     return;
                 }
 
                 StartupOutcome outcome = await flow.RunAsync(destroyCancellationToken);
+                _retryingStartup = false;
                 Show(ConnectionStatusModel.From(outcome));
                 if (outcome.Kind == StartupResultKind.Connected)
                 {
+                    _startupError = null;
+                    if (_connectionBanner != null)
+                    {
+                        _connectionBanner.ActionRequested -= OnStartupRetryRequested;
+                        _connectionBanner.StoreRequested -= OnStartupStoreRequested;
+                        Destroy(_connectionBanner.gameObject);
+                        _connectionBanner = null;
+                    }
+
                     // One sync for the sender and the monitor, so an answer of other content from either is fetched before it is applied (M0-58).
                     _sync = new ContentSync(new ContentService(_api!), outcome.Content!.ContentVersion);
                     _sync.ContentReplacing += TearDownContentParts;
@@ -390,15 +432,15 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                     _commandSender = new CommandSender(_api!, _cityStore, CommandPolicy.Default, _sync);
                     CreateFeedback();
                     BuildContentParts(outcome.Content!, outcome.TimeScale);
-                    _monitor = new ConnectionMonitor(
-                        _api!,
-                        _auth!,
-                        _cityStore,
-                        outcome.Content!.ContentVersion,
-                        _displayName,
-                        new PollScheduler(() => Time.realtimeSinceStartupAsDouble, PollScheduler.DefaultIntervalSeconds),
-                        () => Application.internetReachability != NetworkReachability.NotReachable,
-                        _sync);
+                    var pollScheduler = new PollScheduler(
+                        () => Time.realtimeSinceStartupAsDouble,
+                        () => Application.internetReachability == NetworkReachability.ReachableViaCarrierDataNetwork
+                            ? PollScheduler.MobileDataIntervalSeconds
+                            : PollScheduler.DefaultIntervalSeconds);
+                    Func<bool> isReachable = () => Application.internetReachability != NetworkReachability.NotReachable;
+                    _monitor = _guestAuth != null
+                        ? new ConnectionMonitor(_api!, _guestAuth, _cityStore, outcome.Content!.ContentVersion, pollScheduler, isReachable, _sync)
+                        : new ConnectionMonitor(_api!, _auth!, _cityStore, outcome.Content!.ContentVersion, _displayName, pollScheduler, isReachable, _sync);
                     CreateConnectionBanner();
                     _monitor.StateChanged += OnConnectionChanged;
                     _commandSender.Completed += OnCommandCompleted;
@@ -410,16 +452,57 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                     // A failed connection is expected when no server runs: a warning, so a scene test or a player's log is not an error.
                     string reason = outcome.Error != null ? outcome.Error.ToString() : outcome.ContentErrors.Count + " content error(s)";
                     ClientLog.Warning("GameRoot: startup did not connect: " + reason);
+                    if (outcome.Error != null)
+                    {
+                        ShowStartupFailureBanner(outcome.Error);
+                    }
                 }
             }
             catch (OperationCanceledException)
             {
+                _retryingStartup = false;
                 // The object was destroyed while a request was open (the scene reloaded or the app closed): nothing to show.
             }
             catch (Exception exception)
             {
+                _retryingStartup = false;
                 ClientLog.Exception(exception);
                 Show(ConnectionStatusModel.BadSettings("an unexpected error, see the log"));
+            }
+        }
+
+        /// <summary>Shows the retryable banner or M0-58 store-linked blocker when startup fails (M1-14 part C).</summary>
+        private void ShowStartupFailureBanner(ApiError error)
+        {
+            _startupError = error;
+            if (_connectionBanner == null)
+            {
+                _connectionBanner = ConnectionBanner.Create(transform);
+                if (_connectionBanner != null)
+                {
+                    _connectionBanner.ActionRequested += OnStartupRetryRequested;
+                    _connectionBanner.StoreRequested += OnStartupStoreRequested;
+                }
+            }
+
+            _connectionBanner?.Show(ConnectionBannerModel.ForStartupFailure(error, false, _storeUrl));
+        }
+
+        /// <summary>Retries startup when the player taps Retry or Check again on the startup banner (M1-14 part C).</summary>
+        private void OnStartupRetryRequested()
+        {
+            if (!_retryingStartup && _monitor == null)
+            {
+                _ = RunStartupAsync();
+            }
+        }
+
+        /// <summary>Opens the configured app store page from the startup update-required blocker (M1-14 part C).</summary>
+        private void OnStartupStoreRequested()
+        {
+            if (!string.IsNullOrWhiteSpace(_storeUrl))
+            {
+                Application.OpenURL(_storeUrl);
             }
         }
 
@@ -592,6 +675,11 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// </summary>
         private void Update()
         {
+            if (_isPaused)
+            {
+                return;
+            }
+
             _displayCity?.Refresh();
             _ = _monitor?.TickAsync(destroyCancellationToken);
             _momentQueue?.Tick(Time.unscaledDeltaTime);
@@ -614,6 +702,12 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>Unity calls it when the app goes to the background (<paramref name="pauseStatus"/> true) or comes back: no polling in the background, a poll at once on return.</summary>
         private void OnApplicationPause(bool pauseStatus)
         {
+            _isPaused = pauseStatus;
+            if (_world != null)
+            {
+                _world.enabled = !pauseStatus;
+            }
+
             _monitor?.SetPaused(pauseStatus);
             _notifications?.OnApplicationPause(pauseStatus);
         }
@@ -1216,7 +1310,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _connectionBanner = ConnectionBanner.Create(transform);
             if (_connectionBanner != null)
             {
-                _connectionFlow = new ConnectionFlow(_monitor, _cityStore, _connectionBanner);
+                _connectionFlow = new ConnectionFlow(_monitor, _cityStore, _connectionBanner, _storeUrl);
                 _world!.IsPointerOverUi = IsOverUi;
             }
         }
@@ -1406,12 +1500,19 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 return null;
             }
 
-            // Only the Editor and development players keep the token on the device (M0-38).
             _displayName = settings.DevDisplayName;
             _privacyPolicyUrl = settings.PrivacyPolicyUrl;
             _supportUrl = settings.SupportUrl;
+            _storeUrl = settings.StoreUrl;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            // Only the Editor and development players use dev-login and keep the dev token on the device (M0-38, M1-14).
             var auth = _auth = new AuthService(api, AccessTokenStores.For(Debug.isDebugBuild));
             return new StartupFlow(auth, new ContentService(api), api, _displayName, _cityStore);
+#else
+            // Release builds never contain dev-login: they authenticate via silent guest credentials (M1-12, M1-14).
+            var guestAuth = _guestAuth = new GuestAuthService(api, new LocalFileGuestCredentialStore());
+            return new StartupFlow(guestAuth, new ContentService(api), api, _cityStore);
+#endif
         }
 
         /// <summary>Attaches click-audio listeners to every active UI document root (M1-08 part A).</summary>

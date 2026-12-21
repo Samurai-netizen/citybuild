@@ -29,8 +29,11 @@ namespace CityBuilder.Client.Net
         /// <summary>Sends <c>GET /city</c>.</summary>
         private readonly ApiClient _api;
 
-        /// <summary>Logs in again when the token is refused.</summary>
-        private readonly AuthService _auth;
+        /// <summary>Logs in again when the token is refused (development builds).</summary>
+        private readonly AuthService? _auth;
+
+        /// <summary>Refreshes or re-signs in when the token is refused (release guest auth, M1-14).</summary>
+        private readonly GuestAuthService? _guestAuth;
 
         /// <summary>Receives every usable snapshot.</summary>
         private readonly ClientCityStore _store;
@@ -81,6 +84,39 @@ namespace CityBuilder.Client.Net
             _store = store ?? throw new ArgumentNullException(nameof(store));
             _contentVersion = contentVersion ?? throw new ArgumentNullException(nameof(contentVersion));
             _displayName = displayName ?? throw new ArgumentNullException(nameof(displayName));
+            _scheduler = scheduler ?? throw new ArgumentNullException(nameof(scheduler));
+            _isReachable = isReachable ?? throw new ArgumentNullException(nameof(isReachable));
+            _sync = contentSync;
+            _wasReachable = _isReachable();
+            State = ConnectionState.Connected;
+        }
+
+        /// <summary>
+        /// Creates the monitor using silent guest authentication (M1-14): when a poll gets 401, refreshes or re-authenticates via
+        /// <see cref="GuestAuthService"/> instead of development login.
+        /// </summary>
+        /// <param name="api">The client; the same one the commands use.</param>
+        /// <param name="guestAuth">The guest auth service over <paramref name="api"/>.</param>
+        /// <param name="store">The city store the snapshots go to.</param>
+        /// <param name="contentVersion">The version of the content the client holds (<c>GameContent.ContentVersion</c>).</param>
+        /// <param name="scheduler">Decides when to poll.</param>
+        /// <param name="isReachable">Whether the device has a network (Unity: <c>Application.internetReachability</c>).</param>
+        /// <param name="contentSync">Applies each snapshot through the content refetch (<see cref="ContentSync"/>).</param>
+        /// <exception cref="ArgumentNullException">A required argument is null.</exception>
+        public ConnectionMonitor(
+            ApiClient api,
+            GuestAuthService guestAuth,
+            ClientCityStore store,
+            string contentVersion,
+            PollScheduler scheduler,
+            Func<bool> isReachable,
+            ContentSync? contentSync = null)
+        {
+            _api = api ?? throw new ArgumentNullException(nameof(api));
+            _guestAuth = guestAuth ?? throw new ArgumentNullException(nameof(guestAuth));
+            _store = store ?? throw new ArgumentNullException(nameof(store));
+            _contentVersion = contentVersion ?? throw new ArgumentNullException(nameof(contentVersion));
+            _displayName = string.Empty;
             _scheduler = scheduler ?? throw new ArgumentNullException(nameof(scheduler));
             _isReachable = isReachable ?? throw new ArgumentNullException(nameof(isReachable));
             _sync = contentSync;
@@ -247,11 +283,23 @@ namespace CityBuilder.Client.Net
             if (!answer.IsSuccess && answer.Error!.Code == ApiErrorCodes.AuthenticationRequired)
             {
                 loggedInAgain = true;
-                _auth.Forget();
-                AuthState login = await _auth.LoginAsync(_displayName, cancellationToken);
+                AuthState login;
+                ApiError? loginError;
+                if (_guestAuth != null)
+                {
+                    login = await _guestAuth.EnsureSignedInAsync(cancellationToken);
+                    loginError = _guestAuth.LastError;
+                }
+                else
+                {
+                    _auth!.Forget();
+                    login = await _auth.LoginAsync(_displayName, cancellationToken);
+                    loginError = _auth.LastError;
+                }
+
                 if (login != AuthState.LoggedIn)
                 {
-                    Move(StateFor(_auth.LastError!, true), _auth.LastError);
+                    Move(StateFor(loginError!, true), loginError);
                     return;
                 }
 

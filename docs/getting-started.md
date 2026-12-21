@@ -77,6 +77,8 @@ Also only one API can listen on port 8080 (Troubleshooting).
 | Open the Unity project | Unity Hub → Add → `client/CityBuilder` (editor 6000.3.25f1); details and the Bootstrap scene steps: `client/README.md` | M0-04 |
 | Does the Unity project compile? (Editor closed) | `<UNITY> -batchmode -quit -projectPath client/CityBuilder -logFile -`, exit code 0 and no `error CS` (`client/README.md`) | M0-04 |
 | Make a development player (Editor closed; set `UNITY_EDITOR` first): macOS, Windows, Android or iOS, into `client/CityBuilder/Builds/` | `bash scripts/dev/build-client.sh macos` (`docs/BUILD.md`: running it, Android with `adb reverse`, `-server-url`) | M0-82 |
+| Make and verify a signed Android release APK (Editor closed; env vars for `PROD_SERVER_URL` and keystore) | `bash scripts/dev/build-android-release.sh` (`docs/BUILD.md`) | M1-14 |
+| Check release build guards and optional built APK manifest (self-tests: `test-check-release-build.sh`) | `bash scripts/dev/check-release-build.sh [--manifest <file>]` | M1-14 |
 | Unity tests (Editor closed; set `UNITY_EDITOR` first, `client/README.md` → Run the tests) | `bash scripts/dev/test-unity.sh` (Windows: `pwsh scripts/dev/test-unity.ps1`) | M0-05 |
 | Rebuild the Era I models, palette and previews (Blender 5.2; writes the FBX files into the Unity project) | `blender -b --factory-startup --python art/blender/build_all.py` from the repository root (`art/README.md`) | CR-0005-T1 |
 | Regenerate the reference pages in `docs/reference/generated/` (after a change to content, errors, endpoints, options, the EF model or the projects) | `dotnet run --project tools/DocTools -- generate` (`docs/modules/DocTools.md`) | M0-61 |
