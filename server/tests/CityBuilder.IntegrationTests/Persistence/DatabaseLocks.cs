@@ -1,6 +1,7 @@
 using System.Globalization;
 using CityBuilder.Application.Cities;
 using CityBuilder.Infrastructure.Persistence;
+using CityBuilder.IntegrationTests.Contracts;
 using CityBuilder.IntegrationTests.Postgres;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -75,5 +76,47 @@ internal static class DatabaseLocks
         }
 
         Assert.Fail($"Fewer than {sessions} sessions waited for a lock within 500 polls (about 10 s).");
+    }
+
+    /// <summary>Holds the city until PostgreSQL observes the requested overlap, even when the second request uses only the account.</summary>
+    /// <param name="database">The isolated database to observe.</param>
+    /// <param name="host">The test host with a longer lock timeout.</param>
+    /// <param name="player">The city owner.</param>
+    /// <param name="first">The first command to block.</param>
+    /// <param name="second">The competing request.</param>
+    /// <param name="independent">Whether the second request completes without the city lock.</param>
+    /// <returns>The responses in submission order.</returns>
+    public static async Task<(ApiResponse First, ApiResponse Second)> RaceAsync(TestDatabase database, WebApplicationFactory<Program> host, Guid player,
+        Func<Task<ApiResponse>> first, Func<Task<ApiResponse>> second, bool independent = false)
+    {
+        var locked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task holder = HoldAsync(host, player, locked, release.Task);
+        Task<ApiResponse> queued;
+        Task<ApiResponse> contender;
+        try
+        {
+            await locked.Task.WaitAsync(TestContext.Current.CancellationToken);
+            queued = first();
+            await WaitUntilWaitingAsync(database, 1);
+            contender = second();
+            if (independent)
+            {
+                await contender.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+                Assert.False(queued.IsCompleted);
+            }
+            else
+            {
+                await WaitUntilWaitingAsync(database, 2);
+            }
+        }
+        finally
+        {
+            release.TrySetResult();
+            await holder;
+        }
+
+        await Task.WhenAll(queued, contender);
+        return (await queued, await contender);
     }
 }

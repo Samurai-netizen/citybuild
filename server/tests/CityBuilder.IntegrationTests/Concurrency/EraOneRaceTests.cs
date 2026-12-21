@@ -4,7 +4,6 @@ using CityBuilder.IntegrationTests.Golden;
 using CityBuilder.IntegrationTests.Postgres;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.State;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using static CityBuilder.IntegrationTests.Commands.DatabaseCommands;
 using static CityBuilder.IntegrationTests.Commands.HandBuiltCities;
@@ -41,7 +40,7 @@ public sealed class EraOneRaceTests(PostgresServer server) : PostgresTest(server
         Task<ApiResponse> Dismiss() => ApiClient.PostAsync(host, "/api/v1/commands/dismiss-order", player,
             $$"""{"requestId":"{{dismissId}}","slot":0,"orderNumber":4}""");
 
-        var (first, second) = await RaceAsync(host, player, fulfilFirst ? Fulfil : Dismiss, fulfilFirst ? Dismiss : Fulfil);
+        var (first, second) = await RaceAsync(Database, host, player, fulfilFirst ? Fulfil : Dismiss, fulfilFirst ? Dismiss : Fulfil);
         Assert.Equal(HttpStatusCode.OK, first.Status);
         Assert.Equal(HttpStatusCode.NotFound, second.Status);
         Assert.Equal("ORDER_NOT_FOUND", (string?)second.Json()["code"]);
@@ -92,7 +91,7 @@ public sealed class EraOneRaceTests(PostgresServer server) : PostgresTest(server
         // Either request can settle the delivery first.
         Task<ApiResponse> Read() => ApiClient.GetAsync(host, "/api/v1/city", player);
 
-        var (first, second) = await RaceAsync(host, player, moveFirst ? Move : Read, moveFirst ? Read : Move);
+        var (first, second) = await RaceAsync(Database, host, player, moveFirst ? Move : Read, moveFirst ? Read : Move);
         Assert.Equal((HttpStatusCode.OK, HttpStatusCode.OK), (first.Status, second.Status));
         CityState state = (await LoadAsync(Factory, player)).State;
         Building warehouse = Assert.Single(state.Buildings, building => building.Id == 3);
@@ -112,7 +111,7 @@ public sealed class EraOneRaceTests(PostgresServer server) : PostgresTest(server
         using GoldenHttpPlayer guest = await GoldenHttpPlayer.GuestAsync(host);
         Guid player = guest.PlayerId;
         Guid requestId = Guid.NewGuid();
-        var (command, deletion) = await RaceAsync(host, player,
+        var (command, deletion) = await RaceAsync(Database, host, player,
             () => ApiClient.PostAsync(host, "/api/v1/commands/rename-city", player, $$"""{"requestId":"{{requestId}}","name":"Oakford"}"""),
             () => ApiClient.PostAsync(host, "/api/v1/account/delete", player, """{"confirm":true}"""), independent: true);
 
@@ -130,14 +129,4 @@ public sealed class EraOneRaceTests(PostgresServer server) : PostgresTest(server
         Assert.Equal(requestId, Assert.Single(await ReceiptsAsync(Database, player)).RequestId);
         await AssertSoundAsync(Factory, Database, player, stored.CityId);
     }
-
-    /// <summary>Holds the city until PostgreSQL observes the requested overlap, even when the second request uses only the account.</summary>
-    /// <param name="host">The test host with a longer lock timeout.</param>
-    /// <param name="player">The city owner.</param>
-    /// <param name="first">The first command to block.</param>
-    /// <param name="second">The competing request.</param>
-    /// <param name="independent">Whether the second request completes without the city lock.</param>
-    /// <returns>The responses in submission order.</returns>
-    private Task<(ApiResponse First, ApiResponse Second)> RaceAsync(WebApplicationFactory<Program> host, Guid player,
-        Func<Task<ApiResponse>> first, Func<Task<ApiResponse>> second, bool independent = false) => throw new NotImplementedException();
 }
