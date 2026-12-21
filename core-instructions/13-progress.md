@@ -8,7 +8,7 @@
 - **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** none
 - **Part / step:** —
-- **Last completed:** M1-12 — Guest accounts, recovery, deletion, in review on `task/M1-12-guest-accounts` (PR #128). See `docs/build-log/2026/2026-12-20-01-M1-12.md`. (#124 M1-08a, #125 M1-11, #126 CR-0017, #127 CR-0018/CR-0019 merged.)
+- **Last completed:** CR-0020-T1 — Fix Unity EditMode test compiler errors from M1-12, in review on `task/CR-0020-T1-unity-compile-errors`. See `docs/build-log/2026/2026-12-21-03-CR-0020-T1.md`. (M1-12 #128 merged; M1-13 #129 in review.)
 - **Next step:** After M1-12 PR #128 merges, mark M1-12 Done. Next milestone task: M1-13 — Hosting and operations.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,

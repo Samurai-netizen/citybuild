@@ -19,7 +19,7 @@ namespace CityBuilder.Client.Tests.EditMode.Net
         public async Task EnsureSignedIn_FreshInstall_RegistersGuestAndPersistsCredentials()
         {
             var transport = new StubTransport(
-                new ApiTransportResponse(200, "{\"accessToken\":\"acc1\",\"expiresAtUtc\":\"2026-12-20T12:15:00+00:00\",\"refreshToken\":\"ref1\",\"refreshExpiresAtUtc\":\"2027-01-19T12:00:00+00:00\"}", "application/json", null));
+                ApiTransportResponse.Http(200, "{\"accessToken\":\"acc1\",\"expiresAtUtc\":\"2026-12-20T12:15:00+00:00\",\"refreshToken\":\"ref1\",\"refreshExpiresAtUtc\":\"2027-01-19T12:00:00+00:00\"}", null));
             var store = new InMemoryCredentialStore();
             var api = new ApiClient("https://example.test", 10, transport);
             var service = new GuestAuthService(api, store);
@@ -38,7 +38,7 @@ namespace CityBuilder.Client.Tests.EditMode.Net
         public async Task EnsureSignedIn_WithStoredRefresh_RotatesRefreshToken()
         {
             var transport = new StubTransport(
-                new ApiTransportResponse(200, "{\"accessToken\":\"acc2\",\"expiresAtUtc\":\"2026-12-20T12:30:00+00:00\",\"refreshToken\":\"ref2\",\"refreshExpiresAtUtc\":\"2027-01-19T12:15:00+00:00\"}", "application/json", null));
+                ApiTransportResponse.Http(200, "{\"accessToken\":\"acc2\",\"expiresAtUtc\":\"2026-12-20T12:30:00+00:00\",\"refreshToken\":\"ref2\",\"refreshExpiresAtUtc\":\"2027-01-19T12:15:00+00:00\"}", null));
             var store = new InMemoryCredentialStore(new StoredGuestCredentials("secret_0123456789_abcdefghijklmnop", "ref1"));
             var api = new ApiClient("https://example.test", 10, transport);
             var service = new GuestAuthService(api, store);
@@ -55,7 +55,7 @@ namespace CityBuilder.Client.Tests.EditMode.Net
         public async Task DeleteAccount_OnSuccess_ClearsCredentials()
         {
             var transport = new StubTransport(
-                new ApiTransportResponse(200, "{\"deletionRequestedAtUtc\":\"2026-12-20T12:00:00+00:00\",\"purgeAfterUtc\":\"2027-01-19T12:00:00+00:00\"}", "application/json", null));
+                ApiTransportResponse.Http(200, "{\"deletionRequestedAtUtc\":\"2026-12-20T12:00:00+00:00\",\"purgeAfterUtc\":\"2027-01-19T12:00:00+00:00\"}", null));
             var store = new InMemoryCredentialStore(new StoredGuestCredentials("secret_0123456789_abcdefghijklmnop", "ref1"));
             var api = new ApiClient("https://example.test", 10, transport);
             api.SetAccessToken("acc1");

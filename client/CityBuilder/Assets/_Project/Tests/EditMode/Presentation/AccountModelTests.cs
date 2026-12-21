@@ -49,7 +49,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             public Task<ApiTransportResponse> SendAsync(ApiTransportRequest request, CancellationToken cancellationToken)
             {
                 Assert.Fail("Transport should not be called when typed confirmation does not match.");
-                return Task.FromResult(new ApiTransportResponse(500, string.Empty, null, null));
+                return Task.FromResult(ApiTransportResponse.Http(500, string.Empty, null));
             }
         }
 
