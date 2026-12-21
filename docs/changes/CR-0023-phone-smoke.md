@@ -1,0 +1,56 @@
+# CR-0023 — Android smoke fixes for map overlays, naming and orientation
+
+- **Status:** Proposed
+- **Type:** Bug
+- **Requested by:** owner · **Date:** 2026-12-22
+- **Milestone / era:** M1 / Era I
+- **Conflicts with pillars (`22`) or the era rule (`25`):** none
+
+## Problem / goal
+The owner's Android screenshot shows magenta between the clouds and on the selected tile.
+On first launch the name dialog lags and Confirm flashes between grey and green. The owner could
+only name the town later. The owner also requested a check of database safety for Russian text,
+symbols and spaces, stricter character restrictions and a temporary landscape lock.
+
+## Proposal
+Check the materials used for the cloud floor and selection in a player build. Keep the name draft and
+button state stable through game refreshes. Use the same validation for first launch, later renames and
+the API. Require each allowed separator to sit between letters or digits. Keep both landscape rotations
+and preserve portrait layouts for later.
+
+## Acceptance criteria
+- [ ] On Android, the cloud boundary and selected tile render in their intended colours at near and far zoom.
+- [ ] On a fresh town, typing and pausing through refreshes keeps focus and text. A valid name enables
+  Confirm steadily. One tap submits once and the accepted name survives reopening the game.
+- [ ] Names such as `Новый Город`, `Ростов-на-Дону` and `O'Brien` round-trip through PostgreSQL.
+  Check parameter binding and how names are displayed and logged. Retain the length and deny-list checks.
+- [ ] Reject controls, markup, invisible formatting, unsupported symbols and leading, trailing or adjacent
+  separators in either dialog and before the server locks or writes the city. Preserve existing stored names.
+- [ ] Android starts and resumes in landscape and stays there when turned upright. Either horizontal side works.
+
+## Out of scope
+New art, a schema change, rewriting old names, removing portrait layouts and a general security audit.
+
+## Impact analysis
+| Area | Impact | Files / docs |
+|---|---|---|
+| Engine (`04`) | Tighten the shared separator rule | `TownNameRules` |
+| Content (`23`, JSON) | Keep existing length and word rules | No content changes |
+| API (`05`) | Clarify single separators and retain `INVALID_ARGUMENT` | `rename-city` |
+| Data / migration (`06`) | Verify round trips using the existing column | `cities.town_name` |
+| Security (`07`) | Check parameterization, invalid input and text exposure | Rename command and persistence |
+| Client (`09`) | Fix map overlays and first-run input, temporarily limit rotation | Unity player, tutorial and town UI |
+| Docs (recipes in `19`) | Document validation, device checks and lock | `05`, `07`, `09`, `client/README.md`, `docs/testing/RELEASE-SMOKE.md` |
+| Tests (`08`) | Focused rule, API, database and Unity regressions, then phone smoke | M1-14 device checklist |
+
+## Risks and alternatives
+- Editor rendering may hide missing player shader variants. Check a built Android player.
+- Existing names with adjacent punctuation must still load. Apply stricter checks only to new submissions.
+- Verify the keyboard leaves Confirm reachable in landscape.
+
+## Tasks (filled in after approval)
+| ID | Title | Model | Status |
+|---|---|---|---|
+
+## Owner approval
+- Approved on: —
