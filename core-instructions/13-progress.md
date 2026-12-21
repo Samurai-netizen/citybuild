@@ -8,9 +8,9 @@
 - **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** none
 - **Part / step:** —
-- **Last completed:** M1-13 — Hosting and operations, in review on `task/M1-13-hosting-and-operations`. See `docs/build-log/2026/2026-12-20-04-M1-13.md`.
-- **Next step:** After M1-13 PR merges, mark M1-13 Done and complete manual VPS/DNS setup (`docs/operations/vps-setup.md`). Next milestone task: M1-14 — Android release build and performance.
-- **Open questions for the owner:** 14 rows in `docs/owner-queue.md`.
+- **Last completed:** CR-0020-T1 — Fix Unity EditMode test compiler errors from M1-12, in review on `task/CR-0020-T1-unity-compile-errors`. See `docs/build-log/2026/2026-12-21-03-CR-0020-T1.md`. (M1-12 #128 merged; M1-13 #129 in review.)
+- **Next step:** After M1-12 PR #128 merges, mark M1-12 Done. Next milestone task: M1-13 — Hosting and operations.
+- **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
   `git update-index --skip-worktree` in the owner's clone (undo: `--no-skip-worktree`). The untracked `docs/assets/ready-assets/` (asset
