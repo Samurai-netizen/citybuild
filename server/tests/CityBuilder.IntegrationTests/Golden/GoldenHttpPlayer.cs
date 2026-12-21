@@ -30,6 +30,11 @@ internal sealed class GoldenHttpPlayer : IDisposable
     /// <summary>The player's id: the <c>sub</c> of the token the dev login returned.</summary>
     public Guid PlayerId { get; }
 
+    /// <summary>Signs in the test installation through the guest endpoint.</summary>
+    /// <param name="server">The current host.</param>
+    /// <returns>The authenticated guest.</returns>
+    public static Task<GoldenHttpPlayer> GuestAsync(WebApplicationFactory<Program> server) => throw new NotImplementedException();
+
     /// <summary>Logs the name in; the first login of a name creates the player and the starter city at the server's now.</summary>
     /// <param name="server">The server under test.</param>
     /// <param name="displayName">The dev name.</param>
