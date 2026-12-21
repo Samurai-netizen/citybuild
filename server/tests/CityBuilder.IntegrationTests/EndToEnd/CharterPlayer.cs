@@ -21,7 +21,8 @@ namespace CityBuilder.IntegrationTests.EndToEnd;
 /// it on the engine once and keeps every accepted act with its time; <see cref="CharterHttpTests"/> sends the same acts over HTTP.
 /// The player chooses ids and tiles; every number it acts on (costs, workers, limits, recipes) comes from the content.
 /// </summary>
-internal static class CharterPlayer
+/// <param name="content">The rules used for every decision in this run.</param>
+internal sealed class CharterPlayer(GameContent content)
 {
     /// <summary>Seconds between two looks of the player at the city.</summary>
     public const long TurnSeconds = 600;
@@ -137,23 +138,49 @@ internal static class CharterPlayer
     /// <param name="orderSeed">The city's order seed (the server's <c>OrderSeed.Of</c> of the city id; 0 on the engine alone).</param>
     /// <param name="clockOriginUnixSec">The Unix second of the city's clock 0 (the server's login second; 0 on the engine alone).</param>
     /// <returns>The kept acts per turn and the city at the end.</returns>
-    public static (IReadOnlyList<(long Time, LoopAct[] Acts)> Steps, CityState End) PlayFor(long orderSeed, long clockOriginUnixSec)
+    public static (IReadOnlyList<(long Time, LoopAct[] Acts)> Steps, CityState End) PlayFor(long orderSeed, long clockOriginUnixSec) =>
+        new CharterPlayer(Content).Play(orderSeed, clockOriginUnixSec, guest: false);
+
+    /// <summary>Builds a script on the chosen rules, optionally adding the guest's cancellation and move.</summary>
+    /// <param name="orderSeed">The stored city's order seed.</param>
+    /// <param name="clockOriginUnixSec">The login second.</param>
+    /// <param name="guest">Whether to include the extra guest actions.</param>
+    /// <returns>Accepted commands and final simulated state.</returns>
+    public (IReadOnlyList<(long Time, LoopAct[] Acts)> Steps, CityState End) Play(long orderSeed, long clockOriginUnixSec, bool guest)
     {
-        CityState city = CityFactory.CreateStarterCity(Content, orderSeed, clockOriginUnixSec);
+        CityState city = CityFactory.CreateStarterCity(content, orderSeed, clockOriginUnixSec);
         var steps = new List<(long Time, LoopAct[] Acts)>();
+        bool cancelled = false;
         long? lastRequest = null;
-        for (long time = 0; time <= LimitSeconds && city.Chronicle.OpenChapter < Content.Chapters.Count; time += TurnSeconds)
+        for (long time = 0; time <= LimitSeconds && city.Chronicle.OpenChapter < content.Chapters.Count; time += TurnSeconds)
         {
-            Simulator.Advance(city, Content, time - city.Clock, lastRequest + GraceSeconds);
+            Simulator.Advance(city, content, time - city.Clock, lastRequest + GraceSeconds);
             var accepted = new List<LoopAct>();
             var tried = new HashSet<LoopAct>();
             while (tried.Count < _maxTriesPerTurn && Candidates(city).FirstOrDefault(candidate => !tried.Contains(candidate)) is { } act)
             {
                 tried.Add(act);
-                if (EraOneLoop.Mutate(city, Content, act).IsOk)
+                if (guest && act is DemolishAct station)
                 {
-                    Simulator.Advance(city, Content, 0);
+                    var move = new MoveAct(station.BuildingId, 7, 3);
+                    Assert.True(EraOneLoop.Mutate(city, content, move).IsOk);
+                    Simulator.Advance(city, content, 0);
+                    accepted.Add(move);
+                }
+
+                if (EraOneLoop.Mutate(city, content, act).IsOk)
+                {
+                    Simulator.Advance(city, content, 0);
                     accepted.Add(act);
+                    if (guest && !cancelled && act is ResearchAct research)
+                    {
+                        var cancel = new CancelAct(research.ResearchId);
+                        Assert.True(EraOneLoop.Mutate(city, content, cancel).IsOk);
+                        Simulator.Advance(city, content, 0);
+                        accepted.Add(cancel);
+                        cancelled = true;
+                        tried.Remove(act);
+                    }
                 }
             }
 
@@ -173,7 +200,7 @@ internal static class CharterPlayer
     /// </summary>
     /// <param name="city">The city, settled to the turn's time.</param>
     /// <returns>The candidates; the engine may refuse any of them.</returns>
-    private static IEnumerable<LoopAct> Candidates(CityState city)
+    private IEnumerable<LoopAct> Candidates(CityState city)
     {
         if (!city.Chronicle.TownNamed)
         {
@@ -200,7 +227,7 @@ internal static class CharterPlayer
             yield return place;
         }
 
-        if (CityQueries.IsBridgeUnlocked(city, Content) && !city.TryGetRoad(_bridge.X, _bridge.Y, out _) && city.Purse >= Coins(Content.Bridge!.Cost))
+        if (CityQueries.IsBridgeUnlocked(city, content) && !city.TryGetRoad(_bridge.X, _bridge.Y, out _) && city.Purse >= Coins(content.Bridge!.Cost))
         {
             yield return new RoadAct(_bridge.X, _bridge.Y);
         }
@@ -222,7 +249,7 @@ internal static class CharterPlayer
     /// </summary>
     /// <param name="city">The city.</param>
     /// <returns>The fulfils and dismissals, board slots first.</returns>
-    private static IEnumerable<LoopAct> Fulfils(CityState city)
+    private IEnumerable<LoopAct> Fulfils(CityState city)
     {
         if (TradingPost(city) is not { } post)
         {
@@ -248,7 +275,7 @@ internal static class CharterPlayer
     /// </summary>
     /// <param name="city">The city.</param>
     /// <returns>The trips.</returns>
-    private static IEnumerable<LoopAct> OrderTrips(CityState city)
+    private IEnumerable<LoopAct> OrderTrips(CityState city)
     {
         if (TradingPost(city) is not { } post)
         {
@@ -258,7 +285,7 @@ internal static class CharterPlayer
         var wanted = new SortedDictionary<string, long>(StringComparer.Ordinal);
         foreach ((_, MerchantOrder order) in HeldOrders(city))
         {
-            if (order.Goods.All(good => CityQueries.TryGetEffectiveLimit(city, Content, post, good.Item, out long limit) && good.Quantity <= limit))
+            if (order.Goods.All(good => CityQueries.TryGetEffectiveLimit(city, content, post, good.Item, out long limit) && good.Quantity <= limit))
             {
                 foreach (ItemQuantity good in order.Goods)
                 {
@@ -270,7 +297,7 @@ internal static class CharterPlayer
         foreach ((string id, long total) in wanted)
         {
             var item = new ItemId(id);
-            CityQueries.TryGetEffectiveLimit(city, Content, post, item, out long limit);
+            CityQueries.TryGetEffectiveLimit(city, content, post, item, out long limit);
             long missing = Math.Min(total, limit) - post.Store.GetValueOrDefault(item) - OnTheWay(city, post.Id, item);
             if (missing > 0 && Trip(city, post, item, missing) is { } trip)
             {
@@ -302,16 +329,16 @@ internal static class CharterPlayer
     /// <param name="city">The city.</param>
     /// <param name="post">The Trading Post.</param>
     /// <returns>True when the post should stop working until the caravan is served.</returns>
-    private static bool HoldsCaravanInputs(CityState city, Building post) =>
+    private bool HoldsCaravanInputs(CityState city, Building post) =>
         city.Orders.Caravan is { } caravan
-        && caravan.Goods.All(good => CityQueries.TryGetEffectiveLimit(city, Content, post, good.Item, out long limit) && good.Quantity <= limit)
+        && caravan.Goods.All(good => CityQueries.TryGetEffectiveLimit(city, content, post, good.Item, out long limit) && good.Quantity <= limit)
         && caravan.Goods.Any(good => Recipe(post).Inputs.Any(input => input.Item == good.Item));
 
     /// <summary>The city's first finished Trading Post (the content's order building), or null.</summary>
     /// <param name="city">The city.</param>
     /// <returns>The building.</returns>
-    private static Building? TradingPost(CityState city) =>
-        city.Buildings.FirstOrDefault(building => building.TypeId == Content.Orders!.Building && building.IsBuilt);
+    private Building? TradingPost(CityState city) =>
+        city.Buildings.FirstOrDefault(building => building.TypeId == content.Orders!.Building && building.IsBuilt);
 
     /// <summary>
     /// The first upgrade of <see cref="_upgradePlan"/> not made whose building stands finished and working one level below, which the
@@ -319,14 +346,14 @@ internal static class CharterPlayer
     /// </summary>
     /// <param name="city">The city.</param>
     /// <returns>The upgrade, or null.</returns>
-    private static UpgradeAct? NextUpgrade(CityState city)
+    private UpgradeAct? NextUpgrade(CityState city)
     {
         long reserve = NextPlanned(city) is { } planned ? Coins(planned.Cost) : 0;
         foreach ((int x, int y, int level) in _upgradePlan)
         {
             Building? building = city.Buildings.FirstOrDefault(candidate => candidate.X == x && candidate.Y == y);
             bool ready = building is { Phase: BuildingPhase.Idle or BuildingPhase.Producing } && building.Level == level - 1
-                && CityQueries.MaxLevel(city, Content, building.TypeId) >= level
+                && CityQueries.MaxLevel(city, content, building.TypeId) >= level
                 && city.Purse >= Coins(Definition(building).GetLevel(level).UpgradeCost) + reserve;
             if (ready)
             {
@@ -340,7 +367,7 @@ internal static class CharterPlayer
     /// <summary>The next road of <see cref="_roadTiles"/>, once the Warehouse is placed (the economy runs by then).</summary>
     /// <param name="city">The city.</param>
     /// <returns>The road, or nothing.</returns>
-    private static IEnumerable<LoopAct> Roads(CityState city)
+    private IEnumerable<LoopAct> Roads(CityState city)
     {
         bool started = city.Buildings.Any(building => Definition(building).Kind == BuildingKind.Warehouse);
         foreach ((int x, int y) in _roadTiles.Where(tile => started && !city.TryGetRoad(tile.X, tile.Y, out _)).Take(1))
@@ -393,12 +420,12 @@ internal static class CharterPlayer
     /// </summary>
     /// <param name="city">The city.</param>
     /// <returns>The research, or null.</returns>
-    private static ResearchDefinition? NextResearch(CityState city)
+    private ResearchDefinition? NextResearch(CityState city)
     {
         long reserve = NextPlanned(city) is { } planned ? Coins(planned.Cost) : 0;
         foreach (string id in _researchOrder)
         {
-            Assert.True(Content.TryGetResearch(new ResearchId(id), out ResearchDefinition? node), id);
+            Assert.True(content.TryGetResearch(new ResearchId(id), out ResearchDefinition? node), id);
             if (!city.CompletedResearch.Contains(node.Id))
             {
                 bool ready = node.Prerequisites.All(city.CompletedResearch.Contains) && city.Purse >= Coins(node.Cost) + reserve;
@@ -415,13 +442,13 @@ internal static class CharterPlayer
     /// <summary>The type of the next building of <see cref="_buildPlan"/> not placed yet, or null when all are.</summary>
     /// <param name="city">The city.</param>
     /// <returns>The type.</returns>
-    private static BuildingDefinition? NextPlanned(CityState city)
+    private BuildingDefinition? NextPlanned(CityState city)
     {
         foreach ((string type, int x, int y) in _buildPlan)
         {
             if (!city.Buildings.Any(building => building.X == x && building.Y == y))
             {
-                Assert.True(Content.TryGetBuilding(new BuildingTypeId(type), out BuildingDefinition? building), type);
+                Assert.True(content.TryGetBuilding(new BuildingTypeId(type), out BuildingDefinition? building), type);
                 return building;
             }
         }
@@ -436,7 +463,7 @@ internal static class CharterPlayer
     /// </summary>
     /// <param name="city">The city.</param>
     /// <returns>The placement, or null.</returns>
-    private static PlaceAct? NextPlacement(CityState city)
+    private PlaceAct? NextPlacement(CityState city)
     {
         if (NextPlanned(city) is not { } next)
         {
@@ -452,7 +479,7 @@ internal static class CharterPlayer
         }
 
         (string type, int planX, int planY) = _buildPlan.First(entry => !city.Buildings.Any(building => building.X == entry.X && building.Y == entry.Y));
-        return CityQueries.IsUnlocked(city, Content, next.Id) && city.Purse >= Coins(next.Cost) ? new PlaceAct(type, planX, planY) : null;
+        return CityQueries.IsUnlocked(city, content, next.Id) && city.Purse >= Coins(next.Cost) ? new PlaceAct(type, planX, planY) : null;
     }
 
     /// <summary>
@@ -461,12 +488,12 @@ internal static class CharterPlayer
     /// </summary>
     /// <param name="city">The city.</param>
     /// <returns>The assignments.</returns>
-    private static IEnumerable<LoopAct> Staffing(CityState city)
+    private IEnumerable<LoopAct> Staffing(CityState city)
     {
-        long spare = CityQueries.WorkersProvided(city, Content) - CityQueries.WorkersAssigned(city) - _tripWorkers;
+        long spare = CityQueries.WorkersProvided(city, content) - CityQueries.WorkersAssigned(city) - _tripWorkers;
         foreach (Building building in Producers(city).Where(building => building.Phase is BuildingPhase.Idle or BuildingPhase.Producing))
         {
-            if (building.TypeId == Content.Orders!.Building && HoldsCaravanInputs(city, building))
+            if (building.TypeId == content.Orders!.Building && HoldsCaravanInputs(city, building))
             {
                 if (building.AssignedWorkers > 0)
                 {
@@ -489,10 +516,10 @@ internal static class CharterPlayer
     /// <summary>Trips with the goods each project still waits for (construction sites, upgrades, the running research), beyond what is on its way.</summary>
     /// <param name="city">The city.</param>
     /// <returns>The trips.</returns>
-    private static IEnumerable<LoopAct> ProjectTrips(CityState city)
+    private IEnumerable<LoopAct> ProjectTrips(CityState city)
     {
         var projects = city.Buildings.Select(building => (Target: building, Needs: building.Needs)).ToList();
-        if (city.ActiveResearch is { } research && CityQueries.ScienceBuilding(city, Content) is { } science)
+        if (city.ActiveResearch is { } research && CityQueries.ScienceBuilding(city, content) is { } science)
         {
             projects.Add((science, research.Needs));
         }
@@ -513,14 +540,14 @@ internal static class CharterPlayer
     /// <summary>Trips with each producer's recipe inputs, while its store has room for at least a worker's load more than is on its way.</summary>
     /// <param name="city">The city.</param>
     /// <returns>The trips.</returns>
-    private static IEnumerable<LoopAct> InputTrips(CityState city)
+    private IEnumerable<LoopAct> InputTrips(CityState city)
     {
         foreach (Building consumer in Producers(city).Where(building => building.IsBuilt))
         {
             foreach (ItemQuantity input in Recipe(consumer).Inputs)
             {
-                long room = CityQueries.Room(city, Content, consumer, input.Item) - OnTheWay(city, consumer.Id, input.Item);
-                if (room >= Content.Rules.TripCarryLimit && Trip(city, consumer, input.Item, room) is { } trip)
+                long room = CityQueries.Room(city, content, consumer, input.Item) - OnTheWay(city, consumer.Id, input.Item);
+                if (room >= content.Rules.TripCarryLimit && Trip(city, consumer, input.Item, room) is { } trip)
                 {
                     yield return trip;
                 }
@@ -531,7 +558,7 @@ internal static class CharterPlayer
     /// <summary>Half the output of each producer whose store is at least half full, to the first warehouse with room, unless such a trip is on its way.</summary>
     /// <param name="city">The city.</param>
     /// <returns>The trips.</returns>
-    private static IEnumerable<LoopAct> OverflowTrips(CityState city)
+    private IEnumerable<LoopAct> OverflowTrips(CityState city)
     {
         Building? warehouse = city.Buildings.FirstOrDefault(building => Definition(building).Kind == BuildingKind.Warehouse && building.IsBuilt);
         if (warehouse is null)
@@ -541,12 +568,12 @@ internal static class CharterPlayer
 
         foreach (Building producer in Producers(city))
         {
-            foreach (ItemQuantity output in Recipe(producer).Outputs.Where(output => output.Item != Content.Currency))
+            foreach (ItemQuantity output in Recipe(producer).Outputs.Where(output => output.Item != content.Currency))
             {
                 long stock = producer.Store.GetValueOrDefault(output.Item);
-                bool full = CityQueries.TryGetEffectiveLimit(city, Content, producer, output.Item, out long limit) && stock * 2 >= limit;
+                bool full = CityQueries.TryGetEffectiveLimit(city, content, producer, output.Item, out long limit) && stock * 2 >= limit;
                 bool sending = city.Trips.Any(trip => trip.SourceId == producer.Id && trip.Item == output.Item);
-                if (full && !sending && CityQueries.Room(city, Content, warehouse, output.Item) >= stock)
+                if (full && !sending && CityQueries.Room(city, content, warehouse, output.Item) >= stock)
                 {
                     yield return new TripAct(producer.Id, warehouse.Id, output.Item.Value, "half");
                 }
@@ -564,7 +591,7 @@ internal static class CharterPlayer
     /// <param name="item">The good.</param>
     /// <param name="wanted">How many the target still wants.</param>
     /// <returns>The trip, or null when no source has any.</returns>
-    private static TripAct? Trip(CityState city, Building target, ItemId item, long wanted)
+    private TripAct? Trip(CityState city, Building target, ItemId item, long wanted)
     {
         Building? source = city.Buildings
             .Where(building => building.Id != target.Id && building.Store.GetValueOrDefault(item) > 0 && IsSourceOf(building, item))
@@ -577,7 +604,7 @@ internal static class CharterPlayer
         }
 
         long stock = source.Store[item];
-        string amount = Content.AmountPresets.OrderByDescending(preset => preset.Percent)
+        string amount = content.AmountPresets.OrderByDescending(preset => preset.Percent)
             .FirstOrDefault(preset => stock * preset.Percent / 100 <= wanted)?.Id.Value ?? "quarter";
         return new TripAct(source.Id, target.Id, item.Value, amount);
     }
@@ -586,7 +613,7 @@ internal static class CharterPlayer
     /// <param name="building">The building.</param>
     /// <param name="item">The good.</param>
     /// <returns>True when it is a source.</returns>
-    private static bool IsSourceOf(Building building, ItemId item)
+    private bool IsSourceOf(Building building, ItemId item)
     {
         BuildingDefinition definition = Definition(building);
         return definition.Kind == BuildingKind.Warehouse
@@ -604,25 +631,25 @@ internal static class CharterPlayer
     /// <summary>The city's producers in id order.</summary>
     /// <param name="city">The city.</param>
     /// <returns>The producers.</returns>
-    private static IEnumerable<Building> Producers(CityState city) =>
+    private IEnumerable<Building> Producers(CityState city) =>
         city.Buildings.Where(building => Definition(building).Kind == BuildingKind.Producer);
 
     /// <summary>A producer's recipe at its level.</summary>
     /// <param name="building">The producer.</param>
     /// <returns>The recipe.</returns>
-    private static RecipeDefinition Recipe(Building building) => Definition(building).GetLevel(building.Level).Recipe!;
+    private RecipeDefinition Recipe(Building building) => Definition(building).GetLevel(building.Level).Recipe!;
 
     /// <summary>A building's type in the content.</summary>
     /// <param name="building">The building.</param>
     /// <returns>The type.</returns>
-    private static BuildingDefinition Definition(Building building)
+    private BuildingDefinition Definition(Building building)
     {
-        Assert.True(Content.TryGetBuilding(building.TypeId, out BuildingDefinition? definition), building.TypeId.Value);
+        Assert.True(content.TryGetBuilding(building.TypeId, out BuildingDefinition? definition), building.TypeId.Value);
         return definition;
     }
 
     /// <summary>The coins of a cost.</summary>
     /// <param name="cost">The cost.</param>
     /// <returns>The coins, 0 when it has none.</returns>
-    private static long Coins(IReadOnlyList<ItemQuantity> cost) => cost.Where(amount => amount.Item == Content.Currency).Sum(amount => amount.Quantity);
+    private long Coins(IReadOnlyList<ItemQuantity> cost) => cost.Where(amount => amount.Item == content.Currency).Sum(amount => amount.Quantity);
 }
