@@ -102,7 +102,7 @@ public sealed class EraOneRaceTests(PostgresServer server) : PostgresTest(server
         await AssertSoundAsync(Factory, Database, player, city);
     }
 
-    /// <summary>Deletion revokes refresh sessions while an already authenticated command waits. Its commit cannot undo deletion.</summary>
+    /// <summary>Deletion wins against a queued rename and prevents settlement or replay with the original guest token.</summary>
     /// <returns>Completes after checking the pending account and its retained city.</returns>
     [Fact]
     public async Task Security_DeleteDuringCommand_KeepsDeletionPendingAndOneReceipt()
@@ -111,11 +111,20 @@ public sealed class EraOneRaceTests(PostgresServer server) : PostgresTest(server
         using GoldenHttpPlayer guest = await GoldenHttpPlayer.GuestAsync(host);
         Guid player = guest.PlayerId;
         Guid requestId = Guid.NewGuid();
+        var original = new { requestId, name = "Oakford" };
+        Assert.Equal(HttpStatusCode.OK, (await guest.SendAsync("rename-city", original)).Status);
+        var before = await LoadAsync(Factory, player);
+        Factory.Clock.Advance(TimeSpan.FromSeconds(5));
         var (command, deletion) = await RaceAsync(Database, host, player,
-            () => ApiClient.PostAsync(host, "/api/v1/commands/rename-city", player, $$"""{"requestId":"{{requestId}}","name":"Oakford"}"""),
+            () => ApiClient.PostAsync(host, "/api/v1/commands/rename-city", player, $$"""{"requestId":"{{Guid.NewGuid()}}","name":"Elmford"}"""),
             () => ApiClient.PostAsync(host, "/api/v1/account/delete", player, """{"confirm":true}"""), independent: true);
 
-        Assert.Equal((HttpStatusCode.OK, HttpStatusCode.OK), (command.Status, deletion.Status));
+        Assert.Equal(HttpStatusCode.OK, deletion.Status);
+        Assert.Equal(HttpStatusCode.Unauthorized, command.Status);
+        Assert.Equal("AUTHENTICATION_REQUIRED", (string?)command.Json()["code"]);
+        Assert.Equal(HttpStatusCode.Unauthorized, await guest.GetCityStatusAsync());
+        Assert.Equal(HttpStatusCode.Unauthorized, (await guest.SendAsync("rename-city", original)).Status);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await guest.SendAsync("rename-city", new { requestId = Guid.NewGuid(), name = "Ashby" })).Status);
         await using var db = Database.CreateContext();
         var account = await db.Players.SingleAsync(TestContext.Current.CancellationToken);
         Assert.Equal(player, account.Id);
@@ -124,9 +133,38 @@ public sealed class EraOneRaceTests(PostgresServer server) : PostgresTest(server
         var token = await db.RefreshTokens.SingleAsync(TestContext.Current.CancellationToken);
         Assert.Equal(player, token.PlayerId);
         Assert.Equal(account.DeletionRequestedAt, token.RevokedAt);
-        var stored = await LoadAsync(Factory, player);
-        Assert.Equal("Oakford", stored.State.TownName);
+        var stored = await db.Cities.SingleAsync(TestContext.Current.CancellationToken);
+        Assert.Equal((before.CityId, before.StateVersion, before.State.Clock), (stored.Id, stored.StateVersion, stored.ClockSeconds));
+        Assert.Equal("Oakford", stored.TownName);
         Assert.Equal(requestId, Assert.Single(await ReceiptsAsync(Database, player)).RequestId);
-        await AssertSoundAsync(Factory, Database, player, stored.CityId);
+        await AssertSoundAsync(Factory, Database, player, stored.Id, retained: true);
+    }
+
+    /// <summary>Once admitted, a city transaction finishes before deletion can report success.</summary>
+    /// <returns>Completes when deletion commits and the original guest can no longer settle.</returns>
+    [Fact]
+    public async Task Security_DeleteDuringAdmittedTransaction_WaitsForCommit()
+    {
+        await using var host = WithLockTimeout(Factory, _timeoutMilliseconds);
+        using GoldenHttpPlayer guest = await GoldenHttpPlayer.GuestAsync(host);
+        var locked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task holder = HoldAsync(host, guest.PlayerId, locked, release.Task);
+        Task<ApiResponse> deletion;
+        try
+        {
+            await locked.Task.WaitAsync(TestContext.Current.CancellationToken);
+            deletion = ApiClient.PostAsync(host, "/api/v1/account/delete", guest.PlayerId, """{"confirm":true}""");
+            await WaitUntilWaitingAsync(Database, 1);
+            Assert.False(deletion.IsCompleted);
+        }
+        finally
+        {
+            release.TrySetResult();
+            await holder;
+        }
+
+        Assert.Equal(HttpStatusCode.OK, (await deletion).Status);
+        Assert.Equal(HttpStatusCode.Unauthorized, await guest.GetCityStatusAsync());
     }
 }

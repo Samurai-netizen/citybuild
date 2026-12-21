@@ -78,6 +78,23 @@ internal static class DatabaseLocks
         Assert.Fail($"Fewer than {sessions} sessions waited for a lock within 500 polls (about 10 s).");
     }
 
+    /// <summary>Block city acquisition without admitting a city transaction or touching the account.</summary>
+    /// <param name="database">The isolated test database.</param>
+    /// <param name="player">The city owner.</param>
+    /// <param name="locked">Signals that the city row is held.</param>
+    /// <param name="release">Completes once deletion has committed.</param>
+    /// <returns>Completes when the city is unlocked.</returns>
+    private static async Task HoldCityOnlyAsync(TestDatabase database, Guid player, TaskCompletionSource locked, Task release)
+    {
+        CancellationToken ct = TestContext.Current.CancellationToken;
+        await using var db = database.CreateContext();
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await db.Database.ExecuteSqlAsync($"SELECT id FROM cities WHERE player_id = {player} FOR UPDATE", ct);
+        locked.SetResult();
+        await release.WaitAsync(ct);
+        await transaction.CommitAsync(ct);
+    }
+
     /// <summary>Holds the city until PostgreSQL observes the requested overlap, even when the second request uses only the account.</summary>
     /// <param name="database">The isolated database to observe.</param>
     /// <param name="host">The test host with a longer lock timeout.</param>
@@ -91,7 +108,9 @@ internal static class DatabaseLocks
     {
         var locked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        Task holder = HoldAsync(host, player, locked, release.Task);
+        Task holder = independent
+            ? HoldCityOnlyAsync(database, player, locked, release.Task)
+            : HoldAsync(host, player, locked, release.Task);
         Task<ApiResponse> queued;
         Task<ApiResponse> contender;
         try
