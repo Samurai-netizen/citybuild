@@ -149,6 +149,16 @@ if (timeScale > 1)
 // login on outside Development, stops the start here.
 AuthOptions auth = app.Services.GetRequiredService<IOptions<AuthOptions>>().Value;
 
+// Explicit one-shot migration mode (`--migrate`, M1-13): applies pending migrations on purpose and exits without starting Kestrel.
+// Startup configuration validation above still runs first so broken environment files fail before touching the database.
+if (StartupMode.IsMigrateOnly(args))
+{
+    IReadOnlyList<string> appliedMigrations = await DatabaseMigrator.MigrateAsync(app.Services, app.Lifetime.ApplicationStopping);
+    string appliedList = appliedMigrations.Count == 0 ? "none" : string.Join(", ", appliedMigrations);
+    DatabaseLog.MigrationsApplied(app.Logger, appliedMigrations.Count, appliedList);
+    return;
+}
+
 // The response headers first, so every answer has them. Then the client version's log scope, so every line of the request has it. Then the
 // exception handler, so it answers whatever the rest of the pipeline throws; the status code pages next, so an empty 404, 405 or
 // 415 gets a Problem Details body too (without a code: the catalogue has none for them) and Kestrel's 413 is the contract's 400. Then the

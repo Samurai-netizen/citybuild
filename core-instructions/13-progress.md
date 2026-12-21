@@ -7,9 +7,9 @@
 ## Resume point
 - **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** M1-13 — Hosting and operations (`task/M1-13-hosting-and-operations`, log `docs/build-log/2026/2026-12-20-04-M1-13.md`)
-- **Part / step:** Part B (Image and deploy) — writing tests first
-- **Last completed:** Part A (Hosting & operations plan approved by owner: f3cloud Helsinki VPS, Caddy TLS, Telegram alerts, 30d retention, auth no-PII client errors).
-- **Next step:** Part B red tests: Production startup guards, previous-release dump migration test, and Docker image integration test; then Dockerfile, `--migrate` CLI mode, prod compose + Caddy, `scripts/ops/deploy.sh`, and `[MANUAL]` setup steps.
+- **Part / step:** Part C (Seeing it) — writing tests first
+- **Last completed:** Part B (Image & deploy: `Dockerfile`, `--migrate`, dump fixture test, `deploy/` + Caddy, `scripts/ops/deploy.sh`, `docs/operations/vps-setup.md`; tests green).
+- **Next step:** Part C red tests: fixture-DB funnel/retention/stalls verification (`MetricsReport`) and `POST /api/v1/client-errors` (bounded, rate-limited, no PII); then implementation, Telegram uptime check, backup/restore drill, and `docs/operations/` runbook.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`.
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with

@@ -141,7 +141,7 @@ public sealed class ContainerImageTests
 
             using HttpResponseMessage guestAuth = await http.PostAsync(
                 new Uri("/api/v1/auth/guest", UriKind.Relative),
-                new StringContent("{\"deviceInstallId\":\"m1-13-container-smoke-device-0001\"}", Encoding.UTF8, "application/json"),
+                new StringContent("{\"installSecret\":\"0123456789abcdef0123456789abcdef0123456789abcdef\"}", Encoding.UTF8, "application/json"),
                 cancellationToken);
             Assert.Equal(HttpStatusCode.OK, guestAuth.StatusCode);
             using JsonDocument guestDoc = JsonDocument.Parse(await guestAuth.Content.ReadAsStringAsync(cancellationToken));

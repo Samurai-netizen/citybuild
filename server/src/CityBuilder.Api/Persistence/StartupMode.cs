@@ -12,5 +12,17 @@ public static class StartupMode
     /// <summary>Returns <see langword="true"/> when the process arguments request one-shot migration mode.</summary>
     /// <param name="args">The command-line arguments passed to the server process.</param>
     /// <returns><see langword="true"/> if <see cref="MigrateFlag"/> is present; otherwise <see langword="false"/>.</returns>
-    public static bool IsMigrateOnly(string[] args) => throw new NotImplementedException();
+    public static bool IsMigrateOnly(string[] args)
+    {
+        ArgumentNullException.ThrowIfNull(args);
+        foreach (string arg in args)
+        {
+            if (string.Equals(arg, MigrateFlag, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
