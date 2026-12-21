@@ -1,0 +1,26 @@
+# Reverse proxy and automatic Let's Encrypt HTTPS configuration for CityBuilder.Api (M1-13).
+# Routes production and staging hostnames to their isolated API containers and sets strict transport security headers.
+
+{
+	email {$ACME_EMAIL}
+}
+
+{$PROD_DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+	reverse_proxy api-prod:8080
+}
+
+{$STAGING_DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+	reverse_proxy api-staging:8080
+}

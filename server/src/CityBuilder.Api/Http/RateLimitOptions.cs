@@ -62,6 +62,9 @@ public sealed class RateLimitOptions
 
     /// <summary><c>RateLimits:Account</c>: authenticated account management endpoints per player. Default 10 per minute.</summary>
     public RateRule Account { get; set; } = new(10, 60);
+
+    /// <summary><c>RateLimits:ClientErrors</c>: client diagnostic error reports per player. Default 5 per minute.</summary>
+    public RateRule ClientErrors { get; set; } = new(5, 60);
 }
 
 /// <summary>The two limits of the command endpoints; a command must pass both.</summary>

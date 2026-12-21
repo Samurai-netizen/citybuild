@@ -115,6 +115,13 @@ public sealed partial class PersistenceModelTests
             ("outcome", "text", true), ("value", "bigint", true), ("city_clock", "bigint", false),
             ("created_at", "timestamp with time zone", false),
         ],
+        ["client_error_reports"] =
+        [
+            ("id", "bigint", false), ("client_version", "character varying(32)", false), ("platform", "character varying(32)", false),
+            ("error_type", "character varying(128)", false), ("message", "character varying(512)", false),
+            ("stack_trace", "character varying(2048)", true), ("context", "character varying(256)", true),
+            ("received_at", "timestamp with time zone", false),
+        ],
     };
 
     /// <summary>The names of the tables in 06, for the theories.</summary>
@@ -186,6 +193,7 @@ public sealed partial class PersistenceModelTests
     [InlineData("command_receipts", "player_id,request_id")]
     [InlineData("ledger_entries", "id")]
     [InlineData("player_events", "id")]
+    [InlineData("client_error_reports", "id")]
     [InlineData("refresh_tokens", "id")]
     public void PrimaryKey_EachTable_IsTheKeyOfTheDataModel(string tableName, string keyColumns)
     {
@@ -221,6 +229,7 @@ public sealed partial class PersistenceModelTests
     {
         Assert.Equal(
             [
+                ("client_error_reports", "ix_client_error_reports_received_at", "received_at"),
                 ("ledger_entries", "ix_ledger_entries_city_id_created_at", "city_id,created_at"),
                 ("player_events", "ix_player_events_event_type_detail", "event_type,detail"),
                 ("player_events", "ix_player_events_player_id_created_at", "player_id,created_at"),
@@ -348,15 +357,22 @@ public sealed partial class PersistenceModelTests
     [Fact]
     public void ValueGeneration_Model_OnlyTheLedgerAndEventIdsAreIdentities()
     {
+        IEntityType clientErrors = Model().FindEntityType(typeof(ClientErrorReportRow))!;
         IEntityType ledger = Model().FindEntityType(typeof(LedgerEntryRow))!;
         IEntityType events = Model().FindEntityType(typeof(PlayerEventRow))!;
 
+        Assert.Equal(NpgsqlValueGenerationStrategy.IdentityByDefaultColumn,
+            clientErrors.FindProperty(nameof(ClientErrorReportRow.Id))!.GetValueGenerationStrategy());
         Assert.Equal(NpgsqlValueGenerationStrategy.IdentityByDefaultColumn,
             ledger.FindProperty(nameof(LedgerEntryRow.Id))!.GetValueGenerationStrategy());
         Assert.Equal(NpgsqlValueGenerationStrategy.IdentityByDefaultColumn,
             events.FindProperty(nameof(PlayerEventRow.Id))!.GetValueGenerationStrategy());
         Assert.Equal(
-            [(nameof(LedgerEntryRow), nameof(LedgerEntryRow.Id)), (nameof(PlayerEventRow), nameof(PlayerEventRow.Id))],
+            [
+                (nameof(ClientErrorReportRow), nameof(ClientErrorReportRow.Id)),
+                (nameof(LedgerEntryRow), nameof(LedgerEntryRow.Id)),
+                (nameof(PlayerEventRow), nameof(PlayerEventRow.Id)),
+            ],
             Model().GetEntityTypes().SelectMany(e => e.GetProperties().Where(p => p.ValueGenerated != ValueGenerated.Never)
                 .Select(p => (e.ClrType.Name, p.Name))).OrderBy(p => p.Item1, StringComparer.Ordinal));
     }

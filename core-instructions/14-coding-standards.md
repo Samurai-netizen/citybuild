@@ -83,6 +83,7 @@ Unity: `com.unity.nuget.newtonsoft-json`, `com.unity.inputsystem`, `com.unity.te
 `com.unity.modules.unitywebrequest` and `com.unity.modules.audio` (M1-08, decision 056). A package that arrives without anyone asking for it (a new project, the Hub, the Editor, Package Manager) is not approved by that (decision 025).
 Handbook site (`website/`, Node.js 20 or newer): `@docusaurus/core`, `@docusaurus/preset-classic`, `@docusaurus/theme-mermaid`, `prism-react-renderer`,
 `react`, `react-dom`, `@easyops-cn/docusaurus-search-local` (CR-0002), each pinned exactly in `website/package.json` and locked by `package-lock.json`.
+Hosting & operations (`Dockerfile`, `deploy/`): official .NET 10 SDK/ASP.NET container images (`mcr.microsoft.com/dotnet/sdk:10.0`, `mcr.microsoft.com/dotnet/aspnet:10.0`), `postgres:18.6`, and `caddy:2-alpine` for automatic Let's Encrypt HTTPS (M1-13, owner G-Dependency approval 2026-12-21, decision 059).
 
 ## Formatting and analysis (enforced)
 `.editorconfig` at the repo root plus `dotnet format --verify-no-changes` in CI. `TreatWarningsAsErrors` in `src/`.

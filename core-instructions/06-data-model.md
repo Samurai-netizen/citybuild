@@ -105,7 +105,9 @@ labor, city totals, a building's project.
 - A row that breaks these rules or the engine's fails the load; a broken city is never settled and saved over.
 
 A column without `null` in the table is `NOT NULL`; `ledger_entries.ref_type` and `ref_id` are nullable too (a `STARTING_GRANT` has no
-reference). `players.id` and `cities.id` are set by the application; `ledger_entries.id` and `player_events.id` are the only identities.
+reference). `players.id` and `cities.id` are set by the application; `ledger_entries.id`, `player_events.id` and `client_error_reports.id` are identities.
+
+**Operations diagnostics (`client_error_reports`, M1-13):** standalone table (`id`, `client_version`, `platform`, `error_type`, `message`, `stack_trace`, `context`, `received_at`, indexed on `received_at`) storing bounded client error reports from `POST /api/v1/client-errors` with **no** foreign key to `players` and zero personal data; pruned after 30 days (`scripts/ops/prune-client-errors.sql`).
 
 **Foreign keys:** `cities.player_id` → `players`; `city_buildings`, `city_research`, `city_research_needs`, `city_roads`, `city_trips`,
 `city_goals`, `city_chronicle_counters`, `city_decorations`, `city_placed_decorations` and `city_orders` →

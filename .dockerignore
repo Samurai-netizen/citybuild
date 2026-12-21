@@ -1,0 +1,22 @@
+# Docker build context exclusions for CityBuilder.Api (M1-13): keeps Unity client, art, docs, website, and local build outputs out of the image context.
+.git
+.github
+.githooks
+.claude
+.agents
+.test-logs
+.env
+art/
+artifacts/
+client/
+core-instructions/
+deploy/
+docs/
+scripts/
+server-panel/
+tools/
+website/
+server/tests/
+**/bin/
+**/obj/
+**/.DS_Store

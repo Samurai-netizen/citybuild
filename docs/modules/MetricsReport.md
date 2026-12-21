@@ -62,4 +62,6 @@ A new checkpoint is a line in `server/analytics/checkpoints.json`, no code.
 ## Known limitations
 - Everything is loaded and computed in memory: fine for M0 to M2 sizes.
 
-Last updated: CR-0009-T2
+- `TutorialSummary.cs`, `CheckpointFile.cs`, `HtmlReport.cs`, `CommandLine.cs` (M1-13): `CheckpointFile` now accepts Chronicle goal ids alongside building, research, and item ids; added `server/analytics/era1-checkpoints.json` with the Era I `"Chapter 1 tutorial"` funnel; added `TutorialSummary` (registered players, per-goal Chapter 1 counts, full Chapter 1 claims, aggregate Day 1/3/7 retention, and stalls by refusal reason) rendered in `HtmlReport` when Era I chapters are loaded.
+
+Last updated: M1-13
