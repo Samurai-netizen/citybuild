@@ -92,10 +92,12 @@ public static class CommandLine
             return Success;
         }
 
+        CityBuilder.Simulation.Content.GameContent content;
         CheckpointFile checkpoints;
         try
         {
-            checkpoints = CheckpointFile.Load(settings.CheckpointsPath, ContentFileLoader.Load(settings.ContentPath));
+            content = ContentFileLoader.Load(settings.ContentPath);
+            checkpoints = CheckpointFile.Load(settings.CheckpointsPath, content);
         }
         catch (Exception exception) when (exception is CheckpointFileException or ContentLoadException)
         {
@@ -133,8 +135,11 @@ public static class CommandLine
             }
         }
 
+        TutorialSummaryReport? tutorialSummary = content.Chapters.Count > 0
+            ? TutorialSummary.Build(context, content)
+            : null;
         string page = HtmlReport.Render(
-            context, checkpoints, new ReportSettings(settings.From, settings.To, settings.Exclude.Count, clock), player);
+            context, checkpoints, new ReportSettings(settings.From, settings.To, settings.Exclude.Count, clock), player, tutorialSummary);
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(settings.OutPath)!);

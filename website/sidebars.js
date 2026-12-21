@@ -65,6 +65,7 @@ const handbook = [
     spec('07'),
     folder('Security reports', 'docs/security'),
     folder('API operations', 'docs/api'),
+    folder('Operations', 'docs/operations'),
     page('server/README.md', 'server/ folder'),
   ]),
   chapter('Client', [

@@ -14,6 +14,7 @@ using CityBuilder.Application.Audit;
 using CityBuilder.Application.Cities;
 using CityBuilder.Application.Commands;
 using CityBuilder.Application.Content;
+using CityBuilder.Application.Operations;
 using CityBuilder.Application.Players;
 using CityBuilder.Infrastructure.Content;
 using CityBuilder.Infrastructure.Persistence;
@@ -113,6 +114,7 @@ builder.Services.AddScoped<IssueRecoveryCode>();
 builder.Services.AddScoped<RecoverAccount>();
 builder.Services.AddScoped<DeleteAccount>();
 builder.Services.AddScoped<PurgeDeletedAccounts>();
+builder.Services.AddScoped<RecordClientError>();
 
 // The ledger audit (M0-64) has no endpoint: the integration tests resolve it in a scope of their own and run it.
 builder.Services.AddScoped<LedgerAuditor>();
@@ -200,5 +202,6 @@ api.MapAccountEndpoints();
 api.MapContent();
 api.MapCity();
 api.MapCommands();
+api.MapClientErrors();
 
 app.Run();

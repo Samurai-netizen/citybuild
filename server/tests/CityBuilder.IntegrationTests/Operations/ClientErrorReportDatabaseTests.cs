@@ -4,7 +4,6 @@ using System.Text;
 using System.Text.Json;
 using CityBuilder.Infrastructure.Persistence;
 using CityBuilder.IntegrationTests.Postgres;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 

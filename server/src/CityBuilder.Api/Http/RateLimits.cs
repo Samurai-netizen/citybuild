@@ -83,6 +83,7 @@ public static class RateLimits
         ("RefreshPerDevice", all => all.RefreshPerDevice),
         ("Recover", all => all.Recover),
         ("Account", all => all.Account),
+        ("ClientErrors", all => all.ClientErrors),
     ];
 
     /// <summary>Whether a limit and its window are in range.</summary>
@@ -104,7 +105,8 @@ public static class RateLimits
             LimiterFor(RateLimitClass.GuestAuth, limits.GuestAuth, AddressKey),
             LimiterFor(RateLimitClass.Refresh, limits.Refresh, AddressKey),
             LimiterFor(RateLimitClass.Recover, limits.Recover, AddressKey),
-            LimiterFor(RateLimitClass.Account, limits.Account, PlayerKey));
+            LimiterFor(RateLimitClass.Account, limits.Account, PlayerKey),
+            LimiterFor(RateLimitClass.ClientErrors, limits.ClientErrors, PlayerKey));
 
     /// <summary>A limiter that counts the requests of one class, each partition (player or address) in its own fixed window.</summary>
     /// <param name="limitClass">The class it applies to.</param>

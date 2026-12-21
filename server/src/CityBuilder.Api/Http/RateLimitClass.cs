@@ -26,6 +26,9 @@ public enum RateLimitClass
 
     /// <summary>Authenticated account endpoints (<c>/account/recovery-code</c>, <c>/account/delete</c>): per player.</summary>
     Account,
+
+    /// <summary>Client diagnostic error reports (<c>POST /api/v1/client-errors</c>): per player (M1-13).</summary>
+    ClientErrors,
 }
 
 /// <summary>

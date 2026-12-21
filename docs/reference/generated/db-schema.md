@@ -26,6 +26,7 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | `city_route_actions` | 9 | `city_id`, `station_id`, `slot`, `stop_index`, `action_index` | `city_buildings` |
 | `city_stores` | 4 | `city_id`, `building_id`, `item_id` | `city_buildings` |
 | `city_trips` | 10 | `city_id`, `trip_id` | `cities` |
+| `client_error_reports` | 8 | `id` | — |
 | `command_receipts` | 6 | `player_id`, `request_id` | `players` |
 | `ledger_entries` | 9 | `id` | — |
 | `player_events` | 8 | `id` | `players` |
@@ -398,6 +399,24 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | `ck_city_trips_quantity` | check | `(leg = 'ToTarget' and quantity > 0) or (leg = 'ToSource' and ((quantity = 0 and remaining > 0) or (quantity > 0 and remaining = 0))) or (leg = 'Waiting' and quantity > 0 and remaining = 0) or (leg = 'BlockedAtSource' and quantity = 0 and remaining > 0) or (leg = 'BlockedAtTarget' and ((quantity = 0 and remaining > 0) or (quantity > 0 and remaining = 0)))` |
 | `ck_city_trips_remaining` | check | `remaining >= 0` |
 
+## client_error_reports
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| `id` | `bigint` | no | — |
+| `client_version` | `character varying(32)` | no | — |
+| `context` | `character varying(256)` | yes | — |
+| `error_type` | `character varying(128)` | no | — |
+| `message` | `character varying(512)` | no | — |
+| `platform` | `character varying(32)` | no | — |
+| `received_at` | `timestamp with time zone` | no | — |
+| `stack_trace` | `character varying(2048)` | yes | — |
+
+| Constraint or index | Kind | Definition |
+|---|---|---|
+| `pk_client_error_reports` | primary key | `id` |
+| `ix_client_error_reports_received_at` | index | `received_at` |
+
 ## command_receipts
 
 | Column | Type | Null | Default |
@@ -520,3 +539,4 @@ In the order they apply (`server/src/CityBuilder.Infrastructure/Persistence/Migr
 | 16 | `20261207234125_AddTownManagement` |
 | 17 | `20261220221125_AddGuestAuthAndRefreshTokens` |
 | 18 | `20261220222242_AddRecoveryAndDeletion` |
+| 19 | `20261221002051_AddClientErrorReports` |

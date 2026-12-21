@@ -81,7 +81,7 @@ public sealed class OperationsFunnelDatabaseTests(PostgresServer server) : Postg
 
         // Checkpoint file loads against Era I content and includes the Chapter 1 tutorial funnel
         CheckpointFile checkpointFile = CheckpointFile.Load(
-            Path.Combine(repoRoot, "server", "analytics", "checkpoints.json"), content);
+            Path.Combine(repoRoot, "server", "analytics", "era1-checkpoints.json"), content);
         IReadOnlyList<FunnelTable> funnels = Funnels.Build(context, checkpointFile);
         FunnelTable tutorialFunnel = Assert.Single(funnels, funnel => funnel.Name == "Chapter 1 tutorial");
         Assert.Equal(5, tutorialFunnel.Steps[0].Reached);

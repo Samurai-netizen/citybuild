@@ -5,11 +5,11 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** M1-13 — Hosting and operations (`task/M1-13-hosting-and-operations`, log `docs/build-log/2026/2026-12-20-04-M1-13.md`)
-- **Part / step:** Part C (Seeing it) — writing tests first
-- **Last completed:** Part B (Image & deploy: `Dockerfile`, `--migrate`, dump fixture test, `deploy/` + Caddy, `scripts/ops/deploy.sh`, `docs/operations/vps-setup.md`; tests green).
-- **Next step:** Part C red tests: fixture-DB funnel/retention/stalls verification (`MetricsReport`) and `POST /api/v1/client-errors` (bounded, rate-limited, no PII); then implementation, Telegram uptime check, backup/restore drill, and `docs/operations/` runbook.
+- **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
+- **Task:** none
+- **Part / step:** —
+- **Last completed:** M1-13 — Hosting and operations, in review on `task/M1-13-hosting-and-operations`. See `docs/build-log/2026/2026-12-20-04-M1-13.md`.
+- **Next step:** After M1-13 PR merges, mark M1-13 Done and complete manual VPS/DNS setup (`docs/operations/vps-setup.md`). Next milestone task: M1-14 — Android release build and performance.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`.
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
