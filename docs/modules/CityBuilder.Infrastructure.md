@@ -144,5 +144,6 @@ a ledger row planted by hand, with a `DEV_ADJUST` reason, found).
   happen in M0. The market's lock ordering (M2, `06`) revisits it.
 
 - `Persistence/` (M1-12): `RefreshTokenRow`, `RefreshTokenConfiguration`, `RefreshTokenRepository` (`FOR UPDATE` rotation and family revocation), `PlayerDataExportRepository`, updated `PlayerRow`/`PlayerConfiguration` (guest secret hash, recovery code lookup/hash/salt, deletion timestamps), `LedgerEntryConfiguration` (detached FK so purged towns leave `ledger_entries` auditable), and migrations `AddGuestAuthAndRefreshTokens` and `AddRecoveryAndDeletion`.
+- `Persistence/` (M1-13): `ClientErrorReportRow`, `ClientErrorReportConfiguration` (`client_error_reports`, indexed on `received_at`, zero player/personal-data columns), `ClientErrorReportRepository`, and migration `AddClientErrorReports`.
 
-Last updated: M1-12
+Last updated: M1-13

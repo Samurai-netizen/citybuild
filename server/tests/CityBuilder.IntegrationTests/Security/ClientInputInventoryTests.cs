@@ -35,6 +35,7 @@ public sealed class ClientInputInventoryTests(ApiFactory factory) : IClassFixtur
             ["POST /api/v1/auth/recover"] = ["Body:recoveryCode", "Body:newInstallSecret"],
             ["POST /api/v1/account/recovery-code"] = [],
             ["POST /api/v1/account/delete"] = ["Body:confirm"],
+            ["POST /api/v1/client-errors"] = ["Body:clientVersion", "Body:platform", "Body:errorType", "Body:message", "Body:stackTrace", "Body:context"],
             ["GET /api/v1/city"] = [],
             ["GET /api/v1/content"] = [],
             ["POST /api/v1/commands/place-building"] = ["Body:requestId", "Body:buildingTypeId", "Body:x", "Body:y"],
@@ -90,7 +91,7 @@ public sealed class ClientInputInventoryTests(ApiFactory factory) : IClassFixtur
             .Where(path => path.StartsWith("/api/v1/", StringComparison.Ordinal))
             .Order(StringComparer.Ordinal)];
 
-        Assert.Equal(29, routed.Length);
+        Assert.Equal(30, routed.Length);
         Assert.Equal(routed, described);
     }
 

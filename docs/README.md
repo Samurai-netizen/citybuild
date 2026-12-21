@@ -25,6 +25,7 @@ in chapters, with every backticked path and spec number as a link (`website/READ
 | see what players did and where the ones who left stop (player metrics) | [how-to/add-checkpoint.md](how-to/add-checkpoint.md), [modules/MetricsReport.md](modules/MetricsReport.md), `server-panel/README.md` |
 | look up API, errors, content, config, schema | [reference/](reference/README.md) |
 | find a request in the logs, or what a log line means | [api/](api/README.md) |
+| deploy, roll back, back up/restore, rotate secrets, or set up the hosted VPS and Telegram alerts | [operations/](operations/README.md) |
 | try the API by hand, request by request | `docs/api/smoke.http` |
 | work on this repo as an AI coder | `AGENTS.md` (entry point), `core-instructions/16-session-protocol.md` |
 | work on this repo as a person | `CONTRIBUTING.md` |
@@ -47,6 +48,7 @@ in chapters, with every backticked path and spec number as a link (`website/READ
 | `how-to/` | Worked guides for common changes | AI, kept current |
 | `reference/` | Generated reference: content, endpoints, errors, configuration, DB schema, project map | `tools/DocTools` |
 | `api/` | Running the API: logs and correlation (`traceId` vs `requestId`, every event id), requests to try by hand (`smoke.http`) | AI, kept current |
+| `operations/` | Hosting runbook (deploy, roll back, backups & restore, secret rotation, Telegram uptime alerts), VPS setup checklist, restore drill log (M1-13) | AI, kept current |
 | `testing/` | How to run the test suites (integration tests need Docker), test checklists, the coverage matrix of invariants, error codes and threats | AI, kept current |
 | `balance/` | Balance reports: simulator runs against the economy goals, proposed number changes (`balance/README.md`) | AI, per task |
 | `security/` | Security reports: what the system protects and which tests show it (`security/README.md`) | AI, per task |

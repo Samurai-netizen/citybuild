@@ -2,6 +2,7 @@ using CityBuilder.Application.Audit;
 using CityBuilder.Application.Cities;
 using CityBuilder.Application.Commands;
 using CityBuilder.Application.Metrics;
+using CityBuilder.Application.Operations;
 using CityBuilder.Application.Persistence;
 using CityBuilder.Application.Players;
 using CityBuilder.Infrastructure.Persistence.Repositories;
@@ -40,6 +41,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<IPlayerDataExportRepository, PlayerDataExportRepository>();
         services.AddScoped<ICommandReceiptRepository, CommandReceiptRepository>();
         services.AddScoped<IPlayerEventRepository, PlayerEventRepository>();
+        services.AddScoped<IClientErrorReportRepository, ClientErrorReportRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<ICityTransactionRunner, CityTransactionRunner>();
         services.AddScoped<ILedgerAuditSource, LedgerAuditSource>();

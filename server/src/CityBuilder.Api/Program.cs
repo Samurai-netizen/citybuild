@@ -14,6 +14,7 @@ using CityBuilder.Application.Audit;
 using CityBuilder.Application.Cities;
 using CityBuilder.Application.Commands;
 using CityBuilder.Application.Content;
+using CityBuilder.Application.Operations;
 using CityBuilder.Application.Players;
 using CityBuilder.Infrastructure.Content;
 using CityBuilder.Infrastructure.Persistence;
@@ -113,6 +114,7 @@ builder.Services.AddScoped<IssueRecoveryCode>();
 builder.Services.AddScoped<RecoverAccount>();
 builder.Services.AddScoped<DeleteAccount>();
 builder.Services.AddScoped<PurgeDeletedAccounts>();
+builder.Services.AddScoped<RecordClientError>();
 
 // The ledger audit (M0-64) has no endpoint: the integration tests resolve it in a scope of their own and run it.
 builder.Services.AddScoped<LedgerAuditor>();
@@ -148,6 +150,16 @@ if (timeScale > 1)
 // Check the authentication settings before the server accepts requests, as for the database: a missing or short signing key, or the dev
 // login on outside Development, stops the start here.
 AuthOptions auth = app.Services.GetRequiredService<IOptions<AuthOptions>>().Value;
+
+// Explicit one-shot migration mode (`--migrate`, M1-13): applies pending migrations on purpose and exits without starting Kestrel.
+// Startup configuration validation above still runs first so broken environment files fail before touching the database.
+if (StartupMode.IsMigrateOnly(args))
+{
+    IReadOnlyList<string> appliedMigrations = await DatabaseMigrator.MigrateAsync(app.Services, app.Lifetime.ApplicationStopping);
+    string appliedList = appliedMigrations.Count == 0 ? "none" : string.Join(", ", appliedMigrations);
+    DatabaseLog.MigrationsApplied(app.Logger, appliedMigrations.Count, appliedList);
+    return;
+}
 
 // The response headers first, so every answer has them. Then the client version's log scope, so every line of the request has it. Then the
 // exception handler, so it answers whatever the rest of the pipeline throws; the status code pages next, so an empty 404, 405 or
@@ -190,5 +202,6 @@ api.MapAccountEndpoints();
 api.MapContent();
 api.MapCity();
 api.MapCommands();
+api.MapClientErrors();
 
 app.Run();
