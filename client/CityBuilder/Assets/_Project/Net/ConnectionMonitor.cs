@@ -112,7 +112,16 @@ namespace CityBuilder.Client.Net
             Func<bool> isReachable,
             ContentSync? contentSync = null)
         {
-            throw new NotImplementedException();
+            _api = api ?? throw new ArgumentNullException(nameof(api));
+            _guestAuth = guestAuth ?? throw new ArgumentNullException(nameof(guestAuth));
+            _store = store ?? throw new ArgumentNullException(nameof(store));
+            _contentVersion = contentVersion ?? throw new ArgumentNullException(nameof(contentVersion));
+            _displayName = string.Empty;
+            _scheduler = scheduler ?? throw new ArgumentNullException(nameof(scheduler));
+            _isReachable = isReachable ?? throw new ArgumentNullException(nameof(isReachable));
+            _sync = contentSync;
+            _wasReachable = _isReachable();
+            State = ConnectionState.Connected;
         }
 
         /// <summary>Raised after <see cref="State"/> or the code of <see cref="LastError"/> changed.</summary>
@@ -274,11 +283,23 @@ namespace CityBuilder.Client.Net
             if (!answer.IsSuccess && answer.Error!.Code == ApiErrorCodes.AuthenticationRequired)
             {
                 loggedInAgain = true;
-                _auth.Forget();
-                AuthState login = await _auth.LoginAsync(_displayName, cancellationToken);
+                AuthState login;
+                ApiError? loginError;
+                if (_guestAuth != null)
+                {
+                    login = await _guestAuth.EnsureSignedInAsync(cancellationToken);
+                    loginError = _guestAuth.LastError;
+                }
+                else
+                {
+                    _auth!.Forget();
+                    login = await _auth.LoginAsync(_displayName, cancellationToken);
+                    loginError = _auth.LastError;
+                }
+
                 if (login != AuthState.LoggedIn)
                 {
-                    Move(StateFor(_auth.LastError!, true), _auth.LastError);
+                    Move(StateFor(loginError!, true), loginError);
                     return;
                 }
 

@@ -71,8 +71,11 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>The way every view gives the server a command; null until the start has connected.</summary>
         private CommandSender? _commandSender;
 
-        /// <summary>The login service the start flow and the connection monitor share; null until the settings were read.</summary>
+        /// <summary>The development login service (Editor and development builds only); null in release builds.</summary>
         private AuthService? _auth;
+
+        /// <summary>The silent guest auth service used in release builds (M1-12, M1-14); null in development builds.</summary>
+        private GuestAuthService? _guestAuth;
 
         /// <summary>The content the start loaded; the status words and the monitor's content version come from it. Null until connected.</summary>
         private GameContent? _content;
@@ -390,15 +393,11 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                     _commandSender = new CommandSender(_api!, _cityStore, CommandPolicy.Default, _sync);
                     CreateFeedback();
                     BuildContentParts(outcome.Content!, outcome.TimeScale);
-                    _monitor = new ConnectionMonitor(
-                        _api!,
-                        _auth!,
-                        _cityStore,
-                        outcome.Content!.ContentVersion,
-                        _displayName,
-                        new PollScheduler(() => Time.realtimeSinceStartupAsDouble, PollScheduler.DefaultIntervalSeconds),
-                        () => Application.internetReachability != NetworkReachability.NotReachable,
-                        _sync);
+                    var pollScheduler = new PollScheduler(() => Time.realtimeSinceStartupAsDouble, PollScheduler.DefaultIntervalSeconds);
+                    Func<bool> isReachable = () => Application.internetReachability != NetworkReachability.NotReachable;
+                    _monitor = _guestAuth != null
+                        ? new ConnectionMonitor(_api!, _guestAuth, _cityStore, outcome.Content!.ContentVersion, pollScheduler, isReachable, _sync)
+                        : new ConnectionMonitor(_api!, _auth!, _cityStore, outcome.Content!.ContentVersion, _displayName, pollScheduler, isReachable, _sync);
                     CreateConnectionBanner();
                     _monitor.StateChanged += OnConnectionChanged;
                     _commandSender.Completed += OnCommandCompleted;
@@ -1406,12 +1405,18 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 return null;
             }
 
-            // Only the Editor and development players keep the token on the device (M0-38).
             _displayName = settings.DevDisplayName;
             _privacyPolicyUrl = settings.PrivacyPolicyUrl;
             _supportUrl = settings.SupportUrl;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            // Only the Editor and development players use dev-login and keep the dev token on the device (M0-38, M1-14).
             var auth = _auth = new AuthService(api, AccessTokenStores.For(Debug.isDebugBuild));
             return new StartupFlow(auth, new ContentService(api), api, _displayName, _cityStore);
+#else
+            // Release builds never contain dev-login: they authenticate via silent guest credentials (M1-12, M1-14).
+            var guestAuth = _guestAuth = new GuestAuthService(api, new LocalFileGuestCredentialStore());
+            return new StartupFlow(guestAuth, new ContentService(api), api, _cityStore);
+#endif
         }
 
         /// <summary>Attaches click-audio listeners to every active UI document root (M1-08 part A).</summary>

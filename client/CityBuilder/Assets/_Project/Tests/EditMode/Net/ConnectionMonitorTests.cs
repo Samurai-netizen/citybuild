@@ -549,7 +549,7 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             var monitor = new ConnectionMonitor(api, guestAuth, _store, "mvp-2", _scheduler, () => true);
 
             const string authError = "{\"type\":\"urn:citybuilder:error:authentication-required\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"expired\",\"code\":\"AUTHENTICATION_REQUIRED\"}";
-            const string refreshAnswer = "{\"accessToken\":\"guest-fresh\",\"expiresAtUtc\":\"2026-12-21T12:00:00+00:00\",\"refreshToken\":\"refresh-token-2\",\"playerId\":\"00000000-0000-0000-0000-000000000001\"}";
+            const string refreshAnswer = "{\"accessToken\":\"guest-fresh\",\"expiresAtUtc\":\"2026-12-21T12:00:00+00:00\",\"refreshToken\":\"refresh-token-2\",\"refreshExpiresAtUtc\":\"2027-01-20T12:00:00+00:00\"}";
             _transport.Answer(401, authError).Answer(200, refreshAnswer).Answer(200, Fixtures.Read("snapshot-city-producing.json"));
 
             await monitor.PollAsync(CancellationToken.None);
