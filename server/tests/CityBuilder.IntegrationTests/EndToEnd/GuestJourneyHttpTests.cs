@@ -82,7 +82,11 @@ public sealed class GuestJourneyHttpTests(PostgresServer server) : PostgresTest(
     /// <param name="factory">The host with a controllable clock.</param>
     /// <returns>A configured test host.</returns>
     private static WebApplicationFactory<Program> Host(PostgresApiFactory factory) =>
-        factory.WithWebHostBuilder(builder => builder.UseSetting("Content:FilePath", GuestJourneyTests.ContentPath));
+        // Ten minutes of game time pass per turn, but both guest limiters count wall time.
+        factory.WithWebHostBuilder(builder => builder
+            .UseSetting("Content:FilePath", GuestJourneyTests.ContentPath)
+            .UseSetting("RateLimits:GuestAuth:Limit", "2000")
+            .UseSetting("RateLimits:GuestAuthPerDevice:Limit", "2000"));
 
     /// <summary>Plays only accepted turns, leaving the server idle between visits.</summary>
     /// <param name="host">The first API host.</param>

@@ -10,6 +10,7 @@ public sealed class GuestJourneyTests
     internal static string ContentPath => Path.Combine(AppContext.BaseDirectory, "Fixtures", "content-charter-era1-8.json");
 
     /// <summary>A guest can cancel and restart research, trade and finish every chapter within ten days.</summary>
+    /// <param name="seed">A repeatable order sequence.</param>
     [Theory]
     [InlineData(0)]
     [InlineData(123456789)]
@@ -20,6 +21,8 @@ public sealed class GuestJourneyTests
         string[] commands = [.. steps.SelectMany(step => step.Acts).Select(act => EraOneLoop.Request(act, Guid.Empty).Command)];
         Assert.True(end.Clock <= 864000, $"Finished at {end.Clock} seconds");
         Assert.Equal(6, end.Chronicle.OpenChapter);
+        Assert.True(end.Chronicle.Goals.Count == ContentFileLoader.Load(ContentPath).Chapters.Sum(chapter => chapter.Goals.Count),
+            $"goals {end.Chronicle.Goals.Count}, orders {end.Chronicle.OrdersFulfilled}, caravans {end.Chronicle.CaravansFulfilled}, purse {end.Purse}");
         Assert.Contains(CharterPlayer.Charter, end.CompletedResearch);
         Assert.Contains("cancel-research", commands);
         Assert.Contains("move-building", commands);

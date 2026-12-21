@@ -301,7 +301,11 @@ internal sealed record LookAct : LoopAct;
 internal sealed record RefusedAct(LoopAct Act, string Code) : LoopAct;
 
 /// <summary>Moves the finished courier station before retiring it.</summary>
+/// <param name="BuildingId">The station to move.</param>
+/// <param name="X">The destination column.</param>
+/// <param name="Y">The destination row.</param>
 internal sealed record MoveAct(int BuildingId, int X, int Y) : LoopAct;
 
 /// <summary>Cancels a running node before restarting it.</summary>
+/// <param name="ResearchId">The node to cancel.</param>
 internal sealed record CancelAct(string ResearchId) : LoopAct;

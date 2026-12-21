@@ -120,6 +120,10 @@ flowchart LR
   Station for chapter 2's route and demolishes it, upgrades, lays roads, fulfils cards and caravans, sends stale cards away), until the
   epilogue opens. Its cards depend on the order seed, so `CharterPlayer.PlayFor(seed, origin)` plays it for a city: `CharterHttpTests`
   plays the stored city's seed and claims every reward once; `CharterPlayerScriptTests` checks seed 0 and four other seeds on the engine.
+- The ten-day guest journey (M1-16) uses frozen `Fixtures/content-charter-era1-8.json`. Run
+  `bash scripts/dev/test.sh int GuestJourneyTests` for three order seeds and `bash scripts/dev/test.sh int-db GuestJourneyHttpTests`
+  for a new guest on PostgreSQL. The guest cancels and restarts research, trades, moves and demolishes the courier station, reaches
+  the Charter and returns after a host restart. The test compares snapshots and stored state, checks each reward and receipt and audits the ledger.
 - The map (M1-03): the charter player bridges the river and farms the east bank; `EndToEnd/CharterBudgetTests` replays its first 7 days,
   in which every expansion (`land_survey`, `open_fields`, `bridge_building`) completes, and holds every advance to the CI limit of `04` §12.
   OD-13 refusals before the lock (a tile past the map, a building where its type can never stand, a road on forest or rock) are in
