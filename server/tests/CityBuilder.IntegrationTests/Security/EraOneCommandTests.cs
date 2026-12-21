@@ -7,6 +7,7 @@ using static CityBuilder.IntegrationTests.Commands.DatabaseCommands;
 using static CityBuilder.IntegrationTests.Commands.HandBuiltCities;
 using static CityBuilder.IntegrationTests.Concurrency.SoundCity;
 using static CityBuilder.IntegrationTests.Persistence.DatabaseCities;
+using static CityBuilder.IntegrationTests.Persistence.DatabaseLocks;
 
 namespace CityBuilder.IntegrationTests.Security;
 
@@ -46,9 +47,15 @@ public sealed class EraOneCommandTests(PostgresServer server) : PostgresTest(ser
         }
 
         Assert.Equal(before, await StoredAsync(Factory, Database, owner, city));
-        ApiResponse first = await SendAsync(owner, command, id, fields);
+        long previous = (await LoadAsync(Factory, owner)).StateVersion;
+        await using var host = WithLockTimeout(Factory, 30_000);
+        // Both HTTP requests must be waiting on the same row before either can write the receipt.
+        Task<ApiResponse> Submit() => ApiClient.PostAsync(host, "/api/v1/commands/" + command, owner, $$"""{"requestId":"{{id}}",{{fields}}}""");
+        var (first, duplicate) = await RaceAsync(Database, host, owner, Submit, Submit);
         Assert.Equal(HttpStatusCode.OK, first.Status);
+        Assert.Equal((HttpStatusCode.OK, first.Body), (duplicate.Status, duplicate.Body));
         long version = (await LoadAsync(Factory, owner)).StateVersion;
+        Assert.Equal(previous + 1, version);
         ApiResponse newer = await SendAsync(owner, "rename-city", Guid.NewGuid(), "\"name\":\"Oakford\"");
         Assert.Equal(HttpStatusCode.OK, newer.Status);
         Assert.True((await LoadAsync(Factory, owner)).StateVersion > version);
@@ -57,6 +64,9 @@ public sealed class EraOneCommandTests(PostgresServer server) : PostgresTest(ser
         ApiResponse replay = await SendAsync(owner, command, id, fields);
         Assert.Equal((HttpStatusCode.OK, first.Body), (replay.Status, replay.Body));
 
+        ApiResponse conflict = await SendAsync(owner, "rename-city", id, "\"name\":\"Elmford\"");
+        Assert.Equal(HttpStatusCode.Conflict, conflict.Status);
+        Assert.Equal("IDEMPOTENCY_CONFLICT", (string?)conflict.Json()["code"]);
         ApiResponse foreign = await SendAsync(other, command, id, fields);
         if (otherCode is null)
         {

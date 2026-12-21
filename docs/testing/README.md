@@ -120,6 +120,10 @@ flowchart LR
   Station for chapter 2's route and demolishes it, upgrades, lays roads, fulfils cards and caravans, sends stale cards away), until the
   epilogue opens. Its cards depend on the order seed, so `CharterPlayer.PlayFor(seed, origin)` plays it for a city: `CharterHttpTests`
   plays the stored city's seed and claims every reward once; `CharterPlayerScriptTests` checks seed 0 and four other seeds on the engine.
+- Run `bash scripts/dev/test.sh int-db EraOneCommandTests` for M1 command retries, invalid inputs and player isolation.
+  Run `bash scripts/dev/test.sh int-db EraOneRaceTests` for fulfil versus dismiss, moving a warehouse at delivery and pending deletion.
+  `DatabaseLocks.RaceAsync` waits for PostgreSQL to report both city requests blocked. Account deletion takes no city lock,
+  so that case waits for the deletion response before releasing the blocked command. The existing claim race is in `ClaimGoalRewardDatabaseTests`.
 - The ten-day guest journey (M1-16) uses frozen `Fixtures/content-charter-era1-8.json`. Run
   `bash scripts/dev/test.sh int GuestJourneyTests` for three order seeds and `bash scripts/dev/test.sh int-db GuestJourneyHttpTests`
   for a new guest on PostgreSQL. The guest cancels and restarts research, trades, moves and demolishes the courier station, reaches
