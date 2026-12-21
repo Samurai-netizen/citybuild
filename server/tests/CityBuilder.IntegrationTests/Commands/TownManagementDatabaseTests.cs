@@ -26,6 +26,23 @@ public sealed class TownManagementDatabaseTests(PostgresServer server) : Postgre
     /// <summary>The coins in the purse before a command.</summary>
     private const long _purse = 100;
 
+    /// <summary>Valid player text survives binding, the database write and a fresh city read unchanged.</summary>
+    /// <param name="name">A name containing Cyrillic, a space, hyphens or an apostrophe.</param>
+    [Theory]
+    [InlineData("Новый Город")]
+    [InlineData("Ростов-на-Дону")]
+    [InlineData("O'Brien")]
+    public async Task Post_RenameCity_RoundTripsPlayerText(string name)
+    {
+        (Guid player, Guid city) = await StoreAuditedCityAsync(Factory, Database, _purse, House(1));
+
+        ApiResponse response = await PostAsync(player, "rename-city", $"\"name\":{System.Text.Json.JsonSerializer.Serialize(name)}");
+
+        Assert.Equal(HttpStatusCode.OK, response.Status);
+        Assert.Equal(name, (await CityRowAsync(city)).TownName);
+        Assert.Equal(name, (string?)(await ApiClient.GetAsync(Factory, "/api/v1/city", player)).Json()["city"]!["townName"]);
+    }
+
     /// <summary>
     /// Renaming stores the name in <c>cities.town_name</c> and marks the town named, so the Chronicle's <c>c1_name_town</c> completes; no
     /// ledger row; one receipt; a later <c>GET /city</c> shows the name.
