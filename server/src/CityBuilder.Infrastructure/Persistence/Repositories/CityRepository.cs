@@ -39,17 +39,17 @@ public sealed class CityRepository(CityBuilderDbContext db, TimeProvider timePro
             throw new InvalidOperationException("This request has already loaded a city: a request locks only the acting player's city, once.");
         }
 
-        CityRow city = await LockAsync(playerId, cancellationToken) ?? throw new CityNotFoundException($"Player {playerId} has no city.");
+        CityRow city = await LockAsync(playerId, cancellationToken) ?? throw new CityNotFoundException($"Player {playerId} has no accessible city.");
         return CityMapping.ToAggregate(await CityRowsLoader.LoadAsync(_db, city, tracked: true, cancellationToken));
     }
 
     /// <summary>
     /// Locks the player's city row (<c>SELECT … FOR UPDATE</c>), waiting at most the transaction's lock timeout, and loads it tracked. The
-    /// rows of the city's other tables need no lock of their own: every write to them holds this one.
+    /// active account is then held for share until commit, so deletion cannot commit during city work.
     /// </summary>
     /// <param name="playerId">The acting player.</param>
     /// <param name="cancellationToken">Cancels the wait and the load.</param>
-    /// <returns>The city row, or <see langword="null"/> when the player has no city.</returns>
+    /// <returns>The city row, or <see langword="null"/> for a missing city or inactive account.</returns>
     /// <exception cref="ConcurrencyConflictException">The lock wasn't granted within the lock timeout.</exception>
     private async Task<CityRow?> LockAsync(Guid playerId, CancellationToken cancellationToken)
     {
@@ -59,12 +59,22 @@ public sealed class CityRepository(CityBuilderDbContext db, TimeProvider timePro
             List<CityRow> rows = await _db.Cities
                 .FromSql($"SELECT * FROM cities WHERE player_id = {playerId} FOR UPDATE")
                 .ToListAsync(cancellationToken);
-            return rows.SingleOrDefault();
+            if (rows.SingleOrDefault() is not { } city)
+            {
+                return null;
+            }
+
+            // A separate READ COMMITTED statement sees deletion even if we waited for the city.
+            // FOR SHARE conflicts with the deletion update and closes the gap between check and commit.
+            List<Guid> active = await _db.Database.SqlQuery<Guid>(
+                $"SELECT id FROM players WHERE id = {playerId} AND deletion_requested_at IS NULL AND deleted_at IS NULL FOR SHARE")
+                .ToListAsync(cancellationToken);
+            return active.Count == 1 ? city : null;
         }
         catch (Exception exception) when (PostgresErrors.IsLockTimeout(exception))
         {
             throw new ConcurrencyConflictException(
-                $"The city of player {playerId} stayed locked by another request for longer than the lock timeout.", exception);
+                $"The city or account of player {playerId} stayed locked by another request for longer than the lock timeout.", exception);
         }
     }
 
