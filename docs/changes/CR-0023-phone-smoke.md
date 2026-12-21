@@ -28,6 +28,13 @@ and preserve portrait layouts for later.
   separators in either dialog and before the server locks or writes the city. Preserve existing stored names.
 - [ ] Android starts and resumes in landscape and stays there when turned upright. Either horizontal side works.
 
+### HUD extension (approved 2026-12-22)
+- [ ] Hide the tutorial glove and fallback arrow on mobile. Keep desktop guidance and mobile advisor text.
+- [ ] The upper bar reaches the top and both edges. Keep text and controls inside rounded corners and the safe area.
+- [ ] Align Info and Settings with Research. Tighten the spacing in Research and the upcoming event.
+- [ ] Centre stock and hourly rates on one line, with larger goods icons. Stack large values with closer rows.
+  Show normal, mixed and large value previews.
+
 ## Out of scope
 New art, a schema change, rewriting old names, removing portrait layouts and a general security audit.
 
@@ -57,8 +64,11 @@ New art, a schema change, rewriting old names, removing portrait layouts and a g
 Read first: `05` rename-city, `06` cities, `07` input, `09` city and first run, M1-14 device checklist.
 A. Tests first for stable input, separator validation, PostgreSQL round trips, render materials and landscape.
 Then fix the shared rules, first-run flow and Android presentation together. Verify the acceptance criteria above.
+B. HUD and tutorial hint. Tests first for platform visibility, safe margins, alignment and the amount threshold.
+[MANUAL] Check the three layouts with actual UI Toolkit captures.
 [MANUAL] Repeat on a phone with a new town and Russian keyboard.
 
 ## Owner approval
 - 2026-12-22, “Approve CR-0023 and proceed with Unity 6.3”
 - “Stack on PR #135 and leave the rescue branch untouched”
+- 2026-12-22, “Approve the HUD extension in CR-0023”
