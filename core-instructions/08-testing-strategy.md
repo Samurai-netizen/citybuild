@@ -107,7 +107,7 @@ nothing else (`DatabaseCommands.AssertStoredWithRefusalsAsync`); a shape refusal
 M1-16 adds `Security/EraOneCommandTests` for all nine new city commands. Each accepted request queues twice behind the same
 PostgreSQL lock. Both responses must match and advance the stored version only once. The test then makes a newer write and
 checks the old receipt, a conflicting payload and a second player. `Concurrency/EraOneRaceTests` checks competing operations
-in both queue orders and deletion while a command waits. `ClaimGoalRewardDatabaseTests` covers simultaneous claims.
+in both queue orders and both orders of account deletion versus city access. `ClaimGoalRewardDatabaseTests` covers simultaneous claims.
 
 ## Naming
 `Method_Scenario_ExpectedResult`, e.g. `Advance_SawmillLosesWorkersMidCycle_KeepsProgressAndFreezes`.

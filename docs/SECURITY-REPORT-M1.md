@@ -3,8 +3,20 @@
 **Owner review pending · M1-16 · 2026-12-21**
 
 The server kept a consistent city, receipts and ledger through ten simulated days and the tested races.
-**Deletion leaves a window for writes.** A rename already waiting for the city lock committed after the
-account entered its deletion grace period. Review this behavior before the closed alpha.
+**Account deletion now blocks city access as soon as deletion commits.** A guest token issued before
+deletion can no longer settle the city, submit a command or retrieve a receipt during the grace period.
+
+## How deletion and city writes interact
+
+The original race allowed a queued rename to commit after deletion. The server now locks the city,
+then checks the active player under a shared row lock held through commit. `EraOneRaceTests` forces
+both orders on PostgreSQL.
+
+- **Deletion wins.** A rename waiting on the city returns 401. The original guest token also gets 401 on a
+  city read, a retry of an earlier successful rename and a fresh rename. The retained name, version and clock
+  stay unchanged, the earlier receipt remains the only one, the refresh token is revoked and the audit is clean.
+- **City access wins.** Deletion waits for the admitted transaction to finish. The next city read gets 401.
+  The boundary is the committed deletion, so tapping Delete does not cancel work that already holds the account lock.
 
 ## What the tests show
 
@@ -23,10 +35,8 @@ single-use recovery, limits, logging, client error filtering and production star
 
 ## What remains open
 
-- **Deletion and access tokens.** The deletion race leaves the account pending, its refresh token revoked and one
-  rename receipt. Guest login and recovery check pending status. City commands use the authenticated player and
-  do not recheck that flag at commit. Treat an issued access token as usable until expiry (15 minutes by default).
-  The race tests an already authenticated request. It does not measure new requests with that token after deletion.
+- **Token scope.** The account check covers city transactions. It does not globally invalidate a signed
+  token on unrelated endpoints. Read-only internal audits retain access to the city during the grace period.
 - **Rooted phone.** A tester controlling the device can change the display and prediction, inspect app memory,
   copy credentials and submit valid actions as the guest. Device-bound storage cannot keep a secret from a
   compromised runtime. Refresh reuse detection cannot prevent first use of a stolen credential. Local edits
@@ -43,7 +53,7 @@ single-use recovery, limits, logging, client error filtering and production star
 
 ## Owner review
 
-Decide whether the deletion window is acceptable for alpha and review the
+Review the deletion behavior above and the
 [dependency alerts](https://github.com/Samurai-netizen/citybuild/security/dependabot) against the release.
 Record any required changes separately from these test results.
 

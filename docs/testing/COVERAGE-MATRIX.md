@@ -49,7 +49,7 @@ For the three `NEEDS_*` codes, moves return 422 after reading the building. Plac
 
 | Code | Engine | Over HTTP |
 |---|---|---|
-| `AUTHENTICATION_REQUIRED` | — | `Auth/*`, `UnauthenticatedContractTests`, `ApiAttackDatabaseTests` |
+| `AUTHENTICATION_REQUIRED` | — | `Auth/*`, `UnauthenticatedContractTests`, `ApiAttackDatabaseTests`, `EraOneRaceTests` (pending deletion) |
 | `INVALID_ARGUMENT` | `RoadRulesTests`, `SetRouteTests`, `PauseTests` | every `…ContractTests` (`Security_…Is400BeforeTheCityIsLocked`), `ApiAttackContractTests` |
 | `UNKNOWN_BUILDING_TYPE` | `PlaceBuildingTests` | `PlaceBuildingContractTests`, `PlaceBuildingDatabaseTests` |
 | `BUILDING_LOCKED` | `PlaceBuildingTests`, `ResearchRuleTests` | `PlaceBuildingContractTests`, `PlaceBuildingDatabaseTests` |
@@ -145,7 +145,7 @@ Related threats share a row. See `07` for individual cases and [the M1 report](.
 | Refresh theft or replay | `RefreshSessionTests`, `GuestAuthEndpointTests`, `GuestAuthDatabaseTests` |
 | Registration or refresh spam | `GuestAuthEndpointTests`, `RateLimitTests` |
 | Recovery guessing or reuse | `RecoveryAndDeletionTests`, `GuestAuthEndpointTests`, `RateLimitTests` (limit assignment) |
-| Deletion during a command, revocation and purge | `EraOneRaceTests`, `RecoveryAndDeletionTests`, `GuestAuthEndpointTests` |
+| Deletion before or after city admission, revoked access, denied replay and purge | `EraOneRaceTests`, `RecoveryAndDeletionTests`, `GuestAuthEndpointTests` |
 | Credentials on a lost device | Unity `GuestAuthServiceTests`, `AccountModelTests` cover client flows only. A compromised device is outside the trust boundary. |
 | Client error spam or sensitive fields | `ClientErrorReportDatabaseTests`, `RateLimitTests` |
 | Unsafe production configuration | `ProductionStartupTests`, `ContainerImageTests`, `DatabaseStartupTests` |
