@@ -8,7 +8,7 @@
 - **State:** IN PROGRESS · M1-16 — Cross-system suites and security report · `task/M1-16-cross-system`
 - **Log:** `docs/build-log/2026/2026-12-21-08-M1-16.md` · A guest journey, B command and race tests, C matrix and security report.
 - **Last completed:** M1-15 — Balance for a week of Era I · PR #134 · `docs/build-log/2026/2026-12-21-07-M1-15.md`. Approved P1 in `era1-8`. M1-14 three-phone smoke pending owner run.
-- **Next step:** A. Write the ten-day guest integration test on frozen era1-8. AR-M1-17 already has all five graphics in the delivery package.
+- **Next step:** A complete, last green `90e3076d`. B. Map M1 command tests for replay, isolation, invalid ids and stale versions, then cover the four races in the log. AR-M1-17 already has all five graphics in the delivery package.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md` and hosting provider (M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
