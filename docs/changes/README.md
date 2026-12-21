@@ -36,3 +36,4 @@ as a CR. That's how the owner keeps control over what gets built (`core-instruct
 | [CR-0018](CR-0018-cloud-frontier.md) | Living cloud cover over undiscovered land | Design change | In progress |
 | [CR-0019](CR-0019-wider-map.md) | Four-row cloud transition and larger playable map | Design change | In progress |
 | [CR-0020](CR-0020-fix-unity-compile-errors.md) | Fix Unity EditMode test compiler errors from M1-12 | Bug | Done |
+| [CR-0022](CR-0022-ci-path-filter-and-nuget-cache.md) | Path-filter the CI server job and cache NuGet packages | Process | Done |

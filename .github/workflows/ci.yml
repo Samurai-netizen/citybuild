@@ -1,6 +1,6 @@
 # CI (core-instructions/18-git-and-ci.md), on every pull request and every push to main. Job `docs`: the documentation and process
-# checks, the commit message format of a pull request, and the handbook build. Job `server`: restore, format check, build and tests of
-# server/CityBuilder.slnx.
+# checks, the commit message format of a pull request, and the handbook build. Job `server`: restore (with NuGet cache), format check,
+# build, tests and generated-docs check of server/CityBuilder.slnx (on PRs, skipped when no server-relevant files changed; always runs on main).
 name: CI
 
 on:
@@ -50,29 +50,54 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Detect server solution
+        with:
+          fetch-depth: 0
+      - name: Detect server solution and relevant changes
         id: detect
         run: |
-          if [ -f server/CityBuilder.slnx ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; echo "No server solution yet (created in M0-02) - skipping."; fi
+          if [ ! -f server/CityBuilder.slnx ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "No server solution yet (created in M0-02) - skipping."
+            exit 0
+          fi
+
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "Non-PR event (${{ github.event_name }}) - running full server CI."
+            exit 0
+          fi
+
+          changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          pattern='^(server/|shared/|tools/|deploy/|scripts/ops/|docs/reference/generated/|Dockerfile$|\.dockerignore$|global\.json$|\.editorconfig$|dotnet-tools\.json$|\.github/workflows/ci\.yml$)'
+          if printf '%s\n' "$changed" | grep -qE "$pattern"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "Server-relevant files changed - running full server CI:"
+            printf '%s\n' "$changed" | grep -E "$pattern"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "No server-relevant files changed - skipping server build and tests."
+          fi
       - uses: actions/setup-dotnet@v6
-        if: steps.detect.outputs.present == 'true'
+        if: steps.detect.outputs.run == 'true'
         with:
           global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
       - name: Restore (locked)
-        if: steps.detect.outputs.present == 'true'
+        if: steps.detect.outputs.run == 'true'
         run: dotnet restore server/CityBuilder.slnx --locked-mode
       - name: Format check
-        if: steps.detect.outputs.present == 'true'
+        if: steps.detect.outputs.run == 'true'
         run: dotnet format server/CityBuilder.slnx --verify-no-changes --no-restore
       - name: Build
-        if: steps.detect.outputs.present == 'true'
+        if: steps.detect.outputs.run == 'true'
         run: dotnet build server/CityBuilder.slnx --no-restore -c Release
       - name: Fast tests
-        if: steps.detect.outputs.present == 'true'
+        if: steps.detect.outputs.run == 'true'
         run: dotnet test server/CityBuilder.slnx --no-build -c Release --filter "Category!=Integration"
       - name: Integration tests (Testcontainers / Docker)
-        if: steps.detect.outputs.present == 'true'
+        if: steps.detect.outputs.run == 'true'
         run: dotnet test server/CityBuilder.slnx --no-build -c Release --filter "Category=Integration"
       - name: Generated docs are current
-        if: steps.detect.outputs.present == 'true' && hashFiles('tools/DocTools/*.csproj') != ''
+        if: steps.detect.outputs.run == 'true' && hashFiles('tools/DocTools/*.csproj') != ''
         run: dotnet run --project tools/DocTools -c Release -- check

@@ -11,6 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
+- [BL-20261221-05 · CR-0022-T1 · Path-filter CI server job and cache NuGet packages](2026/2026-12-21-05-CR-0022-T1.md) — Done
 - [BL-20261221-03 · CR-0020-T1 · Fix Unity compiler errors in M1-12 EditMode tests](2026/2026-12-21-03-CR-0020-T1.md) — Done
 - [BL-20261220-04 · M1-13 · Hosting and operations](2026/2026-12-20-04-M1-13.md) — Done
 - [BL-20261220-01 · M1-12 · Guest accounts, recovery, deletion](2026/2026-12-20-01-M1-12.md) — Done
