@@ -34,6 +34,10 @@ namespace CityBuilder.Client.Net
         [SerializeField]
         private string supportUrl = string.Empty;
 
+        /// <summary>App store page URL opened from the M0-58 update-required gate (M1-14; RuStore listing in M1-17).</summary>
+        [SerializeField]
+        private string storeUrl = string.Empty;
+
         /// <summary>The server's address without a path.</summary>
         public string BaseUrl => baseUrl;
 
@@ -48,5 +52,8 @@ namespace CityBuilder.Client.Net
 
         /// <summary>Support URL opened from the Settings screen (filled in M1-17).</summary>
         public string SupportUrl => supportUrl;
+
+        /// <summary>App store page URL opened from the update-required gate (M1-14).</summary>
+        public string StoreUrl => storeUrl;
     }
 }

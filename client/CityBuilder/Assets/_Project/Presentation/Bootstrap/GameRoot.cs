@@ -92,6 +92,15 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>Support URL read from <see cref="ApiClientSettings"/> (filled in M1-17).</summary>
         private string _supportUrl = string.Empty;
 
+        /// <summary>App store URL read from <see cref="ApiClientSettings"/> for the M0-58 update gate (M1-14).</summary>
+        private string _storeUrl = string.Empty;
+
+        /// <summary>Last startup failure shown on the startup retry banner; null once connected.</summary>
+        private ApiError? _startupError;
+
+        /// <summary>Whether a startup retry is currently in progress.</summary>
+        private bool _retryingStartup;
+
         /// <summary>Player settings persisted across restarts (M1-07 part C).</summary>
         private SettingsModel? _settings;
 
@@ -379,20 +388,43 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// </summary>
         private async void Start()
         {
+            await RunStartupAsync();
+        }
+
+        /// <summary>Runs or retries the startup flow; on recoverable failure or 426 shows the retry/store banner (M1-14 part C).</summary>
+        private async System.Threading.Tasks.Task RunStartupAsync()
+        {
             try
             {
+                _retryingStartup = true;
+                if (_startupError != null && _connectionBanner != null)
+                {
+                    _connectionBanner.Show(ConnectionBannerModel.ForStartupFailure(_startupError, true, _storeUrl));
+                }
+
                 // The document has built its tree by now (it does so when enabled), so the label can be set.
                 Show(ConnectionStatusModel.Connecting());
                 StartupFlow? flow = BuildStartupFlow();
                 if (flow == null)
                 {
+                    _retryingStartup = false;
                     return;
                 }
 
                 StartupOutcome outcome = await flow.RunAsync(destroyCancellationToken);
+                _retryingStartup = false;
                 Show(ConnectionStatusModel.From(outcome));
                 if (outcome.Kind == StartupResultKind.Connected)
                 {
+                    _startupError = null;
+                    if (_connectionBanner != null)
+                    {
+                        _connectionBanner.ActionRequested -= OnStartupRetryRequested;
+                        _connectionBanner.StoreRequested -= OnStartupStoreRequested;
+                        Destroy(_connectionBanner.gameObject);
+                        _connectionBanner = null;
+                    }
+
                     // One sync for the sender and the monitor, so an answer of other content from either is fetched before it is applied (M0-58).
                     _sync = new ContentSync(new ContentService(_api!), outcome.Content!.ContentVersion);
                     _sync.ContentReplacing += TearDownContentParts;
@@ -420,16 +452,57 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                     // A failed connection is expected when no server runs: a warning, so a scene test or a player's log is not an error.
                     string reason = outcome.Error != null ? outcome.Error.ToString() : outcome.ContentErrors.Count + " content error(s)";
                     ClientLog.Warning("GameRoot: startup did not connect: " + reason);
+                    if (outcome.Error != null)
+                    {
+                        ShowStartupFailureBanner(outcome.Error);
+                    }
                 }
             }
             catch (OperationCanceledException)
             {
+                _retryingStartup = false;
                 // The object was destroyed while a request was open (the scene reloaded or the app closed): nothing to show.
             }
             catch (Exception exception)
             {
+                _retryingStartup = false;
                 ClientLog.Exception(exception);
                 Show(ConnectionStatusModel.BadSettings("an unexpected error, see the log"));
+            }
+        }
+
+        /// <summary>Shows the retryable banner or M0-58 store-linked blocker when startup fails (M1-14 part C).</summary>
+        private void ShowStartupFailureBanner(ApiError error)
+        {
+            _startupError = error;
+            if (_connectionBanner == null)
+            {
+                _connectionBanner = ConnectionBanner.Create(transform);
+                if (_connectionBanner != null)
+                {
+                    _connectionBanner.ActionRequested += OnStartupRetryRequested;
+                    _connectionBanner.StoreRequested += OnStartupStoreRequested;
+                }
+            }
+
+            _connectionBanner?.Show(ConnectionBannerModel.ForStartupFailure(error, false, _storeUrl));
+        }
+
+        /// <summary>Retries startup when the player taps Retry or Check again on the startup banner (M1-14 part C).</summary>
+        private void OnStartupRetryRequested()
+        {
+            if (!_retryingStartup && _monitor == null)
+            {
+                _ = RunStartupAsync();
+            }
+        }
+
+        /// <summary>Opens the configured app store page from the startup update-required blocker (M1-14 part C).</summary>
+        private void OnStartupStoreRequested()
+        {
+            if (!string.IsNullOrWhiteSpace(_storeUrl))
+            {
+                Application.OpenURL(_storeUrl);
             }
         }
 
@@ -1237,7 +1310,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _connectionBanner = ConnectionBanner.Create(transform);
             if (_connectionBanner != null)
             {
-                _connectionFlow = new ConnectionFlow(_monitor, _cityStore, _connectionBanner);
+                _connectionFlow = new ConnectionFlow(_monitor, _cityStore, _connectionBanner, _storeUrl);
                 _world!.IsPointerOverUi = IsOverUi;
             }
         }
@@ -1430,6 +1503,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _displayName = settings.DevDisplayName;
             _privacyPolicyUrl = settings.PrivacyPolicyUrl;
             _supportUrl = settings.SupportUrl;
+            _storeUrl = settings.StoreUrl;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             // Only the Editor and development players use dev-login and keep the dev token on the device (M0-38, M1-14).
             var auth = _auth = new AuthService(api, AccessTokenStores.For(Debug.isDebugBuild));

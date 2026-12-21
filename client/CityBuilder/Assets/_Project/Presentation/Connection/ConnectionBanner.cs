@@ -57,6 +57,9 @@ namespace CityBuilder.Client.Presentation.Connection
         /// <summary>The name of the blocking screen's button.</summary>
         public const string BlockerActionName = "connection-blocker-action";
 
+        /// <summary>The name of the blocking screen's store button (M1-14).</summary>
+        public const string BlockerStoreName = "connection-blocker-store";
+
         /// <summary>The UI document; null before <see cref="Create"/> made it.</summary>
         private UIDocument? _document;
 
@@ -71,6 +74,9 @@ namespace CityBuilder.Client.Presentation.Connection
 
         /// <summary>Raised when the player presses the action of the banner or of the blocking screen, and the action works.</summary>
         public event Action? ActionRequested;
+
+        /// <summary>Raised when the player presses the store button on the blocking screen (M1-14).</summary>
+        public event Action? StoreRequested;
 
         /// <summary>The root of the element tree; null when the layout was not loaded.</summary>
         public VisualElement? Root => _document == null ? null : _document.rootVisualElement;
@@ -135,6 +141,16 @@ namespace CityBuilder.Client.Presentation.Connection
             }
         }
 
+        /// <summary>The player pressed the store button on the blocking screen (M1-14).</summary>
+        public void PressStore()
+        {
+            ConnectionBannerModel? model = _model;
+            if (model != null && model.IsBlocking && model.HasStoreButton)
+            {
+                StoreRequested?.Invoke();
+            }
+        }
+
         /// <summary>
         /// Whether a screen position (pixels, origin bottom left) is over the banner or, while the blocking screen is up, anywhere on the screen:
         /// a press there is the UI's, not the ground's. False when nothing is shown, and before the UI exists.
@@ -158,6 +174,11 @@ namespace CityBuilder.Client.Presentation.Connection
             _elements = elements;
             elements.Action.clicked += PressAction;
             elements.BlockerAction.clicked += PressAction;
+            if (elements.BlockerStore != null)
+            {
+                elements.BlockerStore.clicked += PressStore;
+            }
+
             UiRoot.BindAndPadBySafeArea(root, BasePadding);
             UiRoot.BindAndPadBySafeArea(elements.Blocker, BasePadding);
             Refresh();
@@ -183,6 +204,14 @@ namespace CityBuilder.Client.Presentation.Connection
             e.BlockerMessage.text = model.BlockingMessageText;
             e.BlockerAction.text = model.IsBlocking ? model.ActionText : e.BlockerAction.text;
             e.BlockerAction.SetEnabled(model.ActionEnabled);
+            if (e.BlockerStore != null)
+            {
+                UiKit.SetShown(e.BlockerStore, model.IsBlocking && model.HasStoreButton);
+                if (model.HasStoreButton)
+                {
+                    e.BlockerStore.text = model.StoreButtonText;
+                }
+            }
         }
 
         /// <summary>The elements of the layout the component writes to, found by name once.</summary>
@@ -194,8 +223,11 @@ namespace CityBuilder.Client.Presentation.Connection
             /// <summary>The labels the component writes.</summary>
             public Label Message = null!, Synced = null!, BlockerTitle = null!, BlockerMessage = null!;
 
-            /// <summary>The banner's button and the blocking screen's button.</summary>
+            /// <summary>The banner's button and the blocking screen's action and optional store buttons.</summary>
             public Button Action = null!, BlockerAction = null!;
+
+            /// <summary>The blocking screen's store button (M1-14); optional for backward compatibility with minimal test layouts.</summary>
+            public Button? BlockerStore;
 
             /// <summary>Finds every element in <paramref name="root"/>; null when one is missing.</summary>
             public static Elements? Find(VisualElement root)
@@ -210,6 +242,7 @@ namespace CityBuilder.Client.Presentation.Connection
                     BlockerMessage = root.Q<Label>(BlockerMessageName),
                     Action = root.Q<Button>(ActionName),
                     BlockerAction = root.Q<Button>(BlockerActionName),
+                    BlockerStore = root.Q<Button>(BlockerStoreName),
                 };
                 bool complete = found.Banner != null && found.Blocker != null && found.Message != null && found.Synced != null
                     && found.BlockerTitle != null && found.BlockerMessage != null && found.Action != null && found.BlockerAction != null;

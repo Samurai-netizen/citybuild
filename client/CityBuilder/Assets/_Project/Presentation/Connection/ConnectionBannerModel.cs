@@ -17,6 +17,12 @@ namespace CityBuilder.Client.Presentation.Connection
         /// <summary>The banner's line while the server answers with a fault of its own.</summary>
         public static string ServerErrorMessage => Loc.Get("conn.banner.server_error");
 
+        /// <summary>The banner's line while a server update or restart is in progress (HTTP 502/503/504, M1-14).</summary>
+        public static string MaintenanceMessage => Loc.Get("conn.banner.maintenance");
+
+        /// <summary>The store button's text on the update-required blocking screen (M1-14).</summary>
+        public static string OpenStoreText => Loc.Get("conn.banner.open_store");
+
         /// <summary>The banner's line while the server does not accept the login.</summary>
         public static string UnauthorizedMessage => Loc.Get("conn.banner.unauthorized");
 
@@ -91,7 +97,7 @@ namespace CityBuilder.Client.Presentation.Connection
                     model.ShowBanner(OfflineMessage, TryAgainText, secondsSinceSync, isRetrying);
                     break;
                 case ConnectionState.ServerError:
-                    model.ShowBanner(ServerErrorMessage, TryAgainText, secondsSinceSync, isRetrying);
+                    model.ShowBanner(isMaintenance ? MaintenanceMessage : ServerErrorMessage, TryAgainText, secondsSinceSync, isRetrying);
                     break;
                 case ConnectionState.Unauthorized:
                     model.ShowBanner(UnauthorizedMessage, SignInAgainText, secondsSinceSync, isRetrying);
@@ -102,10 +108,18 @@ namespace CityBuilder.Client.Presentation.Connection
                     model.BlockingMessageText = BlockingMessage;
                     model.ActionText = isRetrying ? TryingText : CheckAgainText;
                     model.ActionEnabled = !isRetrying;
+                    model.HasStoreButton = !string.IsNullOrWhiteSpace(storeUrl);
+                    model.StoreButtonText = model.HasStoreButton ? OpenStoreText : string.Empty;
                     break;
             }
 
             return model;
+        }
+
+        /// <summary>Whether <paramref name="error"/> indicates a transient server deployment or gateway restart (502, 503, 504).</summary>
+        public static bool IsMaintenanceError(CityBuilder.Client.Net.ApiError? error)
+        {
+            return error != null && (error.Status == 502 || error.Status == 503 || error.Status == 504);
         }
 
         /// <summary>Builds a retryable banner or blocking update screen for a failed startup attempt (M1-14 part C).</summary>
@@ -115,7 +129,23 @@ namespace CityBuilder.Client.Presentation.Connection
         /// <returns>The banner or blocker model.</returns>
         public static ConnectionBannerModel ForStartupFailure(CityBuilder.Client.Net.ApiError error, bool isRetrying, string? storeUrl = null)
         {
-            throw new NotImplementedException();
+            if (error == null)
+            {
+                throw new ArgumentNullException(nameof(error));
+            }
+
+            if (error.Code == CityBuilder.Client.Net.ApiErrorCodes.UnsupportedClientVersion)
+            {
+                return Create(ConnectionState.IncompatibleVersion, 0, isRetrying, false, storeUrl);
+            }
+
+            ConnectionState state = error.Code == CityBuilder.Client.Net.ApiErrorCodes.ClientNetworkError
+                || error.Code == CityBuilder.Client.Net.ApiErrorCodes.ClientTimeout
+                ? ConnectionState.Offline
+                : ConnectionState.ServerError;
+            ConnectionBannerModel model = Create(state, 0, isRetrying, IsMaintenanceError(error), storeUrl);
+            model.SyncedText = string.Empty;
+            return model;
         }
 
         /// <summary>True when every text and flag is the same: the screen has nothing to redraw.</summary>
@@ -129,7 +159,9 @@ namespace CityBuilder.Client.Presentation.Connection
                 && ActionText == other.ActionText
                 && ActionEnabled == other.ActionEnabled
                 && BlockingTitleText == other.BlockingTitleText
-                && BlockingMessageText == other.BlockingMessageText;
+                && BlockingMessageText == other.BlockingMessageText
+                && HasStoreButton == other.HasStoreButton
+                && StoreButtonText == other.StoreButtonText;
         }
 
         /// <summary>See <see cref="Equals(ConnectionBannerModel?)"/>.</summary>
