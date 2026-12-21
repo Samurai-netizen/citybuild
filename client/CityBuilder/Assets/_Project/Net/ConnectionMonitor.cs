@@ -29,8 +29,11 @@ namespace CityBuilder.Client.Net
         /// <summary>Sends <c>GET /city</c>.</summary>
         private readonly ApiClient _api;
 
-        /// <summary>Logs in again when the token is refused.</summary>
-        private readonly AuthService _auth;
+        /// <summary>Logs in again when the token is refused (development builds).</summary>
+        private readonly AuthService? _auth;
+
+        /// <summary>Refreshes or re-signs in when the token is refused (release guest auth, M1-14).</summary>
+        private readonly GuestAuthService? _guestAuth;
 
         /// <summary>Receives every usable snapshot.</summary>
         private readonly ClientCityStore _store;
@@ -86,6 +89,30 @@ namespace CityBuilder.Client.Net
             _sync = contentSync;
             _wasReachable = _isReachable();
             State = ConnectionState.Connected;
+        }
+
+        /// <summary>
+        /// Creates the monitor using silent guest authentication (M1-14): when a poll gets 401, refreshes or re-authenticates via
+        /// <see cref="GuestAuthService"/> instead of development login.
+        /// </summary>
+        /// <param name="api">The client; the same one the commands use.</param>
+        /// <param name="guestAuth">The guest auth service over <paramref name="api"/>.</param>
+        /// <param name="store">The city store the snapshots go to.</param>
+        /// <param name="contentVersion">The version of the content the client holds (<c>GameContent.ContentVersion</c>).</param>
+        /// <param name="scheduler">Decides when to poll.</param>
+        /// <param name="isReachable">Whether the device has a network (Unity: <c>Application.internetReachability</c>).</param>
+        /// <param name="contentSync">Applies each snapshot through the content refetch (<see cref="ContentSync"/>).</param>
+        /// <exception cref="ArgumentNullException">A required argument is null.</exception>
+        public ConnectionMonitor(
+            ApiClient api,
+            GuestAuthService guestAuth,
+            ClientCityStore store,
+            string contentVersion,
+            PollScheduler scheduler,
+            Func<bool> isReachable,
+            ContentSync? contentSync = null)
+        {
+            throw new NotImplementedException();
         }
 
         /// <summary>Raised after <see cref="State"/> or the code of <see cref="LastError"/> changed.</summary>

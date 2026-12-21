@@ -41,5 +41,24 @@ namespace CityBuilder.Client.Tests.EditMode.Build
             Assert.That(linkXml, Does.Contain($"<assembly fullname=\"{assembly}\" preserve=\"all\"/>"));
             Assert.That(typeof(AssignWorkersRequestDto).Assembly.GetName().Name, Is.EqualTo(assembly));
         }
+        /// <summary>Android release builds target ARM64 (<c>M1-14</c>).</summary>
+        [Test]
+        public void Android_TargetsArm64()
+        {
+            Assert.That(PlayerSettings.Android.targetArchitectures.HasFlag(AndroidArchitecture.ARM64), Is.True);
+        }
+
+        /// <summary><c>release-config.json</c> holds the single-source version, build number, Android app id, SDK levels, and APK size ceiling (M1-14).</summary>
+        [Test]
+        public void ReleaseConfig_HasValidVersionBuildNumberAndAndroidTargets()
+        {
+            string json = File.ReadAllText("release-config.json");
+            Assert.That(json, Does.Contain("\"version\""));
+            Assert.That(json, Does.Contain("\"buildNumber\""));
+            Assert.That(json, Does.Contain("\"applicationIdentifier\""));
+            Assert.That(json, Does.Not.Contain("UnityTechnologies"));
+            Assert.That(json, Does.Contain("\"minSdkVersion\": 26"));
+            Assert.That(json, Does.Contain("\"targetSdkVersion\": 35"));
+        }
     }
 }

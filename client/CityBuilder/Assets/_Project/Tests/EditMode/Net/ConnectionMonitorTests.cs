@@ -537,6 +537,47 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             Assert.That(_monitor.State, Is.EqualTo(ConnectionState.Connected));
         }
 
+        /// <summary>A release monitor using <see cref="GuestAuthService"/> refreshes the guest token on 401 and never calls dev-login (M1-14).</summary>
+        [Test]
+        public async Task Poll_WithGuestAuth_RefreshesTokenOn401_NeverCallsDevLogin()
+        {
+            var guestStore = new MemoryGuestCredentialStore();
+            guestStore.Save(new StoredGuestCredentials("install-secret-1", "refresh-token-1"));
+            var api = new ApiClient("https://pogost-api.duckdns.org", 15, _transport, allowInsecureHttp: false);
+            api.SetAccessToken("expired-token");
+            var guestAuth = new GuestAuthService(api, guestStore);
+            var monitor = new ConnectionMonitor(api, guestAuth, _store, "mvp-2", _scheduler, () => true);
+
+            const string authError = "{\"type\":\"urn:citybuilder:error:authentication-required\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"expired\",\"code\":\"AUTHENTICATION_REQUIRED\"}";
+            const string refreshAnswer = "{\"accessToken\":\"guest-fresh\",\"expiresAtUtc\":\"2026-12-21T12:00:00+00:00\",\"refreshToken\":\"refresh-token-2\",\"playerId\":\"00000000-0000-0000-0000-000000000001\"}";
+            _transport.Answer(401, authError).Answer(200, refreshAnswer).Answer(200, Fixtures.Read("snapshot-city-producing.json"));
+
+            await monitor.PollAsync(CancellationToken.None);
+
+            Assert.That(monitor.State, Is.EqualTo(ConnectionState.Connected));
+            Assert.That(_store.Snapshot!.StateVersion, Is.EqualTo(10L));
+            Assert.That(_transport.Requests, Has.Count.EqualTo(3));
+            Assert.That(_transport.Requests[1].Url, Does.EndWith("/api/v1/auth/refresh"));
+            Assert.That(_transport.Requests[1].Url, Does.Not.Contain("dev-login"));
+            Assert.That(_transport.Requests[2].AccessToken, Is.EqualTo("guest-fresh"));
+        }
+
+        /// <summary>In-memory guest credential store for <see cref="ConnectionMonitorTests"/>.</summary>
+        private sealed class MemoryGuestCredentialStore : IGuestCredentialStore
+        {
+            /// <summary>Stored credentials, or null when empty.</summary>
+            private StoredGuestCredentials? _stored;
+
+            /// <inheritdoc/>
+            public StoredGuestCredentials? Load() => _stored;
+
+            /// <inheritdoc/>
+            public void Save(StoredGuestCredentials credentials) => _stored = credentials;
+
+            /// <inheritdoc/>
+            public void Clear() => _stored = null;
+        }
+
         /// <summary>The constructor refuses a missing argument.</summary>
         [Test]
         public void Constructor_RefusesNulls()
