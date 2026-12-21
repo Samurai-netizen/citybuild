@@ -5,12 +5,12 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** AWAITING OWNER <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
+- **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
 - **Task:** M1-13 — Hosting and operations (`task/M1-13-hosting-and-operations`, log `docs/build-log/2026/2026-12-20-04-M1-13.md`)
-- **Part / step:** Part A (Plan) — awaiting owner approval
-- **Last completed:** M1-12 — Guest accounts, recovery, deletion (PR #128 merged). See `docs/build-log/2026/2026-12-20-01-M1-12.md`.
-- **Next step:** Record owner approval and answers to Part A decisions (provider, budget, domain, deploy method, G-Dependency), then begin Part B (Image and deploy, tests first).
-- **Open questions for the owner:** 14 rows in `docs/owner-queue.md` + M1-13 Part A plan approval (hosting provider, budget, domain, deploy pipeline, alerts).
+- **Part / step:** Part B (Image and deploy) — writing tests first
+- **Last completed:** Part A (Hosting & operations plan approved by owner: f3cloud Helsinki VPS, Caddy TLS, Telegram alerts, 30d retention, auth no-PII client errors).
+- **Next step:** Part B red tests: Production startup guards, previous-release dump migration test, and Docker image integration test; then Dockerfile, `--migrate` CLI mode, prod compose + Caddy, `scripts/ops/deploy.sh`, and `[MANUAL]` setup steps.
+- **Open questions for the owner:** 14 rows in `docs/owner-queue.md`.
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
   `git update-index --skip-worktree` in the owner's clone (undo: `--no-skip-worktree`). The untracked `docs/assets/ready-assets/` (asset
