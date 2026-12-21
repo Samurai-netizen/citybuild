@@ -11,6 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
+- [BL-20261221-07 · M1-15 · Balance for a week of Era I](2026/2026-12-21-07-M1-15.md) — In progress
 - [BL-20261221-06 · M1-14 · Android release build and performance](2026/2026-12-21-06-M1-14.md) — Done
 - [BL-20261221-05 · CR-0022-T1 · Path-filter CI server job and cache NuGet packages](2026/2026-12-21-05-CR-0022-T1.md) — Done
 - [BL-20261221-04 · CR-0021-T1 · Fix courier walker 180-degree rotation and move HUD next-event strip into masthead](2026/2026-12-21-04-CR-0021-T1.md) — Done
