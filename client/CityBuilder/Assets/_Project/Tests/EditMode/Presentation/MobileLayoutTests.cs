@@ -18,6 +18,17 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
     /// </summary>
     public sealed class MobileLayoutTests
     {
+        /// <summary>The temporary phone lock allows either landscape side but never portrait, even at launch.</summary>
+        [Test]
+        public void PlayerSettings_AllowOnlyLandscape()
+        {
+            Assert.That(UnityEditor.PlayerSettings.defaultInterfaceOrientation, Is.EqualTo(UnityEditor.UIOrientation.AutoRotation));
+            Assert.That(UnityEditor.PlayerSettings.allowedAutorotateToLandscapeLeft, Is.True);
+            Assert.That(UnityEditor.PlayerSettings.allowedAutorotateToLandscapeRight, Is.True);
+            Assert.That(UnityEditor.PlayerSettings.allowedAutorotateToPortrait, Is.False);
+            Assert.That(UnityEditor.PlayerSettings.allowedAutorotateToPortraitUpsideDown, Is.False);
+        }
+
         /// <summary>The folder of the layouts and stylesheets: <c>Assets/_Project/Resources/UI</c>.</summary>
         private static string UiFolder => Path.Combine(Application.dataPath, "_Project", "Resources", "UI");
 

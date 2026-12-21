@@ -16,6 +16,20 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
     /// </summary>
     public sealed class MistViewTests
     {
+        /// <summary>The thin fringe and opaque cloud cover share a shipped shader with different depth writes.</summary>
+        [Test]
+        public void CloudFloors_UsePackagedOverlayShader()
+        {
+            Shader shader = Resources.Load<Shader>("CityOverlay");
+            Assert.That(shader, Is.Not.Null);
+            Material fringe = _mist.Root.transform.Find("Mist (13, 5)/Cloud floor").GetComponent<Renderer>().sharedMaterial;
+            Material deep = _mist.Root.transform.Find("Mist (17, 5)/Cloud floor").GetComponent<Renderer>().sharedMaterial;
+            Assert.That(fringe.shader, Is.SameAs(shader));
+            Assert.That(deep.shader, Is.SameAs(shader));
+            Assert.That(fringe.GetInt("_ZWrite"), Is.Zero);
+            Assert.That(deep.GetInt("_ZWrite"), Is.EqualTo(1));
+        }
+
         /// <summary>The real content with its map.</summary>
         private GameContent _content = null!;
 
