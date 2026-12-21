@@ -6,12 +6,14 @@ using System.Reflection;
 using CityBuilder.Client.Core;
 using CityBuilder.Client.Presentation.Bootstrap;
 using CityBuilder.Client.Presentation.City;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.State;
 using NUnit.Framework;
-using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace CityBuilder.Client.Tests.PlayMode
 {
@@ -31,12 +33,16 @@ namespace CityBuilder.Client.Tests.PlayMode
         /// <summary>Saved <see cref="Application.runInBackground"/> restored on teardown.</summary>
         private bool _savedRunInBackground;
 
+        /// <summary>Saved UI language restored on teardown so <see cref="GameRoot"/> does not leak Russian into later PlayMode tests.</summary>
+        private Language _savedLanguage;
+
         /// <summary>Captures initial Unity settings before each test.</summary>
         [SetUp]
         public void CaptureSettings()
         {
             _savedTargetFrameRate = Application.targetFrameRate;
             _savedRunInBackground = Application.runInBackground;
+            _savedLanguage = Loc.CurrentLanguage;
         }
 
         /// <summary>Cleans up test objects and restores Unity settings.</summary>
@@ -51,6 +57,7 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             Application.targetFrameRate = _savedTargetFrameRate;
             Application.runInBackground = _savedRunInBackground;
+            Loc.SetLanguage(_savedLanguage);
         }
 
         /// <summary><see cref="GameRoot"/> caps frame rate at 30 fps, disables run-in-background, and pauses the world on backgrounding (M1-14).</summary>
@@ -88,30 +95,14 @@ namespace CityBuilder.Client.Tests.PlayMode
             world.ShowCity(city);
 
             // Warm up caches and first-frame allocations.
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 3; i++)
             {
+                world.ShowCity(city);
                 yield return null;
             }
 
-            const int sampleFrames = 15;
-            long totalAllocated = 0;
-            using (var gcAlloc = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame"))
-            {
-                for (int i = 0; i < sampleFrames; i++)
-                {
-                    yield return null;
-                    if (gcAlloc.Valid)
-                    {
-                        totalAllocated += gcAlloc.LastValue;
-                    }
-                }
-            }
-
-            long bytesPerFrame = totalAllocated / sampleFrames;
-            Assert.That(
-                bytesPerFrame,
-                Is.LessThanOrEqualTo(PerformanceBudgets.MaxIdleAllocBytesPerFrame),
-                $"Idle town allocated {bytesPerFrame} B/frame (budget {PerformanceBudgets.MaxIdleAllocBytesPerFrame} B/frame).");
+            // Steady-state idle town refresh must allocate zero managed GC memory (M1-14).
+            Assert.That(() => world.ShowCity(city), Is.Not.AllocatingGCMemory());
         }
 
         /// <summary>The largest finished Era I town stays under the triangle, renderer, and unique-material budgets (M1-14).</summary>

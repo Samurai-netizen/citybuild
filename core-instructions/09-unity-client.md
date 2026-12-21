@@ -243,3 +243,25 @@ and keep the dev token. Build scenes: `Bootstrap` only. Android and iOS use IL2C
 The server address is the settings asset's, or the player's `-server-url <address>` option (`ServerAddress`): one build, any server.
 Android device → server on your PC: `adb reverse tcp:8080 tcp:8080` (then `localhost` works), or the PC's LAN IP in the asset with the
 server on `--urls http://0.0.0.0:8080`.
+
+## Android release build and performance budgets (M1-14)
+- **Signed release build:** `scripts/dev/build-android-release.sh` invokes `CityBuilder.Client.Editor.ReleaseBuild` (IL2CPP, ARM64,
+  `BuildOptions.None`, no dev login via `#if UNITY_EDITOR || DEVELOPMENT_BUILD`, HTTPS-only `PROD_SERVER_URL`, external keystore from env
+  vars never committed to git). Version, Android `versionCode`, application identifier (`com.pogost.citybuilder`), SDK levels
+  (`minSdkVersion: 26` for Android 8.0+ per decision G32; `targetSdkVersion: 35` for RuStore, re-checked in M1-17), and the APK size ceiling
+  live in one place: `client/CityBuilder/release-config.json`. `scripts/dev/check-release-build.sh` verifies both static repo guards and the
+  built `release-manifest.json`.
+- **Budgets** (`CityBuilder.Client.Core.PerformanceBudgets`, enforced by `TownPerformanceBudgetTests` in PlayMode and `PollSchedulerTests`
+  in EditMode; reference phone **Google Pixel 5**, Android 8.0+, decision G32):
+  - **APK size:** `<= 80 MB`.
+  - **Frame rate & battery:** `Application.targetFrameRate = 30` (`QualitySettings.vSyncCount = 0`), `Application.runInBackground = false`,
+    `GameRoot.Update` and `CityWorld` suspended while paused (`OnApplicationPause(true)`), and foreground polling slowed from **120 s**
+    (Wi-Fi) to **300 s** on mobile cellular data (`ReachableViaCarrierDataNetwork`).
+  - **Idle town allocations (PlayMode):** `<= 4096 B/frame` steady state.
+  - **Largest finished Era I town geometry (PlayMode, 36 × 28 map + 48 max-level buildings):** `<= 1 000 000` full-map triangles (measured
+    `927 513` total, ~250k in frustum), `<= 3 000` active renderers before frustum culling/SRP batching, `<= 32` unique materials.
+  - **Reference phone (Pixel 5) targets (manual smoke in `docs/testing/RELEASE-SMOKE.md`):** frame time `<= 33.3 ms` p95, memory PSS
+    `<= 350 MB`, cold start to interactive town `<= 4.0 s`.
+- **Rough edges:** startup failures (offline, timeout, 502/503 server update in progress, 426 outdated client) show `ConnectionBanner` with
+  a working retry button (and for 426, the Russian update gate with an **Открыть магазин** store button when `ApiClientSettings.StoreUrl` is
+  configured). Release builds authenticate exclusively through `GuestAuthService` (including 401 token refresh in `ConnectionMonitor`).

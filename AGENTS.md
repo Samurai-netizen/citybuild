@@ -93,6 +93,9 @@ docker compose up -d postgres                                          # dev dat
 dotnet tool restore                                                    # once per clone: the pinned dotnet-ef
 dotnet ef migrations add <Name> --project server/src/CityBuilder.Infrastructure --startup-project server/src/CityBuilder.Api --output-dir Persistence/Migrations
 bash scripts/dev/test-unity.sh                                         # needs UNITY_EDITOR; close the Unity Editor first
+bash scripts/dev/build-android-release.sh                              # signed Android release APK + check-release-build.sh (M1-14, docs/BUILD.md)
+bash scripts/dev/check-release-build.sh [--manifest <file>]            # validate release config, guards, and built APK manifest (M1-14)
+bash scripts/dev/test-check-release-build.sh                           # self-tests for scripts/dev/check-release-build.sh
 blender -b --factory-startup --python art/blender/build_all.py         # rebuild the art; writes the FBX files into the Unity project (art/README.md)
 bash scripts/dev/quality.sh                                            # full local suite only on explicit owner request
 dotnet run --project tools/DocTools -- generate                        # regenerate docs/reference/generated (`check`: as CI)

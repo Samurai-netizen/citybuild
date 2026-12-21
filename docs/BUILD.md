@@ -100,5 +100,31 @@ These are tested by `BuildSettingsTests`, `InsecureHttpSettingTests` and `Server
 - Android scripting backend: IL2CPP. The desktop players use Mono, which strips nothing that matters here.
 - `Assets/_Project/Net/link.xml` preserves `CityBuilder.Client.Net`, where the DTOs live. Newtonsoft reads them through reflection.
 - Player → Allow downloads over HTTP: *Allowed in Development Builds*.
-- Known gap: the Android and iOS application identifiers are still the Unity template's (`com.UnityTechnologies…`). They work for a
-  development build. A store build needs real ones (an M1 follow-up).
+- Known gap: development builds still use the Unity template application identifier in `ProjectSettings.asset`; the Android release build
+  stamps `com.pogost.citybuilder` from `client/CityBuilder/release-config.json`.
+
+## Android release build (M1-14)
+A signed Android release APK is built headless with `scripts/dev/build-android-release.sh` (which calls `CityBuilder.Client.Editor.ReleaseBuild`
+and then runs `scripts/dev/check-release-build.sh`):
+
+```bash
+export UNITY_EDITOR=/Applications/Unity/Hub/Editor/6000.3.25f1/Unity.app
+export PROD_SERVER_URL=https://<your-prod-domain>
+export STORE_URL=https://www.rustore.ru/catalog/app/com.pogost.citybuilder   # optional
+export ANDROID_KEYSTORE_PATH=/secure/path/to/pogost-release.keystore
+export ANDROID_KEYSTORE_PASS=<keystore-password>
+export ANDROID_KEY_ALIAS=<key-alias>
+export ANDROID_KEY_PASS=<key-password>
+bash scripts/dev/build-android-release.sh
+```
+
+- **Single source of truth:** `client/CityBuilder/release-config.json` holds `version`, `buildNumber` (`AndroidBundleVersionCode`),
+  `applicationIdentifier` (`com.pogost.citybuilder`), `minSdkVersion` (`26`, Android 8.0+), `targetSdkVersion` (`35`, re-checked in M1-17),
+  and `maxApkSizeMb` (`80`).
+- **Signing keystore:** never enters the repository (`.gitignore` ignores `*.keystore`, `*.jks`, `*.p12`, and `check-release-build.sh` fails
+  if one is tracked). `ReleaseBuild` clears keystore passwords and restores `ApiClientSettings.asset` in a `finally` block.
+- **Release checks:** `bash scripts/dev/check-release-build.sh` verifies static repo guards (HTTP disallowed in release, `link.xml` preserves
+  `CityBuilder.Client.Net`, dev login guarded behind `#if UNITY_EDITOR || DEVELOPMENT_BUILD`, no tracked keystore, valid `release-config.json`)
+  and, when given `--manifest client/CityBuilder/Builds/Android/release-manifest.json`, verifies IL2CPP + ARM64, no Development flag, no dev
+  login, production HTTPS server URL, signing, and APK size `<= maxApkSizeMb`. Self-tests: `bash scripts/dev/test-check-release-build.sh`.
+- **Manual device smoke:** walk `docs/testing/RELEASE-SMOKE.md` on the reference phone (Pixel 5), one small phone, and one tall phone.
