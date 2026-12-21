@@ -7,10 +7,10 @@
 ## Resume point
 - **State:** IN PROGRESS
 - **Task:** M1-15 — Balance for a week of Era I · `task/M1-15-era1-balance` · `docs/build-log/2026/2026-12-21-07-M1-15.md`
-- **Part / step:** A simulator and B report done. C awaits owner decision. Content remains `era1-7`.
-- **Last completed:** B green at `4506e3a9`, 15 baselines and 30 price trials, docs and handbook passed. M1-14 three-phone smoke pending owner run.
-- **Next step:** Record the owner's choice, then follow Session 2's C test list. Apply only approved prices, rerun per `docs/how-to/run-balance-simulator.md` and append comparison to `docs/balance/REPORT-era1-1.md`. Baselines in `artifacts/balance-m115-default/` and `artifacts/balance-m115-visits/`.
-- **Open questions for the owner:** Guild / Charter coins P1 (1,500 / 10,000), P2 (4,500 / 7,000), keep (1,500 / 3,000) or custom. Use `era1-8` if changing? Also 14 rows in `docs/owner-queue.md` and hosting provider (M1-13).
+- **Part / step:** A simulator, B report and C approved P1 complete. Finish and PR next.
+- **Last completed:** C green at `eddd30a7`, 64 focused tests and 15 paired runs. M1-14 three-phone smoke pending owner run.
+- **Next step:** Finish M1-15. Check AR-M1-17 against the existing store graphics delivery, verify docs, finalize the log and open the PR.
+- **Open questions for the owner:** 14 rows in `docs/owner-queue.md` and hosting provider (M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
   `git update-index --skip-worktree` in the owner's clone (undo: `--no-skip-worktree`). The untracked `docs/assets/ready-assets/` (asset
