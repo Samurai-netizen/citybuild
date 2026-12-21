@@ -3,7 +3,7 @@
 A small menu for starting and stopping the local database and API while you test the Unity client (`docs/testing/LOCAL-E2E.md`).
 
 - **Open the menu:** double-click `Server Panel.command` (or run `bash server-panel/panel.sh`).
-- **One command instead:** `bash server-panel/panel.sh start|stop|restart|status|logs|stop-all`.
+- **One command instead:** `bash server-panel/panel.sh start|stop|restart|status|logs|stop-all|uptime-once|uptime-start|uptime-stop`.
 - The API runs in the background, so you can close the Terminal window and it keeps running. Its log is `server-panel/.run/api.log`.
 - Needs Docker Desktop running, `.env` (from `.env.example`) and the two API secrets (`LOCAL-E2E.md` → What you need).
 - Another port: `PORT=9090 bash server-panel/panel.sh start` (the Unity client's settings must match).
@@ -32,3 +32,14 @@ Writes the player metrics page of the local database and opens it in the browser
   clock moves that point ahead, and every other player then counts as left. Leave such players out with `--exclude`.
 - Tests: `bash server-panel/test-metrics.sh` (arguments and `.env`, fakes, no database); the tool's own tests are in
   `docs/testing/README.md`.
+
+## Remote VPS uptime check and Telegram daemon
+Checks the deployed API's `/health` endpoint from this machine (outside the game VPS, so full-VPS outages trigger an alert) and sends results via Telegram (`docs/operations/README.md` → Uptime check and Telegram alerts).
+
+- **Menu:** options 8–10 in `Server Panel.command` (`panel.sh menu`). The header shows `Uptime   : running` or `stopped`.
+  - Option 8 (`panel.sh uptime-once`): checks right now, prints the result in the terminal, updates `server-panel/.run/uptime.state`, and sends the same result to Telegram.
+  - Option 9 (`panel.sh uptime-start`): sends `STARTED` to Telegram and runs `scripts/ops/uptime-check.sh` in the background immediately and then every 5 minutes (sending `DOWN` / `RECOVERED` alerts on transitions). PID and log live in `server-panel/.run/uptime.pid` and `server-panel/.run/uptime.log`.
+  - Option 10 (`panel.sh uptime-stop`): stops the background daemon and sends `STOPPED` to Telegram.
+- **Config:** lives outside the repository in `~/.config/citybuilder/alerts.env` (`chmod 600`) with `HEALTH_URL`, `TELEGRAM_BOT_TOKEN`, and `TELEGRAM_CHAT_ID`. Override with `UPTIME_ENV_FILE`, `UPTIME_INTERVAL` (default `300`), or `UPTIME_TIMEOUT` (default `10`). The bot token is passed to `curl` via stdin (`-K -`) so it does not appear in process arguments.
+- **Scope:** `stop-all` and `Quit` do not stop the uptime daemon; use option 10 (`uptime-stop`). It only runs while this machine is awake.
+- **Tests:** `bash server-panel/test-uptime.sh` (fakes `curl`, no network or real Telegram bot).
