@@ -125,5 +125,66 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Connection
             Assert.That(a, Is.Not.EqualTo(later));
             Assert.That(a, Is.Not.EqualTo(ConnectionBannerModel.Create(ConnectionState.ServerError, 61, false)));
         }
+
+        /// <summary>An outdated client shows the blocking screen with a store button when a store URL is configured, localized in Russian (M1-14).</summary>
+        [Test]
+        public void IncompatibleVersion_WithStoreUrl_ShowsStoreButton_AndRussianText()
+        {
+            CityBuilder.Client.Presentation.Localization.Loc.SetLanguage(CityBuilder.Client.Presentation.Localization.Language.Ru);
+            try
+            {
+                ConnectionBannerModel withStore = ConnectionBannerModel.Create(
+                    ConnectionState.IncompatibleVersion,
+                    0,
+                    false,
+                    storeUrl: "https://www.rustore.ru/catalog/app/com.pogost.citybuilder");
+                ConnectionBannerModel withoutStore = ConnectionBannerModel.Create(
+                    ConnectionState.IncompatibleVersion,
+                    0,
+                    false,
+                    storeUrl: string.Empty);
+
+                Assert.That(withStore.IsBlocking, Is.True);
+                Assert.That(withStore.BlockingTitleText, Is.EqualTo("Нужно обновление"));
+                Assert.That(withStore.HasStoreButton, Is.True);
+                Assert.That(withStore.StoreButtonText, Is.EqualTo("Открыть магазин"));
+                Assert.That(withoutStore.HasStoreButton, Is.False);
+            }
+            finally
+            {
+                CityBuilder.Client.Presentation.Localization.Loc.SetLanguage(CityBuilder.Client.Presentation.Localization.Language.En);
+            }
+        }
+
+        /// <summary>A server update in progress (502/503) shows the maintenance banner instead of a generic server fault (M1-14).</summary>
+        [Test]
+        public void ServerError_DuringMaintenance_ShowsMaintenanceMessage()
+        {
+            ConnectionBannerModel model = ConnectionBannerModel.Create(ConnectionState.ServerError, 30, false, isMaintenance: true);
+
+            Assert.That(model.IsBannerShown, Is.True);
+            Assert.That(model.Message, Does.Contain("update in progress").IgnoreCase);
+            Assert.That(model.ActionText, Is.EqualTo("Try again"));
+        }
+
+        /// <summary>Startup failures map to a retryable banner for offline/maintenance and a store-linked blocker for 426 (M1-14).</summary>
+        [Test]
+        public void ForStartupFailure_HandlesOfflineMaintenanceAndUpdateRequired()
+        {
+            var offline = new CityBuilder.Client.Net.ApiError(CityBuilder.Client.Net.ApiErrorCodes.ClientNetworkError, 0, "offline", null, null, null);
+            var maintenance = new CityBuilder.Client.Net.ApiError(CityBuilder.Client.Net.ApiErrorCodes.ClientInvalidResponse, 503, "503", null, null, null);
+            var outdated = new CityBuilder.Client.Net.ApiError(CityBuilder.Client.Net.ApiErrorCodes.UnsupportedClientVersion, 426, "old", null, null, null);
+
+            ConnectionBannerModel offlineModel = ConnectionBannerModel.ForStartupFailure(offline, false);
+            ConnectionBannerModel maintModel = ConnectionBannerModel.ForStartupFailure(maintenance, false);
+            ConnectionBannerModel outdatedModel = ConnectionBannerModel.ForStartupFailure(outdated, false, "https://www.rustore.ru/catalog/app/com.pogost.citybuilder");
+
+            Assert.That(offlineModel.IsBannerShown, Is.True);
+            Assert.That(offlineModel.ActionEnabled, Is.True);
+            Assert.That(maintModel.IsBannerShown, Is.True);
+            Assert.That(maintModel.Message, Does.Contain("update in progress").IgnoreCase);
+            Assert.That(outdatedModel.IsBlocking, Is.True);
+            Assert.That(outdatedModel.HasStoreButton, Is.True);
+        }
     }
 }

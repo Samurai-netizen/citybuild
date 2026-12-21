@@ -67,11 +67,22 @@ namespace CityBuilder.Client.Presentation.Connection
         /// <summary>The blocking screen's message, or empty when it is not shown.</summary>
         public string BlockingMessageText { get; private set; } = string.Empty;
 
+        /// <summary>Whether the blocking screen shows a button to open the app store page (M1-14).</summary>
+        public bool HasStoreButton { get; private set; }
+
+        /// <summary>The store button's text when <see cref="HasStoreButton"/> is true.</summary>
+        public string StoreButtonText { get; private set; } = string.Empty;
+
         /// <summary>Whether anything is shown.</summary>
         public bool IsAnythingShown => IsBannerShown || IsBlocking;
 
         /// <summary>Makes the words for how the connection stands.</summary>
-        public static ConnectionBannerModel Create(ConnectionState state, long secondsSinceSync, bool isRetrying)
+        public static ConnectionBannerModel Create(
+            ConnectionState state,
+            long secondsSinceSync,
+            bool isRetrying,
+            bool isMaintenance = false,
+            string? storeUrl = null)
         {
             var model = new ConnectionBannerModel();
             switch (state)
@@ -95,6 +106,16 @@ namespace CityBuilder.Client.Presentation.Connection
             }
 
             return model;
+        }
+
+        /// <summary>Builds a retryable banner or blocking update screen for a failed startup attempt (M1-14 part C).</summary>
+        /// <param name="error">The API error returned during startup.</param>
+        /// <param name="isRetrying">Whether a retry is currently in flight.</param>
+        /// <param name="storeUrl">Optional store page URL for the M0-58 update gate.</param>
+        /// <returns>The banner or blocker model.</returns>
+        public static ConnectionBannerModel ForStartupFailure(CityBuilder.Client.Net.ApiError error, bool isRetrying, string? storeUrl = null)
+        {
+            throw new NotImplementedException();
         }
 
         /// <summary>True when every text and flag is the same: the screen has nothing to redraw.</summary>
