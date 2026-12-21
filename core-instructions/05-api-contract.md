@@ -205,7 +205,8 @@ reward (M1-04).
   - `rename-city` (`{ requestId, name }`): the name as typed, nothing trimmed. A missing or `null` name, one over 40 characters, and one the
     content's `townName` rules refuse (too short or long, a character other than letters, digits and single spaces, `-` or `'` between
     them, a denied word in any case, or content without `townName`) are `INVALID_ARGUMENT` before the lock, the rule named in `detail`.
-    Free; renaming again replaces the name; the town counts as named for the Chronicle. No ledger rows.
+    Each separator must have a letter or digit on both sides. For example, `Новый Город` and `O'Brien` pass, but `Новый -Город` fails.
+    Renaming is free and counts toward the Chronicle. No ledger rows.
   - `move-building` (`{ requestId, buildingId, x, y }`): an id below 1, a negative tile or one past the map are `INVALID_ARGUMENT` before
     the lock. Then `BUILDING_NOT_FOUND`, `BUILDING_BUSY` (constructing, queued or upgrading), `TERRAIN_BLOCKED`, `LAND_CLOSED`, the site
     codes, `TILE_OCCUPIED`. Free; the building keeps its level, store, workers and running cycle; walks under way keep their arrival. No

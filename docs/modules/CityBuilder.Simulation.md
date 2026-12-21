@@ -205,7 +205,9 @@ table. Decisions: build log `docs/build-log/2026/2026-10-19-06-M0-16.md`, decisi
   city) and `ChronicleState.TownNamed` are set by `NameTown`.
 - **Rules:** `CityRules.MoveBuilding`, `.DemolishBuilding` (its preview and effect in `Rules.Demolition`, `DemolitionPreview` for the
   client's confirmation), `.CancelResearch`, `.NameTown`; `DecorationRules.PlaceDecoration`, `.PutAwayDecoration`; `TownNameRules.Check`
-  (`TownNameError`; an overload takes the `TownNameDefinition`, for the content check of the default name), the same on the server and in the client. A placed decoration is crossed like a building (`Map.PathFinder`).
+  (`TownNameError`; an overload takes the `TownNameDefinition`, for the content check of the default name), the same on the server and in the client.
+  Only a single space, hyphen or apostrophe can separate two letters or digits. Loading a saved city preserves its name.
+  A placed decoration is crossed like a building (`Map.PathFinder`).
 
 ## Rules and invariants
 `.claude/rules/simulation.md` is the binding list (integers only, `CeilDiv` for durations, no `DateTime` or randomness, no iteration
@@ -383,4 +385,4 @@ too, but guards the Unity client's asmdefs and manifest, not the engine (see `do
   depend on `Dictionary` or `HashSet` order (`04` §9).
 - Content error messages are English text for content authors; only `ContentErrorCode` and `Path` are stable.
 
-Last updated: M1-06
+Last updated: CR-0023-T1
