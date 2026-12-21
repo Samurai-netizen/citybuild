@@ -3,6 +3,10 @@
 The Unity project is `client/CityBuilder/` (Unity **6000.3.25f1**, 6.3 LTS, Universal 3D template, URP). The rules are in
 `core-instructions/09-unity-client.md` and `.claude/rules/unity.md`; the module docs are `docs/modules/CityBuilder.Client.*.md`.
 
+Players temporarily run in landscape on either side (CR-0023). In Player Settings, Auto Rotation
+has both portrait options disabled. The portrait checks below remain available in the Editor.
+See [Android smoke checks](../docs/testing/RELEASE-SMOKE.md) for the current phone run.
+
 ## Open it
 Unity Hub → **Add** → `client/CityBuilder` → editor 6000.3.25f1. The first import takes a few minutes. The Console should show no red
 errors. Since M0-37 `Net` has scripts, so the Console shows no "will not be compiled" warning for it any more.

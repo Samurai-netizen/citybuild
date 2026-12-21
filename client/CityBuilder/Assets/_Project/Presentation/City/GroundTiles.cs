@@ -230,12 +230,12 @@ namespace CityBuilder.Client.Presentation.City
                 }
             }
 
-            HoverMarker = CreateMarker("Hover marker", _materials[2] = PlaceholderArt.CreateMaterial(HoverColor), 0f);
-            SelectionMarker = CreateMarker("Selection marker", _materials[3] = PlaceholderArt.CreateMaterial(SelectionColor), MarkerThickness);
-            _materials[4] = PlaceholderArt.CreateMaterial(FreeHintColor);
-            _materials[5] = PlaceholderArt.CreateMaterial(OccupiedHintColor);
-            _materials[BlockedHintSlot] = PlaceholderArt.CreateMaterial(BlockedHintColor);
-            _materials[6] = PlaceholderArt.CreateMaterial(PathColor);
+            HoverMarker = CreateMarker("Hover marker", _materials[2] = PlaceholderArt.CreateOverlay(HoverColor), 0f);
+            SelectionMarker = CreateMarker("Selection marker", _materials[3] = PlaceholderArt.CreateOverlay(SelectionColor), MarkerThickness);
+            _materials[4] = PlaceholderArt.CreateOverlay(FreeHintColor);
+            _materials[5] = PlaceholderArt.CreateOverlay(OccupiedHintColor);
+            _materials[BlockedHintSlot] = PlaceholderArt.CreateOverlay(BlockedHintColor);
+            _materials[6] = PlaceholderArt.CreateOverlay(PathColor);
 
             _selection.Changed += ShowSelection;
             ShowSelection();

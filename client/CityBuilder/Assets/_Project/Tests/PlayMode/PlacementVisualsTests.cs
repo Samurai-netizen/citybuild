@@ -247,6 +247,37 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(_world.Ghosts.Root.transform.childCount, Is.EqualTo(0));
         }
 
+        /// <summary>The selection tint renders orange at the tile centre, including when a missing shader would draw magenta.</summary>
+        [UnityTest]
+        public IEnumerator SelectionMarker_RendersOrangeOnTheGround()
+        {
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
+            {
+                Assert.Ignore("There is no graphics device, so nothing can be drawn.");
+            }
+
+            Camera camera = _world.Camera;
+            _world.Rig!.Model.Frame(1f);
+            _world.Rig.Apply();
+            var texture = RenderTexture.GetTemporary(512, 512, 24);
+            camera.targetTexture = texture;
+            camera.aspect = 1f;
+            try
+            {
+                var tile = new GridCoordinate(3, 3);
+                _world.Selection!.Tap(tile);
+                yield return null;
+                Color selected = MeanColorOver(tile);
+                Assert.That(selected.r, Is.GreaterThan(selected.g), selected.ToString());
+                Assert.That(selected.g, Is.GreaterThan(selected.b), selected.ToString());
+            }
+            finally
+            {
+                camera.targetTexture = null;
+                RenderTexture.ReleaseTemporary(texture);
+            }
+        }
+
         /// <summary>
         /// The ghost really is see-through on screen, not only flagged so: the same tile is drawn bare, with the ghost and with the finished
         /// building, and the ghost's picture lies between the other two (the render pipeline could ignore the material's transparency, or a

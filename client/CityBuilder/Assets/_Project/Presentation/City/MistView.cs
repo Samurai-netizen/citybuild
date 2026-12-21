@@ -190,7 +190,7 @@ namespace CityBuilder.Client.Presentation.City
 
             if (first && content.Map != null)
             {
-                _materials[PuffSlot] ??= PlaceholderArt.CreateMaterial(PuffTint);
+                _materials[PuffSlot] ??= PlaceholderArt.CreateOverlay(PuffTint);
                 _materials[BankSlot] ??= CloudMaterial();
                 _horizon = new CloudHorizon(_grid, Root.transform.parent, _materials[PuffSlot]!, _materials[BankSlot]!);
             }
@@ -314,8 +314,8 @@ namespace CityBuilder.Client.Presentation.City
             floor.transform.SetParent(tile.transform, false);
             floor.transform.localScale = new Vector3(CityGrid.TileSize, 0.08f, CityGrid.TileSize);
             floor.GetComponent<Renderer>().sharedMaterial = depth < 4
-                ? (_materials[FringeSlot + depth - 1] ??= PlaceholderArt.CreateTranslucentMaterial(PuffTint, depth * 0.14f))
-                : (_materials[PuffSlot] ??= PlaceholderArt.CreateMaterial(PuffTint));
+                ? (_materials[FringeSlot + depth - 1] ??= PlaceholderArt.CreateOverlay(PuffTint, depth * 0.14f))
+                : (_materials[PuffSlot] ??= PlaceholderArt.CreateOverlay(PuffTint));
 
             uint hash = GroundVariants.Hash(x, y);
             string family = edge || (depth == 2 && (hash & 1) == 0) ? "edge" : "bank";

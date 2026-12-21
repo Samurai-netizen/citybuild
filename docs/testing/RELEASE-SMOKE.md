@@ -29,7 +29,13 @@ Measure with `adb logcat -s Unity`, Android Studio Profiler, or `adb shell dumps
 - [ ] **Server update in progress:** While playing, restart the API container (`scripts/ops/deploy.sh` or `docker compose restart api-prod` so Caddy briefly answers 502/503). The banner shows the Russian server-update message (*«Идёт обновление сервера…»*) with **Повторить**; once the server returns `200 Healthy`, tapping **Повторить** resumes normally.
 - [ ] **Old client gate (M0-58):** Point a test build or staging server with a higher `MinimumClientVersion` at this APK (so the server returns `426 UNSUPPORTED_CLIENT_VERSION`). The full-screen Russian **«Нужно обновление»** dialog blocks the city, displays **«Открыть магазин»** (opens the configured store page when tapped) and **«Проверить снова»**.
 
-## 4. Layout on all three phones (portrait and landscape)
+## 4. Layout on all three phones (landscape only until the temporary lock is lifted)
+- [ ] Launch upright, rotate to each landscape side, then resume upright. The game stays horizontal.
+- [ ] On a fresh town, clear the proposed name. Type `Новый Город` with the Russian keyboard. Pause for several seconds
+  between edits. Focus stays put and Confirm stays enabled for a valid name. Try `Новый -Город` and check that Confirm
+  disables. Restore the valid name, dismiss the keyboard, tap once and reopen the game. The saved name is unchanged.
+- [ ] Pan along the cloud edge and zoom in and out. Check translucent edges, solid distant cover and an orange selected
+  tile with no magenta gaps in daylight and at night.
 - [ ] Reference phone (Pixel 5): HUD, Chronicle tracker, dock, Build, Research, Orders, Inspector, and Settings fit inside safe area with no overlap or clipped Russian text.
-- [ ] Small phone: all eight inventory cells and buttons stay readable and tappable (`>= 32 dp` compact, `>= 40 dp` standard) in both orientations.
-- [ ] Tall phone: notch and gesture bar never cover the HUD, dock, close `×`, or banners in either orientation.
+- [ ] Small phone: all eight inventory cells and buttons stay readable and tappable (`>= 32 dp` compact, `>= 40 dp` standard) on both landscape sides.
+- [ ] Tall phone: notch and gesture bar never cover the HUD, dock, close `×`, or banners on either landscape side.

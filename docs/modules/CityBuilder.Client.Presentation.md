@@ -102,6 +102,8 @@ field to assign them to: `PanelSettings.asset` (the owner's; its theme is `Asset
 ### The map (M1-03)
 - `City.GroundLooks` picks each tile's model and quarter turns by terrain and tile hash (grass 8 variants, forest/rock/soil 3, water 2; soil
   and water turn by half turns only) and the placeholder tint; `GroundTiles` draws terrain tiles and bridges (turned to meet the roads).
+- `City.PlaceholderArt.CreateOverlay` loads the URP shader `CityOverlay` for ground markers, hints and cloud floors.
+  It sets blending and depth writes on the material so the player needs only one shader pass.
 - `City.MistView` (CR-0018-T1) places survey stakes at the boundary. CR-0019-T1 increases density over four rows and extends
   `City.CloudHorizon` beyond the 36 × 28 grid using rotated patches of the existing bank meshes. The first three rows allow glimpses.
   Deeper tiles use overlapping banks and an opaque base with the terrain disabled. Selected wisps drift independently.
@@ -212,10 +214,12 @@ Those two are **not** tests: both need a second scene asset that a test can load
 - The welcome-back panel (M0-53) was checked by tests only, not looked at in the Editor or on a device: the card's width and the scroll of a long report on a narrow screen, and the feel of the modal scrim need a look by hand ([MANUAL], `client/README.md`). A newer report replaces an open one instead of adding to it. The report counts a settlement of five minutes or more, so a connection that failed for five minutes and came back also shows a (short) report; the threshold is the task's.
 - Research uses a vertical index with prerequisite indentation, explicit blockers and a separate scrolling detail. The bilingual PlayMode renders cover two phone shapes. Confirm scrolling and thumb reach on hardware (`client/README.md`).
 - The connection banner (M0-55) was checked by tests only, not looked at in the Editor or on a device: its position under the HUD (it starts at the `--hud-height` token) and how it sits next to the inspector at the right and the toasts at the top centre, its wrapping on a narrow screen, and the blocking card. A command's buttons also stay on until the sender has given up (up to its repeats and timeouts), because only then does the monitor hear of the lost connection.
+- `FirstRunOverlayTests` checks the naming card across city refreshes in PlayMode. The draft belongs to the opening
+  overlay until it closes. Display ticks no longer replace the validation model.
 - Tutorial and first session (M1-10): `Presentation/Tutorial/` (`TutorialGuideModel`, `TutorialOverlay`, `FirstRunFlowModel`, `FirstRunOverlay`, `NotificationPromptModel` + `INotificationPermissionPrompt`), `Presentation/Inspector/StallExplainerModel`, `Presentation/Ui/EmptyStates`, `SettingsModel.TutorialSkipped`, and `WelcomeBackPanel`'s advisor header are covered by EditMode unit and layout tests; the 15-minute `[MANUAL]` playtest with three first-time players (`docs/testing/FIRST-SESSION-PLAYTEST.md`) remains for the owner.
 - Notifications (M1-11): planner, coordinator, payload routing, HUD "next" strip, and Settings layout are covered by EditMode tests; the `[MANUAL]` physical-phone check (Android 13 permission dialog, 2-minute scheduled delivery with `DevTimeScale`, quiet hours, and tap routing) remains for the owner.
 
 - `Presentation/Account/` (M1-12): `AccountModel` (pure-C# view-model for one-time recovery code display, fresh-install town restore, and delete with localized typed confirmation `УДАЛИТЬ` / `DELETE`), `AccountSectionView`, and `StartupFlow` silent guest login constructor.
 - Android release guards & rough edges (M1-14): `GameRoot` caps frame rate at 30 fps (`PerformanceBudgets.TargetFrameRate`), disables `Application.runInBackground`, suspends `Update` and `CityWorld` while paused, slows polling to 300 s on mobile data, guards `AuthService` (dev login) behind `#if UNITY_EDITOR || DEVELOPMENT_BUILD` (using `GuestAuthService` in release builds), and shows a retryable `ConnectionBanner` on startup failures (offline, 502/503 server update in progress, and 426 outdated client). `ConnectionBanner`, `ConnectionBannerModel`, `ConnectionBanner.uxml`, and `ConnectionFlow` add the `connection-blocker-store` (**Открыть магазин** / **Open store**) button for the M0-58 update gate and the 502/503 maintenance message.
 
-Last updated: M1-14
+Last updated: CR-0023-T1

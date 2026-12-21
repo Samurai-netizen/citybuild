@@ -23,6 +23,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
             Shader shader = Resources.Load<Shader>("CityOverlay");
             Assert.That(shader, Is.Not.Null);
             Assert.That(marker.shader, Is.SameAs(shader));
+            Assert.That(ShaderUtil.ShaderHasError(shader), Is.False);
             Assert.That(marker.GetInt("_ZWrite"), Is.EqualTo(1));
         }
 
