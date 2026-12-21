@@ -7,9 +7,9 @@
 ## Resume point
 - **State:** IN PROGRESS
 - **Task:** M1-15 — Balance for a week of Era I · `task/M1-15-era1-balance` · `docs/build-log/2026/2026-12-21-07-M1-15.md`
-- **Part / step:** A simulator, B ten-day report, C owner picks and rerun. Starting A.
-- **Last completed:** M1-14 merged in #133 (`71256096`). Three-phone smoke (`docs/testing/RELEASE-SMOKE.md`) pending owner run.
-- **Next step:** Red test in `OrdersTests` for two payable cards competing for the same goods. Run `dotnet test tools/BalanceSim.Tests --filter OrdersTests`.
+- **Part / step:** A simulator done. B ten-day report next. C owner picks and rerun.
+- **Last completed:** A green at `b382de3c`, 34 checks and 15 runs. M1-14 three-phone smoke pending owner run.
+- **Next step:** B, use `artifacts/balance-m115-default/` and `artifacts/balance-m115-visits/` (regenerate via `docs/how-to/run-balance-simulator.md`) for `docs/balance/REPORT-era1-1.md`. Ask about `era1-8` with tuning choices after B. Current content is `era1-7`.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
