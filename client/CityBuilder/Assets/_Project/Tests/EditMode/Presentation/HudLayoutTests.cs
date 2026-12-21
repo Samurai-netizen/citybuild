@@ -23,7 +23,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             VisualElement head = root.Q("hud-masthead");
             Assert.That(head, Is.Not.Null);
             Assert.That(head.Q("hud-town"), Is.Not.Null);
-            Assert.That(head.Q("hud-suggestion"), Is.Not.Null);
+            Assert.That(head.Q(HudView.NextEventName), Is.Not.Null);
+            Assert.That(root.Q("hud-suggestion"), Is.Null);
             Assert.That(root.Q(HudView.EraName), Is.Null);
             Assert.That(root.Q(HudView.ConnectionTextName), Is.Null);
             Assert.That(head.Q(HudView.WorkersName), Is.Not.Null);
