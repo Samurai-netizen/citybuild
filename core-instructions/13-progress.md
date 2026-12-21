@@ -5,11 +5,11 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IDLE <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
-- **Task:** none
-- **Part / step:** —
-- **Last completed:** CR-0020-T1 — Fix Unity EditMode test compiler errors from M1-12, in review on `task/CR-0020-T1-unity-compile-errors`. See `docs/build-log/2026/2026-12-21-03-CR-0020-T1.md`. (M1-12 #128 merged; M1-13 #129 in review.)
-- **Next step:** After M1-12 PR #128 merges, mark M1-12 Done. Next milestone task: M1-13 — Hosting and operations.
+- **State:** IN PROGRESS <!-- IDLE | IN PROGRESS | BLOCKED | AWAITING OWNER -->
+- **Task:** M1-14 — Android release build and performance · branch `task/M1-14-android-release-build` · log `docs/build-log/2026/2026-12-21-04-M1-14.md`
+- **Part / step:** Part A (Build) — starting red tests (Parts: A. Build, B. Budgets, C. Rough edges)
+- **Last completed:** M1-13 (#129), CR-0020-T1 (#130), CR-0021-T1 (#131) merged on `main`.
+- **Next step:** Write Part A red tests (release build checker self-tests + Unity EditMode release build tests), run them, then implement Part A.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md`. The hosting provider (in M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
