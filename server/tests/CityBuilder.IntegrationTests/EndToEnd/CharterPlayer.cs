@@ -152,12 +152,19 @@ internal sealed class CharterPlayer(GameContent content)
         var steps = new List<(long Time, LoopAct[] Acts)>();
         bool cancelled = false;
         long? lastRequest = null;
-        for (long time = 0; time <= LimitSeconds && city.Chronicle.OpenChapter < content.Chapters.Count; time += TurnSeconds)
+        int goalCount = content.Chapters.Sum(chapter => chapter.Goals.Count);
+        for (long time = 0; time <= LimitSeconds; time += TurnSeconds)
         {
+            bool epilogue = city.Chronicle.OpenChapter == content.Chapters.Count;
+            if (epilogue && (!guest || city.Chronicle.Goals.Count == goalCount))
+            {
+                break;
+            }
+
             Simulator.Advance(city, content, time - city.Clock, lastRequest + GraceSeconds);
             var accepted = new List<LoopAct>();
             var tried = new HashSet<LoopAct>();
-            while (tried.Count < _maxTriesPerTurn && Candidates(city).FirstOrDefault(candidate => !tried.Contains(candidate)) is { } act)
+            while (tried.Count < _maxTriesPerTurn && (epilogue ? Epilogue(city) : Candidates(city)).FirstOrDefault(candidate => !tried.Contains(candidate)) is { } act)
             {
                 tried.Add(act);
                 if (guest && act is DemolishAct station)
@@ -192,6 +199,55 @@ internal sealed class CharterPlayer(GameContent content)
         }
 
         return (steps, city);
+    }
+
+    /// <summary>Finish trading and upgrade one building of each type before rebuilding the station, which replaces manual trips.</summary>
+    /// <param name="city">The town after its Charter.</param>
+    /// <returns>Work for the final three goals, with idle turns while awaiting the next caravan.</returns>
+    private IEnumerable<LoopAct> Epilogue(CityState city)
+    {
+        bool trading = !city.Chronicle.TryGetGoal(new GoalId("c6_caravans"), out _) || !city.Chronicle.TryGetGoal(new GoalId("c6_orders"), out _);
+        Building? station = city.Buildings.FirstOrDefault(building => Definition(building).Kind == BuildingKind.CourierStation);
+        if (station is not null)
+        {
+            if (station.IsBuilt && station.Level < Definition(station).MaxLevel)
+            {
+                yield return new UpgradeAct(station.Id);
+            }
+
+            foreach (LoopAct trip in ProjectTrips(city).Concat(InputTrips(city)))
+            {
+                yield return trip;
+            }
+
+            yield break;
+        }
+
+        bool upgrading = false;
+        foreach (Building building in city.Buildings.DistinctBy(candidate => candidate.TypeId))
+        {
+            if (building.Level < Definition(building).MaxLevel)
+            {
+                upgrading = true;
+                yield return new UpgradeAct(building.Id);
+            }
+        }
+
+        if (!upgrading && !trading)
+        {
+            yield return new PlaceAct("courier_station", _station.X, _station.Y);
+            yield break;
+        }
+
+        if (!upgrading && city.Orders.Caravan is null && city.Chronicle.TryGetGoal(new GoalId("c6_orders"), out _))
+        {
+            yield break;
+        }
+
+        foreach (LoopAct act in Fulfils(city).Concat(Staffing(city)).Concat(ProjectTrips(city)).Concat(OrderTrips(city)).Concat(InputTrips(city)).Concat(OverflowTrips(city)))
+        {
+            yield return act;
+        }
     }
 
     /// <summary>

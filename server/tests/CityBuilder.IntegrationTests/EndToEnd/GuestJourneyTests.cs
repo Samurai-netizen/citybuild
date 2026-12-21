@@ -17,11 +17,12 @@ public sealed class GuestJourneyTests
     [InlineData(987654321)]
     public void Play_GuestJourney_ReachesEpilogueWithinTenDays(long seed)
     {
-        var (steps, end) = new CharterPlayer(ContentFileLoader.Load(ContentPath)).Play(seed, PostgresApiFactory.Start.ToUnixTimeSeconds(), guest: true);
+        var content = ContentFileLoader.Load(ContentPath);
+        var (steps, end) = new CharterPlayer(content).Play(seed, PostgresApiFactory.Start.ToUnixTimeSeconds(), guest: true);
         string[] commands = [.. steps.SelectMany(step => step.Acts).Select(act => EraOneLoop.Request(act, Guid.Empty).Command)];
-        Assert.True(end.Clock <= 864000, $"Finished at {end.Clock} seconds");
+        Assert.True(end.Clock <= 864000, $"seed {seed}: {EraOneLoop.Describe(end)}");
         Assert.Equal(6, end.Chronicle.OpenChapter);
-        Assert.True(end.Chronicle.Goals.Count == ContentFileLoader.Load(ContentPath).Chapters.Sum(chapter => chapter.Goals.Count),
+        Assert.True(end.Chronicle.Goals.Count == content.Chapters.Sum(chapter => chapter.Goals.Count),
             $"goals {end.Chronicle.Goals.Count}, orders {end.Chronicle.OrdersFulfilled}, caravans {end.Chronicle.CaravansFulfilled}, purse {end.Purse}");
         Assert.Contains(CharterPlayer.Charter, end.CompletedResearch);
         Assert.Contains("cancel-research", commands);
