@@ -1,7 +1,7 @@
 # Era I Chronicle (M1) — map, chapters, orders, decorations
 
-> The second half of the Era I design (M1-01, CR-0011); items, buildings and research are in `28-era1-content.md`. **Every number is a
-> first pass for the balance simulator (M1-15).** M1-02 … M1-06 copy it into content data; then the JSON is the source of truth.
+> The second half of the Era I design (M1-01, CR-0011). Items, buildings and research are in `28-era1-content.md`.
+> The source of truth is `server/content/era1-content.json`. M1-15 kept the Chronicle rewards and order tables unchanged.
 > Rules: `22` (the Chronicle, orders, terrain, ownership), `24` (faucets and pacing), decisions G24–G44 in `12`.
 
 ## Map (one hand-made map, the same for every player)

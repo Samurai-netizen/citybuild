@@ -4,9 +4,7 @@ using CityBuilder.Simulation.State;
 namespace CityBuilder.BalanceSim.Strategies;
 
 /// <summary>
-/// Merchant orders, the same for every strategy (M1-05, docs/modules/BalanceSim.md → Strategies): at the end of each decision step every board
-/// card, in slot order, then the caravan, is fulfilled from the first finished, unpaused Trading Post (by id) whose store holds all its goods.
-/// A card no store can pay waits; nothing is dismissed and no goods are carried for an order (the tuning of M1-15 may add that).
+/// Fills the highest paying feasible card first. Equal prices keep slot order with the caravan last.
 /// </summary>
 public static class Orders
 {
@@ -20,17 +18,24 @@ public static class Orders
             return;
         }
 
-        for (int slot = 0; slot < turn.City.Orders.Slots.Count; slot++)
+        OrderBoard board = turn.City.Orders;
+        var offers = board.Slots.Select((slot, index) => (Card: slot.Order, Slot: index))
+            .Append((Card: board.Caravan, Slot: -1)).OrderByDescending(offer => offer.Card?.Price);
+        foreach ((MerchantOrder? card, int slot) in offers)
         {
-            if (turn.City.Orders.Slots[slot].Order is { } order && PayingPost(turn, orders, order) is { } post)
+            if (card is null || PayingPost(turn, orders, card) is not { } post)
             {
-                turn.Actions.FulfilOrder(post.Id, slot, order);
+                continue;
             }
-        }
 
-        if (turn.City.Orders.Caravan is { } caravan && PayingPost(turn, orders, caravan) is { } caravanPost)
-        {
-            turn.Actions.FulfilCaravan(caravanPost.Id, caravan);
+            if (slot < 0)
+            {
+                turn.Actions.FulfilCaravan(post.Id, card);
+            }
+            else
+            {
+                turn.Actions.FulfilOrder(post.Id, slot, card);
+            }
         }
     }
 

@@ -140,8 +140,14 @@ public static class Construction
     /// <returns>Whether it was placed.</returns>
     public static bool TryPlace(Turn turn, BuildingDefinition type, long reserve)
     {
-        if (!turn.HasFreeBuilder() || turn.City.Purse - reserve < turn.CoinsOf(type.Cost) || FreeTile(turn) is not { } tile
+        if (!turn.HasFreeBuilder() || turn.City.Purse - reserve < turn.CoinsOf(type.Cost)
             || (HasGoods(turn, type.Cost) && IsAnyProjectWaiting(turn)))
+        {
+            return false;
+        }
+
+        var site = turn.Content.Map is null ? FreeTile(turn) : FindBestTile(turn.City, turn.Content, type);
+        if (site is not { } tile)
         {
             return false;
         }
@@ -269,7 +275,8 @@ public static class Construction
     public static bool CanUpgrade(Turn turn, Building building)
     {
         BuildingDefinition definition = turn.DefinitionOf(building);
-        if (building.Phase is not (BuildingPhase.Idle or BuildingPhase.Producing) || building.HasUpgradeWaiting || building.Level >= definition.MaxLevel)
+        if (building.Phase is not (BuildingPhase.Idle or BuildingPhase.Producing) || building.HasUpgradeWaiting
+            || building.Level >= CityQueries.MaxLevel(turn.City, turn.Content, building.TypeId))
         {
             return false;
         }
@@ -372,5 +379,36 @@ public static class Construction
         }
 
         return rate;
+    }
+
+    /// <summary>Finds a valid open ground tile for <paramref name="definition"/>, preferring tiles close to existing buildings.</summary>
+    internal static (int X, int Y)? FindBestTile(CityState city, GameContent content, BuildingDefinition definition)
+    {
+        (int X, int Y)? best = null;
+        int bestDistance = int.MaxValue;
+        int anchorX = city.Buildings.Count > 0 ? city.Buildings[0].X : content.Rules.GridWidth / 2;
+        int anchorY = city.Buildings.Count > 0 ? city.Buildings[0].Y : content.Rules.GridHeight / 2;
+
+        for (int y = 0; y < content.Rules.GridHeight; y++)
+        {
+            for (int x = 0; x < content.Rules.GridWidth; x++)
+            {
+                if (CityQueries.TileAt(city, x, y) != TileContent.Ground
+                    || !CityQueries.IsLandOpen(city, content, x, y)
+                    || CityQueries.SiteError(content, definition, x, y).HasValue)
+                {
+                    continue;
+                }
+
+                int distance = Math.Abs(x - anchorX) + Math.Abs(y - anchorY);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    best = (x, y);
+                }
+            }
+        }
+
+        return best;
     }
 }

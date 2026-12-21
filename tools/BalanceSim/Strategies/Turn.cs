@@ -39,7 +39,7 @@ public sealed record Turn(CityState City, GameContent Content, ContentChain Chai
 
     /// <summary>Whether a builder slot is free.</summary>
     /// <returns>True when one more construction or upgrade may start.</returns>
-    public bool HasFreeBuilder() => CityQueries.BuildersBusy(City) < Content.Rules.BuilderSlots;
+    public bool HasFreeBuilder() => CityQueries.BuildersBusy(City) < CityQueries.BuilderSlots(City, Content);
 
     /// <summary>The coins of a research node's cost.</summary>
     /// <param name="node">The node.</param>

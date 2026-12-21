@@ -21,7 +21,7 @@ in chapters, with every backticked path and spec number as a link (`website/READ
 | know why something is the way it is | [build-log/](build-log/README.md) (every decision), [adr/](adr/README.md), `core-instructions/12-decisions.md` |
 | propose a new feature | [changes/](changes/README.md) (change requests) |
 | make a common change | `core-instructions/19-change-recipes.md`, [how-to/](how-to/README.md) |
-| check what a content change does to the economy | [how-to/run-balance-simulator.md](how-to/run-balance-simulator.md), [modules/BalanceSim.md](modules/BalanceSim.md) |
+| check what a content change does to the economy | [Era I balance report](balance/REPORT-era1-1.md), [simulator guide](how-to/run-balance-simulator.md), [strategy rules](modules/BalanceSim.md) |
 | see what players did and where the ones who left stop (player metrics) | [how-to/add-checkpoint.md](how-to/add-checkpoint.md), [modules/MetricsReport.md](modules/MetricsReport.md), `server-panel/README.md` |
 | look up API, errors, content, config, schema | [reference/](reference/README.md) |
 | find a request in the logs, or what a log line means | [api/](api/README.md) |

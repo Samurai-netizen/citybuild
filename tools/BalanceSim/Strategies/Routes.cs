@@ -175,11 +175,16 @@ public static class Routes
         Building[] completed = [.. turn.City.Buildings.Where(building => building.Phase != BuildingPhase.Constructing)];
         List<(Building Target, ItemId Item, long Need)> needs = Logistics.ProjectNeeds(turn);
         var flows = new List<(ItemId Item, Building[] Takers, Building[] Receivers)>();
-        foreach (ItemId item in turn.Chain.ChainTypes.SelectMany(ContentChain.Outputs).Where(item => item != turn.Content.Currency).Distinct())
+        Building? post = EraTown.OrderPost(turn);
+        // Append new goods in producer order. Reassigning a full courier to another good can strand its old load.
+        IEnumerable<BuildingDefinition> producers = turn.Content.Chapters.Count > 0
+            ? completed.Select(turn.DefinitionOf) : turn.Chain.ChainTypes;
+        foreach (ItemId item in producers.SelectMany(ContentChain.Outputs).Where(item => item != turn.Content.Currency).Distinct())
         {
-            Building[] takers = [.. completed.Where(building => turn.Chain.IsChainType(building.TypeId)
-                && ContentChain.Outputs(turn.DefinitionOf(building)).Contains(item))];
+            Building[] takers = [.. completed.Where(building => ContentChain.Outputs(turn.DefinitionOf(building)).Contains(item)
+                && building.GetNeed(item) == 0)];
             Building[] receivers = [.. needs.Where(need => need.Item == item).Select(need => need.Target)
+                .Concat(post is null ? [] : new[] { post })
                 .Concat(completed.Where(building => ContentChain.Inputs(turn.DefinitionOf(building)).Contains(item)))
                 .DistinctBy(building => building.Id)];
             flows.Add((item, takers, receivers));

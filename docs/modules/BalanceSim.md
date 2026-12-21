@@ -21,7 +21,25 @@ content or code, it is never deployed, and its strategies are heuristics, not a 
    every step.
 
 ## Strategies
-Every step of a check-in runs, in order: research, builds and upgrades, workers, logistics, merchant orders. The parts the strategies share:
+
+### Era I (Chronicle content)
+`EraTown` names the town and claims completed goals before spending and again after each decision. It orders the basic wood
+chain, starts Trade Charter, waits for the first sale, then expands into stone and bread. It follows the same construction
+priorities for all three players so research order can be compared. Each site must be open and meet its terrain rule. The town
+lays roads and a bridge for the Chronicle, builds two wood lines so one can supply upgrades, and upgrades the Town Hall.
+
+The strategies consider research whose input goods already have producers. `ResearchRush` chooses the cheapest eligible node.
+`GreedyCoins` prefers nodes helping the coin chain, then the cheapest remaining node. `Balanced` prioritizes stone, storage,
+transport and the bread chain before later upgrades. All three pursue the Charter.
+
+Couriers serve waiting projects, the second Trading Post for orders, then recipe inputs. The first Trading Post sells planks.
+The second has no workers so its planks accumulate. Adding goods in producer order keeps loaded couriers on their own goods.
+At each decision, offers including the caravan compete on total payout. The player takes the highest payable offer, checks
+stock again for each remaining offer, and keeps slot order on ties with the caravan last. A single finished, unpaused post
+must hold the whole order. The lowest eligible building id wins. No offer is dismissed.
+
+### M0 slice
+Every step runs research, builds and upgrades, workers and logistics in order.
 - **Content, not ids** (`ContentChain`): the coin chain is the producers whose recipe makes the currency, then the producers of their
   inputs, raw first (M0: Woodcutter's Hut, Sawmill, Trading Post). Houses, the science building and courier stations are found by kind.
 - **Basic city** (`Construction.NextBasic`): the science building (if research is wanted), one of every chain type, then a courier
@@ -39,8 +57,6 @@ Every step of a check-in runs, in order: research, builds and upgrades, workers,
   deliveries, and couriers are re-energized at every check-in. Projects and producers no route serves get deliveries (by courier, or by
   hand before a station exists) from the building with the most stock, in the cheapest amount the city may use (`DeliveryAmount`). No
   roads are built.
-- **Merchant orders** (`Orders`, M1-05): each board card in slot order, then the caravan, is fulfilled from the first finished, unpaused
-  Trading Post (by id) that holds all its goods. Orders are never dismissed, and no goods are carried for an order.
 
 | Strategy | Research | Builds |
 |---|---|---|
@@ -56,16 +72,21 @@ Every step of a check-in runs, in order: research, builds and upgrades, workers,
   upgrades, research); goods produced, used, delivered and moved; workers (average, idle share); producer time by state (running,
   upgrading, each stall reason of `04` §4); logistics; merchant orders (board orders and caravans fulfilled, coins from them); the city at
   the end; rejected actions (none expected).
-- `timeline.csv`: a row every `--sample-minutes` (15), at every check-in start and at the end: time, presence, purse, coins earned and
+- Chapter start times come from the last required goal of the preceding chapter. The Charter time comes from the research
+  granting it. Order share divides board and caravan income by sales, orders and claimed goal coins combined.
+- **Nothing affordable** counts time when the purse cannot cover any unlocked building, eligible upgrade or available research.
+  It measures coin pressure only. Goods can arrive later. Land and builder availability are outside this measure.
+  **Check-ins without decisions** count visits without a successful build, upgrade, road, worker change, research, order,
+  naming or goal claim. Routine deliveries, route maintenance and re-energizing alone leave a visit empty.
+- `timeline.csv`: a row every `--sample-minutes` (15), at every check-in start and at the end: time, presence, purse, plain sales and
   per hour, stock per good, count and levels per building type, builders, workers provided / assigned / free, couriers, research, and
   how many producers run or stall per reason. Item and building columns follow the content, so content changes need no code change.
 
 ## Rules and invariants
 - **Deterministic:** the same arguments write the same bytes (tested). There is no clock and no randomness, everything is sorted
   ordinally or kept in content order, numbers are integers in the invariant culture, and lines end in `\n`.
-- **Rules only through the engine:** the strategies never change state themselves. Every action is a `CityRules`, `TripRules` or
-  `CourierRules` call, and every time step is `Simulator.Advance`.
-- **No game numbers in the tool** (`02` rule 8): costs, rates, limits and ids come from the content. The tool's own settings (steps,
+- **Rules only through the engine:** `CityActions` calls the engine rules. Every time step is `Simulator.Advance`.
+- **No game numbers in the tool** (`02` rule 8): costs, rates and limits come from the content. The tool's own settings (steps,
   check-in lengths, the grace) are run settings, listed in each summary.
 
 ## How to extend
@@ -82,11 +103,11 @@ action), ResearchRush finishing all research, Balanced with a larger purse still
 output for the same arguments, and the scripted first-session scenario (`FirstSessionScenario`, M1-10: `FirstSessionScenarioTests` verifies first reward within 60 s, completion cadence ≤ 90 s in the first 10 minutes, Chapter 1 + first coins within 15 minutes, first Courier Station in early Chapter 2, and a > 15 min research underway at session end).
 
 ## Known limitations
-- The strategies are simple heuristics. A bottleneck can come from them (for example route lengths) rather than from the content; the
-  findings in `docs/balance/` *(planned, M0-68)* weigh that.
+- A bottleneck can come from strategy choices such as route lengths. Each run uses the starter city's fixed order seed.
 - First coins and other report-based times are at the step resolution (10 s while checked in, 60 s away). Research and building times
   are exact (their timers' end).
-- No roads, no warehouses, no pausing; one row-major layout.
+- The Era I plan uses specific building and research ids. It stops expanding after its target upgrades. Later surplus and
+  idle workers reflect that choice. It does not model discretionary decorations, alternate layouts or the value of a visit to a player.
 - `RepositoryRoot` repeats DocTools' ten lines: the tools share no project.
 
-Last updated: M1-10
+Last updated: M1-15

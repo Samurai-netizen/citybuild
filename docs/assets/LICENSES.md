@@ -279,4 +279,17 @@
 | `Art/Resources/Models/common/cloud_wisp_3.fbx` | AR-CR-0018-T1 | Codex GPT-6 with Blender, project palette | 2026-12-21 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
 | `Art/Resources/Models/common/cloud_wisp_4.fbx` | AR-CR-0018-T1 | Codex GPT-6 with Blender, project palette | 2026-12-21 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
 
-Paths are under `client/CityBuilder/Assets/_Project/`.
+Paths above are under `client/CityBuilder/Assets/_Project/`.
+
+## Store graphics
+
+Paths are relative to the store package in `docs/assets/ready-assets/AR-M1-17-store-assets/` and to the repository after placement.
+Credits follow the package's `docs/assets/LICENSES.ar-m1-17.md`.
+
+| File | Request | Made by (tool, model) | Date | Terms |
+|---|---|---|---|---|
+| `art/store/app_icon.png` | AR-M1-17 | OpenAI ChatGPT ImageGen, finished with Pillow | 2026-11-24 | [OpenAI terms](https://openai.com/policies/), project town reference |
+| `art/store/feature_graphic.png` | AR-M1-17 | OpenAI ChatGPT ImageGen, finished with Pillow | 2026-11-24 | [OpenAI terms](https://openai.com/policies/), project town reference |
+| `art/store/logo_ru.png` | AR-M1-17 | OpenAI Codex, rasterized with Pillow | 2026-11-24 | [OpenAI terms](https://openai.com/policies/), Nunito ExtraBold [SIL OFL 1.1](https://github.com/google/fonts/blob/main/ofl/nunito/OFL.txt) |
+| `art/store/logo_en.png` | AR-M1-17 | OpenAI Codex, rasterized with Pillow | 2026-11-24 | [OpenAI terms](https://openai.com/policies/), Nunito ExtraBold [SIL OFL 1.1](https://github.com/google/fonts/blob/main/ofl/nunito/OFL.txt) |
+| `art/store/shot_frame.png` | AR-M1-17 | OpenAI Codex, drawn with Pillow | 2026-11-24 | [OpenAI terms](https://openai.com/policies/) |
