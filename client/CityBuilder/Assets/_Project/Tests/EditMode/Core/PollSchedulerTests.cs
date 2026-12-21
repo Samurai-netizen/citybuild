@@ -183,6 +183,31 @@ namespace CityBuilder.Client.Tests.EditMode.Core
             Assert.That(_scheduler.IsDue, Is.True);
         }
 
+        /// <summary>A dynamic interval provider slows polling on mobile cellular data (300 s) and restores 120 s on Wi-Fi (M1-14).</summary>
+        [Test]
+        public void DynamicInterval_UsesMobileDataIntervalOnCellular_AndWifiIntervalOnWifi()
+        {
+            bool onMobileData = true;
+            var scheduler = new PollScheduler(
+                () => _now,
+                () => onMobileData ? PollScheduler.MobileDataIntervalSeconds : PollScheduler.DefaultIntervalSeconds);
+
+            _now += 120;
+            Assert.That(scheduler.IsDue, Is.False);
+
+            _now += 179;
+            Assert.That(scheduler.IsDue, Is.False);
+
+            _now += 1;
+            Assert.That(scheduler.IsDue, Is.True);
+            Assert.That(scheduler.TryBegin(), Is.True);
+            scheduler.End();
+
+            onMobileData = false;
+            _now += 120;
+            Assert.That(scheduler.IsDue, Is.True);
+        }
+
         /// <summary>The constructor refuses a missing clock and an interval that is not above 0 (also NaN).</summary>
         [Test]
         public void Constructor_RefusesBadArguments()
