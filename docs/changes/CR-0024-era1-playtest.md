@@ -14,19 +14,19 @@ Address the owner’s 19 playtest findings in one implementation PR. Keep courie
 
 ### A. Couriers and goods
 
-1. [ ] After a courier station is built, a free resident can still take a one-off job. The UI shows the choice and the server reserves exactly one resident or an eligible station courier for a job.
-2. [ ] A station courier walks home after a one-off delivery. It is unavailable until it reaches its station. A resident courier releases the reserved resident when the job ends.
-3. [ ] At the destination, unload as much as fits. Return the remainder to its source on foot, then walk home when using a station courier. If the source is full, wait with the goods until they can be returned. Preserve cargo and position across reconnects and restarts. Concurrent deliveries cannot exceed capacity or duplicate stock.
-4. [ ] The station shows each courier’s current item IDs translated into names and quantities. Handle empty inventories and multiple item kinds.
-5. [ ] Entering a tile with a completed building costs the same travel time as level-one road outside any faster segment. Entering a single road tile gives its road speed. Verify the same timing in server settlement and the Unity display.
-6. [ ] When selecting cargo or showing building stock, list goods whose producing building is available from the start or unlocked by completed research. Retain the underlying stock and show a courier’s actual cargo. Currency stays available in existing currency views.
+1. [x] After a courier station is built, a free resident can still take a one-off job. The UI shows the choice and the server reserves exactly one resident or an eligible station courier for a job.
+2. [x] A station courier walks home after a one-off delivery. It is unavailable until it reaches its station. A resident courier releases the reserved resident when the job ends.
+3. [x] At the destination, unload as much as fits. Return the remainder to its source on foot, then walk home when using a station courier. If the source is full, wait with the goods until they can be returned. Preserve cargo and position across reconnects and restarts. Concurrent deliveries cannot exceed capacity or duplicate stock.
+4. [x] The station shows each courier’s current item IDs translated into names and quantities. Handle empty inventories and multiple item kinds.
+5. [x] Entering a tile with a completed building costs the same travel time as level-one road outside any faster segment. Entering a single road tile gives its road speed. Verify the same timing in server settlement and the Unity display.
+6. [x] When selecting cargo or showing building stock, list goods whose producing building is available from the start or unlocked by completed research. Retain the underlying stock and show a courier’s actual cargo. Currency stays available in existing currency views.
 
 ### B. Research, merchants and construction order
 
-7. [ ] Before Tally Sticks, preview the later percentage choices and exact entry with clear locked labels. After Tally Sticks, offer 100%, 90%, 80%, 70%, 60%, 50%, 40%, 30%, 20% and 10%. Exact entry continues to follow its separate research unlock. Cover both one-off jobs and route actions where the amount picker is used.
-8. [ ] Reduce the cost and duration of selected early research. Proposed values are below. Check the first session and the Town Charter path using the balance simulator.
-9. [ ] The merchant order tier currently using 20 minutes refills in 10 minutes. Retain the later tiers’ separate timings.
-10. [ ] In Build, order buildings by when players need them. Put housing and basic production first, then processing, logistics and trade, food chains and later progression. Preserve lock states and the road entry. Make the order deterministic within each group.
+7. [x] Before Tally Sticks, preview the later percentage choices and exact entry with clear locked labels. After Tally Sticks, offer 100%, 90%, 80%, 70%, 60%, 50%, 40%, 30%, 20% and 10%. Exact entry continues to follow its separate research unlock. Cover both one-off jobs and route actions where the amount picker is used.
+8. [x] Reduce the cost and duration of selected early research. Proposed values are below. Check the first session and the Town Charter path using the balance simulator.
+9. [x] The merchant order tier currently using 20 minutes refills in 10 minutes. Retain the later tiers’ separate timings.
+10. [x] In Build, order buildings by when players need them. Put housing and basic production first, then processing, logistics and trade, food chains and later progression. Preserve lock states and the road entry. Make the order deterministic within each group.
 
 | Research | Current cost and duration | Proposed cost and duration |
 |---|---|---|
@@ -36,18 +36,18 @@ Address the owner’s 19 playtest findings in one implementation PR. Keep courie
 
 ### C. Game screens and map
 
-11. [ ] Remove the bottom Research button. Tapping the research block in the top bar opens Research whether idle or active. A tap there never selects a tile.
-12. [ ] Make ground read as continuous terrain, with subdued tile edges. Keep resources, roads and map boundaries legible.
-13. [ ] Give selected tiles a clear, restrained highlight using the existing player-compatible material. Check day and night, near and far, and validity cues during placement.
-14. [ ] Put compact construction placement and courier destination controls at the lower left. Check touch targets, safe areas, HUD, dock and map clearance in landscape.
-15. [ ] Make building progress bars clearer and move the resource icon closer to the full-storage indicator. Check simultaneous progress and overflow, zero progress, and day/night readability.
-16. [ ] Move Cancel Research left, with clear separation from the Research close button. Confirm the actions have independent touch targets.
-17. [ ] Enlarge upper HUD icons by approximately 50%. All lower HUD cells share equal widths even when a value wraps, including with asymmetric safe-area insets.
+11. [x] Remove the bottom Research button. Tapping the research block in the top bar opens Research whether idle or active. A tap there never selects a tile.
+12. [x] Make ground read as continuous terrain, with subdued tile edges. Keep resources, roads and map boundaries legible.
+13. [x] Give selected tiles a clear, restrained highlight using the existing player-compatible material. Check day and night, near and far, and validity cues during placement.
+14. [x] Put compact construction placement and courier destination controls at the lower left. Check touch targets, safe areas, HUD, dock and map clearance in landscape.
+15. [x] Make building progress bars clearer and move the resource icon closer to the full-storage indicator. Check simultaneous progress and overflow, zero progress, and day/night readability.
+16. [x] Move Cancel Research left, with clear separation from the Research close button. Confirm the actions have independent touch targets.
+17. [x] Enlarge upper HUD icons by approximately 50%. All lower HUD cells share equal widths even when a value wraps, including with asymmetric safe-area insets.
 
 ### D. Return and restart
 
-18. [ ] When the welcome-back screen reports tired couriers, continuing requires a successful re-energize action. If the command fails, keep retry available. A town without tired couriers can continue normally.
-19. [ ] Settings offers an explicitly confirmed city restart. Proposed semantics keep the account and credentials and replace only its city with a fresh starter city. Authenticate and serialize the operation, isolate other players, preserve required audit history, and make retries safe. Reload onboarding only after server success. No production city is reset during development or tests.
+18. [x] When the welcome-back screen reports tired couriers, continuing requires a successful re-energize action. If the command fails, keep retry available. A town without tired couriers can continue normally.
+19. [x] Settings offers an explicitly confirmed city restart. Proposed semantics keep the account and credentials and replace only its city with a fresh starter city. Authenticate and serialize the operation, isolate other players, preserve required audit history, and make retries safe. Reload onboarding only after server success. No production city is reset during development or tests.
 
 ## Work prompts for Codex
 
@@ -103,7 +103,7 @@ These are instructions for each implementation pass on the same branch.
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0024-T1 | Implement all 19 Era I playtest changes | O | In progress |
+| CR-0024-T1 | Implement all 19 Era I playtest changes | O | In review |
 
 ### CR-0024-T1
 Read first: `04` logistics and workers, `05` dispatch and account, `06` trip storage, `07` command integrity, `09` Unity, `19` change recipes, `23` and `28` balance. Follow prompts A–E.
