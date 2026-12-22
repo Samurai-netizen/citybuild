@@ -66,6 +66,35 @@ public sealed class DeliveryTests
         Assert.Equal(CourierState.AtStation, city.Couriers[0].State);
     }
 
+    /// <summary>Deposit only the available room, walk the remaining cargo back, then walk to the station.</summary>
+    [Fact]
+    public void Advance_PartialDelivery_WalksTheRemainderBackBeforeGoingHome()
+    {
+        CityState city = City(
+            buildings: [Idle(1, "hut", 0, 4), Idle(2, "post", 2, 2, workers: 1),
+                Idle(3, "lumber_camp", 0, 0, store: [("wood", 5)]),
+                Idle(4, "depot", 5, 0, store: [("wood", 98)])],
+            couriers: [AtStation(2, 1, 600)]);
+        RulesAssert.Ok(Send(city, "all"));
+
+        Simulator.Advance(city, TestContent, 36);
+        Assert.Equal(100, city.Buildings[3].GetStock(_wood));
+        Assert.Equal(3, city.Couriers[0].Carried);
+        Assert.Equal(CourierState.Walking, city.Couriers[0].State);
+        Assert.Equal(0, city.Buildings[2].GetStock(_wood));
+
+        Simulator.Advance(city, TestContent, 19);
+        Assert.Equal(0, city.Buildings[2].GetStock(_wood));
+        Simulator.Advance(city, TestContent, 1);
+        Assert.Equal(3, city.Buildings[2].GetStock(_wood));
+        Assert.Equal(0, city.Couriers[0].Carried);
+        Assert.Equal(CourierState.Returning, city.Couriers[0].State);
+
+        Simulator.Advance(city, TestContent, 16);
+        Assert.Equal(CourierState.AtStation, city.Couriers[0].State);
+        Assert.Empty(city.DeliveryLines);
+    }
+
     /// <summary>A line whose source is empty when the courier gets there ends without a load, and the courier goes on with the next one.</summary>
     [Fact]
     public void Advance_SourceEmptyAtPickup_EndsTheLineEmpty()
