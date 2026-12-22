@@ -9,7 +9,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 namespace CityBuilder.IntegrationTests.Golden;
 
 /// <summary>
-/// A player who plays only over HTTP, as the client will: logged in with <c>POST /api/v1/auth/dev-login</c>, every later request with that
+/// A player who plays only over HTTP, as the client will: logged in through dev or guest auth, every later request with that
 /// token as <c>Authorization: Bearer</c>, every command with a new request id. Each call fails the test unless the server answers 200, and
 /// returns the snapshot as JSON, so a test reads what the client would read.
 /// </summary>
@@ -27,8 +27,22 @@ internal sealed class GoldenHttpPlayer : IDisposable
         PlayerId = playerId;
     }
 
-    /// <summary>The player's id: the <c>sub</c> of the token the dev login returned.</summary>
+    /// <summary>The player's id: the <c>sub</c> of the token the login returned.</summary>
     public Guid PlayerId { get; }
+
+    /// <summary>Signs in the test installation through the guest endpoint.</summary>
+    /// <param name="server">The current host.</param>
+    /// <returns>The authenticated guest.</returns>
+    public static async Task<GoldenHttpPlayer> GuestAsync(WebApplicationFactory<Program> server)
+    {
+        HttpClient client = server.CreateClient();
+        using HttpResponseMessage response = await client.PostAsJsonAsync(
+            new Uri("/api/v1/auth/guest", UriKind.Relative), new { installSecret = "journey_test_install_0123456789_abcdef" }, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        GuestAuthResponse login = (await response.Content.ReadFromJsonAsync<GuestAuthResponse>(TestContext.Current.CancellationToken))!;
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login.AccessToken);
+        return new GoldenHttpPlayer(client, Guid.Parse(new JsonWebToken(login.AccessToken).Subject));
+    }
 
     /// <summary>Logs the name in; the first login of a name creates the player and the starter city at the server's now.</summary>
     /// <param name="server">The server under test.</param>

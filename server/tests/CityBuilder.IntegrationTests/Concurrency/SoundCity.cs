@@ -23,17 +23,22 @@ internal static class SoundCity
     /// <param name="database">The test's database.</param>
     /// <param name="playerId">The player.</param>
     /// <param name="cityId">Their city.</param>
+    /// <param name="retained">Read through the audit port when deletion has blocked gameplay access.</param>
     /// <returns>A task that completes when every check passed.</returns>
-    public static async Task AssertSoundAsync(WebApplicationFactory<Program> server, TestDatabase database, Guid playerId, Guid cityId)
+    public static async Task AssertSoundAsync(WebApplicationFactory<Program> server, TestDatabase database, Guid playerId, Guid cityId, bool retained = false)
     {
+        CityAggregate stored;
         await using (AsyncServiceScope scope = server.Services.CreateAsyncScope())
         {
             LedgerAuditReport report = await scope.ServiceProvider.GetRequiredService<LedgerAuditor>()
                 .AuditCityAsync(cityId, TestContext.Current.CancellationToken);
             Assert.True(report.IsClean, string.Join(Environment.NewLine, report.Mismatches));
+            stored = retained
+                ? (await scope.ServiceProvider.GetRequiredService<ILedgerAuditSource>().LoadAsync(cityId, TestContext.Current.CancellationToken)).City
+                : await LoadAsync(server, playerId);
         }
 
-        CityAggregate stored = await LoadAsync(server, playerId);
+        Assert.Equal(playerId, stored.PlayerId);
         CityState city = stored.State;
         GameContent content = ContentOf(server);
         Assert.True(city.Purse >= 0, $"purse {city.Purse}");

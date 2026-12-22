@@ -133,6 +133,8 @@ internal static partial class EraOneLoop
         RoadAct road => ("place-roads", new { requestId, tiles = new[] { new { x = road.X, y = road.Y } } }),
         RenameAct rename => ("rename-city", new { requestId, name = rename.Name }),
         DismissAct dismiss => ("dismiss-order", new { requestId, slot = dismiss.Slot, orderNumber = dismiss.OrderNumber }),
+        MoveAct move => ("move-building", new { requestId, buildingId = move.BuildingId, x = move.X, y = move.Y }),
+        CancelAct cancel => ("cancel-research", new { requestId, researchId = cancel.ResearchId }),
         DemolishAct demolish => ("demolish-building", new { requestId, buildingId = demolish.BuildingId, confirmLoss = demolish.ConfirmLoss }),
         FulfilAct fulfil => ("fulfil-order", new { requestId, buildingId = fulfil.BuildingId, slot = fulfil.Slot, orderNumber = fulfil.OrderNumber }),
         _ => throw new ArgumentOutOfRangeException(nameof(act), act, "Not a command."),
@@ -191,10 +193,12 @@ internal static partial class EraOneLoop
             new RouteStop(route.ToId, [new RouteAction(RouteActionKind.Put, new ItemId(route.ItemId), Amount.Preset(new AmountPresetId("all")))]),
         ]),
         PauseAct pause => CityRules.SetPaused(city, content, pause.BuildingId, pause.Paused),
-        ReenergizeAct => CourierRules.ReenergizeCouriers(city, Content),
+        ReenergizeAct => CourierRules.ReenergizeCouriers(city, content),
         RoadAct road => RoadRules.PlaceRoads(city, content, [(road.X, road.Y)]),
         RenameAct rename => CityRules.NameTown(city, content, rename.Name),
         DismissAct dismiss => MerchantRules.DismissOrder(city, content, dismiss.Slot, dismiss.OrderNumber),
+        MoveAct move => CityRules.MoveBuilding(city, content, move.BuildingId, move.X, move.Y),
+        CancelAct cancel => CityRules.CancelResearch(city, content, new ResearchId(cancel.ResearchId)),
         DemolishAct demolish => CityRules.DemolishBuilding(city, content, demolish.BuildingId, demolish.ConfirmLoss),
         FulfilAct { Slot: int slot } fulfil => MerchantRules.FulfilOrder(city, content, fulfil.BuildingId, slot, fulfil.OrderNumber),
         FulfilAct fulfil => MerchantRules.FulfilCaravan(city, content, fulfil.BuildingId, fulfil.OrderNumber),
@@ -295,3 +299,13 @@ internal sealed record LookAct : LoopAct;
 /// <param name="Act">The command.</param>
 /// <param name="Code">The expected error code (<c>05</c>).</param>
 internal sealed record RefusedAct(LoopAct Act, string Code) : LoopAct;
+
+/// <summary>Moves the finished courier station before retiring it.</summary>
+/// <param name="BuildingId">The station to move.</param>
+/// <param name="X">The destination column.</param>
+/// <param name="Y">The destination row.</param>
+internal sealed record MoveAct(int BuildingId, int X, int Y) : LoopAct;
+
+/// <summary>Cancels a running node before restarting it.</summary>
+/// <param name="ResearchId">The node to cancel.</param>
+internal sealed record CancelAct(string ResearchId) : LoopAct;

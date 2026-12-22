@@ -125,6 +125,8 @@ trail never disappears with what it belongs to), and `cities.player_id` is `REST
 ```
 BEGIN
   SELECT * FROM cities WHERE player_id = @p FOR UPDATE      -- serializes all writes to this city
+  SELECT id FROM players WHERE id = @p AND deletion_requested_at IS NULL AND deleted_at IS NULL FOR SHARE
+  if no active player, roll back and return AUTHENTICATION_REQUIRED
   (command) SELECT receipt → replay or conflict, then ROLLBACK
   load city_buildings, city_stores, city_project_needs, city_research, city_research_needs, city_roads, city_trips,
        city_couriers, city_courier_loads, city_route_actions, city_delivery_lines, city_goals, city_chronicle_counters, city_decorations,
@@ -137,6 +139,9 @@ BEGIN
 COMMIT
 ```
 
+- **Account deletion (M1-16).** Read the player in a separate statement after the city lock. Under read committed this sees
+  a deletion that committed while waiting. The shared player lock conflicts with the deletion update until the city transaction
+  ends. Both checks precede settlement and replay. Read-only ledger audits can still inspect the retained city.
 - **Nothing changed** (no time elapsed, the same content, nothing produced, consumed, completed or started): the city is not written, so
   `state_version` and `updated_at` stay. The transaction commits empty, unless the work recorded a player event (CR-0009): then only its
   `player_events` rows are inserted. Repeated settles at one instant write no city rows.
@@ -177,8 +182,9 @@ row lock (there is no row yet, ADR-0009) and goes through `INewCityRepository`, 
 
 ## Lock ordering (binding now, matters from M2)
 1. The acting player's own city row. **Never lock another player's city.**
-2. Then shared aggregates (per-item market lock, guild row).
-3. Then rows inside them in ascending id.
+2. The same player's active account row for share, through commit (M1-16).
+3. Then shared aggregates (per-item market lock, guild row).
+4. Then rows inside them in ascending id.
 Effects for other players go to `mailbox_deliveries` and are applied by their own next settle. Why, and why this can't deadlock:
 `docs/adr/ADR-0009-row-lock-own-city.md`; concurrent settles are tested there (M0-24).
 

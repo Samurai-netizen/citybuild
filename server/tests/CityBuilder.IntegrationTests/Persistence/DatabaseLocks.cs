@@ -1,6 +1,7 @@
 using System.Globalization;
 using CityBuilder.Application.Cities;
 using CityBuilder.Infrastructure.Persistence;
+using CityBuilder.IntegrationTests.Contracts;
 using CityBuilder.IntegrationTests.Postgres;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -75,5 +76,66 @@ internal static class DatabaseLocks
         }
 
         Assert.Fail($"Fewer than {sessions} sessions waited for a lock within 500 polls (about 10 s).");
+    }
+
+    /// <summary>Block city acquisition without admitting a city transaction or touching the account.</summary>
+    /// <param name="database">The isolated test database.</param>
+    /// <param name="player">The city owner.</param>
+    /// <param name="locked">Signals that the city row is held.</param>
+    /// <param name="release">Completes once deletion has committed.</param>
+    /// <returns>Completes when the city is unlocked.</returns>
+    private static async Task HoldCityOnlyAsync(TestDatabase database, Guid player, TaskCompletionSource locked, Task release)
+    {
+        CancellationToken ct = TestContext.Current.CancellationToken;
+        await using var db = database.CreateContext();
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await db.Database.ExecuteSqlAsync($"SELECT id FROM cities WHERE player_id = {player} FOR UPDATE", ct);
+        locked.SetResult();
+        await release.WaitAsync(ct);
+        await transaction.CommitAsync(ct);
+    }
+
+    /// <summary>Holds the city until PostgreSQL observes the requested overlap, even when the second request uses only the account.</summary>
+    /// <param name="database">The isolated database to observe.</param>
+    /// <param name="host">The test host with a longer lock timeout.</param>
+    /// <param name="player">The city owner.</param>
+    /// <param name="first">The first command to block.</param>
+    /// <param name="second">The competing request.</param>
+    /// <param name="independent">Whether the second request completes without the city lock.</param>
+    /// <returns>The responses in submission order.</returns>
+    public static async Task<(ApiResponse First, ApiResponse Second)> RaceAsync(TestDatabase database, WebApplicationFactory<Program> host, Guid player,
+        Func<Task<ApiResponse>> first, Func<Task<ApiResponse>> second, bool independent = false)
+    {
+        var locked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task holder = independent
+            ? HoldCityOnlyAsync(database, player, locked, release.Task)
+            : HoldAsync(host, player, locked, release.Task);
+        Task<ApiResponse> queued;
+        Task<ApiResponse> contender;
+        try
+        {
+            await locked.Task.WaitAsync(TestContext.Current.CancellationToken);
+            queued = first();
+            await WaitUntilWaitingAsync(database, 1);
+            contender = second();
+            if (independent)
+            {
+                await contender.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+                Assert.False(queued.IsCompleted);
+            }
+            else
+            {
+                await WaitUntilWaitingAsync(database, 2);
+            }
+        }
+        finally
+        {
+            release.TrySetResult();
+            await holder;
+        }
+
+        await Task.WhenAll(queued, contender);
+        return (await queued, await contender);
     }
 }

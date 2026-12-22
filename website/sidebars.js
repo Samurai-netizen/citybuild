@@ -63,6 +63,7 @@ const handbook = [
     spec('05'),
     spec('06'),
     spec('07'),
+    page('docs/SECURITY-REPORT-M1.md', 'Era I security report'),
     folder('Security reports', 'docs/security'),
     folder('API operations', 'docs/api'),
     folder('Operations', 'docs/operations'),

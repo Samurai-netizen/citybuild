@@ -104,6 +104,11 @@ Assert on the **database state and ledger**, not only on the HTTP status. A rule
 nothing else (`DatabaseCommands.AssertStoredWithRefusalsAsync`); a shape refusal, a replay and a conflict store none. The command's
 `EventDetail` has a case in `CommandEventDetailTests`.
 
+M1-16 adds `Security/EraOneCommandTests` for all nine new city commands. Each accepted request queues twice behind the same
+PostgreSQL lock. Both responses must match and advance the stored version only once. The test then makes a newer write and
+checks the old receipt, a conflicting payload and a second player. `Concurrency/EraOneRaceTests` checks competing operations
+in both queue orders and both orders of account deletion versus city access. `ClaimGoalRewardDatabaseTests` covers simultaneous claims.
+
 ## Naming
 `Method_Scenario_ExpectedResult`, e.g. `Advance_SawmillLosesWorkersMidCycle_KeepsProgressAndFreezes`.
 Security tests name the property they protect: `Security_ClientCannotSetCost_…`.
