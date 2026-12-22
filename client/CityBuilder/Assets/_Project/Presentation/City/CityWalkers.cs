@@ -371,6 +371,11 @@ namespace CityBuilder.Client.Presentation.City
             IReadOnlyList<RouteStop> stops = route.Stops;
             if (courier.State == CourierState.Returning)
             {
+                if (city.TryGetBuilding(courier.WalkFromId, out Building? exact))
+                {
+                    return _planner.Path(exact!, station);
+                }
+
                 Building? from = null;
                 for (int i = 0; i < stops.Count; i++)
                 {
@@ -422,7 +427,8 @@ namespace CityBuilder.Client.Presentation.City
             long length = courier.ArrivesAt!.Value - courier.DepartedAt!.Value;
             if (courier.State == CourierState.Returning)
             {
-                Building? from = BuildingAtWalk(city, station, length);
+                Building? from = city.TryGetBuilding(courier.WalkFromId, out Building? exact)
+                    ? exact : BuildingAtWalk(city, station, length);
                 return from == null ? null : _planner.Path(from, station);
             }
 
@@ -442,7 +448,8 @@ namespace CityBuilder.Client.Presentation.City
                 return _planner.Path(target!, source!);
             }
 
-            Building origin = _planner.Seconds(station, source!) == length ? station : BuildingAtWalk(city, source!, length) ?? station;
+            Building origin = city.TryGetBuilding(courier.WalkFromId, out Building? exactOrigin)
+                ? exactOrigin! : _planner.Seconds(station, source!) == length ? station : BuildingAtWalk(city, source!, length) ?? station;
             return _planner.Path(origin, source!);
         }
 

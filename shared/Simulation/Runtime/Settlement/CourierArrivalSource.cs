@@ -366,7 +366,7 @@ namespace CityBuilder.Simulation.Settlement
             }
 
             long home = checked(time + seconds);
-            courier.ReturnHome(time, home);
+            courier.ReturnHome(city.Buildings[fromIndex].Id, time, home);
             _arrivals.Set(Key(city, courier), home);
         }
 
@@ -383,7 +383,7 @@ namespace CityBuilder.Simulation.Settlement
             }
 
             long arrivesAt = checked(time + seconds);
-            courier.WalkTo(toStop, time, arrivesAt);
+            courier.WalkTo(toStop, city.Buildings[fromIndex].Id, time, arrivesAt);
             _arrivals.Set(Key(city, courier), arrivesAt);
         }
 

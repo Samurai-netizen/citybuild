@@ -30,6 +30,7 @@ public sealed class CityCourierConfiguration : IEntityTypeConfiguration<CityCour
         builder.Property(c => c.ArrivesAt).HasColumnName("arrives_at");
         builder.Property(c => c.StaminaSeconds).HasColumnName("stamina_seconds");
         builder.Property(c => c.WaitsAt).HasColumnName("waits_at");
+        builder.Property(c => c.WalkFromId).HasColumnName("walk_from_id");
 
         // The station owns its couriers: the rows go with it.
         builder.HasOne<CityBuildingRow>().WithMany().HasForeignKey(c => new { c.CityId, c.StationId })

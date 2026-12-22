@@ -33,4 +33,7 @@ public sealed class CityCourierRow
 
     /// <summary>The building the courier waits at while blocked (no walk to where it goes next, M1-03); null in every other state.</summary>
     public int? WaitsAt { get; set; }
+
+    /// <summary>The building the current walk left, or null for idle and legacy walks.</summary>
+    public int? WalkFromId { get; set; }
 }

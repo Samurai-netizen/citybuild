@@ -28,8 +28,9 @@ namespace CityBuilder.Simulation.State
         /// <param name="stamina">Its stamina in seconds, at least 0.</param>
         /// <param name="loads">What it carries, in any order: each (good, building) once; null for nothing.</param>
         /// <param name="waitsAt">The building it waits at while <see cref="CourierState.Blocked"/> (at least 1); 0 in every other state.</param>
+        /// <param name="walkFromId">The building a walk left. Zero for idle or legacy state.</param>
         /// <exception cref="ArgumentException">The values don't form a courier; the message says which rule they break.</exception>
-        public Courier(int stationId, int slot, CourierState state, int toStop, long? departedAt, long? arrivesAt, long stamina, IEnumerable<CourierLoad>? loads = null, int waitsAt = 0)
+        public Courier(int stationId, int slot, CourierState state, int toStop, long? departedAt, long? arrivesAt, long stamina, IEnumerable<CourierLoad>? loads = null, int waitsAt = 0, int walkFromId = 0)
         {
             if (stationId < 1 || slot < 1 || stamina < 0)
             {
@@ -42,7 +43,7 @@ namespace CityBuilder.Simulation.State
                 : !departedAt.HasValue && !arrivesAt.HasValue;
             bool stopFits = state == CourierState.Walking ? toStop >= 1 : state == CourierState.Blocked ? toStop >= 0 : toStop == 0;
             bool waitFits = state == CourierState.Blocked ? waitsAt >= 1 : waitsAt == 0;
-            if (!timesFit || !stopFits || !waitFits)
+            if (!timesFit || !stopFits || !waitFits || walkFromId < 0 || (!walks && walkFromId != 0))
             {
                 throw new ArgumentException(FormattableString.Invariant(
                     $"Courier {stationId}/{slot} is {state}: a walk has a departure not below 0 and a later arrival, only a walk to a stop or a blocked courier names a stop, a courier that doesn't walk has no times, and only a blocked courier names the building it waits at."));
@@ -56,6 +57,7 @@ namespace CityBuilder.Simulation.State
             ArrivesAt = arrivesAt;
             Stamina = stamina;
             WaitsAt = waitsAt;
+            WalkFromId = walkFromId;
             _loads = SortedLoads(loads, stationId, slot);
             Loads = _loads.AsReadOnly();
         }
@@ -74,6 +76,9 @@ namespace CityBuilder.Simulation.State
 
         /// <summary>The building it waits at while <see cref="CourierState.Blocked"/> (M1-03); 0 in every other state.</summary>
         public int WaitsAt { get; private set; }
+
+        /// <summary>The building the current walk left. Zero when idle or unknown on a legacy walk.</summary>
+        public int WalkFromId { get; private set; }
 
         /// <summary>When its walk started, in city-clock seconds; null when it doesn't walk.</summary>
         public long? DepartedAt { get; private set; }
@@ -122,7 +127,7 @@ namespace CityBuilder.Simulation.State
         }
 
         /// <summary>Starts a walk to stop <paramref name="toStop"/> of its route, from <paramref name="departedAt"/> to <paramref name="arrivesAt"/>.</summary>
-        internal void WalkTo(int toStop, long departedAt, long arrivesAt)
+        internal void WalkTo(int toStop, int fromId, long departedAt, long arrivesAt)
         {
             if (toStop < 1 || departedAt < 0 || arrivesAt <= departedAt)
             {
@@ -130,6 +135,7 @@ namespace CityBuilder.Simulation.State
             }
 
             State = CourierState.Walking;
+            WalkFromId = fromId;
             WaitsAt = 0;
             ToStop = toStop;
             DepartedAt = departedAt;
@@ -159,7 +165,7 @@ namespace CityBuilder.Simulation.State
         }
 
         /// <summary>Starts its walk home from <paramref name="departedAt"/> to <paramref name="arrivesAt"/>, tired (<c>04</c> section 19).</summary>
-        internal void ReturnHome(long departedAt, long arrivesAt)
+        internal void ReturnHome(int fromId, long departedAt, long arrivesAt)
         {
             if (departedAt < 0 || arrivesAt <= departedAt)
             {
@@ -167,6 +173,7 @@ namespace CityBuilder.Simulation.State
             }
 
             State = CourierState.Returning;
+            WalkFromId = fromId;
             WaitsAt = 0;
             ToStop = 0;
             DepartedAt = departedAt;
@@ -177,6 +184,7 @@ namespace CityBuilder.Simulation.State
         internal void StandAtStation()
         {
             State = CourierState.AtStation;
+            WalkFromId = 0;
             WaitsAt = 0;
             ToStop = 0;
             DepartedAt = null;
@@ -187,6 +195,7 @@ namespace CityBuilder.Simulation.State
         internal void Rest()
         {
             State = CourierState.Resting;
+            WalkFromId = 0;
             WaitsAt = 0;
             ToStop = 0;
             DepartedAt = null;
@@ -205,6 +214,7 @@ namespace CityBuilder.Simulation.State
             }
 
             State = CourierState.Blocked;
+            WalkFromId = 0;
             WaitsAt = waitsAt;
             ToStop = toStop;
             DepartedAt = null;
