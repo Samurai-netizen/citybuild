@@ -22,20 +22,21 @@ and preserve portrait layouts for later.
 - [ ] On Android, the cloud boundary and selected tile render in their intended colours at near and far zoom.
 - [ ] On a fresh town, typing and pausing through refreshes keeps focus and text. A valid name enables
   Confirm steadily. One tap submits once and the accepted name survives reopening the game.
-- [ ] Names such as `Новый Город`, `Ростов-на-Дону` and `O'Brien` round-trip through PostgreSQL.
+- [x] Names such as `Новый Город`, `Ростов-на-Дону` and `O'Brien` round-trip through PostgreSQL.
   Check parameter binding and how names are displayed and logged. Retain the length and deny-list checks.
-- [ ] Reject controls, markup, invisible formatting, unsupported symbols and leading, trailing or adjacent
+- [x] Reject controls, markup, invisible formatting, unsupported symbols and leading, trailing or adjacent
   separators in either dialog and before the server locks or writes the city. Preserve existing stored names.
 - [ ] Android starts and resumes in landscape and stays there when turned upright. Either horizontal side works.
 
 ### HUD extension (approved 2026-12-22)
-- [ ] Hide the tutorial glove and fallback arrow on mobile. Keep desktop guidance and mobile advisor text.
-- [ ] The upper bar reaches the top and both edges. Keep text and controls inside rounded corners and the safe area.
-- [ ] Align Info and Settings with Research. Tighten the spacing in Research and the upcoming event.
-- [ ] Centre stock and hourly rates on one line, with larger goods icons. Stack large values with closer rows.
+- [x] Hide the tutorial glove and fallback arrow on mobile. Keep desktop guidance and mobile advisor text.
+- [x] The upper bar reaches the top and both edges. Keep text and controls inside rounded corners and the safe area.
+- [x] Align Info and Settings with Research. Tighten the spacing in Research and the upcoming event.
+- [x] Centre stock and hourly rates on one line, with larger goods icons. Stack large values with closer rows.
   Show normal, mixed and large value previews.
+- [x] Halve the extra space between text lines throughout the game. Keep tap targets and font sizes.
 
-- [ ] Halve the extra space between text lines throughout the game. Keep tap targets and font sizes.
+The unchecked items retain physical device verification. Local coverage and preview results are in the build log.
 
 ## Out of scope
 New art, a schema change, rewriting old names, removing portrait layouts and a general security audit.
@@ -60,7 +61,7 @@ New art, a schema change, rewriting old names, removing portrait layouts and a g
 ## Tasks
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0023-T1 | Android phone smoke fixes | O | In progress |
+| CR-0023-T1 | Android phone smoke fixes | O | In review |
 
 ### CR-0023-T1
 Read first: `05` rename-city, `06` cities, `07` input, `09` city and first run, M1-14 device checklist.
