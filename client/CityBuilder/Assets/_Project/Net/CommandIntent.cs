@@ -34,7 +34,8 @@ namespace CityBuilder.Client.Net
             int slot = 0,
             IReadOnlyList<RouteStopRequestDto>? stops = null,
             int lineId = 0,
-            long orderNumber = 0)
+            long orderNumber = 0,
+            bool useResident = false)
         {
             Kind = kind;
             ContentId = contentId;
@@ -49,7 +50,11 @@ namespace CityBuilder.Client.Net
             Stops = stops ?? EmptyStops;
             LineId = lineId;
             OrderNumber = orderNumber;
+            UseResident = useResident;
         }
+
+        /// <summary>Whether this delivery reserves a free resident.</summary>
+        public bool UseResident { get; }
 
         /// <summary>Which command it is.</summary>
         public CommandKind Kind { get; }
@@ -128,7 +133,7 @@ namespace CityBuilder.Client.Net
 
         /// <summary>Send a free worker from <paramref name="sourceId"/> to <paramref name="targetId"/> carrying <paramref name="amount"/> of <paramref name="itemId"/> (CR-0008).</summary>
         /// <exception cref="ArgumentException">The item id or amount text is null or blank.</exception>
-        public static CommandIntent StartTrip(int sourceId, int targetId, string itemId, string amount)
+        public static CommandIntent StartTrip(int sourceId, int targetId, string itemId, string amount, bool useResident = false)
         {
             return new CommandIntent(
                 CommandKind.StartTrip,
@@ -138,7 +143,8 @@ namespace CityBuilder.Client.Net
                 sourceId,
                 0,
                 targetId,
-                RequireId(amount, nameof(amount)));
+                RequireId(amount, nameof(amount)),
+                useResident: useResident);
         }
 
         /// <summary>Place level-1 roads on <paramref name="tiles"/> (CR-0008).</summary>
@@ -359,7 +365,7 @@ namespace CityBuilder.Client.Net
                 case CommandKind.AssignWorkers:
                     return api.AssignWorkersAsync(new AssignWorkersRequestDto(requestId, BuildingId, Workers), cancellationToken);
                 case CommandKind.StartTrip:
-                    return api.StartTripAsync(new StartTripRequestDto(requestId, BuildingId, TargetId, ContentId!, Amount!), cancellationToken);
+                    return api.StartTripAsync(new StartTripRequestDto(requestId, BuildingId, TargetId, ContentId!, Amount!, UseResident), cancellationToken);
                 case CommandKind.PlaceRoads:
                     return api.PlaceRoadsAsync(new RoadTilesRequestDto(requestId, Tiles), cancellationToken);
                 case CommandKind.UpgradeRoads:

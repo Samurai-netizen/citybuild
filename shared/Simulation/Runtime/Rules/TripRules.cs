@@ -28,6 +28,7 @@ namespace CityBuilder.Simulation.Rules
         /// <param name="targetId">The building they go to.</param>
         /// <param name="item">The good.</param>
         /// <param name="amount">How much of the source's stock.</param>
+        /// <param name="useResident">Reserve a free resident even when a station courier is available.</param>
         /// <returns>
         /// Ok, or the first failed check: <see cref="MutationErrorCode.InvalidArgument"/> (the source is the target), then in the order of
         /// <c>04</c> section 8 <see cref="MutationErrorCode.BuildingNotFound"/>, <see cref="MutationErrorCode.UnknownItem"/>,
@@ -37,7 +38,7 @@ namespace CityBuilder.Simulation.Rules
         /// <see cref="MutationErrorCode.DeliveryQueueFull"/>.
         /// </returns>
         /// <exception cref="ArgumentNullException"><paramref name="city"/>, <paramref name="content"/> or <paramref name="amount"/> is null.</exception>
-        public static MutationResult StartTrip(CityState city, GameContent content, int sourceId, int targetId, ItemId item, Amount amount)
+        public static MutationResult StartTrip(CityState city, GameContent content, int sourceId, int targetId, ItemId item, Amount amount, bool useResident = false)
         {
             if (city is null)
             {
@@ -96,7 +97,7 @@ namespace CityBuilder.Simulation.Rules
             }
 
             Courier? courier = null;
-            if (CityQueries.HasBuiltCourierStation(city, content))
+            if (!useResident && CityQueries.HasBuiltCourierStation(city, content))
             {
                 courier = CourierRules.PickFreeCourier(city, content, paths, source);
                 if (courier is null)

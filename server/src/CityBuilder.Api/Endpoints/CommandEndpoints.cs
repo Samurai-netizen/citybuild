@@ -300,7 +300,7 @@ public static partial class CommandEndpoints
         }
 
         var command = new StartTripCommand(
-            request.RequestId, request.SourceId, request.TargetId, request.ItemId ?? string.Empty, request.Amount ?? string.Empty);
+            request.RequestId, request.SourceId, request.TargetId, request.ItemId ?? string.Empty, request.Amount ?? string.Empty, request.UseResident);
         return await ExecuteAsync(command, player, pipeline, content, json, loggers, cancellationToken);
     }
 

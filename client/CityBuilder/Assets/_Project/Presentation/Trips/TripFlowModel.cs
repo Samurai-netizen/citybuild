@@ -76,6 +76,25 @@ namespace CityBuilder.Client.Presentation.Trips
         /// <summary>Raised whenever the phase, selection, path, or words change.</summary>
         public event Action? Changed;
 
+        /// <summary>Whether the player chose an unassigned resident for this one-off job.</summary>
+        public bool UseResident { get; private set; }
+
+        /// <summary>Whether both carrier options should be shown for the current city.</summary>
+        public bool ShowCarrierChoice => _city != null && CityQueries.HasBuiltCourierStation(_city, _content);
+
+        /// <summary>Switch carriers before submitting the delivery.</summary>
+        public void ToggleCarrier()
+        {
+            if (!ShowCarrierChoice || Phase == TripPhase.Sending)
+            {
+                return;
+            }
+
+            UseResident = !UseResident;
+            Rebuild();
+            Changed?.Invoke();
+        }
+
         /// <summary>Where the player is in the flow.</summary>
         public TripPhase Phase { get; private set; } = TripPhase.Idle;
 
@@ -188,6 +207,7 @@ namespace CityBuilder.Client.Presentation.Trips
                 return false;
             }
 
+            UseResident = false;
             Item = _items[0];
             Phase = TripPhase.PickingTarget;
             Rebuild();
@@ -315,7 +335,7 @@ namespace CityBuilder.Client.Presentation.Trips
             }
 
             Phase = TripPhase.Sending;
-            intent = CommandIntent.StartTrip(SourceId.Value, TargetId.Value, Item.Value, Amount.ToString());
+            intent = CommandIntent.StartTrip(SourceId.Value, TargetId.Value, Item.Value, Amount.ToString(), UseResident);
             Rebuild();
             Changed?.Invoke();
             return true;
@@ -472,7 +492,7 @@ namespace CityBuilder.Client.Presentation.Trips
         private void PickCarrier(Building source)
         {
             _courier = null;
-            if (!CityQueries.HasBuiltCourierStation(_city!, _content))
+            if (UseResident || !CityQueries.HasBuiltCourierStation(_city!, _content))
             {
                 LoadLimit = _content.Rules.TripCarryLimit;
                 CarrierText = Loc.Get("trip.carrier_worker");
@@ -521,7 +541,7 @@ namespace CityBuilder.Client.Presentation.Trips
                 return TargetDoesNotAcceptReason;
             }
 
-            bool couriers = CityQueries.HasBuiltCourierStation(_city!, _content);
+            bool couriers = !UseResident && CityQueries.HasBuiltCourierStation(_city!, _content);
             if (couriers && _courier == null)
             {
                 return NoFreeCourierReason;

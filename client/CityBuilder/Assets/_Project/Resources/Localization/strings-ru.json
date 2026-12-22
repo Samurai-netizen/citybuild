@@ -274,6 +274,8 @@
   "trip.sending": "Отправляем {0} {1} в «{2}»…",
   "trip.confirm": "Отправить {0} {1} в «{2}»",
   "trip.walk_time": "путь {0}",
+  "trip.choose_resident": "Послать свободного жителя",
+  "trip.choose_station": "Послать гонца со станции",
   "trip.carrier_worker": "работник",
   "trip.carrier_courier": "Гонец {0} ({1})",
   "trip.resting_suffix": " (отдыхает)",

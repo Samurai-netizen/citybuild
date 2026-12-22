@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using CityBuilder.Application.Metrics;
 using CityBuilder.Domain.Ledger;
 using CityBuilder.Simulation;
@@ -17,8 +18,10 @@ namespace CityBuilder.Application.Commands.StartTrip;
 /// <param name="SourceId">The building whose store the goods come from.</param>
 /// <param name="TargetId">The building they go to.</param>
 /// <param name="ItemId">The good, an item id of the content.</param>
+/// <param name="UseResident">Reserve a free resident for this one-off trip. Defaults to automatic selection.</param>
 /// <param name="Amount">How much of the source's stock, in the API's form (<c>05</c> → Amounts): a preset id, <c>1%</c>…<c>100%</c>, or a number.</param>
-public sealed record StartTripCommand(Guid RequestId, int SourceId, int TargetId, string ItemId, string Amount) : ICityCommand
+public sealed record StartTripCommand(Guid RequestId, int SourceId, int TargetId, string ItemId, string Amount,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool UseResident = false) : ICityCommand
 {
     /// <summary>The command type stored in the receipt and hashed into the payload: the last segment of the endpoint's path.</summary>
     public const string Type = "start-trip";
@@ -72,7 +75,8 @@ public sealed record StartTripCommand(Guid RequestId, int SourceId, int TargetId
             new ItemId(ItemId),
             Simulation.State.Amount.TryParse(Amount, out Amount? amount)
                 ? amount
-                : throw new InvalidOperationException("The amount's shape was not checked before the command was applied."));
+                : throw new InvalidOperationException("The amount's shape was not checked before the command was applied."),
+            UseResident);
 
     /// <summary>The good carried, when the content has it.</summary>
     /// <inheritdoc />

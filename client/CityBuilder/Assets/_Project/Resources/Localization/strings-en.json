@@ -274,6 +274,8 @@
   "trip.sending": "Sending {0} {1} to {2}…",
   "trip.confirm": "Send {0} {1} to {2}",
   "trip.walk_time": "walk {0}",
+  "trip.choose_resident": "Use a free resident",
+  "trip.choose_station": "Use a station courier",
   "trip.carrier_worker": "a worker",
   "trip.carrier_courier": "Courier {0} of {1}",
   "trip.resting_suffix": " (resting)",
