@@ -67,7 +67,7 @@ public sealed class RaceTests(PostgresServer server) : PostgresTest(server)
     /// An upgrade and four <c>GET /city</c> at once, at the second a producing sawmill's upgrade gets its last planks (the setting of
     /// <c>UpgradeBuildingDatabaseTests.Post_ProducingSawmill_LastPlanksDeliveredStartTheUpgradeAndRefundAboveTheLimit</c>): whichever request
     /// settles first ends the sawmill's cycle and refunds its 2 logs; the others find the city settled. Exactly one answer reports the refund,
-    /// the ledger holds one <c>SETTLEMENT_REFUNDED</c> row, the sawmill upgrades from second 15, and the house's upgrade (the other request)
+    /// the ledger holds one <c>SETTLEMENT_REFUNDED</c> row, the sawmill upgrades from second 9, and the house's upgrade (the other request)
     /// pays its 120 coins once.
     /// </summary>
     [Fact]
@@ -77,14 +77,14 @@ public sealed class RaceTests(PostgresServer server) : PostgresTest(server)
         Assert.Equal(HttpStatusCode.OK, (await UpgradeAsync(player, 2)).Status);
         Assert.Equal(HttpStatusCode.OK, (await TripAsync(player, 3, 2)).Status);
         Assert.Equal(HttpStatusCode.OK, (await TripAsync(player, 3, 2)).Status);
-        Factory.Clock.Advance(TimeSpan.FromSeconds(15));
+        Factory.Clock.Advance(TimeSpan.FromSeconds(9));
 
         ApiResponse[] responses = await Task.WhenAll(
             [UpgradeAsync(player, 1), .. Enumerable.Range(0, 4).Select(_ => ApiClient.GetAsync(Factory, "/api/v1/city", player))]);
 
         Assert.All(responses, response => Assert.Equal(HttpStatusCode.OK, response.Status));
         Assert.Single(responses, response => response.Json()["settlement"]!["refunded"]!["logs"] is not null);
-        Assert.Equal("2 sawmill L1 Upgrading 15-195 target 2 workers 2", await BuildingAsync(Database, city, 2));
+        Assert.Equal("2 sawmill L1 Upgrading 9-189 target 2 workers 2", await BuildingAsync(Database, city, 2));
         Assert.Equal("coins 630, logs 42", await StockAsync(Database, city));
         Assert.Single(await LedgerAsync(Database, city), row => row.Reason == "SETTLEMENT_REFUNDED");
         Assert.Equal(4, (await ReceiptsAsync(Database, player)).Count);
