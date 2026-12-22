@@ -97,6 +97,7 @@
   "success.claim_goal_reward": "Reward claimed",
   "success.fulfil_order": "Order fulfilled",
   "success.dismiss_order": "Order sent away",
+  "success.restart_city": "Town restarted",
   "success.rename_city": "Town renamed",
   "success.move_building": "Building moved",
   "success.demolish_building": "Building demolished",

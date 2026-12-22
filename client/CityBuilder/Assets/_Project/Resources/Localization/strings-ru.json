@@ -97,6 +97,7 @@
   "success.claim_goal_reward": "Награда получена",
   "success.fulfil_order": "Заказ выполнен",
   "success.dismiss_order": "Купец отпущен",
+  "success.restart_city": "Город перезапущен",
   "success.rename_city": "Город переименован",
   "success.move_building": "Постройка перенесена",
   "success.demolish_building": "Постройка снесена",
