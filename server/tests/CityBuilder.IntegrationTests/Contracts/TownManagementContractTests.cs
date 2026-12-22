@@ -33,6 +33,29 @@ public sealed class TownManagementContractTests(ApiFactory factory) : IClassFixt
     /// <summary>The player of the city.</summary>
     private static readonly Guid _playerId = Guid.Parse("0199a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a61");
 
+    /// <summary>Restart requires confirmation and retries return the same fresh city without granting twice.</summary>
+    [Fact]
+    public async Task Restart_RequiresConfirmationAndReplaysOneFreshCity()
+    {
+        (FakeCityStore store, WebApplicationFactory<Program> server) = Serve();
+        await using WebApplicationFactory<Program> _ = server;
+        const string path = "/api/v1/commands/restart-city";
+        string decline = $$"""{"requestId":"{{_requestId}}","confirm":false}""";
+        string confirm = $$"""{"requestId":"{{_requestId}}","confirm":true}""";
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await ApiClient.PostAsync(server, path, _playerId, decline)).Status);
+        Assert.Equal(0, store.LockCount);
+        ApiResponse first = await ApiClient.PostAsync(server, path, _playerId, confirm);
+        ApiResponse replay = await ApiClient.PostAsync(server, path, _playerId, confirm);
+
+        Assert.Equal(HttpStatusCode.OK, first.Status);
+        Assert.Equal(first.Json().ToJsonString(), replay.Json().ToJsonString());
+        Assert.Empty((JsonArray)first.Json()["city"]!["buildings"]!);
+        Assert.Equal("Newford", (string?)first.Json()["city"]!["townName"]);
+        Assert.Equal(1, store.SaveCount);
+        Assert.Equal(900, store.Ledger.Where(row => row.Item.Value == "coins").Sum(row => row.Delta));
+    }
+
     /// <summary>A fresh city shows the content's default name and no placed decorations.</summary>
     [Fact]
     public async Task GetCity_Fresh_ShowsTheDefaultNameAndNoPlacedDecorations()
