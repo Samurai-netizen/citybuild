@@ -57,9 +57,6 @@ namespace CityBuilder.Client.Presentation.Research
         /// <summary>The name of the element the list of nodes goes into.</summary>
         public const string ColumnsName = "research-columns";
 
-        /// <summary>The name of the button that opens and closes the panel.</summary>
-        public const string ToggleName = "research-toggle";
-
         /// <summary>The name of the panel's close button.</summary>
         public const string CloseName = "research-close";
 
@@ -201,15 +198,10 @@ namespace CityBuilder.Client.Presentation.Research
             Refresh();
         }
 
-        /// <summary>Re-applies localized texts on the toggle button, static labels, and research nodes after a language switch.</summary>
+        /// <summary>Re-applies localized texts on the static labels and research nodes after a language switch.</summary>
         public void RefreshLanguage()
         {
             UxmlLocalizer.Apply(Root);
-            if (_elements != null)
-            {
-                _elements.Toggle.text = IsOpen ? Loc.Get("common.close") : Loc.Get("research.title");
-            }
-
             Refresh();
         }
 
@@ -222,8 +214,6 @@ namespace CityBuilder.Client.Presentation.Research
             if (e != null)
             {
                 e.Panel.EnableInClassList(HiddenClass, !open);
-                e.Toggle.EnableInClassList("dock-current", open);
-                e.Toggle.text = open ? Loc.Get("common.close") : Loc.Get("research.title");
             }
 
             if (opens)
@@ -231,23 +221,6 @@ namespace CityBuilder.Client.Presentation.Research
                 Opened?.Invoke();
             }
         }
-
-        /// <summary>
-        /// Hides the dock's Research button while a building's menu is open (CR-0008 D22, the owner's playtest point 4; gone, not
-        /// faded, since playtest round 4): it can't be pressed; false brings it back.
-        /// </summary>
-        /// <param name="hidden">Whether a building's menu is open.</param>
-        public void SetDockHidden(bool hidden)
-        {
-            IsDockHidden = hidden;
-            if (_elements != null)
-            {
-                UiRoot.HideInDock(_elements.Toggle, hidden);
-            }
-        }
-
-        /// <summary>Whether the Research button is hidden because a building's menu is open (<see cref="SetDockHidden"/>).</summary>
-        public bool IsDockHidden { get; private set; }
 
         /// <summary>The player pressed Finance on the node <paramref name="id"/>: what a finger on the button does, as a call. Does nothing unless the model allows it.</summary>
         /// <returns>True when <see cref="FinanceRequested"/> was raised.</returns>
@@ -318,8 +291,6 @@ namespace CityBuilder.Client.Presentation.Research
             }
 
             _elements = elements;
-            elements.Toggle.clicked += () => SetOpen(!IsOpen);
-            UiRoot.HideInDock(elements.Toggle, IsDockHidden);
             elements.Close.clicked += () => SetOpen(false);
             elements.Cancel.clicked += PressCancel;
             UiRoot.BindAndPadBySafeArea(root, BasePadding);
@@ -339,8 +310,6 @@ namespace CityBuilder.Client.Presentation.Research
                 return;
             }
 
-            e.Toggle.EnableInClassList("dock-current", IsOpen);
-            e.Toggle.text = IsOpen ? Loc.Get("common.close") : Loc.Get("research.title");
             e.Era.text = model.HeaderText;
             UiKit.SetShown(e.Cancel, CanCancel);
             e.Rule.text = ResearchScreenModel.RuleText;
@@ -499,8 +468,8 @@ namespace CityBuilder.Client.Presentation.Research
             /// <summary>The era header and the rule.</summary>
             public Label Era = null!, Rule = null!;
 
-            /// <summary>The button that opens and closes the panel, and the panel's close button.</summary>
-            public Button Toggle = null!, Close = null!;
+            /// <summary>The panel's close button.</summary>
+            public Button Close = null!;
 
             /// <summary>The Cancel research button (M1-06).</summary>
             public Button Cancel = null!;
@@ -515,12 +484,11 @@ namespace CityBuilder.Client.Presentation.Research
                     Scroll = root.Q<ScrollView>(ScrollName),
                     Era = root.Q<Label>(EraName),
                     Rule = root.Q<Label>(RuleName),
-                    Toggle = root.Q<Button>(ToggleName),
                     Close = root.Q<Button>(CloseName),
                     Cancel = root.Q<Button>(CancelName),
                 };
                 bool complete = found.Panel != null && found.Columns != null && found.Scroll != null && found.Era != null && found.Rule != null
-                    && found.Toggle != null && found.Close != null && found.Cancel != null;
+                    && found.Close != null && found.Cancel != null;
                 return complete ? found : null;
             }
         }

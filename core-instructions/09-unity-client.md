@@ -278,3 +278,15 @@ server on `--urls http://0.0.0.0:8080`.
 - **Rough edges:** startup failures (offline, timeout, 502/503 server update in progress, 426 outdated client) show `ConnectionBanner` with
   a working retry button (and for 426, the Russian update gate with an **Открыть магазин** store button when `ApiClientSettings.StoreUrl` is
   configured). Release builds authenticate exclusively through `GuestAuthService` (including 401 token refresh in `ConnectionMonitor`).
+
+## Era I playtest presentation (CR-0024)
+
+Tap the HUD research region to open the research sheet. Only that region of the HUD takes pointer input. Build and Orders
+remain on the dock. Placement, route destination and delivery tools use compact panels at the safe lower-left edge.
+The HUD uses larger masthead icons and eight equal-width inventory cells. The map fills the grass seams and uses a framed
+selection tint with the packaged overlay shader. Building work and storage bars have a contrasting border.
+
+The trip tool offers an explicit resident choice once a station is built. Cargo choices and building stock list revealed goods,
+while courier station rows report actual cargo. Tally Sticks adds percentages 100 to 10 in steps of ten. Both amount pickers
+describe still-locked features. The welcome-back report with tired couriers keeps Continue and Close hidden until re-energize
+succeeds. The Settings restart confirms permanent loss and reloads the scene only after the new town is saved by the server.

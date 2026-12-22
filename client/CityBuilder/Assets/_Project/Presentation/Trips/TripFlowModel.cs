@@ -116,6 +116,14 @@ namespace CityBuilder.Client.Presentation.Trips
         /// <summary>Whether the city has researched percentage amounts (<see cref="AmountMode.Percent"/>).</summary>
         public bool IsPercentUnlocked { get; private set; }
 
+        /// <summary>Whether the exact entry mode is available in this town.</summary>
+        public bool IsExactUnlocked { get; private set; }
+
+        /// <summary>Explains the amount controls future research opens.</summary>
+        public string AmountNote => IsPercentUnlocked
+            ? (IsExactUnlocked ? string.Empty : Loc.Get("trip.future_exact"))
+            : Loc.Get("trip.future_amounts");
+
         /// <summary>The shortest path from source to target via <see cref="PathFinder.Route"/>; empty until a target is picked.</summary>
         public IReadOnlyList<(int X, int Y)> Path { get; private set; } = Array.Empty<(int X, int Y)>();
 
@@ -164,6 +172,7 @@ namespace CityBuilder.Client.Presentation.Trips
         {
             _city = city ?? throw new ArgumentNullException(nameof(city));
             IsPercentUnlocked = CityQueries.IsAmountModeUnlocked(city, _content, AmountMode.Percent);
+            IsExactUnlocked = CityQueries.IsAmountModeUnlocked(city, _content, AmountMode.Exact);
             if (Phase != TripPhase.Idle)
             {
                 RefreshItems();
@@ -319,10 +328,21 @@ namespace CityBuilder.Client.Presentation.Trips
                 return;
             }
 
-            int next = Amount.Mode == AmountMode.Percent
-                ? (Amount.Value >= 100 ? 25 : (int)Amount.Value + 25)
-                : 50;
-            SetAmount(Amount.Percent(next));
+            if (IsPercentUnlocked)
+            {
+                int next = Amount.Mode == AmountMode.Percent && Amount.Value > 10
+                    ? (((int)Amount.Value - 1) / 10) * 10 : 100;
+                SetAmount(Amount.Percent(next));
+            }
+        }
+
+        /// <summary>Applies an exact quantity entered in an unlocked amount field.</summary>
+        public void SetExact(string text)
+        {
+            if (IsExactUnlocked && CityBuilder.Simulation.State.Amount.TryParse(text, out CityBuilder.Simulation.State.Amount? amount) && amount.Mode == AmountMode.Exact)
+            {
+                SetAmount(amount);
+            }
         }
 
         /// <summary>Confirms the trip and returns the <see cref="CommandIntent"/> to send when <see cref="CanConfirm"/> is true and the courier doesn't rest (<see cref="NeedsReenergize"/>).</summary>
@@ -398,7 +418,7 @@ namespace CityBuilder.Client.Presentation.Trips
             for (int i = 0; i < _content.Items.Count; i++)
             {
                 ItemDefinition item = _content.Items[i];
-                if (item.Id == _content.Currency)
+                if (item.Id == _content.Currency || !ItemText.IsRevealed(_content, _city, item.Id))
                 {
                     continue;
                 }

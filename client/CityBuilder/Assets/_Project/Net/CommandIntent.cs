@@ -270,6 +270,9 @@ namespace CityBuilder.Client.Net
             return new CommandIntent(CommandKind.CancelResearch, RequireId(researchId, nameof(researchId)), 0, 0, 0, 0);
         }
 
+        /// <summary>Restart the authenticated player's city after confirmation.</summary>
+        public static CommandIntent RestartCity() => new CommandIntent(CommandKind.RestartCity, null, 0, 0, 0, 0);
+
         /// <summary>Give every courier its full stamina again (CR-0008); it has no argument.</summary>
         public static CommandIntent ReenergizeCouriers()
         {
@@ -282,7 +285,7 @@ namespace CityBuilder.Client.Net
             return other != null && Kind == other.Kind && ContentId == other.ContentId && X == other.X && Y == other.Y
                 && BuildingId == other.BuildingId && Workers == other.Workers && TargetId == other.TargetId && Amount == other.Amount
                 && SameTiles(Tiles, other.Tiles) && Slot == other.Slot && SameStops(Stops, other.Stops) && LineId == other.LineId
-                && OrderNumber == other.OrderNumber;
+                && OrderNumber == other.OrderNumber && UseResident == other.UseResident;
         }
 
         /// <inheritdoc/>
@@ -300,7 +303,7 @@ namespace CityBuilder.Client.Net
                 tilesHash = HashCode.Combine(tilesHash, Tiles[i]);
             }
 
-            return HashCode.Combine(Kind, ContentId, X, Y, BuildingId, Workers, TargetId, HashCode.Combine(Amount, tilesHash, Slot, Stops.Count, LineId, OrderNumber));
+            return HashCode.Combine(Kind, ContentId, X, Y, BuildingId, Workers, TargetId, HashCode.Combine(Amount, tilesHash, Slot, Stops.Count, LineId, OrderNumber, UseResident));
         }
 
         /// <summary>A one-line form for logs, for example <c>AssignWorkers(building 3, workers 2)</c>.</summary>
@@ -346,6 +349,8 @@ namespace CityBuilder.Client.Net
                     return "PlaceDecoration(" + ContentId + " at " + X + "," + Y + ")";
                 case CommandKind.PutAwayDecoration:
                     return "PutAwayDecoration(" + X + "," + Y + ")";
+                case CommandKind.RestartCity:
+                    return "RestartCity()";
                 case CommandKind.CancelResearch:
                     return "CancelResearch(" + ContentId + ")";
                 default:
@@ -397,6 +402,8 @@ namespace CityBuilder.Client.Net
                     return api.PlaceDecorationAsync(new PlaceDecorationRequestDto(requestId, ContentId!, X, Y), cancellationToken);
                 case CommandKind.PutAwayDecoration:
                     return api.PutAwayDecorationAsync(new PutAwayDecorationRequestDto(requestId, X, Y), cancellationToken);
+                case CommandKind.RestartCity:
+                    return api.RestartCityAsync(new RestartCityRequestDto(requestId), cancellationToken);
                 case CommandKind.CancelResearch:
                     return api.CancelResearchAsync(new CancelResearchRequestDto(requestId, ContentId!), cancellationToken);
                 default:

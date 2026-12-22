@@ -351,6 +351,8 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
   mutations (§8), never on a building or a decoration. A decoration's tile counts as a building's for walks (a crossing).
 - **Tile time** (milliseconds, content): a road tile its level's time; another building's tile `CeilDiv(ground × 1000, crossingSpeedPermille)`
   (25 s at 20 %, a **crossing**); every other tile, and the walk's own start and end buildings, the ground time (5 s).
+  With `buildingTilesUseRoadSpeed` (Era I, CR-0024), completed buildings use the level-one road time.
+  The endpoint tiles use their actual costs too, so a single road tile grants its speed. A construction completion updates cached costs.
 - A **walk** steps from tile centre to tile centre in four directions (every turn 90°), inside the grid. A step costs half of the tile it
   leaves plus half of the tile it enters. Integer form: `D = Σ (leave + enter)` over the steps; the walk takes
   `max(1, CeilDiv(ApplyPermilleReduction(D, Σ WalkSpeedBonus‰), 2000))` seconds.
@@ -401,7 +403,7 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
 - **Routes need the `routeBuilding`** (content: the Scriptorium; none named: no gate) built, i.e. present and not `Constructing` (D15); a courier has a route or
   delivery lines, never both (D19).
 - **Courier states:** `AtStation` (ready, or without work) · `Walking` to stop `i` (on lines: `1` = the first line's source, `2` = its
-  target) · `Returning` home · `Resting` (no stamina) · `Blocked` (M1-03): waiting at building `waitsAt` for a walk to stop `toStop`
+  target, `3` = return excess to the source) · `Returning` home · `Resting` (no stamina) · `Blocked` (M1-03): waiting at building `waitsAt` for a walk to stop `toStop`
   (0: home), with no times. A courier `AtStation` with a route or a line and stamina > 0, whose station is
   neither constructing, upgrading nor paused, leaves in step (5) of §6 for stop 1; when no walk joins them it is `Blocked` at its station.
   Any walk a courier starts (to a stop, a line's source or target, or home, tired or not) with no path makes it `Blocked` where it is
@@ -413,7 +415,8 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
   that stop home, and over its returning ones of their arrival (display only).
 - **On lines** (D16): at the first line's source it takes `min(quantity − carried of the good, stock, free carry room)` and walks to the
   target; if it carries none of the good, the line ends there. At the target it puts all it carries of the good (§16), what doesn't fit
-  stays on the courier (M0-C-3), and the line ends. After a line ends it walks to the next line's source,
+  stays on the courier, which walks to the source before putting the excess back (CR-0024). A full source keeps it waiting there with the
+  remaining load. After unloading the remainder, the line ends. After a line ends it walks to the next line's source,
   or home when none is left (`Returning`); arrivals spend stamina and a tired courier walks home as on a route, its lines waiting. At an
   arrival at stop `i` it spends stamina (§2), runs the stop's actions in order, then walks to stop `i+1` (after the last: stop 1); if its
   stamina reached 0 it walks home instead (`Returning`), and on arrival rests, or stands `AtStation` if it was re-energized meanwhile.
@@ -485,3 +488,12 @@ amounts, price): **no card repeats within `M` consecutive orders** of one tier a
 lowers can meet another). The budget gives each kinds count about the same share. Fixed vectors: `OrderGeneratorTests` (the fixture's
 content, seed 42); the Era I day at the fastest pace: `Era1OrdersTests`.
 
+
+## CR-0024 one-off dispatch and restart
+
+A one-off dispatch can explicitly reserve a free resident even with a built courier station. With that choice it follows the worker
+trip rule. The default continues to use the station queue when the city has a station. The server verifies the free resident count.
+
+A confirmed restart runs inside the existing city lock and resets the town to a starter state. The town's city and player ids,
+monotone state version, building and trip id sequences, command receipts and audit history are retained. The city clock and
+progression start over. The ledger records the net stock discarded or granted by the restart.

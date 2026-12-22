@@ -11,7 +11,7 @@ namespace CityBuilder.Client.Net
     {
         /// <summary>Creates the DTO. Newtonsoft calls this constructor with the JSON members of the same names, so the object is never half filled.</summary>
         [JsonConstructor]
-        public ContentRulesDto(int gridWidth, int gridHeight, int builderSlots, int researchSlots, long minCycleSeconds, int maxLaborReductionPermille, long groundTileMillis, int crossingSpeedPermille, long minWalkSeconds, int maxWalkBonusPermille, long tripCarryLimit, int maxRouteStops, int maxStopActions, int maxDeliveryLines, string? routeBuilding, int timeScale, int builderQueueLength = 0, int demolishRefundPermille = 0, int cancelResearchRefundPermille = 0)
+        public ContentRulesDto(int gridWidth, int gridHeight, int builderSlots, int researchSlots, long minCycleSeconds, int maxLaborReductionPermille, long groundTileMillis, int crossingSpeedPermille, long minWalkSeconds, int maxWalkBonusPermille, long tripCarryLimit, int maxRouteStops, int maxStopActions, int maxDeliveryLines, string? routeBuilding, int timeScale, int builderQueueLength = 0, int demolishRefundPermille = 0, int cancelResearchRefundPermille = 0, bool buildingTilesUseRoadSpeed = false)
         {
             GridWidth = gridWidth;
             GridHeight = gridHeight;
@@ -21,6 +21,7 @@ namespace CityBuilder.Client.Net
             MaxLaborReductionPermille = maxLaborReductionPermille;
             GroundTileMillis = groundTileMillis;
             CrossingSpeedPermille = crossingSpeedPermille;
+            BuildingTilesUseRoadSpeed = buildingTilesUseRoadSpeed;
             MinWalkSeconds = minWalkSeconds;
             MaxWalkBonusPermille = maxWalkBonusPermille;
             TripCarryLimit = tripCarryLimit;
@@ -61,6 +62,10 @@ namespace CityBuilder.Client.Net
 
         /// <summary>A walker's speed across another building's tile, in permille of the ground speed.</summary>
         public int CrossingSpeedPermille { get; }
+
+        /// <summary>Whether completed building tiles use level-one road speed.</summary>
+        [JsonProperty(Required = Required.Default, DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public bool BuildingTilesUseRoadSpeed { get; }
 
         /// <summary>Shortest walk the content allows, in seconds.</summary>
         public long MinWalkSeconds { get; }

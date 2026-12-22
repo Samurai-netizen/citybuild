@@ -19,10 +19,14 @@ namespace CityBuilder.Simulation.Settlement
         /// <summary>The advance's building timers; the start rule adds every cycle it starts to the same queue.</summary>
         private readonly BuildingTimerQueue _timers;
 
+        /// <summary>The walk cache to refresh after a construction finishes.</summary>
+        private readonly WalkTimes _walks;
+
         /// <summary>Creates the source for one advance over that advance's timer queue.</summary>
-        public BuildingTimerSource(BuildingTimerQueue timers)
+        public BuildingTimerSource(BuildingTimerQueue timers, WalkTimes walks)
         {
             _timers = timers;
+            _walks = walks;
         }
 
         /// <inheritdoc/>
@@ -41,7 +45,12 @@ namespace CityBuilder.Simulation.Settlement
                         FormattableString.Invariant($"Building {building.Id} ends at {building.PhaseEndsAt}, but the timer queue had it due at {time}."));
                 }
 
+                bool wasUnderConstruction = building.Phase == BuildingPhase.Constructing;
                 Complete(city, content, building, report);
+                if (wasUnderConstruction)
+                {
+                    _walks.BuildingCompleted();
+                }
             }
         }
 

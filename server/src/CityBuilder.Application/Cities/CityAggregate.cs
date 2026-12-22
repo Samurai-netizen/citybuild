@@ -92,6 +92,17 @@ public sealed class CityAggregate
     /// </summary>
     public CityState State { get; }
 
+    /// <summary>Removes the previous town's completion timestamps after resetting research.</summary>
+    public void ForgetRestartedResearch()
+    {
+        if (State.CompletedResearch.Count != 0)
+        {
+            throw new InvalidOperationException("The city must be restarted before dropping research history.");
+        }
+
+        _researchCompletedAt.Clear();
+    }
+
     /// <summary>The city-clock second each completed research completed, in research id order.</summary>
     public IReadOnlyDictionary<ResearchId, long> ResearchCompletedAt { get; }
 

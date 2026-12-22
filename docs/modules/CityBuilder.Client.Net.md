@@ -151,4 +151,8 @@ captured from the real server, and the round-trip test. A new error code: add it
 
 - Release guest auth in `ConnectionMonitor` (M1-14): added a `GuestAuthService` constructor overload so 401 token expiry in release builds refreshes via `/auth/refresh` / `/auth/guest` and never calls `/auth/dev-login`.
 
-Last updated: M1-14
+## CR-0024 playtest changes
+
+The trip request can select a resident, courier snapshots restore their origin and return leg, and the city restart uses the command sender.
+
+Last updated: CR-0024-T1

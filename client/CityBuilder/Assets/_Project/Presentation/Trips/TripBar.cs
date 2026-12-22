@@ -159,12 +159,21 @@ namespace CityBuilder.Client.Presentation.Trips
             e.All.SetEnabled(interactive);
             e.Half.SetEnabled(interactive);
             e.Quarter.SetEnabled(interactive);
-            e.Percent.style.display = model.IsPercentUnlocked ? DisplayStyle.Flex : DisplayStyle.None;
-            e.Percent.SetEnabled(interactive && model.IsPercentUnlocked);
-            if (model.Amount.Mode == AmountMode.Percent)
+            Label amountNote = Root!.Q<Label>("trip-amount-note");
+            amountNote.text = model.AmountNote;
+            UiKit.SetShown(amountNote, amountNote.text.Length > 0);
+            TextField exact = Root.Q<TextField>("trip-exact");
+            UiKit.SetShown(exact, model.IsExactUnlocked);
+            exact.SetEnabled(interactive);
+            exact.label = Loc.Get("trip.exact_amount");
+            string input = model.Amount.Mode == AmountMode.Exact ? model.Amount.ToString() : string.Empty;
+            if (exact.value != input && !exact.Contains(exact.panel?.focusController?.focusedElement as VisualElement))
             {
-                e.Percent.text = model.Amount.ToString();
+                exact.SetValueWithoutNotify(input);
             }
+            UiKit.SetShown(e.Percent, model.IsPercentUnlocked);
+            e.Percent.SetEnabled(interactive && model.IsPercentUnlocked);
+            e.Percent.text = model.Amount.Mode == AmountMode.Percent ? model.Amount.ToString() : Loc.Get("trip.choose_percent");
 
             e.Confirm.style.display = model.Phase == TripPhase.PickingTarget ? DisplayStyle.None : DisplayStyle.Flex;
             e.Confirm.SetEnabled(model.CanConfirm);
@@ -211,6 +220,7 @@ namespace CityBuilder.Client.Presentation.Trips
             elements.Half.clicked += () => PressPreset("half");
             elements.Quarter.clicked += () => PressPreset("quarter");
             elements.Percent.clicked += PressPercent;
+            root.Q<TextField>("trip-exact").RegisterValueChangedCallback(evt => _model?.SetExact(evt.newValue));
             elements.Confirm.clicked += PressConfirm;
             elements.Cancel.clicked += PressCancel;
             root!.Q<Button>("trip-x").clicked += PressCancel;

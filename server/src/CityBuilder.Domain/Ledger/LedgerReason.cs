@@ -53,4 +53,10 @@ public enum LedgerReason
 
     /// <summary><c>REFUND_RESEARCH</c>: the content's share of a cancelled research's coins (M1-06), positive.</summary>
     RefundResearch,
+
+    /// <summary>The net reduction of a good when a player restarts the town.</summary>
+    RestartDiscarded,
+
+    /// <summary>The net grant restoring the starting purse when a player restarts the town.</summary>
+    RestartGrant,
 }

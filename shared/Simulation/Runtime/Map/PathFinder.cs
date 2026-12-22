@@ -143,14 +143,20 @@ namespace CityBuilder.Simulation.Map
             IReadOnlyList<Building> buildings = city.Buildings;
             for (int index = 0; index < buildings.Count; index++)
             {
-                _hasBuilding[IndexOf(buildings[index].X, buildings[index].Y)] = true;
+                Building building = buildings[index];
+                int tile = IndexOf(building.X, building.Y);
+                _hasBuilding[tile] = true;
+                _tileMillis[tile] = _content.Rules.BuildingTilesUseRoadSpeed && building.IsBuilt
+                    ? _content.RoadLevels[0].TileMillis : _crossingMillis;
             }
 
             // A placed decoration is crossed like a building (M1-06): walkers go around it when that is quicker.
             IReadOnlyList<PlacedDecoration> decorations = city.PlacedDecorations;
             for (int index = 0; index < decorations.Count; index++)
             {
-                _hasBuilding[IndexOf(decorations[index].X, decorations[index].Y)] = true;
+                int tile = IndexOf(decorations[index].X, decorations[index].Y);
+                _hasBuilding[tile] = true;
+                _tileMillis[tile] = _crossingMillis;
             }
 
             _loaded = true;
@@ -330,12 +336,12 @@ namespace CityBuilder.Simulation.Map
         /// <summary>The time of a tile in milliseconds for the search's walk: its start and end are ground, another building a crossing.</summary>
         private long TimeOf(int tile)
         {
-            if (tile == _searchStart || tile == _searchEnd)
+            if (!_content.Rules.BuildingTilesUseRoadSpeed && (tile == _searchStart || tile == _searchEnd))
             {
                 return _content.Rules.GroundTileMillis;
             }
 
-            return _hasBuilding[tile] ? _crossingMillis : _tileMillis[tile];
+            return _tileMillis[tile];
         }
 
         /// <summary>The index of a tile in the arrays, <c>y × width + x</c>; throws for a tile outside the grid.</summary>

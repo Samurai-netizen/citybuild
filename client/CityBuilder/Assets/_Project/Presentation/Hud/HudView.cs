@@ -1,5 +1,6 @@
 #nullable enable
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using CityBuilder.Client.Core;
@@ -197,6 +198,24 @@ namespace CityBuilder.Client.Presentation.Hud
         /// <summary>The root of the HUD's element tree; null when the layout was not loaded.</summary>
         public VisualElement? Root => _document == null ? null : _document.rootVisualElement;
 
+        /// <summary>Raised when the research region of the HUD is pressed.</summary>
+        public event Action? ResearchRequested;
+
+        /// <summary>Whether this pointer hits the research button.</summary>
+        public bool IsOverUi(Vector2 screenPosition) => UiRoot.IsOver(Root, screenPosition);
+
+        /// <summary>Updates the button's description after a locale switch.</summary>
+        public void RefreshLanguage()
+        {
+            if (Root?.Q<Button>("hud-open-research") is Button research)
+            {
+                research.tooltip = Loc.Get("research.title");
+            }
+        }
+
+        /// <summary>Opens the research screen through its normal menu flow.</summary>
+        public void PressResearch() => ResearchRequested?.Invoke();
+
         /// <summary>
         /// Makes the HUD: a child object of <paramref name="parent"/> with a <see cref="UIDocument"/> of the shared panel settings. The elements
         /// are found in <c>Start</c>, before the first frame, when the document's tree exists. Returns null, after logging one error that names
@@ -261,6 +280,8 @@ namespace CityBuilder.Client.Presentation.Hud
             }
 
             UxmlLocalizer.Apply(root);
+            root.Q<Button>("hud-open-research").clicked += PressResearch;
+            RefreshLanguage();
             ShowFixedIcon(workersIcon, UiIcons.Workers);
             ShowFixedIcon(buildersIcon, UiIcons.Builders);
             ShowFixedIcon(researchIcon, UiIcons.Research);

@@ -274,7 +274,8 @@ for name in ("hud-root", "build-root", "inspector-root", "research-root", "welco
         fail(f"{name} takes the pointer")
 for n in ("Hud.uxml", "HudChip.uxml", "Toasts.uxml"):
     for tag in re.findall(r"<ui:\w+\b[^>]*>", layout(n)):
-        if "picking-mode" not in tag and not tag.startswith(("<ui:UXML", "<ui:Template")):
+        research = n == "Hud.uxml" and tag.startswith("<ui:Button ") and 'name="hud-open-research"' in tag
+        if not research and "picking-mode" not in tag and not tag.startswith(("<ui:UXML", "<ui:Template")):
             fail(f"{n}: an element of the HUD takes the pointer: {tag}")
 # Both panes in each town register scroll vertically, including when stacked in portrait.
 for screen, detail in [("BuildMenu", "build-cards"), ("Research", "research-scroll"), ("Orders", "orders-cards")]:

@@ -125,7 +125,7 @@ public sealed class CommandPipeline(
 
         // The metrics' detail is read on the settled city before the mutation (an upgraded or placed building is named as it was asked for).
         string? detail = command.EventDetail(city.State, content);
-        MutationResult mutation = command.Apply(city.State, content);
+        MutationResult mutation = command.ApplyTo(city, content, now);
         if (mutation.ErrorCode is { } errorCode)
         {
             // Time passed is never undone (decision 014): the settlement is committed, but no receipt, so a new attempt needs a new id.

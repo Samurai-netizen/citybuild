@@ -24,7 +24,15 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
             Assert.That(shader, Is.Not.Null);
             Assert.That(marker.shader, Is.SameAs(shader));
             Assert.That(ShaderUtil.ShaderHasError(shader), Is.False);
-            Assert.That(marker.GetInt("_ZWrite"), Is.EqualTo(1));
+            Assert.That(marker.GetInt("_ZWrite"), Is.Zero, "the selection fill preserves depth of existing geometry");
+            Renderer[] outline = _ground.SelectionMarker.GetComponentsInChildren<Renderer>(true)
+                .Where(renderer => renderer.gameObject != _ground.SelectionMarker).ToArray();
+            Assert.That(outline, Has.Length.EqualTo(4));
+            foreach (Renderer rail in outline)
+            {
+                Assert.That(rail.sharedMaterial.shader, Is.SameAs(shader));
+                Assert.That(rail.sharedMaterial.GetInt("_ZWrite"), Is.EqualTo(1));
+            }
         }
 
         /// <summary>A grid that is not square, so width and height cannot be mixed up unnoticed.</summary>
@@ -62,7 +70,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
         {
             Assert.That(_ground.TileCount, Is.EqualTo(15));
             Assert.That(_ground.Root.transform.parent, Is.SameAs(_parent.transform));
-            Assert.That(_ground.Root.transform.childCount, Is.EqualTo(15 + 2));
+            Assert.That(_ground.Root.transform.childCount, Is.EqualTo(15 + 2 + 1));
+            Assert.That(_ground.Root.transform.Find("Grass beneath the bevels").GetComponent<MeshFilter>().sharedMesh.vertexCount, Is.EqualTo(15 * 4));
         }
 
         /// <summary>Each tile is centred on its tile and its top is the ground plane.</summary>

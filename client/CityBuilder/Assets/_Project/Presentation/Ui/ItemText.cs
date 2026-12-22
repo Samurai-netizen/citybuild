@@ -8,6 +8,7 @@ using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.Display;
+using CityBuilder.Simulation.State;
 
 namespace CityBuilder.Client.Presentation.Ui
 {
@@ -19,6 +20,41 @@ namespace CityBuilder.Client.Presentation.Ui
     {
         /// <summary>Thousandths in a whole item: the engine's rates are thousandths of an item per hour (<see cref="ItemRate"/>).</summary>
         private const long MilliPerItem = 1000;
+
+        /// <summary>Whether at least one of the good's producers is available in this town.</summary>
+        public static bool IsRevealed(GameContent content, CityState city, ItemId item)
+        {
+            if (item == content.Currency)
+            {
+                return true;
+            }
+
+            foreach (BuildingDefinition building in content.Buildings)
+            {
+                if (!CityQueries.IsUnlocked(city, content, building.Id))
+                {
+                    continue;
+                }
+
+                foreach (BuildingLevelDefinition level in building.Levels)
+                {
+                    if (level.Recipe == null)
+                    {
+                        continue;
+                    }
+
+                    foreach (ItemQuantity output in level.Recipe.Outputs)
+                    {
+                        if (output.Item == item)
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            return false;
+        }
 
         /// <summary>The item's localized name; falls back to the content definition name or id.</summary>
         public static string ItemName(GameContent content, ItemId item)

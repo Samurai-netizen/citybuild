@@ -26,6 +26,29 @@ public sealed class TownManagementDatabaseTests(PostgresServer server) : Postgre
     /// <summary>The coins in the purse before a command.</summary>
     private const long _purse = 100;
 
+    /// <summary>Concurrent retries reset one player once, keep another town and reconcile the existing ledger.</summary>
+    [Fact]
+    public async Task Post_RestartCity_ConcurrentRetriesClearOnlyTheOwnersTown()
+    {
+        (Guid player, Guid city) = await StoreAuditedCityAsync(Factory, Database, _purse,
+            House(1), Woodcutter(2, BuildingPhase.Idle, 0, logs: 30));
+        (Guid other, Guid otherCity) = await StoreCityAsync(Factory, "other-town", 140, House(1));
+        Guid requestId = Guid.CreateVersion7();
+        ApiResponse[] results = await Task.WhenAll(
+            PostAsync(player, "restart-city", "\"confirm\":true", requestId),
+            PostAsync(player, "restart-city", "\"confirm\":true", requestId));
+
+        Assert.All(results, result => Assert.Equal(HttpStatusCode.OK, result.Status));
+        Assert.Equal(results[0].Json().ToJsonString(), results[1].Json().ToJsonString());
+        Assert.Equal(1000, (await CityRowAsync(city)).Purse);
+        Assert.Equal(140, (await CityRowAsync(otherCity)).Purse);
+        Assert.Single(await ReceiptsAsync(Database, player));
+        Assert.Empty(await ReceiptsAsync(Database, other));
+        Assert.Single((await LedgerAsync(Database, city)), row => row.Reason == "RESTART_GRANT");
+        Assert.Single((await LedgerAsync(Database, city)), row => row.Reason == "RESTART_DISCARDED");
+        await AssertSoundAsync(Factory, Database, player, city);
+    }
+
     /// <summary>Valid player text survives binding, the database write and a fresh city read unchanged.</summary>
     /// <param name="name">A name containing Cyrillic, a space, hyphens or an apostrophe.</param>
     [Theory]

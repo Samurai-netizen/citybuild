@@ -20,7 +20,7 @@ namespace CityBuilder.Client.Presentation.City
     public sealed class GroundTiles
     {
         /// <summary>How much of a tile's width the tile block fills: the small gap lets the dark background draw the grid lines.</summary>
-        private const float TileFill = 0.96f;
+        private const float TileFill = 1f;
 
         /// <summary>The height of a tile block; its top is the ground plane (y = 0).</summary>
         private const float TileThickness = 0.1f;
@@ -44,7 +44,7 @@ namespace CityBuilder.Client.Presentation.City
         private static readonly Color LightGround = new Color(0.45f, 0.62f, 0.32f);
 
         /// <summary>The other chessboard colour.</summary>
-        private static readonly Color DarkGround = new Color(0.40f, 0.56f, 0.28f);
+        private static readonly Color DarkGround = new Color(0.44f, 0.61f, 0.31f);
 
         /// <summary>The colour of the marker on the tile under the pointer.</summary>
         private static readonly Color HoverColor = new Color(0.95f, 0.88f, 0.55f);
@@ -74,7 +74,7 @@ namespace CityBuilder.Client.Presentation.City
         /// The materials this object created, destroyed with it. The first two are the chessboard greens of the cube fallback, and stay null when
         /// tile models are used; from <see cref="TerrainTintSlot"/> on, one flat tint per terrain and the bridge's placeholder, made when first needed (M1-03).
         /// </summary>
-        private readonly Material?[] _materials = new Material?[BlockedHintSlot + 1];
+        private readonly Material?[] _materials = new Material?[GroundSeamSlot + 1];
 
         /// <summary>The first slot of <see cref="_materials"/> that holds a terrain's placeholder tint, by the terrain's number.</summary>
         private const int TerrainTintSlot = 7;
@@ -87,6 +87,18 @@ namespace CityBuilder.Client.Presentation.City
 
         /// <summary>The slot of <see cref="_materials"/> that holds the colour of a tile the picked type can never use (M1-03).</summary>
         private const int BlockedHintSlot = BridgeTintSlot + 1;
+
+        /// <summary>The selection frame material kept for the life of the ground view.</summary>
+        private const int SelectionFrameSlot = BlockedHintSlot + 1;
+
+        /// <summary>Shared material used to fill the grass seam under the tile bevels.</summary>
+        private const int GroundSeamSlot = SelectionFrameSlot + 1;
+
+        /// <summary>The grass seam mesh, updated as new land becomes visible.</summary>
+        private readonly Mesh? _groundSeams;
+
+        /// <summary>Whether each grass cell was included in the previous seam upload.</summary>
+        private readonly bool[]? _seamVisible;
 
         /// <summary>The colour of a tile the picked type can never use while the player picks where to build: a dull grey (M1-03).</summary>
         private static readonly Color BlockedHintColor = new Color(0.35f, 0.33f, 0.33f);
@@ -141,6 +153,59 @@ namespace CityBuilder.Client.Presentation.City
 
         /// <summary>The grass variants passed to the constructor; null when variants are not used.</summary>
         private readonly GameObject?[]? _variants;
+
+        /// <summary>Fill the visible grass bevels just below the top surface without overlapping the tile models.</summary>
+        private void UpdateSeams()
+        {
+            if (_groundSeams == null || _seamVisible == null)
+            {
+                return;
+            }
+
+            bool changed = false;
+            for (int i = 0; i < _tileObjects.Length; i++)
+            {
+                bool visible = _tileObjects[i].activeSelf && (_map == null || _map.TerrainAt(i % _grid.Width, i / _grid.Width) == Terrain.Grass);
+                changed |= visible != _seamVisible[i];
+                _seamVisible[i] = visible;
+            }
+
+            if (!changed)
+            {
+                return;
+            }
+
+            var vertices = new List<Vector3>();
+            var indices = new List<int>();
+            const float top = -0.009f;
+            float size = CityGrid.TileSize;
+            for (int i = 0; i < _seamVisible.Length; i++)
+            {
+                if (!_seamVisible[i])
+                {
+                    continue;
+                }
+
+                float x = i % _grid.Width * size;
+                float z = i / _grid.Width * size;
+                int v = vertices.Count;
+                vertices.Add(new Vector3(x, top, z));
+                vertices.Add(new Vector3(x, top, z + size));
+                vertices.Add(new Vector3(x + size, top, z + size));
+                vertices.Add(new Vector3(x + size, top, z));
+                indices.Add(v);
+                indices.Add(v + 1);
+                indices.Add(v + 2);
+                indices.Add(v);
+                indices.Add(v + 2);
+                indices.Add(v + 3);
+            }
+
+            _groundSeams.Clear();
+            _groundSeams.SetVertices(vertices);
+            _groundSeams.SetTriangles(indices, 0);
+            _groundSeams.RecalculateNormals();
+        }
 
         /// <summary>The hint each tile shows now, row by row; null while the tile shows its ground colour.</summary>
         private readonly TileHint?[] _shownHints;
@@ -230,8 +295,21 @@ namespace CityBuilder.Client.Presentation.City
                 }
             }
 
+            if (tileModel != null)
+            {
+                var seams = new GameObject("Grass beneath the bevels");
+                seams.transform.SetParent(Root.transform, false);
+                _groundSeams = new Mesh { name = "Grass seams" };
+                _groundSeams.MarkDynamic();
+                seams.AddComponent<MeshFilter>().sharedMesh = _groundSeams;
+                seams.AddComponent<MeshRenderer>().sharedMaterial = _materials[GroundSeamSlot] = PlaceholderArt.CreateOverlay(DarkGround);
+                _seamVisible = new bool[_tileObjects.Length];
+                UpdateSeams();
+            }
+
             HoverMarker = CreateMarker("Hover marker", _materials[2] = PlaceholderArt.CreateOverlay(HoverColor), 0f);
-            SelectionMarker = CreateMarker("Selection marker", _materials[3] = PlaceholderArt.CreateOverlay(SelectionColor), MarkerThickness);
+            SelectionMarker = CreateMarker("Selection marker", _materials[3] = PlaceholderArt.CreateOverlay(SelectionColor, 0.72f), MarkerThickness);
+            AddSelectionFrame(SelectionMarker);
             _materials[4] = PlaceholderArt.CreateOverlay(FreeHintColor);
             _materials[5] = PlaceholderArt.CreateOverlay(OccupiedHintColor);
             _materials[BlockedHintSlot] = PlaceholderArt.CreateOverlay(BlockedHintColor);
@@ -258,6 +336,7 @@ namespace CityBuilder.Client.Presentation.City
                 }
             }
 
+            UpdateSeams();
             Root.SetActive(true);
         }
 
@@ -726,6 +805,7 @@ namespace CityBuilder.Client.Presentation.City
             _destroyed = true;
             _selection.Changed -= ShowSelection;
             PlaceholderArt.Destroy(Root);
+            PlaceholderArt.Destroy(_groundSeams);
             foreach (Material? material in _materials)
             {
                 PlaceholderArt.Destroy(material);
@@ -761,6 +841,24 @@ namespace CityBuilder.Client.Presentation.City
             Vector3 center = _grid.ToWorldCenter(tile.Value);
             marker.transform.localPosition = new Vector3(center.x, marker.transform.localPosition.y, center.z);
             marker.SetActive(true);
+        }
+
+        /// <summary>Put a thin gold frame around a translucent fill so the ground detail remains legible.</summary>
+        private void AddSelectionFrame(GameObject marker)
+        {
+            const float edge = 0.435f;
+            const float thickness = 0.035f;
+            Material frame = _materials[SelectionFrameSlot] = PlaceholderArt.CreateOverlay(HoverColor);
+            for (int side = 0; side < 4; side++)
+            {
+                float offset = side % 2 == 0 ? -edge : edge;
+                bool across = side < 2;
+                GameObject rail = CreateBlock("Selection edge", MarkerFill, MarkerThickness, 0f, Vector3.zero);
+                rail.transform.SetParent(marker.transform, false);
+                rail.transform.localPosition = across ? new Vector3(0f, 0.6f, offset) : new Vector3(offset, 0.6f, 0f);
+                rail.transform.localScale = across ? new Vector3(0.9f, 0.35f, thickness) : new Vector3(thickness, 0.35f, 0.84f);
+                rail.GetComponent<Renderer>().sharedMaterial = frame;
+            }
         }
 
         /// <summary>Creates a marker block with its own colour, hidden until a tile is given. <paramref name="lift"/> raises it above the other marker.</summary>

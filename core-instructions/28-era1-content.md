@@ -88,16 +88,16 @@ orders and the caravan; they are needed for level 3, the Town Hall and late rese
 | Trade | `trade_charter` | 150c | 3 min | — | unlock `trading_post` |
 | Trade | `honest_scales` | 600c + 60 planks | 2 h | `trade_charter` | Trading Post labor −200 ‰ |
 | Trade | `town_charter` | 10000c + 100 planks + 150 cut_stone + 150 bread | 8 h | every other node | `GrantCharter`: Era I complete (`25`) |
-| Production | `sharp_axes` | 250c | 30 min | — | Woodcutter labor −200 ‰ |
+| Production | `sharp_axes` | 150c | 15 min | — | Woodcutter labor −200 ‰ |
 | Production | `frame_saw` | 400c + 30 planks | 1 h | `sharp_axes` | Sawmill labor −200 ‰ |
-| Production | `stone_cutting` | 400c + 40 planks | 45 min | `trade_charter` | unlock `quarry`, `stonemason` |
+| Production | `stone_cutting` | 300c + 30 planks | 30 min | `trade_charter` | unlock `quarry`, `stonemason` |
 | Production | `open_fields` | 800c + 60 planks + 30 cut_stone | 3 h | `bridge_building` | unlock `farm`; land: area C (the east bank) |
 | Production | `milling` | 1000c + 60 planks + 60 cut_stone + 50 grain | 4 h | `open_fields` | unlock `windmill`, `bakery` |
 | Construction | `storehouses` | 300c + 50 logs | 45 min | `trade_charter` | +40 of every good in every store that holds it |
 | Construction | `timber_framing` | 600c + 80 planks | 2 h | `frame_saw` | max level +1: Cottage, Woodcutter's Hut, Sawmill, Farm |
 | Construction | `masonry` | 1200c + 100 planks + 80 cut_stone | 5 h | `stone_cutting` | max level +1: Quarry, Stonemason, Windmill, Bakery, Trading Post, Courier Station, Warehouse; unlock `town_hall` |
 | Construction | `guild_of_masons` | 1500c + 120 cut_stone + 60 bread | 6 h | `masonry` | +1 builder slot |
-| Logistics | `tally_sticks` | 150c | 15 min | `trade_charter` | any percentage in trips and courier actions |
+| Logistics | `tally_sticks` | 100c | 7 min 30 s | `trade_charter` | 10–100% choices in trips and courier actions |
 | Logistics | `sturdy_boots` | 200c + 20 logs | 20 min | — | walks −200 ‰ |
 | Logistics | `bridge_building` | 500c + 60 planks + 40 cut_stone | 2 h | `stone_cutting` | unlock the bridge road kind |
 | Logistics | `land_survey` | 700c + 40 planks + 40 stone | 3 h | `sturdy_boots` | land: area B (the north, west and south rim) |

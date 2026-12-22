@@ -19,7 +19,7 @@ public sealed class Era1MapTests
     [Fact]
     public void Map_Era1_Is36By28WithStartAreaA()
     {
-        Assert.Equal("era1-8", _content.ContentVersion);
+        Assert.Equal("era1-9", _content.ContentVersion);
         Assert.Equal((36, 28, 'A'), (Map.Width, Map.Height, Map.StartArea));
         Assert.Equal((36, 28), (_content.Rules.GridWidth, _content.Rules.GridHeight));
         Assert.Equal(['A', 'B', 'C'], Map.AreaLetters);

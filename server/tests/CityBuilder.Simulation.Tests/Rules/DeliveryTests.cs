@@ -110,6 +110,29 @@ public sealed class DeliveryTests
         Assert.Empty(city.DeliveryLines);
     }
 
+    /// <summary>A returning courier keeps its load at a full origin and unloads as soon as space opens.</summary>
+    [Fact]
+    public void Advance_ReturnToFullOrigin_WaitsWithCargoThenWalksHome()
+    {
+        CityState city = City(
+            buildings: [Idle(1, "hut", 0, 4), Idle(2, "post", 2, 2, workers: 1),
+                Idle(3, "lumber_camp", 0, 0, store: [("wood", 100)]), Idle(4, "depot", 5, 0),
+                Idle(5, "depot", 4, 1)],
+            couriers: [new Courier(2, 1, CourierState.Walking, DeliveryLine.ReturnLoadStop, 1000, 1020, 600,
+                [new CourierLoad(_wood, 3, 3)], walkFromId: 4)],
+            lines: [Line(1, 2, 1, 3, 4, "wood", 5)]);
+        Simulator.Advance(city, TestContent, 20);
+
+        Assert.Equal((CourierState.Blocked, 3, 3L), (city.Couriers[0].State, city.Couriers[0].WaitsAt, city.Couriers[0].Carried));
+        RulesAssert.Ok(TripRules.StartTrip(city, TestContent, 3, 5, _wood,
+            Amount.Preset(new AmountPresetId("all")), useResident: true));
+        Simulator.Advance(city, TestContent, 0);
+
+        Assert.Equal((CourierState.Returning, 3, 0L), (city.Couriers[0].State, city.Couriers[0].WalkFromId, city.Couriers[0].Carried));
+        Assert.Equal(97, city.Buildings[2].GetStock(_wood));
+        Assert.Empty(city.DeliveryLines);
+    }
+
     /// <summary>A line whose source is empty when the courier gets there ends without a load, and the courier goes on with the next one.</summary>
     [Fact]
     public void Advance_SourceEmptyAtPickup_EndsTheLineEmpty()

@@ -70,6 +70,8 @@ public static class LedgerMapping
     public static string ReasonText(LedgerReason reason) => reason switch
     {
         LedgerReason.StartingGrant => "STARTING_GRANT",
+        LedgerReason.RestartDiscarded => "RESTART_DISCARDED",
+        LedgerReason.RestartGrant => "RESTART_GRANT",
         LedgerReason.SettlementProduced => "SETTLEMENT_PRODUCED",
         LedgerReason.SettlementConsumed => "SETTLEMENT_CONSUMED",
         LedgerReason.CostPlace => "COST_PLACE",

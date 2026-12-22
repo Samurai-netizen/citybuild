@@ -78,6 +78,15 @@ namespace CityBuilder.Simulation.Settlement
             return _joined[pair];
         }
 
+        /// <summary>Refresh tile costs when a construction finishes during an advance.</summary>
+        public void BuildingCompleted()
+        {
+            if (_paths != null && _content.Rules.BuildingTilesUseRoadSpeed)
+            {
+                Reload();
+            }
+        }
+
         /// <summary>Reads the city's map into the finder and forgets every searched pair.</summary>
         private void Reload()
         {

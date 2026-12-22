@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace CityBuilder.Api.Contracts;
 
 /// <summary>The rules every city follows, the <c>rules</c> object of <see cref="ContentResponse"/> (<c>core-instructions/04-simulation-model.md</c>).</summary>
@@ -25,6 +27,7 @@ namespace CityBuilder.Api.Contracts;
 /// <c>cancelResearchRefundPermille</c>, 0 to 1000 (M1-06; 0 for content without it).</param>
 /// <param name="TimeScale">How many city-clock seconds pass per server second, JSON <c>timeScale</c>; always 1 outside Development. The client's
 /// display clock is <c>city.clock + secondsSinceSnapshotReceived × timeScale</c> (<c>05</c>, snapshot).</param>
+/// <param name="BuildingTilesUseRoadSpeed">When enabled, completed building and isolated road tiles keep their speed through walk endpoints.</param>
 public sealed record ContentRules(
     int GridWidth,
     int GridHeight,
@@ -44,4 +47,5 @@ public sealed record ContentRules(
     string? RouteBuilding,
     int DemolishRefundPermille,
     int CancelResearchRefundPermille,
-    int TimeScale);
+    int TimeScale,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool BuildingTilesUseRoadSpeed = false);

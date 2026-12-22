@@ -1,5 +1,5 @@
 {
-  "contentVersion": "era1-8",
+  "contentVersion": "era1-9",
   "rules": {
     "gridWidth": 36,
     "gridHeight": 28,
@@ -10,6 +10,7 @@
     "maxLaborReductionPermille": 500,
     "groundTileMillis": 5000,
     "crossingSpeedPermille": 200,
+    "buildingTilesUseRoadSpeed": true,
     "minWalkSeconds": 2,
     "maxWalkBonusPermille": 500,
     "tripCarryLimit": 10,
@@ -1059,9 +1060,9 @@
       "name": "Sharpened Axes",
       "era": 1,
       "cost": {
-        "coins": 250
+        "coins": 150
       },
-      "durationSeconds": 1800,
+      "durationSeconds": 900,
       "effects": [
         {
           "type": "laborReduction",
@@ -1095,10 +1096,10 @@
       "name": "Stone Cutting",
       "era": 1,
       "cost": {
-        "coins": 400,
-        "planks": 40
+        "coins": 300,
+        "planks": 30
       },
-      "durationSeconds": 2700,
+      "durationSeconds": 1800,
       "prerequisites": [
         "trade_charter"
       ],
@@ -1327,9 +1328,9 @@
       "name": "Tally Sticks",
       "era": 1,
       "cost": {
-        "coins": 150
+        "coins": 100
       },
-      "durationSeconds": 900,
+      "durationSeconds": 450,
       "prerequisites": [
         "trade_charter"
       ],
@@ -1992,7 +1993,7 @@
           "min": 1300,
           "max": 1500
         },
-        "refillSeconds": 1200
+        "refillSeconds": 600
       },
       {
         "fromChapter": 3,

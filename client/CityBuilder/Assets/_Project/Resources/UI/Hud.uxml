@@ -23,7 +23,7 @@
             <ui:VisualElement name="hud-resting-icon" class="hud-stat-icon icon-lg" picking-mode="Ignore" />
             <ui:Label name="hud-resting" class="hud-value" picking-mode="Ignore" />
           </ui:VisualElement>
-          <ui:VisualElement class="hud-research chip-dark" picking-mode="Ignore">
+          <ui:Button name="hud-open-research" class="hud-research chip-dark btn" text="">
             <ui:VisualElement name="hud-research-icon" class="hud-stat-icon icon-lg" picking-mode="Ignore" />
             <ui:VisualElement class="hud-research-text" picking-mode="Ignore">
               <ui:VisualElement class="hud-research-line" picking-mode="Ignore">
@@ -34,7 +34,7 @@
                 <ui:VisualElement class="progress__fill" picking-mode="Ignore" />
               </ui:VisualElement>
             </ui:VisualElement>
-          </ui:VisualElement>
+          </ui:Button>
         </ui:VisualElement>
       </ui:VisualElement>
       <ui:VisualElement name="hud-chips" class="hud-chips" picking-mode="Ignore" />

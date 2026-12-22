@@ -258,6 +258,36 @@ namespace CityBuilder.Client.Presentation.Settings
         /// <summary>Raised when the settings panel opens, so <see cref="MenuGroup"/> can close every other open sheet.</summary>
         public event Action? Opened;
 
+        /// <summary>Raised after the player accepts the restart confirmation.</summary>
+        public event Action? RestartRequested;
+
+        /// <summary>Prevent duplicate confirmations while the command is in flight.</summary>
+        public void SetRestartBusy(bool busy)
+        {
+            Root?.Q<Button>("settings-restart-city").SetEnabled(!busy);
+            Root?.Q<Button>("settings-restart-confirm").SetEnabled(!busy);
+            Root?.Q<Button>("settings-restart-cancel").SetEnabled(!busy);
+        }
+
+        /// <summary>Show or dismiss the confirmation inside Settings.</summary>
+        public void ShowRestartConfirmation(bool show)
+        {
+            if (Root?.Q("settings-restart-confirmation") is VisualElement confirmation)
+            {
+                UiKit.SetShown(confirmation, show);
+            }
+        }
+
+        /// <summary>Dispatch the action only from a visible confirmation.</summary>
+        public void PressRestartConfirm()
+        {
+            if (IsOpen && Root?.Q<Button>("settings-restart-confirm") is Button confirm && confirm.enabledSelf
+                && Root.Q("settings-restart-confirmation") is VisualElement panel && !panel.ClassListContains(UiKit.Hidden))
+            {
+                RestartRequested?.Invoke();
+            }
+        }
+
         /// <summary>Callback used to open external URLs; defaults to <see cref="Application.OpenURL"/>, replaceable in tests.</summary>
         public Action<string> OpenUrl { get; set; } = Application.OpenURL;
 
@@ -311,6 +341,7 @@ namespace CityBuilder.Client.Presentation.Settings
             }
 
             IsOpen = open;
+            ShowRestartConfirmation(false);
             if (_panel != null)
             {
                 UiKit.SetShown(_panel, open);
@@ -448,6 +479,9 @@ namespace CityBuilder.Client.Presentation.Settings
             _quietHours = root.Q<Button>(QuietHoursName);
             _quietHoursRange = root.Q<Label>(QuietHoursRangeName);
             _tutorialSkip = root.Q<Button>(TutorialSkipName);
+            root.Q<Button>("settings-restart-city").clicked += () => ShowRestartConfirmation(true);
+            root.Q<Button>("settings-restart-cancel").clicked += () => ShowRestartConfirmation(false);
+            root.Q<Button>("settings-restart-confirm").clicked += PressRestartConfirm;
             _privacy = root.Q<Button>(PrivacyName);
             _support = root.Q<Button>(SupportName);
             _playerId = root.Q<Label>(PlayerIdName);

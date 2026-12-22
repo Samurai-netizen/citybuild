@@ -385,4 +385,8 @@ too, but guards the Unity client's asmdefs and manifest, not the engine (see `do
   depend on `Dictionary` or `HashSet` order (`04` §9).
 - Content error messages are English text for content authors; only `ContentErrorCode` and `Path` are stable.
 
-Last updated: CR-0023-T1
+## CR-0024 playtest changes
+
+One-off couriers return excess cargo to its source, wait if full and walk home after their lines. A resident remains available after building a station. Path timing uses level-one road speed for completed buildings in Era I.
+
+Last updated: CR-0024-T1

@@ -43,4 +43,6 @@ Run: `dotnet test server/CityBuilder.slnx --filter "Category!=Integration"`.
 - `Players/RefreshToken.cs` (M1-12): immutable refresh token entity (`FamilyId`, SHA-256 `TokenHash`, `ExpiresAt`, `RevokedAt`, `ReplacedById`); `Player` extended with nullable `DevName`, `InstallSecretHash`, recovery code fields, and deletion timestamps.
 - `Operations/ClientErrorReport.cs` (M1-13): bounded, personal-data-free client diagnostic report record and field length constants.
 
-Last updated: M1-13
+Restarting a town records its net discarded or granted stock as two dedicated ledger reasons.
+
+Last updated: CR-0024-T1

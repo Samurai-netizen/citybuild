@@ -87,6 +87,23 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>Why Edit routes is off, such as <c>Repeating routes need a Scriptorium</c>; empty when it works or doesn't show.</summary>
         public string RoutesNote { get; private set; } = string.Empty;
 
+        /// <summary>Formats the summed load of each item, even if it came from multiple buildings.</summary>
+        private static string CargoText(GameContent content, Courier courier)
+        {
+            var goods = new List<string>();
+            foreach (ItemDefinition item in content.Items)
+            {
+                long quantity = courier.CarriedOf(item.Id);
+                if (quantity > 0)
+                {
+                    goods.Add(Number(quantity) + " " + ItemText.ItemName(content, item.Id));
+                }
+            }
+
+            return goods.Count == 0 ? Loc.Get("inspector.cargo_empty")
+                : Loc.Format("inspector.cargo", string.Join(", ", goods));
+        }
+
         /// <summary>
         /// The work of each courier of a courier station that has some, by slot: its delivery lines with their Cancel buttons, or its route, and
         /// Cancel all (CR-0008 amendment 1); empty for other buildings and for couriers without work.
@@ -585,6 +602,11 @@ namespace CityBuilder.Client.Presentation.Inspector
             for (int i = 0; i < content.Items.Count; i++)
             {
                 ItemDefinition item = content.Items[i];
+                if (!ItemText.IsRevealed(content, city, item.Id))
+                {
+                    continue;
+                }
+
                 string itemName = Loc.ItemName(content, item.Id);
                 long stock = building.GetStock(item.Id);
                 if (CityQueries.TryGetEffectiveLimit(city, content, building, item.Id, out long limit))
@@ -711,7 +733,8 @@ namespace CityBuilder.Client.Presentation.Inspector
                     CourierStateText(courier.State),
                     DurationText.Format(courier.Stamina),
                     DurationText.Format(level.StaminaSeconds),
-                    route));
+                    route,
+                    CargoText(content, courier)));
             }
 
             return string.Join("\n", lines);

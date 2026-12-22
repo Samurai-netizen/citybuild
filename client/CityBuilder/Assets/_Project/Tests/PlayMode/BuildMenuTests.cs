@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using CityBuilder.Client.Net;
 using CityBuilder.Client.Presentation.Build;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
@@ -91,12 +92,12 @@ namespace CityBuilder.Client.Tests.PlayMode
             return CardAt(index).Q<Label>(name);
         }
 
-        /// <summary>The index of the building type in the content, which is also the card's place on the screen.</summary>
+        /// <summary>The index of the building type in the menu’s displayed order.</summary>
         private int IndexOf(string typeId)
         {
-            for (int index = 0; index < _content.Buildings.Count; index++)
+            for (int index = 0; index < _menu.Model!.Cards.Count; index++)
             {
-                if (_content.Buildings[index].Id.Value == typeId)
+                if (_menu.Model!.Cards[index].TypeId.Value == typeId)
                 {
                     return index;
                 }
@@ -112,7 +113,7 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(_menu.Root!.Query<VisualElement>(BuildMenu.CardName).ToList().Count, Is.EqualTo(_content.Buildings.Count));
             for (int index = 0; index < _content.Buildings.Count; index++)
             {
-                Assert.That(LabelAt(index, "card-name").text, Is.EqualTo(_content.Buildings[index].Name));
+                Assert.That(LabelAt(index, "card-name").text, Is.EqualTo(Loc.BuildingName(_content, _menu.Model!.Cards[index].TypeId)));
                 Assert.That(LabelAt(index, "card-cost").text, Is.EqualTo(_menu.Model!.Cards[index].CostText));
             }
         }
@@ -123,11 +124,11 @@ namespace CityBuilder.Client.Tests.PlayMode
         {
             for (int index = 0; index < _content.Buildings.Count; index++)
             {
-                Texture2D expected = UiIcons.ForBuilding(_content.Buildings[index].Id)!;
+                Texture2D expected = UiIcons.ForBuilding(_menu.Model!.Cards[index].TypeId)!;
                 VisualElement icon = CardAt(index).Q<VisualElement>(BuildMenu.CardIconName);
 
-                Assert.That(expected, Is.Not.Null, _content.Buildings[index].Id.Value);
-                Assert.That(icon.style.backgroundImage.value.texture, Is.SameAs(expected), _content.Buildings[index].Id.Value);
+                Assert.That(expected, Is.Not.Null, _menu.Model!.Cards[index].TypeId.Value);
+                Assert.That(icon.style.backgroundImage.value.texture, Is.SameAs(expected), _menu.Model!.Cards[index].TypeId.Value);
             }
         }
 

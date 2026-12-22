@@ -17,6 +17,7 @@ public static partial class CommandEndpoints
     /// <param name="commands">The <c>/commands</c> group.</param>
     private static void MapTownCommands(RouteGroupBuilder commands)
     {
+        commands.MapPost("/restart-city", RestartCityAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/rename-city", RenameCityAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/move-building", MoveBuildingAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/demolish-building", DemolishBuildingAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
@@ -203,5 +204,22 @@ public static partial class CommandEndpoints
 
         var command = new CancelResearchCommand(request.RequestId, request.ResearchId ?? string.Empty);
         return await ExecuteAsync(command, player, pipeline, content, json, loggers, cancellationToken);
+    }
+    /// <summary>Restarts the authenticated town using the same lock, ledger and receipt as other city commands.</summary>
+    private static async Task<Results<ContentHttpResult, ProblemHttpResult>> RestartCityAsync(
+        RestartCityRequest? request,
+        ICurrentPlayer player,
+        CommandPipeline pipeline,
+        IContentProvider content,
+        IOptions<HttpJsonOptions> json,
+        ILoggerFactory loggers,
+        CancellationToken cancellationToken)
+    {
+        if (request is null)
+        {
+            return ApiProblem.Of(ErrorCatalogue.InvalidArgument.WithDetail("The body must be a JSON object."));
+        }
+
+        return await ExecuteAsync(new RestartCityCommand(request.RequestId, request.Confirm), player, pipeline, content, json, loggers, cancellationToken);
     }
 }

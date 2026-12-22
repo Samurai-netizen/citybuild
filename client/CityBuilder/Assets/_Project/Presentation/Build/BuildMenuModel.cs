@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
@@ -16,6 +17,13 @@ namespace CityBuilder.Client.Presentation.Build
     /// </summary>
     public sealed class BuildMenuModel
     {
+        /// <summary>Era I's build order follows housing, supply chains, logistics and the Chronicle.</summary>
+        private static readonly string[] PlayOrder =
+        {
+            "house", "woodcutter", "sawmill", "trading_post", "courier_station", "warehouse",
+            "quarry", "stonemason", "farm", "windmill", "bakery", "scriptorium", "town_hall",
+        };
+
         /// <summary>The game content the cards are made from.</summary>
         private readonly GameContent _content;
 
@@ -117,12 +125,19 @@ namespace CityBuilder.Client.Presentation.Build
         private static IReadOnlyList<BuildCardModel> MakeCards(GameContent content, CityState city)
         {
             var cards = new List<BuildCardModel>(content.Buildings.Count);
-            for (int index = 0; index < content.Buildings.Count; index++)
+            foreach (BuildingDefinition building in content.Buildings.OrderBy(type => PlayRank(type.Id.Value)))
             {
-                cards.Add(BuildCardModel.Create(content, city, content.Buildings[index]));
+                cards.Add(BuildCardModel.Create(content, city, building));
             }
 
             return cards;
+        }
+
+        /// <summary>Use the play order where defined and keep unknown content in its stable id order.</summary>
+        private static int PlayRank(string id)
+        {
+            int rank = Array.IndexOf(PlayOrder, id);
+            return rank < 0 ? PlayOrder.Length : rank;
         }
     }
 }

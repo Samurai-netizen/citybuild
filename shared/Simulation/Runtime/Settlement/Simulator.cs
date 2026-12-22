@@ -64,7 +64,7 @@ namespace CityBuilder.Simulation.Settlement
             var walks = new WalkTimes(city, content);
             var couriers = new CourierArrivalSource(city, content, timers, walks, absentFrom);
             var trips = new TripArrivalSource(city, timers, walks);
-            IEventSource[] sources = { new ResearchTimerSource(), new BuildingTimerSource(timers), trips, couriers, new OrderBoardSource() };
+            IEventSource[] sources = { new ResearchTimerSource(), new BuildingTimerSource(timers, walks), trips, couriers, new OrderBoardSource() };
             long? firstDueAt = NextDueAt(sources, city);
             if (firstDueAt < start)
             {

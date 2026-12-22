@@ -184,7 +184,10 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
         /// <summary>The player pressed Continue: what a finger on the button does, as a call.</summary>
         public void PressContinue()
         {
-            Dismiss();
+            if (_model?.RequiresReenergize != true)
+            {
+                Dismiss();
+            }
         }
 
         /// <summary>
@@ -255,6 +258,8 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
 
             UiKit.SetShown(e.Reenergize, model.CanReenergize);
             e.Reenergize.SetEnabled(!ReenergizeBusy);
+            UiKit.SetShown(e.Continue, !model.RequiresReenergize);
+            UiKit.SetShown(Root!.Q<Button>("welcome-x"), !model.RequiresReenergize);
             // One main action: Continue is the large primary button unless Re-energize is shown, which then is, and Continue turns quiet.
             e.Continue.EnableInClassList("btn--primary", !model.CanReenergize);
             e.Continue.EnableInClassList("btn--lg", !model.CanReenergize);

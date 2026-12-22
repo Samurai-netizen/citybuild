@@ -146,4 +146,8 @@ a ledger row planted by hand, with a `DEV_ADJUST` reason, found).
 - `Persistence/` (M1-12): `RefreshTokenRow`, `RefreshTokenConfiguration`, `RefreshTokenRepository` (`FOR UPDATE` rotation and family revocation), `PlayerDataExportRepository`, updated `PlayerRow`/`PlayerConfiguration` (guest secret hash, recovery code lookup/hash/salt, deletion timestamps), `LedgerEntryConfiguration` (detached FK so purged towns leave `ledger_entries` auditable), and migrations `AddGuestAuthAndRefreshTokens` and `AddRecoveryAndDeletion`.
 - `Persistence/` (M1-13): `ClientErrorReportRow`, `ClientErrorReportConfiguration` (`client_error_reports`, indexed on `received_at`, zero player/personal-data columns), `ClientErrorReportRepository`, and migration `AddClientErrorReports`.
 
-Last updated: M1-16
+## CR-0024 playtest changes
+
+Courier rows persist an optional walk origin. A reset updates the existing city and keeps its receipts and ledger history.
+
+Last updated: CR-0024-T1

@@ -123,7 +123,8 @@ public static class ContentResponseMapper
         rules.RouteBuilding?.Value,
         rules.DemolishRefundPermille,
         rules.CancelResearchRefundPermille,
-        timeScale);
+        timeScale,
+        rules.BuildingTilesUseRoadSpeed);
 
     /// <summary>Maps a building type with its levels.</summary>
     /// <param name="building">The building type.</param>

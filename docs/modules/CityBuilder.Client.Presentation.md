@@ -223,4 +223,8 @@ Those two are **not** tests: both need a second scene asset that a test can load
 - `Presentation/Account/` (M1-12): `AccountModel` (pure-C# view-model for one-time recovery code display, fresh-install town restore, and delete with localized typed confirmation `УДАЛИТЬ` / `DELETE`), `AccountSectionView`, and `StartupFlow` silent guest login constructor.
 - Android release guards & rough edges (M1-14): `GameRoot` caps frame rate at 30 fps (`PerformanceBudgets.TargetFrameRate`), disables `Application.runInBackground`, suspends `Update` and `CityWorld` while paused, slows polling to 300 s on mobile data, guards `AuthService` (dev login) behind `#if UNITY_EDITOR || DEVELOPMENT_BUILD` (using `GuestAuthService` in release builds), and shows a retryable `ConnectionBanner` on startup failures (offline, 502/503 server update in progress, and 426 outdated client). `ConnectionBanner`, `ConnectionBannerModel`, `ConnectionBanner.uxml`, and `ConnectionFlow` add the `connection-blocker-store` (**Открыть магазин** / **Open store**) button for the M0-58 update gate and the 502/503 maintenance message.
 
-Last updated: CR-0023-T1
+## CR-0024 playtest changes
+
+Research opens from the HUD. The lower-left tools are compact, the ground and progress indicators have updated styling, and station rows show cargo. Settings confirms a restart. Welcome back requires re-energizing tired couriers before dismissal.
+
+Last updated: CR-0024-T1
