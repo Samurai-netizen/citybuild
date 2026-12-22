@@ -103,6 +103,7 @@ public sealed class DeliveryTests
         Assert.Equal(3, city.Buildings[2].GetStock(_wood));
         Assert.Equal(0, city.Couriers[0].Carried);
         Assert.Equal(CourierState.Returning, city.Couriers[0].State);
+        Assert.Equal(3, city.Couriers[0].WalkFromId);
 
         Simulator.Advance(city, TestContent, 16);
         Assert.Equal(CourierState.AtStation, city.Couriers[0].State);
