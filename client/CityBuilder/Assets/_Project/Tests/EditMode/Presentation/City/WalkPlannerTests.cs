@@ -77,6 +77,31 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
             Assert.That(x, Is.EqualTo(1.5f).Within(0.001f));
         }
 
+        /// <summary>A snapshot after a bridge removal can still contain a walk with its original departure and arrival.</summary>
+        [Test]
+        public void Path_WhenTheBridgeIsGone_StandsAtTheRecordedOrigin()
+        {
+            string json = CityTestData.OnOpenGrass(Fixtures.Read("content.json"));
+            ContentResponseDto dto = new ApiJson().Deserialize<ContentResponseDto>(json)!;
+            var data = ContentMapper.ToData(dto);
+            var rows = data.Map!.Tiles!;
+            for (int row = 0; row < rows.Count; row++)
+            {
+                rows[row] = rows[row]!.Remove(1, 1).Insert(1, "W");
+            }
+
+            var planner = new WalkPlanner(GameContentFactory.Create(data).Content!);
+            Building from = House(1, 3, 0);
+            Building to = House(2, 0, 0);
+            planner.Load(new CityState(0, 1, 100, 0, new[] { from, to }, new ResearchId[0], null));
+
+            WalkPath path = planner.Path(from, to);
+            path.Sample(0.5f, out float x, out _, out _, out _);
+
+            Assert.That(path.StepCount, Is.Zero);
+            Assert.That(x, Is.EqualTo(3.5f));
+        }
+
         /// <summary>Planning before the map was read is a mistake and says so.</summary>
         [Test]
         public void Path_BeforeLoad_Throws()
