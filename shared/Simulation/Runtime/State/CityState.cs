@@ -160,7 +160,7 @@ namespace CityBuilder.Simulation.State
                 }
 
                 bool onRoute = TryGetRoute(courier.StationId, courier.Slot, out Route? route) && courier.ToStop <= route.Stops.Count;
-                bool onLines = route is null && FirstLineIndex(courier.StationId, courier.Slot) >= 0 && courier.ToStop <= 2;
+                bool onLines = route is null && FirstLineIndex(courier.StationId, courier.Slot) >= 0 && courier.ToStop <= DeliveryLine.ReturnLoadStop;
                 bool toStop = courier.State == CourierState.Walking || (courier.State == CourierState.Blocked && courier.ToStop >= 1);
                 if (toStop && !onRoute && !onLines)
                 {

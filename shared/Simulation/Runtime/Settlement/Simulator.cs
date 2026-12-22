@@ -93,7 +93,7 @@ namespace CityBuilder.Simulation.Settlement
 
                 StartEligible(city, content, time, report, timers);
                 trips.StartBlocked(city, content, time);
-                couriers.StartWalks(city, time);
+                couriers.StartWalks(city, content, time);
                 triggers |= (report.ProducedChanges != produced ? ChronicleTriggers.Produced : ChronicleTriggers.None)
                     | (report.BuildingChanges != built ? ChronicleTriggers.Buildings : ChronicleTriggers.None)
                     | (report.ResearchChanges != researched ? ChronicleTriggers.Research : ChronicleTriggers.None);

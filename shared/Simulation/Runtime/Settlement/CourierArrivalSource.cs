@@ -92,7 +92,7 @@ namespace CityBuilder.Simulation.Settlement
         /// with stamina, whose station is neither constructing, upgrading nor paused, walks to its route's first stop, or to its first line's
         /// source.
         /// </summary>
-        public void StartWalks(CityState city, long time)
+        public void StartWalks(CityState city, GameContent content, long time)
         {
             IReadOnlyList<Courier> couriers = city.Couriers;
             for (int index = 0; index < couriers.Count; index++)
@@ -100,7 +100,7 @@ namespace CityBuilder.Simulation.Settlement
                 Courier courier = couriers[index];
                 if (courier.State == CourierState.Blocked)
                 {
-                    TryWalkAgain(city, courier, time);
+                    TryWalkAgain(city, content, courier, time);
                     continue;
                 }
 
@@ -140,7 +140,7 @@ namespace CityBuilder.Simulation.Settlement
         /// waiting. The map changes only by a mutation (before a zero-length advance) or a research completion, both at a pass, so a walk starts
         /// at the first second it exists.
         /// </summary>
-        private void TryWalkAgain(CityState city, Courier courier, long time)
+        private void TryWalkAgain(CityState city, GameContent content, Courier courier, long time)
         {
             int from = city.IndexOfBuilding(courier.WaitsAt);
             if (courier.ToStop == 0)
@@ -153,7 +153,14 @@ namespace CityBuilder.Simulation.Settlement
             }
             else if (city.TryGetFirstLine(courier.StationId, courier.Slot, out DeliveryLine? line))
             {
-                WalkTo(city, courier, from, courier.ToStop == 1 ? line.SourceId : line.TargetId, courier.ToStop, time);
+                if (courier.ToStop == DeliveryLine.ReturnLoadStop && courier.WaitsAt == line.SourceId)
+                {
+                    ReturnLoadAtSource(city, content, courier, from, time);
+                }
+                else
+                {
+                    WalkTo(city, courier, from, courier.ToStop == 2 ? line.TargetId : line.SourceId, courier.ToStop, time);
+                }
             }
         }
 
@@ -256,7 +263,13 @@ namespace CityBuilder.Simulation.Settlement
         /// </summary>
         private void ArriveOnLine(CityState city, GameContent content, Courier courier, DeliveryLine line, long time, SettlementReportBuilder report)
         {
-            int here = city.IndexOfBuilding(courier.ToStop == 1 ? line.SourceId : line.TargetId);
+            int here = city.IndexOfBuilding(courier.ToStop == 2 ? line.TargetId : line.SourceId);
+            if (courier.ToStop == DeliveryLine.ReturnLoadStop)
+            {
+                ReturnLoadAtSource(city, content, courier, here, time);
+                return;
+            }
+
             Building building = city.Buildings[here];
             if (courier.ToStop == 1)
             {
@@ -295,15 +308,37 @@ namespace CityBuilder.Simulation.Settlement
             else
             {
                 long carried = courier.CarriedOf(line.Item);
-                // What the target doesn't take stays on the courier (M0-C-3): it goes on with the next line, or home, where it puts it back
-                // as room appears.
                 if (carried > 0 && !Put(city, content, courier, line.Item, carried, here, time, report))
                 {
                     return;
                 }
+
+                if (courier.CarriedOf(line.Item) > 0)
+                {
+                    WalkTo(city, courier, here, line.SourceId, DeliveryLine.ReturnLoadStop, time);
+                    return;
+                }
             }
 
-            // The line ended: the next one, or home.
+            FinishLine(city, courier, here, time);
+        }
+
+        /// <summary>Return cargo only on arrival. Wait at the source when it is full and retry in the next start pass.</summary>
+        private void ReturnLoadAtSource(CityState city, GameContent content, Courier courier, int here, long time)
+        {
+            if (HeldLoads.PutBack(city, content, courier))
+            {
+                FinishLine(city, courier, here, time);
+            }
+            else
+            {
+                Block(city, courier, here, DeliveryLine.ReturnLoadStop);
+            }
+        }
+
+        /// <summary>End the active line and walk to the next pickup or home.</summary>
+        private void FinishLine(CityState city, Courier courier, int here, long time)
+        {
             city.RemoveLineAt(city.FirstLineIndex(courier.StationId, courier.Slot));
             if (courier.Stamina >= 1 && !IsStationPaused(city, courier) && city.TryGetFirstLine(courier.StationId, courier.Slot, out DeliveryLine? next))
             {

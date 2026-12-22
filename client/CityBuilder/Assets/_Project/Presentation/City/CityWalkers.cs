@@ -437,6 +437,11 @@ namespace CityBuilder.Client.Presentation.City
                 return _planner.Path(source!, target!);
             }
 
+            if (courier.ToStop == DeliveryLine.ReturnLoadStop)
+            {
+                return _planner.Path(target!, source!);
+            }
+
             Building origin = _planner.Seconds(station, source!) == length ? station : BuildingAtWalk(city, source!, length) ?? station;
             return _planner.Path(origin, source!);
         }
