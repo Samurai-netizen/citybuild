@@ -36,6 +36,9 @@ public sealed class ContainerImageTests
         string tag = $"citybuilder-api-test:{Guid.NewGuid():N}";
         string networkName = $"citybuilder-net-{Guid.NewGuid():N}";
         string dbAlias = "postgres";
+        string migrateContainerName = $"citybuilder-migrate-{Guid.NewGuid():N}";
+        string missingSecretContainerName = $"citybuilder-missing-secret-{Guid.NewGuid():N}";
+        string devFeatureContainerName = $"citybuilder-dev-enabled-{Guid.NewGuid():N}";
         string apiContainerName = $"citybuilder-api-{Guid.NewGuid():N}";
 
         await using INetwork network = new NetworkBuilder().WithName(networkName).Build();
@@ -52,110 +55,104 @@ public sealed class ContainerImageTests
 
         string connectionString = $"Host={dbAlias};Port=5432;Database=citybuilder;Username=citybuilder;Password=test_password_only";
 
-        try
-        {
-            CommandResult build = await RunDockerAsync(
-                ["build", "-f", dockerfilePath, "-t", tag, repoRoot],
-                TimeSpan.FromMinutes(8),
-                cancellationToken);
-            Assert.True(build.ExitCode == 0, $"docker build failed (exit {build.ExitCode}):\n{build.Stderr}\n{build.Stdout}");
+        await using ContainerCleanupScope containers = new(tag, RunDockerAsync);
 
-            // 1. Apply migrations explicitly with --migrate in Production mode.
-            CommandResult migrate = await RunDockerAsync(
-                [
-                    "run", "--rm",
-                    "--network", networkName,
-                    "-e", "ASPNETCORE_ENVIRONMENT=Production",
-                    "-e", $"ConnectionStrings__CityBuilder={connectionString}",
-                    "-e", $"Auth__SigningKey={_testSigningKey}",
-                    tag, "--migrate",
-                ],
-                TimeSpan.FromMinutes(2),
-                cancellationToken);
-            Assert.True(migrate.ExitCode == 0, $"--migrate container failed (exit {migrate.ExitCode}):\n{migrate.Stderr}\n{migrate.Stdout}");
+        CommandResult build = await RunDockerAsync(
+            ["build", "-f", dockerfilePath, "-t", tag, repoRoot],
+            TimeSpan.FromMinutes(8),
+            cancellationToken);
+        Assert.True(build.ExitCode == 0, $"docker build failed (exit {build.ExitCode}):\n{build.Stderr}\n{build.Stdout}");
 
-            // 2. Refuse to start with missing Auth__SigningKey.
-            CommandResult missingSecret = await RunDockerAsync(
-                [
-                    "run", "--rm",
-                    "--network", networkName,
-                    "-e", "ASPNETCORE_ENVIRONMENT=Production",
-                    "-e", $"ConnectionStrings__CityBuilder={connectionString}",
-                    tag,
-                ],
-                TimeSpan.FromSeconds(30),
-                cancellationToken);
-            Assert.NotEqual(0, missingSecret.ExitCode);
+        // 1. Apply migrations explicitly with --migrate in Production mode.
+        CommandResult migrate = await containers.RunNamedAsync(
+            migrateContainerName,
+            [
+                "--network", networkName,
+                "-e", "ASPNETCORE_ENVIRONMENT=Production",
+                "-e", $"ConnectionStrings__CityBuilder={connectionString}",
+                "-e", $"Auth__SigningKey={_testSigningKey}",
+                tag, "--migrate",
+            ],
+            TimeSpan.FromMinutes(2),
+            cancellationToken);
+        Assert.True(migrate.ExitCode == 0, $"--migrate container failed (exit {migrate.ExitCode}):\n{migrate.Stderr}\n{migrate.Stdout}");
 
-            // 3. Refuse to start with dev login enabled in Production.
-            CommandResult devFeatureOn = await RunDockerAsync(
-                [
-                    "run", "--rm",
-                    "--network", networkName,
-                    "-e", "ASPNETCORE_ENVIRONMENT=Production",
-                    "-e", $"ConnectionStrings__CityBuilder={connectionString}",
-                    "-e", $"Auth__SigningKey={_testSigningKey}",
-                    "-e", "Auth__DevLoginEnabled=true",
-                    tag,
-                ],
-                TimeSpan.FromSeconds(30),
-                cancellationToken);
-            Assert.NotEqual(0, devFeatureOn.ExitCode);
+        // 2. Refuse to start with missing Auth__SigningKey.
+        CommandResult missingSecret = await containers.RunNamedAsync(
+            missingSecretContainerName,
+            [
+                "--network", networkName,
+                "-e", "ASPNETCORE_ENVIRONMENT=Production",
+                "-e", $"ConnectionStrings__CityBuilder={connectionString}",
+                tag,
+            ],
+            TimeSpan.FromSeconds(30),
+            cancellationToken);
+        Assert.NotEqual(0, missingSecret.ExitCode);
 
-            // 4. Start the Production API container and verify /health, hidden dev endpoints, and a real guest city flow.
-            CommandResult runApi = await RunDockerAsync(
-                [
-                    "run", "-d",
-                    "--name", apiContainerName,
-                    "--network", networkName,
-                    "-p", "127.0.0.1:0:8080",
-                    "-e", "ASPNETCORE_ENVIRONMENT=Production",
-                    "-e", $"ConnectionStrings__CityBuilder={connectionString}",
-                    "-e", $"Auth__SigningKey={_testSigningKey}",
-                    tag,
-                ],
-                TimeSpan.FromSeconds(30),
-                cancellationToken);
-            Assert.True(runApi.ExitCode == 0, $"Starting API container failed: {runApi.Stderr}");
+        // 3. Refuse to start with dev login enabled in Production.
+        CommandResult devFeatureOn = await containers.RunNamedAsync(
+            devFeatureContainerName,
+            [
+                "--network", networkName,
+                "-e", "ASPNETCORE_ENVIRONMENT=Production",
+                "-e", $"ConnectionStrings__CityBuilder={connectionString}",
+                "-e", $"Auth__SigningKey={_testSigningKey}",
+                "-e", "Auth__DevLoginEnabled=true",
+                tag,
+            ],
+            TimeSpan.FromSeconds(30),
+            cancellationToken);
+        Assert.NotEqual(0, devFeatureOn.ExitCode);
 
-            CommandResult portLookup = await RunDockerAsync(["port", apiContainerName, "8080/tcp"], TimeSpan.FromSeconds(10), cancellationToken);
-            Assert.True(portLookup.ExitCode == 0, $"Looking up published port failed: {portLookup.Stderr}");
-            string hostPort = portLookup.Stdout.Trim().Split('\n')[0].Trim();
-            Uri baseAddress = new($"http://{hostPort}");
+        // 4. Start the Production API container and verify /health, hidden dev endpoints, and a real guest city flow.
+        CommandResult runApi = await containers.RunNamedAsync(
+            apiContainerName,
+            [
+                "-d",
+                "--network", networkName,
+                "-p", "127.0.0.1:0:8080",
+                "-e", "ASPNETCORE_ENVIRONMENT=Production",
+                "-e", $"ConnectionStrings__CityBuilder={connectionString}",
+                "-e", $"Auth__SigningKey={_testSigningKey}",
+                tag,
+            ],
+            TimeSpan.FromSeconds(30),
+            cancellationToken);
+        Assert.True(runApi.ExitCode == 0, $"Starting API container failed: {runApi.Stderr}");
 
-            using HttpClient http = new() { BaseAddress = baseAddress, Timeout = TimeSpan.FromSeconds(5) };
-            HttpResponseMessage? health = await WaitForHealthAsync(http, TimeSpan.FromSeconds(30), cancellationToken);
-            Assert.NotNull(health);
-            Assert.Equal(HttpStatusCode.OK, health.StatusCode);
-            Assert.Equal("Healthy", await health.Content.ReadAsStringAsync(cancellationToken));
+        CommandResult portLookup = await RunDockerAsync(["port", apiContainerName, "8080/tcp"], TimeSpan.FromSeconds(10), cancellationToken);
+        Assert.True(portLookup.ExitCode == 0, $"Looking up published port failed: {portLookup.Stderr}");
+        string hostPort = portLookup.Stdout.Trim().Split('\n')[0].Trim();
+        Uri baseAddress = new($"http://{hostPort}");
 
-            using HttpResponseMessage devLogin = await http.PostAsync(
-                new Uri("/api/v1/auth/dev-login", UriKind.Relative),
-                new StringContent("{\"displayName\":\"dev1\"}", Encoding.UTF8, "application/json"),
-                cancellationToken);
-            Assert.Equal(HttpStatusCode.NotFound, devLogin.StatusCode);
+        using HttpClient http = new() { BaseAddress = baseAddress, Timeout = TimeSpan.FromSeconds(15) };
+        using HttpResponseMessage? health = await WaitForHealthAsync(http, TimeSpan.FromSeconds(30), cancellationToken);
+        Assert.NotNull(health);
+        Assert.Equal(HttpStatusCode.OK, health.StatusCode);
+        Assert.Equal("Healthy", await health.Content.ReadAsStringAsync(cancellationToken));
 
-            using HttpResponseMessage openApi = await http.GetAsync(new Uri("/openapi/v1.json", UriKind.Relative), cancellationToken);
-            Assert.Equal(HttpStatusCode.NotFound, openApi.StatusCode);
+        using HttpResponseMessage devLogin = await http.PostAsync(
+            new Uri("/api/v1/auth/dev-login", UriKind.Relative),
+            new StringContent("{\"displayName\":\"dev1\"}", Encoding.UTF8, "application/json"),
+            cancellationToken);
+        Assert.Equal(HttpStatusCode.NotFound, devLogin.StatusCode);
 
-            using HttpResponseMessage guestAuth = await http.PostAsync(
-                new Uri("/api/v1/auth/guest", UriKind.Relative),
-                new StringContent("{\"installSecret\":\"0123456789abcdef0123456789abcdef0123456789abcdef\"}", Encoding.UTF8, "application/json"),
-                cancellationToken);
-            Assert.Equal(HttpStatusCode.OK, guestAuth.StatusCode);
-            using JsonDocument guestDoc = JsonDocument.Parse(await guestAuth.Content.ReadAsStringAsync(cancellationToken));
-            string token = guestDoc.RootElement.GetProperty("accessToken").GetString()!;
+        using HttpResponseMessage openApi = await http.GetAsync(new Uri("/openapi/v1.json", UriKind.Relative), cancellationToken);
+        Assert.Equal(HttpStatusCode.NotFound, openApi.StatusCode);
 
-            using HttpRequestMessage cityRequest = new(HttpMethod.Get, "/api/v1/city");
-            cityRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-            using HttpResponseMessage cityResponse = await http.SendAsync(cityRequest, cancellationToken);
-            Assert.Equal(HttpStatusCode.OK, cityResponse.StatusCode);
-        }
-        finally
-        {
-            await RunDockerAsync(["rm", "-f", apiContainerName], TimeSpan.FromSeconds(15), CancellationToken.None);
-            await RunDockerAsync(["rmi", "-f", tag], TimeSpan.FromSeconds(15), CancellationToken.None);
-        }
+        using HttpResponseMessage guestAuth = await http.PostAsync(
+            new Uri("/api/v1/auth/guest", UriKind.Relative),
+            new StringContent("{\"installSecret\":\"0123456789abcdef0123456789abcdef0123456789abcdef\"}", Encoding.UTF8, "application/json"),
+            cancellationToken);
+        Assert.Equal(HttpStatusCode.OK, guestAuth.StatusCode);
+        using JsonDocument guestDoc = JsonDocument.Parse(await guestAuth.Content.ReadAsStringAsync(cancellationToken));
+        string token = guestDoc.RootElement.GetProperty("accessToken").GetString()!;
+
+        using HttpRequestMessage cityRequest = new(HttpMethod.Get, "/api/v1/city");
+        cityRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        using HttpResponseMessage cityResponse = await http.SendAsync(cityRequest, cancellationToken);
+        Assert.Equal(HttpStatusCode.OK, cityResponse.StatusCode);
     }
 
     /// <summary>Polls <c>GET /health</c> until the container responds or the timeout elapses.</summary>
@@ -176,6 +173,10 @@ public sealed class ContainerImageTests
                 return await http.GetAsync(new Uri("/health", UriKind.Relative), cancellationToken);
             }
             catch (HttpRequestException)
+            {
+                await Task.Delay(delay, cancellationToken);
+            }
+            catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
                 await Task.Delay(delay, cancellationToken);
             }
@@ -234,13 +235,35 @@ public sealed class ContainerImageTests
         {
             await process.WaitForExitAsync(linked.Token);
         }
-        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException)
         {
-            process.Kill(entireProcessTree: true);
+            TryKillProcess(process);
+            if (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+
             return new CommandResult(-1, await stdoutTask, "Timed out waiting for docker command.");
         }
 
         return new CommandResult(process.ExitCode, await stdoutTask, await stderrTask);
+    }
+
+    /// <summary>Terminates a subprocess tree on timeout or cancellation without failing if it already exited.</summary>
+    /// <param name="process">The Docker CLI process to terminate.</param>
+    private static void TryKillProcess(Process process)
+    {
+        try
+        {
+            if (!process.HasExited)
+            {
+                process.Kill(entireProcessTree: true);
+            }
+        }
+        catch (InvalidOperationException)
+        {
+            // The process exited between HasExited and Kill.
+        }
     }
 
     /// <summary>Captured outcome of a subprocess invocation.</summary>
@@ -256,24 +279,60 @@ public sealed class ContainerImageTests
         string imageTag,
         Func<IReadOnlyList<string>, TimeSpan, CancellationToken, Task<CommandResult>> runDocker) : IAsyncDisposable
     {
+        /// <summary>Maximum time allowed for each best-effort Docker cleanup command.</summary>
+        private static readonly TimeSpan _cleanupTimeout = TimeSpan.FromSeconds(15);
+
+        /// <summary>Names of all containers launched through this scope, in launch order.</summary>
+        private readonly List<string> _containers = [];
+
         /// <summary>Runs a named container with <c>--rm</c> and tracks it for forced cleanup on timeout or abort.</summary>
         /// <param name="containerName">Unique Docker container name.</param>
         /// <param name="runOptionsAndCommand">Arguments placed after <c>docker run --rm --name &lt;name&gt;</c>.</param>
         /// <param name="timeout">Maximum duration before killing the CLI invocation.</param>
         /// <param name="cancellationToken">Cancels the container run.</param>
         /// <returns>The Docker command result.</returns>
-        public Task<CommandResult> RunNamedAsync(
+        public async Task<CommandResult> RunNamedAsync(
             string containerName,
             IReadOnlyList<string> runOptionsAndCommand,
             TimeSpan timeout,
             CancellationToken cancellationToken)
         {
-            _ = (imageTag, runDocker, containerName, runOptionsAndCommand, timeout, cancellationToken);
-            throw new NotImplementedException();
+            _containers.Add(containerName);
+            List<string> arguments = ["run", "--rm", "--name", containerName, .. runOptionsAndCommand];
+            CommandResult result = await runDocker(arguments, timeout, cancellationToken);
+            if (result.ExitCode == -1)
+            {
+                await TryRunCleanupAsync(["rm", "-f", containerName]);
+            }
+
+            return result;
         }
 
         /// <summary>Force-removes every tracked container and then removes the built image tag.</summary>
         /// <returns>Completes after best-effort cleanup finishes.</returns>
-        public ValueTask DisposeAsync() => throw new NotImplementedException();
+        public async ValueTask DisposeAsync()
+        {
+            foreach (string containerName in _containers)
+            {
+                await TryRunCleanupAsync(["rm", "-f", containerName]);
+            }
+
+            await TryRunCleanupAsync(["rmi", "-f", imageTag]);
+        }
+
+        /// <summary>Runs a single best-effort Docker cleanup command without letting one failure block remaining removals.</summary>
+        /// <param name="arguments">The cleanup arguments passed to <c>docker</c>.</param>
+        /// <returns>Completes when the cleanup attempt finishes or fails.</returns>
+        private async Task TryRunCleanupAsync(IReadOnlyList<string> arguments)
+        {
+            try
+            {
+                await runDocker(arguments, _cleanupTimeout, CancellationToken.None);
+            }
+            catch (Exception)
+            {
+                // Best-effort cleanup: proceed to remove remaining containers and the image tag.
+            }
+        }
     }
 }

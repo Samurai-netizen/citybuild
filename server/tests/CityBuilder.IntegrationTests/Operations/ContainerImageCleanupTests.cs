@@ -17,13 +17,12 @@ public sealed class ContainerImageCleanupTests
     public async Task CleanupScope_WhenContainerTimesOutOrAborts_ForceRemovesAllNamedContainersAndImage()
     {
         List<string[]> calls = [];
-        int callIndex = 0;
 
+        // Records every Docker CLI invocation and simulates one timed-out container and one failing rm -f.
         Task<CommandResult> FakeDocker(IReadOnlyList<string> args, TimeSpan timeout, CancellationToken ct)
         {
             string[] copy = [.. args];
             calls.Add(copy);
-            callIndex++;
 
             if (copy is ["run", ..] && copy.Contains("hanging-case"))
             {
@@ -77,6 +76,7 @@ public sealed class ContainerImageCleanupTests
     {
         List<string[]> calls = [];
 
+        // Simulates an aborted docker run that throws OperationCanceledException before returning.
         Task<CommandResult> FakeDocker(IReadOnlyList<string> args, TimeSpan timeout, CancellationToken ct)
         {
             string[] copy = [.. args];
