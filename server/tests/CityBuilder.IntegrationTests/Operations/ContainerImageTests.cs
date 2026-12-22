@@ -162,10 +162,12 @@ public sealed class ContainerImageTests
     /// <param name="http">The HTTP client bound to the container's published port.</param>
     /// <param name="timeout">Maximum time to wait for the container to begin listening.</param>
     /// <param name="cancellationToken">Cancels the wait.</param>
+    /// <param name="retryDelay">Delay between retry attempts; defaults to 250 ms.</param>
     /// <returns>The first HTTP response received, or <see langword="null"/> on timeout.</returns>
-    private static async Task<HttpResponseMessage?> WaitForHealthAsync(
-        HttpClient http, TimeSpan timeout, CancellationToken cancellationToken)
+    internal static async Task<HttpResponseMessage?> WaitForHealthAsync(
+        HttpClient http, TimeSpan timeout, CancellationToken cancellationToken, TimeSpan? retryDelay = null)
     {
+        TimeSpan delay = retryDelay ?? TimeSpan.FromMilliseconds(250);
         DateTimeOffset deadline = DateTimeOffset.UtcNow + timeout;
         while (DateTimeOffset.UtcNow < deadline)
         {
@@ -175,7 +177,7 @@ public sealed class ContainerImageTests
             }
             catch (HttpRequestException)
             {
-                await Task.Delay(250, cancellationToken);
+                await Task.Delay(delay, cancellationToken);
             }
         }
 
@@ -245,5 +247,33 @@ public sealed class ContainerImageTests
     /// <param name="ExitCode">Process exit code.</param>
     /// <param name="Stdout">Captured standard output.</param>
     /// <param name="Stderr">Captured standard error.</param>
-    private sealed record CommandResult(int ExitCode, string Stdout, string Stderr);
+    internal sealed record CommandResult(int ExitCode, string Stdout, string Stderr);
+
+    /// <summary>Tracks named test containers and the built image tag so every container is force-removed on exit or abort.</summary>
+    /// <param name="imageTag">The built Docker image tag to remove on disposal.</param>
+    /// <param name="runDocker">Delegate that invokes the Docker CLI.</param>
+    internal sealed class ContainerCleanupScope(
+        string imageTag,
+        Func<IReadOnlyList<string>, TimeSpan, CancellationToken, Task<CommandResult>> runDocker) : IAsyncDisposable
+    {
+        /// <summary>Runs a named container with <c>--rm</c> and tracks it for forced cleanup on timeout or abort.</summary>
+        /// <param name="containerName">Unique Docker container name.</param>
+        /// <param name="runOptionsAndCommand">Arguments placed after <c>docker run --rm --name &lt;name&gt;</c>.</param>
+        /// <param name="timeout">Maximum duration before killing the CLI invocation.</param>
+        /// <param name="cancellationToken">Cancels the container run.</param>
+        /// <returns>The Docker command result.</returns>
+        public Task<CommandResult> RunNamedAsync(
+            string containerName,
+            IReadOnlyList<string> runOptionsAndCommand,
+            TimeSpan timeout,
+            CancellationToken cancellationToken)
+        {
+            _ = (imageTag, runDocker, containerName, runOptionsAndCommand, timeout, cancellationToken);
+            throw new NotImplementedException();
+        }
+
+        /// <summary>Force-removes every tracked container and then removes the built image tag.</summary>
+        /// <returns>Completes after best-effort cleanup finishes.</returns>
+        public ValueTask DisposeAsync() => throw new NotImplementedException();
+    }
 }
