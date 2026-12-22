@@ -16,8 +16,8 @@
 
 .firstrun-body {
     white-space: normal;
-    margin-top: var(--sp-1);
-    margin-bottom: var(--sp-2);
+    margin-top: var(--text-space);
+    margin-bottom: var(--text-space-wide);
 }
 
 .firstrun-input {
@@ -27,5 +27,5 @@
 
 .firstrun-error {
     white-space: normal;
-    margin-bottom: var(--sp-1);
+    margin-bottom: var(--text-space);
 }

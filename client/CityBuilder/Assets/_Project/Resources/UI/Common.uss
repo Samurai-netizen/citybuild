@@ -57,6 +57,10 @@
   --font-xxl: 25px;
 
   /* Spacing and touch */
+  --text-space: 2px;
+  --text-space-wide: 4px;
+  --text-space-title: 6px;
+  --hud-number-line: 13px;
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
@@ -68,7 +72,7 @@
   --town-stat-width: 98px;
   --town-state-width: 380px;
   --town-tools: 80px;
-  --inventory-icon: 12px;
+  --inventory-icon: 18px;
   --inventory-inset: 2px;
   --town-inset: 44px;
   --town-note: 168px;
@@ -478,8 +482,8 @@
 .dialog__title {
   flex-shrink: 0;
   align-self: stretch;
-  margin-bottom: var(--sp-3);
-  padding: var(--sp-2) var(--sp-3);
+  margin-bottom: var(--text-space-title);
+  padding: var(--text-space-wide) var(--sp-3);
   font-size: var(--font-xl);
   -unity-text-align: middle-left;
 }
@@ -502,7 +506,7 @@
   font-size: var(--font-lg);
   padding: var(--sp-2);
 }
-.dialog .t-error { margin-top: var(--sp-1); }
+.dialog .t-error { margin-top: var(--text-space); }
 .dialog .dialog__buttons > .btn { flex-grow: 1; }
 
 /* Registers pair an illustrated index with a single selected entry. */
@@ -639,7 +643,7 @@
 }
 
 .timer__text {
-  margin-bottom: var(--sp-1);
+  margin-bottom: var(--text-space);
 }
 
 /* A count on a button's top right corner (the Orders button). */
@@ -756,7 +760,7 @@
 
 /* A row of goods: icon, name, amount (held / asked); a short good is red. */
 .goods-row {
-  margin-bottom: var(--sp-2);
+  margin-bottom: var(--text-space-wide);
   border-bottom-width: 1px;
   border-bottom-color: var(--c-card-edge);
   flex-direction: row;
@@ -837,7 +841,7 @@
 
 .empty-state .t-small {
   -unity-text-align: middle-center;
-  margin-bottom: var(--sp-2);
+  margin-bottom: var(--text-space-wide);
 }
 
 /* Icon sizes for a picture element. */

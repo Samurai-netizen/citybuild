@@ -1,13 +1,13 @@
 /* Each return-report section reads as a heading and a set of ruled entries. */
 .welcome-heading {
-  margin-top: var(--sp-2);
-  padding: var(--sp-1) var(--sp-2);
+  margin-top: var(--text-space-wide);
+  padding: var(--text-space) var(--sp-2);
   background-color: var(--c-hud-inner);
   color: var(--c-cream);
   white-space: normal;
 }
 .welcome-line {
-  padding: var(--sp-1) var(--sp-2);
+  padding: var(--text-space) var(--sp-2);
   border-bottom-width: 1px;
   border-bottom-color: var(--c-card-edge);
   white-space: normal;
@@ -16,8 +16,8 @@
 .welcome-advisor {
   flex-direction: row;
   align-items: center;
-  margin-bottom: var(--sp-2);
-  padding: var(--sp-1) var(--sp-2);
+  margin-bottom: var(--text-space-wide);
+  padding: var(--text-space) var(--sp-2);
 }
 .welcome-advisor-portrait {
   width: var(--touch);

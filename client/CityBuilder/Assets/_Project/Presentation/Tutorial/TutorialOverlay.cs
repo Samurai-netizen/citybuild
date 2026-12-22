@@ -17,7 +17,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
     {
         /// <summary>Whether the current guide step needs a pointer on this platform.</summary>
         public static bool ShouldShowPointer(TutorialGuideModel model, bool mobile) =>
-            model.ShowsBanner && model.Spotlight != TutorialSpotlightTarget.None;
+            !mobile && model.ShowsBanner && model.Spotlight != TutorialSpotlightTarget.None;
 
         /// <summary>UXML resource path under <c>Resources/</c>.</summary>
         public const string LayoutPath = "UI/TutorialOverlay";

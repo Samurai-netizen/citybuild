@@ -53,6 +53,11 @@ namespace CityBuilder.Client.Presentation.Ui
         /// <summary>Dress the existing tree without adding layout boxes or changing pointer targets.</summary>
         public static void Apply(VisualElement root)
         {
+            if (root is TextElement text)
+            {
+                TextSpacing.Apply(text);
+            }
+
             ApplyOne(root);
             for (int i = 0; i < root.hierarchy.childCount; i++)
             {
@@ -89,7 +94,8 @@ namespace CityBuilder.Client.Presentation.Ui
             {
                 Paint(element, _page ??= Make(960, 640, Page), 23);
             }
-            else if (element.ClassListContains("hud-panel") || element.ClassListContains("panel-wood")
+            else if (element.ClassListContains("hud-surface") || element.ClassListContains("hud-panel")
+                || element.ClassListContains("panel-wood")
                 || element.ClassListContains("ribbon") || element.ClassListContains("chronicle-chapter")
                 || element.ClassListContains("welcome-heading") || element.ClassListContains("toast")
                 || element.ClassListContains("hud-chips") || element.ClassListContains("pill--dark"))

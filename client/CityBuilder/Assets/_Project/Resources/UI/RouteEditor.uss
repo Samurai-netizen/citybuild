@@ -43,7 +43,7 @@
 
 .route-note {
   flex-shrink: 0;
-  margin-top: var(--sp-2);
+  margin-top: var(--text-space-wide);
 }
 
 /* The list takes every unit the header and the footer leave; it never collapses below one action row. */
@@ -146,11 +146,11 @@
 }
 
 .route-amount-note {
-  margin-bottom: var(--sp-1);
+  margin-bottom: var(--text-space);
 }
 
 .route-hint {
-  margin-bottom: var(--sp-1);
+  margin-bottom: var(--text-space);
 }
 
 .route-footer-buttons {

@@ -51,6 +51,7 @@ namespace CityBuilder.Client.Presentation.Ui
         public static void BindAndPadBySafeArea(VisualElement root, float basePadding)
         {
             // Geometry changes must not restore template strings over live status and command labels.
+            TextSpacing.Bind(root);
             UxmlLocalizer.Apply(root);
             PadBySafeArea(root, basePadding);
             root.RegisterCallback<GeometryChangedEvent>(_ => PadBySafeArea(root, basePadding));

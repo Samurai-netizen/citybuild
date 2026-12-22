@@ -1,8 +1,8 @@
 /* The gear has its own space in the masthead. The sheet clears the dock in both orientations. */
 .settings-root { align-items: flex-end; }
-.town-tools { flex-direction: row; align-items: center; flex-shrink: 0; }
+.town-tools { height: var(--touch-sm); flex-direction: row; align-items: center; flex-shrink: 0; }
 .town-about { margin-right: var(--sp-2); color: var(--c-gold); font-size: var(--font-xl); }
-.about-line, .about-row { margin-top: var(--sp-2); }
+.about-line, .about-row { margin-top: var(--text-space-wide); }
 .about-row {
   flex-direction: row;
   align-items: center;
@@ -34,7 +34,7 @@
 .settings-section { margin-bottom: var(--sp-2); }
 .settings-section-title {
   color: var(--c-wood);
-  margin-bottom: var(--sp-2);
+  margin-bottom: var(--text-space-wide);
   padding-bottom: var(--sp-1);
   border-bottom-width: 1px;
   border-bottom-color: var(--c-card-edge);
@@ -86,5 +86,5 @@
 }
 
 .settings-info-line {
-  margin-top: var(--sp-2);
+  margin-top: var(--text-space-wide);
 }

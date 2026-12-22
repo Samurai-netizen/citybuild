@@ -102,7 +102,7 @@
 }
 
 .orders-card-note {
-  margin-top: var(--sp-1);
+  margin-top: var(--text-space);
 }
 
 /* A command on its way is news, not a warning. */
@@ -115,7 +115,7 @@
 .orders-card .card__actions { flex-wrap: wrap; }
 .orders-card .goods-row__amount { flex-shrink: 0; min-width: var(--icon-xl); -unity-text-align: middle-right; }
 .orders-card .goods-row { margin-bottom: 0; }
-.orders-card .goods-row--short { margin-bottom: var(--sp-2); }
+.orders-card .goods-row--short { margin-bottom: var(--text-space-wide); }
 .orders-card .card__actions { margin-top: 0; }
 .orders-card .orders-card-portrait { width: var(--touch-sm); height: var(--touch-sm); }
 .orders-card .orders-card-price { flex-shrink: 0; }

@@ -3,6 +3,7 @@
   <Style src="Common.uss" />
   <Style src="Hud.uss" />
   <ui:VisualElement name="hud-root" class="hud-root layer" picking-mode="Ignore">
+    <ui:VisualElement name="hud-surface" class="hud-surface" picking-mode="Ignore" />
     <ui:VisualElement name="hud-panel" class="hud-panel" picking-mode="Ignore">
       <ui:VisualElement class="hud-masthead" name="hud-masthead" picking-mode="Ignore">
         <ui:VisualElement class="hud-meta" picking-mode="Ignore">

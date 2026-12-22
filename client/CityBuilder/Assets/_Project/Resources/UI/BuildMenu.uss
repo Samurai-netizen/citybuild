@@ -18,9 +18,9 @@
 .build-tools { flex-direction: row; flex-wrap: wrap; border-width: 0; padding-bottom: 0; margin-bottom: 0; }
 .build-tools > .btn { flex-basis: 0; flex-grow: 1; margin-right: var(--sp-2); margin-bottom: var(--sp-2); }
 .card-name { flex-shrink: 1; white-space: normal; }
-.card-costs { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: var(--sp-2); }
+.card-costs { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: var(--text-space-wide); }
 .card-cost { margin-right: var(--sp-3); white-space: normal; }
-.card-line, .card-lock, .card-hint { margin-top: var(--sp-2); }
+.card-line, .card-lock, .card-hint { margin-top: var(--text-space-wide); }
 .card-recipe { color: var(--c-go-ink); }
 .card-lock, .card-time { background-image: none; }
 .build-card:disabled { opacity: 1; }

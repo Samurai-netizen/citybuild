@@ -47,7 +47,7 @@
 }
 
 .tutorial-hint {
-    margin-top: var(--sp-1);
+    margin-top: var(--text-space);
     white-space: normal;
 }
 
