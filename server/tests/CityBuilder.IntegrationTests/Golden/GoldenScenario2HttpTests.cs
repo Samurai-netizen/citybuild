@@ -54,7 +54,7 @@ public sealed class GoldenScenario2HttpTests(PostgresServer server) : PostgresTe
             Courier(looks[25000]).ToJsonString());
         Assert.Equal(("""{"logs":40}""", """{"logs":100}"""), (Store(looks[25000], 2), Store(looks[25000], 4)));
         Assert.Equal(
-            """{"stationId":3,"slot":1,"state":"Walking","toStop":1,"departedAt":25000,"arrivesAt":25005,"stamina":14400,"load":[{"itemId":"logs","fromId":2,"quantity":10}],"waitsAt":null}""",
+            """{"stationId":3,"slot":1,"state":"Walking","toStop":1,"departedAt":25000,"arrivesAt":25005,"stamina":14400,"load":[{"itemId":"logs","fromId":2,"quantity":10}],"waitsAt":null,"walkFromId":3}""",
             Courier(looks[-25000]).ToJsonString());
         Assert.Equal(("Walking", 2, 25_015L), ((string)Courier(looks[25005])["state"]!, (int)Courier(looks[25005])["toStop"]!, (long)Courier(looks[25005])["arrivesAt"]!));
         Assert.All(looks.Where(look => Math.Abs(look.Key) >= 60).Select(look => look.Value), snapshot => Assert.Equal(440L, (long)snapshot["city"]!["purse"]!));

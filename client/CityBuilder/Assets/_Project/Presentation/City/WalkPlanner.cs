@@ -64,7 +64,7 @@ namespace CityBuilder.Client.Presentation.City
             return _finder.Measure(from.X, from.Y, to.X, to.Y).Seconds(_bonusPermille);
         }
 
-        /// <summary>The path of the best walk between two buildings with each step's share of the time.</summary>
+        /// <summary>The best path with each step's share of the time. Hold at the departure if the current map has lost the path.</summary>
         /// <param name="from">Where the walk starts.</param>
         /// <param name="to">Where it ends.</param>
         /// <returns>The path.</returns>
@@ -72,8 +72,8 @@ namespace CityBuilder.Client.Presentation.City
         public WalkPath Path(Building from, Building to)
         {
             EnsureLoaded();
-            IReadOnlyList<(int X, int Y)> tiles = _finder.RouteWithStepTimes(from.X, from.Y, to.X, to.Y, out long[] weights);
-            return new WalkPath(tiles, weights);
+            IReadOnlyList<(int X, int Y)>? tiles = _finder.RouteWithStepTimes(from.X, from.Y, to.X, to.Y, out long[] weights);
+            return tiles == null ? WalkPath.Standing(from.X, from.Y) : new WalkPath(tiles, weights);
         }
 
         /// <summary>Throws when no map was loaded.</summary>

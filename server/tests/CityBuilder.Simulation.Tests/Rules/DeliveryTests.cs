@@ -81,17 +81,20 @@ public sealed class DeliveryTests
     }
 
     /// <summary>Deposit only the available room, walk the remaining cargo back, then walk to the station.</summary>
-    [Fact]
-    public void Advance_PartialDelivery_WalksTheRemainderBackBeforeGoingHome()
+    [Theory]
+    [InlineData(600, CourierState.AtStation)]
+    [InlineData(20, CourierState.Resting)]
+    public void Advance_PartialDelivery_WalksTheRemainderBackBeforeGoingHome(long stamina, CourierState homeState)
     {
         CityState city = City(
             buildings: [Idle(1, "hut", 0, 4), Idle(2, "post", 2, 2, workers: 1),
                 Idle(3, "lumber_camp", 0, 0, store: [("wood", 5)]),
                 Idle(4, "depot", 5, 0, store: [("wood", 98)])],
-            couriers: [AtStation(2, 1, 600)]);
+            couriers: [AtStation(2, 1, stamina)]);
         RulesAssert.Ok(Send(city, "all"));
 
-        Simulator.Advance(city, TestContent, 36);
+        SettlementReport report = Simulator.Advance(city, TestContent, 36, absentFrom: 1000);
+        Assert.Equal(homeState == CourierState.Resting ? 1 : 0, report.TiredCouriers.Count);
         Assert.Equal(100, city.Buildings[3].GetStock(_wood));
         Assert.Equal(3, city.Couriers[0].Carried);
         Assert.Equal(CourierState.Walking, city.Couriers[0].State);
@@ -106,7 +109,7 @@ public sealed class DeliveryTests
         Assert.Equal(3, city.Couriers[0].WalkFromId);
 
         Simulator.Advance(city, TestContent, 16);
-        Assert.Equal(CourierState.AtStation, city.Couriers[0].State);
+        Assert.Equal(homeState, city.Couriers[0].State);
         Assert.Empty(city.DeliveryLines);
     }
 

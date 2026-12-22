@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
 
@@ -219,14 +220,7 @@ namespace CityBuilder.Simulation.Map
                 throw new InvalidOperationException(FormattableString.Invariant($"No walk joins ({fromX}, {fromY}) and ({toX}, {toY})."));
             }
 
-            var tiles = new List<(int X, int Y)> { (fromX, fromY) };
-            while (current != _searchEnd)
-            {
-                current = NextOnABestWalk(current);
-                tiles.Add((current % _width, current / _width));
-            }
-
-            return tiles.AsReadOnly();
+            return TraceRoute(current);
         }
 
         /// <summary>The best walk and each step's share of its time, in the same doubled milliseconds used by settlement.</summary>
@@ -235,12 +229,18 @@ namespace CityBuilder.Simulation.Map
         /// <param name="toX">The destination column.</param>
         /// <param name="toY">The destination row.</param>
         /// <param name="stepTimes">One doubled tile time per step, in walking order.</param>
-        /// <returns>The tiles, start and end included.</returns>
-        public IReadOnlyList<(int X, int Y)> RouteWithStepTimes(int fromX, int fromY, int toX, int toY, out long[] stepTimes)
+        /// <returns>The tiles, start and end included, or null when the endpoints are disconnected.</returns>
+        public IReadOnlyList<(int X, int Y)>? RouteWithStepTimes(int fromX, int fromY, int toX, int toY, out long[] stepTimes)
         {
-            IReadOnlyList<(int X, int Y)> tiles = Route(fromX, fromY, toX, toY);
+            int previous = Search(fromX, fromY, toX, toY);
+            if (previous < 0)
+            {
+                stepTimes = Array.Empty<long>();
+                return null;
+            }
+
+            ReadOnlyCollection<(int X, int Y)> tiles = TraceRoute(previous);
             stepTimes = new long[tiles.Count - 1];
-            int previous = _searchStart;
             for (int step = 0; step < stepTimes.Length; step++)
             {
                 int next = IndexOf(tiles[step + 1].X, tiles[step + 1].Y);
@@ -249,6 +249,19 @@ namespace CityBuilder.Simulation.Map
             }
 
             return tiles;
+        }
+
+        /// <summary>Traces an already searched path in walking order from the specified tile index.</summary>
+        private ReadOnlyCollection<(int X, int Y)> TraceRoute(int current)
+        {
+            var tiles = new List<(int X, int Y)> { (current % _width, current / _width) };
+            while (current != _searchEnd)
+            {
+                current = NextOnABestWalk(current);
+                tiles.Add((current % _width, current / _width));
+            }
+
+            return tiles.AsReadOnly();
         }
 
         /// <summary>

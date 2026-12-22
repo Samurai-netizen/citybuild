@@ -540,11 +540,19 @@ internal sealed class InvariantChecks
         return locked is null ? null : $"building {locked.Id} of the locked type {locked.TypeId} stands in the city";
     }
 
+    /// <summary>Checks that an exhausted courier on a delivery is returning its actual excess cargo or waiting to unload it.</summary>
+    private static bool ReturningExcess(CityState city, Courier courier) =>
+        courier.ToStop == DeliveryLine.ReturnLoadStop
+        && city.TryGetFirstLine(courier.StationId, courier.Slot, out DeliveryLine? line)
+        && courier.CarriedOf(line.Item) > 0
+        && (courier.State == CourierState.Walking && courier.WalkFromId == line.TargetId
+            || courier.State == CourierState.Blocked && (courier.WaitsAt == line.TargetId || courier.WaitsAt == line.SourceId));
+
     /// <summary>
     /// Invariant 14, the stamina half (<c>04</c> sections 2 and 19): every courier's stamina stays between 0 and its station level's; a new
     /// courier and a re-energized one have all of it; in a time step a courier spends only when its walk ends at the step's end, and then
     /// exactly the walk's seconds after <c>absentFrom</c> (none when the player is present), at most what it had; a command spends none. A
-    /// courier left with none walks home or rests, and the step's report names exactly the couriers that ran out in it, at its end, and the
+    /// courier left with none returns excess from the active line, walks home or rests. The step's report names exactly the couriers that ran out in it, at its end, and the
     /// most one of them spent.
     /// </summary>
     private string? Stamina(InvariantStep step)
@@ -561,7 +569,8 @@ internal sealed class InvariantChecks
                 return $"{name} has {after.Stamina} s of stamina, its station level's is {full}";
             }
 
-            if (after.Stamina == 0 && after.State is not (CourierState.Returning or CourierState.Resting))
+            if (after.Stamina == 0 && after.State is not (CourierState.Returning or CourierState.Resting)
+                && !ReturningExcess(step.After, after))
             {
                 return $"{name} has no stamina left and is {after.State}";
             }

@@ -115,10 +115,12 @@ namespace CityBuilder.Simulation.Rules
         /// </summary>
         internal static bool RemovedLoadsFitBack(CityState city, GameContent content, Building station, int workers)
         {
+            Dictionary<(int FromId, ItemId Item), long>? roomLeft = null;
             for (int slot = station.AssignedWorkers; slot > workers; slot--)
             {
                 int index = city.FindCourier(station.Id, slot);
-                if (index >= 0 && !HeldLoads.FitsBack(city, content, city.Couriers[index]))
+                if (index >= 0 && city.Couriers[index].Loads.Count > 0
+                    && !HeldLoads.FitsBack(city, content, city.Couriers[index], roomLeft ??= new Dictionary<(int, ItemId), long>()))
                 {
                     return false;
                 }

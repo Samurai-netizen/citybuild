@@ -43,17 +43,26 @@ namespace CityBuilder.Simulation.Rules
             return courier.Loads.Count == 0;
         }
 
-        /// <summary>Whether every part of the courier's load would fit back into its store now (nothing changes).</summary>
-        internal static bool FitsBack(CityState city, GameContent content, Courier courier)
+        /// <summary>Reserves room for the courier's load in a dry run shared by every slot being removed.</summary>
+        internal static bool FitsBack(CityState city, GameContent content, Courier courier, Dictionary<(int FromId, ItemId Item), long> roomLeft)
         {
             IReadOnlyList<CourierLoad> loads = courier.Loads;
             for (int index = 0; index < loads.Count; index++)
             {
-                Building origin = city.Buildings[city.IndexOfBuilding(loads[index].FromId)];
-                if (loads[index].Quantity > CityQueries.Room(city, content, origin, loads[index].Item))
+                CourierLoad load = loads[index];
+                var key = (load.FromId, load.Item);
+                if (!roomLeft.TryGetValue(key, out long room))
+                {
+                    Building origin = city.Buildings[city.IndexOfBuilding(load.FromId)];
+                    room = CityQueries.Room(city, content, origin, load.Item);
+                }
+
+                if (load.Quantity > room)
                 {
                     return false;
                 }
+
+                roomLeft[key] = room - load.Quantity;
             }
 
             return true;

@@ -172,7 +172,8 @@ open game is present) and sends intent; the server decides.
   segmented gauge (10 marks, amber, red at the limit, with the item beside the strip).
 - **Walkers (T2 part D):** couriers and trip workers walk tile centre to tile centre with 90° turns, using the shared step weights, from the
   snapshot's walk (`departedAt`, `arrivesAt`) and the path the shared engine computes on the current map (a map change after the walk
-  started may draw a different path that still ends on time); resting couriers stand at their station; a load shows on the walker's back.
+  started may draw a different path that still ends on time). When a reload cannot reconstruct a path after a bridge removal, the display
+  holds the walker at the recorded departure until the server updates the leg. Resting couriers stand at their station; a load shows on the walker's back.
   Pooled views, no allocations per frame when nothing changes. **Built (CP-D):** `CityWalkers` / `WalkerView` / `WalkPath` / `WalkPlanner`
   under `CityWorld`; the display time is `DisplayClock.PreciseNow`.
 - **Welcome back (T2 part E):** time away, the couriers' working time and when they got tired (`courierSeconds`, `tiredCouriers`), goods

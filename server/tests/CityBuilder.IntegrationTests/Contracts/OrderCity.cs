@@ -60,7 +60,7 @@ internal static class OrderCity
             true,
             [
                 new OrderSlot(new MerchantOrder(firstOrder, new MerchantId("woodmonger"), Goods(("logs", 20)), 52, 300)),
-                new OrderSlot(2200),
+                new OrderSlot(Clock + RefillSeconds),
                 new OrderSlot(new MerchantOrder(6, new MerchantId("woodmonger"), Goods(("planks", 10)), 70, 400)),
             ],
             Math.Max(firstOrder, 6) + 1,

@@ -226,7 +226,14 @@ namespace CityBuilder.Client.Presentation.City
                 float fraction = (float)((nowSeconds - entry.DepartedAt) / span);
                 entry.Path.Sample(fraction, out float x, out float z, out int dx, out int dz);
                 entry.View.Place(x, z, dx, dz);
-                entry.View.Walk(deltaSeconds);
+                if (entry.Path.StepCount == 0)
+                {
+                    entry.View.Stand();
+                }
+                else
+                {
+                    entry.View.Walk(deltaSeconds);
+                }
             }
         }
 
