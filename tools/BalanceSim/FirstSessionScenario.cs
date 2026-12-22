@@ -208,8 +208,9 @@ public static class FirstSessionScenario
             TryPlaceIfMissing(turn, "courier_station", 1);
             if (city.Buildings.Any(building => building.TypeId.Value == "courier_station" && building.IsBuilt))
             {
-                // Add staffing headroom for the courier station after the first hiring.
+                // Add staffing headroom and open a second source of logs for the growing town.
                 TryPlaceIfMissing(turn, "house", 3);
+                TryPlaceIfMissing(turn, "woodcutter", 2);
             }
         }
 

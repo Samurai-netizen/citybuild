@@ -372,7 +372,7 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
   no path (a bridge was removed under it) is **blocked**: it waits where it is with its load and spends no stamina (§18–§19). Blocked
   walkers try again in every start pass (§7), trips by id, then couriers by station and slot; the map changes only by a mutation (followed
   by a zero-length advance) or a research completion (open land), both at a pass, so a blocked walker walks from the first second a path
-  exists. A walk already under way keeps its times. An advance keeps the walk times it searched until a research completes; then it searches them again.
+  exists. A walk already under way keeps its times. An advance keeps cached walk costs until research changes the map or a construction completes on content with building road speed.
 
 ## 18. Deliveries and trips (CR-0008, amendment 1: D14–D21)
 - `StartTrip` (§8) counts `Q` = the amount (§19) of the source store's stock **at the send**, at most the stock. Who carries it:
@@ -381,7 +381,7 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
     then the lowest station id and slot (D17). `Q` becomes `ceil(Q / c)` **lines** in order, `c` = that station level's `carryLimit`, each of
     `c` but the last (the rest); each line gets the next line id (`NextLineId`, never reused). A courier's lines, at most
     `maxDeliveryLines`, are its queue; nothing leaves the store at the send.
-  - **A worker**, only while no courier station is built: a free worker (§3) takes `min(Q, tripCarryLimit)` out of the store at once and
+  - **A worker**, when no station is built or the sender selects a resident: a free worker (§3) takes `min(Q, tripCarryLimit)` out of the store at once and
     walks to the target; the trip remembers the rest `Remaining = Q − taken` (D21) and gets the next trip id.
 - **A trip** (a worker's delivery) walks by §17 and never tires. At the target the load is delivered (§16). What doesn't fit ends the
   sending (M0-C-3): `Remaining` becomes 0 and the worker carries the rest back (`ToSource` with a load); at the source it puts back what
@@ -410,8 +410,8 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
   Any walk a courier starts (to a stop, a line's source or target, or home, tired or not) with no path makes it `Blocked` where it is
   (§17); it then walks from the second a path exists. Cancelling the line it waits to walk on stops it like a walking courier.
 - **A paused station** (D24): a courier walking to a stop arrives and does that stop (a route stop's actions; on a line, a take at the
-  source takes nothing and a put at the target is done and ends the line), then gives back what it carries (a returned load) and walks
-  home; a `Returning` or `Resting` courier goes on as before. Its route and lines stay; once unpaused it leaves from its station for
+  source takes nothing, or a put at the target is done and any excess is walked back to the source before the line ends). It then walks
+  home; a courier on a route gives back what it carries before walking home; a `Returning` or `Resting` courier goes on as before. Its route and lines stay; once unpaused it leaves from its station for
   stop 1 (or its first line's source). The last courier is home at `max` over its walking couriers of their arrival plus the walk from
   that stop home, and over its returning ones of their arrival (display only).
 - **On lines** (D16): at the first line's source it takes `min(quantity − carried of the good, stock, free carry room)` and walks to the

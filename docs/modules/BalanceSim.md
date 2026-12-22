@@ -110,6 +110,6 @@ output for the same arguments, and the scripted first-session scenario (`FirstSe
   idle workers reflect that choice. It does not model discretionary decorations, alternate layouts or the value of a visit to a player.
 - `RepositoryRoot` repeats DocTools' ten lines: the tools share no project.
 
-CR-0024 keeps Trade Charter first for all strategies. The first-session scenario builds enough housing for the station before committing to longer research.
+CR-0024 keeps Trade Charter first for all strategies. The first-session scenario opens its station before committing to longer research, then grows housing and log production.
 
 Last updated: CR-0024-T1
