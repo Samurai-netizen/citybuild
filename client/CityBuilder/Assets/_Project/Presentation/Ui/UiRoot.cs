@@ -48,22 +48,27 @@ namespace CityBuilder.Client.Presentation.Ui
 
         /// <summary>Bind the material and safe inset on first display as well as future rotations.
         /// A document can finish its first layout before its component receives Start.</summary>
-        public static void BindAndPadBySafeArea(VisualElement root, float basePadding)
+        public static void BindAndPadBySafeArea(VisualElement root, float basePadding, System.Func<Rect>? readSafeArea = null)
         {
             // Geometry changes must not restore template strings over live status and command labels.
             TextSpacing.Bind(root);
             UxmlLocalizer.Apply(root);
-            PadBySafeArea(root, basePadding);
-            root.RegisterCallback<GeometryChangedEvent>(_ => PadBySafeArea(root, basePadding));
+            readSafeArea ??= () => Screen.safeArea;
+            PadBySafeArea(root, basePadding, readSafeArea());
+            root.RegisterCallback<GeometryChangedEvent>(_ => PadBySafeArea(root, basePadding, readSafeArea()));
         }
 
         /// <summary>Pads <paramref name="root"/> by the screen's safe area on top of <paramref name="basePadding"/>, in panel units, and marks it with <see cref="PortraitClass"/> in portrait.</summary>
         /// <param name="root">The screen's root element, laid out already (its resolved size is read).</param>
         /// <param name="basePadding">The padding in panel units before the safe area is added.</param>
-        public static void PadBySafeArea(VisualElement root, float basePadding)
+        public static void PadBySafeArea(VisualElement root, float basePadding) =>
+            PadBySafeArea(root, basePadding, Screen.safeArea);
+
+        /// <summary>Apply a sampled safe area to this document in panel coordinates.</summary>
+        private static void PadBySafeArea(VisualElement root, float basePadding, Rect safeArea)
         {
             SafeAreaInsets insets = SafeAreaInsets.From(
-                Screen.safeArea, Screen.width, Screen.height, root.resolvedStyle.width, root.resolvedStyle.height);
+                safeArea, Screen.width, Screen.height, root.resolvedStyle.width, root.resolvedStyle.height);
             root.EnableInClassList(PortraitClass, root.resolvedStyle.height > root.resolvedStyle.width);
             // Allow 380 for counters, 80 for controls, 168 for the note and 52 for a short town name.
             float safeWidth = root.resolvedStyle.width - insets.Left - insets.Right - 2 * basePadding;

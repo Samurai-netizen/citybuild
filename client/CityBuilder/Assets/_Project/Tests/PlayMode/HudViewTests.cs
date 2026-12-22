@@ -127,6 +127,25 @@ namespace CityBuilder.Client.Tests.PlayMode
             }
         }
 
+        /// <summary>Turning a phone over swaps the notch without resizing the landscape panel.</summary>
+        [UnityTest]
+        public IEnumerator Header_MovesPaddingWhenOnlyTheCutoutChanges()
+        {
+            var layer = new VisualElement();
+            layer.style.width = 800;
+            layer.style.height = 400;
+            _hud.Root!.Add(layer);
+            yield return null;
+            var area = new Rect(Screen.width / 10f, 0, Screen.width * 0.9f, Screen.height);
+            UiRoot.BindAndPadBySafeArea(layer, 8, () => area);
+            yield return null;
+            Assert.That(layer.resolvedStyle.paddingLeft, Is.EqualTo(88).Within(1));
+            area.x = 0;
+            yield return new WaitForSecondsRealtime(0.6f);
+            Assert.That(layer.resolvedStyle.paddingLeft, Is.EqualTo(8).Within(1));
+            Assert.That(layer.resolvedStyle.paddingRight, Is.EqualTo(88).Within(1));
+        }
+
         /// <summary>Four digits fit beside a short rate. Five digits stack, then shrinking stock returns to one line.</summary>
         [UnityTest]
         public IEnumerator Inventory_CentresShortValuesAndStacksLargeOnes()
