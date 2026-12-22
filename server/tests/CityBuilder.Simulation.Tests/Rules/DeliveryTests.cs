@@ -35,6 +35,20 @@ public sealed class DeliveryTests
         Assert.Empty(city.Trips);
     }
 
+    /// <summary>The explicit resident choice works with an available station courier.</summary>
+    [Fact]
+    public void StartTrip_ResidentSelectedWithStation_ReservesAResident()
+    {
+        CityState city = PostCity(wood: 20);
+        long before = CityQueries.FreeWorkers(city, TestContent);
+        RulesAssert.Ok(TripRules.StartTrip(city, TestContent, 3, 4, _wood,
+            Amount.Preset(new AmountPresetId("all")), useResident: true));
+
+        Assert.Single(city.Trips);
+        Assert.Empty(city.DeliveryLines);
+        Assert.Equal(before - 1, CityQueries.FreeWorkers(city, TestContent));
+    }
+
     /// <summary>The amount is counted at the send: half of 18 is 9, one line of 5 and one of 4.</summary>
     [Fact]
     public void StartTrip_Half_CountsTheAmountWhenSent()
