@@ -11,6 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
+- [BL-20261222-01 · CR-0024-T1 · Era I playtest changes](2026/2026-12-22-01-CR-0024-T1.md) — In progress
 - [BL-20261221-09 · CR-0023-T1 · Android phone smoke fixes](2026/2026-12-21-09-CR-0023-T1.md) — Done
 - [BL-20261221-08 · M1-16 · Cross-system suites and security report](2026/2026-12-21-08-M1-16.md) — Done
 - [BL-20261221-07 · M1-15 · Balance for a week of Era I](2026/2026-12-21-07-M1-15.md) — Done
