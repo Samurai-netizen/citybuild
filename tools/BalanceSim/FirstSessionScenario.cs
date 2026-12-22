@@ -206,12 +206,17 @@ public static class FirstSessionScenario
         if (chapter1Done)
         {
             TryPlaceIfMissing(turn, "courier_station", 1);
+            if (city.Buildings.Any(building => building.TypeId.Value == "courier_station" && building.IsBuilt))
+            {
+                // Add staffing headroom for the courier station after the first hiring.
+                TryPlaceIfMissing(turn, "house", 3);
+            }
         }
 
-        // Step 7: Once trade_charter is done, start the first affordable long research (> 15 min) so the session ends with a return hook.
-        if (city.ActiveResearch == null && city.CompletedResearch.Contains(tradeCharter))
+        // Open the first courier station before diverting the first planks and coins into a long research.
+        if (city.ActiveResearch == null && chapter1Done && HasActiveOrBuilding(city, "courier_station", 1))
         {
-            foreach (ResearchDefinition research in content.Research)
+            foreach (ResearchDefinition research in content.Research.OrderBy(node => node.DurationSeconds))
             {
                 if (research.DurationSeconds > _longResearchThresholdSeconds
                     && !city.CompletedResearch.Contains(research.Id)

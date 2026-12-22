@@ -228,3 +228,5 @@ Those two are **not** tests: both need a second scene asset that a test can load
 Research opens from the HUD. The lower-left tools are compact, the ground and progress indicators have updated styling, and station rows show cargo. Settings confirms a restart. Welcome back requires re-energizing tired couriers before dismissal.
 
 Last updated: CR-0024-T1
+
+The courier walk animation uses the pathfinder’s step weights, including completed buildings and isolated roads.

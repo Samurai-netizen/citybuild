@@ -20,7 +20,7 @@ internal static class OrderCity
     public const long Purse = 100;
 
     /// <summary>The refill wait of the Era I tier of chapter 1, in seconds (the content's <c>refillSeconds</c>).</summary>
-    public const long RefillSeconds = 1200;
+    public const long RefillSeconds = 600;
 
     /// <summary>
     /// The city at <see cref="Clock"/> with <see cref="Purse"/> coins: the Trading Post (id <see cref="TradingPostId"/>, finished, holding

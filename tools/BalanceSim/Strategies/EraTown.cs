@@ -66,8 +66,15 @@ internal static class EraTown
             return;
         }
 
-        if (turn.City.CompletedResearch.Count > 0 && turn.City.Chronicle.OpenChapter == 1)
+        if (turn.City.Chronicle.OpenChapter == 1)
         {
+            // The Chronicle gate and first sales both require Trade Charter even when another node has the same price.
+            ResearchDefinition? charter = turn.AvailableResearch().FirstOrDefault(node => node.Id.Value == "trade_charter");
+            if (charter is not null && turn.City.Purse >= turn.CoinsOfResearch(charter))
+            {
+                turn.Actions.StartResearch(charter.Id);
+            }
+
             return;
         }
 

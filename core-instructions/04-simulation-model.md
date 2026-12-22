@@ -352,7 +352,8 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
 - **Tile time** (milliseconds, content): a road tile its level's time; another building's tile `CeilDiv(ground × 1000, crossingSpeedPermille)`
   (25 s at 20 %, a **crossing**); every other tile, and the walk's own start and end buildings, the ground time (5 s).
   With `buildingTilesUseRoadSpeed` (Era I, CR-0024), completed buildings use the level-one road time.
-  The endpoint tiles use their actual costs too, so a single road tile grants its speed. A construction completion updates cached costs.
+  Endpoints keep their actual costs except for unfinished building sites, which use ground time. An isolated road tile still grants its road speed.
+  A construction completion updates cached costs. The Unity walk display uses the shared step weights.
 - A **walk** steps from tile centre to tile centre in four directions (every turn 90°), inside the grid. A step costs half of the tile it
   leaves plus half of the tile it enters. Integer form: `D = Σ (leave + enter)` over the steps; the walk takes
   `max(1, CeilDiv(ApplyPermilleReduction(D, Σ WalkSpeedBonus‰), 2000))` seconds.

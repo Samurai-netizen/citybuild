@@ -349,6 +349,8 @@ namespace CityBuilder.Client.Tests.PlayMode
             if (root.layout.width > root.layout.height)
             {
                 Assert.That(panel.worldBound.width, Is.LessThanOrEqualTo(root.layout.width * 0.5f));
+                Assert.That(panel.worldBound.height, Is.LessThan(root.layout.height * 0.8f));
+                Assert.That(panel.worldBound.yMax, Is.GreaterThan(root.worldBound.center.y));
             }
 
             Assert.That(_screen.IsOverUi(new Vector2(Screen.width * 0.75f, Screen.height * 0.7f)), Is.False, "a tap there reaches the map");

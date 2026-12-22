@@ -54,14 +54,14 @@ public sealed class StartResearchContractTests(ApiFactory factory) : IClassFixtu
         JsonNode snapshot = response.Json();
         JsonShape.AssertObject(snapshot, "requestId:string stateVersion:int serverTimeUtc:string contentVersion:string city:object settlement:object", "$");
         Assert.Equal((_requestId, 1L), ((string)snapshot["requestId"]!, (long)snapshot["stateVersion"]!));
-        Assert.Equal(30, (long)snapshot["city"]!["purse"]!);
+        Assert.Equal(130, (long)snapshot["city"]!["purse"]!);
         Assert.Equal(
-            """{"activeId":"sharp_axes","startedAt":0,"endsAt":1800,"needs":{},"completed":["trade_charter"]}""",
+            """{"activeId":"sharp_axes","startedAt":0,"endsAt":900,"needs":{},"completed":["trade_charter"]}""",
             snapshot["city"]!["research"]!.ToJsonString());
 
         Assert.Equal(1, store.SaveCount);
         LedgerEntry cost = Assert.Single(store.Ledger);
-        Assert.Equal((LedgerReason.CostResearch, "coins", -250L, 30L, _requestId), (cost.Reason, cost.Item.Value, cost.Delta, cost.BalanceAfter, cost.RefId));
+        Assert.Equal((LedgerReason.CostResearch, "coins", -150L, 130L, _requestId), (cost.Reason, cost.Item.Value, cost.Delta, cost.BalanceAfter, cost.RefId));
 
         JsonNode city = (await ApiClient.GetAsync(server, "/api/v1/city", _playerId)).Json();
         Assert.Equal(city["city"]!.ToJsonString(), snapshot["city"]!.ToJsonString());

@@ -24,6 +24,8 @@ public sealed class PlayerAndLedgerPersistenceTests
     /// <summary>Each ledger reason is stored as the text <c>06</c> lists for it.</summary>
     [Theory]
     [InlineData(LedgerReason.StartingGrant, "STARTING_GRANT")]
+    [InlineData(LedgerReason.RestartDiscarded, "RESTART_DISCARDED")]
+    [InlineData(LedgerReason.RestartGrant, "RESTART_GRANT")]
     [InlineData(LedgerReason.SettlementProduced, "SETTLEMENT_PRODUCED")]
     [InlineData(LedgerReason.SettlementConsumed, "SETTLEMENT_CONSUMED")]
     [InlineData(LedgerReason.CostPlace, "COST_PLACE")]
@@ -48,7 +50,7 @@ public sealed class PlayerAndLedgerPersistenceTests
     [Fact]
     public void ReasonText_TheTestedReasons_AreAllTheReasons()
     {
-        Assert.Equal(16, Enum.GetValues<LedgerReason>().Length);
+        Assert.Equal(18, Enum.GetValues<LedgerReason>().Length);
     }
 
     /// <summary>A receipt mapped to its row and back is the same receipt: request id, command type, hash and response text.</summary>

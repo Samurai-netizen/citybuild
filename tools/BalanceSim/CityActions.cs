@@ -73,9 +73,10 @@ public sealed class CityActions
     /// <param name="targetId">The building they go to.</param>
     /// <param name="item">The good.</param>
     /// <param name="amount">How much of the source's stock.</param>
+    /// <param name="useResident">Whether a free resident makes the trip while a station exists.</param>
     /// <returns>Whether it applied.</returns>
-    public bool SendDelivery(int sourceId, int targetId, ItemId item, Amount amount) =>
-        Apply("StartTrip", TripRules.StartTrip(_city, _content, sourceId, targetId, item, amount), null);
+    public bool SendDelivery(int sourceId, int targetId, ItemId item, Amount amount, bool useResident = false) =>
+        Apply("StartTrip", TripRules.StartTrip(_city, _content, sourceId, targetId, item, amount, useResident), null);
 
     /// <summary>Sets a courier's route (<see cref="CourierRules.SetRoute"/>).</summary>
     /// <param name="stationId">The courier station's id.</param>

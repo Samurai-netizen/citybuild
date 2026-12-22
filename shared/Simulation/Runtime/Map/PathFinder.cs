@@ -28,7 +28,7 @@ namespace CityBuilder.Simulation.Map
         private readonly int _width;
         /// <summary>The grid's height in tiles.</summary>
         private readonly int _height;
-        /// <summary>Each tile's time in milliseconds as open ground or road, by tile index <c>y × width + x</c>; a building's tile holds ground.</summary>
+        /// <summary>Each tile's time in milliseconds before endpoint rules, by tile index <c>y × width + x</c>.</summary>
         private readonly long[] _tileMillis;
         /// <summary>Whether a building or a placed decoration (M1-06) stands on each tile, by tile index: walkers cross it slowly.</summary>
         private readonly bool[] _hasBuilding;
@@ -163,8 +163,7 @@ namespace CityBuilder.Simulation.Map
         }
 
         /// <summary>
-        /// The cost of the best walk from one tile to another on the loaded map (the path rule): its crossings and <c>D</c>. The two tiles count
-        /// as ground even when a building stands on them (the walk's own start and end). Allocates nothing.
+        /// The cost of the best walk from one tile to another on the loaded map (the path rule): its crossings and <c>D</c>. Allocates nothing.
         /// </summary>
         /// <param name="fromX">The start tile's column.</param>
         /// <param name="fromY">The start tile's row.</param>
@@ -228,6 +227,28 @@ namespace CityBuilder.Simulation.Map
             }
 
             return tiles.AsReadOnly();
+        }
+
+        /// <summary>The best walk and each step's share of its time, in the same doubled milliseconds used by settlement.</summary>
+        /// <param name="fromX">The start column.</param>
+        /// <param name="fromY">The start row.</param>
+        /// <param name="toX">The destination column.</param>
+        /// <param name="toY">The destination row.</param>
+        /// <param name="stepTimes">One doubled tile time per step, in walking order.</param>
+        /// <returns>The tiles, start and end included.</returns>
+        public IReadOnlyList<(int X, int Y)> RouteWithStepTimes(int fromX, int fromY, int toX, int toY, out long[] stepTimes)
+        {
+            IReadOnlyList<(int X, int Y)> tiles = Route(fromX, fromY, toX, toY);
+            stepTimes = new long[tiles.Count - 1];
+            int previous = _searchStart;
+            for (int step = 0; step < stepTimes.Length; step++)
+            {
+                int next = IndexOf(tiles[step + 1].X, tiles[step + 1].Y);
+                stepTimes[step] = checked(TimeOf(previous) + TimeOf(next));
+                previous = next;
+            }
+
+            return tiles;
         }
 
         /// <summary>
@@ -333,10 +354,12 @@ namespace CityBuilder.Simulation.Map
         /// <summary>1 when stepping onto <paramref name="tile"/> crosses another building (not the search's start or end), else 0.</summary>
         private int CrossingsEntering(int tile) => _hasBuilding[tile] && tile != _searchStart && tile != _searchEnd ? 1 : 0;
 
-        /// <summary>The time of a tile in milliseconds for the search's walk: its start and end are ground, another building a crossing.</summary>
+        /// <summary>The loaded tile time with the endpoint exceptions for this walk.</summary>
         private long TimeOf(int tile)
         {
-            if (!_content.Rules.BuildingTilesUseRoadSpeed && (tile == _searchStart || tile == _searchEnd))
+            bool endpoint = tile == _searchStart || tile == _searchEnd;
+            bool incompleteSite = _hasBuilding[tile] && _tileMillis[tile] == _crossingMillis;
+            if (endpoint && (!_content.Rules.BuildingTilesUseRoadSpeed || incompleteSite))
             {
                 return _content.Rules.GroundTileMillis;
             }

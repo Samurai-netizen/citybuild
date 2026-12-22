@@ -73,7 +73,8 @@ public sealed class StoreLimitRuleTests
 
         Simulator.Advance(city, TestContent, 100);
 
-        Assert.Equal("\ncourier 2/1 AtStation stamina=600 load: wood@3=3", CityDump.CourierLine(city.Couriers[0]));
+        Assert.Equal("\ncourier 2/1 Blocked stamina=600 load: wood@3=3", CityDump.CourierLine(city.Couriers[0]));
+        Assert.Equal(3, city.Couriers[0].WaitsAt);
         Assert.Equal((100L, 100L), (Wood(city, 3), Wood(city, 4)));
     }
 

@@ -53,6 +53,7 @@ public sealed class CommandEventDetailTests
         // This city has no open order board; the merchant cases are FulfilOrderCommandTests' and DismissOrderCommandTests' (M1-05).
         ["fulfil-order no board"] = (new FulfilOrderCommand(_id, 1, 0, 1), null),
         ["dismiss-order no board"] = (new DismissOrderCommand(_id, 0, 1), null),
+        ["restart-city"] = (new RestartCityCommand(_id, true), null),
         ["rename-city"] = (new RenameCityCommand(_id, "Ashby"), null),
         ["move-building known"] = (new MoveBuildingCommand(_id, 3, 1, 1), "sawmill"),
         ["move-building unknown"] = (new MoveBuildingCommand(_id, 99, 1, 1), null),
