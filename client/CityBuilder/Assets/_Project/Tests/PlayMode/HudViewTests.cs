@@ -6,6 +6,7 @@ using System.IO;
 using CityBuilder.Client.Core;
 using CityBuilder.Client.Net;
 using CityBuilder.Client.Presentation.Hud;
+using CityBuilder.Client.Presentation.Tutorial;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Client.Presentation.Settings;
 using CityBuilder.Simulation;
@@ -73,6 +74,107 @@ namespace CityBuilder.Client.Tests.PlayMode
 
         /// <summary>The chip elements on the screen, in order.</summary>
         private List<VisualElement> Chips() => _hud.Root!.Query<VisualElement>(HudView.ChipName).ToList();
+
+        /// <summary>Mobile keeps the tutorial text while only desktop shows the pointing glove.</summary>
+        [Test]
+        public void TutorialPointer_OnlyVisibleOnDesktop()
+        {
+            var city = CityFactory.CreateStarterCity(_content);
+            var chapter = new ChronicleSnapshot(1, System.Array.Empty<GoalProgress>());
+            var model = TutorialGuideModel.Create(_content, city, chapter, tutorialSkipped: false);
+            Assert.That(model.ShowsBanner, Is.True);
+            Assert.That(TutorialOverlay.ShouldShowPointer(model, mobile: false), Is.True);
+            Assert.That(TutorialOverlay.ShouldShowPointer(model, mobile: true), Is.False);
+        }
+
+        /// <summary>Only the backing reaches the edges. Tools share the research row even with asymmetric cutouts.</summary>
+        [UnityTest]
+        public IEnumerator Header_FillsEdgesAndAlignsToolsInsideInsets()
+        {
+            VisualElement root = _hud.Root!;
+            VisualElement tools = _pages.Root!;
+            foreach (VisualElement document in new[] { root, tools })
+            {
+                document.style.width = 866;
+                document.style.height = 400;
+            }
+
+            yield return null;
+            yield return null;
+            foreach (VisualElement layer in new[] { root.Q(HudView.RootName), tools.Q(SettingsScreen.RootName) })
+            {
+                layer.style.paddingLeft = 36;
+                layer.style.paddingRight = 24;
+                layer.style.paddingTop = 18;
+            }
+
+            yield return null;
+            yield return null;
+            VisualElement surface = root.Q("hud-surface");
+            Assert.That(surface, Is.Not.Null);
+            Assert.That(surface.worldBound.xMin, Is.EqualTo(root.worldBound.xMin).Within(1));
+            Assert.That(surface.worldBound.xMax, Is.EqualTo(root.worldBound.xMax).Within(1));
+            Assert.That(surface.worldBound.yMin, Is.EqualTo(root.worldBound.yMin).Within(1));
+            Assert.That(surface.worldBound.yMax, Is.EqualTo(root.Q("hud-chips").worldBound.yMax).Within(1));
+            Assert.That(Chips()[0].worldBound.xMin, Is.GreaterThanOrEqualTo(root.worldBound.xMin + 35));
+            Rect research = root.Q(HudView.ResearchNameName).worldBound;
+            foreach (string key in new[] { "about-toggle", "settings-toggle" })
+            {
+                Rect button = tools.Q(key).worldBound;
+                Assert.That(button.center.y, Is.EqualTo(research.center.y).Within(1), key);
+                Assert.That(button.xMin, Is.GreaterThan(research.xMax), key);
+                Assert.That(button.xMax, Is.LessThanOrEqualTo(root.worldBound.xMax - 23), key);
+            }
+        }
+
+        /// <summary>Four digits fit beside a short rate. Five digits stack, then shrinking stock returns to one line.</summary>
+        [UnityTest]
+        public IEnumerator Inventory_CentresShortValuesAndStacksLargeOnes()
+        {
+            _hud.Root!.style.width = 866;
+            _hud.Root.style.height = 400;
+            foreach (long amount in new long[] { 9999, 10000, 0 })
+            {
+                _hud.Model!.Update(City(0, amount, null), ConnectionState.Connected);
+                yield return null;
+                yield return null;
+                VisualElement chip = Chips()[0];
+                Rect icon = chip.Q(HudView.ChipIconName).worldBound;
+                Rect stock = chip.Q(HudView.ChipStockName).worldBound;
+                Rect rate = chip.Q(HudView.ChipRateName).worldBound;
+                Assert.That(icon.width, Is.EqualTo(24).Within(1));
+                Assert.That(icon.xMax, Is.LessThanOrEqualTo(stock.xMin));
+                Assert.That(rate.xMax, Is.LessThanOrEqualTo(chip.worldBound.xMax + 1));
+                if (amount < 10000)
+                {
+                    Assert.That(stock.center.y, Is.EqualTo(rate.center.y).Within(1));
+                    Assert.That(stock.xMax, Is.LessThan(rate.xMin));
+                }
+                else
+                {
+                    Assert.That(rate.center.y - stock.center.y, Is.InRange(10f, 14f));
+                }
+            }
+        }
+
+        /// <summary>Both new and existing text share half the extra leading of the bundled PT Serif face.</summary>
+        [UnityTest]
+        public IEnumerator SharedText_UsesHalfLeadingForWrappedAndExplicitLines()
+        {
+            VisualElement root = _hud.Root!.Q(HudView.RootName);
+            var label = new Label("Ёжик\nЩука");
+            label.AddToClassList("t-body");
+            root.Add(label);
+            yield return null;
+            yield return null;
+            foreach (Label text in new[] { label, root.Q<Label>(HudView.TownName) })
+            {
+                var font = text.resolvedStyle.unityFontDefinition.fontAsset;
+                Assert.That(font, Is.Not.Null, text.name);
+                var face = font.faceInfo;
+                Assert.That(face.lineHeight / face.pointSize, Is.EqualTo(1.1625f).Within(0.03f));
+            }
+        }
 
         /// <summary>All inventory cells share one line at portrait width and the two reported landscape widths.</summary>
         [UnityTest]

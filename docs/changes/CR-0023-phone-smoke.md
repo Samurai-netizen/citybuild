@@ -35,6 +35,8 @@ and preserve portrait layouts for later.
 - [ ] Centre stock and hourly rates on one line, with larger goods icons. Stack large values with closer rows.
   Show normal, mixed and large value previews.
 
+- [ ] Halve the extra space between text lines throughout the game. Keep tap targets and font sizes.
+
 ## Out of scope
 New art, a schema change, rewriting old names, removing portrait layouts and a general security audit.
 
@@ -72,3 +74,4 @@ B. HUD and tutorial hint. Tests first for platform visibility, safe margins, ali
 - 2026-12-22, “Approve CR-0023 and proceed with Unity 6.3”
 - “Stack on PR #135 and leave the rescue branch untouched”
 - 2026-12-22, “Approve the HUD extension in CR-0023”
+- 2026-12-22, “Apply this 50% reduction in gap between text rows to all text in the game”
