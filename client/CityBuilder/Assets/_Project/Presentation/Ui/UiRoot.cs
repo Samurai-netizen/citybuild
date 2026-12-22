@@ -53,9 +53,30 @@ namespace CityBuilder.Client.Presentation.Ui
             // Geometry changes must not restore template strings over live status and command labels.
             TextSpacing.Bind(root);
             UxmlLocalizer.Apply(root);
+            bool trackCutout = Application.isMobilePlatform || readSafeArea != null;
             readSafeArea ??= () => Screen.safeArea;
-            PadBySafeArea(root, basePadding, readSafeArea());
-            root.RegisterCallback<GeometryChangedEvent>(_ => PadBySafeArea(root, basePadding, readSafeArea()));
+            Rect lastArea = readSafeArea();
+            PadBySafeArea(root, basePadding, lastArea);
+            root.RegisterCallback<GeometryChangedEvent>(_ =>
+            {
+                lastArea = readSafeArea();
+                PadBySafeArea(root, basePadding, lastArea);
+            });
+
+            // A 180-degree turn can move the notch without changing the root's dimensions.
+            // The panel scheduler pauses the check while the document is detached.
+            if (trackCutout)
+            {
+                root.schedule.Execute(() =>
+                {
+                    Rect area = readSafeArea();
+                    if (area != lastArea)
+                    {
+                        lastArea = area;
+                        PadBySafeArea(root, basePadding, area);
+                    }
+                }).Every(250);
+            }
         }
 
         /// <summary>Pads <paramref name="root"/> by the screen's safe area on top of <paramref name="basePadding"/>, in panel units, and marks it with <see cref="PortraitClass"/> in portrait.</summary>

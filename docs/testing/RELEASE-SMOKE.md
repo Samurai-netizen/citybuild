@@ -36,6 +36,10 @@ Measure with `adb logcat -s Unity`, Android Studio Profiler, or `adb shell dumps
   disables. Restore the valid name, dismiss the keyboard, tap once and reopen the game. The saved name is unchanged.
 - [ ] Pan along the cloud edge and zoom in and out. Check translucent edges, solid distant cover and an orange selected
   tile with no magenta gaps in daylight and at night.
+- [ ] Turn between landscape sides without restarting. Leather reaches both sides and the top. Text and buttons
+  clear the cutout and rounded corners. About and Settings line up with research. The advisor appears without a glove or arrow.
+- [ ] Check 9,999 beside a short hourly rate, 10,000 above it and both formats together. Icons clear the numbers.
+  Check wrapped English and Russian text, including the next event, advisor and dialogs, for overlap or clipping.
 - [ ] Reference phone (Pixel 5): HUD, Chronicle tracker, dock, Build, Research, Orders, Inspector, and Settings fit inside safe area with no overlap or clipped Russian text.
 - [ ] Small phone: all eight inventory cells and buttons stay readable and tappable (`>= 32 dp` compact, `>= 40 dp` standard) on both landscape sides.
 - [ ] Tall phone: notch and gesture bar never cover the HUD, dock, close `×`, or banners on either landscape side.
