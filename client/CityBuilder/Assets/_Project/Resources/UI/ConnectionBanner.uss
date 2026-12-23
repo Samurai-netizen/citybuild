@@ -50,6 +50,7 @@
 
 .connection-version {
   align-self: flex-start;
+  -unity-font-definition: url("Fonts/Nunito-Bold.ttf");
   color: var(--c-white);
   font-size: var(--font-xs);
   -unity-text-outline-color: var(--c-ink);
