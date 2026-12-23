@@ -47,6 +47,7 @@ what is blocked, what is waiting for goods, where the goods are, which research 
 - **Life and moments (M1):** townsfolk and animals when nothing is tapped; music and ambience; a sound and a visible answer for every
   action; a short moment for every finished building, research, order and chapter.
 - **Day/night lighting** is cosmetic. Every 20-minute cycle gives the town 14 minutes of warm sunlight and six minutes of readable, cool moonlight. Moving shadows show the passage of time. Warm local lights can brighten the ground and walls around them at night.
+- **Cloud shadows.** Broad, soft patches drift at different speeds over the town and outer districts, with gaps of full sunlight. The shadows fade at dawn and dusk, separate from the clouds that cover the border.
 
 ## Key screens
 1. **City view.** The map is the main interface.

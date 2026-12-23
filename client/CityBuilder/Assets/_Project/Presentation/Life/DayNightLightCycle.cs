@@ -29,6 +29,12 @@ namespace CityBuilder.Client.Presentation.Life
         /// <summary>Earliest Unity real time in seconds for the next update.</summary>
         private double _nextSampleAt;
 
+        /// <summary>Mask renderer created when the town first shows a grid, if URP supports cookies.</summary>
+        private CloudShadowView? _cloudShadows;
+
+        /// <summary>Width and depth of the full map in world units.</summary>
+        private Vector2 _cloudMapSize;
+
         /// <summary>Scene's original main light.</summary>
         private readonly Light? _previousMainLight;
 
@@ -61,6 +67,15 @@ namespace CityBuilder.Client.Presentation.Life
             Tick(realTimeSeconds);
         }
 
+        /// <summary>Updates the world bounds used by the sunlight cookie without restarting its clock.</summary>
+        public void SetCloudShadowBounds(Vector2 mapSize, double realTimeSeconds)
+        {
+            _cloudMapSize = mapSize;
+            _cloudShadows ??= CloudShadowView.TryCreate(_sun);
+            _nextSampleAt = realTimeSeconds;
+            Tick(realTimeSeconds);
+        }
+
         /// <summary>Samples absolute elapsed time so slow frames cannot stretch the rotation.</summary>
         public void Tick(double realTimeSeconds)
         {
@@ -70,9 +85,11 @@ namespace CityBuilder.Client.Presentation.Life
             }
 
             _nextSampleAt = realTimeSeconds + SampleIntervalSeconds;
-            DayNightLightState state = _model.Evaluate(realTimeSeconds - _startedAt + DayNightLightModel.MiddaySeconds);
+            double elapsed = realTimeSeconds - _startedAt;
+            DayNightLightState state = _model.Evaluate(elapsed + DayNightLightModel.MiddaySeconds);
             ApplyLight(_sun, state.Sun, state.IsDaytime);
             ApplyLight(_moon, state.Moon, !state.IsDaytime);
+            _cloudShadows?.Tick(_cloudMapSize, state.IsDaytime ? state.Sun.DirectionToSource.y : 0f, elapsed);
             Light mainLight = state.IsDaytime ? _sun : _moon;
             if (RenderSettings.sun != mainLight)
             {
@@ -88,6 +105,8 @@ namespace CityBuilder.Client.Presentation.Life
         /// <summary>Returns the scene's lighting settings when the city view closes.</summary>
         public void RestoreSceneLighting()
         {
+            _cloudShadows?.Destroy();
+            _cloudShadows = null;
             RenderSettings.sun = _previousMainLight;
             RenderSettings.ambientSkyColor = _previousAmbientSky;
             RenderSettings.ambientEquatorColor = _previousAmbientEquator;

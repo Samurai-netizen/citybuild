@@ -9,7 +9,8 @@
     "CityBuilder.Client.Net",
     "CityBuilder.Client.Presentation",
     "Unity.InputSystem",
-    "Unity.InputSystem.TestFramework"
+    "Unity.InputSystem.TestFramework",
+    "Unity.RenderPipelines.Universal.Runtime"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

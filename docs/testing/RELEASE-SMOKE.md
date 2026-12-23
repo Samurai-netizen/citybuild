@@ -18,6 +18,7 @@ Mark each check Pass / Fail and note the severity (`P0` crash/data-loss/blocker,
 Measure with `adb logcat -s Unity`, Android Studio Profiler, or `adb shell dumpsys gfxinfo com.pogost.citybuilder` + `adb shell dumpsys meminfo com.pogost.citybuilder`:
 - [ ] **Cold start to interactive town:** `<= 4.0 s` on Wi-Fi.
 - [ ] **Frame time:** 30 fps cap active (`<= 33.3 ms` p95 while panning and zooming a populated town).
+- [ ] **Drifting cloud shadows (CR-0027-T1).** In the expanded town, follow soft shade over roofs and terrain in the center and outer districts. Pan and zoom while the shade moves and through a city refresh. At both zoom limits, check building shadows, roads, placements and status markers. Check that the shade fades at dawn and dusk, then record p95 frame time during daylight while panning and zooming. The target is `<= 33.3 ms` on the Pixel 5.
 - [ ] **Memory (PSS):** `<= 350 MB` after 5 minutes of play and opening Build, Research, Orders, Chronicle, and Settings.
 - [ ] **Idle / background:** Press Home for 2 minutes — zero network polls while paused, zero CPU burn, and returning to the app triggers one immediate sync.
 - [ ] **Mobile data poll rate:** Switch to cellular data — foreground background polls occur every 5 minutes (300 s), not every 2 minutes.

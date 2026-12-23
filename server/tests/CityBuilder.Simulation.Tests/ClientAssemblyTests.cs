@@ -34,7 +34,7 @@ public sealed class ClientAssemblyTests
     {
         { "Core", ["CityBuilder.Simulation"] },
         { "Net", ["CityBuilder.Client.Core", "CityBuilder.Simulation"] },
-        { "Presentation", ["CityBuilder.Client.Core", "CityBuilder.Client.Net", "CityBuilder.Simulation", "Unity.InputSystem", "Unity.Notifications.Android"] },
+        { "Presentation", ["CityBuilder.Client.Core", "CityBuilder.Client.Net", "CityBuilder.Simulation", "Unity.InputSystem", "Unity.Notifications.Android", "Unity.RenderPipelines.Universal.Runtime"] },
     };
 
     /// <summary>The folders of the three runtime assemblies, for the theories that check each.</summary>
@@ -159,8 +159,8 @@ public sealed class ClientAssemblyTests
 
     /// <summary>
     /// A test assembly references the engine and the three runtime assemblies besides the test runner, and nothing on the server. The PlayMode
-    /// assembly may also reference the Input System and its test framework (M0-43, owner-approved G-Tests change): the city's input reader
-    /// is tested with the package's fake mouse and touch screen. The EditMode assembly stays exact.
+    /// assembly also references the Input System and its test framework to simulate mouse and touch input (M0-43), and the URP runtime
+    /// to test cloud shadows with the Mobile URP profile (CR-0027-T1).
     /// </summary>
     [Theory]
     [MemberData(nameof(TestFolders))]
@@ -170,7 +170,7 @@ public sealed class ClientAssemblyTests
         string[] expected = ["CityBuilder.Client.Core", "CityBuilder.Client.Net", "CityBuilder.Client.Presentation", "CityBuilder.Simulation"];
         if (folder == "Tests/PlayMode")
         {
-            expected = [.. expected, "Unity.InputSystem", "Unity.InputSystem.TestFramework"];
+            expected = [.. expected, "Unity.InputSystem", "Unity.InputSystem.TestFramework", "Unity.RenderPipelines.Universal.Runtime"];
         }
 
         string[] references = Strings(ReadAsmdef(folder), "references")
