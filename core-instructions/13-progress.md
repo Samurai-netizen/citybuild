@@ -5,7 +5,9 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IDLE
+- **State:** IN PROGRESS
+- **Task:** CR-0029-T1 · `task/CR-0029-T1-hud-layout` · `docs/build-log/2026/2026-12-23-05-CR-0029-T1.md`.
+- **Part A:** Start with focused PlayMode HUD and Chronicle geometry failures, then fix and verify the layouts.
 - **Review pending:** CR-0027-T1 drifting cloud shadows (PR #146). Pixel 5 readability and frame-time checks are pending for cloud shadows and the merged town lighting (PR #142).
 - **Last completed:** CR-0027-T1 — Drifting cloud shadows · `docs/build-log/2026/2026-12-23-04-CR-0027-T1.md`.
 - **Next step:** M1-17 — RuStore listing and closed alpha. AR-M1-17 has five delivered graphics. M1-14 three-phone smoke including CR-0023 and CR-0024 phone checks (items 12–15, 17) pending owner run.
