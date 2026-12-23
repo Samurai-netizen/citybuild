@@ -12,7 +12,7 @@ Players need a recognizable startup screen that shows the game is loading. When 
 
 ## Proposal
 
-Use one full-screen view for startup and recoverable connection loss. Reuse the delivered town illustration and Russian wordmark from AR-M1-17. Fill the screen with the illustration while keeping the title, controls and version inside the device safe area. Use `Погост` in every language and localize the status and action through the existing string tables.
+Use one full-screen view for startup and recoverable connection loss. Reuse the delivered town illustration and Russian wordmark from AR-M1-17. Fill the screen with the illustration. Place the title, status, progress and recovery action in the upper-left safe area and the version in the lower-left safe area. Use `Погост` in every language and localize the status and action through the existing string tables.
 
 Show a progress bar during startup, driven by completion of authentication, content loading, and initial town setup. On connection loss, show a localized reconnect action on the same screen. A retry shows an in-progress bar and status until the existing startup or connection flow reports the result.
 
@@ -24,7 +24,7 @@ Show a progress bar during startup, driven by completion of authentication, cont
 - [x] Pressing Reconnect starts one attempt. Repeated taps during that attempt have no effect. The progress bar and localized reconnecting status appear during the attempt. On failure, the action is available again.
 - [x] The overlay dismisses once startup or an in-session retry succeeds and the town is ready. Existing automatic recovery still works, and an incompatible app version still shows its update action.
 - [x] Device-reported network loss shows the overlay before the next scheduled poll. The overlay cancels active town gestures and the sender refuses new commands before queuing them while disconnected. Recovery requires a successful server sync. Only the server can apply city changes, and in-flight command retries retain their existing request identifiers.
-- [ ] Device checks cover both supported landscape rotations and a portrait layout preview, including crop, contrast, safe-area placement and touch target size.
+- [ ] Device checks start with a 20:9 phone (2400 × 1080 landscape reference) in both supported landscape rotations and include a portrait preview. Check crop, contrast, upper-left safe-area placement and touch target size.
 
 ## Out of scope
 

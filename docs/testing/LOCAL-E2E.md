@@ -56,7 +56,7 @@ The local server can also be started and stopped from a small menu, `server-pane
 
 > Offline: cannot reach the server (CLIENT_NETWORK_ERROR)
 
-The illustrated «Погост» screen covers the town and blocks gameplay input. It shows the connection loss, age of the last sync, app version and **Reconnect** (**Переподключиться** in Russian). Press **Reconnect** with the server still stopped. A progress bar appears while the attempt is pending and the button returns on failure.
+The illustrated «Погост» screen covers the town and blocks gameplay input. The upper-left panel shows the connection loss, age of the last sync and **Reconnect** (**Переподключиться** in Russian). The app version sits at lower left. Press **Reconnect** with the server still stopped. A progress bar appears while the attempt is pending and the button returns on failure.
 
 **5. Start the server and see it reconnect.**
 1. In the API's terminal run `dotnet run --project server/src/CityBuilder.Api` again.

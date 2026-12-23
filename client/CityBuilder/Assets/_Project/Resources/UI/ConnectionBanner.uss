@@ -5,15 +5,10 @@
 }
 
 .connection-screen-content {
+  /* Fill the space above the version label and start at the safe-area inset. */
   flex-grow: 1;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: flex-start;
-  padding-left: 4%;
-}
-
-.portrait .connection-screen-content {
-  align-items: center;
-  padding-left: 0;
 }
 
 .connection-logo,
@@ -25,7 +20,10 @@
 .connection-logo {
   height: var(--icon-xl);
   margin-bottom: var(--sp-3);
-  -unity-background-scale-mode: scale-to-fit;
+  background-size: contain;
+  background-position-x: left;
+  background-position-y: center;
+  background-repeat: no-repeat;
 }
 
 .connection-title {

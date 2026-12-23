@@ -86,7 +86,7 @@ Expected: `LOCAL-E2E.md` waiting loop step 4 and `LOCAL-E2E-LOGISTICS.md` step 7
 worked their stamina rest (there is no 8 h production cap since CR-0008); **Re-energize couriers** works once.
 
 **S12. Offline and reconnect.** `LOCAL-E2E.md` steps 4 and 5, with the API at the fast clock.
-Expected: the illustrated screen blocks the town while offline. **Reconnect** shows progress and returns on failure. After the server restarts, the screen dismisses following a successful sync and the town becomes interactive again.
+Expected: the illustrated screen blocks the town while offline. On the primary 20:9 landscape reference, the wordmark and **Reconnect** sit inside the upper-left safe area in both rotations. Pressing **Reconnect** shows progress in the same panel and the button returns on failure. After the server restarts, the screen dismisses following a successful sync and the town becomes interactive again.
 
 **Finish.** Stop the game and the API, then reset the database (the next run uses the normal clock): `docker compose down -v`,
 `docker compose up -d postgres`.
