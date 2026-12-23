@@ -46,6 +46,23 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(_world.Camera.enabled, Is.True);
         }
 
+        /// <summary>The two world lights exist and midday starts with the sun casting shadows.</summary>
+        [Test]
+        public void Lighting_StartsWithADirectionalSunCastingShadowsAndAnInactiveMoon()
+        {
+            Light sun = _world.Sun!;
+            Assert.That(sun.type, Is.EqualTo(LightType.Directional));
+            Assert.That(sun.enabled, Is.True);
+            Assert.That(sun.shadows, Is.Not.EqualTo(LightShadows.None));
+            Assert.That(sun.intensity, Is.GreaterThan(1f));
+
+            Transform moonObject = _world.transform.Find("Moon");
+            Assert.That(moonObject, Is.Not.Null);
+            Light moon = moonObject.GetComponent<Light>();
+            Assert.That(moon.type, Is.EqualTo(LightType.Directional));
+            Assert.That(moon.enabled, Is.False);
+        }
+
         /// <summary>The ground has a block for each of the 64 tiles.</summary>
         [Test]
         public void Ground_HasOneBlockPerTile()
