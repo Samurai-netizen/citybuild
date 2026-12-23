@@ -49,8 +49,14 @@ AI coders must never bypass hooks or set `ALLOW_MAIN_COMMIT`.
 | Job | Steps | Active from |
 |---|---|---|
 | `docs` | `check-docs.sh` (+ PR checks against the base branch) → commit subjects (PRs) → the handbook builds (`docs-site.sh build`: links, anchors, sidebar) | Day 0; the site build CR-0002 |
-| `server` | path check on PRs (skips if nothing changed under `server/`, `shared/`, `tools/`, `deploy/`, `scripts/ops/`, `docs/reference/generated/`, `Dockerfile`, `.dockerignore`, `global.json`, `.editorconfig`, `dotnet-tools.json`, or `.github/workflows/ci.yml`; always runs on `main`) → restore (locked, NuGet cache keyed on `**/packages.lock.json`) → `dotnet format --verify-no-changes` → build → fast tests → integration tests (Docker) | M0-02; path filter and NuGet cache CR-0022 |
-| `server` (last step) | generated docs are current: `dotnet run --project tools/DocTools -- check` (fails with a summary of each page that differs) | M0-61 |
+| `detect` | path check on PRs (skips if nothing changed under `server/`, `shared/`, `tools/`, `deploy/`, `scripts/ops/`, `docs/reference/generated/`, `Dockerfile`, `.dockerignore`, `global.json`, `.editorconfig`, `dotnet-tools.json`, or `.github/workflows/ci.yml`; always runs on `main`) | CR-0022 |
+| `fast` | Release build and fast tests | CR-0025 |
+| `integration` | Format check, Release build, integration tests (Docker) and generated docs check (`dotnet run --project tools/DocTools -c Release -- check`) | CR-0025 |
+| `server` | Required result. Detection must succeed and both jobs must pass or both skip as directed by detection. | CR-0025 |
+
+After detection, `fast` and `integration` run in parallel. Each uses a locked restore and the NuGet cache keyed on `**/packages.lock.json`.
+The handbook runs independently of server detection.
+
 The workflow `.github/workflows/docs-site.yml` ("Handbook site") builds the handbook again on every push to `main` and publishes it to
 GitHub Pages (https://samurai-netizen.github.io/citybuild/); it has a `workflow_dispatch` trigger for a manual rerun.
 Unity tests are not in CI (they need a Unity license on the runner). They run locally via `scripts/dev/test-unity.sh`
