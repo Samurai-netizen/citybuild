@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.IO;
 using CityBuilder.Client.Core;
 using CityBuilder.Client.Net;
+using CityBuilder.Client.Presentation.Build;
+using CityBuilder.Client.Presentation.Chronicle;
 using CityBuilder.Client.Presentation.Hud;
 using CityBuilder.Client.Presentation.Tutorial;
 using CityBuilder.Client.Presentation.Ui;
@@ -146,34 +148,86 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(layer.resolvedStyle.paddingRight, Is.EqualTo(88).Within(1));
         }
 
-        /// <summary>Four digits fit beside a short rate. Five digits stack, then shrinking stock returns to one line.</summary>
+        /// <summary>Stock changes never move the smaller rate off the second line or outside its cell.</summary>
         [UnityTest]
-        public IEnumerator Inventory_CentresShortValuesAndStacksLargeOnes()
+        public IEnumerator Inventory_KeepsStockAboveTheSmallerRate()
         {
             _hud.Root!.style.width = 866;
             _hud.Root.style.height = 400;
-            foreach (long amount in new long[] { 9999, 10000, 0 })
+            foreach (long amount in new long[] { 9999, long.MaxValue, 0 })
             {
                 _hud.Model!.Update(City(0, amount, null), ConnectionState.Connected);
+                Label rate = Chips()[0].Q<Label>(HudView.ChipRateName);
+                rate.text = "−9999.9/h";
                 yield return null;
                 yield return null;
                 VisualElement chip = Chips()[0];
                 Rect icon = chip.Q(HudView.ChipIconName).worldBound;
-                Rect stock = chip.Q(HudView.ChipStockName).worldBound;
-                Rect rate = chip.Q(HudView.ChipRateName).worldBound;
-                Assert.That(icon.width, Is.EqualTo(24).Within(1));
-                Assert.That(icon.xMax, Is.LessThanOrEqualTo(stock.xMin));
-                Assert.That(rate.xMax, Is.LessThanOrEqualTo(chip.worldBound.xMax + 1));
-                if (amount < 10000)
+                Label stock = chip.Q<Label>(HudView.ChipStockName);
+                Assert.That(icon.xMax, Is.LessThanOrEqualTo(stock.worldBound.xMin));
+                Assert.That(stock.worldBound.xMin, Is.EqualTo(rate.worldBound.xMin).Within(1));
+                Assert.That(rate.worldBound.center.y - stock.worldBound.center.y, Is.InRange(10f, 16f));
+                Assert.That(rate.resolvedStyle.fontSize, Is.LessThan(stock.resolvedStyle.fontSize));
+                AssertInside(stock, chip);
+                AssertInside(rate, chip);
+            }
+        }
+
+        /// <summary>All inventory and masthead pictures occupy the same square, independently of touch size.</summary>
+        [UnityTest]
+        public IEnumerator Header_UsesEqualIconsAtBothWidths()
+        {
+            VisualElement root = _hud.Root!;
+            VisualElement tools = _pages.Root!;
+            UiKit.SetShown(root.Q(HudView.RestingBoxName), true);
+            foreach (int width in new[] { 866, 400 })
+            {
+                foreach (VisualElement document in new[] { root, tools })
                 {
-                    Assert.That(stock.center.y, Is.EqualTo(rate.center.y).Within(1));
-                    Assert.That(stock.xMax, Is.LessThan(rate.xMin));
+                    document.style.width = width;
+                    document.style.height = width == 400 ? 860 : 400;
                 }
-                else
+
+                yield return null;
+                yield return null;
+                foreach (string name in new[] { HudView.WorkersIconName, HudView.BuildersIconName, HudView.RestingIconName, HudView.ResearchIconName })
                 {
-                    Assert.That(rate.center.y - stock.center.y, Is.InRange(10f, 14f));
+                    AssertHudIcon(root.Q(name));
+                }
+
+                foreach (VisualElement chip in Chips())
+                {
+                    AssertHudIcon(chip.Q(HudView.ChipIconName));
+                }
+
+                foreach (string name in new[] { "about", "settings" })
+                {
+                    VisualElement button = tools.Q(name + "-toggle");
+                    VisualElement icon = button.Q(name + "-icon");
+                    Assert.That(icon, Is.Not.Null, name);
+                    AssertHudIcon(icon);
+                    AssertInside(icon, button);
+                    Assert.That(button.worldBound.height, Is.GreaterThanOrEqualTo(32));
                 }
             }
+        }
+
+        /// <summary>Measures the shared HUD icon box in panel units.</summary>
+        private static void AssertHudIcon(VisualElement icon)
+        {
+            Assert.That(icon.worldBound.width, Is.EqualTo(21.6f).Within(1), icon.name);
+            Assert.That(icon.worldBound.height, Is.EqualTo(21.6f).Within(1), icon.name);
+        }
+
+        /// <summary>Checks that a visual box stays inside its allocated area, allowing panel rounding.</summary>
+        private static void AssertInside(VisualElement element, VisualElement container)
+        {
+            Rect box = element.worldBound;
+            Rect area = container.worldBound;
+            Assert.That(box.xMin, Is.GreaterThanOrEqualTo(area.xMin - 1), element.name);
+            Assert.That(box.xMax, Is.LessThanOrEqualTo(area.xMax + 1), element.name);
+            Assert.That(box.yMin, Is.GreaterThanOrEqualTo(area.yMin - 1), element.name);
+            Assert.That(box.yMax, Is.LessThanOrEqualTo(area.yMax + 1), element.name);
         }
 
         /// <summary>Both new and existing text share half the extra leading of the bundled PT Serif face.</summary>
@@ -366,6 +420,104 @@ namespace CityBuilder.Client.Tests.PlayMode
                 Assert.That(bounds.yMax, Is.LessThanOrEqualTo(row.worldBound.yMax + 1), field);
                 Assert.That(bounds.xMax, Is.LessThanOrEqualTo(row.worldBound.xMax + 1), field);
             }
+        }
+
+        /// <summary>Long labels stay in separate masthead boxes when the inset swaps sides or the masthead stacks.</summary>
+        [UnityTest]
+        public IEnumerator BusyTown_KeepsTheMastheadInsideBothCutouts()
+        {
+            VisualElement root = _hud.Root!;
+            VisualElement tools = _pages.Root!;
+            VisualElement layer = root.Q(HudView.RootName);
+            VisualElement toolLayer = tools.Q(SettingsScreen.RootName);
+            _hud.Model!.Update(City(450, 900, new ActiveResearch(new ResearchId("sharp_axes"), 0, 1800)), ConnectionState.Connected);
+            _hud.Model.SetNextEvent("Далее — завершение исследования «Каменное зодчество» через 22 минуты");
+            root.Q<Label>(HudView.TownName).text = "Великое княжество у извилистой реки";
+            root.Q<Label>(HudView.BuildersName).text = "23 / 34 · 321 в очереди";
+            root.Q<Label>(HudView.RestingName).text = "123 гонца отдыхают";
+            root.Q<Label>(HudView.ResearchNameName).text = "Укреплённое каменное зодчество";
+            UiKit.SetShown(root.Q(HudView.TownName), true);
+            UiKit.SetShown(root.Q(HudView.RestingBoxName), true);
+
+            foreach (int width in new[] { 866, 400 })
+            {
+                foreach (VisualElement document in new[] { root, tools })
+                {
+                    document.style.width = width;
+                    document.style.height = width == 400 ? 860 : 400;
+                }
+
+                yield return null;
+                yield return null;
+                foreach (int left in new[] { 40, 8 })
+                {
+                    foreach (VisualElement padded in new[] { layer, toolLayer })
+                    {
+                        padded.style.paddingLeft = left;
+                        padded.style.paddingRight = 48 - left;
+                    }
+
+                    yield return null;
+                    yield return null;
+                    Rect town = root.Q(HudView.TownName).worldBound;
+                    Rect note = root.Q(HudView.NextEventName).worldBound;
+                    Rect state = root.Q("hud-state").worldBound;
+                    Assert.That(town.width, Is.GreaterThan(0));
+                    Assert.That(note.width, Is.GreaterThan(0));
+                    Assert.That(town.xMax, Is.LessThanOrEqualTo(note.xMin + 1), "town and next event");
+                    Assert.That(root.Q(className: "hud-meta").worldBound.Overlaps(state), Is.False, "metadata and status");
+                    Assert.That(state.xMax, Is.LessThanOrEqualTo(tools.Q("about-toggle").worldBound.xMin), "status and toolbar");
+
+                    foreach (string name in new[] { HudView.TownName, HudView.NextEventName, HudView.WorkersName, HudView.BuildersName,
+                        HudView.RestingName, HudView.ResearchNameName, HudView.ResearchTimeName })
+                    {
+                        var boxes = root.Query<Label>(name).ToList();
+                        Assert.That(boxes.Count, Is.EqualTo(1), name);
+                        AssertInside(boxes[0], root.Q("hud-masthead"));
+                    }
+                }
+            }
+        }
+
+        /// <summary>The Chronicle opener shares Build bounds and keeps its labels and badge within the button.</summary>
+        [UnityTest]
+        public IEnumerator ChronicleOpener_MatchesBuildAtBothWidths()
+        {
+            ChronicleScreen chronicle = ChronicleScreen.Create(_host.transform)!;
+            BuildMenu build = BuildMenu.Create(_host.transform, new BuildMenuModel(_content, City(0, 700, null)))!;
+            var snapshot = new ApiJson().Deserialize<CitySnapshotDto>(File.ReadAllText(
+                Path.Combine(Application.dataPath, "_Project/Tests/Fixtures/snapshot-city-goal-completed.json")))!;
+            chronicle.ShowTracker(ChronicleTrackerModel.Create(_content, SnapshotMapper.ToSnapshot(snapshot).Value!.Chronicle));
+            yield return null;
+
+            VisualElement chronicleRoot = chronicle.Root!;
+            VisualElement buildRoot = build.Root!;
+            Button tracker = chronicleRoot.Q<Button>(ChronicleScreen.TrackerName);
+            chronicleRoot.Q<Label>(ChronicleScreen.TrackerTitleName).text = "Улучшите ратушу и расширьте поселение";
+            chronicleRoot.Q<Label>(ChronicleScreen.TrackerProgressName).text = "123 / 456";
+            foreach (int width in new[] { 866, 400 })
+            {
+                foreach (VisualElement document in new[] { chronicleRoot, buildRoot })
+                {
+                    document.style.width = width;
+                    document.style.height = width == 400 ? 860 : 400;
+                }
+
+                yield return null;
+                yield return null;
+                Rect buildButton = buildRoot.Q(BuildMenu.ToggleName).worldBound;
+                Assert.That(tracker.worldBound.width, Is.EqualTo(buildButton.width).Within(1));
+                Assert.That(tracker.worldBound.height, Is.EqualTo(buildButton.height).Within(1));
+                foreach (string name in new[] { ChronicleScreen.TrackerTitleName, ChronicleScreen.TrackerProgressName, ChronicleScreen.TrackerBadgeName })
+                {
+                    AssertInside(tracker.Q(name), tracker);
+                }
+            }
+
+            using var submit = NavigationSubmitEvent.GetPooled();
+            submit.target = tracker;
+            tracker.SendEvent(submit);
+            Assert.That(chronicle.IsOpen, Is.True);
         }
 
         /// <summary>The left control opens live details and the X returns to the city.</summary>
