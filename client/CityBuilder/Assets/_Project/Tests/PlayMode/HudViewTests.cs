@@ -378,7 +378,7 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(root.Q(HudView.ResearchProgressName).ClassListContains(UiKit.Hidden), Is.True, "no bar without a research");
         }
 
-        /// <summary>The pages reuse the same bound paper, while the map strip and buttons use separate grain.</summary>
+        /// <summary>The pages reuse the same paper and only one HUD surface draws the leather grain.</summary>
         [UnityTest]
         public IEnumerator BookSurfaces_ReusePaperAndLeaveGlyphsVisible()
         {
@@ -388,8 +388,11 @@ namespace CityBuilder.Client.Tests.PlayMode
             var paper = root.Q("about-panel").style.backgroundImage.value.texture;
             Assert.That(paper, Is.Not.Null);
             Assert.That(root.Q("settings-panel").style.backgroundImage.value.texture, Is.SameAs(paper));
-            var leather = _hud.Root!.Q("hud-panel").style.backgroundImage.value.texture;
+            VisualElement hud = _hud.Root!;
+            var leather = hud.Q("hud-surface").style.backgroundImage.value.texture;
             Assert.That(leather, Is.Not.Null.And.Not.SameAs(paper));
+            Assert.That(hud.Q("hud-panel").style.backgroundImage.value.texture, Is.Null);
+            Assert.That(hud.Q("hud-chips").style.backgroundImage.value.texture, Is.Null);
             Assert.That(root.Q("about-toggle").style.backgroundImage.value.texture, Is.Not.Null);
             Assert.That(root.Q("about-close").resolvedStyle.backgroundImage.texture, Is.Not.Null.And.Not.SameAs(paper));
             _pages.SetOpen(true);
@@ -436,6 +439,7 @@ namespace CityBuilder.Client.Tests.PlayMode
             root.Q<Label>(HudView.BuildersName).text = "23 / 34 · 321 в очереди";
             root.Q<Label>(HudView.RestingName).text = "123 гонца отдыхают";
             root.Q<Label>(HudView.ResearchNameName).text = "Укреплённое каменное зодчество";
+            root.Q<Label>(HudView.ResearchTimeName).text = "Ждёт товары";
             UiKit.SetShown(root.Q(HudView.TownName), true);
             UiKit.SetShown(root.Q(HudView.RestingBoxName), true);
 
@@ -473,6 +477,7 @@ namespace CityBuilder.Client.Tests.PlayMode
                     {
                         var boxes = root.Query<Label>(name).ToList();
                         Assert.That(boxes.Count, Is.EqualTo(1), name);
+                        AssertInside(boxes[0], boxes[0].parent);
                         AssertInside(boxes[0], root.Q("hud-masthead"));
                     }
                 }
