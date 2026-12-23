@@ -5,12 +5,10 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IN PROGRESS
-- **Task:** CR-0030-T1 · `task/CR-0030-T1-loading-reconnect` · `docs/build-log/2026/2026-12-23-07-CR-0030-T1.md`.
-- **Part A:** Write and run the startup progress and shared recovery screen regression tests.
-- **Review pending:** CR-0029-T1 (PR #148). HUD and Chronicle phone layout checks are pending. Pixel 5 readability and frame-time checks remain for town lighting (PR #142) and cloud shadows (PR #146).
-- **Last completed:** CR-0029-T1 — HUD and Chronicle layout · `docs/build-log/2026/2026-12-23-05-CR-0029-T1.md`.
-- **Previous task:** CR-0028-T1 — Trading Post stockpiling and smaller merchant orders (PR #147).
+- **State:** IDLE
+- **Review pending:** CR-0030-T1 loading and reconnect screen, including phone crop and reconnect smoke. CR-0029-T1 HUD phone layout (PR #148) and Pixel 5 checks for PR #142 and PR #146 remain pending.
+- **Last completed:** CR-0030-T1 — shared loading and reconnect screen · `docs/build-log/2026/2026-12-23-07-CR-0030-T1.md`.
+- **Previous task:** CR-0029-T1 — HUD and Chronicle layout (PR #148).
 - **Next step:** M1-17 — RuStore listing and closed alpha. AR-M1-17 has five delivered graphics. M1-14 three-phone smoke including CR-0023 and CR-0024 phone checks (items 12–15, 17) pending owner run.
 - **Security review:** Owner review of `docs/SECURITY-REPORT-M1.md`, including the deletion fix and dependency alerts.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md` and hosting provider (M1-13).

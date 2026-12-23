@@ -11,7 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
-- [BL-20261223-07 · CR-0030-T1 · Shared loading and reconnect screen](2026/2026-12-23-07-CR-0030-T1.md) — In progress
+- [BL-20261223-07 · CR-0030-T1 · Shared loading and reconnect screen](2026/2026-12-23-07-CR-0030-T1.md) — Done
 - [BL-20261223-05 · CR-0029-T1 · Fix top HUD layout and the Chronicle opener](2026/2026-12-23-05-CR-0029-T1.md) — Done
 - [BL-20261223-04 · CR-0027-T1 · Drifting cloud shadows](2026/2026-12-23-04-CR-0027-T1.md) — Done
 - [BL-20261223-03 · CR-0028-T1 · Trading Post stock and smaller merchant orders](2026/2026-12-23-03-CR-0028-T1.md) — Done

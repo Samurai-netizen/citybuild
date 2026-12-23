@@ -244,7 +244,8 @@ namespace CityBuilder.Client.Presentation.Connection
             }
 
             UiKit.SetShown(e.Screen, model.IsBannerShown);
-            UiKit.SetShown(e.Banner, model.IsBannerShown);
+            // Loading and recovery feedback must be legible from the first frame.
+            e.Banner.EnableInClassList(UiKit.Hidden, !model.IsBannerShown);
             UiKit.SetShown(e.Blocker, model.IsBlocking);
             UiKit.SetShown(e.Synced, model.SyncedText.Length > 0 && !model.IsReconnecting);
             UiKit.SetShown(e.Action, model.ActionEnabled && model.IsBannerShown);

@@ -1,6 +1,6 @@
 # CR-0030 — Full-screen loading and reconnect screen
 
-- **Status:** Approved
+- **Status:** In progress
 - **Type:** Feature
 - **Requested by:** owner · **Date:** 2026-12-23
 - **Milestone / era:** M1 / Era I
@@ -18,12 +18,12 @@ Show a progress bar during startup, driven by completion of authentication, cont
 
 ## Acceptance criteria
 
-- [ ] On launch, the illustration fills the viewport without stretching or bars. The title reads `Погост` in every supported language, and the current installed app version appears as small plain text in the lower-left safe area.
-- [ ] The loading bar and localized status appear while startup is pending. The bar advances with completed startup work and the screen dismisses when the town is ready.
-- [ ] Starting offline or losing connection while playing shows the same illustration, title and version with `Reconnect` in English and `Переподключиться` in Russian. The overlay blocks interaction with the town while displayed.
-- [ ] Pressing Reconnect starts one attempt. Repeated taps during that attempt have no effect. The progress bar and localized reconnecting status appear during the attempt. On failure, the action is available again.
-- [ ] The overlay dismisses once startup or an in-session retry succeeds and the town is ready. Existing automatic recovery still works, and an incompatible app version still shows its update action.
-- [ ] Device-reported network loss shows the overlay before the next scheduled poll. The overlay cancels active town gestures and the sender refuses new commands before queuing them while disconnected. Recovery requires a successful server sync. Only the server can apply city changes, and in-flight command retries retain their existing request identifiers.
+- [x] On launch, the illustration fills the viewport without stretching or bars. The title reads `Погост` in every supported language, and the current installed app version appears as small plain text in the lower-left safe area.
+- [x] The loading bar and localized status appear while startup is pending. The bar advances with completed startup work and the screen dismisses when the town is ready.
+- [x] Starting offline or losing connection while playing shows the same illustration, title and version with `Reconnect` in English and `Переподключиться` in Russian. The overlay blocks interaction with the town while displayed.
+- [x] Pressing Reconnect starts one attempt. Repeated taps during that attempt have no effect. The progress bar and localized reconnecting status appear during the attempt. On failure, the action is available again.
+- [x] The overlay dismisses once startup or an in-session retry succeeds and the town is ready. Existing automatic recovery still works, and an incompatible app version still shows its update action.
+- [x] Device-reported network loss shows the overlay before the next scheduled poll. The overlay cancels active town gestures and the sender refuses new commands before queuing them while disconnected. Recovery requires a successful server sync. Only the server can apply city changes, and in-flight command retries retain their existing request identifiers.
 - [ ] Device checks cover both supported landscape rotations and a portrait layout preview, including crop, contrast, safe-area placement and touch target size.
 
 ## Out of scope
@@ -54,7 +54,7 @@ Show a progress bar during startup, driven by completion of authentication, cont
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0030-T1 | Shared loading and reconnect screen | S | In progress |
+| CR-0030-T1 | Shared loading and reconnect screen | S | In review |
 
 Read first: `09-unity-client.md` (Runtime structure, UX rules), `08-testing-strategy.md` (Test-first loop, Test tiers), `19-change-recipes.md` (New client screen), `27-asset-pipeline.md` (Delivery), and AR-M1-17.
 
