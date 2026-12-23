@@ -79,6 +79,32 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             }
         }
 
+        /// <summary>A disconnected sender starts no transport or pending work and resumes only when the connection is ready.</summary>
+        [Test]
+        public async Task Send_WhileDisconnected_RejectsNewIntentsWithoutStartingARequest()
+        {
+            var rig = new Rig(finishDelaysAtOnce: true);
+            rig.Transport.Answer(200, Rig.Success());
+            bool connected = false;
+            var sender = new CommandSender(rig.Api, rig.Store, CommandPolicy.Default, canStartCommand: () => connected);
+            CommandIntent intent = CommandIntent.PlaceBuilding("house", 1, 1);
+
+            CommandOutcome blocked = await sender.SendAsync(intent, CancellationToken.None);
+
+            Assert.That(blocked.IsSuccess, Is.False);
+            Assert.That(blocked.Attempts, Is.Zero);
+            Assert.That(rig.Transport.Requests, Is.Empty);
+            Assert.That(rig.Store.Snapshot, Is.Null);
+            Assert.That(sender.Pending, Is.Empty);
+
+            connected = true;
+            CommandOutcome accepted = await sender.SendAsync(intent, CancellationToken.None);
+
+            Assert.That(accepted.IsSuccess, Is.True);
+            Assert.That(rig.Transport.Requests, Has.Count.EqualTo(1));
+            Assert.That(rig.Store.Snapshot, Is.Not.Null);
+        }
+
         /// <summary>Waits, a few milliseconds at a time, until <paramref name="condition"/> holds; fails the test if it never does.</summary>
         private static async Task WaitUntil(Func<bool> condition, string what)
         {

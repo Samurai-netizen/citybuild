@@ -66,7 +66,8 @@ namespace CityBuilder.Client.Net
         /// <param name="store">The city store that takes the answers.</param>
         /// <param name="policy">The attempts, waits and debounce; <see cref="CommandPolicy.Default"/> in the game.</param>
         /// <param name="contentSync">Applies each answer through the content refetch (<see cref="ContentSync"/>); the game passes it. Null applies the answer as it is.</param>
-        public CommandSender(ApiClient api, ClientCityStore store, CommandPolicy policy, ContentSync? contentSync = null)
+        /// <param name="canStartCommand">Whether the server connection is ready for a new player intent. Null allows commands.</param>
+        public CommandSender(ApiClient api, ClientCityStore store, CommandPolicy policy, ContentSync? contentSync = null, Func<bool>? canStartCommand = null)
             : this(api, store, policy, Task.Delay, Guid.NewGuid, contentSync)
         {
         }

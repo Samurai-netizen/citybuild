@@ -486,6 +486,19 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             Assert.That(_transport.Requests, Has.Count.EqualTo(1));
         }
 
+        /// <summary>Device-reported loss enters Offline immediately, before the next network poll is due.</summary>
+        [Test]
+        public async Task Tick_WhenTheDeviceLosesItsNetwork_GoesOfflineBeforePolling()
+        {
+            _reachable = false;
+            await _monitor.TickAsync(CancellationToken.None);
+            await _monitor.TickAsync(CancellationToken.None);
+
+            Assert.That(_monitor.State, Is.EqualTo(ConnectionState.Offline));
+            Assert.That(_changes, Is.EqualTo(1));
+            Assert.That(_transport.Requests, Is.Empty);
+        }
+
         /// <summary>When the network comes back a poll goes out at once; while it stays away, or stays there, none does.</summary>
         [Test]
         public async Task Tick_WhenTheNetworkComesBack_PollsAtOnce()
@@ -501,6 +514,8 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             await _monitor.TickAsync(CancellationToken.None);
             await _monitor.TickAsync(CancellationToken.None);
             Assert.That(_transport.Requests, Has.Count.EqualTo(1));
+            Assert.That(_store.Snapshot, Is.Not.Null);
+            Assert.That(_monitor.State, Is.EqualTo(ConnectionState.Connected));
         }
 
         /// <summary>An explicit request polls at once (the way a refused command asks for the login to be redone).</summary>
