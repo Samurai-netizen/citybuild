@@ -41,3 +41,4 @@ as a CR. That's how the owner keeps control over what gets built (`core-instruct
 | [CR-0023](CR-0023-phone-smoke.md) | Android smoke fixes for map overlays, naming and orientation | Bug | In progress |
 | [CR-0024](CR-0024-era1-playtest.md) | Era I playtest changes | Design change | In progress |
 | [CR-0025](CR-0025-parallel-ci.md) | Run server checks in parallel | Process | In progress |
+| [CR-0027](CR-0027-drifting-cloud-shadows.md) | Drifting cloud shadows across the map | Design change | Proposed |
