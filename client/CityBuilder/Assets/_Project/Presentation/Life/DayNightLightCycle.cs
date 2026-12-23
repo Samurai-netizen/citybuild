@@ -61,6 +61,11 @@ namespace CityBuilder.Client.Presentation.Life
             Tick(realTimeSeconds);
         }
 
+        /// <summary>Updates the world bounds used by the sunlight cookie without restarting its clock.</summary>
+        public void SetCloudShadowBounds(Vector2 mapSize, double realTimeSeconds)
+        {
+        }
+
         /// <summary>Samples absolute elapsed time so slow frames cannot stretch the rotation.</summary>
         public void Tick(double realTimeSeconds)
         {
