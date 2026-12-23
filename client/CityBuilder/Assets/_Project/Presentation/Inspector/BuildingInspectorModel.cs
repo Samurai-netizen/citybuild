@@ -143,6 +143,18 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>Whether a worker target is on its way to the server.</summary>
         public bool IsWorkersPending { get; private set; }
 
+        /// <summary>Whether the confirmed sale mode is Stockpile.</summary>
+        public bool IsStockpiling => false;
+
+        /// <summary>Whether the player can change the sale mode now.</summary>
+        public bool CanSetSaleMode => false;
+
+        /// <summary>The input stock and effective limit in Stockpile mode.</summary>
+        public string SaleStockText => string.Empty;
+
+        /// <summary>Explains the sale mode or pending change.</summary>
+        public string SaleHelp => string.Empty;
+
         /// <summary>Whether the building has the Pause / Resume button: a built producer or courier station (CR-0008 D23).</summary>
         public bool HasPause { get; private set; }
 

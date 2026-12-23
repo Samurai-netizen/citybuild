@@ -17,7 +17,8 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <param name="workers">The worker target on its way, or null when none is.</param>
         /// <param name="upgrade">Whether an upgrade is on its way.</param>
         /// <param name="pause">The pause (true) or resume (false) on its way, or null when none is.</param>
-        public InspectorPending(int? workers, bool upgrade, bool? pause = null)
+        /// <param name="saleModePending">Whether a sale mode update is pending.</param>
+        public InspectorPending(int? workers, bool upgrade, bool? pause = null, bool saleModePending = false)
         {
             Workers = workers;
             Upgrade = upgrade;

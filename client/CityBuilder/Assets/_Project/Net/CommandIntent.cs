@@ -193,6 +193,12 @@ namespace CityBuilder.Client.Net
             return new CommandIntent(CommandKind.SetPaused, null, 0, 0, buildingId, paused ? 1 : 0);
         }
 
+        /// <summary>Sets the sale mode of the given Trading Post.</summary>
+        public static CommandIntent SetStockpile(int buildingId, bool stockpile) => default;
+
+        /// <summary>The requested sale mode of a stockpile command.</summary>
+        public bool Stockpile => false;
+
         /// <summary>Whether a set-paused intent pauses (true) or resumes (false); false for the other kinds.</summary>
         public bool Paused => Kind == CommandKind.SetPaused && Workers != 0;
 
