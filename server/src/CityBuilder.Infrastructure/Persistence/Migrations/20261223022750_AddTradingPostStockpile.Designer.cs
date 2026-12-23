@@ -77,7 +77,6 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         .HasColumnName("segment_started_at");
 
                     b.Property<bool>("Stockpile")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
                         .HasDefaultValue(false)
                         .HasColumnName("stockpile");

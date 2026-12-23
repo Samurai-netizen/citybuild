@@ -144,6 +144,7 @@ namespace CityBuilder.Client.Presentation.City
         /// Builds the ground, the selection, the camera controls and the (empty) building views for a grid, and frames the camera on it.
         /// Calling it again replaces the earlier ground and buildings (a new city size); <see cref="ShowCity"/> then fills the buildings.
         /// </summary>
+        /// <remarks>The sunlight mask covers the full grid and keeps its elapsed-time phase when the grid changes.</remarks>
         /// <param name="grid">The grid from the content's rules.</param>
         /// <param name="map">The content's map, whose terrain the ground shows (M1-03); null when every tile is grass.</param>
         public void ShowGrid(CityGrid grid, MapDefinition? map = null)
@@ -163,6 +164,7 @@ namespace CityBuilder.Client.Presentation.City
             _riseMotion.Clear();
             _framed = false;
             Grid = grid;
+            _dayNight?.SetCloudShadowBounds(grid.WorldSize, Time.realtimeSinceStartupAsDouble);
             Selection = new TileSelection(grid);
             _ground = new GroundTiles(grid, Selection, transform, map);
             _ground.Root.SetActive(map == null);

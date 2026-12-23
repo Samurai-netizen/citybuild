@@ -38,7 +38,7 @@ public sealed class CityBuildingConfiguration : IEntityTypeConfiguration<CityBui
         builder.Property(b => b.LaborRemaining).HasColumnName("labor_remaining");
         builder.Property(b => b.SegmentStartedAt).HasColumnName("segment_started_at");
         builder.Property(b => b.Paused).HasColumnName("paused");
-        builder.Property(b => b.Stockpile).HasColumnName("stockpile").HasDefaultValue(false);
+        builder.Property(b => b.Stockpile).HasColumnName("stockpile").HasDefaultValue(false).ValueGeneratedNever();
         builder.Property(b => b.QueuedOrder).HasColumnName("queued_order");
 
         // No two buildings of a city on one cell.

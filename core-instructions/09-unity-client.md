@@ -42,9 +42,9 @@ It never decides outcomes.
 | `CityBuilder.Simulation` | `shared/Simulation/Runtime` (local package, `noEngineReferences: true`) | — |
 | `CityBuilder.Client.Core` | `Assets/_Project/Core` | Simulation |
 | `CityBuilder.Client.Net` | `Assets/_Project/Net` | Core, Simulation, Newtonsoft |
-| `CityBuilder.Client.Presentation` | `Assets/_Project/Presentation` | Core, Net, Simulation, Input System, `Unity.Notifications.Android` (decision 058). UI Toolkit is an engine module and needs no reference. |
+| `CityBuilder.Client.Presentation` | `Assets/_Project/Presentation` | Core, Net, Simulation, Input System, `Unity.Notifications.Android` (decision 058), `Unity.RenderPipelines.Universal.Runtime` for the sun cookie. UI Toolkit is an engine module and needs no reference. |
 | `CityBuilder.Client.Editor` | `Assets/_Project/Editor` (Editor only; the art's import, CR-0005-T2) | — |
-| `CityBuilder.Client.Tests.EditMode` / `.PlayMode` | `Assets/_Project/Tests/…` | as needed |
+| `CityBuilder.Client.Tests.EditMode` / `.PlayMode` | `Assets/_Project/Tests/…` | Core, Net, Presentation, Simulation and the Unity Test Runner. PlayMode also references the Input System, its test framework and `Unity.RenderPipelines.Universal.Runtime` for Mobile URP rendering tests. |
 
 Local package line in `Packages/manifest.json`:
 `"com.citybuilder.simulation": "file:../../../shared/Simulation"`
@@ -218,6 +218,8 @@ decorations stand on the map as the AR-M1-06 models. All texts come from view-mo
 - **Life (`Presentation/Life/`):** `AmbientLifeView` spawns pooled townsfolk, animals (the 5 accepted `AR-M1-08` FBX models in `Models/common/` with `MotionRig` walk cycles, ≤ 600 tris each), and lightweight circling birds, strictly capped by `LifeConfig.MaxAmbientFigures` and `FrameBudgetGovernor` (30 fps hysteresis). `WaterAndBreezeLifeView` animates pooled river glints and periodic drifting leaves; `SmokePuffs` adds gentle breeze sway.
 
 - **Town lighting (CR-0026-T1):** `DayNightLightCycle` starts the view at midday, evaluates `DayNightLightModel` from Unity's elapsed real time, and applies 14 minutes of daylight and six minutes of night per 20-minute rotation. Warm sun and cool moon travel on opposing paths with gradual horizon fades and a three-color ambient fill. The above-horizon source holds URP's main shadow map. Both render profiles support per-pixel local lights and render main-light shadows out to 96 world units. The cycle lives in Presentation (`LifeArchitectureTests`).
+
+- **Drifting cloud shadows (CR-0027-T1).** `DayNightLightCycle` updates a world-space mask for the sun across the full grid on the existing lighting tick. The directional cookie shades sunlit terrain and roofs. It fades with sun elevation and leaves moonlight, ambient fill, local lights and the border mist independent.
 
 - **Continuous town animation (M1-08a):** When the displayed city refreshes, matching placements keep their motion and orbit. A lower frame budget pauses excess figures for reuse. Ground figures turn before walking and ease into stops. Birds alternate flapping and gliding on overlapping ellipses across the map. Opposite quarters fill first. Each path scales to the nearest edges and retains its phase across updates. River highlights vary smoothly, leaves drift longer, and smoke shrinks before each cycle restarts.
 
