@@ -11,6 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
+- [BL-20261223-02 · CR-0026-T1 · Town day and night lighting](2026/2026-12-23-02-CR-0026-T1.md) — Done
 - [BL-20261223-02 · CR-0025-T1 · Run server checks in parallel](2026/2026-12-23-02-CR-0025-T1.md) — Done
 - [BL-20261223-01 · M1-13 · Operations and icon follow-up](2026/2026-12-23-01-M1-13-follow-up.md) — Done
 - [BL-20261222-01 · CR-0024-T1 · Era I playtest changes](2026/2026-12-22-01-CR-0024-T1.md) — Done
