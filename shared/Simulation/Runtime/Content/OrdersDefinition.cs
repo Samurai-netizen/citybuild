@@ -25,9 +25,11 @@ namespace CityBuilder.Simulation.Content
             MerchantId mixer,
             IReadOnlyList<OrderTierDefinition> tiers,
             CaravanDefinition caravan,
-            long shapeBudget)
+            long shapeBudget,
+            int smallOrderSharePermille)
         {
             ShapeBudget = shapeBudget;
+            SmallOrderSharePermille = smallOrderSharePermille;
             Building = building;
             Slots = slots;
             DaySeconds = daySeconds;
@@ -76,6 +78,9 @@ namespace CityBuilder.Simulation.Content
 
         /// <summary>Each kinds count's share of a tier's order space, split evenly among its shapes (<c>04</c> section 21).</summary>
         public long ShapeBudget { get; }
+
+        /// <summary>Target board share in permille for cards whose quantities are all in their lower thirds. Zero uses the original distribution.</summary>
+        public int SmallOrderSharePermille { get; }
 
         /// <summary>Looks up a merchant by id.</summary>
         /// <param name="id">The merchant's id.</param>

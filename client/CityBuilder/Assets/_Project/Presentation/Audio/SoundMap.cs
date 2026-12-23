@@ -129,6 +129,7 @@ namespace CityBuilder.Client.Presentation.Audio
                 case CommandKind.SetRoute: return "sfx_ui_toggle";
                 case CommandKind.ReenergizeCouriers: return "sfx_courier_wake";
                 case CommandKind.CancelDelivery: return "sfx_order_dismiss";
+                case CommandKind.SetStockpile:
                 case CommandKind.SetPaused: return "sfx_ui_toggle";
                 case CommandKind.ClaimGoalReward: return "sfx_reward_claim";
                 case CommandKind.FulfilOrder: return "sfx_order_done";

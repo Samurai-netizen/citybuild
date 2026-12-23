@@ -150,6 +150,7 @@ public sealed class UnauthenticatedContractTests(ApiFactory factory) : IClassFix
     [InlineData("/api/v1/commands/claim-goal-reward", """{"requestId":"0199a1b2-c3d4-7e5f-8a9b-000000000014","goalId":"c1_cottage"}""")]
     [InlineData("/api/v1/commands/fulfil-order", """{"requestId":"0199a1b2-c3d4-7e5f-8a9b-000000000015","buildingId":1,"slot":0,"orderNumber":1}""")]
     [InlineData("/api/v1/commands/dismiss-order", """{"requestId":"0199a1b2-c3d4-7e5f-8a9b-000000000016","slot":0,"orderNumber":1}""")]
+    [InlineData("/api/v1/commands/set-stockpile", """{"requestId":"0199a1b2-c3d4-7e5f-8a9b-000000000075","buildingId":1,"stockpile":true}""")]
     [InlineData("/api/v1/commands/set-paused", """{"requestId":"0199a1b2-c3d4-7e5f-8a9b-000000000013","buildingId":7,"paused":true}""")]
     [InlineData("/api/v1/commands/rename-city", """{"requestId":"0199a1b2-c3d4-7e5f-8a9b-000000000017","name":"Ashby"}""")]
     [InlineData("/api/v1/commands/move-building", """{"requestId":"0199a1b2-c3d4-7e5f-8a9b-000000000018","buildingId":1,"x":5,"y":5}""")]

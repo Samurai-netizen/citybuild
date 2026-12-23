@@ -68,5 +68,8 @@ namespace CityBuilder.Client.Net
 
         /// <summary>Restart the authenticated player's town after confirmation.</summary>
         RestartCity,
+
+        /// <summary><c>set-stockpile</c>: sets the Trading Post's ordinary sale mode (CR-0028).</summary>
+        SetStockpile,
     }
 }

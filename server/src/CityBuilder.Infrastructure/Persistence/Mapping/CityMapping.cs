@@ -317,6 +317,7 @@ public static class CityMapping
             LaborRemaining = producing ? building.LaborRemaining : null,
             SegmentStartedAt = producing ? building.SegmentStartedAt : null,
             Paused = building.Paused,
+            Stockpile = building.Stockpile,
             QueuedOrder = building.QueuedOrder > 0 ? building.QueuedOrder : null,
         };
     }
@@ -367,7 +368,8 @@ public static class CityMapping
             store.Where(stock => stock.Quantity > 0).Select(stock => new KeyValuePair<ItemId, long>(new ItemId(stock.ItemId), stock.Quantity)),
             needs.Select(need => new KeyValuePair<ItemId, long>(new ItemId(need.ItemId), need.Quantity)),
             row.Paused,
-            row.QueuedOrder ?? 0);
+            row.QueuedOrder ?? 0,
+            row.Stockpile);
     }
 
     /// <summary>

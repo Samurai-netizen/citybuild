@@ -53,6 +53,10 @@ namespace CityBuilder.Client.Net
         /// <summary>The shape budget of each kinds count (the order space the generator walks).</summary>
         public long ShapeBudget { get; }
 
+        /// <summary>The target small-card share in permille, absent for older content with the original distribution.</summary>
+        [JsonProperty(Required = Required.DisallowNull, NullValueHandling = NullValueHandling.Ignore)]
+        public int? SmallOrderSharePermille { get; private set; }
+
         /// <summary>The value of one of each good in coins, by item id.</summary>
         public Dictionary<string, long> Prices { get; }
 

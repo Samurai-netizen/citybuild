@@ -143,6 +143,18 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>Whether a worker target is on its way to the server.</summary>
         public bool IsWorkersPending { get; private set; }
 
+        /// <summary>Whether the confirmed sale mode is Stockpile.</summary>
+        public bool IsStockpiling { get; private set; }
+
+        /// <summary>Whether the player can change the sale mode now.</summary>
+        public bool CanSetSaleMode { get; private set; }
+
+        /// <summary>The input stock and effective limit in Stockpile mode.</summary>
+        public string SaleStockText { get; private set; } = string.Empty;
+
+        /// <summary>Explains the sale mode or pending change.</summary>
+        public string SaleHelp { get; private set; } = string.Empty;
+
         /// <summary>Whether the building has the Pause / Resume button: a built producer or courier station (CR-0008 D23).</summary>
         public bool HasPause { get; private set; }
 
@@ -257,6 +269,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             model.CanEditRoutes = model.HasRouteEditor && routesUnlocked;
             model.RoutesNote = model.HasRouteEditor && !routesUnlocked ? RoutesLockedNote(content) : string.Empty;
             model.ProgressPermille = model.TimeText.Length > 0 ? ProgressDisplay.ProgressPermille(building, city.Clock) : (int?)null;
+            model.FillSaleMode(content, city, building, level.Recipe, pending.SaleModePending, availability);
             model.FillPause(content, city, building, definition, pending.Pause, availability);
             model.FillStepper(content, city, building, level, pendingTarget, availability);
             model.FillUpgrade(content, city, building, definition, upgradePending, availability);
@@ -287,6 +300,10 @@ namespace CityBuilder.Client.Presentation.Inspector
                 && HasReenergize == other.HasReenergize
                 && HasSendTrip == other.HasSendTrip
                 && HasOrderBoard == other.HasOrderBoard
+                && IsStockpiling == other.IsStockpiling
+                && CanSetSaleMode == other.CanSetSaleMode
+                && SaleStockText == other.SaleStockText
+                && SaleHelp == other.SaleHelp
                 && CanSendTrip == other.CanSendTrip
                 && HasStepper == other.HasStepper
                 && WorkersText == other.WorkersText
@@ -317,6 +334,36 @@ namespace CityBuilder.Client.Presentation.Inspector
 
         /// <summary>A hash of the building and the texts that change most, which goes with <see cref="Equals(BuildingInspectorModel?)"/>.</summary>
         public override int GetHashCode() => HashCode.Combine(BuildingId, StatusText, TimeText, WorkersText, UpgradeNote);
+
+        /// <summary>Shows the saved sale mode and its effective input capacity while an update waits for the server.</summary>
+        private void FillSaleMode(
+            GameContent content, CityState city, Building building, RecipeDefinition? recipe, bool pending, CommandAvailability availability)
+        {
+            if (!HasOrderBoard)
+            {
+                return;
+            }
+
+            IsStockpiling = building.Stockpile;
+            CanSetSaleMode = availability.IsAllowed && !pending;
+            SaleHelp = Loc.Get(pending ? "inspector.sale_mode.updating" : "inspector.sale_mode.help");
+            if (!IsStockpiling || recipe == null)
+            {
+                return;
+            }
+
+            var parts = new List<string>();
+            foreach (ItemQuantity input in recipe.Inputs)
+            {
+                if (CityQueries.TryGetEffectiveLimit(city, content, building, input.Item, out long limit))
+                {
+                    parts.Add(Loc.Format("inspector.sale_mode.stock", ItemText.ItemName(content, input.Item),
+                        Number(building.GetStock(input.Item)), Number(limit)));
+                }
+            }
+
+            SaleStockText = string.Join(", ", parts);
+        }
 
         /// <summary>
         /// Sets the Pause / Resume members (CR-0008 D23, D24): a built producer or courier station has the button; it shows the state a pause
@@ -537,6 +584,8 @@ namespace CityBuilder.Client.Presentation.Inspector
             {
                 case StallKind.NoWorkers:
                     return Loc.Get("inspector.status.no_workers");
+                case StallKind.Stockpiling:
+                    return Loc.Get("inspector.sale_mode.waiting");
                 case StallKind.MissingInput:
                     return Loc.Format("inspector.status.waiting_input", ItemText.ItemName(content, reason.Item));
                 case StallKind.StorageFull:

@@ -45,6 +45,13 @@
           <ui:VisualElement class="inspector-column inspector-stock box" name="inspector-stock">
             <ui:Label name="inspector-needs" class="inspector-needs t-note" />
             <ui:Label name="inspector-store" class="inspector-store t-body" />
+            <ui:VisualElement name="inspector-sale-mode">
+              <ui:Label class="t-heading" text="@inspector.sale_mode.heading" />
+              <ui:Button name="inspector-sell-immediately" class="inspector-action btn btn--primary" text="@inspector.sale_mode.immediate" />
+              <ui:Button name="inspector-stockpile" class="inspector-action btn btn--secondary" text="@inspector.sale_mode.stockpile" />
+              <ui:Label name="inspector-sale-stock" class="t-body" />
+              <ui:Label name="inspector-sale-help" class="t-small inspector-store" />
+            </ui:VisualElement>
             <ui:Button name="inspector-send-trip" class="inspector-action btn btn--secondary" text="@inspector.send_delivery" />
             <ui:Button name="inspector-order-board" class="inspector-action btn btn--gold" text="@inspector.order_board" />
             <ui:Label name="inspector-trips" class="inspector-trips t-small" />

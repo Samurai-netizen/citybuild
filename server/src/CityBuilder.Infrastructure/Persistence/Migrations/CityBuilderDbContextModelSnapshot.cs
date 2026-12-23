@@ -73,6 +73,11 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("segment_started_at");
 
+                    b.Property<bool>("Stockpile")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("stockpile");
+
                     b.Property<short?>("TargetLevel")
                         .HasColumnType("smallint")
                         .HasColumnName("target_level");
@@ -108,6 +113,8 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_city_buildings_paused", "NOT paused OR phase NOT IN ('Constructing', 'Queued')");
 
                             t.HasCheckConstraint("ck_city_buildings_queued_order", "queued_order IS NULL OR queued_order >= 1");
+
+                            t.HasCheckConstraint("ck_city_buildings_stockpile", "NOT stockpile OR phase NOT IN ('Constructing', 'Queued')");
 
                             t.HasCheckConstraint("ck_city_buildings_x", "x >= 0");
 

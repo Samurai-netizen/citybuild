@@ -112,6 +112,10 @@ namespace CityBuilder.Client.Net
         /// <summary>Whether the player paused the building (CR-0008 amendment 2, D23); false for every building that can't be paused.</summary>
         public bool Paused { get; }
 
+        /// <summary>The saved sale mode. Older snapshots omit this field and use Sell immediately.</summary>
+        [JsonProperty(Required = Required.DisallowNull, NullValueHandling = NullValueHandling.Ignore)]
+        public bool? Stockpile { get; private set; }
+
         /// <summary>
         /// The place of its queued order in the builder queue, 1 starting next (CR-0013); null without one. Written back only when the answer
         /// had the member (null or not) or a constructor gave a place (M1-04 decision 30).

@@ -238,4 +238,8 @@ The courier walk animation uses the pathfinder’s step weights, including compl
 
 The desktop and mobile URP profiles shade lit materials with up to four additional lights per object. A future lantern or window can use a warm realtime point or spot light with a short range to light nearby ground and walls. An emissive window material gives the window its own glow. A local light spreads that color to other surfaces. Keep local light shadows off on the mobile profile.
 
+## Trading Post sale mode
+
+The Trading Post inspector switches between immediate sales and stockpiling beside the goods store. It shows the confirmed mode, the plank capacity while stockpiling, and a localized explanation of when ordinary sales resume.
+
 Last updated: CR-0029-T1

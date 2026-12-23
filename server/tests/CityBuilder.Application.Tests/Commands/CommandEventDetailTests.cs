@@ -8,6 +8,7 @@ using CityBuilder.Application.Commands.ReenergizeCouriers;
 using CityBuilder.Application.Commands.Roads;
 using CityBuilder.Application.Commands.SetPaused;
 using CityBuilder.Application.Commands.SetRoute;
+using CityBuilder.Application.Commands.SetStockpile;
 using CityBuilder.Application.Commands.StartResearch;
 using CityBuilder.Application.Commands.StartTrip;
 using CityBuilder.Application.Commands.TownManagement;
@@ -41,6 +42,8 @@ public sealed class CommandEventDetailTests
         ["assign-workers unknown"] = (new AssignWorkersCommand(_id, 99, 1), null),
         ["set-paused known"] = (new SetPausedCommand(_id, 5, true), "sawmill"),
         ["set-paused unknown"] = (new SetPausedCommand(_id, 99, true), null),
+        ["set-stockpile known"] = (new SetStockpileCommand(_id, 5, true), "sawmill"),
+        ["set-stockpile unknown"] = (new SetStockpileCommand(_id, 99, true), null),
         ["claim-goal-reward known"] = (new ClaimGoalRewardCommand(_id, "g_cottage"), "g_cottage"),
         ["claim-goal-reward unknown"] = (new ClaimGoalRewardCommand(_id, "g_castle"), null),
         ["start-research known"] = (new StartResearchCommand(_id, "forestry"), "forestry"),

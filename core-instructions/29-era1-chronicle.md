@@ -84,6 +84,10 @@ in `server/content/era1-content.json`.
 | 4 | 1–3 kinds: + grain, flour | 15–40 (cut_stone 5–15, flour 10–20) | 1400–1600 ‰ | 40 min |
 | 5+ | 1–3 kinds: + bread | 20–40 (cut_stone 5–15, flour 10–20, bread 10–30) | 1400–1600 ‰ | 40 min |
 
+- **Small orders (CR-0028):** the board gives each goods combination a target of 700‰ cards whose quantities all fall in the lower
+  third of their ranges. The number of distinct cards in each region bounds this share. Larger quantities are still possible, and
+  the tier limits, prices and refill intervals stay the same.
+
 - **Caravan:** the first arrives when the first Trading Post is finished, then one at every start of a caravan day, 05:00 UTC (owner,
   M1-05: the same hour for every city); it stays until the next replaces it (G44). Two or three kinds (one while only the woodmonger
   asks), three times the chapter's amounts, markup 2000 ‰; every third caravan also gives a decoration (Bench, Flower Bed, Hay Cart in

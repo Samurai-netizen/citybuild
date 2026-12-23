@@ -144,6 +144,7 @@ namespace CityBuilder.Simulation.Settlement
 
                 RecipeDefinition? recipe = CityQueries.DefinitionOf(content, building.TypeId).GetLevel(building.Level).Recipe;
                 if (recipe is null
+                    || CityQueries.TryFindStockpilingInput(city, content, building, recipe, out _)
                     || CityQueries.TryFindMissingInput(building, recipe, out _)
                     || CityQueries.TryFindFullOutput(city, content, building, recipe, out _))
                 {

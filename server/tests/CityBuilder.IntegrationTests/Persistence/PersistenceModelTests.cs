@@ -67,7 +67,7 @@ public sealed partial class PersistenceModelTests
             ("y", "smallint", false), ("level", "smallint", false), ("assigned_workers", "smallint", false), ("phase", "text", false),
             ("phase_started_at", "bigint", true), ("phase_ends_at", "bigint", true), ("target_level", "smallint", true),
             ("cycle_labor", "bigint", true), ("labor_remaining", "bigint", true), ("segment_started_at", "bigint", true),
-            ("paused", "boolean", false), ("queued_order", "integer", true),
+            ("paused", "boolean", false), ("stockpile", "boolean", false), ("queued_order", "integer", true),
         ],
         ["city_research"] = [("city_id", "uuid", false), ("research_id", "text", false), ("completed_at", "bigint", false)],
         ["city_couriers"] =
@@ -262,6 +262,7 @@ public sealed partial class PersistenceModelTests
                 ("city_buildings", "ck_city_buildings_level", "level >= 1"),
                 ("city_buildings", "ck_city_buildings_paused", "NOT paused OR phase NOT IN ('Constructing', 'Queued')"),
                 ("city_buildings", "ck_city_buildings_queued_order", "queued_order IS NULL OR queued_order >= 1"),
+                ("city_buildings", "ck_city_buildings_stockpile", "NOT stockpile OR phase NOT IN ('Constructing', 'Queued')"),
                 ("city_buildings", "ck_city_buildings_x", "x >= 0"),
                 ("city_buildings", "ck_city_buildings_y", "y >= 0"),
                 ("city_chronicle_counters", "ck_city_chronicle_counters_baseline", "baseline >= 0 and baseline <= produced"),

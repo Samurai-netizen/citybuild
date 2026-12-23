@@ -150,4 +150,6 @@ a ledger row planted by hand, with a `DEV_ADJUST` reason, found).
 
 Courier rows persist an optional walk origin. A reset updates the existing city and keeps its receipts and ledger history.
 
-Last updated: CR-0024-T1
+The `city_buildings.stockpile` flag persists a Trading Post's sale mode. The migration defaults existing rows to immediate selling and leaves stored orders in place. The application supplies the mode on writes.
+
+Last updated: CR-0028-T1
