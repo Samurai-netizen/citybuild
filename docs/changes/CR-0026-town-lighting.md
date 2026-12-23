@@ -1,7 +1,7 @@
 <!-- Specifies the approved Era I town lighting cycle. -->
 # CR-0026 — Town day and night lighting
 
-- **Status:** In progress
+- **Status:** Done
 - **Type:** Design change
 - **Requested by:** owner · **Date:** 2026-12-23
 - **Milestone / era:** M1 / Era I
@@ -45,7 +45,7 @@ Start the town at bright midday and advance a 20-minute cycle on Unity's elapsed
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0026-T1 | Town day and night lighting | S | In review |
+| CR-0026-T1 | Town day and night lighting | S | Done |
 
 **Read first:** `09` → City view, Life and performance; `21` → The look; `08` → Test-first loop and Test tiers; `14` → Unity and documentation.
 
