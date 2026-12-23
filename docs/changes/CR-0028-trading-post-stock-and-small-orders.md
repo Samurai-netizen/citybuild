@@ -1,6 +1,6 @@
 # CR-0028 — Trading Post stock and smaller merchant orders
 
-- **Status:** Proposed
+- **Status:** In progress
 - **Type:** Design change
 - **Requested by:** owner · **Date:** 2026-12-23
 - **Milestone / era:** M1 / Era I
@@ -49,8 +49,18 @@ Ordinary sales consume planks from the same Trading Post stock used to fulfil me
 - Starting continuous sales after the first time the store fills could empty the reserve again. Checking the limit at each cycle keeps more planks available for orders between deliveries.
 - Lowering every maximum would remove larger offers. Weighting unique cards toward smaller quantities preserves room for larger orders. The paired comparison and no-repeat tests should catch changes to the distribution and variety.
 
-## Tasks (filled in after approval)
+## Tasks
+
+| ID | Title | Model | Status |
+|---|---|---|---|
+| CR-0028-T1 | Trading Post stock and smaller merchant orders | O | In progress |
+
+Read first: `04` §4, §6, §8, §16 and §21; `29` → Merchant orders and the caravan; `05` and `07` → command pipeline; `06` → buildings; `09` → building inspector; `08` and `19` → affected tests and change recipes.
+
+- **A. Simulation:** gate each ordinary sale on full effective input stock in Stockpile mode, and bias new board quantities. Test deterministic settlement, manual fulfilment, board distribution, and replay.
+- **B. API and persistence:** make sale mode a per-building command and snapshot field. Test ownership, validation, replay, and migration and reload.
+- **C. Unity:** wire the command and localize the inspector mode and stock progress. Test the inspector and command flow.
 
 ## Owner approval
 
-- Approved on: —
+- Approved on 2026-12-23. Owner: “I approve”. Proposal submitted in PR #144.
