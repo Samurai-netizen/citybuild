@@ -72,6 +72,11 @@ namespace CityBuilder.Simulation.Content
                 errors.Add(ContentErrorCode.InvalidValue, "orders.dayStartSecond", "The day starts at a second from 0 to daySeconds − 1.");
             }
 
+            if (orders.SmallOrderSharePermille < 0 || orders.SmallOrderSharePermille > IntegerMath.PermilleScale)
+            {
+                errors.Add(ContentErrorCode.InvalidValue, "orders.smallOrderSharePermille", $"The small order share is 0 to {IntegerMath.PermilleScale} ‰.");
+            }
+
             if (orders.ShapeBudget < 1 || orders.ShapeBudget > _maxShapeBudget)
             {
                 errors.Add(ContentErrorCode.InvalidValue, "orders.shapeBudget", $"The shape budget is 1 to {_maxShapeBudget}.");

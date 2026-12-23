@@ -25,5 +25,8 @@ namespace CityBuilder.Simulation.State
         /// <see cref="StallReason.Item"/> names it.
         /// </summary>
         StorageFull,
+
+        /// <summary>A Trading Post is waiting for its input stock to reach capacity before its next ordinary sale.</summary>
+        Stockpiling,
     }
 }

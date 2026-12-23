@@ -8,7 +8,8 @@
 - **State:** IN PROGRESS
 - **Task:** CR-0028-T1 · `task/CR-0028-T1-trading-post-stock` · `docs/build-log/2026/2026-12-23-03-CR-0028-T1.md`.
 - **Parts:** A simulation and order balance · B API and persistence · C Unity inspector.
-- **Next task step:** Write focused tests for the sale gate and board quantity distribution.
+- **Done:** A, simulation and order balance.
+- **Next task step:** B, write the endpoint, reload and migration tests for the stockpile flag.
 - **Last completed:** CR-0025-T1 — parallel server CI, in review. Workflow commit `035efdba`, `docs/build-log/2026/2026-12-23-02-CR-0025-T1.md`.
 - **Next step:** M1-17 — RuStore listing and closed alpha. AR-M1-17 has five delivered graphics. M1-14 three-phone smoke including CR-0023 and CR-0024 phone checks (items 12–15, 17) pending owner run.
 - **Security review:** Owner review of `docs/SECURITY-REPORT-M1.md`, including the deletion fix and dependency alerts.

@@ -59,6 +59,7 @@ namespace CityBuilder.Simulation.State
         /// The building's place in the builder queue (CR-0013): at least 1 for a queued construction (phase queued) or a queued upgrade (idle or
         /// producing, without needs); otherwise 0. That orders are unique and below the city's next order is the city's check.
         /// </param>
+        /// <param name="stockpile">Whether a Trading Post waits for full input stock between ordinary sales.</param>
         /// <exception cref="ArgumentException">The values don't form a valid building; the message says which rule they break.</exception>
         public Building(
             int id,
@@ -77,7 +78,8 @@ namespace CityBuilder.Simulation.State
             IEnumerable<KeyValuePair<ItemId, long>>? store = null,
             IEnumerable<KeyValuePair<ItemId, long>>? needs = null,
             bool paused = false,
-            int queuedOrder = 0)
+            int queuedOrder = 0,
+            bool stockpile = false)
         {
             Id = id;
             TypeId = typeId;
@@ -93,6 +95,7 @@ namespace CityBuilder.Simulation.State
             LaborRemaining = laborRemaining;
             SegmentStartedAt = segmentStartedAt;
             Paused = paused;
+            Stockpile = stockpile;
             QueuedOrder = queuedOrder;
             Store = _store;
             Needs = _needs;
@@ -161,6 +164,9 @@ namespace CityBuilder.Simulation.State
         /// running one finishes), a paused courier station's couriers go home and stay there. Its store stays open; it stays through an upgrade.
         /// </summary>
         public bool Paused { get; private set; }
+
+        /// <summary>Whether this Trading Post waits for full input stock before starting its next ordinary sale.</summary>
+        public bool Stockpile { get; private set; }
 
         /// <summary>
         /// The order's place in the builder queue (CR-0013): the city's order counter when it was queued, so the lowest starts first; 0 when
@@ -416,6 +422,9 @@ namespace CityBuilder.Simulation.State
             Paused = paused;
         }
 
+        /// <summary>Changes the sale mode of a finished Trading Post without changing its cycle or stock.</summary>
+        internal void SetStockpile(bool stockpile) => Stockpile = stockpile;
+
         /// <summary>Ends construction: the building is idle with <paramref name="workers"/> assigned (auto-staffing, <c>04</c> section 3).</summary>
         internal void CompleteConstruction(int workers)
         {
@@ -483,6 +492,11 @@ namespace CityBuilder.Simulation.State
             if (QueuedOrder > 0 && Phase != BuildingPhase.Queued && !(HasUpgradeQueued && _needs.Count == 0))
             {
                 return "only a queued construction, or an idle or producing building without needs (a queued upgrade), has a queued order.";
+            }
+
+            if (Stockpile && !IsBuilt)
+            {
+                return "only a finished Trading Post can stockpile.";
             }
 
             switch (Phase)

@@ -109,7 +109,7 @@ namespace CityBuilder.Simulation.Rules
             }
 
             Shape shape = shapes[shapeIndex];
-            long digits = Permute(city.Orders.Seed, shape.Hash, place, shape.Space);
+            long digits = shape.CardDigits(city.Orders.Seed, place, lengths[shapeIndex], caravan ? 0 : orders.SmallOrderSharePermille);
             long level = digits % shape.PriceLevels;
             digits /= shape.PriceLevels;
             var amounts = new List<KeyValuePair<ItemId, long>>(shape.Goods.Count);
@@ -397,6 +397,87 @@ namespace CityBuilder.Simulation.Rules
                 // floor(x) − floor(y) ≥ floor(x − y): the band of any value of the shape holds at least this many prices (the lowest value's).
                 PriceLevels = caravan ? 1 : 1 + IntegerMath.ApplyPermille(lowestValue, (int)(markup.Max - markup.Min));
                 Space = checked(cards * PriceLevels);
+            }
+
+            /// <summary>Rounds up the lower third of a quantity range so even the narrowest range has a small amount.</summary>
+            private static long SmallSpan(ValueRange range) => IntegerMath.CeilDiv(range.Span, 3);
+
+            /// <summary>
+            /// Selects a unique card from this shape. When tuned, reserve part of the shape's share for all-small amounts and use a
+            /// separate permutation of the remaining cards. The split keeps the total share and uses each region only up to its capacity.
+            /// </summary>
+            public long CardDigits(long seed, long place, long share, int smallSharePermille)
+            {
+                if (smallSharePermille == 0)
+                {
+                    return Permute(seed, Hash, place, Space);
+                }
+
+                long smallCombinations = 1;
+                for (int index = 0; index < Ranges.Length; index++)
+                {
+                    smallCombinations = checked(smallCombinations * SmallSpan(Ranges[index]));
+                }
+
+                long smallSpace = checked(smallCombinations * PriceLevels);
+                long otherSpace = Space - smallSpace;
+                if (otherSpace == 0)
+                {
+                    return Permute(seed, Hash, place, Space);
+                }
+
+                long preferred = IntegerMath.ApplyPermille(share, smallSharePermille);
+                long smallShare = Math.Max(share - otherSpace, Math.Min(smallSpace, Math.Clamp(preferred, 0, share - 1)));
+                bool small = place < smallShare;
+                long regionPlace = small ? place : place - smallShare;
+                long rank = Permute(seed, Hash, regionPlace, small ? smallSpace : otherSpace);
+                long quantities = small
+                    ? ExpandSmall(rank / PriceLevels)
+                    : ExpandOther(rank / PriceLevels, smallCombinations);
+                return checked((quantities * PriceLevels) + (rank % PriceLevels));
+            }
+
+            /// <summary>Expands a lower-thirds-only rank into the original mixed-radix quantity space.</summary>
+            private long ExpandSmall(long rank)
+            {
+                long quantities = 0;
+                long stride = 1;
+                for (int index = 0; index < Ranges.Length; index++)
+                {
+                    long smallSpan = SmallSpan(Ranges[index]);
+                    quantities += (rank % smallSpan) * stride;
+                    rank /= smallSpan;
+                    stride *= Ranges[index].Span;
+                }
+
+                return quantities;
+            }
+
+            /// <summary>Expands a rank in the complement of the lower-thirds box, in original mixed-radix quantity order.</summary>
+            private long ExpandOther(long rank, long smallCombinations)
+            {
+                long quantities = 0;
+                long suffix = Space / PriceLevels;
+                long smallSuffix = smallCombinations;
+                for (int index = Ranges.Length - 1; index >= 0; index--)
+                {
+                    long smallSpan = SmallSpan(Ranges[index]);
+                    suffix /= Ranges[index].Span;
+                    smallSuffix /= smallSpan;
+                    long otherSuffix = suffix - smallSuffix;
+                    long skip = smallSpan * otherSuffix;
+                    if (rank >= skip)
+                    {
+                        // This digit is large, so every combination of the following digits is available.
+                        return quantities + (smallSpan * suffix) + (rank - skip);
+                    }
+
+                    // A small digit must be followed by a suffix with at least one large digit.
+                    quantities += (rank / otherSuffix) * suffix;
+                    rank %= otherSuffix;
+                }
+
+                throw new InvalidOperationException("The rank must select an order with at least one larger quantity.");
             }
 
             /// <summary>The merchant who asks: the kind's own merchant, the mixer, or the caravan's.</summary>
