@@ -192,6 +192,22 @@ public sealed class FulfilOrderDatabaseTests(PostgresServer server) : PostgresTe
         await AssertSoundAsync(Factory, Database, player, city);
     }
 
+    /// <summary>Stockpiling survives a fresh database read and keeps order fulfilment and ledger reconciliation available.</summary>
+    [Fact]
+    public async Task SetStockpile_ReloadAndFulfil_KeepsTheModeAndReconciles()
+    {
+        (Guid player, Guid city) = await StoreOrderCityAsync(Factory, Database);
+        Assert.False((await LoadAsync(Factory, player)).State.Buildings[0].Stockpile);
+        ApiResponse changed = await ApiClient.PostAsync(Factory, "/api/v1/commands/set-stockpile", player,
+            $$"""{"requestId":"{{Guid.CreateVersion7()}}","buildingId":{{OrderCity.TradingPostId}},"stockpile":true}""");
+        Assert.Equal(HttpStatusCode.OK, changed.Status);
+        Assert.True((await LoadAsync(Factory, player)).State.Buildings[0].Stockpile);
+
+        Assert.Equal(HttpStatusCode.OK, (await FulfilAsync(player, Guid.CreateVersion7(), "0", 4)).Status);
+        Assert.True((await LoadAsync(Factory, player)).State.Buildings[0].Stockpile);
+        await AssertSoundAsync(Factory, Database, player, city);
+    }
+
     /// <summary>Fulfils an order from the Trading Post (or another building) with the request id.</summary>
     /// <param name="player">The player.</param>
     /// <param name="requestId">The request id.</param>
