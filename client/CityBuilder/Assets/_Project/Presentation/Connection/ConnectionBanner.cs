@@ -9,11 +9,8 @@ using UnityEngine.UIElements;
 namespace CityBuilder.Client.Presentation.Connection
 {
     /// <summary>
-    /// The connection banner and the blocking screen (M0-55): a thin component over a <see cref="ConnectionBannerModel"/>. It loads
-    /// <c>UI/ConnectionBanner</c> from <c>Resources</c>, writes the model into the elements and shows the banner under the HUD or the full-screen
-    /// blocker, whichever the model says, or neither. A press on either button only raises <see cref="ActionRequested"/>: what the action does (a
-    /// poll, which includes the one new login) is <see cref="ConnectionFlow"/>'s. The blocker takes the pointer over the whole screen. It decides
-    /// nothing; every sentence comes from the model. <c>GameRoot</c> creates it once connected.
+    /// Renders the illustrated loading and reconnect screen, or the update-required dialog. Each action raises an event,
+    /// leaving startup and connection recovery to their existing flows.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ConnectionBanner : MonoBehaviour
@@ -33,7 +30,16 @@ namespace CityBuilder.Client.Presentation.Connection
         /// <summary>The name of the root element in <c>ConnectionBanner.uxml</c>.</summary>
         public const string RootName = "connection-root";
 
-        /// <summary>The name of the banner strip.</summary>
+        /// <summary>The illustrated screen that absorbs all input behind the safe-area controls.</summary>
+        private const string ScreenName = "connection-screen";
+
+        /// <summary>The number of startup stages, including building the town after fetching it.</summary>
+        private const int StartupStageCount = 4;
+
+        /// <summary>The width of the moving segment in a reconnect progress track, as a percentage.</summary>
+        private const float ReconnectSegmentWidth = 28f;
+
+        /// <summary>The name of the status card on the illustrated screen.</summary>
         public const string BannerName = "connection-banner";
 
         /// <summary>The name of the banner's message label.</summary>
@@ -65,6 +71,9 @@ namespace CityBuilder.Client.Presentation.Connection
 
         /// <summary>The elements the component writes to; null until <c>Start</c> found them.</summary>
         private Elements? _elements;
+
+        /// <summary>Moves the indeterminate progress segment while a reconnect poll is pending.</summary>
+        private IVisualElementScheduledItem? _reconnectAnimation;
 
         /// <summary>What is shown; null before the first <see cref="Show"/>.</summary>
         private ConnectionBannerModel? _model;
@@ -152,12 +161,12 @@ namespace CityBuilder.Client.Presentation.Connection
         }
 
         /// <summary>
-        /// Whether a screen position (pixels, origin bottom left) is over the banner or, while the blocking screen is up, anywhere on the screen:
-        /// a press there is the UI's, not the ground's. False when nothing is shown, and before the UI exists.
+        /// Whether either screen occupies this position (pixels, origin bottom left). Each takes the whole viewport while shown.
         /// </summary>
         public bool IsOverUi(Vector2 screenPosition)
         {
-            return _model != null && _model.IsAnythingShown && UiRoot.IsOver(Root, screenPosition);
+            return _model?.IsAnythingShown == true && Root?.panel != null
+                && new Rect(0f, 0f, Screen.width, Screen.height).Contains(screenPosition);
         }
 
         /// <summary>Unity calls it before the first frame: the document's tree exists now, so the elements are found and the state is shown.</summary>
@@ -179,9 +188,49 @@ namespace CityBuilder.Client.Presentation.Connection
                 elements.BlockerStore.clicked += PressStore;
             }
 
-            UiRoot.BindAndPadBySafeArea(root, BasePadding);
+            ApplyArtwork(elements);
+            elements.Version.text = AppInfo.Version;
+            UiRoot.BindAndPadBySafeArea(elements.SafeArea, BasePadding);
             UiRoot.BindAndPadBySafeArea(elements.Blocker, BasePadding);
+            _reconnectAnimation = elements.Fill.schedule.Execute(MoveReconnectSegment).Every(33);
+            _reconnectAnimation.Pause();
             Refresh();
+        }
+
+        /// <summary>Loads the delivered illustration and wordmark, leaving a solid backdrop and text title if missing.</summary>
+        private static void ApplyArtwork(Elements elements)
+        {
+            var backdrop = Resources.Load<Texture2D>("UI/Loading/feature_graphic");
+            if (backdrop != null)
+            {
+                elements.Screen.style.backgroundImage = new StyleBackground(backdrop);
+            }
+            else
+            {
+                ClientLog.Warning("Loading illustration is missing: UI/Loading/feature_graphic.");
+            }
+
+            var wordmark = Resources.Load<Texture2D>("UI/Loading/logo_ru");
+            if (wordmark != null)
+            {
+                elements.Logo.style.backgroundImage = new StyleBackground(wordmark);
+                UiKit.SetShown(elements.Title, false);
+            }
+            else
+            {
+                ClientLog.Warning("Loading wordmark is missing: UI/Loading/logo_ru.");
+                UiKit.SetShown(elements.Logo, false);
+            }
+        }
+
+        /// <summary>Moves the progress segment back and forth while a request with unknown duration is pending.</summary>
+        private void MoveReconnectSegment()
+        {
+            if (_elements != null)
+            {
+                float offset = Mathf.PingPong(Time.realtimeSinceStartup * 85f, 100f - ReconnectSegmentWidth);
+                _elements.Fill.style.left = Length.Percent(offset);
+            }
         }
 
         /// <summary>Writes the model into the elements; does nothing before the elements exist (<c>Start</c> calls it again).</summary>
@@ -194,8 +243,26 @@ namespace CityBuilder.Client.Presentation.Connection
                 return;
             }
 
+            UiKit.SetShown(e.Screen, model.IsBannerShown);
             UiKit.SetShown(e.Banner, model.IsBannerShown);
             UiKit.SetShown(e.Blocker, model.IsBlocking);
+            UiKit.SetShown(e.Synced, model.SyncedText.Length > 0 && !model.IsReconnecting);
+            UiKit.SetShown(e.Action, model.ActionEnabled && model.IsBannerShown);
+            UiKit.SetShown(e.Progress, model.StartupStepsCompleted.HasValue || model.IsReconnecting);
+
+            if (model.IsReconnecting)
+            {
+                e.Fill.style.width = Length.Percent(ReconnectSegmentWidth);
+                MoveReconnectSegment();
+                _reconnectAnimation?.Resume();
+            }
+            else
+            {
+                _reconnectAnimation?.Pause();
+                e.Fill.style.left = 0f;
+                UiKit.SetProgress(e.Progress, model.StartupStepsCompleted.GetValueOrDefault(), StartupStageCount);
+            }
+
             e.Message.text = model.Message;
             e.Synced.text = model.SyncedText;
             e.Action.text = model.IsBannerShown ? model.ActionText : e.Action.text;
@@ -217,11 +284,14 @@ namespace CityBuilder.Client.Presentation.Connection
         /// <summary>The elements of the layout the component writes to, found by name once.</summary>
         private sealed class Elements
         {
-            /// <summary>The banner strip and the full-screen scrim of the blocking screen, which are shown and hidden.</summary>
+            /// <summary>The full-screen backdrop and its inset controls, including the logo and progress bar.</summary>
+            public VisualElement Screen = null!, SafeArea = null!, Logo = null!, Progress = null!, Fill = null!;
+
+            /// <summary>The status card and the full-screen scrim of the blocking screen, which are shown and hidden.</summary>
             public VisualElement Banner = null!, Blocker = null!;
 
             /// <summary>The labels the component writes.</summary>
-            public Label Message = null!, Synced = null!, BlockerTitle = null!, BlockerMessage = null!;
+            public Label Message = null!, Synced = null!, BlockerTitle = null!, BlockerMessage = null!, Title = null!, Version = null!;
 
             /// <summary>The banner's button and the blocking screen's action and optional store buttons.</summary>
             public Button Action = null!, BlockerAction = null!;
@@ -234,6 +304,13 @@ namespace CityBuilder.Client.Presentation.Connection
             {
                 var found = new Elements
                 {
+                    Screen = root.Q<VisualElement>(ScreenName),
+                    SafeArea = root.Q<VisualElement>("connection-screen-safe"),
+                    Logo = root.Q<VisualElement>("connection-logo"),
+                    Progress = root.Q<VisualElement>("connection-progress"),
+                    Fill = root.Q<VisualElement>("connection-progress-fill"),
+                    Title = root.Q<Label>("connection-title"),
+                    Version = root.Q<Label>("connection-version"),
                     Banner = root.Q<VisualElement>(BannerName),
                     Blocker = root.Q<VisualElement>(BlockerName),
                     Message = root.Q<Label>(MessageName),
@@ -245,7 +322,9 @@ namespace CityBuilder.Client.Presentation.Connection
                     BlockerStore = root.Q<Button>(BlockerStoreName),
                 };
                 bool complete = found.Banner != null && found.Blocker != null && found.Message != null && found.Synced != null
-                    && found.BlockerTitle != null && found.BlockerMessage != null && found.Action != null && found.BlockerAction != null;
+                    && found.BlockerTitle != null && found.BlockerMessage != null && found.Action != null && found.BlockerAction != null
+                    && found.Screen != null && found.SafeArea != null && found.Logo != null && found.Progress != null
+                    && found.Fill != null && found.Title != null && found.Version != null;
                 return complete ? found : null;
             }
         }

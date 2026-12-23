@@ -1,6 +1,7 @@
 #nullable enable
 
 using System.Collections;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using CityBuilder.Client.Core;
@@ -32,6 +33,9 @@ namespace CityBuilder.Client.Tests.PlayMode
         /// <summary>The monitor whose state the flow shows.</summary>
         private ConnectionMonitor _monitor = null!;
 
+        /// <summary>The authoritative snapshot applied by the monitor.</summary>
+        private ClientCityStore _store = null!;
+
         /// <summary>The flow under test.</summary>
         private ConnectionFlow _flow = null!;
 
@@ -46,13 +50,13 @@ namespace CityBuilder.Client.Tests.PlayMode
             _transport = new ControllableTransport();
             var api = new ApiClient("http://localhost:8080", 15, _transport, allowInsecureHttp: true);
             var auth = new AuthService(api, new NullAccessTokenStore());
-            var store = new ClientCityStore(() => _now);
+            _store = new ClientCityStore(() => _now);
             _now = 1000;
             _monitor = new ConnectionMonitor(
-                api, auth, store, "mvp-2", "dev1", new PollScheduler(() => _now, PollScheduler.DefaultIntervalSeconds), () => true);
+                api, auth, _store, "mvp-2", "dev1", new PollScheduler(() => _now, PollScheduler.DefaultIntervalSeconds), () => true);
             _banner = ConnectionBanner.Create(_parent.transform)!;
             yield return null;
-            _flow = new ConnectionFlow(_monitor, store, _banner);
+            _flow = new ConnectionFlow(_monitor, _store, _banner);
         }
 
         /// <summary>After each test: stops the flow and destroys everything.</summary>
@@ -96,7 +100,7 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(_banner.Model!.IsAnythingShown, Is.False);
         }
 
-        /// <summary>A poll that gets no answer turns the state Offline and shows the banner with the last sync and "Try again".</summary>
+        /// <summary>A poll that gets no answer turns the state Offline and shows the banner with the last sync and "Reconnect".</summary>
         [UnityTest]
         public IEnumerator ALostConnection_ShowsTheBanner()
         {
@@ -109,7 +113,7 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(_banner.Model!.IsBannerShown, Is.True);
             Assert.That(_banner.Model.Message, Is.EqualTo(ConnectionBannerModel.OfflineMessage));
             Assert.That(_banner.Model.SyncedText, Does.StartWith("Last synced "));
-            Assert.That(_banner.Model.ActionText, Is.EqualTo("Try again"));
+            Assert.That(_banner.Model.ActionText, Is.EqualTo("Reconnect"));
         }
 
         /// <summary>The action shows "Trying…" and asks for a poll; when that poll ends, whatever it found, the button is back.</summary>
@@ -132,8 +136,34 @@ namespace CityBuilder.Client.Tests.PlayMode
             yield return WaitFor(tick);
 
             Assert.That(_monitor.State, Is.EqualTo(ConnectionState.Offline));
-            Assert.That(_banner.Model.ActionText, Is.EqualTo("Try again"));
+            Assert.That(_banner.Model.ActionText, Is.EqualTo("Reconnect"));
             Assert.That(_banner.Model.ActionEnabled, Is.True);
+        }
+
+        /// <summary>Repeated taps queue one attempt and the screen stays up until the server supplies a snapshot.</summary>
+        [UnityTest]
+        public IEnumerator Reconnect_HidesTheScreenAfterApplyingTheServerSnapshot()
+        {
+            Task poll = _monitor.PollAsync(CancellationToken.None);
+            yield return WaitForARequest();
+            _transport.FailWithNetworkError();
+            yield return WaitFor(poll);
+
+            _banner.PressAction();
+            _banner.PressAction();
+            Task reconnect = _monitor.TickAsync(CancellationToken.None);
+            yield return WaitForARequest();
+
+            Assert.That(_banner.Model!.IsReconnecting, Is.True);
+            Assert.That(_store.Snapshot, Is.Null);
+            Assert.That(_transport.Requests, Has.Count.EqualTo(2));
+
+            _transport.Respond(200, File.ReadAllText(Path.Combine(Application.dataPath, "_Project/Tests/Fixtures/snapshot-city-start.json")));
+            yield return WaitFor(reconnect);
+
+            Assert.That(_store.Snapshot!.StateVersion, Is.EqualTo(2));
+            Assert.That(_monitor.State, Is.EqualTo(ConnectionState.Connected));
+            Assert.That(_banner.Model!.IsAnythingShown, Is.False);
         }
 
         /// <summary>A server error shows its own line; the banner is for that state too.</summary>

@@ -3,6 +3,7 @@
 using System;
 using CityBuilder.Client.Core;
 using CityBuilder.Client.Presentation.Connection;
+using CityBuilder.Client.Presentation.Localization;
 using NUnit.Framework;
 
 namespace CityBuilder.Client.Tests.EditMode.Presentation.Connection
@@ -25,9 +26,9 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Connection
             Assert.That(model.ActionText, Is.Empty);
         }
 
-        /// <summary>Offline shows the banner with the age of the last sync and "Try again".</summary>
+        /// <summary>Offline shows the banner with the age of the last sync and "Reconnect".</summary>
         [Test]
-        public void Create_Offline_ShowsTheBannerWithTheSyncAgeAndTryAgain()
+        public void Create_Offline_ShowsTheBannerWithTheSyncAgeAndReconnect()
         {
             ConnectionBannerModel model = ConnectionBannerModel.Create(ConnectionState.Offline, 200, false);
 
@@ -35,8 +36,28 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Connection
             Assert.That(model.IsBlocking, Is.False);
             Assert.That(model.Message, Is.EqualTo(ConnectionBannerModel.OfflineMessage));
             Assert.That(model.SyncedText, Is.EqualTo("Last synced 3m ago"));
-            Assert.That(model.ActionText, Is.EqualTo("Try again"));
+            Assert.That(model.ActionText, Is.EqualTo("Reconnect"));
             Assert.That(model.ActionEnabled, Is.True);
+        }
+
+        /// <summary>The wordmark text stays Cyrillic and Reconnect follows the active language.</summary>
+        [TestCase(Language.En, "Reconnect")]
+        [TestCase(Language.Ru, "Переподключиться")]
+        public void LoadingAndReconnect_UseTheGameTitleAndLocalizedAction(Language language, string action)
+        {
+            Language previousLanguage = Loc.CurrentLanguage;
+            try
+            {
+                Loc.ResetToResources(language);
+                var model = ConnectionBannerModel.Create(ConnectionState.Offline, 30, false);
+
+                Assert.That(Loc.Get("conn.screen.title"), Is.EqualTo("Погост"));
+                Assert.That(model.ActionText, Is.EqualTo(action));
+            }
+            finally
+            {
+                Loc.ResetToResources(previousLanguage);
+            }
         }
 
         /// <summary>A server fault shows the banner with its own line and the same action.</summary>
@@ -48,7 +69,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Connection
             Assert.That(model.IsBannerShown, Is.True);
             Assert.That(model.Message, Is.EqualTo(ConnectionBannerModel.ServerErrorMessage));
             Assert.That(model.SyncedText, Is.EqualTo("Last synced 12s ago"));
-            Assert.That(model.ActionText, Is.EqualTo("Try again"));
+            Assert.That(model.ActionText, Is.EqualTo("Reconnect"));
         }
 
         /// <summary>A refused login shows the banner with "Sign in again": the re-login flow.</summary>
@@ -164,7 +185,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Connection
 
             Assert.That(model.IsBannerShown, Is.True);
             Assert.That(model.Message, Does.Contain("update in progress").IgnoreCase);
-            Assert.That(model.ActionText, Is.EqualTo("Try again"));
+            Assert.That(model.ActionText, Is.EqualTo("Reconnect"));
         }
 
         /// <summary>Startup failures map to a retryable banner for offline/maintenance and a store-linked blocker for 426 (M1-14).</summary>

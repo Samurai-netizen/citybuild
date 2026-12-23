@@ -285,6 +285,7 @@ Paths above are under `client/CityBuilder/Assets/_Project/`.
 
 Paths are relative to the store package in `docs/assets/ready-assets/AR-M1-17-store-assets/` and to the repository after placement.
 Credits follow the package's `docs/assets/LICENSES.ar-m1-17.md`.
+The runtime copies of `feature_graphic.png` and `logo_ru.png` are under `client/CityBuilder/Assets/_Project/Resources/UI/Loading/` and carry the same credits and terms.
 
 | File | Request | Made by (tool, model) | Date | Terms |
 |---|---|---|---|---|

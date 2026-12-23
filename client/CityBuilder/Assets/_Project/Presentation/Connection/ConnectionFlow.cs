@@ -10,9 +10,8 @@ namespace CityBuilder.Client.Presentation.Connection
     /// The connection banner's wiring (M0-55): it joins the <see cref="ConnectionMonitor"/> (the state), the <see cref="ClientCityStore"/> (the age of
     /// the last snapshot) and the <see cref="ConnectionBanner"/>, and holds no rule of its own; the words are <see cref="ConnectionBannerModel"/>'s.
     /// The banner is rebuilt when the state changes, when a snapshot arrives, when <see cref="Update"/> says a second has passed (the age moves) and
-    /// when a retry starts or ends. The action (Try again, Sign in again, Check again) asks the monitor for a poll: a poll after a refused token
-    /// already logs in once more and repeats the request, so one action serves all three. It never touches the city: the city on screen is the last
-    /// snapshot with display prediction, whatever the state. <c>GameRoot</c> creates it once connected and calls <see cref="Dispose"/> when it is destroyed.
+    /// when a retry starts or ends. The action (Reconnect, Sign in again, Check again) asks the monitor for a poll: a poll after a refused token
+    /// already logs in once more and repeats the request, so one action serves all three. The monitor applies the authoritative snapshot before the town is shown again. <c>GameRoot</c> creates it once connected and calls <see cref="Dispose"/> when it is destroyed.
     /// </summary>
     public sealed class ConnectionFlow : IDisposable
     {
@@ -112,7 +111,7 @@ namespace CityBuilder.Client.Presentation.Connection
             }
         }
 
-        /// <summary>The action was pressed: the button says "Trying…" and the monitor is asked for a poll.</summary>
+        /// <summary>Requests a poll and reflects the pending reconnect or update check in the screen.</summary>
         private void OnAction()
         {
             _retrying = true;

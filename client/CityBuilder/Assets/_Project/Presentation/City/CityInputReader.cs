@@ -54,6 +54,9 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>True from the moment a second finger came down until every finger is up, so the finger left after a pinch does not tap.</summary>
         private bool _ignoreTouchUntilAllUp;
 
+        /// <summary>Whether an overlay interrupted this touch sequence. Clears when all fingers lift.</summary>
+        private bool _touchInterrupted;
+
         /// <summary>Creates a reader that talks to <paramref name="rig"/>.</summary>
         /// <param name="rig">The rig that moves the camera and changes the selection.</param>
         /// <param name="screenDpi">The screen's DPI (<c>Screen.dpi</c>, 0 when unknown); it sets how far a press may move and still be a tap.</param>
@@ -70,6 +73,17 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>Reads the devices and passes what happened this frame to the rig. Call it once per frame; it allocates nothing.</summary>
         public void Tick(bool inputBlocked = false)
         {
+            if (inputBlocked)
+            {
+                _touch.Cancel();
+                _mouse.Cancel();
+                _pinch.End();
+                _touchInterrupted = Touchscreen.current?.primaryTouch.press.isPressed == true;
+                _mouseBlocked = Mouse.current?.leftButton.isPressed == true;
+                _rig.HoverAt(null);
+                return;
+            }
+
             if (!ReadTouch())
             {
                 ReadMouse();
@@ -120,11 +134,17 @@ namespace CityBuilder.Client.Presentation.City
 
                 _touch.Cancel();
                 _ignoreTouchUntilAllUp = false;
+                _touchInterrupted = false;
                 _touchBlocked = false;
                 return false;
             }
 
             _rig.HoverAt(null);
+            if (_touchInterrupted)
+            {
+                return true;
+            }
+
             if (fingers >= 2)
             {
                 _ignoreTouchUntilAllUp = true;

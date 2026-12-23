@@ -78,7 +78,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             Assert.That(steps, Is.EqualTo(new[] { 1, 2, 3 }));
             Assert.That(requestsAtStep, Is.EqualTo(new[] { 1, 2, 3 }));
 
-            /// <summary>Records which requests had run when this step finished.</summary>
+            // The request count distinguishes completed work from work that has just started.
             void Report(int step)
             {
                 steps.Add(step);

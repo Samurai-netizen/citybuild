@@ -83,6 +83,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 }
             }
 
+            reportProgress?.Invoke(1);
             ContentLoadResult content = await _content.LoadAsync(cancellationToken);
             if (restored && IsTokenRefused(content.ApiError))
             {
@@ -108,6 +109,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 return StartupOutcome.Failed(content.ApiError!);
             }
 
+            reportProgress?.Invoke(2);
             ApiResult<CitySnapshotDto> city = await _api.GetCityAsync(cancellationToken);
             if (restored && IsTokenRefused(city.Error))
             {
@@ -128,6 +130,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 return StartupOutcome.Failed(refused);
             }
 
+            reportProgress?.Invoke(3);
             return StartupOutcome.Connected(content.Content!, content.TimeScale, city.Value!);
         }
 

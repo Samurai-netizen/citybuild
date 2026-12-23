@@ -74,6 +74,9 @@ namespace CityBuilder.Client.Presentation.City
         /// </summary>
         public Func<Vector2, bool>? IsPointerOverUi { get; set; }
 
+        /// <summary>Whether a connection screen suspends town gestures, including a press already in progress.</summary>
+        public Func<bool>? IsInputBlocked { get; set; }
+
         /// <summary>
         /// The display city clock in seconds with its fraction, which places the walkers between their departure and arrival (set by <c>GameRoot</c>
         /// from <c>DisplayClock.PreciseNow</c>). Null: the whole-second clock of the city shown.
@@ -293,7 +296,7 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>Unity calls it every frame: the player's input moves the camera and the selection.</summary>
         private void Update()
         {
-            _input?.Tick();
+            _input?.Tick(IsInputBlocked?.Invoke() == true);
             _walkers?.Tick(Time.deltaTime, DisplayNow != null ? DisplayNow() : _shownClock);
             _mist?.Tick(Time.deltaTime);
             _riseMotion.Tick(Time.deltaTime);
