@@ -33,6 +33,14 @@ public sealed class TownNameTests
 
     /// <summary>Other characters, a space at either end, two spaces in a row, or a hyphen first: refused.</summary>
     [Theory]
+    [InlineData("А--Б")]
+    [InlineData("А''Б")]
+    [InlineData("А -Б")]
+    [InlineData("А'-Б")]
+    [InlineData("А\u200BБ")]
+    [InlineData("А\u202EБ")]
+    [InlineData("А\u00A0Б")]
+    [InlineData("А\0Б")]
     [InlineData("Town!")]
     [InlineData("St. Ives")]
     [InlineData(" Town")]

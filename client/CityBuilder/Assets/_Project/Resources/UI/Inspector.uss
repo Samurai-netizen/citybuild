@@ -24,12 +24,12 @@
 .inspector-upgrade { margin-right: 0; border-top-color: var(--c-gold-edge); }
 .inspector-workers-box { margin-top: var(--sp-2); }
 .inspector-action, .inspector-upgrade-button { margin-top: var(--sp-2); }
-.inspector-upgrade-cost, .inspector-needs { color: var(--c-wood); margin-bottom: var(--sp-1); }
+.inspector-upgrade-cost, .inspector-needs { color: var(--c-wood); margin-bottom: var(--text-space); }
 .inspector-upgrade-time { background-image: none; }
 .inspector-preview { color: var(--c-go-ink); -unity-text-align: middle-center; }
 .inspector-trips, .inspector-rates, .inspector-store, .inspector-preview,
 .inspector-upgrade-note, .inspector-upgrade-cost, .inspector-couriers,
-.inspector-routes-note, .inspector-pause-note { margin-top: var(--sp-1); }
+.inspector-routes-note, .inspector-pause-note { margin-top: var(--text-space); }
 .inspector-manage {
   flex-direction: row;
   flex-wrap: wrap;

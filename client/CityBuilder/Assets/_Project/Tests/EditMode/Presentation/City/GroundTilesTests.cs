@@ -15,6 +15,18 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
     /// <summary>The ground tiles and their markers (M0-43, CR-0005-T3): the tiles that are built from the art's grass tile (or cubes), where they stand, and how the markers follow the selection.</summary>
     public sealed class GroundTilesTests
     {
+        /// <summary>Selection uses a shader explicitly packaged for players, even when primitive defaults are stripped.</summary>
+        [Test]
+        public void SelectionMarker_UsesPackagedOverlayShader()
+        {
+            Material marker = _ground.SelectionMarker.GetComponent<Renderer>().sharedMaterial;
+            Shader shader = Resources.Load<Shader>("CityOverlay");
+            Assert.That(shader, Is.Not.Null);
+            Assert.That(marker.shader, Is.SameAs(shader));
+            Assert.That(ShaderUtil.ShaderHasError(shader), Is.False);
+            Assert.That(marker.GetInt("_ZWrite"), Is.EqualTo(1));
+        }
+
         /// <summary>A grid that is not square, so width and height cannot be mixed up unnoticed.</summary>
         private readonly CityGrid _grid = new CityGrid(5, 3);
 

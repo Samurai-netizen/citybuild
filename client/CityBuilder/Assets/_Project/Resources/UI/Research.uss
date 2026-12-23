@@ -16,10 +16,10 @@
   margin-left: var(--dock-next);
   background-image: url("Icons/research.png");
 }
-.research-node-numbers { flex-direction: row; flex-wrap: wrap; margin-top: var(--sp-2); }
-.research-node-chip { white-space: normal; margin-right: var(--sp-2); margin-bottom: var(--sp-2); }
+.research-node-numbers { flex-direction: row; flex-wrap: wrap; margin-top: var(--text-space-wide); }
+.research-node-chip { white-space: normal; margin-right: var(--sp-2); margin-bottom: var(--text-space-wide); }
 .research-node-chip--time { background-image: none; }
-.research-node-progress, .research-node-note, .research-node-effect { margin-top: var(--sp-2); }
+.research-node-progress, .research-node-note, .research-node-effect { margin-top: var(--text-space-wide); }
 .research-rule--off { color: var(--c-ink-soft); }
 .card--locked .research-node-icon { opacity: 0.6; }
 .research-node .research-node-icon { width: var(--touch-lg); height: var(--touch-lg); }

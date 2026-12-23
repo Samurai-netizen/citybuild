@@ -98,5 +98,5 @@
   margin-top: var(--sp-1);
 }
 .chronicle-goal-side .t-small { -unity-text-align: middle-right; }
-.chronicle-goal-words .t-small { color: var(--c-go-ink); margin-top: var(--sp-1); }
+.chronicle-goal-words .t-small { color: var(--c-go-ink); margin-top: var(--text-space); }
 .chronicle-goal-side { max-width: 40%; }

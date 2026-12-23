@@ -25,6 +25,24 @@ namespace CityBuilder.Client.Presentation.City
             return material;
         }
 
+        /// <summary>Creates a map overlay using the same packaged shader for opaque and translucent surfaces.</summary>
+        /// <param name="color">The marker or cloud tint.</param>
+        /// <param name="alpha">Opacity of the cloud fringe. Solid overlays write depth.</param>
+        public static Material CreateOverlay(Color color, float alpha = 1f)
+        {
+            color.a = alpha;
+            var material = new Material(Resources.Load<Shader>("CityOverlay")) { color = color };
+            if (alpha < 1f)
+            {
+                material.SetInt("_ZWrite", 0);
+                material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            }
+
+            return material;
+        }
+
         /// <summary>
         /// Creates a see-through material of one colour for the pending ghost of a building: the same default material as
         /// <see cref="CreateMaterial"/>, switched to the render pipeline's transparent surface (alpha blending, no depth writes, drawn after

@@ -144,16 +144,17 @@ namespace CityBuilder.Client.Presentation.Tutorial
         /// <summary>Returns whether a screen-space pointer lies over an open card or scrim of this overlay.</summary>
         public bool IsOverUi(Vector2 screenPosition) => UiRoot.IsOver(_document?.rootVisualElement, screenPosition);
 
-        /// <summary>Updates the town-name validator context from the latest content and city.</summary>
+        /// <summary>Binds the opening draft once per session. A display refresh must also preserve an intentionally empty field.</summary>
         public void SetTownContext(GameContent content, CityState city)
         {
-            _nameField = new TownNameFieldModel(content, city);
-            if (_nameInput != null && string.IsNullOrEmpty(_nameInput.value))
+            if (_nameField != null)
             {
-                _nameInput.SetValueWithoutNotify(_nameField.Text);
+                return;
             }
 
-            Refresh();
+            _nameField = new TownNameFieldModel(content, city);
+            _nameInput?.SetValueWithoutNotify(_nameField.Text);
+            RefreshNameValidation();
         }
 
         /// <summary>Opens the one-time notification-permission pre-prompt dialog.</summary>
@@ -230,6 +231,8 @@ namespace CityBuilder.Client.Presentation.Tutorial
 
             if (_nameInput != null)
             {
+                // GameRoot supplies the context before Start when the opening snapshot is already available.
+                _nameInput.SetValueWithoutNotify(_nameField?.Text ?? string.Empty);
                 _nameInput.RegisterValueChangedCallback(evt =>
                 {
                     if (_nameField != null)
@@ -244,7 +247,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
             {
                 _nameConfirm.clicked += () =>
                 {
-                    if (_nameField != null && _nameField.CanSave)
+                    if (_flow?.Stage == FirstRunStage.NameTown && _nameField != null && _nameField.CanSave)
                     {
                         string chosen = _nameField.Text;
                         _flow?.Complete();

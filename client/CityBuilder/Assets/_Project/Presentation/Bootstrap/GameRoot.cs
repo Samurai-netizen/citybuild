@@ -1419,7 +1419,6 @@ namespace CityBuilder.Client.Presentation.Bootstrap
 
             if (_firstRunOverlay != null)
             {
-                _firstRunOverlay.SetTownContext(_content, city);
                 bool asked = _settings != null && _settings.NotificationPromptAsked;
                 if (NotificationPromptModel.ShouldPrompt(_content, city, asked))
                 {

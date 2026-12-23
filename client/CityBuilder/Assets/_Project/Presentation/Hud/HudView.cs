@@ -265,7 +265,13 @@ namespace CityBuilder.Client.Presentation.Hud
             ShowFixedIcon(buildersIcon, UiIcons.Builders);
             ShowFixedIcon(researchIcon, UiIcons.Research);
             ShowFixedIcon(restingIcon, UiIcons.Couriers);
-            UiRoot.BindAndPadBySafeArea(root, BasePadding);
+            VisualElement layer = root.Q(RootName);
+            VisualElement panel = layer.Q("hud-panel");
+            VisualElement surface = layer.Q("hud-surface");
+            UiRoot.BindAndPadBySafeArea(layer, BasePadding);
+            // The leather extends behind the cutout. Only the two rows observe the safe area.
+            surface.style.height = panel.layout.yMax;
+            panel.RegisterCallback<GeometryChangedEvent>(evt => surface.style.height = evt.newRect.yMax);
             _model.Changed += Refresh;
             Refresh();
         }
@@ -334,6 +340,7 @@ namespace CityBuilder.Client.Presentation.Hud
                 {
                     ChipElements chip = ChipElements.From(_chipLayout!.Instantiate());
                     _chipList.Add(chip.Root);
+                    BookSurface.Apply(chip.Root);
                     _chips.Add(chip);
                 }
             }
@@ -374,25 +381,36 @@ namespace CityBuilder.Client.Presentation.Hud
                 Stock.parent.parent.RegisterCallback<GeometryChangedEvent>(_ => FitNumbers());
             }
 
-            /// <summary>Scale overflowing numbers from the left edge without changing the inventory grid.</summary>
+            /// <summary>Five-digit amounts always have a row of their own, even while the counter animates.</summary>
+            private const int StackedDigits = 5;
+
+            /// <summary>Room for the inline gap and rounding at fractional panel scales.</summary>
+            private const float NumberGap = 5f;
+
+            /// <summary>Use one line for small amounts unless the localised rate would collide with them.</summary>
             private void FitNumbers()
             {
                 float available = Stock.parent.parent.contentRect.width;
-                if (available > 0f)
+                if (!(available > 0f))
                 {
-                    FitNumber(Stock, available);
-                    FitNumber(Rate, available);
+                    return;
                 }
+
+                float stockWidth = FitNumber(Stock, available);
+                float rateWidth = FitNumber(Rate, available);
+                bool stack = Stock.text.Length >= StackedDigits || stockWidth + rateWidth + NumberGap > available;
+                Root.EnableInClassList("hud-chip--stacked", stack);
             }
 
             /// <summary>Measure the full line because a constrained layout can retain its previous width after a tick.</summary>
-            private static void FitNumber(Label label, float available)
+            private static float FitNumber(Label label, float available)
             {
                 Vector2 natural = label.MeasureTextSize(label.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
                 float width = Mathf.Ceil(natural.x);
                 float factor = ScaleToFit.Factor(width, available);
                 label.style.width = width;
                 label.style.scale = new Scale(new Vector2(factor, factor));
+                return width;
             }
 
             /// <summary>The chip's root element.</summary>
@@ -472,7 +490,7 @@ namespace CityBuilder.Client.Presentation.Hud
 
                 _ticker.Tick(deltaSeconds);
                 Stock.text = _ticker.Current.ToString(CultureInfo.InvariantCulture);
-                FitNumber(Stock, Stock.parent.parent.contentRect.width);
+                FitNumbers();
             }
         }
     }

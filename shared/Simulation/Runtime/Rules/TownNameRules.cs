@@ -68,7 +68,7 @@ namespace CityBuilder.Simulation.Rules
 
         /// <summary>
         /// Letters (of any script) and digits, with single spaces, hyphens and apostrophes between them: the first and last character is a letter
-        /// or a digit, and no two spaces follow each other.
+        /// or a digit, and separators cannot be adjacent.
         /// </summary>
         private static bool HasAllowedCharacters(string text)
         {
@@ -82,7 +82,7 @@ namespace CityBuilder.Simulation.Rules
                 }
 
                 bool joiner = character == ' ' || character == '-' || character == '\'';
-                if (!joiner || edge || (character == ' ' && text[index - 1] == ' '))
+                if (!joiner || edge || !char.IsLetterOrDigit(text[index - 1]))
                 {
                     return false;
                 }

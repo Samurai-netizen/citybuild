@@ -84,6 +84,11 @@ public sealed class TownManagementContractTests(ApiFactory factory) : IClassFixt
     [InlineData("\"Ab\"")]
     [InlineData("\"Abcdefghijklmnopqrstuvwxy\"")]
     [InlineData("\"Abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz\"")]
+    [InlineData("\"Град--Юг\"")]
+    [InlineData("\"O''Brien\"")]
+    [InlineData("\"New -Town\"")]
+    [InlineData("\"А\\u0000Б\"")]
+    [InlineData("\"А\\u202eБ\"")]
     [InlineData("\"Ash<script>\"")]
     [InlineData("\"Ashby \"")]
     [InlineData("\"New ADMIN Town\"")]
@@ -100,6 +105,7 @@ public sealed class TownManagementContractTests(ApiFactory factory) : IClassFixt
 
         Assert.Equal(HttpStatusCode.BadRequest, response.Status);
         Assert.Equal("INVALID_ARGUMENT", (string)response.Json()["code"]!);
+        Assert.Equal(0, store.LockCount);
         Assert.Equal(0, store.SaveCount);
     }
 
