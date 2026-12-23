@@ -1,63 +1,108 @@
 #nullable enable
 
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace CityBuilder.Client.Presentation.Life
 {
-    /// <summary>
-    /// Applies <see cref="DayNightLightModel"/> to the city's directional sun light and ambient fill based on device local time
-    /// (M1-08 part C). Presentation-only: never reads or modifies simulation state.
-    /// </summary>
+    /// <summary>Applies the cosmetic town light cycle to Unity's camera, lights and ambient environment.</summary>
     public sealed class DayNightLightCycle
     {
-        /// <summary>Seconds between lighting re-evaluations.</summary>
-        private const float UpdateIntervalSeconds = 1.0f;
+        /// <summary>Sample interval in seconds. Neither light moves by a tenth of a degree between samples.</summary>
+        private const double SampleIntervalSeconds = 0.08d;
 
-        /// <summary>Directional sun light driven by device time.</summary>
-        private readonly Light? _sun;
+        /// <summary>Camera that clears to the current sky color.</summary>
+        private readonly Camera _camera;
 
-        /// <summary>Pure lighting curve model.</summary>
-        private readonly DayNightLightModel _model;
+        /// <summary>Directional sunlight above the horizon during the day.</summary>
+        private readonly Light _sun;
 
-        /// <summary>Seconds remaining before the next lighting update.</summary>
-        private float _cooldown;
+        /// <summary>Directional moonlight above the horizon at night.</summary>
+        private readonly Light _moon;
 
-        /// <summary>Creates a light cycle controller and applies the current local-time lighting immediately.</summary>
-        /// <param name="sun">Directional sun light to drive, or null in headless tests.</param>
-        /// <param name="model">Optional lighting model override; null uses device local time.</param>
-        public DayNightLightCycle(Light? sun, DayNightLightModel? model = null)
+        /// <summary>Evaluates the current lighting from elapsed time.</summary>
+        private readonly DayNightLightModel _model = new DayNightLightModel();
+
+        /// <summary>Unity real time in seconds when the town view opened.</summary>
+        private readonly double _startedAt;
+
+        /// <summary>Earliest Unity real time in seconds for the next update.</summary>
+        private double _nextSampleAt;
+
+        /// <summary>Scene's original main light.</summary>
+        private readonly Light? _previousMainLight;
+
+        /// <summary>Scene's original ambient lighting mode.</summary>
+        private readonly AmbientMode _previousAmbientMode;
+
+        /// <summary>Scene's original ambient sky color.</summary>
+        private readonly Color _previousAmbientSky;
+
+        /// <summary>Scene's original ambient equator color.</summary>
+        private readonly Color _previousAmbientEquator;
+
+        /// <summary>Scene's original ambient ground color.</summary>
+        private readonly Color _previousAmbientGround;
+
+        /// <summary>Starts the town in full daylight and takes ownership of the scene's ambient settings.</summary>
+        public DayNightLightCycle(Camera camera, Light sun, Light moon, double realTimeSeconds)
         {
+            _camera = camera;
             _sun = sun;
-            _model = model ?? new DayNightLightModel();
-            ApplyNow();
+            _moon = moon;
+            _startedAt = realTimeSeconds;
+            _nextSampleAt = realTimeSeconds;
+            _previousMainLight = RenderSettings.sun;
+            _previousAmbientMode = RenderSettings.ambientMode;
+            _previousAmbientSky = RenderSettings.ambientSkyColor;
+            _previousAmbientEquator = RenderSettings.ambientEquatorColor;
+            _previousAmbientGround = RenderSettings.ambientGroundColor;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            Tick(realTimeSeconds);
         }
 
-        /// <summary>Re-evaluates and applies local-time lighting once per second.</summary>
-        /// <param name="deltaSeconds">Frame duration in seconds.</param>
-        public void Tick(float deltaSeconds)
+        /// <summary>Samples absolute elapsed time so slow frames cannot stretch the rotation.</summary>
+        public void Tick(double realTimeSeconds)
         {
-            _cooldown -= deltaSeconds;
-            if (_cooldown > 0f)
+            if (realTimeSeconds < _nextSampleAt)
             {
                 return;
             }
 
-            ApplyNow();
-        }
-
-        /// <summary>Evaluates the current device local time and applies it to the sun and ambient light.</summary>
-        public void ApplyNow()
-        {
-            _cooldown = UpdateIntervalSeconds;
-            DayNightLightState state = _model.EvaluateNow();
-            if (_sun != null)
+            _nextSampleAt = realTimeSeconds + SampleIntervalSeconds;
+            DayNightLightState state = _model.Evaluate(realTimeSeconds - _startedAt + DayNightLightModel.MiddaySeconds);
+            ApplyLight(_sun, state.Sun, state.IsDaytime);
+            ApplyLight(_moon, state.Moon, !state.IsDaytime);
+            Light mainLight = state.IsDaytime ? _sun : _moon;
+            if (RenderSettings.sun != mainLight)
             {
-                _sun.color = state.SunColor;
-                _sun.intensity = state.SunIntensity;
-                _sun.transform.rotation = Quaternion.Euler(state.SunPitchDegrees, state.SunYawDegrees, 0f);
+                RenderSettings.sun = mainLight;
             }
 
-            RenderSettings.ambientLight = state.AmbientColor;
+            RenderSettings.ambientSkyColor = state.AmbientSky;
+            RenderSettings.ambientEquatorColor = state.AmbientEquator;
+            RenderSettings.ambientGroundColor = state.AmbientGround;
+            _camera.backgroundColor = state.Background;
+        }
+
+        /// <summary>Returns the scene's lighting settings when the city view closes.</summary>
+        public void RestoreSceneLighting()
+        {
+            RenderSettings.sun = _previousMainLight;
+            RenderSettings.ambientSkyColor = _previousAmbientSky;
+            RenderSettings.ambientEquatorColor = _previousAmbientEquator;
+            RenderSettings.ambientGroundColor = _previousAmbientGround;
+            RenderSettings.ambientMode = _previousAmbientMode;
+        }
+
+        /// <summary>Rotates the source through its orbit and enables only the above-horizon light.</summary>
+        private static void ApplyLight(Light light, DirectionalLightState state, bool isAboveHorizon)
+        {
+            light.transform.rotation = Quaternion.LookRotation(-state.DirectionToSource);
+            light.color = state.Color;
+            light.intensity = state.Intensity;
+            light.shadowStrength = state.ShadowStrength;
+            light.enabled = isAboveHorizon;
         }
     }
 }

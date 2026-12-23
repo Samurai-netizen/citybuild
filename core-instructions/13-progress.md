@@ -7,8 +7,8 @@
 ## Resume point
 - **State:** IN PROGRESS
 - **Task:** CR-0026-T1 · `task/CR-0026-T1-town-lighting` · `docs/build-log/2026/2026-12-23-02-CR-0026-T1.md`.
-- **Current part:** A. Town lighting. Write and run the focused failing tests for cycle timing and scene wiring.
-- **Review pending:** Operations and delivered icon follow-up (M1-13, M1-17), PR #138.
+- **Current part:** A. Town lighting implemented. Focused Unity tests and the mobile-profile editor render check passed. Finish review and the PR.
+- **Review pending:** M1-14 three-phone smoke, including the CR-0023 and CR-0024 fixes.
 - **Last completed:** CR-0024-T1 — 19 Era I playtest changes, stacked on CR-0023 (#136), draft PR in review · `docs/build-log/2026/2026-12-22-01-CR-0024-T1.md`.
 - **Next step:** M1-17 — RuStore listing and closed alpha. AR-M1-17 has five delivered graphics. M1-14 three-phone smoke including CR-0023 and CR-0024 phone checks (items 12–15, 17) pending owner run.
 - **Security review:** Owner review of `docs/SECURITY-REPORT-M1.md`, including the deletion fix and dependency alerts.
