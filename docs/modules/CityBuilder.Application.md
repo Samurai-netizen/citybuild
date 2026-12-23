@@ -177,4 +177,6 @@ back in time, so a clock behind is a last settled second ahead of now. The conte
 
 The restart command uses the shared lock and receipt path, forgets previous research timestamps and reconciles the starter stock with the existing ledger.
 
-Last updated: CR-0024-T1
+The `set-stockpile` command delegates the sale mode change to the shared engine. It records no direct coin or goods movement and uses the existing receipt and settlement pipeline.
+
+Last updated: CR-0028-T1

@@ -258,4 +258,6 @@ player, city and starting grant, the same name again, two names, the token, two 
 
 The dispatch choice and courier walk metadata are optional fields. The authenticated restart command requires confirmation and returns the fresh city snapshot.
 
-Last updated: CR-0024-T1
+The stockpile command accepts the Trading Post id and requested mode through the same command group. Building snapshots carry the stored mode, and content exposes the board quantity bias.
+
+Last updated: CR-0028-T1

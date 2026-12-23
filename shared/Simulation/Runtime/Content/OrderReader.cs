@@ -43,7 +43,7 @@ namespace CityBuilder.Simulation.Content
             long shapeBudget = _fields.RequireLong(data.ShapeBudget, _path + ".shapeBudget");
             CaravanDefinition? caravan = data.Caravan is null ? Missing<CaravanDefinition>(_path + ".caravan") : ReadCaravan(data.Caravan, _path + ".caravan");
             return building.HasValue && mixer.HasValue && caravan is not null
-                ? new OrdersDefinition(building.Value, slots, daySeconds, dayStart, prices, ReadOnlyLists.From(merchants), mixer.Value, ReadOnlyLists.From(tiers), caravan, shapeBudget)
+                ? new OrdersDefinition(building.Value, slots, daySeconds, dayStart, prices, ReadOnlyLists.From(merchants), mixer.Value, ReadOnlyLists.From(tiers), caravan, shapeBudget, data.SmallOrderSharePermille ?? 0)
                 : null;
         }
 

@@ -55,6 +55,7 @@ public static class ContentResponseMapper
             orders.DaySeconds,
             orders.DayStartSecond,
             orders.ShapeBudget,
+            orders.SmallOrderSharePermille,
             ToAmounts(orders.Prices),
             orders.Merchants.Select(merchant => new ContentMerchant(merchant.Id.Value, merchant.Name, merchant.Items.Select(item => item.Value).ToArray())).ToArray(),
             orders.Mixer.Value,

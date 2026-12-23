@@ -242,6 +242,7 @@ public static class CitySnapshotMapper
             ToAmounts(building.Needs),
             building.IsConstructionSite ? "Construction" : building.HasUpgradeWaiting ? "Upgrade" : null,
             building.Paused,
+            building.Stockpile,
             building.QueuedOrder > 0 ? CityQueries.QueuePlace(state, building) : null);
     }
 

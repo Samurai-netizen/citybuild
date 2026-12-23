@@ -602,6 +602,26 @@ namespace CityBuilder.Simulation.State
             return false;
         }
 
+        /// <summary>The first recipe input below its effective limit in a Trading Post that is stockpiling.</summary>
+        internal static bool TryFindStockpilingInput(CityState city, GameContent content, Building building, RecipeDefinition recipe, out ItemId item)
+        {
+            if (building.Stockpile)
+            {
+                for (int index = 0; index < recipe.Inputs.Count; index++)
+                {
+                    ItemId input = recipe.Inputs[index].Item;
+                    if (TryGetEffectiveLimit(city, content, building, input, out long limit) && building.GetStock(input) < limit)
+                    {
+                        item = input;
+                        return true;
+                    }
+                }
+            }
+
+            item = default;
+            return false;
+        }
+
         /// <summary>
         /// The first output of the recipe, in recipe (ordinal item) order, that doesn't fit a new cycle in the building's own store
         /// (<see cref="FitsInStore"/>, <c>04</c> section 6). The currency always fits.

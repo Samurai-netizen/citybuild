@@ -193,6 +193,13 @@ namespace CityBuilder.Client.Net
             return new CommandIntent(CommandKind.SetPaused, null, 0, 0, buildingId, paused ? 1 : 0);
         }
 
+        /// <summary>Sets the sale mode of the given Trading Post.</summary>
+        public static CommandIntent SetStockpile(int buildingId, bool stockpile) =>
+            new CommandIntent(CommandKind.SetStockpile, null, 0, 0, buildingId, stockpile ? 1 : 0);
+
+        /// <summary>The requested sale mode of a stockpile command.</summary>
+        public bool Stockpile => Kind == CommandKind.SetStockpile && Workers != 0;
+
         /// <summary>Whether a set-paused intent pauses (true) or resumes (false); false for the other kinds.</summary>
         public bool Paused => Kind == CommandKind.SetPaused && Workers != 0;
 
@@ -331,6 +338,8 @@ namespace CityBuilder.Client.Net
                     return "ReenergizeCouriers()";
                 case CommandKind.CancelDelivery:
                     return "CancelDelivery(station " + BuildingId + ", slot " + Slot + ", " + (LineId == 0 ? "all" : "line " + LineId) + ")";
+                case CommandKind.SetStockpile:
+                    return "SetStockpile(building " + BuildingId + ", " + (Stockpile ? "stockpile" : "sell immediately") + ")";
                 case CommandKind.SetPaused:
                     return "SetPaused(building " + BuildingId + ", " + (Paused ? "pause" : "resume") + ")";
                 case CommandKind.ClaimGoalReward:
@@ -384,6 +393,8 @@ namespace CityBuilder.Client.Net
                 case CommandKind.CancelDelivery:
                     return api.CancelDeliveryAsync(
                         new CancelDeliveryRequestDto(requestId, BuildingId, Slot, LineId == 0 ? (int?)null : LineId), cancellationToken);
+                case CommandKind.SetStockpile:
+                    return api.SetStockpileAsync(new SetStockpileRequestDto(requestId, BuildingId, Stockpile), cancellationToken);
                 case CommandKind.SetPaused:
                     return api.SetPausedAsync(new SetPausedRequestDto(requestId, BuildingId, Paused), cancellationToken);
                 case CommandKind.ClaimGoalReward:

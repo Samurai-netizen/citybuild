@@ -74,7 +74,11 @@ it stays through an upgrade.
 producers that can start and unpaused courier stations with couriers have none. For every other building the first match wins:
 `NoRecipe` (houses, warehouses, the science building) · `NoWorkers` (a frozen cycle) · `Paused` (an idle paused producer, a paused
 courier station; D23) · `NoWorkers` (idle producer, courier station without couriers) ·
-`MissingInput:item` · `StorageFull:item`, both about the building's **own store** (§16). The item is the first in recipe order (ordinal ids).
+`Stockpiling:item` · `MissingInput:item` · `StorageFull:item`, all about the building's **own store** (§16). The item is the first in recipe order (ordinal ids).
+
+A finished Trading Post starts in **Sell immediately** mode. In **Stockpile** mode (CR-0028), an ordinary sale starts only when
+the actual stock of every recipe input reaches its effective storage limit (planks in Era I). Each run checks this again after the
+previous run. A running sale keeps its worker and timer rules. Merchant order and caravan fulfilment use their own stock checks.
 
 ## 5. Research
 - One research slot in M0. Research happens at the **science building** (§16): `StartResearch` needs a completed one, pays the node's
@@ -142,6 +146,7 @@ once per advance and kept (§17).
 | SetRoute(station, slot, stops) | station exists (`BUILDING_NOT_FOUND`) and is a courier station (`INVALID_ARGUMENT`), slot 1..MaxWorkers of its level, 0 or 2..`maxRouteStops` stops, 1..`maxStopActions` actions per stop, no two consecutive stops (last and first included) at one building (`INVALID_ROUTE`), every stop's building exists (`BUILDING_NOT_FOUND`), every item known (`UNKNOWN_ITEM`) and not the currency (`INVALID_ARGUMENT`), every amount allowed (as StartTrip); with 1 or more stops: a built `routeBuilding` (`ROUTES_LOCKED`) and no delivery lines on the slot's courier (`COURIER_BUSY`), a walk for every leg, station to first stop to … to station (`NO_PATH`, M1-03) | replace the slot's route (0 stops clears it); the slot's courier, if any, returns its load and starts again from its station (§19) |
 | CancelDelivery(station, slot, line or all) | station exists (`BUILDING_NOT_FOUND`) and is a courier station (`INVALID_ARGUMENT`), the slot has a courier (`INVALID_ARGUMENT`), the line is one of its lines (`DELIVERY_NOT_FOUND`); "all" always applies | remove the line, or every line and the route; a courier whose running line or route went returns its load and starts again from its station (§19) |
 | SetPaused(building, paused) | exists (`BUILDING_NOT_FOUND`), a producer or courier station (`INVALID_ARGUMENT`), not Constructing or Queued (`BUILDING_BUSY`) | set the flag (the same value again changes nothing); a running cycle runs on; a station's couriers act as §19 says |
+| SetStockpile(building, stockpile) (CR-0028) | exists (`BUILDING_NOT_FOUND`), is the content's order building (`INVALID_ARGUMENT`), is finished (`BUILDING_BUSY`) | set its sale mode; no stock, workers or running cycle change |
 | ReenergizeCouriers | — | every courier's stamina is its station level's; resting couriers are at their station again, ready to leave (§19) |
 | ClaimGoalReward(goal) | a goal of the content's Chronicle (`UNKNOWN_GOAL`), completed (`GOAL_NOT_COMPLETED`: open, or of a chapter not opened yet), not claimed (`GOAL_ALREADY_CLAIMED`) (M1-04, §20) | the goal is claimed at the clock; its coins go into the purse (named as refunded currency, the ledger's `REWARD_GOAL`), its decoration, if any, into the owned decorations; nothing is paid |
 | FulfilOrder(building, slot, number) | the slot holds the order with that number (`ORDER_NOT_FOUND`), the building is a finished building of the content's order building, the Trading Post (`ORDER_BUILDING_MISSING`), not paused (`ORDER_BUILDING_PAUSED`), its store holds every good of the order (`ORDER_GOODS_SHORT`) (M1-05, §21) | the goods leave that store (spent), the price goes into the purse (named as refunded currency, the ledger's `ORDER_PAYMENT`; the goods are `ORDER_GOODS`), the slot is empty until the clock plus the open chapter's tier's refill wait, the Chronicle counts one order fulfilled |
@@ -307,7 +312,7 @@ The **graph rules** (M0-70) run only when every rule above passed, so they never
     decoration named exists (`UnknownReference`); a good is not the currency (`InvalidCurrencyUse`); merchant ids are unique, and so are a
     tier's merchants (`DuplicateId`); a reference price is ≥ 1 (`NotPositive`); a good is in one merchant's kind only and has a price, the
     mixer and the caravan's merchant have no goods, a tier's merchants have goods, a tier's amounts are exactly its merchants' goods, and
-    every level of the order building stores every good (`OrderMismatch`); 1–12 slots, `0 ≤ dayStartSecond < daySeconds`, a shape budget of
+    every level of the order building stores every good (`OrderMismatch`); 1–12 slots, `0 ≤ dayStartSecond < daySeconds`, a board small-order share of 0–1 000‰ (optional, defaults to 0), shape budget of
     1–1 000 000, at most 8 goods per merchant, tiers from chapter 1 in ascending order, kinds 1..the tier's merchants, amounts ≥ 1, markups
     1 000–100 000 ‰, at most 4 096 shapes per tier, a caravan factor of 1–1 000 and `decorationEvery` 0 or with decorations (`InvalidValue`);
     a refill wait ≥ 1 (`NotPositive`).
@@ -484,6 +489,11 @@ asked it stays empty for the tier's refill wait. A due caravan gets caravan numb
 5. **Card:** `j`'s mixed-radix digits: the price level `j mod S`, then each good's amount `min + digit` in item order (× the caravan's
    factor), capped at the largest finished order store's limit. `V` = Σ amount × price; `lo = ApplyPermille(V, min)`,
    `hi = ApplyPermille(V, max)`; price = `lo + FloorDiv(level × (hi − lo), S − 1)` (`lo` when `S` = 1).
+   When `smallOrderSharePermille` is set for the board, each shape splits into cards where all quantities fall in their lower third
+   (rounded up) and the other cards. Reserve the target share of `L` for the first region, capped at its size. Keep at least one place
+   for the second region when it exists, and use more of the first if the second cannot fill the remaining share. Permute inside each
+   disjoint region and expand the amount rank back to the original mixed-radix digits. The total shape share and price levels stay the
+   same. The caravan and a board with a zero setting use the original card permutation.
 6. A caravan whose number is a multiple of `decorationEvery` brings decoration `(n / decorationEvery − 1) mod count` of the list.
 Because `a` is coprime to the size, distinct numbers below `M` give distinct places, distinct places distinct cards (merchant, goods,
 amounts, price): **no card repeats within `M` consecutive orders** of one tier and unlock set (owner, M1-05; an amount the store cap

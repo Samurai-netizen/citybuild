@@ -128,6 +128,21 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>The name of the Order board button of a Trading Post (M1-05).</summary>
         public const string OrderBoardName = "inspector-order-board";
 
+        /// <summary>The Trading Post's sale-mode controls within its stock section.</summary>
+        private const string SaleModeName = "inspector-sale-mode";
+
+        /// <summary>The option that keeps ordinary sales running when inputs are available.</summary>
+        private const string SellImmediatelyName = "inspector-sell-immediately";
+
+        /// <summary>The option that waits for full input stock between sales.</summary>
+        private const string StockpileName = "inspector-stockpile";
+
+        /// <summary>The sale input's current stock and effective limit.</summary>
+        private const string SaleStockName = "inspector-sale-stock";
+
+        /// <summary>The player-facing explanation of Stockpile mode.</summary>
+        private const string SaleHelpName = "inspector-sale-help";
+
         /// <summary>The name of the Move button (M1-06).</summary>
         public const string MoveName = "inspector-move";
 
@@ -217,6 +232,9 @@ namespace CityBuilder.Client.Presentation.Inspector
 
         /// <summary>Raised when the player presses Pause or Resume: true to pause, false to resume (CR-0008 D23).</summary>
         public event Action<bool>? PauseRequested;
+
+        /// <summary>Raised when the player chooses a different ordinary sale mode.</summary>
+        public event Action<bool>? SaleModeRequested;
 
         /// <summary>Raised when the player presses Re-energize couriers (CR-0008-T2 part E).</summary>
         public event Action? ReenergizeRequested;
@@ -438,6 +456,21 @@ namespace CityBuilder.Client.Presentation.Inspector
             }
         }
 
+        /// <summary>Selects immediate sales when that would change the current confirmed mode.</summary>
+        private void PressSellImmediately() => PressSaleMode(false);
+
+        /// <summary>Selects stockpiling when that would change the current confirmed mode.</summary>
+        private void PressStockpile() => PressSaleMode(true);
+
+        /// <summary>Requests a changed mode when the inspector can send a command for the Trading Post.</summary>
+        private void PressSaleMode(bool stockpile)
+        {
+            if (_model != null && _model.CanSetSaleMode && _model.IsStockpiling != stockpile)
+            {
+                SaleModeRequested?.Invoke(stockpile);
+            }
+        }
+
         /// <summary>The player pressed Pause or Resume: what a finger on the button does, as a call. Does nothing unless the model allows it.</summary>
         public void PressPause()
         {
@@ -491,6 +524,8 @@ namespace CityBuilder.Client.Presentation.Inspector
             elements.EditRoutes.clicked += PressEditRoutes;
             elements.Reenergize.clicked += PressReenergize;
             elements.Pause.clicked += PressPause;
+            elements.SellImmediately.clicked += PressSellImmediately;
+            elements.Stockpile.clicked += PressStockpile;
             elements.StallFix.clicked += PressStallFix;
             elements.Close.clicked += PressClose;
             elements.Move.clicked += PressMove;
@@ -563,6 +598,11 @@ namespace CityBuilder.Client.Presentation.Inspector
             SetLine(e.PauseNote, model.PauseNote);
             e.SendTrip.style.display = model.HasSendTrip ? DisplayStyle.Flex : DisplayStyle.None;
             e.SendTrip.SetEnabled(model.CanSendTrip);
+            UiKit.SetShown(e.SaleMode, model.HasOrderBoard);
+            ApplySaleButton(e.SellImmediately, !model.IsStockpiling, model.CanSetSaleMode);
+            ApplySaleButton(e.Stockpile, model.IsStockpiling, model.CanSetSaleMode);
+            SetLine(e.SaleStock, model.SaleStockText);
+            SetLine(e.SaleHelp, model.SaleHelp);
             e.OrderBoard.style.display = model.HasOrderBoard ? DisplayStyle.Flex : DisplayStyle.None;
             e.Stepper.style.display = model.HasStepper ? DisplayStyle.Flex : DisplayStyle.None;
             e.WorkersBox.style.display = model.HasStepper ? DisplayStyle.Flex : DisplayStyle.None;
@@ -585,6 +625,14 @@ namespace CityBuilder.Client.Presentation.Inspector
             {
                 Opened?.Invoke();
             }
+        }
+
+        /// <summary>Highlights the confirmed sale mode and displays whether a new selection can be sent.</summary>
+        private static void ApplySaleButton(Button button, bool selected, bool enabled)
+        {
+            button.EnableInClassList("btn--primary", selected);
+            button.EnableInClassList("btn--secondary", !selected);
+            button.SetEnabled(enabled);
         }
 
         /// <summary>
@@ -673,6 +721,15 @@ namespace CityBuilder.Client.Presentation.Inspector
             /// <summary>The buttons.</summary>
             public Button Minus = null!, Plus = null!, Upgrade = null!, SendTrip = null!, OrderBoard = null!, EditRoutes = null!, Reenergize = null!, Pause = null!, StallFix = null!, Close = null!, Move = null!, Demolish = null!;
 
+            /// <summary>The sale mode controls, visible only for a finished Trading Post.</summary>
+            public VisualElement SaleMode = null!;
+
+            /// <summary>The two ordinary sale modes.</summary>
+            public Button SellImmediately = null!, Stockpile = null!;
+
+            /// <summary>Capacity progress and help for the sale modes.</summary>
+            public Label SaleStock = null!, SaleHelp = null!;
+
             /// <summary>Finds every element in <paramref name="root"/>; null when one is missing.</summary>
             public static Elements? Find(VisualElement root)
             {
@@ -713,6 +770,11 @@ namespace CityBuilder.Client.Presentation.Inspector
                     Upgrade = root.Q<Button>(UpgradeName),
                     SendTrip = root.Q<Button>(SendTripName),
                     OrderBoard = root.Q<Button>(OrderBoardName),
+                    SaleMode = root.Q<VisualElement>(SaleModeName),
+                    SellImmediately = root.Q<Button>(SellImmediatelyName),
+                    Stockpile = root.Q<Button>(StockpileName),
+                    SaleStock = root.Q<Label>(SaleStockName),
+                    SaleHelp = root.Q<Label>(SaleHelpName),
                     EditRoutes = root.Q<Button>(EditRoutesName),
                     Reenergize = root.Q<Button>(ReenergizeName),
                     Pause = root.Q<Button>(PauseName),
@@ -729,6 +791,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                     && found.Needs != null && found.Trips != null && found.Couriers != null && found.Workers != null && found.Preview != null && found.StepperNote != null
                     && found.UpgradeTitle != null && found.UpgradeCost != null && found.UpgradeTime != null && found.UpgradeGain != null
                     && found.UpgradeNote != null && found.Minus != null && found.Plus != null && found.Upgrade != null
+                    && found.SaleMode != null && found.SellImmediately != null && found.Stockpile != null && found.SaleStock != null && found.SaleHelp != null
                     && found.SendTrip != null && found.OrderBoard != null && found.EditRoutes != null && found.Reenergize != null && found.Pause != null && found.PauseNote != null && found.Close != null
                     && found.Move != null && found.Demolish != null
                     && found.Work != null && found.Stock != null && found.CourierColumn != null && found.Queues != null && found.RoutesNote != null && found.WorkersBox != null && found.Scroll != null

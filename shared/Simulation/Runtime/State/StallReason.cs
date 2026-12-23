@@ -23,14 +23,14 @@ namespace CityBuilder.Simulation.State
         /// <summary>The reason.</summary>
         public StallKind Kind { get; }
 
-        /// <summary>The missing input or the full output for <see cref="StallKind.MissingInput"/> and <see cref="StallKind.StorageFull"/>; otherwise the empty id.</summary>
+        /// <summary>The input or output for <see cref="StallKind.MissingInput"/>, <see cref="StallKind.Stockpiling"/> or <see cref="StallKind.StorageFull"/>; otherwise the empty id.</summary>
         public ItemId Item { get; }
 
         /// <summary>
         /// Derives a building's stall reason. A courier station has <see cref="StallKind.Paused"/> when paused, else <see cref="StallKind.NoWorkers"/>
         /// without couriers and none with them. Otherwise the first match wins: <see cref="StallKind.NoRecipe"/> (houses, warehouses, the science
         /// building), <see cref="StallKind.NoWorkers"/> for a frozen cycle, none for a running one, <see cref="StallKind.Paused"/>,
-        /// <see cref="StallKind.NoWorkers"/>, <see cref="StallKind.MissingInput"/>, <see cref="StallKind.StorageFull"/>; the item is the first one
+        /// <see cref="StallKind.NoWorkers"/>, <see cref="StallKind.Stockpiling"/>, <see cref="StallKind.MissingInput"/>, <see cref="StallKind.StorageFull"/>; the item is the first one
         /// in recipe (ordinal item) order (<c>04</c> section 4).
         /// </summary>
         /// <param name="city">The city the building is in.</param>
@@ -95,6 +95,11 @@ namespace CityBuilder.Simulation.State
                 return new StallReason(StallKind.NoWorkers, default);
             }
 
+            if (CityQueries.TryFindStockpilingInput(city, content, building, recipe, out ItemId stockpiling))
+            {
+                return new StallReason(StallKind.Stockpiling, stockpiling);
+            }
+
             if (CityQueries.TryFindMissingInput(building, recipe, out ItemId missing))
             {
                 return new StallReason(StallKind.MissingInput, missing);
@@ -103,7 +108,7 @@ namespace CityBuilder.Simulation.State
             return CityQueries.TryFindFullOutput(city, content, building, recipe, out ItemId full) ? new StallReason(StallKind.StorageFull, full) : null;
         }
 
-        /// <summary>The text of the API (<c>05</c>): <c>NoRecipe</c>, <c>NoWorkers</c>, <c>Paused</c>, <c>MissingInput:logs</c> or <c>StorageFull:planks</c>.</summary>
+        /// <summary>The text of the API (<c>05</c>): <c>NoRecipe</c>, <c>NoWorkers</c>, <c>Paused</c>, <c>MissingInput:logs</c>, <c>StorageFull:planks</c> or <c>Stockpiling:planks</c>.</summary>
         /// <returns>The kind, followed by a colon and the item when there is one.</returns>
         public override string ToString() => Item == default ? Kind.ToString() : Kind.ToString() + ":" + Item.Value;
     }

@@ -402,7 +402,8 @@ namespace CityBuilder.Client.Net
                 ToQuantities(building.Store),
                 ToQuantities(building.Needs),
                 building.Paused,
-                building.QueuePlace ?? 0);
+                building.QueuePlace ?? 0,
+                stockpile: building.Stockpile ?? false);
         }
 
         /// <summary>The engine's phase of an answer's phase.</summary>

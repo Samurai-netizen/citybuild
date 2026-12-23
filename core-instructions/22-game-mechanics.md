@@ -122,10 +122,13 @@ delivered goods do not (G39). Full rules: `25`.
 The Trading Post sells goods to NPC merchants for coins, using a fixed recipe and workers. Its goods are delivered to its store, and its
 coins go straight to the purse. It is the **only recurring coin source** (G7; Chronicle rewards are one-time). Its rates set a price floor
 for the player market.
+- **Ordinary sales (CR-0028):** a finished Trading Post starts in **Sell immediately** mode. In **Stockpile** mode it starts an ordinary
+  sale when the plank stock reaches its effective storage limit and checks the limit before each sale. Either mode allows manual
+  merchant fulfilment under the same order rules.
 - **Merchant orders (M1):** the Trading Post has an **order board** with three slots. An order names a merchant, one to six goods (one to three kinds) the city
   can already make, and a price above the plain recipe. The player fulfils it from the Trading Post's store (no workers needed) or
   dismisses it; an empty slot refills after a wait. Orders come from content tables through a seeded integer function of the city and the
-  order's number, so the server and every replay agree (`02` rule 6).
+  order's number, so the server and every replay agree (`02` rule 6). Smaller quantities are more common on the board (CR-0028).
 - **The caravan:** once a day a caravan brings one bigger order with a better reward. It stays until the next one arrives; a skipped
   caravan costs nothing (`21` → Tone).
 

@@ -84,7 +84,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Inspector
             return new Building(
                 building.Id, building.TypeId, building.X, building.Y, building.Level, building.AssignedWorkers, building.Phase, building.PhaseStartedAt,
                 building.PhaseEndsAt, building.TargetLevel, building.CycleLabor, building.LaborRemaining, building.SegmentStartedAt, store, building.Needs,
-                queuedOrder: building.QueuedOrder);
+                queuedOrder: building.QueuedOrder, stockpile: building.Stockpile);
         }
 
         /// <summary>An idle building of <paramref name="typeId"/> with id 1 at <paramref name="level"/> with <paramref name="workers"/> workers.</summary>
@@ -98,6 +98,30 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Inspector
 
         /// <summary>A cottage with id 2 on another tile: its four workers are the city's.</summary>
         private static Building Cottage() => HudTestData.House(2, 1);
+
+        /// <summary>The post shows the saved stockpiling choice, input progress, and a note telling the player when sales start.</summary>
+        [Test]
+        public void TradingPost_Stockpile_ShowsTheModeAndPlankCapacity()
+        {
+            var post = new Building(1, new BuildingTypeId("trading_post"), 0, 0, 1, 1, BuildingPhase.Idle,
+                0, null, 0, 0, 0, 0, stockpile: true);
+            BuildingInspectorModel model = Model(new[] { post, Cottage() }, planks: 17);
+
+            Assert.That((model.IsStockpiling, model.CanSetSaleMode), Is.EqualTo((true, true)));
+            Assert.That(model.SaleStockText, Does.Contain("17 / 40"));
+            Assert.That(model.SaleHelp, Does.Contain("before each sale"));
+        }
+
+        /// <summary>A sale-mode update stays unavailable until its snapshot arrives, and the post shows its confirmed mode.</summary>
+        [Test]
+        public void TradingPost_ModePending_KeepsSavedSelectionAndDisablesTheChoice()
+        {
+            BuildingInspectorModel model = Model(new[] { Idle("trading_post", 1), Cottage() },
+                pending: new InspectorPending(null, false, saleModePending: true));
+
+            Assert.That((model.IsStockpiling, model.CanSetSaleMode), Is.EqualTo((false, false)));
+            Assert.That(model.SaleHelp, Does.Contain("Updating"));
+        }
 
         /// <summary>A running sawmill says its name, level, status, time to the next batch, recipe and rates at its three workers.</summary>
         [Test]

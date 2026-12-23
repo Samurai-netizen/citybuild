@@ -65,6 +65,10 @@ or returns the first failure and changes nothing; the caller then runs a zero-le
 cycle's progress (the labor model, [ADR-0008](../adr/ADR-0008-labor-model.md)). The public constructors restore a city or a building with every
 field (database, tests) and reject values that can't form one. Decisions: build log `docs/build-log/2026/2026-10-14-07-M0-08.md`, decisions 2–16.
 
+`CityRules.SetStockpile` sets the sale mode of a finished Trading Post. The settlement and production display share the same
+effective stock check for each sale cycle. Manual merchant fulfilment uses the held card and available stock. The board generator
+can favor lower-third quantities in each card shape while preserving its distinct cards and leaving caravan generation unchanged.
+
 ## Settlement: `Simulator.Advance`
 ```mermaid
 flowchart LR
@@ -389,4 +393,4 @@ too, but guards the Unity client's asmdefs and manifest, not the engine (see `do
 
 One-off couriers return excess cargo to its source, wait if full and walk home after their lines. A resident remains available after building a station. Path timing uses level-one road speed for completed buildings in Era I.
 
-Last updated: CR-0024-T1
+Last updated: CR-0028-T1

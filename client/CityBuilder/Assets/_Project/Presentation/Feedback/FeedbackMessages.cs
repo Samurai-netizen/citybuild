@@ -77,6 +77,8 @@ namespace CityBuilder.Client.Presentation.Feedback
                     return Loc.Get("success.reenergize_couriers");
                 case CommandKind.CancelDelivery:
                     return Loc.Get("success.cancel_delivery");
+                case CommandKind.SetStockpile:
+                    return Loc.Get("success.set_stockpile");
                 case CommandKind.SetPaused:
                     return Loc.Get("success.set_paused");
                 case CommandKind.ClaimGoalReward:

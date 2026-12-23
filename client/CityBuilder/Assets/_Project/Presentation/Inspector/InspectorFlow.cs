@@ -137,6 +137,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             _inspector.UpgradeRequested += OnUpgrade;
             _inspector.ReenergizeRequested += OnReenergize;
             _inspector.PauseRequested += OnPause;
+            _inspector.SaleModeRequested += OnSaleMode;
             _inspector.CancelLineRequested += OnCancelLine;
             _inspector.CancelAllRequested += OnCancelAll;
             _inspector.CloseRequested += OnClose;
@@ -220,6 +221,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                 _inspector.UpgradeRequested -= OnUpgrade;
                 _inspector.ReenergizeRequested -= OnReenergize;
                 _inspector.PauseRequested -= OnPause;
+                _inspector.SaleModeRequested -= OnSaleMode;
                 _inspector.CancelLineRequested -= OnCancelLine;
                 _inspector.CancelAllRequested -= OnCancelAll;
                 _inspector.CloseRequested -= OnClose;
@@ -357,6 +359,16 @@ namespace CityBuilder.Client.Presentation.Inspector
             if (model != null && _availability.IsAllowed)
             {
                 Send(CommandIntent.SetPaused(model.BuildingId, paused));
+            }
+        }
+
+        /// <summary>Sends the chosen sale mode for the Trading Post shown by the inspector.</summary>
+        private void OnSaleMode(bool stockpile)
+        {
+            BuildingInspectorModel? model = _inspector.Model;
+            if (model != null && _availability.IsAllowed)
+            {
+                Send(CommandIntent.SetStockpile(model.BuildingId, stockpile));
             }
         }
 
