@@ -27,6 +27,12 @@ The repository on GitHub is the single place where all work and all context live
 - **The owner merges** with "Squash and merge"; GitHub deletes the branch automatically. The AI never merges.
   The build log keeps the step-by-step history that squashing removes from `main`.
 
+## Post-merge cleanup
+
+After each owner-merged task, update the owner’s primary local checkout. Fetch and prune `origin`, switch the primary checkout to `main` and fast-forward it to `origin/main`. Preserve the owner’s working files. If Git would overwrite them or `main` cannot fast-forward, report the blocker.
+
+Delete the finished local task branch once the merge is confirmed and the branch has no work beyond the merged PR. For a squash merge, verify that the local branch tip matches the merged PR’s recorded head and that the squash commit is in `origin/main`. Keep open PR branches, branches with local-only work and branches checked out in other worktrees.
+
 ## Git hooks (any tool, local)
 Run `bash scripts/dev/setup-hooks.sh` once per clone. It sets `core.hooksPath=.githooks`.
 - `pre-commit`: blocks commits on `main` (the owner can override with `ALLOW_MAIN_COMMIT=1`, local only: such a commit can't be pushed, see GitHub settings)
