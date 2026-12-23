@@ -5,7 +5,9 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IDLE
+- **State:** IN PROGRESS
+- **Task:** CR-0030-T1 layout follow-up, branch `task/CR-0030-T1-loading-upper-left`.
+- **Part A, next:** Align the control stack to the upper-left safe area and verify the 20:9 layout.
 - **Review pending:** CR-0030-T1 (PR #150) loading and reconnect screen, including phone cutout and reconnect smoke. CR-0029-T1 HUD phone layout (PR #148) and Pixel 5 checks for PR #142 and PR #146 remain pending.
 - **Last completed:** CR-0030-T1 — shared loading and reconnect screen · `docs/build-log/2026/2026-12-23-07-CR-0030-T1.md`.
 - **Previous task:** CR-0029-T1 — HUD and Chronicle layout (PR #148).
