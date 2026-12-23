@@ -23,7 +23,7 @@ Show a progress bar during startup, driven by completion of authentication, cont
 - [ ] Starting offline or losing connection while playing shows the same illustration, title and version with `Reconnect` in English and `Переподключиться` in Russian. The overlay blocks interaction with the town while displayed.
 - [ ] Pressing Reconnect starts one attempt. Repeated taps during that attempt have no effect. The progress bar and localized reconnecting status appear during the attempt. On failure, the action is available again.
 - [ ] The overlay dismisses once startup or an in-session retry succeeds and the town is ready. Existing automatic recovery still works, and an incompatible app version still shows its update action.
-- [ ] The overlay cancels any in-progress town input and blocks new gameplay input. Recovery requires a successful server sync. Only the server can apply city changes, and in-flight command retries retain their existing request identifiers.
+- [ ] Device-reported network loss shows the overlay before the next scheduled poll. The overlay cancels active town gestures and the sender refuses new commands before queuing them while disconnected. Recovery requires a successful server sync. Only the server can apply city changes, and in-flight command retries retain their existing request identifiers.
 - [ ] Device checks cover both supported landscape rotations and a portrait layout preview, including crop, contrast, safe-area placement and touch target size.
 
 ## Out of scope

@@ -438,7 +438,8 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                     _sync = new ContentSync(new ContentService(_api!), outcome.Content!.ContentVersion);
                     _sync.ContentReplacing += TearDownContentParts;
                     _sync.ContentReplaced += BuildContentParts;
-                    _commandSender = new CommandSender(_api!, _cityStore, CommandPolicy.Default, _sync);
+                    _commandSender = new CommandSender(
+                        _api!, _cityStore, CommandPolicy.Default, _sync, () => _monitor?.State == ConnectionState.Connected);
                     CreateFeedback();
                     BuildContentParts(outcome.Content!, outcome.TimeScale);
                     var pollScheduler = new PollScheduler(

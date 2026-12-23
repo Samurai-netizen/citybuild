@@ -26,6 +26,13 @@ namespace CityBuilder.Client.Net
     /// </summary>
     public sealed class CommandSender
     {
+        /// <summary>The refusal returned before an offline intent is queued or given a request id.</summary>
+        private static readonly ApiError ReconnectRequired = new ApiError(
+            ApiErrorCodes.ClientNetworkError, 0, "Reconnect before starting a command.", null, null, null);
+
+        /// <summary>Whether this client is accepting new gameplay intents.</summary>
+        private readonly Func<bool>? _canStartCommand;
+
         /// <summary>Sends the requests.</summary>
         private readonly ApiClient _api;
 
@@ -70,6 +77,7 @@ namespace CityBuilder.Client.Net
         public CommandSender(ApiClient api, ClientCityStore store, CommandPolicy policy, ContentSync? contentSync = null, Func<bool>? canStartCommand = null)
             : this(api, store, policy, Task.Delay, Guid.NewGuid, contentSync)
         {
+            _canStartCommand = canStartCommand;
         }
 
         /// <summary>Creates a sender on the given clock and request id source.</summary>
@@ -121,6 +129,11 @@ namespace CityBuilder.Client.Net
             }
 
             cancellationToken.ThrowIfCancellationRequested();
+
+            if (_canStartCommand?.Invoke() == false)
+            {
+                return Task.FromResult(new CommandOutcome(intent, ReconnectRequired));
+            }
 
             if (intent.Kind == CommandKind.AssignWorkers)
             {
