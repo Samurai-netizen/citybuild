@@ -31,6 +31,7 @@ namespace CityBuilder.Api.Contracts;
 /// waiting while the building keeps working) or <see langword="null"/> (CR-0008).</param>
 /// <param name="Paused">Whether the player paused it, JSON <c>paused</c> (CR-0008 D23): a paused producer starts no new cycle, a paused courier
 /// station's couriers go home and wait; always <see langword="false"/> for other buildings and while constructing.</param>
+/// <param name="Stockpile">Whether the Trading Post waits for full input stock before each ordinary sale.</param>
 /// <param name="QueuePlace">The place of the building's queued order in the builder queue, JSON <c>queuePlace</c> (CR-0013): 1 starts next;
 /// a queued construction or a queued upgrade (the building keeps working); <see langword="null"/> without one.</param>
 public sealed record SnapshotBuilding(
@@ -54,4 +55,5 @@ public sealed record SnapshotBuilding(
     IReadOnlyDictionary<string, long> Needs,
     string? Project,
     bool Paused,
+    bool Stockpile,
     int? QueuePlace);

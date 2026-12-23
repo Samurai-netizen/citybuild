@@ -10,6 +10,7 @@ namespace CityBuilder.Api.Contracts;
 /// <param name="DaySeconds">The caravan's day in seconds, JSON <c>daySeconds</c>.</param>
 /// <param name="DayStartSecond">The second of the UTC day a caravan arrives, JSON <c>dayStartSecond</c>.</param>
 /// <param name="ShapeBudget">The generator's shape budget, JSON <c>shapeBudget</c>.</param>
+/// <param name="SmallOrderSharePermille">The board's target share of all-small cards, in permille.</param>
 /// <param name="Prices">The reference prices, JSON <c>prices</c>: item id to coins, by item id.</param>
 /// <param name="Merchants">The merchants, JSON <c>merchants</c>, in the content's order.</param>
 /// <param name="Mixer">The merchant of orders that mix kinds, JSON <c>mixer</c>.</param>
@@ -21,6 +22,7 @@ public sealed record ContentOrders(
     long DaySeconds,
     long DayStartSecond,
     long ShapeBudget,
+    int SmallOrderSharePermille,
     IReadOnlyDictionary<string, long> Prices,
     IReadOnlyList<ContentMerchant> Merchants,
     string Mixer,

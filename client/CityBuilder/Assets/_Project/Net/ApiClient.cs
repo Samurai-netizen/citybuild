@@ -206,6 +206,10 @@ namespace CityBuilder.Client.Net
             return SendAsync<CitySnapshotDto>("POST", "/commands/cancel-delivery", request, true, cancellationToken);
         }
 
+        /// <summary>Sends the Trading Post's ordinary sale mode using <c>POST /commands/set-stockpile</c>.</summary>
+        public Task<ApiResult<CitySnapshotDto>> SetStockpileAsync(SetStockpileRequestDto request, CancellationToken cancellationToken) =>
+            SendAsync<CitySnapshotDto>("POST", "/commands/set-stockpile", request, true, cancellationToken);
+
         /// <summary><c>POST /commands/set-paused</c> (CR-0008 amendment 2).</summary>
         public Task<ApiResult<CitySnapshotDto>> SetPausedAsync(SetPausedRequestDto request, CancellationToken cancellationToken)
         {

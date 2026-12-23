@@ -45,7 +45,7 @@ public sealed class ContentContractTests(ApiFactory factory) : IClassFixture<Api
         JsonNode orders = content["orders"]!;
         JsonShape.AssertObject(
             orders,
-            "building:string slots:int daySeconds:int dayStartSecond:int shapeBudget:int prices:object merchants:array mixer:string tiers:array caravan:object",
+            "building:string slots:int daySeconds:int dayStartSecond:int shapeBudget:int smallOrderSharePermille:int prices:object merchants:array mixer:string tiers:array caravan:object",
             "$.orders");
         AssertEach(orders["merchants"], "id:string name:string items:array", "$.orders.merchants");
         AssertEach(

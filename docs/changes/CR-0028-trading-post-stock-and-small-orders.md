@@ -18,12 +18,12 @@ Ordinary sales consume planks from the same Trading Post stock used to fulfil me
 
 ## Acceptance criteria
 
-- [ ] A new or migrated Trading Post starts in Sell immediately mode. Changing the mode of one post persists through a reload and an upgrade without changing another post's mode.
-- [ ] In Stockpile mode, any delivery below the effective plank limit leaves the ordinary recipe idle. A delivery that reaches that limit allows one cycle when workers are available and the post is unpaused. Each later cycle waits whenever stock is below the limit. The result is the same whether that period is settled at once or in steps.
-- [ ] Manual fulfilment can spend stock below the limit and pay once. Mode changes preserve deliveries and any cycle already in progress. Economy ledger totals reconcile.
-- [ ] The Trading Post inspector shows the selected mode and the stock-to-limit progress in Stockpile mode. Russian and English help explain that the ordinary sale needs full plank stock before each cycle. Switching back to Sell immediately restores ordinary sale eligibility as soon as the usual requirements are met.
-- [ ] For every board tier, the share of requested quantities in the lower third of that item's range is higher than the current generator's in a paired deterministic sample, and the median total units requested per card is lower. Higher quantities still appear. The same seed and order number replay the same card, and coverage retains the existing no-repeat guarantees and their documented storage-cap exception.
-- [ ] Existing cards keep their terms. New board cards only ask for unlocked goods, prices stay in the tier's markup band for the actual quantities, and the caravan keeps its current card and schedule rules.
+- [x] A new or migrated Trading Post starts in Sell immediately mode. Changing the mode of one post persists through a reload and an upgrade without changing another post's mode.
+- [x] In Stockpile mode, any delivery below the effective plank limit leaves the ordinary recipe idle. A delivery that reaches that limit allows one cycle when workers are available and the post is unpaused. Each later cycle waits whenever stock is below the limit. The result is the same whether that period is settled at once or in steps.
+- [x] Manual fulfilment can spend stock below the limit and pay once. Mode changes preserve deliveries and any cycle already in progress. Economy ledger totals reconcile.
+- [x] The Trading Post inspector shows the selected mode and the stock-to-limit progress in Stockpile mode. Russian and English help explain that the ordinary sale needs full plank stock before each cycle. Switching back to Sell immediately restores ordinary sale eligibility as soon as the usual requirements are met.
+- [x] For every board tier, the share of requested quantities in the lower third of that item's range is higher than the current generator's in a paired deterministic sample, and the median total units requested per card is lower. Higher quantities still appear. The same seed and order number replay the same card, and coverage retains the existing no-repeat guarantees and their documented storage-cap exception.
+- [x] Existing cards keep their terms. New board cards only ask for unlocked goods, prices stay in the tier's markup band for the actual quantities, and the caravan keeps its current card and schedule rules.
 
 ## Out of scope
 
@@ -53,7 +53,7 @@ Ordinary sales consume planks from the same Trading Post stock used to fulfil me
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0028-T1 | Trading Post stock and smaller merchant orders | O | In progress |
+| CR-0028-T1 | Trading Post stock and smaller merchant orders | O | In review |
 
 Read first: `04` §4, §6, §8, §16 and §21; `29` → Merchant orders and the caravan; `05` and `07` → command pipeline; `06` → buildings; `09` → building inspector; `08` and `19` → affected tests and change recipes.
 

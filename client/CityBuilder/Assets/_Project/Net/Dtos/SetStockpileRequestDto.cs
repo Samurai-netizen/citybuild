@@ -13,6 +13,9 @@ namespace CityBuilder.Client.Net
         [JsonConstructor]
         public SetStockpileRequestDto(Guid requestId, int buildingId, bool stockpile)
         {
+            RequestId = requestId;
+            BuildingId = buildingId;
+            Stockpile = stockpile;
         }
 
         /// <summary>The command id, reused on retries.</summary>

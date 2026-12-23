@@ -229,4 +229,6 @@ Research opens from the HUD. The lower-left tools are compact, the ground and pr
 
 The courier walk animation uses the pathfinder’s step weights, including completed buildings and isolated roads. If a newer map has lost the path, the walker stands at the trip leg’s origin until the next leg.
 
-Last updated: CR-0024-T1
+The Trading Post inspector switches between immediate sales and stockpiling beside the goods store. It shows the confirmed mode, the plank capacity while stockpiling, and a localized explanation of when ordinary sales resume.
+
+Last updated: CR-0028-T1

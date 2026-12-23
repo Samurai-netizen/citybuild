@@ -61,6 +61,22 @@ public sealed class TradingPostStockpileTests
         Assert.Equal(BuildingPhase.Producing, city.Buildings[0].Phase);
     }
 
+    /// <summary>Finishing an upgrade preserves mode and uses the new effective limit of that Trading Post.</summary>
+    [Fact]
+    public void Advance_UpgradeFinishes_KeepsStockpileModeOnThatPost()
+    {
+        var upgrading = new Building(1, new BuildingTypeId("trading_post"), 0, 0, 1, 1,
+            BuildingPhase.Upgrading, 1000, 1010, 2, 0, 0, 0, Pairs([("planks", 40)]));
+        CityState city = City(buildings: [upgrading, Idle(2, "trading_post", 5, 0, workers: 1, store: [("planks", 2)])]);
+        Assert.True(CityRules.SetStockpile(city, _content, 1, true).IsOk);
+
+        Simulator.Advance(city, _content, 10);
+
+        Assert.Equal((2, true, BuildingPhase.Idle), (upgrading.Level, upgrading.Stockpile, upgrading.Phase));
+        Assert.False(city.Buildings[1].Stockpile);
+        Assert.Equal(BuildingPhase.Producing, city.Buildings[1].Phase);
+    }
+
     /// <summary>The command applies only to a finished order building in the acting city.</summary>
     [Theory]
     [InlineData(0, MutationErrorCode.BuildingNotFound)]

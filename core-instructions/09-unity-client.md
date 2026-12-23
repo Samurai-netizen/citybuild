@@ -198,6 +198,10 @@ cards are compared with that Trading Post. A short good has **Send**, which open
 ready to confirm. The board shows the server's orders as sent; the client never generates one. While a caravan is in town its two wagons
 (AR-M1-05) stand beside the Trading Post. One more member of the menu group. The register pairs each merchant with price or refill time. The badge counts ready orders. A note of a command on its way is grey, a warning red.
 
+The Trading Post inspector places the **Sell immediately** and **Stockpile** choices beside its stock (CR-0028). It shows the
+server-confirmed mode, disables the choices while a change is pending, and explains that every ordinary sale in Stockpile mode
+needs full plank stock. The input stock is shown against the effective capacity. The order board still offers manual fulfilment.
+
 ## Town management (M1-06)
 A finished building's inspector has **Move** and **Demolish** (off while it is busy or the city is out of reach). Move closes the inspector
 and starts the placement bar in move mode: the allowed tiles from the engine's rules, the cost line **Free**, **Move here**. Demolish opens

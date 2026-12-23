@@ -9,7 +9,7 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | Table | Columns | Primary key | References |
 |---|---|---|---|
 | `cities` | 29 | `id` | `players` |
-| `city_buildings` | 16 | `city_id`, `building_id` | `cities` |
+| `city_buildings` | 17 | `city_id`, `building_id` | `cities` |
 | `city_chronicle_counters` | 4 | `city_id`, `item_id` | `cities` |
 | `city_courier_loads` | 6 | `city_id`, `station_id`, `slot`, `item_id`, `from_building_id` | `city_couriers` |
 | `city_couriers` | 10 | `city_id`, `station_id`, `slot` | `city_buildings` |
@@ -100,6 +100,7 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | `phase_started_at` | `bigint` | yes | — |
 | `queued_order` | `integer` | yes | — |
 | `segment_started_at` | `bigint` | yes | — |
+| `stockpile` | `boolean` | no | `False` |
 | `target_level` | `smallint` | yes | — |
 | `type_id` | `text` | no | — |
 | `x` | `smallint` | no | — |
@@ -115,6 +116,7 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | `ck_city_buildings_level` | check | `level >= 1` |
 | `ck_city_buildings_paused` | check | `NOT paused OR phase NOT IN ('Constructing', 'Queued')` |
 | `ck_city_buildings_queued_order` | check | `queued_order IS NULL OR queued_order >= 1` |
+| `ck_city_buildings_stockpile` | check | `NOT stockpile OR phase NOT IN ('Constructing', 'Queued')` |
 | `ck_city_buildings_x` | check | `x >= 0` |
 | `ck_city_buildings_y` | check | `y >= 0` |
 
@@ -542,3 +544,4 @@ In the order they apply (`server/src/CityBuilder.Infrastructure/Persistence/Migr
 | 18 | `20261220222242_AddRecoveryAndDeletion` |
 | 19 | `20261221002051_AddClientErrorReports` |
 | 20 | `20261222185336_CourierWalkOrigin` |
+| 21 | `20261223022750_AddTradingPostStockpile` |

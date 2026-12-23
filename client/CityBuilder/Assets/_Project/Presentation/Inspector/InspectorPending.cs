@@ -23,6 +23,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             Workers = workers;
             Upgrade = upgrade;
             Pause = pause;
+            SaleModePending = saleModePending;
         }
 
         /// <summary>The worker target on its way, or null when none is.</summary>
@@ -33,6 +34,9 @@ namespace CityBuilder.Client.Presentation.Inspector
 
         /// <summary>The pause (true) or resume (false) of the building on its way, the newest one; null when none is.</summary>
         public bool? Pause { get; }
+
+        /// <summary>Whether this Trading Post has a sale mode request on its way.</summary>
+        public bool SaleModePending { get; }
 
         /// <summary>
         /// Reads the pending state of one building from the sender's list. A worker target on its way is listed before the one waiting after
@@ -51,6 +55,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             int? workers = null;
             bool upgrade = false;
             bool? pause = null;
+            bool saleModePending = false;
             for (int index = 0; index < pending.Count; index++)
             {
                 CommandIntent intent = pending[index].Intent;
@@ -71,9 +76,13 @@ namespace CityBuilder.Client.Presentation.Inspector
                 {
                     pause = intent.Paused;
                 }
+                else if (intent.Kind == CommandKind.SetStockpile)
+                {
+                    saleModePending = true;
+                }
             }
 
-            return new InspectorPending(workers, upgrade, pause);
+            return new InspectorPending(workers, upgrade, pause, saleModePending);
         }
     }
 }

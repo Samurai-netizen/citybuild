@@ -5,6 +5,8 @@ using CityBuilder.IntegrationTests.Contracts;
 using CityBuilder.IntegrationTests.Postgres;
 using CityBuilder.Simulation.State;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using static CityBuilder.IntegrationTests.Commands.DatabaseCommands;
 using static CityBuilder.IntegrationTests.Commands.HandBuiltCities;
 using static CityBuilder.IntegrationTests.Concurrency.SoundCity;
@@ -206,6 +208,23 @@ public sealed class FulfilOrderDatabaseTests(PostgresServer server) : PostgresTe
         Assert.Equal(HttpStatusCode.OK, (await FulfilAsync(player, Guid.CreateVersion7(), "0", 4)).Status);
         Assert.True((await LoadAsync(Factory, player)).State.Buildings[0].Stockpile);
         await AssertSoundAsync(Factory, Database, player, city);
+    }
+
+    /// <summary>A Trading Post and a held card survive the migration from the preceding schema in an isolated test database.</summary>
+    [Fact]
+    public async Task SetStockpile_PreviousSchema_GivesExistingPostImmediateSalesAndKeepsItsCard()
+    {
+        (Guid player, Guid _) = await StoreOrderCityAsync(Factory, Database);
+        await using CityBuilderDbContext db = Database.CreateContext();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        IMigrator migrator = db.GetService<IMigrator>();
+        await migrator.MigrateAsync("20261222185336_CourierWalkOrigin", cancellationToken);
+        await migrator.MigrateAsync(cancellationToken: cancellationToken);
+
+        CityState state = (await LoadAsync(Factory, player)).State;
+        Assert.False(state.Buildings[0].Stockpile);
+        Assert.Equal(4L, state.Orders.Slots[0].Order!.Number);
+        Assert.Equal(20L, state.Buildings[0].Store.Single(good => good.Key.Value == "planks").Value);
     }
 
     /// <summary>Fulfils an order from the Trading Post (or another building) with the request id.</summary>

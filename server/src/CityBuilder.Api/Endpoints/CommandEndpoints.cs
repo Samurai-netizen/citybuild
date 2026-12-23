@@ -13,6 +13,7 @@ using CityBuilder.Application.Commands.ReenergizeCouriers;
 using CityBuilder.Application.Commands.Roads;
 using CityBuilder.Application.Commands.SetPaused;
 using CityBuilder.Application.Commands.SetRoute;
+using CityBuilder.Application.Commands.SetStockpile;
 using CityBuilder.Application.Commands.StartResearch;
 using CityBuilder.Application.Commands.StartTrip;
 using CityBuilder.Application.Commands.UpgradeBuilding;
@@ -53,6 +54,7 @@ public static partial class CommandEndpoints
         commands.MapPost("/reenergize-couriers", ReenergizeCouriersAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/cancel-delivery", CancelDeliveryAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/set-paused", SetPausedAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
+        commands.MapPost("/set-stockpile", SetStockpileAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/claim-goal-reward", ClaimGoalRewardAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/fulfil-order", FulfilOrderAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/dismiss-order", DismissOrderAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
@@ -394,6 +396,33 @@ public static partial class CommandEndpoints
         }
 
         var command = new SetPausedCommand(request.RequestId, request.BuildingId, request.Paused);
+        return await ExecuteAsync(command, player, pipeline, content, json, loggers, cancellationToken);
+    }
+
+    /// <summary>Sets the stockpile mode of a finished Trading Post through the city command pipeline (CR-0028).</summary>
+    /// <param name="request">The body, or <see langword="null"/> when there is none.</param>
+    /// <param name="player">The acting player, from the access token.</param>
+    /// <param name="pipeline">Runs the command.</param>
+    /// <param name="content">The server's content, for the snapshot.</param>
+    /// <param name="json">The HTTP JSON settings, so the snapshot reads as <c>GET /city</c>'s.</param>
+    /// <param name="loggers">Gives the logger of the command lines.</param>
+    /// <param name="cancellationToken">The request's cancellation; nothing is committed then.</param>
+    /// <returns>200 with the snapshot, or Problem Details.</returns>
+    private static async Task<Results<ContentHttpResult, ProblemHttpResult>> SetStockpileAsync(
+        SetStockpileRequest? request,
+        ICurrentPlayer player,
+        CommandPipeline pipeline,
+        IContentProvider content,
+        IOptions<HttpJsonOptions> json,
+        ILoggerFactory loggers,
+        CancellationToken cancellationToken)
+    {
+        if (request is null)
+        {
+            return ApiProblem.Of(ErrorCatalogue.InvalidArgument.WithDetail("The body must be a JSON object."));
+        }
+
+        var command = new SetStockpileCommand(request.RequestId, request.BuildingId, request.Stockpile);
         return await ExecuteAsync(command, player, pipeline, content, json, loggers, cancellationToken);
     }
 

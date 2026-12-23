@@ -155,4 +155,6 @@ captured from the real server, and the round-trip test. A new error code: add it
 
 The trip request can select a resident, courier snapshots restore their origin and return leg, and the city restart uses the command sender.
 
-Last updated: CR-0024-T1
+The stockpile intent sends only the Trading Post id, request id and selected mode. Building snapshots carry the mode, and older snapshots that omit the field display immediate sales.
+
+Last updated: CR-0028-T1

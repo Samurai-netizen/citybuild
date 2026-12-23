@@ -29,6 +29,7 @@ In the order the server maps them. "Bearer" means the request sends the access t
 | POST | `/api/v1/commands/reenergize-couriers` | Bearer | [ReenergizeCouriersRequest](#reenergizecouriersrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/cancel-delivery` | Bearer | [CancelDeliveryRequest](#canceldeliveryrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/set-paused` | Bearer | [SetPausedRequest](#setpausedrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
+| POST | `/api/v1/commands/set-stockpile` | Bearer | [SetStockpileRequest](#setstockpilerequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/claim-goal-reward` | Bearer | [ClaimGoalRewardRequest](#claimgoalrewardrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/fulfil-order` | Bearer | [FulfilOrderRequest](#fulfilorderrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/dismiss-order` | Bearer | [DismissOrderRequest](#dismissorderrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
@@ -249,6 +250,7 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `daySeconds` | `int64` | yes | no |
 | `dayStartSecond` | `int64` | yes | no |
 | `shapeBudget` | `int64` | yes | no |
+| `smallOrderSharePermille` | `int32` | yes | no |
 | `prices` | map of `int64` | yes | no |
 | `merchants` | [ContentMerchant](#contentmerchant)[] | yes | no |
 | `mixer` | `string` | yes | no |
@@ -543,6 +545,14 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `slot` | `int32` | yes | no |
 | `stops` | [RouteStopRequest](#routestoprequest)[] | yes | yes |
 
+### SetStockpileRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `requestId` | `uuid` | yes | no |
+| `buildingId` | `int32` | yes | no |
+| `stockpile` | `boolean` | yes | no |
+
 ### SnapshotBuilders
 
 | Property | Type | Required | Null |
@@ -576,6 +586,7 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `needs` | map of `int64` | yes | no |
 | `project` | `string` | yes | yes |
 | `paused` | `boolean` | yes | no |
+| `stockpile` | `boolean` | yes | no |
 | `queuePlace` | `int32` | yes | yes |
 
 ### SnapshotChronicle
