@@ -5,110 +5,71 @@ using UnityEngine;
 
 namespace CityBuilder.Client.Presentation.Life
 {
-    /// <summary>
-    /// Maps local device time (0..24 hours) to smooth cosmetic lighting for dawn, day, evening, and night (M1-08 part C).
-    /// Strictly Presentation-only: never reads or mutates simulation state.
-    /// </summary>
+    /// <summary>Maps elapsed presentation time to the town's sun, moon and ambient lighting.</summary>
     public sealed class DayNightLightModel
     {
-        /// <summary>One keyframe of lighting along the 24-hour curve.</summary>
-        private readonly struct Keyframe
+        /// <summary>Seconds for one complete rotation.</summary>
+        private const double CycleSeconds = 20d * 60d;
+
+        /// <summary>The sun stays above the horizon for the first 70 percent of the cycle.</summary>
+        private const double DaylightSeconds = CycleSeconds * 0.7d;
+
+        /// <summary>Phase offset in seconds that opens a new town view in full daylight.</summary>
+        public const double MiddaySeconds = DaylightSeconds / 2d;
+
+        /// <summary>The sun's high path across the town, with an angled key light at noon.</summary>
+        private static readonly Quaternion SunOrbit = Quaternion.Euler(0f, -25f, 0f) * Quaternion.Euler(60f, 0f, 0f);
+
+        /// <summary>The moon's lower path, at a different angle to the streets.</summary>
+        private static readonly Quaternion MoonOrbit = Quaternion.Euler(0f, 20f, 0f) * Quaternion.Euler(42f, 0f, 0f);
+
+        /// <summary>Low sun at dawn and dusk.</summary>
+        private static readonly Color HorizonSun = new Color(1f, 0.61f, 0.36f);
+
+        /// <summary>Warm daylight that keeps the colors of the art distinct.</summary>
+        private static readonly Color MiddaySun = new Color(1f, 0.95f, 0.82f);
+
+        /// <summary>Cool moonlight, distinct from the sun and future warm lanterns.</summary>
+        private static readonly Color Moonlight = new Color(0.61f, 0.75f, 1f);
+
+        /// <summary>Returns the lighting at the given number of seconds since sunrise, wrapping in either direction.</summary>
+        public DayNightLightState Evaluate(double elapsedSeconds)
         {
-            /// <summary>Hour of day in [0, 24].</summary>
-            public readonly float Hour;
-
-            /// <summary>Directional sun color.</summary>
-            public readonly Color SunColor;
-
-            /// <summary>Directional sun intensity.</summary>
-            public readonly float SunIntensity;
-
-            /// <summary>Sun pitch angle in degrees.</summary>
-            public readonly float Pitch;
-
-            /// <summary>Sun yaw angle in degrees.</summary>
-            public readonly float Yaw;
-
-            /// <summary>Ambient fill color.</summary>
-            public readonly Color Ambient;
-
-            /// <summary>Sky/clear background tint.</summary>
-            public readonly Color Sky;
-
-            /// <summary>Creates a lighting keyframe.</summary>
-            public Keyframe(float hour, Color sunColor, float sunIntensity, float pitch, float yaw, Color ambient, Color sky)
+            double phase = elapsedSeconds % CycleSeconds;
+            if (phase < 0d)
             {
-                Hour = hour;
-                SunColor = sunColor;
-                SunIntensity = sunIntensity;
-                Pitch = pitch;
-                Yaw = yaw;
-                Ambient = ambient;
-                Sky = sky;
-            }
-        }
-
-        /// <summary>Smooth 24-hour northern daylight curve keeping the city clearly readable even at night.</summary>
-        private static readonly Keyframe[] Keyframes =
-        {
-            new Keyframe(0.0f,  new Color(0.55f, 0.65f, 0.90f), 0.42f, 28f, -15f, new Color(0.24f, 0.28f, 0.40f), new Color(0.07f, 0.09f, 0.14f)),
-            new Keyframe(5.0f,  new Color(0.58f, 0.66f, 0.88f), 0.46f, 24f, -65f, new Color(0.26f, 0.29f, 0.40f), new Color(0.08f, 0.10f, 0.15f)),
-            new Keyframe(6.5f,  new Color(1.00f, 0.78f, 0.56f), 0.78f, 30f, -55f, new Color(0.42f, 0.37f, 0.35f), new Color(0.12f, 0.12f, 0.15f)),
-            new Keyframe(12.0f, new Color(1.00f, 0.97f, 0.90f), 1.15f, 58f, -30f, new Color(0.52f, 0.53f, 0.50f), new Color(0.10f, 0.12f, 0.14f)),
-            new Keyframe(16.5f, new Color(1.00f, 0.92f, 0.80f), 1.02f, 46f,   5f, new Color(0.48f, 0.46f, 0.43f), new Color(0.10f, 0.12f, 0.14f)),
-            new Keyframe(19.0f, new Color(1.00f, 0.68f, 0.42f), 0.74f, 26f,  35f, new Color(0.40f, 0.33f, 0.32f), new Color(0.11f, 0.10f, 0.14f)),
-            new Keyframe(21.5f, new Color(0.62f, 0.68f, 0.90f), 0.46f, 26f,  20f, new Color(0.26f, 0.29f, 0.40f), new Color(0.08f, 0.09f, 0.14f)),
-            new Keyframe(24.0f, new Color(0.55f, 0.65f, 0.90f), 0.42f, 28f, -15f, new Color(0.24f, 0.28f, 0.40f), new Color(0.07f, 0.09f, 0.14f)),
-        };
-
-        /// <summary>Injectable local-time provider (defaults to <see cref="DateTime.Now"/>).</summary>
-        private readonly Func<DateTime> _nowProvider;
-
-        /// <summary>Creates a day/night lighting model.</summary>
-        /// <param name="nowProvider">Optional clock returning device local time; defaults to <see cref="DateTime.Now"/>.</param>
-        public DayNightLightModel(Func<DateTime>? nowProvider = null)
-        {
-            _nowProvider = nowProvider ?? (() => DateTime.Now);
-        }
-
-        /// <summary>Evaluates lighting for the current device local time.</summary>
-        public DayNightLightState EvaluateNow()
-        {
-            DateTime now = _nowProvider();
-            float hour = now.Hour + (now.Minute / 60f) + (now.Second / 3600f);
-            return Evaluate(hour);
-        }
-
-        /// <summary>Evaluates lighting for the given continuous hour of day (normalized modulo 24).</summary>
-        /// <param name="hourOfDay">Hour in local time.</param>
-        public DayNightLightState Evaluate(float hourOfDay)
-        {
-            float h = hourOfDay % 24f;
-            if (h < 0f)
-            {
-                h += 24f;
+                phase += CycleSeconds;
             }
 
-            for (int i = 0; i < Keyframes.Length - 1; i++)
-            {
-                Keyframe a = Keyframes[i];
-                Keyframe b = Keyframes[i + 1];
-                if (h >= a.Hour && h <= b.Hour)
-                {
-                    float span = b.Hour - a.Hour;
-                    float t = span > 0f ? (h - a.Hour) / span : 0f;
-                    return new DayNightLightState(
-                        Color.Lerp(a.SunColor, b.SunColor, t),
-                        Mathf.Lerp(a.SunIntensity, b.SunIntensity, t),
-                        Mathf.Lerp(a.Pitch, b.Pitch, t),
-                        Mathf.Lerp(a.Yaw, b.Yaw, t),
-                        Color.Lerp(a.Ambient, b.Ambient, t),
-                        Color.Lerp(a.Sky, b.Sky, t));
-                }
-            }
+            bool isDaytime = phase < DaylightSeconds;
+            double angle = Math.PI * (isDaytime
+                ? phase / DaylightSeconds
+                : 1d + ((phase - DaylightSeconds) / (CycleSeconds - DaylightSeconds)));
+            float height = (float)Math.Sin(angle);
+            var orbitPosition = new Vector3((float)Math.Cos(angle), 0f, -height);
+            float sunHeight = isDaytime ? height : 0f;
+            float moonHeight = isDaytime ? 0f : -height;
+            float daylight = Mathf.SmoothStep(0f, 1f, (height + 0.24f) / 0.62f);
 
-            Keyframe last = Keyframes[Keyframes.Length - 1];
-            return new DayNightLightState(last.SunColor, last.SunIntensity, last.Pitch, last.Yaw, last.Ambient, last.Sky);
+            var sun = new DirectionalLightState(
+                SunOrbit * orbitPosition,
+                Color.Lerp(HorizonSun, MiddaySun, Mathf.SmoothStep(0f, 1f, sunHeight / 0.75f)),
+                1.45f * Mathf.SmoothStep(0f, 1f, sunHeight / 0.65f),
+                0.85f * Mathf.SmoothStep(0f, 1f, sunHeight / 0.4f));
+            var moon = new DirectionalLightState(
+                MoonOrbit * -orbitPosition,
+                Moonlight,
+                0.38f * Mathf.SmoothStep(0f, 1f, moonHeight / 0.55f),
+                0.5f * Mathf.SmoothStep(0f, 1f, moonHeight / 0.45f));
+
+            return new DayNightLightState(
+                isDaytime,
+                sun,
+                moon,
+                Color.Lerp(new Color(0.30f, 0.36f, 0.50f), new Color(0.66f, 0.74f, 0.84f), daylight),
+                Color.Lerp(new Color(0.20f, 0.25f, 0.35f), new Color(0.56f, 0.58f, 0.61f), daylight),
+                Color.Lerp(new Color(0.13f, 0.16f, 0.23f), new Color(0.32f, 0.34f, 0.28f), daylight),
+                Color.Lerp(new Color(0.055f, 0.072f, 0.11f), new Color(0.22f, 0.30f, 0.36f), daylight));
         }
     }
 }

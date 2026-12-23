@@ -13,7 +13,7 @@ using UnityEngine;
 namespace CityBuilder.Client.Presentation.City
 {
     /// <summary>
-    /// The city's place in the scene: the camera and a light, made from code as soon as the object exists (so the screen is cleared even
+    /// The city's place in the scene: the camera and the sun and moon lights, made from code as soon as the object exists (so the screen is cleared even
     /// before the server answers), and, once <see cref="ShowGrid"/> is called with the grid size from the content's rules, the ground
     /// tiles, the camera controls and the tile selection, and, with <see cref="ShowCity"/>, the buildings, and, with <see cref="ShowGhosts"/>, the
     /// translucent buildings of commands on their way. A thin component: the logic is in
@@ -23,9 +23,6 @@ namespace CityBuilder.Client.Presentation.City
     [DisallowMultipleComponent]
     public sealed class CityWorld : MonoBehaviour
     {
-        /// <summary>The colour the camera clears the screen to: dark, so the gaps between tiles read as grid lines.</summary>
-        private static readonly Color Background = new Color(0.10f, 0.12f, 0.14f);
-
         /// <summary>The ground, or null before <see cref="ShowGrid"/>.</summary>
         private GroundTiles? _ground;
 
@@ -59,7 +56,7 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>Directional sun light created in <c>Awake</c> and driven by <see cref="_dayNight"/>.</summary>
         private Light? _sun;
 
-        /// <summary>Device-time day/night light cycle controller (M1-08 part C).</summary>
+        /// <summary>Elapsed-time day/night light cycle controller.</summary>
         private DayNightLightCycle? _dayNight;
 
         /// <summary>Ambient villagers, animals, and birds view (M1-08 part C).</summary>
@@ -113,26 +110,31 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The directional sun light; created in <c>Awake</c>.</summary>
         public Light? Sun => _sun;
 
-        /// <summary>Unity calls it once, right after the component is created: it makes the camera and the light.</summary>
+        /// <summary>Unity calls it once, right after the component is created: it makes the camera and the two celestial lights.</summary>
         private void Awake()
         {
             var cameraObject = new GameObject("City Camera") { tag = "MainCamera" };
             cameraObject.transform.SetParent(transform, false);
             Camera = cameraObject.AddComponent<Camera>();
             Camera.clearFlags = CameraClearFlags.SolidColor;
-            Camera.backgroundColor = Background;
             Camera.fieldOfView = CityCameraModel.FieldOfViewDegrees;
             Camera.nearClipPlane = 0.3f;
             Camera.farClipPlane = 200f;
 
-            var lightObject = new GameObject("Sun");
-            lightObject.transform.SetParent(transform, false);
-            lightObject.transform.rotation = Quaternion.Euler(55f, -30f, 0f);
-            var sun = lightObject.AddComponent<Light>();
-            sun.type = LightType.Directional;
-            sun.shadows = LightShadows.None;
+            Light sun = CreateDirectionalLight("Sun");
             _sun = sun;
-            _dayNight = new DayNightLightCycle(_sun);
+            _dayNight = new DayNightLightCycle(Camera, sun, CreateDirectionalLight("Moon"), Time.realtimeSinceStartupAsDouble);
+        }
+
+        /// <summary>Creates a realtime directional light that can cast building shadows on the town.</summary>
+        private Light CreateDirectionalLight(string name)
+        {
+            var lightObject = new GameObject(name);
+            lightObject.transform.SetParent(transform, false);
+            var light = lightObject.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.shadows = LightShadows.Soft;
+            return light;
         }
 
         /// <summary>Whether the camera has framed the initial surveyed land on this grid.</summary>
@@ -296,12 +298,13 @@ namespace CityBuilder.Client.Presentation.City
             _fx?.Tick(Time.deltaTime, Camera != null ? Camera.transform : null);
             _ambientLife?.Tick(Time.deltaTime);
             _waterAndBreeze?.Tick(Time.deltaTime, _fx);
-            _dayNight?.Tick(Time.deltaTime);
+            _dayNight?.Tick(Time.realtimeSinceStartupAsDouble);
         }
 
-        /// <summary>Unity calls it when the object is destroyed: the ground takes its listener off the selection, and the buildings' and ghosts' materials go.</summary>
+        /// <summary>Restores the scene lighting and releases the city's visuals when Unity destroys the world.</summary>
         private void OnDestroy()
         {
+            _dayNight?.RestoreSceneLighting();
             _ground?.Destroy();
             _mist?.Destroy();
             _buildings?.Destroy();
