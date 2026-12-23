@@ -21,10 +21,10 @@ Try a procedural mask on the existing URP sun light. A light cookie can dim dire
 
 ## Acceptance criteria
 
-- [ ] Large, soft-edged shadows are visible over sunlit terrain and building roofs throughout the map. The effect renders shade alone and runs independently of the border cloud cover.
-- [ ] The patches drift slowly along a shared heading with visibly different speeds. Camera movement and ordinary city updates preserve their location and phase. A full pass has no visible jump.
-- [ ] The shadows fade smoothly at dawn and dusk, disappear under moonlight, and leave nearby point and spot lights visible.
-- [ ] Building shadows, roads, placements and status markers remain readable at near and far zoom. On the expanded town, the effect reaches the center and outer districts and meets the existing 33.3 ms p95 target on the reference Android phone.
+- [x] Large, soft-edged shadows are visible over sunlit terrain and building roofs throughout the map. The effect renders shade alone and runs independently of the border cloud cover.
+- [x] The patches drift slowly along a shared heading with visibly different speeds. Camera movement and ordinary city updates preserve their location and phase. A full pass has no visible jump.
+- [x] The shadows fade smoothly at dawn and dusk, disappear under moonlight, and leave nearby point and spot lights visible.
+- [ ] Building shadows, roads, placements and status markers remain readable at near and far zoom. On the expanded town, the effect reaches the center and outer districts and meets the existing 33.3 ms p95 target on the reference Android phone. Mobile URP tests cover the center and outer districts. The Pixel 5 visual and frame-time checks are pending.
 
 ## Out of scope
 
@@ -50,7 +50,7 @@ Try a procedural mask on the existing URP sun light. A light cookie can dim dire
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0027-T1 | Drifting cloud shadows | S | In progress |
+| CR-0027-T1 | Drifting cloud shadows | S | In review |
 
 **Depends on:** CR-0026-T1 (town day–night lighting), [PR #142](https://github.com/Samurai-netizen/citybuild/pull/142).
 

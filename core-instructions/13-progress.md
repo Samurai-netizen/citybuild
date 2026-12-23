@@ -5,13 +5,10 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IN PROGRESS · CR-0027-T1 — Drifting cloud shadows
-- **Branch / log:** `task/CR-0027-T1-drifting-cloud-shadows`, stacked on PR #142 · `docs/build-log/2026/2026-12-23-04-CR-0027-T1.md`
-- **Parts:** A. Drift, projection and daylight fade done. B. Scene wiring and mobile render checks next.
-- **Review pending:** CR-0026-T1 town lighting. Reference Android phone checks for shadow visibility, readability and frame time are pending.
-- **Last completed:** CR-0026-T1 — 20-minute town lighting cycle · `docs/build-log/2026/2026-12-23-02-CR-0026-T1.md`.
-- **Next step:** Write failing cookie lifecycle and mobile render tests, then wire the mask into the town.
-- **Last green:** `0e55592a` · 15 focused Unity EditMode tests and the code-documentation test passed.
+- **State:** IDLE
+- **Review pending:** CR-0027-T1 is stacked on PR #142 (CR-0026-T1 town lighting). Pixel 5 readability and frame-time checks are pending for both.
+- **Last completed:** CR-0027-T1 — Drifting cloud shadows · `docs/build-log/2026/2026-12-23-04-CR-0027-T1.md`.
+- **Next step:** M1-17 — RuStore listing and closed alpha. AR-M1-17 has five delivered graphics. M1-14 three-phone smoke including CR-0023 and CR-0024 phone checks (items 12–15, 17) pending owner run.
 - **Security review:** Owner review of `docs/SECURITY-REPORT-M1.md`, including the deletion fix and dependency alerts.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md` and hosting provider (M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
