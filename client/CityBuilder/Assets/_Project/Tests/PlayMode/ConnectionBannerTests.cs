@@ -72,7 +72,7 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(_banner.IsOverUi(new Vector2(Screen.width / 2f, Screen.height / 2f)), Is.False);
         }
 
-        /// <summary>An offline model shows the banner with its message, the sync age and "Try again"; the blocker stays hidden.</summary>
+        /// <summary>An offline model shows the banner with its message, the sync age and "Reconnect"; the blocker stays hidden.</summary>
         [UnityTest]
         public IEnumerator Offline_ShowsTheBannerWithItsWords()
         {
@@ -83,8 +83,32 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(BlockerShown(), Is.False);
             Assert.That(LabelOf(ConnectionBanner.MessageName).text, Is.EqualTo(ConnectionBannerModel.OfflineMessage));
             Assert.That(LabelOf(ConnectionBanner.SyncedName).text, Is.EqualTo("Last synced 3m ago"));
-            Assert.That(ButtonOf(ConnectionBanner.ActionName).text, Is.EqualTo("Try again"));
+            Assert.That(ButtonOf(ConnectionBanner.ActionName).text, Is.EqualTo("Reconnect"));
             Assert.That(ButtonOf(ConnectionBanner.ActionName).enabledSelf, Is.True);
+        }
+
+        /// <summary>The illustrated recovery screen takes input at the edges as well as over its controls.</summary>
+        [UnityTest]
+        public IEnumerator Offline_TakesTheWholeScreen()
+        {
+            _banner.Show(ConnectionBannerModel.Create(ConnectionState.Offline, 30, false));
+            yield return null;
+            yield return null;
+
+            Assert.That(_banner.IsOverUi(new Vector2(2f, 2f)), Is.True);
+            Assert.That(_banner.IsOverUi(new Vector2(Screen.width - 2f, Screen.height - 2f)), Is.True);
+        }
+
+        /// <summary>Retry shows a progress track that continues blocking input and ignores extra presses.</summary>
+        [UnityTest]
+        public IEnumerator Retrying_ShowsProgressAndIgnoresPresses()
+        {
+            _banner.Show(ConnectionBannerModel.Create(ConnectionState.Offline, 30, true));
+            yield return null;
+
+            Assert.That(Element("connection-progress").ClassListContains(UiKit.Hidden), Is.False);
+            _banner.PressAction();
+            Assert.That(_requested, Is.Zero);
         }
 
         /// <summary>A signed-out model offers "Sign in again" on the banner.</summary>

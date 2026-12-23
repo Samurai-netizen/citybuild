@@ -68,7 +68,7 @@ namespace CityBuilder.Client.Presentation.City
         }
 
         /// <summary>Reads the devices and passes what happened this frame to the rig. Call it once per frame; it allocates nothing.</summary>
-        public void Tick()
+        public void Tick(bool inputBlocked = false)
         {
             if (!ReadTouch())
             {

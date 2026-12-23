@@ -63,6 +63,21 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(_world.Selection.Selected, Is.EqualTo(new GridCoordinate(5, 6)));
         }
 
+        /// <summary>A connection overlay cancels an active press, including a release after reconnect.</summary>
+        [Test]
+        public void InputBlocked_CancelsAPressInProgress()
+        {
+            Set(_mouse.position, ScreenOf(new Vector3(5.5f, 0f, 6.5f)));
+            Press(_mouse.leftButton);
+            _reader.Tick();
+
+            _reader.Tick(inputBlocked: true);
+            Release(_mouse.leftButton);
+            _reader.Tick();
+
+            Assert.That(_world.Selection!.Selected, Is.Null);
+        }
+
         /// <summary>A mouse drag pans the camera and does not select the tile it ended on.</summary>
         [Test]
         public void MouseDrag_PansTheCamera_AndSelectsNothing()
