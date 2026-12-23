@@ -449,7 +449,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         [TestCase("Toasts.uss", false)]
         [TestCase("Inspector.uss", true)]
         [TestCase("Research.uss", true)]
-        [TestCase("ConnectionBanner.uss", true)]
+        [TestCase("ConnectionBanner.uss", false)]
         public void ScreensUnderTheHud_UseTheHudHeightToken(string name, bool placedUnderTheHud)
         {
             string text = WithoutComments(Read(name));

@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using CityBuilder.Client.Core;
@@ -62,6 +63,27 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             Assert.That(_transport.Requests[2].Method + " " + _transport.Requests[2].Url, Is.EqualTo("GET http://localhost:8080/api/v1/city"));
             Assert.That(_transport.Requests[2].AccessToken, Is.EqualTo("fresh-token"));
             Assert.That(_store.Kept!.AccessToken, Is.EqualTo("fresh-token"));
+        }
+
+        /// <summary>Progress reports completed authentication, content, and snapshot work in order.</summary>
+        [Test]
+        public async Task Run_ReportsProgressAfterEachSuccessfulStep()
+        {
+            _transport.Answer(200, LoginAnswer).Answer(200, Fixtures.Read("content.json")).Answer(200, Fixtures.Read("snapshot-city-start.json"));
+            var steps = new List<int>();
+            var requestsAtStep = new List<int>();
+
+            await _flow.RunAsync(CancellationToken.None, Report);
+
+            Assert.That(steps, Is.EqualTo(new[] { 1, 2, 3 }));
+            Assert.That(requestsAtStep, Is.EqualTo(new[] { 1, 2, 3 }));
+
+            // The request count distinguishes completed work from work that has just started.
+            void Report(int step)
+            {
+                steps.Add(step);
+                requestsAtStep.Add(_transport.Requests.Count);
+            }
         }
 
         /// <summary>A kept token for the same player is used without a login.</summary>

@@ -33,7 +33,7 @@ namespace CityBuilder.Client.Presentation.Connection
         public static string BlockingMessage => Loc.Get("conn.banner.blocking_message");
 
         /// <summary>The action while the server is down or faulty.</summary>
-        public static string TryAgainText => Loc.Get("common.retry");
+        public static string ReconnectText => Loc.Get("conn.screen.reconnect");
 
         /// <summary>The action while the login is refused.</summary>
         public static string SignInAgainText => Loc.Get("conn.banner.sign_in_again");
@@ -49,8 +49,14 @@ namespace CityBuilder.Client.Presentation.Connection
         {
         }
 
-        /// <summary>Whether the banner is shown: the city is on screen but the connection is not good.</summary>
+        /// <summary>Whether the illustrated startup or reconnect screen is shown.</summary>
         public bool IsBannerShown { get; private set; }
+
+        /// <summary>The completed work steps during startup, or null outside startup.</summary>
+        public int? StartupStepsCompleted { get; private set; }
+
+        /// <summary>Whether the recovery action is waiting on the connection monitor.</summary>
+        public bool IsReconnecting { get; private set; }
 
         /// <summary>Whether the blocking screen is shown: nothing the client has is usable with this server.</summary>
         public bool IsBlocking { get; private set; }
@@ -82,6 +88,17 @@ namespace CityBuilder.Client.Presentation.Connection
         /// <summary>Whether anything is shown.</summary>
         public bool IsAnythingShown => IsBannerShown || IsBlocking;
 
+        /// <summary>Shows the illustrated screen while the client loads for the first time or retries startup.</summary>
+        public static ConnectionBannerModel Loading(int completedSteps, bool isRetrying = false)
+        {
+            return new ConnectionBannerModel
+            {
+                IsBannerShown = true,
+                StartupStepsCompleted = completedSteps,
+                Message = Loc.Get(isRetrying ? "conn.screen.reconnecting" : "conn.screen.loading"),
+            };
+        }
+
         /// <summary>Makes the words for how the connection stands.</summary>
         public static ConnectionBannerModel Create(
             ConnectionState state,
@@ -94,10 +111,10 @@ namespace CityBuilder.Client.Presentation.Connection
             switch (state)
             {
                 case ConnectionState.Offline:
-                    model.ShowBanner(OfflineMessage, TryAgainText, secondsSinceSync, isRetrying);
+                    model.ShowBanner(OfflineMessage, ReconnectText, secondsSinceSync, isRetrying);
                     break;
                 case ConnectionState.ServerError:
-                    model.ShowBanner(isMaintenance ? MaintenanceMessage : ServerErrorMessage, TryAgainText, secondsSinceSync, isRetrying);
+                    model.ShowBanner(isMaintenance ? MaintenanceMessage : ServerErrorMessage, ReconnectText, secondsSinceSync, isRetrying);
                     break;
                 case ConnectionState.Unauthorized:
                     model.ShowBanner(UnauthorizedMessage, SignInAgainText, secondsSinceSync, isRetrying);
@@ -154,6 +171,8 @@ namespace CityBuilder.Client.Presentation.Connection
             return other != null
                 && IsBannerShown == other.IsBannerShown
                 && IsBlocking == other.IsBlocking
+                && StartupStepsCompleted == other.StartupStepsCompleted
+                && IsReconnecting == other.IsReconnecting
                 && Message == other.Message
                 && SyncedText == other.SyncedText
                 && ActionText == other.ActionText
@@ -174,7 +193,8 @@ namespace CityBuilder.Client.Presentation.Connection
         private void ShowBanner(string message, string action, long secondsSinceSync, bool isRetrying)
         {
             IsBannerShown = true;
-            Message = message;
+            IsReconnecting = isRetrying;
+            Message = isRetrying ? Loc.Get("conn.screen.reconnecting") : message;
             SyncedText = Loc.Format("conn.banner.last_synced", SyncAgeText.Format(Math.Max(0, secondsSinceSync)));
             ActionText = isRetrying ? TryingText : action;
             ActionEnabled = !isRetrying;

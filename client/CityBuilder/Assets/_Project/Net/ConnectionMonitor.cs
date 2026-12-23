@@ -229,7 +229,7 @@ namespace CityBuilder.Client.Net
         }
 
         /// <summary>
-        /// Call it every frame (or from any timer): when the network just came back it asks for a poll, and when a poll is due it makes it.
+        /// Call it every frame: a lost device connection is reported immediately, and a restored network requests a server poll.
         /// Returns when the poll is done, or at once when nothing is due. Never throws: a cancel ends it quietly.
         /// </summary>
         /// <param name="cancellationToken">Cancels the request (the app is closing).</param>
@@ -239,6 +239,10 @@ namespace CityBuilder.Client.Net
             if (reachable && !_wasReachable)
             {
                 _scheduler.RequestPoll();
+            }
+            else if (!reachable && _wasReachable && State == ConnectionState.Connected)
+            {
+                Move(ConnectionState.Offline, null);
             }
 
             _wasReachable = reachable;

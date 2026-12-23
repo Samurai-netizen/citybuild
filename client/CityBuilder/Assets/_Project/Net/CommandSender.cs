@@ -26,6 +26,13 @@ namespace CityBuilder.Client.Net
     /// </summary>
     public sealed class CommandSender
     {
+        /// <summary>The refusal returned before an offline intent is queued or given a request id.</summary>
+        private static readonly ApiError ReconnectRequired = new ApiError(
+            ApiErrorCodes.ClientNetworkError, 0, "Reconnect before starting a command.", null, null, null);
+
+        /// <summary>Whether this client is accepting new gameplay intents.</summary>
+        private readonly Func<bool>? _canStartCommand;
+
         /// <summary>Sends the requests.</summary>
         private readonly ApiClient _api;
 
@@ -66,9 +73,11 @@ namespace CityBuilder.Client.Net
         /// <param name="store">The city store that takes the answers.</param>
         /// <param name="policy">The attempts, waits and debounce; <see cref="CommandPolicy.Default"/> in the game.</param>
         /// <param name="contentSync">Applies each answer through the content refetch (<see cref="ContentSync"/>); the game passes it. Null applies the answer as it is.</param>
-        public CommandSender(ApiClient api, ClientCityStore store, CommandPolicy policy, ContentSync? contentSync = null)
+        /// <param name="canStartCommand">Whether the server connection is ready for a new player intent. Null allows commands.</param>
+        public CommandSender(ApiClient api, ClientCityStore store, CommandPolicy policy, ContentSync? contentSync = null, Func<bool>? canStartCommand = null)
             : this(api, store, policy, Task.Delay, Guid.NewGuid, contentSync)
         {
+            _canStartCommand = canStartCommand;
         }
 
         /// <summary>Creates a sender on the given clock and request id source.</summary>
@@ -120,6 +129,11 @@ namespace CityBuilder.Client.Net
             }
 
             cancellationToken.ThrowIfCancellationRequested();
+
+            if (_canStartCommand?.Invoke() == false)
+            {
+                return Task.FromResult(new CommandOutcome(intent, ReconnectRequired));
+            }
 
             if (intent.Kind == CommandKind.AssignWorkers)
             {

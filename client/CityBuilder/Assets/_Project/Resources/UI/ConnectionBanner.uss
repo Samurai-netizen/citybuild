@@ -1,24 +1,54 @@
-/* Where the connection banner sits (M0-55; CR-0014-T2): top left, under the HUD, as wide as the kit's bar. Its look is the kit's alert
-   parchment and text, and the blocking screen is the kit's dialog. */
-.connection-root {
+/* The town illustration extends to the viewport edges while its controls stay inside the safe area. */
+.connection-screen {
+  background-color: var(--c-hud-inner);
+  -unity-background-scale-mode: scale-and-crop;
+}
+
+.connection-screen-content {
+  flex-grow: 1;
+  justify-content: center;
+  align-items: flex-start;
+  padding-left: 4%;
+}
+
+.portrait .connection-screen-content {
   align-items: center;
+  padding-left: 0;
+}
+
+.connection-logo,
+.connection-banner {
+  width: var(--toast-width);
+  max-width: 100%;
+}
+
+.connection-logo {
+  height: var(--icon-xl);
+  margin-bottom: var(--sp-3);
+  -unity-background-scale-mode: scale-to-fit;
+}
+
+.connection-title {
+  margin-bottom: var(--sp-3);
 }
 
 .connection-banner {
-  width: var(--side-width);
-  max-width: 100%;
-  margin-top: var(--hud-height);
-  border-left-color: var(--c-stop);
+  padding: var(--sp-3);
 }
 
-.connection-banner-row {
+.connection-progress,
+.connection-action {
   margin-top: var(--sp-2);
-  flex-direction: row;
-  align-items: center;
 }
 
 .connection-synced {
-  flex-grow: 1;
-  flex-shrink: 1;
-  margin-right: var(--sp-2);
+  margin-top: var(--text-space-wide);
+}
+
+.connection-version {
+  align-self: flex-start;
+  color: var(--c-white);
+  font-size: var(--font-xs);
+  -unity-text-outline-color: var(--c-ink);
+  -unity-text-outline-width: 1;
 }

@@ -49,7 +49,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
     /// It also shows the Chronicle (<see cref="ChronicleScreen"/>, <see cref="ChronicleFlow"/>, M1-04): the goal tracker under the HUD and the sheet of chapters and goals with their Claim buttons; it is one more member of the menu group.
     /// It also shows the welcome-back report (<see cref="WelcomeBackPanel"/>, <see cref="WelcomeBackFlow"/>) for any snapshot that settled five minutes or more, the first one included; the panel is one more member of the menu group.
     /// It also drives the connection monitor: it polls the city, goes quiet while the app is paused, and the status view says how the connection stands.
-    /// While the connection is not good it shows a banner under the HUD with the age of the last sync and an action, or, for a game that does not match the server, a blocking screen (<see cref="ConnectionBanner"/>, <see cref="ConnectionFlow"/>).
+    /// The illustrated screen covers the town during loading or a lost connection. An incompatible version gets the update screen (<see cref="ConnectionBanner"/>, <see cref="ConnectionFlow"/>).
     /// Whenever the connection changes it tells the placement flow, the inspector and the research screen whether a command may be sent (<see cref="CommandAvailability"/>), so their buttons go off with the reason.
     /// </summary>
     [DisallowMultipleComponent]
@@ -374,6 +374,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             var worldObject = new GameObject("World");
             worldObject.transform.SetParent(transform, false);
             _world = worldObject.AddComponent<CityWorld>();
+            _world.IsInputBlocked = () => _monitor?.State != ConnectionState.Connected;
             _audio = AudioService.Create(transform, _settings, _world.Camera, deferMusicStart: true);
             _haptics = new HapticsController(_settings, new UnityHapticsPlatform(), MomentConfig.Default, () => Time.realtimeSinceStartupAsDouble);
             _notificationPlatform = Application.platform == RuntimePlatform.Android
@@ -381,6 +382,13 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 : NullLocalNotificationPlatform.Instance;
             _notificationPlatform.Initialize();
             _status = ConnectionStatusView.Create(transform);
+            _connectionBanner = ConnectionBanner.Create(transform);
+            if (_connectionBanner != null)
+            {
+                _connectionBanner.ActionRequested += OnStartupRetryRequested;
+                _connectionBanner.StoreRequested += OnStartupStoreRequested;
+                _connectionBanner.Show(ConnectionBannerModel.Loading(0));
+            }
         }
 
         /// <summary>
@@ -399,9 +407,15 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             try
             {
                 _retryingStartup = true;
-                if (_startupError != null && _connectionBanner != null)
+                bool retrying = _startupError != null;
+                bool updateGate = _startupError?.Code == ApiErrorCodes.UnsupportedClientVersion;
+                if (updateGate)
                 {
-                    _connectionBanner.Show(ConnectionBannerModel.ForStartupFailure(_startupError, true, _storeUrl));
+                    _connectionBanner?.Show(ConnectionBannerModel.ForStartupFailure(_startupError!, true, _storeUrl));
+                }
+                else
+                {
+                    ShowProgress(0);
                 }
 
                 // The document has built its tree by now (it does so when enabled), so the label can be set.
@@ -410,28 +424,22 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 if (flow == null)
                 {
                     _retryingStartup = false;
+                    HideStartupScreen();
                     return;
                 }
 
-                StartupOutcome outcome = await flow.RunAsync(destroyCancellationToken);
+                StartupOutcome outcome = await flow.RunAsync(destroyCancellationToken, ShowProgress);
                 _retryingStartup = false;
                 Show(ConnectionStatusModel.From(outcome));
                 if (outcome.Kind == StartupResultKind.Connected)
                 {
                     _startupError = null;
-                    if (_connectionBanner != null)
-                    {
-                        _connectionBanner.ActionRequested -= OnStartupRetryRequested;
-                        _connectionBanner.StoreRequested -= OnStartupStoreRequested;
-                        Destroy(_connectionBanner.gameObject);
-                        _connectionBanner = null;
-                    }
-
                     // One sync for the sender and the monitor, so an answer of other content from either is fetched before it is applied (M0-58).
                     _sync = new ContentSync(new ContentService(_api!), outcome.Content!.ContentVersion);
                     _sync.ContentReplacing += TearDownContentParts;
                     _sync.ContentReplaced += BuildContentParts;
-                    _commandSender = new CommandSender(_api!, _cityStore, CommandPolicy.Default, _sync);
+                    _commandSender = new CommandSender(
+                        _api!, _cityStore, CommandPolicy.Default, _sync, () => _monitor?.State == ConnectionState.Connected);
                     CreateFeedback();
                     BuildContentParts(outcome.Content!, outcome.TimeScale);
                     var pollScheduler = new PollScheduler(
@@ -456,7 +464,21 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                     ClientLog.Warning("GameRoot: startup did not connect: " + reason);
                     if (outcome.Error != null)
                     {
-                        ShowStartupFailureBanner(outcome.Error);
+                        _startupError = outcome.Error;
+                        _connectionBanner?.Show(ConnectionBannerModel.ForStartupFailure(outcome.Error, false, _storeUrl));
+                    }
+                    else
+                    {
+                        HideStartupScreen();
+                    }
+                }
+
+                // Keep the update gate in place during its retry.
+                void ShowProgress(int completedSteps)
+                {
+                    if (!updateGate)
+                    {
+                        _connectionBanner?.Show(ConnectionBannerModel.Loading(completedSteps, retrying));
                     }
                 }
             }
@@ -469,25 +491,15 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             {
                 _retryingStartup = false;
                 ClientLog.Exception(exception);
+                HideStartupScreen();
                 Show(ConnectionStatusModel.BadSettings("an unexpected error, see the log"));
             }
         }
 
-        /// <summary>Shows the retryable banner or M0-58 store-linked blocker when startup fails (M1-14 part C).</summary>
-        private void ShowStartupFailureBanner(ApiError error)
+        /// <summary>Reveals the fatal status view when startup cannot be retried.</summary>
+        private void HideStartupScreen()
         {
-            _startupError = error;
-            if (_connectionBanner == null)
-            {
-                _connectionBanner = ConnectionBanner.Create(transform);
-                if (_connectionBanner != null)
-                {
-                    _connectionBanner.ActionRequested += OnStartupRetryRequested;
-                    _connectionBanner.StoreRequested += OnStartupStoreRequested;
-                }
-            }
-
-            _connectionBanner?.Show(ConnectionBannerModel.ForStartupFailure(error, false, _storeUrl));
+            _connectionBanner?.Show(ConnectionBannerModel.Create(ConnectionState.Connected, 0, false));
         }
 
         /// <summary>Retries startup when the player taps Retry or Check again on the startup banner (M1-14 part C).</summary>
@@ -1345,9 +1357,10 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 return;
             }
 
-            _connectionBanner = ConnectionBanner.Create(transform);
             if (_connectionBanner != null)
             {
+                _connectionBanner.ActionRequested -= OnStartupRetryRequested;
+                _connectionBanner.StoreRequested -= OnStartupStoreRequested;
                 _connectionFlow = new ConnectionFlow(_monitor, _cityStore, _connectionBanner, _storeUrl);
                 _world!.IsPointerOverUi = IsOverUi;
             }

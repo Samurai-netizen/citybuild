@@ -1,5 +1,6 @@
 #nullable enable
 
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using CityBuilder.Client.Core;
@@ -67,9 +68,10 @@ namespace CityBuilder.Client.Presentation.Bootstrap
 
         /// <summary>Runs login, content and city in that order and stops at the first step that fails.</summary>
         /// <param name="cancellationToken">Cancels the requests; the call then throws (the app is closing).</param>
+        /// <param name="reportProgress">Receives the number of completed startup steps.</param>
         /// <returns>How it ended; never throws for a server or network problem.</returns>
         /// <exception cref="System.OperationCanceledException">The token was cancelled.</exception>
-        public async Task<StartupOutcome> RunAsync(CancellationToken cancellationToken)
+        public async Task<StartupOutcome> RunAsync(CancellationToken cancellationToken, Action<int>? reportProgress = null)
         {
             bool restored = _guestAuth == null && _auth.TryRestore(_displayName);
             if (!restored)
@@ -81,6 +83,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 }
             }
 
+            reportProgress?.Invoke(1);
             ContentLoadResult content = await _content.LoadAsync(cancellationToken);
             if (restored && IsTokenRefused(content.ApiError))
             {
@@ -106,6 +109,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 return StartupOutcome.Failed(content.ApiError!);
             }
 
+            reportProgress?.Invoke(2);
             ApiResult<CitySnapshotDto> city = await _api.GetCityAsync(cancellationToken);
             if (restored && IsTokenRefused(city.Error))
             {
@@ -126,6 +130,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 return StartupOutcome.Failed(refused);
             }
 
+            reportProgress?.Invoke(3);
             return StartupOutcome.Connected(content.Content!, content.TimeScale, city.Value!);
         }
 
