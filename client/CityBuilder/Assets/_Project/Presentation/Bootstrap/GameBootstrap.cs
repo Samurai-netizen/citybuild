@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
 namespace CityBuilder.Client.Presentation.Bootstrap
@@ -13,13 +14,13 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         internal const string BootstrapSceneName = "Bootstrap";
 
         /// <summary>
-        /// Registers <see cref="OnSceneLoaded"/>. It runs once per start of the app or of Play Mode, before the first scene loads, so the handler
-        /// also sees that first scene. Unsubscribing first keeps a single handler when Domain Reload is off and Play Mode starts again in the
-        /// same domain.
+        /// Hides the development watermark and registers <see cref="OnSceneLoaded"/> before the first scene. Unsubscribing first keeps a
+        /// single handler when Domain Reload is off and Play Mode starts again in the same domain.
         /// </summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
         {
+            Watermark.showDeveloperWatermark = false;
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneLoaded += OnSceneLoaded;
         }

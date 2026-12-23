@@ -5,6 +5,7 @@ using CityBuilder.Client.Presentation.City;
 using CityBuilder.Client.Presentation.Localization;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -67,6 +68,13 @@ namespace CityBuilder.Client.Tests.PlayMode
         public void BuildSettings_SceneZero_IsTheBootstrapScene()
         {
             Assert.That(SceneUtility.GetScenePathByBuildIndex(0), Is.EqualTo(BootstrapScenePath));
+        }
+
+        /// <summary>The app hides Unity's Development Build watermark from its screens.</summary>
+        [Test]
+        public void BootstrapScene_WhenLoaded_DisablesTheDevelopmentWatermark()
+        {
+            Assert.That(Watermark.showDeveloperWatermark, Is.False);
         }
 
         /// <summary>The loaded scene has exactly one <see cref="GameRoot"/>.</summary>
