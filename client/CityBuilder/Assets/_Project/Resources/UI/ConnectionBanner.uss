@@ -5,13 +5,15 @@
 }
 
 .connection-screen-content {
-  /* Fill the space above the version label and start at the safe-area inset. */
+  /* Fill the space above the version label and leave a gutter inside the safe area. */
   flex-grow: 1;
   justify-content: flex-start;
   align-items: flex-start;
+  padding-left: var(--sp-3);
 }
 
 .connection-logo,
+.connection-title,
 .connection-banner {
   width: var(--toast-width);
   max-width: 100%;
@@ -20,14 +22,12 @@
 .connection-logo {
   height: var(--icon-xl);
   margin-bottom: var(--sp-3);
-  background-size: contain;
-  background-position-x: left;
-  background-position-y: center;
-  background-repeat: no-repeat;
+  -unity-background-scale-mode: scale-to-fit;
 }
 
 .connection-title {
   margin-bottom: var(--sp-3);
+  -unity-text-align: middle-center;
 }
 
 .connection-banner {
@@ -37,6 +37,11 @@
 .connection-progress,
 .connection-action {
   margin-top: var(--sp-2);
+}
+
+/* Keep the recovery action in place while it is pressed. */
+.connection-action:active {
+  translate: 0 0;
 }
 
 .connection-synced {

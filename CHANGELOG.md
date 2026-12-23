@@ -7,7 +7,7 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ### Added
 
-- The illustrated loading screen puts «Погост», startup progress and localized reconnect at the upper-left safe-area edge. It shows the installed version and blocks new gameplay commands until server sync (CR-0030-T1).
+- The illustrated loading screen groups «Погост», startup progress and localized reconnect in the upper-left safe area. The wordmark is centered over Reconnect, which stays in place while pressed. It shows the installed version and blocks new gameplay commands until server sync (CR-0030-T1).
 - Trading Posts can stockpile planks until full before each ordinary sale, and newly generated merchant orders more often request smaller quantities (CR-0028).
 - M1-13 adds uptime controls to the server panel and VPS setup guides for Debian and AlmaLinux. M1-17 includes the delivered Unity app icon.
 - M1-16 adds a ten-day guest journey through the Town Charter with a host restart, chapter rewards, receipt checks and a ledger audit on PostgreSQL. It also checks retries and player isolation for nine commands and races involving orders, deliveries and account deletion. The server now blocks queued and subsequent city requests once deletion commits. See the [security report](docs/SECURITY-REPORT-M1.md).

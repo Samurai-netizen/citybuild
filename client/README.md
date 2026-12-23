@@ -177,8 +177,8 @@ Stop Play mode without saving the scene.
 
 ## [MANUAL] Check loading and reconnect (CR-0030)
 
-1. Start against the development server from `docs/testing/LOCAL-E2E.md`. In Device Simulator, start with a 20:9 phone (2400 × 1080 landscape reference). Check that «Погост», the startup status and progress bar line up at the upper-left safe-area edge, with the installed version at lower left. Check the artwork crop and cutout clearance in both landscape rotations, then preview portrait.
-2. Launch with the server stopped. The upper-left panel offers **Reconnect** (**Переподключиться** in Russian). Check that the full label and 48-unit touch target fit in each rotation. Press it while the server is down. Check that progress appears and the action returns after failure.
+1. Start against the development server from `docs/testing/LOCAL-E2E.md`. In Device Simulator, start with a 20:9 phone (2400 × 1080 landscape reference). Check that «Погост» is centered over the upper-left panel and the panel has a small gap from the left safe-area edge. Check that the installed version remains at lower left. Check the artwork crop and cutout clearance in both landscape rotations, then preview portrait.
+2. Launch with the server stopped. The upper-left panel offers **Reconnect** (**Переподключиться** in Russian). Check that the full label and 48-unit touch target fit in each rotation, and that the button stays in place while pressed. Press it while the server is down. Check that progress appears and the action returns after failure.
 3. Start the server and reconnect. Verify that the town appears after sync. Drop the connection while playing and check that taps, dragging and pinching cannot reach the town. Restore the connection and verify that the server snapshot is shown and town input returns.
 4. Use a server that requires a newer client. Check that the update dialog still offers **Check again** and, when configured, **Open store**.
 
