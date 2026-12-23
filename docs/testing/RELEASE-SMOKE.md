@@ -39,15 +39,15 @@ Measure with `adb logcat -s Unity`, Android Studio Profiler, or `adb shell dumps
   tile with no magenta gaps in daylight and at night.
 - [ ] Turn between landscape sides without restarting. Leather reaches both sides and the top. Text and buttons
   clear the cutout and rounded corners. About and Settings line up with research. The advisor appears without a glove or arrow.
-- [ ] Check 9,999 beside a short hourly rate, 10,000 above it and both formats together. Icons clear the numbers.
-  Check wrapped English and Russian text, including the next event, advisor and dialogs, for overlap or clipping.
+- [ ] Check 9,999 and 10,000 above the smaller hourly rate, including a signed rate. All HUD icons share the same size, and all eight resource cells have equal width. Check long Russian and English town names and next-event text for overlap.
 - [ ] Reference phone (Pixel 5): HUD, Chronicle tracker, dock, Build, Research, Orders, Inspector, and Settings fit inside safe area with no overlap or clipped Russian text.
 - [ ] Small phone: all eight inventory cells and buttons stay readable and tappable (`>= 32 dp` compact, `>= 40 dp` standard) on both landscape sides.
 - [ ] Tall phone: notch and gesture bar never cover the HUD, dock, close `×`, or banners on either landscape side.
+- [ ] Compare the Chronicle and Build openers. They have the same width and height. The Chronicle title, progress and reward badge fit within the opener and tapping it opens the sheet (CR-0029-T1).
 
 ## Era I playtest recheck (CR-0024)
 
-- [ ] Tap the idle and active research area in the masthead. No town tile is selected. Check equal goods cells with both short and stacked amounts.
+- [ ] Tap the idle and active research area in the masthead. No town tile is selected. Check equal goods cells as resource amounts change.
 - [ ] Check the lower-left tool panels with both landscape cutout directions. Check tile seams, the selection and building status strips at both zoom limits.
 - [ ] Use a resident after building a station. Send a station courier to a nearly full destination. Check the station cargo list and walk to the source, then home.
 - [ ] Check empty and locked goods, upcoming amount modes, the ten percentages and the new build order.

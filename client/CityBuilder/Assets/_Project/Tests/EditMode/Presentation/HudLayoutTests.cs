@@ -67,7 +67,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
 
         /// <summary>
         /// The HUD is the kit's "chips over the map" (CR-0014-T2): a kit layer of dark chips; the counters' and the research's pictures the kit's
-        /// large icon; the connection a dark pill with the kit's status dot; the running research's progress the kit's gold bar (it was a ring the
+        /// shared HUD icon; the connection a dark pill with the kit's status dot; the running research's progress the kit's gold bar (it was a ring the
         /// view drew), hidden until a research runs; the resting box starts with the kit's hidden class.
         /// </summary>
         [Test]
@@ -79,7 +79,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             Assert.That(root.Q(HudView.RestingBoxName).ClassListContains(UiKit.Hidden), Is.True);
             foreach (string name in new[] { HudView.WorkersIconName, HudView.BuildersIconName, HudView.RestingIconName, HudView.ResearchIconName })
             {
-                Assert.That(root.Q(name).ClassListContains("icon-lg"), Is.True, name);
+                Assert.That(root.Q(name).ClassListContains("hud-icon"), Is.True, name);
                 Assert.That(root.Q(name).parent.ClassListContains("chip-dark"), Is.True, name + " sits on a dark chip");
             }
 
@@ -97,14 +97,14 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             Assert.That(progress.Q(className: UiKit.FillClass), Is.Not.Null);
         }
 
-        /// <summary>An item chip is a kit dark chip, its picture the kit's large icon.</summary>
+        /// <summary>An item chip is a kit dark chip, its picture the shared HUD icon.</summary>
         [Test]
-        public void ChipLayout_IsAKitDarkChip_WithALargeIcon()
+        public void ChipLayout_IsAKitDarkChip_WithTheHudIcon()
         {
             VisualElement root = Layout("UI/HudChip");
 
             Assert.That(root.Q(HudView.ChipName).ClassListContains("chip-dark"), Is.True);
-            Assert.That(root.Q(HudView.ChipIconName).ClassListContains("icon-lg"), Is.True);
+            Assert.That(root.Q(HudView.ChipIconName).ClassListContains("hud-icon"), Is.True);
         }
 
         /// <summary>The ring the view drew is gone, and the kit's new pieces are in the kit (the dot), so no HUD look lives only in <c>Hud.uss</c>.</summary>

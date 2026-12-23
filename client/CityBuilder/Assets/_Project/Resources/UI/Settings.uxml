@@ -4,8 +4,12 @@
   <Style src="Settings.uss" />
   <ui:VisualElement name="settings-root" class="layer settings-root" picking-mode="Ignore">
     <ui:VisualElement class="town-tools" picking-mode="Ignore">
-      <ui:Button name="about-toggle" class="btn btn--round town-about" text="@about.symbol" />
-      <ui:Button name="settings-toggle" class="btn btn--round glyph glyph-settings settings-toggle" text="" />
+      <ui:Button name="about-toggle" class="btn btn--round town-about">
+        <ui:Label name="about-icon" class="hud-icon town-about-icon" text="@about.symbol" picking-mode="Ignore" />
+      </ui:Button>
+      <ui:Button name="settings-toggle" class="btn btn--round settings-toggle">
+        <ui:VisualElement name="settings-icon" class="hud-icon glyph-settings" picking-mode="Ignore" />
+      </ui:Button>
     </ui:VisualElement>
     <ui:VisualElement name="about-panel" class="panel-parchment settings-panel hidden">
       <ui:VisualElement class="sheet-header">

@@ -402,13 +402,7 @@ namespace CityBuilder.Client.Presentation.Hud
                 Stock.parent.parent.RegisterCallback<GeometryChangedEvent>(_ => FitNumbers());
             }
 
-            /// <summary>Five-digit amounts always have a row of their own, even while the counter animates.</summary>
-            private const int StackedDigits = 5;
-
-            /// <summary>Room for the inline gap and rounding at fractional panel scales.</summary>
-            private const float NumberGap = 5f;
-
-            /// <summary>Use one line for small amounts unless the localised rate would collide with them.</summary>
+            /// <summary>Fit the stock and hourly rate independently in their permanent rows.</summary>
             private void FitNumbers()
             {
                 float available = Stock.parent.parent.contentRect.width;
@@ -417,21 +411,18 @@ namespace CityBuilder.Client.Presentation.Hud
                     return;
                 }
 
-                float stockWidth = FitNumber(Stock, available);
-                float rateWidth = FitNumber(Rate, available);
-                bool stack = Stock.text.Length >= StackedDigits || stockWidth + rateWidth + NumberGap > available;
-                Root.EnableInClassList("hud-chip--stacked", stack);
+                FitNumber(Stock, available);
+                FitNumber(Rate, available);
             }
 
             /// <summary>Measure the full line because a constrained layout can retain its previous width after a tick.</summary>
-            private static float FitNumber(Label label, float available)
+            private static void FitNumber(Label label, float available)
             {
                 Vector2 natural = label.MeasureTextSize(label.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
                 float width = Mathf.Ceil(natural.x);
                 float factor = ScaleToFit.Factor(width, available);
                 label.style.width = width;
                 label.style.scale = new Scale(new Vector2(factor, factor));
-                return width;
             }
 
             /// <summary>The chip's root element.</summary>

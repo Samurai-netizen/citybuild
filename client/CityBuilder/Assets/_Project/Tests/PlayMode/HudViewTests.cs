@@ -207,7 +207,9 @@ namespace CityBuilder.Client.Tests.PlayMode
                     Assert.That(icon, Is.Not.Null, name);
                     AssertHudIcon(icon);
                     AssertInside(icon, button);
-                    Assert.That(button.worldBound.height, Is.GreaterThanOrEqualTo(32));
+                    Assert.That(button.ClassListContains("btn--round"), Is.True, name);
+                    Assert.That(button.worldBound.width, Is.EqualTo(32).Within(1), name);
+                    Assert.That(button.worldBound.height, Is.EqualTo(32).Within(1), name);
                 }
             }
         }

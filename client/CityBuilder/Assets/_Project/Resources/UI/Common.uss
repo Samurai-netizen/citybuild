@@ -61,6 +61,7 @@
   --text-space-wide: 4px;
   --text-space-title: 6px;
   --hud-number-line: 13px;
+  --hud-rate-font-size: 10px;
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
@@ -72,7 +73,6 @@
   --town-stat-width: 98px;
   --town-state-width: 380px;
   --town-tools: 80px;
-  --inventory-icon: 18px;
   --inventory-inset: 2px;
   --town-inset: 44px;
   --town-note: 168px;
@@ -84,14 +84,15 @@
   --icon-sm: 16px; /* an icon inside a line of text */
   --icon-md: 24px; /* an icon in a row or on a button */
   --icon-lg: 40px; /* the picture of a card */
+  --hud-icon-size: 21.6px; /* 90% of the former 24-unit HUD icon */
   --icon-xl: 72px; /* the picture in a panel's header (the inspector's building, CR-0014-T2) */
   --row-height: 32px; /* a goods row: the height of a compact button, so a row with Send keeps its height */
   --card-width: 184px; /* a card in a row of cards (order, build, research) */
   --bar-width: 360px; /* an action bar over the map */
-  --chip-width: 260px; /* the widest a chip over the map grows (the Chronicle tracker, CR-0014-T2) */
+  --chip-width: 260px; /* legacy chip width */
   --side-width: 460px; /* the widest a panel down the side of the screen grows (the route editor, CR-0014-T2) */
   --list-min-height: 120px; /* the least a list in a panel keeps when the panel is short (the route editor's stops, CR-0014-T2) */
-  --chip-min-width: 112px; /* the least an item chip over the map keeps, so the chips do not jump as their numbers change (the HUD, CR-0014-T2) */
+  --chip-min-width: 112px; /* minimum width of the masthead research control */
   --dot-size: 8px; /* a status dot (the HUD's connection, CR-0014-T2) */
   --toast-width: 320px; /* the widest a toast grows: never wider than a phone in portrait (CR-0014-T2) */
   --dialog-width: 400px; /* a dialog; it also shrinks to the screen */
@@ -860,6 +861,13 @@
   -unity-background-scale-mode: scale-to-fit;
 }
 
+/* The masthead, toolbar and inventory share one picture box. */
+.hud-icon {
+  width: var(--hud-icon-size);
+  height: var(--hud-icon-size);
+  flex-shrink: 0;
+  -unity-background-scale-mode: scale-to-fit;
+}
 .icon-lg {
   width: var(--icon-lg);
   height: var(--icon-lg);

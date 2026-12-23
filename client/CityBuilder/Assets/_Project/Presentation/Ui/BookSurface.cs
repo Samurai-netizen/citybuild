@@ -94,11 +94,11 @@ namespace CityBuilder.Client.Presentation.Ui
             {
                 Paint(element, _page ??= Make(960, 640, Page), 23);
             }
-            else if (element.ClassListContains("hud-surface") || element.ClassListContains("hud-panel")
+            else if (element.ClassListContains("hud-surface")
                 || element.ClassListContains("panel-wood")
                 || element.ClassListContains("ribbon") || element.ClassListContains("chronicle-chapter")
                 || element.ClassListContains("welcome-heading") || element.ClassListContains("toast")
-                || element.ClassListContains("hud-chips") || element.ClassListContains("pill--dark"))
+                || element.ClassListContains("pill--dark"))
             {
                 Paint(element, _hide ??= Make(448, 96, Hide), 6);
             }
