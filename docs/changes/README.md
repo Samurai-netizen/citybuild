@@ -45,3 +45,4 @@ as a CR. That's how the owner keeps control over what gets built (`core-instruct
 | [CR-0027](CR-0027-drifting-cloud-shadows.md) | Drifting cloud shadows across the map | Design change | In progress |
 | [CR-0028](CR-0028-trading-post-stock-and-small-orders.md) | Trading Post stock and smaller merchant orders | Design change | In progress |
 | [CR-0029](CR-0029-top-hud-layout.md) | Fix the top HUD layout and size the Chronicle button | Bug | In progress |
+| [CR-0030](CR-0030-loading-and-reconnect-screen.md) | Full-screen loading and reconnect screen | Feature | Approved |
