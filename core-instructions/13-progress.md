@@ -6,7 +6,7 @@
 
 ## Resume point
 - **State:** IDLE
-- **Review pending:** CR-0029-T1. HUD and Chronicle phone layout checks are pending. Pixel 5 readability and frame-time checks remain for town lighting and cloud shadows.
+- **Review pending:** CR-0029-T1 (PR #148). HUD and Chronicle phone layout checks are pending. Pixel 5 readability and frame-time checks remain for town lighting and cloud shadows.
 - **Last completed:** CR-0029-T1 — HUD and Chronicle layout · `docs/build-log/2026/2026-12-23-05-CR-0029-T1.md`.
 - **Next step:** M1-17 — RuStore listing and closed alpha. AR-M1-17 has five delivered graphics. M1-14 three-phone smoke including CR-0023 and CR-0024 phone checks (items 12–15, 17) pending owner run.
 - **Security review:** Owner review of `docs/SECURITY-REPORT-M1.md`, including the deletion fix and dependency alerts.
