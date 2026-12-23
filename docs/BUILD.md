@@ -22,7 +22,7 @@ export UNITY_EDITOR=/Applications/Unity/Hub/Editor/6000.3.25f1/Unity.app   # Win
 bash scripts/dev/build-client.sh macos      # or: windows, android, ios
 ```
 It runs the Editor headless and calls the Editor script `CityBuilder.Client.Editor.DevBuild`. The script builds the enabled scenes of the
-build settings (only `Bootstrap`) with the Development flag. The player goes to `client/CityBuilder/Builds/<platform>/`, which git ignores:
+build settings (only `Bootstrap`) with the Development flag. At startup, the app hides Unity’s on-screen Development Build watermark. The player goes to `client/CityBuilder/Builds/<platform>/`, which git ignores:
 
 | Platform | Output | Time on an M-series Mac (warm) |
 |---|---|---|

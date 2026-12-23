@@ -108,7 +108,7 @@ commit subject says what works now; when the session may end soon, its body says
    point `IDLE` with the last and the next task; plan board row `In review`; one line in `CHANGELOG.md` under Unreleased; new commands in
    `AGENTS.md`.
 7. Commit, push, and open a PR (filling `.github/pull_request_template.md`). **Never merge it yourself.**
-8. Give the owner the task report (`11`). After the owner merges, the next task sets the row to `Done`.
+8. Give the owner the task report (`11`). After the owner merges, update the owner’s local main checkout and clean up the finished branch as described in `18` → Post-merge cleanup. The next task sets the row to `Done`.
 
 ## F. Resume after an interruption (a new coder picks up)
 1. Read the resume point, `git log --oneline -8` on the task branch (the saves say what works), and **only the last session section** of
