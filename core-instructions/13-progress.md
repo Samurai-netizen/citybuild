@@ -6,8 +6,8 @@
 
 ## Resume point
 - **State:** IDLE
-- **Review pending:** CR-0030-T1 upper-left layout follow-up (PR #151), including handset cutout and reconnect checks. CR-0029-T1 HUD phone layout (PR #148) and Pixel 5 checks for PR #142 and PR #146 remain pending.
-- **Last completed:** CR-0030-T1 — loading screen layout follow-up · `docs/build-log/2026/2026-12-23-08-CR-0030-T1-follow-up.md`.
+- **Review pending:** CR-0030-T1 steady reconnect panel (PR pending), plus handset cutout and reconnect checks from PR #151. CR-0029-T1 HUD phone layout (PR #148) and Pixel 5 checks for PR #142 and PR #146 remain pending.
+- **Last completed:** CR-0030-T1 — steady reconnect panel · `docs/build-log/2026/2026-12-23-09-CR-0030-T1-stable-reconnect.md`.
 - **Previous task:** CR-0029-T1 — HUD and Chronicle layout (PR #148).
 - **Next step:** M1-17 — RuStore listing and closed alpha. AR-M1-17 has five delivered graphics. M1-14 three-phone smoke including CR-0023 and CR-0024 phone checks (items 12–15, 17) pending owner run.
 - **Security review:** Owner review of `docs/SECURITY-REPORT-M1.md`, including the deletion fix and dependency alerts.

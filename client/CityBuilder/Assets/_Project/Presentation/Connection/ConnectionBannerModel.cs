@@ -96,6 +96,7 @@ namespace CityBuilder.Client.Presentation.Connection
                 IsBannerShown = true,
                 StartupStepsCompleted = completedSteps,
                 Message = Loc.Get(isRetrying ? "conn.screen.reconnecting" : "conn.screen.loading"),
+                ActionText = isRetrying ? TryingText : string.Empty,
             };
         }
 
