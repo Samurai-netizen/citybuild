@@ -205,3 +205,11 @@ Effects for other players go to `mailbox_deliveries` and are applied by their ow
 The official `postgres:18` images changed their data directory layout. Mount the volume at `/var/lib/postgresql`
 (not `/var/lib/postgresql/data`), and verify this against the image docs when setting up. Verified for `postgres:18.6` in M0-19: the image
 declares `/var/lib/postgresql` as its volume and keeps the data in `/var/lib/postgresql/18/docker` (`docker-compose.yml`).
+
+## Era I playtest changes (CR-0024)
+
+`city_couriers.walk_from_id` is an optional walking origin. Earlier persisted walks have null. The existing `to_stop` can hold
+the extra leg of a delivery line, which remains in the queue until its excess load is back in storage.
+
+A city restart merges a starter state into the same city row. Existing ledger and receipt rows remain. Ledger reasons
+`RESTART_DISCARDED` and `RESTART_GRANT` record negative and positive net deltas, with the reset's request id as reference.

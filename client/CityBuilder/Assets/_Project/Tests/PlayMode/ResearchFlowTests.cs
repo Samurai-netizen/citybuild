@@ -8,6 +8,7 @@ using System.Threading;
 using CityBuilder.Client.Core;
 using CityBuilder.Client.Net;
 using CityBuilder.Client.Presentation.Build;
+using CityBuilder.Client.Presentation.Hud;
 using CityBuilder.Client.Presentation.Research;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation.Content;
@@ -46,6 +47,9 @@ namespace CityBuilder.Client.Tests.PlayMode
         /// <summary>The screen under test.</summary>
         private ResearchScreen _screen = null!;
 
+        /// <summary>The research entry point in the HUD.</summary>
+        private HudView _hud = null!;
+
         /// <summary>The flow under test.</summary>
         private ResearchFlow _flow = null!;
 
@@ -76,6 +80,8 @@ namespace CityBuilder.Client.Tests.PlayMode
             _sender = new CommandSender(new ApiClient("http://localhost:8080", 30, _transport, allowInsecureHttp: true), _store, CommandPolicy.Default);
             _cancel = new CancellationTokenSource();
             _screen = ResearchScreen.Create(_host.transform)!;
+            _hud = HudView.Create(_host.transform, new HudModel(content, _display.Current!, ConnectionState.Connected))!;
+            _hud.ResearchRequested += () => _screen.SetOpen(true);
             _flow = new ResearchFlow(content, _sender, _screen, _cancel.Token);
             _menu = BuildMenu.Create(_host.transform, new BuildMenuModel(content, _display.Current!))!;
             var menus = new MenuGroup();
@@ -131,7 +137,7 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(condition(), Is.True, "the condition did not hold in time");
         }
 
-        /// <summary>The panel starts closed; the button opens it, then closes it; the toggle's text follows.</summary>
+        /// <summary>Research opens from the HUD and closes from its sheet. No second dock entry remains.</summary>
         [Test]
         public void TheButtonOpensAndClosesThePanel()
         {
@@ -139,16 +145,16 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(_screen.IsOpen, Is.False);
             Assert.That(panel.ClassListContains(UiKit.Hidden), Is.True);
 
-            _screen.SetOpen(true);
+            _hud.PressResearch();
 
             Assert.That(_screen.IsOpen, Is.True);
             Assert.That(panel.ClassListContains(UiKit.Hidden), Is.False);
-            Assert.That(Q<Button>(ResearchScreen.ToggleName).text, Is.EqualTo("Close"));
+            Assert.That(_screen.Root!.Q<Button>("research-toggle"), Is.Null);
 
             _screen.SetOpen(false);
 
             Assert.That(panel.ClassListContains(UiKit.Hidden), Is.True);
-            Assert.That(Q<Button>(ResearchScreen.ToggleName).text, Is.EqualTo("Research"));
+            Assert.That(Q<Button>(ResearchScreen.CloseName).ClassListContains(UiKit.Hidden), Is.False);
         }
 
         /// <summary>The header, the greyed-out rule and the era's sixteen nodes in one row of cards, each with its words.</summary>

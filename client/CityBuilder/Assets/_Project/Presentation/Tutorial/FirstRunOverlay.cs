@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using CityBuilder.Client.Core;
 using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Town;
 using CityBuilder.Client.Presentation.Ui;
@@ -123,7 +124,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
             VisualTreeAsset? layout = Resources.Load<VisualTreeAsset>(LayoutPath);
             if (settings == null || layout == null)
             {
-                Debug.LogError("FirstRunOverlay: missing UI/PanelSettings or " + LayoutPath);
+                ClientLog.Error("FirstRunOverlay: missing UI/PanelSettings or " + LayoutPath);
                 return null;
             }
 

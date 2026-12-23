@@ -1,3 +1,4 @@
+using CityBuilder.Application.Cities;
 using CityBuilder.Domain.Ledger;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.Rules;
@@ -63,4 +64,7 @@ public interface ICityCommand
     /// <param name="content">The game content.</param>
     /// <returns>The engine's result: applied with what it paid and gave back, or rejected with an error code.</returns>
     MutationResult Apply(CityState city, GameContent content);
+
+    /// <summary>Applies the command under the city lock, with access to persistence metadata when needed.</summary>
+    MutationResult ApplyTo(CityAggregate city, GameContent content, DateTimeOffset now) => Apply(city.State, content);
 }

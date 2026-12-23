@@ -45,7 +45,7 @@ public sealed class ClientInputInventoryTests(ApiFactory factory) : IClassFixtur
             ["POST /api/v1/commands/place-roads"] = ["Body:requestId", "Body:tiles"],
             ["POST /api/v1/commands/upgrade-roads"] = ["Body:requestId", "Body:tiles"],
             ["POST /api/v1/commands/remove-roads"] = ["Body:requestId", "Body:tiles"],
-            ["POST /api/v1/commands/start-trip"] = ["Body:requestId", "Body:sourceId", "Body:targetId", "Body:itemId", "Body:amount"],
+            ["POST /api/v1/commands/start-trip"] = ["Body:requestId", "Body:sourceId", "Body:targetId", "Body:itemId", "Body:amount", "Body:useResident"],
             ["POST /api/v1/commands/set-route"] = ["Body:requestId", "Body:stationId", "Body:slot", "Body:stops"],
             ["POST /api/v1/commands/reenergize-couriers"] = ["Body:requestId"],
             ["POST /api/v1/commands/cancel-delivery"] = ["Body:requestId", "Body:stationId", "Body:slot", "Body:lineId"],
@@ -53,6 +53,7 @@ public sealed class ClientInputInventoryTests(ApiFactory factory) : IClassFixtur
             ["POST /api/v1/commands/fulfil-order"] = ["Body:requestId", "Body:buildingId", "Body:slot", "Body:orderNumber"],
             ["POST /api/v1/commands/dismiss-order"] = ["Body:requestId", "Body:slot", "Body:orderNumber"],
             ["POST /api/v1/commands/set-paused"] = ["Body:requestId", "Body:buildingId", "Body:paused"],
+            ["POST /api/v1/commands/restart-city"] = ["Body:requestId", "Body:confirm"],
             ["POST /api/v1/commands/rename-city"] = ["Body:requestId", "Body:name"],
             ["POST /api/v1/commands/move-building"] = ["Body:requestId", "Body:buildingId", "Body:x", "Body:y"],
             ["POST /api/v1/commands/demolish-building"] = ["Body:requestId", "Body:buildingId", "Body:confirmLoss"],
@@ -91,7 +92,7 @@ public sealed class ClientInputInventoryTests(ApiFactory factory) : IClassFixtur
             .Where(path => path.StartsWith("/api/v1/", StringComparison.Ordinal))
             .Order(StringComparer.Ordinal)];
 
-        Assert.Equal(30, routed.Length);
+        Assert.Equal(31, routed.Length);
         Assert.Equal(routed, described);
     }
 

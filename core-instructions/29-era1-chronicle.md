@@ -79,7 +79,7 @@ in `server/content/era1-content.json`.
 
 | From chapter | Goods in an order | Amount per good | Markup | Refill after fulfil or dismiss |
 |---|---|---|---|---|
-| 1–2 | 1 kind: logs, planks | 10–30 | 1300–1500 ‰ | 20 min |
+| 1–2 | 1 kind: logs, planks | 10–30 | 1300–1500 ‰ | 10 min |
 | 3 | 1–2 kinds: + stone, cut_stone | 10–30 (cut_stone 5–15) | 1300–1500 ‰ | 30 min |
 | 4 | 1–3 kinds: + grain, flour | 15–40 (cut_stone 5–15, flour 10–20) | 1400–1600 ‰ | 40 min |
 | 5+ | 1–3 kinds: + bread | 20–40 (cut_stone 5–15, flour 10–20, bread 10–30) | 1400–1600 ‰ | 40 min |

@@ -142,6 +142,16 @@
                 <ui:Button name="settings-support" class="btn btn--sm btn--quiet settings-link-btn" text="@settings.support" />
               </ui:VisualElement>
             </ui:VisualElement>
+            <ui:VisualElement class="settings-section box">
+              <ui:Button name="settings-restart-city" class="btn btn--sm btn--danger" text="@settings.restart_city" />
+              <ui:VisualElement name="settings-restart-confirmation" class="hidden">
+                <ui:Label class="t-small settings-info-line" text="@settings.restart_warning" />
+                <ui:VisualElement class="settings-links-row">
+                  <ui:Button name="settings-restart-cancel" class="btn btn--sm btn--quiet" text="@common.cancel" />
+                  <ui:Button name="settings-restart-confirm" class="btn btn--sm btn--danger" text="@settings.restart_confirm" />
+                </ui:VisualElement>
+              </ui:VisualElement>
+            </ui:VisualElement>
             <ui:VisualElement class="settings-section box box--light">
               <ui:Label class="t-caps settings-section-title" text="@settings.about" />
               <ui:Label name="settings-player-id" class="t-small settings-info-line" />

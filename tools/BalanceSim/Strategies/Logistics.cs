@@ -104,12 +104,15 @@ public static class Logistics
         }
 
         long quantity = DeliveryAmount.QuantityOf(turn, amount, source.GetStock(item));
-        if (!QueueHasRoom(turn, quantity))
+        bool canQueue = QueueHasRoom(turn, quantity);
+        bool hasWorker = CityQueries.FreeWorkers(turn.City, turn.Content) > 0;
+        bool useResident = hasWorker && (!canQueue || HasWaitingReturn(turn.City));
+        if (!canQueue && !useResident)
         {
             return false;
         }
 
-        turn.Actions.SendDelivery(source.Id, target.Id, item, amount);
+        turn.Actions.SendDelivery(source.Id, target.Id, item, amount, useResident);
         return true;
     }
 
@@ -122,9 +125,9 @@ public static class Logistics
     private static bool HasFreeCarrier(Turn turn)
     {
         CityState city = turn.City;
-        if (!CityQueries.HasBuiltCourierStation(city, turn.Content))
+        if (CityQueries.FreeWorkers(city, turn.Content) > 0)
         {
-            return CityQueries.FreeWorkers(city, turn.Content) > 0;
+            return true;
         }
 
         return city.Couriers.Any(courier => !city.TryGetRoute(courier.StationId, courier.Slot, out _)
@@ -149,6 +152,11 @@ public static class Logistics
 
         (Courier Courier, int Lines)[] free = [.. city.Couriers.Where(courier => !city.TryGetRoute(courier.StationId, courier.Slot, out _))
             .Select(courier => (courier, city.CountLines(courier.StationId, courier.Slot)))];
+        if (free.Length == 0)
+        {
+            return false;
+        }
+
         int fewest = free.Min(entry => entry.Lines);
         return free.Where(entry => entry.Lines == fewest).All(entry =>
         {
@@ -159,6 +167,12 @@ public static class Logistics
         });
     }
 
+    /// <summary>Whether a courier is holding excess from a one-off delivery at a full origin or a blocked return path.</summary>
+    internal static bool HasWaitingReturn(CityState city) =>
+        city.Couriers.Any(courier => courier.State == CourierState.Blocked
+            && courier.ToStop == DeliveryLine.ReturnLoadStop
+            && !city.TryGetRoute(courier.StationId, courier.Slot, out _));
+
     /// <summary>The goods already on their way to a building: trips (this load and the rest) and courier delivery lines.</summary>
     /// <param name="city">The city.</param>
     /// <param name="targetId">The building.</param>
@@ -166,5 +180,12 @@ public static class Logistics
     /// <returns>The quantity.</returns>
     private static long Pending(CityState city, int targetId, ItemId item) =>
         city.Trips.Where(trip => trip.TargetId == targetId && trip.Item == item).Sum(trip => trip.Quantity + trip.Remaining)
-        + city.DeliveryLines.Where(line => line.TargetId == targetId && line.Item == item).Sum(line => line.Quantity);
+        + city.DeliveryLines.Where(line => line.TargetId == targetId && line.Item == item && !IsReturning(city, line))
+            .Sum(line => line.Quantity);
+
+    /// <summary>Excess is heading back to a source, so no remaining units are promised to this line's target.</summary>
+    private static bool IsReturning(CityState city, DeliveryLine line) =>
+        city.TryGetFirstLine(line.StationId, line.Slot, out DeliveryLine? first) && first.Id == line.Id
+        && city.Couriers.Any(courier => courier.StationId == line.StationId && courier.Slot == line.Slot
+            && courier.ToStop == DeliveryLine.ReturnLoadStop);
 }

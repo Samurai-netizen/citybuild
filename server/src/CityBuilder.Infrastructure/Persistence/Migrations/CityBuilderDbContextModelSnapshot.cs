@@ -218,6 +218,10 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("waits_at");
 
+                    b.Property<int?>("WalkFromId")
+                        .HasColumnType("integer")
+                        .HasColumnName("walk_from_id");
+
                     b.HasKey("CityId", "StationId", "Slot")
                         .HasName("pk_city_couriers");
 

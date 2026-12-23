@@ -91,6 +91,7 @@ namespace CityBuilder.Client.Presentation.City
         {
             _spriteMaterial = DefaultSpriteMaterial();
             TrackMaterial = Tint(TrackColor);
+            FrameMaterial = Tint(new Color(0.79f, 0.62f, 0.36f));
             _fillMaterials[(int)StatusRingKind.Constructing] = Tint(ConstructingColor);
             _fillMaterials[(int)StatusRingKind.Upgrading] = Tint(UpgradingColor);
             _fillMaterials[(int)StatusRingKind.Producing] = Tint(ProducingColor);
@@ -107,6 +108,9 @@ namespace CityBuilder.Client.Presentation.City
 
         /// <summary>The material of the strip's track (the part not done yet).</summary>
         public Material TrackMaterial { get; }
+
+        /// <summary>The gold edge underneath the track for legibility on ground and rooftops.</summary>
+        public Material FrameMaterial { get; }
 
         /// <summary>A white tick of 1 unit across with a dark edge, for the pips.</summary>
         public Sprite WorkerTick { get; }

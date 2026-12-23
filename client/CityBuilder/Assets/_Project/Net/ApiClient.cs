@@ -266,6 +266,12 @@ namespace CityBuilder.Client.Net
             return SendAsync<CitySnapshotDto>("POST", "/commands/cancel-research", request, true, cancellationToken);
         }
 
+        /// <summary>Confirms a restart of the authenticated player's town.</summary>
+        public Task<ApiResult<CitySnapshotDto>> RestartCityAsync(RestartCityRequestDto request, CancellationToken cancellationToken)
+        {
+            return SendAsync<CitySnapshotDto>("POST", "/commands/restart-city", request, true, cancellationToken);
+        }
+
         /// <summary><c>POST /commands/reenergize-couriers</c> (CR-0008).</summary>
         public Task<ApiResult<CitySnapshotDto>> ReenergizeCouriersAsync(ReenergizeCouriersRequestDto request, CancellationToken cancellationToken)
         {

@@ -51,7 +51,7 @@ public sealed class StartTripContractTests(ApiFactory factory) : IClassFixture<A
         JsonNode snapshot = response.Json();
         Assert.Equal((_requestId, 1L), ((string)snapshot["requestId"]!, (long)snapshot["stateVersion"]!));
         Assert.Equal(
-            """[{"id":1,"sourceId":2,"targetId":3,"itemId":"logs","quantity":10,"departedAt":0,"arrivesAt":10,"remaining":20,"leg":"ToTarget"}]""",
+            """[{"id":1,"sourceId":2,"targetId":3,"itemId":"logs","quantity":10,"departedAt":0,"arrivesAt":8,"remaining":20,"leg":"ToTarget"}]""",
             snapshot["city"]!["trips"]!.ToJsonString());
         Assert.Equal("""{"provided":4,"assigned":0,"onTrips":1,"free":3}""", snapshot["city"]!["workers"]!.ToJsonString());
         Assert.Equal("""{"logs":20}""", snapshot["city"]!["buildings"]![1]!["store"]!.ToJsonString());
@@ -85,7 +85,7 @@ public sealed class StartTripContractTests(ApiFactory factory) : IClassFixture<A
 
         Assert.Equal(HttpStatusCode.OK, response.Status);
         JsonNode city = response.Json()["city"]!;
-        Assert.Equal((0L, 10L), ((long)city["trips"]![0]!["departedAt"]!, (long)city["trips"]![0]!["arrivesAt"]!));
+        Assert.Equal((0L, 8L), ((long)city["trips"]![0]!["departedAt"]!, (long)city["trips"]![0]!["arrivesAt"]!));
         Assert.Equal("""{"bread":0,"coins":100,"cut_stone":0,"flour":0,"grain":0,"logs":35,"planks":0,"stone":0}""", city["totals"]!.ToJsonString());
     }
 
@@ -101,16 +101,16 @@ public sealed class StartTripContractTests(ApiFactory factory) : IClassFixture<A
         (FakeCityStore _, WebApplicationFactory<Program> server) = Serve(clock);
         await using WebApplicationFactory<Program> _ = server;
         Assert.Equal(HttpStatusCode.OK, (await ApiClient.PostAsync(server, _path, _playerId, Body(2, 3, "logs", "all"))).Status);
-        clock.Advance(TimeSpan.FromSeconds(10));
+        clock.Advance(TimeSpan.FromSeconds(8));
 
         JsonNode first = (await ApiClient.GetAsync(server, "/api/v1/city", _playerId)).Json();
-        clock.Advance(TimeSpan.FromSeconds(40));
+        clock.Advance(TimeSpan.FromSeconds(32));
         JsonNode last = (await ApiClient.GetAsync(server, "/api/v1/city", _playerId)).Json();
 
         Assert.Equal("""{"logs":15}""", first["city"]!["buildings"]![2]!["store"]!.ToJsonString());
         Assert.Equal("""{"logs":10}""", first["settlement"]!["moved"]!.ToJsonString());
         Assert.Equal(
-            """[{"id":1,"sourceId":2,"targetId":3,"itemId":"logs","quantity":0,"departedAt":10,"arrivesAt":20,"remaining":20,"leg":"ToSource"}]""",
+            """[{"id":1,"sourceId":2,"targetId":3,"itemId":"logs","quantity":0,"departedAt":8,"arrivesAt":16,"remaining":20,"leg":"ToSource"}]""",
             first["city"]!["trips"]!.ToJsonString());
         Assert.Equal("""{"logs":35}""", last["city"]!["buildings"]![2]!["store"]!.ToJsonString());
         Assert.Equal("[]", last["city"]!["trips"]!.ToJsonString());

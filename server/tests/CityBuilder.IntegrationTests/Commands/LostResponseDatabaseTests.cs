@@ -61,7 +61,7 @@ public sealed class LostResponseDatabaseTests(PostgresServer server) : PostgresT
         await using CityBuilderDbContext db = Database.CreateContext();
         CityRow stored = await db.Cities.AsNoTracking().SingleAsync(row => row.Id == city, TestContext.Current.CancellationToken);
         Assert.Equal(("sharp_axes", (long?)0), (stored.ResearchId, stored.ResearchStartedAt));
-        Assert.Equal([$"coins -250 750 COST_RESEARCH command {_requestId}"], await RowsOfTheCommandAsync(city));
+        Assert.Equal([$"coins -150 850 COST_RESEARCH command {_requestId}"], await RowsOfTheCommandAsync(city));
     }
 
     /// <summary>A worker assignment whose response is lost: the two workers stay on the woodcutter, workers cost nothing, one receipt.</summary>

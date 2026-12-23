@@ -11,6 +11,9 @@ namespace CityBuilder.Simulation.State
     /// </summary>
     public sealed class DeliveryLine
     {
+        /// <summary>The return leg from the delivery target to the source with undelivered goods.</summary>
+        public const int ReturnLoadStop = 3;
+
         /// <summary>Creates a line, for example when restoring a city from the database.</summary>
         /// <param name="id">The line's id in its city, at least 1.</param>
         /// <param name="stationId">The courier station of the courier that runs it, at least 1.</param>

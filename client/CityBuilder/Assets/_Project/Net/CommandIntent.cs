@@ -34,7 +34,8 @@ namespace CityBuilder.Client.Net
             int slot = 0,
             IReadOnlyList<RouteStopRequestDto>? stops = null,
             int lineId = 0,
-            long orderNumber = 0)
+            long orderNumber = 0,
+            bool useResident = false)
         {
             Kind = kind;
             ContentId = contentId;
@@ -49,7 +50,11 @@ namespace CityBuilder.Client.Net
             Stops = stops ?? EmptyStops;
             LineId = lineId;
             OrderNumber = orderNumber;
+            UseResident = useResident;
         }
+
+        /// <summary>Whether this delivery reserves a free resident.</summary>
+        public bool UseResident { get; }
 
         /// <summary>Which command it is.</summary>
         public CommandKind Kind { get; }
@@ -128,7 +133,7 @@ namespace CityBuilder.Client.Net
 
         /// <summary>Send a free worker from <paramref name="sourceId"/> to <paramref name="targetId"/> carrying <paramref name="amount"/> of <paramref name="itemId"/> (CR-0008).</summary>
         /// <exception cref="ArgumentException">The item id or amount text is null or blank.</exception>
-        public static CommandIntent StartTrip(int sourceId, int targetId, string itemId, string amount)
+        public static CommandIntent StartTrip(int sourceId, int targetId, string itemId, string amount, bool useResident = false)
         {
             return new CommandIntent(
                 CommandKind.StartTrip,
@@ -138,7 +143,8 @@ namespace CityBuilder.Client.Net
                 sourceId,
                 0,
                 targetId,
-                RequireId(amount, nameof(amount)));
+                RequireId(amount, nameof(amount)),
+                useResident: useResident);
         }
 
         /// <summary>Place level-1 roads on <paramref name="tiles"/> (CR-0008).</summary>
@@ -264,6 +270,9 @@ namespace CityBuilder.Client.Net
             return new CommandIntent(CommandKind.CancelResearch, RequireId(researchId, nameof(researchId)), 0, 0, 0, 0);
         }
 
+        /// <summary>Restart the authenticated player's city after confirmation.</summary>
+        public static CommandIntent RestartCity() => new CommandIntent(CommandKind.RestartCity, null, 0, 0, 0, 0);
+
         /// <summary>Give every courier its full stamina again (CR-0008); it has no argument.</summary>
         public static CommandIntent ReenergizeCouriers()
         {
@@ -276,7 +285,7 @@ namespace CityBuilder.Client.Net
             return other != null && Kind == other.Kind && ContentId == other.ContentId && X == other.X && Y == other.Y
                 && BuildingId == other.BuildingId && Workers == other.Workers && TargetId == other.TargetId && Amount == other.Amount
                 && SameTiles(Tiles, other.Tiles) && Slot == other.Slot && SameStops(Stops, other.Stops) && LineId == other.LineId
-                && OrderNumber == other.OrderNumber;
+                && OrderNumber == other.OrderNumber && UseResident == other.UseResident;
         }
 
         /// <inheritdoc/>
@@ -294,7 +303,7 @@ namespace CityBuilder.Client.Net
                 tilesHash = HashCode.Combine(tilesHash, Tiles[i]);
             }
 
-            return HashCode.Combine(Kind, ContentId, X, Y, BuildingId, Workers, TargetId, HashCode.Combine(Amount, tilesHash, Slot, Stops.Count, LineId, OrderNumber));
+            return HashCode.Combine(Kind, ContentId, X, Y, BuildingId, Workers, TargetId, HashCode.Combine(Amount, tilesHash, Slot, Stops.Count, LineId, OrderNumber, UseResident));
         }
 
         /// <summary>A one-line form for logs, for example <c>AssignWorkers(building 3, workers 2)</c>.</summary>
@@ -340,6 +349,8 @@ namespace CityBuilder.Client.Net
                     return "PlaceDecoration(" + ContentId + " at " + X + "," + Y + ")";
                 case CommandKind.PutAwayDecoration:
                     return "PutAwayDecoration(" + X + "," + Y + ")";
+                case CommandKind.RestartCity:
+                    return "RestartCity()";
                 case CommandKind.CancelResearch:
                     return "CancelResearch(" + ContentId + ")";
                 default:
@@ -359,7 +370,7 @@ namespace CityBuilder.Client.Net
                 case CommandKind.AssignWorkers:
                     return api.AssignWorkersAsync(new AssignWorkersRequestDto(requestId, BuildingId, Workers), cancellationToken);
                 case CommandKind.StartTrip:
-                    return api.StartTripAsync(new StartTripRequestDto(requestId, BuildingId, TargetId, ContentId!, Amount!), cancellationToken);
+                    return api.StartTripAsync(new StartTripRequestDto(requestId, BuildingId, TargetId, ContentId!, Amount!, UseResident), cancellationToken);
                 case CommandKind.PlaceRoads:
                     return api.PlaceRoadsAsync(new RoadTilesRequestDto(requestId, Tiles), cancellationToken);
                 case CommandKind.UpgradeRoads:
@@ -391,6 +402,8 @@ namespace CityBuilder.Client.Net
                     return api.PlaceDecorationAsync(new PlaceDecorationRequestDto(requestId, ContentId!, X, Y), cancellationToken);
                 case CommandKind.PutAwayDecoration:
                     return api.PutAwayDecorationAsync(new PutAwayDecorationRequestDto(requestId, X, Y), cancellationToken);
+                case CommandKind.RestartCity:
+                    return api.RestartCityAsync(new RestartCityRequestDto(requestId), cancellationToken);
                 case CommandKind.CancelResearch:
                     return api.CancelResearchAsync(new CancelResearchRequestDto(requestId, ContentId!), cancellationToken);
                 default:

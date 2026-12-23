@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Threading.Tasks;
 using CityBuilder.Client.Core;
 using CityBuilder.Client.Net;
 using CityBuilder.Client.Presentation.Audio;
@@ -27,6 +28,7 @@ using CityBuilder.Client.Presentation.WelcomeBack;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 namespace CityBuilder.Client.Presentation.Bootstrap
@@ -807,6 +809,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _buildMenu?.RefreshLanguage();
             _placementBar?.RefreshLanguage();
             _researchScreen?.RefreshLanguage();
+            _hud?.RefreshLanguage();
             _ordersScreen?.RefreshLanguage();
             _chronicleFlow?.Refresh();
             _chronicleScreen?.RefreshLanguage();
@@ -824,7 +827,39 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             if (screen != null)
             {
                 screen.Opened += _menus.Join(screen.ClosePages).NotifyOpened;
+                screen.RestartRequested += () => _ = RestartTownAsync(screen);
                 screen.Opened += NotifyMenuAudio;
+            }
+        }
+
+        /// <summary>Await the confirmed restart, then load the fresh town with the same account.</summary>
+        private async Task RestartTownAsync(SettingsScreen screen)
+        {
+            if (_commandSender == null)
+            {
+                return;
+            }
+
+            screen.SetRestartBusy(true);
+            try
+            {
+                CommandOutcome outcome = await _commandSender.SendAsync(CommandIntent.RestartCity(), destroyCancellationToken);
+                if (outcome.IsSuccess && this != null)
+                {
+                    _settings?.SetTutorialSkipped(false);
+                    SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+                }
+            }
+            catch (OperationCanceledException) when (destroyCancellationToken.IsCancellationRequested)
+            {
+                // Leaving the scene cancels the local wait. The server still owns the outcome.
+            }
+            finally
+            {
+                if (screen != null)
+                {
+                    screen.SetRestartBusy(false);
+                }
             }
         }
 
@@ -1132,7 +1167,6 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             bool hidden = (_inspector != null && _inspector.IsShown) || (_routeScreen != null && _routeScreen.IsOpen)
                 || (_ordersScreen != null && _ordersScreen.IsOpen);
             _buildMenu?.SetDockHidden(hidden);
-            _researchScreen?.SetDockHidden(hidden);
             _chronicleScreen?.SetDockHidden(hidden);
             _ordersScreen?.SetDockHidden(hidden);
         }
@@ -1157,6 +1191,10 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             var flow = _researchFlow = new ResearchFlow(content, _commandSender, _researchScreen, destroyCancellationToken);
             _researchScreen.Opened += _menus.Join(flow.Close).NotifyOpened;
             _researchScreen.Opened += NotifyMenuAudio;
+            if (_hud != null)
+            {
+                _hud.ResearchRequested += () => _researchScreen?.SetOpen(true);
+            }
             _world!.IsPointerOverUi = IsOverUi;
         }
 
@@ -1318,7 +1356,8 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>Whether a screen position (pixels, origin bottom left) is over the build menu, the placement bar, the building inspector, the research screen, the welcome-back report or the connection banner (the whole screen while the blocking screen is up): a press there is the UI's, not the ground's.</summary>
         private bool IsOverUi(Vector2 screenPosition)
         {
-            return (_buildMenu != null && _buildMenu.IsOverUi(screenPosition))
+            return (_hud != null && _hud.IsOverUi(screenPosition))
+                || (_buildMenu != null && _buildMenu.IsOverUi(screenPosition))
                 || (_placementBar != null && _placementBar.IsOverUi(screenPosition))
                 || (_tripBar != null && _tripBar.IsOverUi(screenPosition))
                 || (_routeScreen != null && _routeScreen.IsOverUi(screenPosition))

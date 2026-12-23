@@ -18,7 +18,10 @@
         <ui:Button name="trip-quarter" class="btn btn--sm btn--secondary" text="@amount.quarter" />
         <ui:Button name="trip-percent" class="btn btn--sm btn--secondary" text="" />
       </ui:VisualElement>
+      <ui:Label name="trip-amount-note" class="t-small hidden" />
+      <ui:TextField name="trip-exact" class="hidden" label="@trip.exact_amount" is-delayed="true" />
       <ui:VisualElement class="action-bar__buttons">
+        <ui:Button name="trip-carrier" class="btn btn--sm btn--secondary hidden" text="" />
         <ui:Button name="trip-cancel" class="btn btn--quiet" text="@common.cancel" />
         <ui:Button name="trip-confirm" class="btn btn--primary" text="@trip.send" />
       </ui:VisualElement>

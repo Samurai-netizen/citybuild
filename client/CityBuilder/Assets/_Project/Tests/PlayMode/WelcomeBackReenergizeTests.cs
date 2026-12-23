@@ -103,6 +103,17 @@ namespace CityBuilder.Client.Tests.PlayMode
             yield return null;
         }
 
+        /// <summary>A tired courier prevents the report from being bypassed by Continue or Close.</summary>
+        [UnityTest]
+        public IEnumerator TheReport_WithTiredCouriers_CannotContinueBeforeReenergizing()
+        {
+            Assert.That(_panel.Root!.Q<Button>(WelcomeBackPanel.ContinueName).ClassListContains(UiKit.Hidden), Is.True);
+            Assert.That(_panel.Root.Q<Button>("welcome-x").ClassListContains(UiKit.Hidden), Is.True);
+            _panel.PressContinue();
+            Assert.That(_panel.IsOpen, Is.True);
+            yield return null;
+        }
+
         /// <summary>Pressing it sends the command once, however often it is pressed while waiting; success closes the report.</summary>
         [UnityTest]
         public IEnumerator Reenergize_SendsOnceAndSuccessClosesTheReport()

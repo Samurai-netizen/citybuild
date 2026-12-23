@@ -59,7 +59,9 @@ internal static class CityCopy
         courier.DepartedAt,
         courier.ArrivesAt,
         courier.Stamina,
-        courier.Loads);
+        courier.Loads,
+        courier.WaitsAt,
+        courier.WalkFromId);
 
     /// <summary>A copy of the building: every stored value.</summary>
     public static Building Of(Building building) => new(

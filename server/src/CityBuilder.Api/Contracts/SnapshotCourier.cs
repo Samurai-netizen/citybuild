@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace CityBuilder.Api.Contracts;
 
 /// <summary>
@@ -16,6 +18,8 @@ namespace CityBuilder.Api.Contracts;
 /// <param name="Load">What it carries, JSON <c>load</c>, by item id, then the building each part came from.</param>
 /// <param name="WaitsAt">The building it waits at while <c>Blocked</c> (no walk to where it goes next, a removed bridge; M1-03), JSON
 /// <c>waitsAt</c>; <c>null</c> in every other state.</param>
+/// <param name="WalkFromId">The origin of the current walk. May be null for older or stationary couriers.</param>
+/// <param name="ReturningCargo">The courier is returning undelivered goods to its line's source.</param>
 public sealed record SnapshotCourier(
     int StationId,
     int Slot,
@@ -25,4 +29,6 @@ public sealed record SnapshotCourier(
     long? ArrivesAt,
     long Stamina,
     IReadOnlyList<SnapshotCourierLoad> Load,
-    int? WaitsAt);
+    int? WaitsAt,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int? WalkFromId = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool ReturningCargo = false);

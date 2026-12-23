@@ -254,4 +254,8 @@ player, city and starting grant, the same name again, two names, the token, two 
 - `Auth/`, `Contracts/`, `Endpoints/AuthEndpoints.cs`, `Http/` (M1-12): `POST /api/v1/auth/guest`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/recover`, `POST /api/v1/account/recovery-code`, `POST /api/v1/account/delete`; `AuthOptions.RefreshTokenLifetimeDays` (default 30, access token default 15 min), `AccountOptions.DeletionGraceDays` (default 30), per-address & per-device rate limits (`DeviceRateLimiter`), and `AuthLog` events 4004–4012.
 - `Persistence/StartupMode.cs`, `Endpoints/ClientErrorEndpoints.cs`, `Contracts/ClientErrorRequest.cs`, `Http/RateLimit*.cs` (M1-13): explicit one-shot `--migrate` CLI mode in `Program.cs` (applies EF Core migrations and exits without listening), `POST /api/v1/client-errors` (authenticated, bounded, no-PII, `RateLimitClass.ClientErrors` default 5/min per player).
 
-Last updated: M1-13
+## CR-0024 playtest changes
+
+The dispatch choice and courier walk metadata are optional fields. The authenticated restart command requires confirmation and returns the fresh city snapshot.
+
+Last updated: CR-0024-T1

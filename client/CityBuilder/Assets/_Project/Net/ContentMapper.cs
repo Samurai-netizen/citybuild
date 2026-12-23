@@ -187,6 +187,7 @@ namespace CityBuilder.Client.Net
                 MaxLaborReductionPermille = rules.MaxLaborReductionPermille,
                 GroundTileMillis = rules.GroundTileMillis,
                 CrossingSpeedPermille = rules.CrossingSpeedPermille,
+                BuildingTilesUseRoadSpeed = rules.BuildingTilesUseRoadSpeed,
                 MinWalkSeconds = rules.MinWalkSeconds,
                 MaxWalkBonusPermille = rules.MaxWalkBonusPermille,
                 TripCarryLimit = rules.TripCarryLimit,

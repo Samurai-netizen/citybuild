@@ -309,8 +309,8 @@ namespace CityBuilder.Client.Net
             }
 
             return new Courier(
-                courier.StationId, courier.Slot, ToCourierState(courier.State), courier.ToStop, courier.DepartedAt, courier.ArrivesAt, courier.Stamina, loads,
-                courier.WaitsAt ?? 0);
+                courier.StationId, courier.Slot, ToCourierState(courier.State), courier.ReturningCargo ? DeliveryLine.ReturnLoadStop : courier.ToStop, courier.DepartedAt, courier.ArrivesAt, courier.Stamina, loads,
+                courier.WaitsAt ?? 0, courier.WalkFromId ?? 0);
         }
 
         /// <summary>A trip's leg in the engine's form; the names match one to one (CR-0008, M0-C-3, M1-03).</summary>

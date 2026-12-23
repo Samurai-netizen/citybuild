@@ -160,13 +160,15 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Trips
             Assert.That(model.Item, Is.EqualTo(new ItemId("planks")));
             Assert.That(model.CarryQuantity, Is.EqualTo(2), "half of 4 is 2");
 
-            model.CyclePercent();
-            Assert.That(model.Amount, Is.EqualTo(Amount.Percent(50)));
-            Assert.That(model.CarryQuantity, Is.EqualTo(2));
+            for (int percent = 100; percent >= 10; percent -= 10)
+            {
+                model.CyclePercent();
+                Assert.That(model.Amount, Is.EqualTo(Amount.Percent(percent)));
+                Assert.That(model.CarryQuantity, Is.EqualTo(Math.Max(1, 4 * percent / 100)));
+            }
 
             model.CyclePercent();
-            Assert.That(model.Amount, Is.EqualTo(Amount.Percent(75)));
-            Assert.That(model.CarryQuantity, Is.EqualTo(3));
+            Assert.That(model.Amount, Is.EqualTo(Amount.Percent(100)));
         }
 
         /// <summary>Disable reasons follow the server's order: connection availability, target acceptance, free workers, nothing to carry.</summary>

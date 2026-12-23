@@ -11,11 +11,8 @@
   margin-top: var(--hud-height);
   margin-bottom: var(--sp-2);
 }
-.research-toggle {
-  width: var(--dock-width);
-  margin-left: var(--dock-next);
-  background-image: url("Icons/research.png");
-}
+/* Keep the destructive action apart from the sheet close control. */
+.research-panel .btn--danger { margin-right: var(--sp-3); }
 .research-node-numbers { flex-direction: row; flex-wrap: wrap; margin-top: var(--text-space-wide); }
 .research-node-chip { white-space: normal; margin-right: var(--sp-2); margin-bottom: var(--text-space-wide); }
 .research-node-chip--time { background-image: none; }

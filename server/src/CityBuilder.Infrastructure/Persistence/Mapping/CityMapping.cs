@@ -168,6 +168,7 @@ public static class CityMapping
                 ArrivesAt = courier.ArrivesAt,
                 StaminaSeconds = courier.Stamina,
                 WaitsAt = courier.State == CourierState.Blocked ? courier.WaitsAt : null,
+                WalkFromId = courier.WalkFromId > 0 ? courier.WalkFromId : null,
             })
             .ToList();
         var courierLoads = state.Couriers
@@ -466,7 +467,8 @@ public static class CityMapping
             row.ArrivesAt,
             row.StaminaSeconds,
             loads[(row.StationId, row.Slot)].Select(load => new CourierLoad(new ItemId(load.ItemId), load.FromBuildingId, load.Quantity)),
-            row.WaitsAt ?? 0));
+            row.WaitsAt ?? 0,
+            row.WalkFromId ?? 0));
     }
 
     /// <summary>

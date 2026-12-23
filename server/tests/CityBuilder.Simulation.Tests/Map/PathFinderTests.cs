@@ -1,4 +1,6 @@
+using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.Map;
+using CityBuilder.Simulation.Tests.Content;
 
 namespace CityBuilder.Simulation.Tests.Map;
 
@@ -38,6 +40,22 @@ public sealed class PathFinderTests
         PathFinder finder = Loaded("BB");
 
         Assert.Equal(new WalkCost(0, 8_000), finder.Measure(0, 0, 1, 0));
+    }
+
+    /// <summary>Completed buildings and a single road tile both give level-one speed across the entire walk.</summary>
+    [Fact]
+    public void Measure_BuildingsAndSingleRoad_UsesRoadSpeedOnEachTile()
+    {
+        GameContent content = ContentAssert.Valid(ContentFixture.ValidWith(data =>
+        {
+            data.Rules!.GridWidth = 4;
+            data.Rules.GridHeight = 1;
+            data.Rules.BuildingTilesUseRoadSpeed = true;
+        }));
+        var finder = new PathFinder(content);
+        finder.Load(MapFixture.City("BB1B"));
+
+        Assert.Equal(6, finder.Measure(0, 0, 3, 0).Seconds(0));
     }
 
     /// <summary>A step costs half the tile it leaves plus half the tile it enters: ground, path, path, ground is 3 000 + 2 000 + 3 000 ms.</summary>

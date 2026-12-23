@@ -315,6 +315,7 @@ namespace CityBuilder.Client.Presentation.City
 
             _ringGroup = new GameObject("Ring");
             _ringGroup.transform.SetParent(transform, false);
+            AddTrackFrame(_ringGroup.transform);
             AddMesh(_ringGroup.transform, "Track", _art.RingMesh(StatusArt.RingSteps), _art.TrackMaterial, 0, 0f, out _);
             _fillRenderer = AddMesh(_ringGroup.transform, "Fill", _art.RingMesh(0), _art.TrackMaterial, 1, -0.002f, out _fillFilter);
         }
@@ -354,10 +355,18 @@ namespace CityBuilder.Client.Presentation.City
 
             _gaugeGroup = new GameObject("Store gauge");
             _gaugeGroup.transform.SetParent(transform, false);
+            AddTrackFrame(_gaugeGroup.transform);
             AddMesh(_gaugeGroup.transform, "Track", _art.GaugeMesh(StatusArt.GaugeSegments), _art.TrackMaterial, 0, 0f, out _);
             _gaugeFillRenderer = AddMesh(_gaugeGroup.transform, "Fill", _art.GaugeMesh(0), _art.FillMaterial(StatusRingKind.Storage), 1, -0.002f, out _gaugeFillFilter);
             _gaugeIcon = AddSprite(_gaugeGroup.transform, "Icon", null, Color.white, 0.58f, 2, -0.004f);
-            _gaugeIcon.transform.localPosition = new Vector3(-0.58f, 0f, -0.004f);
+            _gaugeIcon.transform.localPosition = new Vector3(-0.49f, 0f, -0.004f);
+        }
+
+        /// <summary>Adds the gold frame behind the track of a work or storage strip.</summary>
+        private void AddTrackFrame(Transform parent)
+        {
+            MeshRenderer frame = AddMesh(parent, "Frame", _art.RingMesh(StatusArt.RingSteps), _art.FrameMaterial, -1, 0.002f, out _);
+            frame.transform.localScale = new Vector3(1.05f, 1.3f, 1f);
         }
 
         /// <summary>Makes pip number <paramref name="index"/>, hidden.</summary>

@@ -1,4 +1,5 @@
 using System;
+using Newtonsoft.Json;
 
 namespace CityBuilder.Client.Net
 {
@@ -24,19 +25,24 @@ namespace CityBuilder.Client.Net
         /// <summary>How much to carry (<c>all</c>, <c>half</c>, <c>quarter</c>, a percentage like <c>25%</c>, or an exact quantity).</summary>
         public string amount = string.Empty;
 
+        /// <summary>Choose a free resident, even if a station has couriers.</summary>
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public bool useResident;
+
         /// <summary>Creates an empty body for <c>JsonUtility</c>.</summary>
         public StartTripRequestDto()
         {
         }
 
         /// <summary>Creates a body for the given request id, source and target building ids, item id and amount text.</summary>
-        public StartTripRequestDto(Guid requestId, int sourceId, int targetId, string itemId, string amount)
+        public StartTripRequestDto(Guid requestId, int sourceId, int targetId, string itemId, string amount, bool useResident = false)
         {
             this.requestId = requestId.ToString("D");
             this.sourceId = sourceId;
             this.targetId = targetId;
             this.itemId = itemId ?? string.Empty;
             this.amount = amount ?? string.Empty;
+            this.useResident = useResident;
         }
     }
 }

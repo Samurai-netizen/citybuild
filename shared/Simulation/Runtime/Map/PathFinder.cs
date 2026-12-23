@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
 
@@ -28,7 +29,7 @@ namespace CityBuilder.Simulation.Map
         private readonly int _width;
         /// <summary>The grid's height in tiles.</summary>
         private readonly int _height;
-        /// <summary>Each tile's time in milliseconds as open ground or road, by tile index <c>y × width + x</c>; a building's tile holds ground.</summary>
+        /// <summary>Each tile's time in milliseconds before endpoint rules, by tile index <c>y × width + x</c>.</summary>
         private readonly long[] _tileMillis;
         /// <summary>Whether a building or a placed decoration (M1-06) stands on each tile, by tile index: walkers cross it slowly.</summary>
         private readonly bool[] _hasBuilding;
@@ -143,22 +144,27 @@ namespace CityBuilder.Simulation.Map
             IReadOnlyList<Building> buildings = city.Buildings;
             for (int index = 0; index < buildings.Count; index++)
             {
-                _hasBuilding[IndexOf(buildings[index].X, buildings[index].Y)] = true;
+                Building building = buildings[index];
+                int tile = IndexOf(building.X, building.Y);
+                _hasBuilding[tile] = true;
+                _tileMillis[tile] = _content.Rules.BuildingTilesUseRoadSpeed && building.IsBuilt
+                    ? _content.RoadLevels[0].TileMillis : _crossingMillis;
             }
 
             // A placed decoration is crossed like a building (M1-06): walkers go around it when that is quicker.
             IReadOnlyList<PlacedDecoration> decorations = city.PlacedDecorations;
             for (int index = 0; index < decorations.Count; index++)
             {
-                _hasBuilding[IndexOf(decorations[index].X, decorations[index].Y)] = true;
+                int tile = IndexOf(decorations[index].X, decorations[index].Y);
+                _hasBuilding[tile] = true;
+                _tileMillis[tile] = _crossingMillis;
             }
 
             _loaded = true;
         }
 
         /// <summary>
-        /// The cost of the best walk from one tile to another on the loaded map (the path rule): its crossings and <c>D</c>. The two tiles count
-        /// as ground even when a building stands on them (the walk's own start and end). Allocates nothing.
+        /// The cost of the best walk from one tile to another on the loaded map (the path rule): its crossings and <c>D</c>. Allocates nothing.
         /// </summary>
         /// <param name="fromX">The start tile's column.</param>
         /// <param name="fromY">The start tile's row.</param>
@@ -214,7 +220,41 @@ namespace CityBuilder.Simulation.Map
                 throw new InvalidOperationException(FormattableString.Invariant($"No walk joins ({fromX}, {fromY}) and ({toX}, {toY})."));
             }
 
-            var tiles = new List<(int X, int Y)> { (fromX, fromY) };
+            return TraceRoute(current);
+        }
+
+        /// <summary>The best walk and each step's share of its time, in the same doubled milliseconds used by settlement.</summary>
+        /// <param name="fromX">The start column.</param>
+        /// <param name="fromY">The start row.</param>
+        /// <param name="toX">The destination column.</param>
+        /// <param name="toY">The destination row.</param>
+        /// <param name="stepTimes">One doubled tile time per step, in walking order.</param>
+        /// <returns>The tiles, start and end included, or null when the endpoints are disconnected.</returns>
+        public IReadOnlyList<(int X, int Y)>? RouteWithStepTimes(int fromX, int fromY, int toX, int toY, out long[] stepTimes)
+        {
+            int previous = Search(fromX, fromY, toX, toY);
+            if (previous < 0)
+            {
+                stepTimes = Array.Empty<long>();
+                return null;
+            }
+
+            ReadOnlyCollection<(int X, int Y)> tiles = TraceRoute(previous);
+            stepTimes = new long[tiles.Count - 1];
+            for (int step = 0; step < stepTimes.Length; step++)
+            {
+                int next = IndexOf(tiles[step + 1].X, tiles[step + 1].Y);
+                stepTimes[step] = checked(TimeOf(previous) + TimeOf(next));
+                previous = next;
+            }
+
+            return tiles;
+        }
+
+        /// <summary>Traces an already searched path in walking order from the specified tile index.</summary>
+        private ReadOnlyCollection<(int X, int Y)> TraceRoute(int current)
+        {
+            var tiles = new List<(int X, int Y)> { (current % _width, current / _width) };
             while (current != _searchEnd)
             {
                 current = NextOnABestWalk(current);
@@ -327,15 +367,17 @@ namespace CityBuilder.Simulation.Map
         /// <summary>1 when stepping onto <paramref name="tile"/> crosses another building (not the search's start or end), else 0.</summary>
         private int CrossingsEntering(int tile) => _hasBuilding[tile] && tile != _searchStart && tile != _searchEnd ? 1 : 0;
 
-        /// <summary>The time of a tile in milliseconds for the search's walk: its start and end are ground, another building a crossing.</summary>
+        /// <summary>The loaded tile time with the endpoint exceptions for this walk.</summary>
         private long TimeOf(int tile)
         {
-            if (tile == _searchStart || tile == _searchEnd)
+            bool endpoint = tile == _searchStart || tile == _searchEnd;
+            bool incompleteSite = _hasBuilding[tile] && _tileMillis[tile] == _crossingMillis;
+            if (endpoint && (!_content.Rules.BuildingTilesUseRoadSpeed || incompleteSite))
             {
                 return _content.Rules.GroundTileMillis;
             }
 
-            return _hasBuilding[tile] ? _crossingMillis : _tileMillis[tile];
+            return _tileMillis[tile];
         }
 
         /// <summary>The index of a tile in the arrays, <c>y × width + x</c>; throws for a tile outside the grid.</summary>

@@ -32,6 +32,9 @@ namespace CityBuilder.Simulation.Content.Data
         /// <summary>Required. How fast a walker crosses another building's tile, in permille of the ground speed.</summary>
         public int? CrossingSpeedPermille { get; set; }
 
+        /// <summary>Whether completed building tiles use the speed of a level-one road.</summary>
+        public bool? BuildingTilesUseRoadSpeed { get; set; }
+
         /// <summary>Required. The shortest walk that content may allow, in seconds.</summary>
         public long? MinWalkSeconds { get; set; }
 

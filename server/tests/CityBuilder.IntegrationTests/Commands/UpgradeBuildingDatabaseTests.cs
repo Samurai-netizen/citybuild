@@ -68,10 +68,10 @@ public sealed class UpgradeBuildingDatabaseTests(PostgresServer server) : Postgr
 
     /// <summary>
     /// A producing sawmill whose store is full (40 logs, its cycle took 2 more) is upgraded and keeps producing while two workers bring its 30
-    /// planks from the warehouse, 5 s away, 10 a load (CR-0008 D21): both deliver at second 5 (20 planks, 10 still needed) and walk back; at
-    /// 10 the first takes the last 10, the second finds none and is done. The last arrival, at second 15, starts the upgrade: the cycle ends
+    /// planks from the warehouse, 3 s away, 10 a load (CR-0008 D21): both deliver at second 3 (20 planks, 10 still needed) and walk back; at
+    /// 6 the first takes the last 10, the second finds none and is done. The last arrival, at second 9, starts the upgrade: the cycle ends
     /// without output and its 2 logs come back into the store, above the limit (42); that settlement writes <c>SETTLEMENT_REFUNDED</c> and
-    /// <c>SETTLEMENT_DELIVERED</c> rows with the city's totals, and the sawmill is <c>Upgrading</c> from 15 for 180 seconds.
+    /// <c>SETTLEMENT_DELIVERED</c> rows with the city's totals, and the sawmill is <c>Upgrading</c> from 9 for 180 seconds.
     /// </summary>
     [Fact]
     public async Task Post_ProducingSawmill_LastPlanksDeliveredStartTheUpgradeAndRefundAboveTheLimit()
@@ -80,15 +80,15 @@ public sealed class UpgradeBuildingDatabaseTests(PostgresServer server) : Postgr
         Assert.Equal(HttpStatusCode.OK, (await UpgradeAsync(player, _requestId, 2)).Status);
         await TripAsync(player, 3, 2, "planks");
         await TripAsync(player, 3, 2, "planks");
-        Factory.Clock.Advance(TimeSpan.FromSeconds(5));
+        Factory.Clock.Advance(TimeSpan.FromSeconds(3));
         JsonNode waiting = (await ApiClient.GetAsync(Factory, "/api/v1/city", player)).Json();
-        Factory.Clock.Advance(TimeSpan.FromSeconds(10));
+        Factory.Clock.Advance(TimeSpan.FromSeconds(6));
 
         JsonNode started = (await ApiClient.GetAsync(Factory, "/api/v1/city", player)).Json();
 
         Assert.Equal(("Producing", """{"planks":10}"""), ((string)waiting["city"]!["buildings"]![1]!["phase"]!, waiting["city"]!["buildings"]![1]!["needs"]!.ToJsonString()));
         Assert.Equal("""{"delivered":{"planks":10},"moved":{},"refunded":{"logs":2}}""", Maps(started["settlement"]!));
-        Assert.Equal("2 sawmill L1 Upgrading 15-195 target 2 workers 2", await BuildingAsync(Database, city, 2));
+        Assert.Equal("2 sawmill L1 Upgrading 9-189 target 2 workers 2", await BuildingAsync(Database, city, 2));
         Assert.Equal("coins 750, logs 42", await StockAsync(Database, city));
         Assert.Equal(
             ["logs 2 42 SETTLEMENT_REFUNDED settlement", "planks -10 0 SETTLEMENT_DELIVERED settlement"],
@@ -97,9 +97,9 @@ public sealed class UpgradeBuildingDatabaseTests(PostgresServer server) : Postgr
 
     /// <summary>
     /// The workers stay assigned and the max rises after the upgrade: a woodcutter with its 2 workers (the level-1 max) producing since clock
-    /// 0 is upgraded at second 10 and keeps producing while two trips bring its 20 planks (10 s away). They arrive at second 20, which starts
+    /// 0 is upgraded at second 10 and keeps producing while two trips bring its 20 planks (8 s away). They arrive at second 18, which starts
     /// the upgrade and ends the cycle without a log; at second 60 it is <c>Upgrading</c> with the 2 workers kept (<c>maxWorkers</c> still
-    /// level 1's 2); at second 150 it is level 2 with the level's max of 4, the same 2 workers, and a cycle running from 140.
+    /// level 1's 2); at second 150 it is level 2 with the level's max of 4, the same 2 workers, and a cycle running from 138.
     /// </summary>
     [Fact]
     public async Task Post_StaffedWoodcutter_KeepsItsWorkersAndHasTheHigherMaxAfter()
@@ -120,7 +120,7 @@ public sealed class UpgradeBuildingDatabaseTests(PostgresServer server) : Postgr
         Assert.Equal(("Upgrading", 1, 2, 2), Seen(during));
         Assert.Equal("""{"provided":4,"assigned":2,"onTrips":0,"free":2}""", during["city"]!["workers"]!.ToJsonString());
         Assert.Equal(("Producing", 2, 2, 4), Seen(after));
-        Assert.Equal("2 woodcutter L2 Producing 140-170 target 0 workers 2", await BuildingAsync(Database, city, 2));
+        Assert.Equal("2 woodcutter L2 Producing 138-168 target 0 workers 2", await BuildingAsync(Database, city, 2));
         Assert.Equal("coins 850", await StockAsync(Database, city));
 
         // The woodcutter in a snapshot: its phase, level, workers and max workers.
@@ -133,8 +133,8 @@ public sealed class UpgradeBuildingDatabaseTests(PostgresServer server) : Postgr
 
     /// <summary>
     /// A house upgrade raises the workers provided on completion, not before: ordered at clock 0, it starts when three trips have brought its 30
-    /// logs from the warehouse (20 s away), and ends 90 s later, at second 110; the house still provides its level-1 4 workers at second 109
-    /// and provides level 2's 6 at second 110, when it is level 2 and <c>Idle</c>, also in its stored row.
+    /// logs from the warehouse (18 s away), and ends 90 s later, at second 108; the house still provides its level-1 4 workers at second 107
+    /// and provides level 2's 6 at second 108, when it is level 2 and <c>Idle</c>, also in its stored row.
     /// </summary>
     [Fact]
     public async Task Post_House_RaisesTheWorkersProvidedWhenTheUpgradeCompletes()
@@ -147,7 +147,7 @@ public sealed class UpgradeBuildingDatabaseTests(PostgresServer server) : Postgr
             await TripAsync(player, 2, 1, "logs");
         }
 
-        Factory.Clock.Advance(TimeSpan.FromSeconds(109));
+        Factory.Clock.Advance(TimeSpan.FromSeconds(107));
         JsonNode before = (await ApiClient.GetAsync(Factory, "/api/v1/city", player)).Json();
         Factory.Clock.Advance(TimeSpan.FromSeconds(1));
         JsonNode completed = (await ApiClient.GetAsync(Factory, "/api/v1/city", player)).Json();

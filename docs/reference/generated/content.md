@@ -8,7 +8,7 @@ Per-hour rates are at full staffing (the level's max workers) and without resear
 
 ## era1-content.json
 
-Content version `era1-8`. The starting city is in era 1 with 1000 `coins` and no buildings.
+Content version `era1-9`. The starting city is in era 1 with 1000 `coins` and no buildings.
 
 ### Rules
 
@@ -25,6 +25,7 @@ Content version `era1-8`. The starting city is in era 1 with 1000 `coins` and no
 | `maxLaborReductionPermille` | `500` |
 | `groundTileMillis` | `5000` |
 | `crossingSpeedPermille` | `200` |
+| `buildingTilesUseRoadSpeed` | `True` |
 | `minWalkSeconds` | `2` |
 | `maxWalkBonusPermille` | `500` |
 | `tripCarryLimit` | `10` |
@@ -248,11 +249,11 @@ flowchart LR
 | `masonry` | Masonry | 1 | 1200 `coins`, 80 `cut_stone`, 100 `planks` | 18000 s (5 h) | `stone_cutting` | +1 max level for `quarry`; +1 max level for `stonemason`; +1 max level for `windmill`; +1 max level for `bakery`; +1 max level for `trading_post`; +1 max level for `courier_station`; +1 max level for `warehouse`; unlocks `town_hall` |
 | `milling` | Milling | 1 | 1000 `coins`, 60 `cut_stone`, 50 `grain`, 60 `planks` | 14400 s (4 h) | `open_fields` | unlocks `windmill`; unlocks `bakery` |
 | `open_fields` | Open Fields | 1 | 800 `coins`, 30 `cut_stone`, 60 `planks` | 10800 s (3 h) | `bridge_building` | unlocks `farm`; opens land: area C |
-| `sharp_axes` | Sharpened Axes | 1 | 250 `coins` | 1800 s (30 min) | — | 20 % less labor for `woodcutter` |
-| `stone_cutting` | Stone Cutting | 1 | 400 `coins`, 40 `planks` | 2700 s (45 min) | `trade_charter` | unlocks `quarry`; unlocks `stonemason` |
+| `sharp_axes` | Sharpened Axes | 1 | 150 `coins` | 900 s (15 min) | — | 20 % less labor for `woodcutter` |
+| `stone_cutting` | Stone Cutting | 1 | 300 `coins`, 30 `planks` | 1800 s (30 min) | `trade_charter` | unlocks `quarry`; unlocks `stonemason` |
 | `storehouses` | Storehouses | 1 | 300 `coins`, 50 `logs` | 2700 s (45 min) | `trade_charter` | +40 storage limit for `logs`; +40 storage limit for `planks`; +40 storage limit for `stone`; +40 storage limit for `cut_stone`; +40 storage limit for `grain`; +40 storage limit for `flour`; +40 storage limit for `bread` |
 | `sturdy_boots` | Sturdy Boots | 1 | 200 `coins`, 20 `logs` | 1200 s (20 min) | — | 20 % faster walking |
-| `tally_sticks` | Tally Sticks | 1 | 150 `coins` | 900 s (15 min) | `trade_charter` | unlocks the amount mode `Percent` |
+| `tally_sticks` | Tally Sticks | 1 | 100 `coins` | 450 s (7 min 30 s) | `trade_charter` | unlocks the amount mode `Percent` |
 | `timber_framing` | Timber Framing | 1 | 600 `coins`, 80 `planks` | 7200 s (2 h) | `frame_saw` | +1 max level for `house`; +1 max level for `woodcutter`; +1 max level for `sawmill`; +1 max level for `farm` |
 | `town_charter` | Town Charter | 1 | 150 `bread`, 10000 `coins`, 150 `cut_stone`, 100 `planks` | 28800 s (8 h) | `bridge_building`, `frame_saw`, `guild_of_masons`, `honest_scales`, `land_survey`, `masonry`, `milling`, `open_fields`, `sharp_axes`, `stone_cutting`, `storehouses`, `sturdy_boots`, `tally_sticks`, `timber_framing`, `trade_charter` | grants the town charter (the era's last node) |
 | `trade_charter` | Trade Charter | 1 | 150 `coins` | 180 s (3 min) | — | unlocks `trading_post` |
@@ -276,6 +277,7 @@ Content version `mvp-3`. The starting city is in era 1 with 1000 `coins` and no 
 | `maxLaborReductionPermille` | `500` |
 | `groundTileMillis` | `5000` |
 | `crossingSpeedPermille` | `200` |
+| `buildingTilesUseRoadSpeed` | `False` |
 | `minWalkSeconds` | `2` |
 | `maxWalkBonusPermille` | `500` |
 | `tripCarryLimit` | `10` |

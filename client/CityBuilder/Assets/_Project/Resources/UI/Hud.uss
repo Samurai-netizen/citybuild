@@ -64,8 +64,8 @@
 .hud-stat { flex-shrink: 0; max-width: var(--town-stat-width); }
 .hud-stat-icon { flex-shrink: 0; }
 .hud-stat-icon, .hud-chip-icon {
-  width: var(--icon-sm);
-  height: var(--icon-sm);
+  width: var(--icon-md);
+  height: var(--icon-md);
   margin-right: var(--sp-1);
   -unity-background-scale-mode: scale-to-fit;
   -unity-text-align: middle-center;
@@ -126,6 +126,16 @@
 }
 .hud-rate--rising { color: var(--c-hud-up); }
 .hud-rate--falling { color: var(--c-hud-down); }
+.hud-research.btn {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: var(--touch-sm);
+  padding: 0 var(--sp-1);
+  margin: 0;
+  background-color: transparent;
+}
+.hud-research.btn:hover { background-color: var(--c-hud-inner); }
 .hud-research, .hud-research-text { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .hud-research-line { flex-direction: row; align-items: center; }
 .hud-research-text { height: var(--touch-sm); justify-content: center; }

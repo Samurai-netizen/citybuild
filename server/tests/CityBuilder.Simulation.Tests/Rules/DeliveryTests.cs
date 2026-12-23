@@ -35,6 +35,20 @@ public sealed class DeliveryTests
         Assert.Empty(city.Trips);
     }
 
+    /// <summary>The explicit resident choice works with an available station courier.</summary>
+    [Fact]
+    public void StartTrip_ResidentSelectedWithStation_ReservesAResident()
+    {
+        CityState city = PostCity(wood: 20);
+        long before = CityQueries.FreeWorkers(city, TestContent);
+        RulesAssert.Ok(TripRules.StartTrip(city, TestContent, 3, 4, _wood,
+            Amount.Preset(new AmountPresetId("all")), useResident: true));
+
+        Assert.Single(city.Trips);
+        Assert.Empty(city.DeliveryLines);
+        Assert.Equal(before - 1, CityQueries.FreeWorkers(city, TestContent));
+    }
+
     /// <summary>The amount is counted at the send: half of 18 is 9, one line of 5 and one of 4.</summary>
     [Fact]
     public void StartTrip_Half_CountsTheAmountWhenSent()
@@ -64,6 +78,62 @@ public sealed class DeliveryTests
         Assert.Equal((0L, 20L), (city.Buildings[2].GetStock(_wood), city.Buildings[3].GetStock(_wood)));
         Assert.Empty(city.DeliveryLines);
         Assert.Equal(CourierState.AtStation, city.Couriers[0].State);
+    }
+
+    /// <summary>Deposit only the available room, walk the remaining cargo back, then walk to the station.</summary>
+    [Theory]
+    [InlineData(600, CourierState.AtStation)]
+    [InlineData(20, CourierState.Resting)]
+    public void Advance_PartialDelivery_WalksTheRemainderBackBeforeGoingHome(long stamina, CourierState homeState)
+    {
+        CityState city = City(
+            buildings: [Idle(1, "hut", 0, 4), Idle(2, "post", 2, 2, workers: 1),
+                Idle(3, "lumber_camp", 0, 0, store: [("wood", 5)]),
+                Idle(4, "depot", 5, 0, store: [("wood", 98)])],
+            couriers: [AtStation(2, 1, stamina)]);
+        RulesAssert.Ok(Send(city, "all"));
+
+        SettlementReport report = Simulator.Advance(city, TestContent, 36, absentFrom: 1000);
+        Assert.Equal(homeState == CourierState.Resting ? 1 : 0, report.TiredCouriers.Count);
+        Assert.Equal(100, city.Buildings[3].GetStock(_wood));
+        Assert.Equal(3, city.Couriers[0].Carried);
+        Assert.Equal(CourierState.Walking, city.Couriers[0].State);
+        Assert.Equal(0, city.Buildings[2].GetStock(_wood));
+
+        Simulator.Advance(city, TestContent, 19);
+        Assert.Equal(0, city.Buildings[2].GetStock(_wood));
+        Simulator.Advance(city, TestContent, 1);
+        Assert.Equal(3, city.Buildings[2].GetStock(_wood));
+        Assert.Equal(0, city.Couriers[0].Carried);
+        Assert.Equal(CourierState.Returning, city.Couriers[0].State);
+        Assert.Equal(3, city.Couriers[0].WalkFromId);
+
+        Simulator.Advance(city, TestContent, 16);
+        Assert.Equal(homeState, city.Couriers[0].State);
+        Assert.Empty(city.DeliveryLines);
+    }
+
+    /// <summary>A returning courier keeps its load at a full origin and unloads as soon as space opens.</summary>
+    [Fact]
+    public void Advance_ReturnToFullOrigin_WaitsWithCargoThenWalksHome()
+    {
+        CityState city = City(
+            buildings: [Idle(1, "hut", 0, 4), Idle(2, "post", 2, 2, workers: 1),
+                Idle(3, "lumber_camp", 0, 0, store: [("wood", 100)]), Idle(4, "depot", 5, 0),
+                Idle(5, "depot", 4, 1)],
+            couriers: [new Courier(2, 1, CourierState.Walking, DeliveryLine.ReturnLoadStop, 1000, 1020, 600,
+                [new CourierLoad(_wood, 3, 3)], walkFromId: 4)],
+            lines: [Line(1, 2, 1, 3, 4, "wood", 5)]);
+        Simulator.Advance(city, TestContent, 20);
+
+        Assert.Equal((CourierState.Blocked, 3, 3L), (city.Couriers[0].State, city.Couriers[0].WaitsAt, city.Couriers[0].Carried));
+        RulesAssert.Ok(TripRules.StartTrip(city, TestContent, 3, 5, _wood,
+            Amount.Preset(new AmountPresetId("all")), useResident: true));
+        Simulator.Advance(city, TestContent, 0);
+
+        Assert.Equal((CourierState.Returning, 3, 0L), (city.Couriers[0].State, city.Couriers[0].WalkFromId, city.Couriers[0].Carried));
+        Assert.Equal(97, city.Buildings[2].GetStock(_wood));
+        Assert.Empty(city.DeliveryLines);
     }
 
     /// <summary>A line whose source is empty when the courier gets there ends without a load, and the courier goes on with the next one.</summary>

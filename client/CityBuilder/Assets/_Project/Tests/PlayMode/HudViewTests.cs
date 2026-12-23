@@ -434,13 +434,16 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(first.Q<Label>(HudView.ChipStockName).text, Is.EqualTo("123"));
         }
 
-        /// <summary>No element of the shown HUD, chips included, takes the pointer.</summary>
+        /// <summary>The research block exposes the action. The rest of the HUD still lets map input pass through.</summary>
         [Test]
-        public void EveryElement_IgnoresThePointer()
+        public void OnlyResearch_TakesThePointer()
         {
-            foreach (VisualElement element in _hud.Root!.Query<VisualElement>().ToList())
+            Button research = _hud.Root!.Q<Button>("hud-open-research");
+            Assert.That(research, Is.Not.Null);
+            Assert.That(research.pickingMode, Is.EqualTo(PickingMode.Position));
+            foreach (VisualElement element in _hud.Root.Query<VisualElement>().ToList())
             {
-                if (element is TemplateContainer || element == _hud.Root)
+                if (element is TemplateContainer || element == _hud.Root || element == research || research.Contains(element))
                 {
                     continue;
                 }

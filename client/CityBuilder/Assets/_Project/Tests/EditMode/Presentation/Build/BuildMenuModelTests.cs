@@ -29,17 +29,16 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Build
             _content = BuildMenuTestData.Content();
         }
 
-        /// <summary>One card per building type of the content, in the content's order.</summary>
+        /// <summary>Every type appears once, with the early needs at the front of the list.</summary>
         [Test]
-        public void Cards_AreOnePerTypeInTheContentsOrder()
+        public void Cards_AreOnePerTypeInPlayOrder()
         {
             var menu = new BuildMenuModel(_content, BuildMenuTestData.StartCity());
 
             Assert.That(menu.Cards.Count, Is.EqualTo(_content.Buildings.Count));
-            for (int index = 0; index < menu.Cards.Count; index++)
-            {
-                Assert.That(menu.Cards[index].TypeId, Is.EqualTo(_content.Buildings[index].Id));
-            }
+            Assert.That(menu.Cards.Select(card => card.TypeId), Is.EquivalentTo(_content.Buildings.Select(type => type.Id)));
+            Assert.That(menu.Cards.Take(6).Select(card => card.TypeId.Value), Is.EqualTo(
+                new[] { "house", "woodcutter", "sawmill", "trading_post", "courier_station", "warehouse" }));
         }
 
         /// <summary>A card of an open type can be selected; a second tap on it deselects it.</summary>

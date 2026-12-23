@@ -117,10 +117,10 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             Assert.That(hud, Does.Not.Contain(".hud-ring").And.Not.Contain(".hud-dot"));
         }
 
-        /// <summary>No element of either layout takes the pointer, so a press on the HUD is still the ground's.</summary>
+        /// <summary>The research action is the only control in the HUD that takes the pointer.</summary>
         [TestCase("UI/Hud")]
         [TestCase("UI/HudChip")]
-        public void EveryElement_IgnoresThePointer(string path)
+        public void EveryElementExceptResearch_IgnoresThePointer(string path)
         {
             foreach (VisualElement element in Layout(path).Query<VisualElement>().ToList())
             {
@@ -130,7 +130,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
                     continue;
                 }
 
-                Assert.That(element.pickingMode, Is.EqualTo(PickingMode.Ignore), element.name + " (" + element.GetType().Name + ")");
+                PickingMode expected = element.name == "hud-open-research" ? PickingMode.Position : PickingMode.Ignore;
+                Assert.That(element.pickingMode, Is.EqualTo(expected), element.name + " (" + element.GetType().Name + ")");
             }
         }
 

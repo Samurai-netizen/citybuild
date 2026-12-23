@@ -11,6 +11,7 @@ namespace CityBuilder.Api.Contracts;
 /// <param name="SourceId">The building whose store the goods come from, JSON <c>sourceId</c>.</param>
 /// <param name="TargetId">The building they go to, JSON <c>targetId</c>.</param>
 /// <param name="ItemId">The good, JSON <c>itemId</c>, for example <c>logs</c>.</param>
+/// <param name="UseResident">Reserve a free resident for this one-off trip. Defaults to automatic selection.</param>
 /// <param name="Amount">How much of the source's stock, JSON <c>amount</c>: a preset id (<c>half</c>), a percentage (<c>50%</c>) or a number (<c>12</c>).</param>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 [JsonNumberHandling(JsonNumberHandling.Strict)]
@@ -19,4 +20,5 @@ public sealed record StartTripRequest(
     [property: JsonRequired] int SourceId,
     [property: JsonRequired] int TargetId,
     [property: JsonRequired] string? ItemId,
-    [property: JsonRequired] string? Amount);
+    [property: JsonRequired] string? Amount,
+    bool UseResident = false);

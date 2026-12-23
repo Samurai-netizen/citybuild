@@ -16,7 +16,7 @@ namespace CityBuilder.IntegrationTests.Commands;
 
 /// <summary>
 /// <c>POST /api/v1/commands/start-research</c> end to end on PostgreSQL over HTTP: the server's real content (Trade Charter: 150 coins,
-/// 600 s, unlocks the trading post; Sharpened Axes: 250 coins, 1800 s, the woodcutter's labor −200 ‰; Frame Saw: needs Sharpened Axes;
+/// 600 s, unlocks the trading post; Sharpened Axes: 150 coins, 900 s, the woodcutter's labor −200 ‰; Frame Saw: needs Sharpened Axes;
 /// Storehouses: 300 coins and 50 logs, 2700 s, needs Trade Charter, +40 logs and planks in every store; a woodcutter makes a log per 60 labor;
 /// research happens at the scriptorium, which every city here has, and a node's goods are delivered there, CR-0008),
 /// endpoint, pipeline and repositories, the server clock a <c>FakeTimeProvider</c> at <see cref="PostgresApiFactory.Start"/>. Each test
@@ -35,8 +35,8 @@ public sealed class StartResearchDatabaseTests(PostgresServer server) : Postgres
     private static readonly Guid _requestId = new("1de9e700-0000-4000-8000-0000000003c1");
 
     /// <summary>
-    /// Starting Sharpened Axes at clock 0 pays its 250 coins up front and runs it from 0 to 1800: the snapshot's research block shows it,
-    /// the city row stores it, the ledger holds one <c>COST_RESEARCH</c> row with the request id as reference, the stock is 750 coins, and the
+    /// Starting Sharpened Axes at clock 0 pays its 150 coins up front and runs it from 0 to 900: the snapshot's research block shows it,
+    /// the city row stores it, the ledger holds one <c>COST_RESEARCH</c> row with the request id as reference, the stock is 850 coins, and the
     /// receipt holds the response and the payload's hash. Nothing is completed yet.
     /// </summary>
     [Fact]
@@ -50,12 +50,12 @@ public sealed class StartResearchDatabaseTests(PostgresServer server) : Postgres
         Assert.Equal(HttpStatusCode.OK, response.Status);
         JsonNode snapshot = response.Json();
         Assert.Equal(versionBefore + 1, (long)snapshot["stateVersion"]!);
-        Assert.Equal("""{"activeId":"sharp_axes","startedAt":0,"endsAt":1800,"needs":{},"completed":[]}""", snapshot["city"]!["research"]!.ToJsonString());
-        Assert.Equal(750, (long)snapshot["city"]!["purse"]!);
-        Assert.Equal("sharp_axes 0-1800, completed: ", await ResearchAsync(city));
+        Assert.Equal("""{"activeId":"sharp_axes","startedAt":0,"endsAt":900,"needs":{},"completed":[]}""", snapshot["city"]!["research"]!.ToJsonString());
+        Assert.Equal(850, (long)snapshot["city"]!["purse"]!);
+        Assert.Equal("sharp_axes 0-900, completed: ", await ResearchAsync(city));
         LedgerEntryRow cost = Assert.Single(await LedgerAsync(Database, city));
-        Assert.Equal($"coins -250 750 COST_RESEARCH command {_requestId}", Line(cost));
-        Assert.Equal("coins 750", await StockAsync(Database, city));
+        Assert.Equal($"coins -150 850 COST_RESEARCH command {_requestId}", Line(cost));
+        Assert.Equal("coins 850", await StockAsync(Database, city));
         CommandReceiptRow receipt = Assert.Single(await ReceiptsAsync(Database, player));
         Assert.Equal((_requestId, StartResearchCommand.Type, response.Body), (receipt.RequestId, receipt.CommandType, receipt.ResponseJson));
         Assert.Equal(CommandPayload.Hash(new StartResearchCommand(_requestId, "sharp_axes")), receipt.PayloadHash);
@@ -92,8 +92,8 @@ public sealed class StartResearchDatabaseTests(PostgresServer server) : Postgres
     /// <summary>
     /// Sharpened Axes shortens the woodcutter's cycles that start once it is completed; the running one keeps its labor (<c>04</c> section
     /// 5). A level-2 woodcutter (its store holds 80 logs, so it doesn't fill first) produces with 2 workers from 0: 60 labor, a cycle every
-    /// 30 s. Started at 10, the research ends at 1810. At 1810 the cycle that began at 1800 still runs on 60 labor (to 1830); the cycle from
-    /// 1830 needs ceil(60 × 800 / 1000) = 48 labor, so it ends at 1830 + 48 / 2 = 1854. By 1830, 61 cycles have ended: 61 logs in its store.
+    /// 30 s. Started at 10, the research ends at 910. At 910 the cycle that began at 900 still runs on 60 labor (to 930); the cycle from
+    /// 930 needs ceil(60 × 800 / 1000) = 48 labor, so it ends at 930 + 48 / 2 = 954. By 930, 31 cycles have ended: 31 logs in its store.
     /// </summary>
     [Fact]
     public async Task Post_SharpAxes_ShortensTheNextWoodcutterCycleWhenItCompletes()
@@ -103,23 +103,23 @@ public sealed class StartResearchDatabaseTests(PostgresServer server) : Postgres
         Factory.Clock.Advance(TimeSpan.FromSeconds(10));
         Assert.Equal(HttpStatusCode.OK, (await StartAsync(player, _requestId, "sharp_axes")).Status);
 
-        Factory.Clock.Advance(TimeSpan.FromSeconds(1800));
+        Factory.Clock.Advance(TimeSpan.FromSeconds(900));
         JsonNode completed = (await ApiClient.GetAsync(Factory, "/api/v1/city", player)).Json();
         Factory.Clock.Advance(TimeSpan.FromSeconds(20));
         JsonNode next = (await ApiClient.GetAsync(Factory, "/api/v1/city", player)).Json();
 
         Assert.Equal("""["sharp_axes"]""", completed["settlement"]!["completedResearch"]!.ToJsonString());
-        Assert.Equal("Producing 1800-1830 labor 60/60", Cycle(completed, 2));
-        Assert.Equal("Producing 1830-1854 labor 48/48", Cycle(next, 2));
-        Assert.Equal("none, completed: sharp_axes 1810", await ResearchAsync(city));
-        Assert.Equal("coins 750, logs 61", await StockAsync(Database, city));
+        Assert.Equal("Producing 900-930 labor 60/60", Cycle(completed, 2));
+        Assert.Equal("Producing 930-954 labor 48/48", Cycle(next, 2));
+        Assert.Equal("none, completed: sharp_axes 910", await ResearchAsync(city));
+        Assert.Equal("coins 850, logs 31", await StockAsync(Database, city));
     }
 
     /// <summary>
     /// Once a prerequisite is completed its follower can start: Storehouses after Trade Charter (600 s) pays its 300 coins as one
     /// <c>COST_RESEARCH</c> row with the request id as reference and waits at the scriptorium for its 50 logs (no start or end yet). The four
-    /// workers bring them from the warehouse next door, 5 s away, 10 a load (CR-0008 D21): 40 at 605, and the first worker's second load of
-    /// the last 10 at 615, so the research runs from 615 to 3315 (CR-0008); when it completes the warehouse's limit of each of its seven goods
+    /// workers bring them from the warehouse next door, 3 s away, 10 a load (CR-0008 D21): 40 at 603, and the first worker's second load of
+    /// the last 10 at 609, so the research runs from 609 to 3309 (CR-0008); when it completes the warehouse's limit of each of its seven goods
     /// rises from 100 to 140.
     /// </summary>
     [Fact]
@@ -135,7 +135,7 @@ public sealed class StartResearchDatabaseTests(PostgresServer server) : Postgres
             await TripAsync(player, 3, 2, "logs");
         }
 
-        Factory.Clock.Advance(TimeSpan.FromSeconds(15));
+        Factory.Clock.Advance(TimeSpan.FromSeconds(9));
         JsonNode running = (await ApiClient.GetAsync(Factory, "/api/v1/city", player)).Json();
 
         Assert.Equal(HttpStatusCode.OK, response.Status);
@@ -143,7 +143,7 @@ public sealed class StartResearchDatabaseTests(PostgresServer server) : Postgres
             """{"activeId":"storehouses","startedAt":null,"endsAt":null,"needs":{"logs":50},"completed":["trade_charter"]}""",
             response.Json()["city"]!["research"]!.ToJsonString());
         Assert.Equal(
-            """{"activeId":"storehouses","startedAt":615,"endsAt":3315,"needs":{},"completed":["trade_charter"]}""",
+            """{"activeId":"storehouses","startedAt":609,"endsAt":3309,"needs":{},"completed":["trade_charter"]}""",
             running["city"]!["research"]!.ToJsonString());
         Assert.Equal(
             ["coins -300 550 COST_RESEARCH command " + _requestId],
@@ -155,7 +155,7 @@ public sealed class StartResearchDatabaseTests(PostgresServer server) : Postgres
         Factory.Clock.Advance(TimeSpan.FromSeconds(2700));
         JsonNode completed = (await ApiClient.GetAsync(Factory, "/api/v1/city", player)).Json();
         Assert.Equal("""{"bread":140,"cut_stone":140,"flour":140,"grain":140,"logs":140,"planks":140,"stone":140}""", completed["city"]!["buildings"]![2]!["storeLimits"]!.ToJsonString());
-        Assert.Equal("none, completed: storehouses 3315, trade_charter 180", await ResearchAsync(city));
+        Assert.Equal("none, completed: storehouses 3309, trade_charter 180", await ResearchAsync(city));
     }
 
     /// <summary>Without a completed science building research can't start: <c>NO_SCIENCE_BUILDING</c> (422), and nothing is stored (CR-0008 D11).</summary>
@@ -203,7 +203,7 @@ public sealed class StartResearchDatabaseTests(PostgresServer server) : Postgres
 
         await AssertRefusedAsync(player, city, "trade_charter", HttpStatusCode.Conflict, "RESEARCH_IN_PROGRESS");
 
-        Assert.Equal("sharp_axes 0-1800, completed: ", await ResearchAsync(city));
+        Assert.Equal("sharp_axes 0-900, completed: ", await ResearchAsync(city));
     }
 
     /// <summary>
@@ -224,14 +224,14 @@ public sealed class StartResearchDatabaseTests(PostgresServer server) : Postgres
     }
 
     /// <summary>
-    /// Coins the purse doesn't cover are <c>INSUFFICIENT_RESOURCE</c> (422) and nothing is stored: 249 coins for Sharpened Axes' 250, and 299
+    /// Coins the purse doesn't cover are <c>INSUFFICIENT_RESOURCE</c> (422) and nothing is stored: 149 coins for Sharpened Axes' 150, and 299
     /// left after Trade Charter for Storehouses' 300 (its logs don't count: goods are delivered later, CR-0008).
     /// </summary>
     /// <param name="coins">The coins in the purse.</param>
     /// <param name="researchId">The node sent.</param>
     /// <param name="afterTradeCharter">Whether Trade Charter is researched first (150 coins, 600 s; the request then comes at 600).</param>
     [Theory]
-    [InlineData(249, "sharp_axes", false)]
+    [InlineData(149, "sharp_axes", false)]
     [InlineData(449, "storehouses", true)]
     public async Task Post_CostNotCovered_Is422InsufficientResource(long coins, string researchId, bool afterTradeCharter)
     {
@@ -325,7 +325,7 @@ public sealed class StartResearchDatabaseTests(PostgresServer server) : Postgres
     {
         (Guid player, Guid city) = await StoreCityAsync(Factory, "researcher", 1000, House(1), Scriptorium(2));
         (string Node, Guid RequestId, long Cost, long Seconds)[] starts =
-            [("sharp_axes", Guid.CreateVersion7(), 250, 1800), ("trade_charter", Guid.CreateVersion7(), 150, 180)];
+            [("sharp_axes", Guid.CreateVersion7(), 150, 900), ("trade_charter", Guid.CreateVersion7(), 150, 180)];
 
         ApiResponse[] responses = await Task.WhenAll(starts.Select(start => StartAsync(player, start.RequestId, start.Node)));
 
@@ -395,7 +395,7 @@ public sealed class StartResearchDatabaseTests(PostgresServer server) : Postgres
     /// <c>none</c>, then the completed rows with their completion second in ordinal id order.
     /// </summary>
     /// <param name="city">The city.</param>
-    /// <returns>For example <c>sharp_axes 0-1800, completed: trade_charter 600</c>.</returns>
+    /// <returns>For example <c>sharp_axes 0-900, completed: trade_charter 600</c>.</returns>
     private async Task<string> ResearchAsync(Guid city)
     {
         await using CityBuilderDbContext db = Database.CreateContext();
@@ -409,7 +409,7 @@ public sealed class StartResearchDatabaseTests(PostgresServer server) : Postgres
     /// <summary>A building's cycle in a snapshot as one line: phase, the phase's start and end, labor remaining of the cycle's labor.</summary>
     /// <param name="snapshot">The snapshot.</param>
     /// <param name="buildingId">The building's id.</param>
-    /// <returns>For example <c>Producing 1830-1854 labor 48/48</c>.</returns>
+    /// <returns>For example <c>Producing 930-954 labor 48/48</c>.</returns>
     private static string Cycle(JsonNode snapshot, int buildingId)
     {
         JsonNode b = snapshot["city"]!["buildings"]!.AsArray().Single(building => (int)building!["id"]! == buildingId)!;

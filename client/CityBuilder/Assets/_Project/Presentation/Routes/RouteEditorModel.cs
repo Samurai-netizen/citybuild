@@ -342,7 +342,7 @@ namespace CityBuilder.Client.Presentation.Routes
             var items = new List<ItemId>();
             for (int i = 0; i < _content.Items.Count; i++)
             {
-                if (_content.Items[i].Id != _content.Currency)
+                if (_content.Items[i].Id != _content.Currency && ItemText.IsRevealed(_content, _city!, _content.Items[i].Id))
                 {
                     items.Add(_content.Items[i].Id);
                 }
@@ -592,7 +592,7 @@ namespace CityBuilder.Client.Presentation.Routes
             for (int i = 0; i < _content.Items.Count; i++)
             {
                 ItemId id = _content.Items[i].Id;
-                if (id == _content.Currency)
+                if (id == _content.Currency || !ItemText.IsRevealed(_content, _city!, id))
                 {
                     continue;
                 }
@@ -607,7 +607,7 @@ namespace CityBuilder.Client.Presentation.Routes
             for (int i = 0; i < _content.Items.Count; i++)
             {
                 ItemId id = _content.Items[i].Id;
-                if (id != _content.Currency && CityQueries.Accepts(_city!, _content, building, id))
+                if (id != _content.Currency && ItemText.IsRevealed(_content, _city!, id) && CityQueries.Accepts(_city!, _content, building, id))
                 {
                     return new RouteActionEdit(RouteActionKind.Put, id, all);
                 }
@@ -631,9 +631,10 @@ namespace CityBuilder.Client.Presentation.Routes
             bool exact = _city != null && CityQueries.IsAmountModeUnlocked(_city, _content, AmountMode.Exact);
             if (percent)
             {
-                _amounts.Add(Amount.Percent(25));
-                _amounts.Add(Amount.Percent(50));
-                _amounts.Add(Amount.Percent(75));
+                for (int share = 100; share >= 10; share -= 10)
+                {
+                    _amounts.Add(Amount.Percent(share));
+                }
             }
 
             if (exact)

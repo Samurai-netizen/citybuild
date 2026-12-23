@@ -39,3 +39,4 @@ as a CR. That's how the owner keeps control over what gets built (`core-instruct
 | [CR-0021](CR-0021-walker-facing-and-hud-next.md) | Fix courier walker 180° rotation and move HUD next-event strip into masthead | Bug | Done |
 | [CR-0022](CR-0022-ci-path-filter-and-nuget-cache.md) | Path-filter the CI server job and cache NuGet packages | Process | Done |
 | [CR-0023](CR-0023-phone-smoke.md) | Android smoke fixes for map overlays, naming and orientation | Bug | In progress |
+| [CR-0024](CR-0024-era1-playtest.md) | Era I playtest changes | Design change | In progress |

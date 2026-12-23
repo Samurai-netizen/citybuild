@@ -62,7 +62,7 @@ public sealed class ContentContractTests(ApiFactory factory) : IClassFixture<Api
             "gridWidth:int gridHeight:int builderSlots:int builderQueueLength:int researchSlots:int " +
             "minCycleSeconds:int maxLaborReductionPermille:int groundTileMillis:int crossingSpeedPermille:int minWalkSeconds:int " +
             "maxWalkBonusPermille:int tripCarryLimit:int maxRouteStops:int maxStopActions:int maxDeliveryLines:int routeBuilding:string? demolishRefundPermille:int " +
-            "cancelResearchRefundPermille:int timeScale:int",
+            "cancelResearchRefundPermille:int timeScale:int buildingTilesUseRoadSpeed:bool",
             "$.rules");
         JsonShape.AssertObject(content["startingCity"], "era:int purse:int", "$.startingCity");
         AssertEach(content["decorations"], "id:string name:string", "$.decorations");
@@ -286,7 +286,7 @@ public sealed class ContentContractTests(ApiFactory factory) : IClassFixture<Api
             orders["merchants"]![0]!.ToJsonString());
         Assert.Equal(
             """{"fromChapter":1,"merchants":["woodmonger"],"kinds":{"min":1,"max":1},"amounts":{"logs":{"min":10,"max":30},"planks":{"min":10,"max":30}},"markupPermille":""" +
-            """{"min":1300,"max":1500},"refillSeconds":1200}""",
+            """{"min":1300,"max":1500},"refillSeconds":600}""",
             orders["tiers"]![0]!.ToJsonString());
     }
 

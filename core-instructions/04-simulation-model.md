@@ -133,7 +133,7 @@ once per advance and kept (§17).
 |---|---|---|
 | PlaceBuilding | type known (`UNKNOWN_BUILDING_TYPE`), of the city's era or earlier and unlocked (`BUILDING_LOCKED`), in bounds (`OUT_OF_BOUNDS`), on grass or fertile soil (`TERRAIN_BLOCKED`) with the type's site met (`NEEDS_FOREST`, `NEEDS_ROCK`, `NEEDS_FERTILE_SOIL`; M1-03, §17), on open land (`LAND_CLOSED`), tile free of buildings and roads (`TILE_OCCUPIED`), below the type's `maxPerCity` (`BUILDING_LIMIT`), free builder or room in the builder queue (`NO_FREE_BUILDER`), the cost's coins (`INSUFFICIENT_RESOURCE`) | pay the coins, `Id = NextBuildingId++`, `Constructing`; its project needs the cost's goods (§16); with none, the timer runs from now for the build seconds. With no free builder: `Queued` with `QueuedOrder = NextQueuedOrder++` (CR-0013) |
 | UpgradeBuilding | exists (`BUILDING_NOT_FOUND`), Idle/Producing without a waiting or queued upgrade (`BUILDING_BUSY`), level < the type's max level now (`MAX_LEVEL`; base max level + completed `MaxLevelBonus`, §5), free builder or room in the builder queue (`NO_FREE_BUILDER`), the next level's coins (`INSUFFICIENT_RESOURCE`) | pay the coins; with no goods in the upgrade cost the upgrade starts now (below); otherwise the building keeps working with an upgrade waiting for those goods (§16). With no free builder the upgrade is queued (`QueuedOrder = NextQueuedOrder++`, CR-0013) and the building keeps working |
-| AssignWorkers | exists (`BUILDING_NOT_FOUND`), a producer or courier station (`INVALID_ARGUMENT`), not Constructing or Queued (`BUILDING_BUSY`), `0 ≤ n ≤ MaxWorkers` of the current level, also while upgrading (`WORKER_LIMIT`), the increase `n − assigned` ≤ free (`INSUFFICIENT_WORKERS`); a station's removed couriers' loads all fit back into their stores (`COURIER_BUSY`, M0-C-3) | set `n`; a producer gets the labor segment update (§3); a station gains couriers at its station or loses its highest slots (§19) |
+| AssignWorkers | exists (`BUILDING_NOT_FOUND`), a producer or courier station (`INVALID_ARGUMENT`), not Constructing or Queued (`BUILDING_BUSY`), `0 ≤ n ≤ MaxWorkers` of the current level, also while upgrading (`WORKER_LIMIT`), the increase `n − assigned` ≤ free (`INSUFFICIENT_WORKERS`); a station's removed couriers' combined loads fit back into their stores (`COURIER_BUSY`, M0-C-3) | set `n`; a producer gets the labor segment update (§3); a station gains couriers at its station or loses its highest slots (§19) |
 | StartResearch | known (`UNKNOWN_RESEARCH`), not done (`RESEARCH_COMPLETED`), slot free (`RESEARCH_IN_PROGRESS`), prerequisites + current era (`RESEARCH_LOCKED`), a completed science building (`NO_SCIENCE_BUILDING`), the coins (`INSUFFICIENT_RESOURCE`) | pay the coins, fill the slot; the goods are delivered to the science building, then the timer runs (§5) |
 | PlaceRoads(tiles) | every tile in bounds (`OUT_OF_BOUNDS`), none on forest or rock (`TERRAIN_BLOCKED`), every tile on open land (`LAND_CLOSED`), a water tile only once the bridge is unlocked (`BRIDGE_LOCKED`; M1-03), without a building or road (`TILE_OCCUPIED`), the coins of level 1 for every tile, of the bridge for a water tile (`INSUFFICIENT_RESOURCE`) | pay, a level-1 road on every tile, a bridge on a water tile (§17) |
 | UpgradeRoads(tiles) | every tile has a road (`ROAD_NOT_FOUND`) below the last road level (`MAX_LEVEL`; a bridge has one level), the coins of every next level (`INSUFFICIENT_RESOURCE`) | pay, every road one level up |
@@ -351,6 +351,9 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
   mutations (§8), never on a building or a decoration. A decoration's tile counts as a building's for walks (a crossing).
 - **Tile time** (milliseconds, content): a road tile its level's time; another building's tile `CeilDiv(ground × 1000, crossingSpeedPermille)`
   (25 s at 20 %, a **crossing**); every other tile, and the walk's own start and end buildings, the ground time (5 s).
+  With `buildingTilesUseRoadSpeed` (Era I, CR-0024), completed buildings use the level-one road time.
+  Endpoints keep their actual costs except for unfinished building sites, which use ground time. An isolated road tile still grants its road speed.
+  A construction completion updates cached costs. The Unity walk display uses the shared step weights.
 - A **walk** steps from tile centre to tile centre in four directions (every turn 90°), inside the grid. A step costs half of the tile it
   leaves plus half of the tile it enters. Integer form: `D = Σ (leave + enter)` over the steps; the walk takes
   `max(1, CeilDiv(ApplyPermilleReduction(D, Σ WalkSpeedBonus‰), 2000))` seconds.
@@ -369,7 +372,7 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
   no path (a bridge was removed under it) is **blocked**: it waits where it is with its load and spends no stamina (§18–§19). Blocked
   walkers try again in every start pass (§7), trips by id, then couriers by station and slot; the map changes only by a mutation (followed
   by a zero-length advance) or a research completion (open land), both at a pass, so a blocked walker walks from the first second a path
-  exists. A walk already under way keeps its times. An advance keeps the walk times it searched until a research completes; then it searches them again.
+  exists. A walk already under way keeps its times. An advance keeps cached walk costs until research changes the map or a construction completes on content with building road speed.
 
 ## 18. Deliveries and trips (CR-0008, amendment 1: D14–D21)
 - `StartTrip` (§8) counts `Q` = the amount (§19) of the source store's stock **at the send**, at most the stock. Who carries it:
@@ -378,7 +381,7 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
     then the lowest station id and slot (D17). `Q` becomes `ceil(Q / c)` **lines** in order, `c` = that station level's `carryLimit`, each of
     `c` but the last (the rest); each line gets the next line id (`NextLineId`, never reused). A courier's lines, at most
     `maxDeliveryLines`, are its queue; nothing leaves the store at the send.
-  - **A worker**, only while no courier station is built: a free worker (§3) takes `min(Q, tripCarryLimit)` out of the store at once and
+  - **A worker**, when no station is built or the sender selects a resident: a free worker (§3) takes `min(Q, tripCarryLimit)` out of the store at once and
     walks to the target; the trip remembers the rest `Remaining = Q − taken` (D21) and gets the next trip id.
 - **A trip** (a worker's delivery) walks by §17 and never tires. At the target the load is delivered (§16). What doesn't fit ends the
   sending (M0-C-3): `Remaining` becomes 0 and the worker carries the rest back (`ToSource` with a load); at the source it puts back what
@@ -401,20 +404,22 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
 - **Routes need the `routeBuilding`** (content: the Scriptorium; none named: no gate) built, i.e. present and not `Constructing` (D15); a courier has a route or
   delivery lines, never both (D19).
 - **Courier states:** `AtStation` (ready, or without work) · `Walking` to stop `i` (on lines: `1` = the first line's source, `2` = its
-  target) · `Returning` home · `Resting` (no stamina) · `Blocked` (M1-03): waiting at building `waitsAt` for a walk to stop `toStop`
+  target, `3` = return excess to the source) · `Returning` home · `Resting` (no stamina) · `Blocked` (M1-03): waiting at building `waitsAt` for a walk to stop `toStop`
   (0: home), with no times. A courier `AtStation` with a route or a line and stamina > 0, whose station is
   neither constructing, upgrading nor paused, leaves in step (5) of §6 for stop 1; when no walk joins them it is `Blocked` at its station.
   Any walk a courier starts (to a stop, a line's source or target, or home, tired or not) with no path makes it `Blocked` where it is
   (§17); it then walks from the second a path exists. Cancelling the line it waits to walk on stops it like a walking courier.
 - **A paused station** (D24): a courier walking to a stop arrives and does that stop (a route stop's actions; on a line, a take at the
-  source takes nothing and a put at the target is done and ends the line), then gives back what it carries (a returned load) and walks
-  home; a `Returning` or `Resting` courier goes on as before. Its route and lines stay; once unpaused it leaves from its station for
+  source takes nothing, or a put at the target is done and any excess is walked back to the source before the line ends). It then walks
+  home; a courier on a route gives back what it carries before walking home; a `Returning` or `Resting` courier goes on as before. Its route and lines stay; once unpaused it leaves from its station for
   stop 1 (or its first line's source). The last courier is home at `max` over its walking couriers of their arrival plus the walk from
   that stop home, and over its returning ones of their arrival (display only).
 - **On lines** (D16): at the first line's source it takes `min(quantity − carried of the good, stock, free carry room)` and walks to the
   target; if it carries none of the good, the line ends there. At the target it puts all it carries of the good (§16), what doesn't fit
-  stays on the courier (M0-C-3), and the line ends. After a line ends it walks to the next line's source,
-  or home when none is left (`Returning`); arrivals spend stamina and a tired courier walks home as on a route, its lines waiting. At an
+  stays on the courier, which walks to the source before putting the excess back (CR-0024). A full source keeps it waiting there with the
+  remaining load. After unloading the remainder, the line ends. After a line ends it walks to the next line's source,
+  or home when none is left (`Returning`). Arrivals spend stamina. A tired courier finishes returning any excess to the source before
+  going home to rest, with other lines waiting. At an
   arrival at stop `i` it spends stamina (§2), runs the stop's actions in order, then walks to stop `i+1` (after the last: stop 1); if its
   stamina reached 0 it walks home instead (`Returning`), and on arrival rests, or stands `AtStation` if it was re-energized meanwhile.
 - **Take:** from the building's store, the amount of its stock, at most the stock and the free carry room. **Put:** the amount of what the
@@ -485,3 +490,12 @@ amounts, price): **no card repeats within `M` consecutive orders** of one tier a
 lowers can meet another). The budget gives each kinds count about the same share. Fixed vectors: `OrderGeneratorTests` (the fixture's
 content, seed 42); the Era I day at the fastest pace: `Era1OrdersTests`.
 
+
+## CR-0024 one-off dispatch and restart
+
+A one-off dispatch can explicitly reserve a free resident even with a built courier station. With that choice it follows the worker
+trip rule. The default continues to use the station queue when the city has a station. The server verifies the free resident count.
+
+A confirmed restart runs inside the existing city lock and resets the town to a starter state. The town's city and player ids,
+monotone state version, building and trip id sequences, command receipts and audit history are retained. The city clock and
+progression start over. The ledger records the net stock discarded or granted by the restart.

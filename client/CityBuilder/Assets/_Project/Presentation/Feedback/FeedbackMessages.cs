@@ -85,6 +85,8 @@ namespace CityBuilder.Client.Presentation.Feedback
                     return Loc.Get("success.fulfil_order");
                 case CommandKind.DismissOrder:
                     return Loc.Get("success.dismiss_order");
+                case CommandKind.RestartCity:
+                    return Loc.Get("success.restart_city");
                 case CommandKind.RenameCity:
                     return Loc.Get("success.rename_city");
                 case CommandKind.MoveBuilding:

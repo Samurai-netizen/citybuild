@@ -74,7 +74,7 @@ public sealed partial class PersistenceModelTests
         [
             ("city_id", "uuid", false), ("station_id", "integer", false), ("slot", "smallint", false), ("state", "text", false),
             ("to_stop", "smallint", false), ("departed_at", "bigint", true), ("arrives_at", "bigint", true), ("stamina_seconds", "bigint", false),
-            ("waits_at", "integer", true),
+            ("waits_at", "integer", true), ("walk_from_id", "integer", true),
         ],
         ["city_courier_loads"] =
         [

@@ -3,12 +3,13 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using CityBuilder.Client.Core;
 using CityBuilder.Client.Net;
 using CityBuilder.Client.Presentation.Build;
 using CityBuilder.Client.Presentation.Chronicle;
 using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Orders;
-using CityBuilder.Client.Presentation.Research;
+using CityBuilder.Client.Presentation.Hud;
 using CityBuilder.Client.Presentation.Settings;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation;
@@ -56,6 +57,25 @@ namespace CityBuilder.Client.Tests.PlayMode
             _screen = SettingsScreen.Create(_host.transform, _model)!;
             Assert.That(_screen, Is.Not.Null);
             yield return null;
+        }
+
+        /// <summary>Only the open warning and idle confirmation can request a restart.</summary>
+        [Test]
+        public void Restart_RequiresAnOpenConfirmationAndIgnoresBusyTaps()
+        {
+            int requested = 0;
+            _screen.RestartRequested += () => requested++;
+            _screen.SetOpen(true);
+            _screen.PressRestartConfirm();
+            Assert.That(requested, Is.Zero);
+
+            _screen.ShowRestartConfirmation(true);
+            _screen.SetRestartBusy(true);
+            _screen.PressRestartConfirm();
+            Assert.That(requested, Is.Zero);
+            _screen.SetRestartBusy(false);
+            _screen.PressRestartConfirm();
+            Assert.That(requested, Is.EqualTo(1));
         }
 
         /// <summary>Destroys the host and restores the previous language.</summary>
@@ -144,26 +164,26 @@ namespace CityBuilder.Client.Tests.PlayMode
                 activeResearch: null);
 
             BuildMenu buildMenu = BuildMenu.Create(_host.transform, new BuildMenuModel(content, city))!;
-            ResearchScreen research = ResearchScreen.Create(_host.transform)!;
+            var hud = HudView.Create(_host.transform, new HudModel(content, city, ConnectionState.Connected))!;
             OrdersScreen orders = OrdersScreen.Create(_host.transform)!;
             ChronicleScreen chronicle = ChronicleScreen.Create(_host.transform)!;
             yield return null;
 
             Assert.That(buildMenu.Root!.Q<Button>(BuildMenu.ToggleName).text, Is.EqualTo("Строить"));
-            Assert.That(research.Root!.Q<Button>(ResearchScreen.ToggleName).text, Is.EqualTo("Исследования"));
+            Assert.That(hud.Root!.Q<Button>("hud-open-research").tooltip, Is.EqualTo("Исследования"));
             Assert.That(orders.Root!.Q<Button>(OrdersScreen.ToggleName).text, Is.EqualTo("Заказы"));
             Assert.That(orders.Root.Q<Label>(OrdersScreen.TitleName).text, Is.EqualTo("Заказы купцов"));
             Assert.That(chronicle.Root!.Q<Label>(ChronicleScreen.TitleName).text, Is.EqualTo("Летопись"));
 
             _model.SetLanguage(Language.En);
             buildMenu.RefreshLanguage();
-            research.RefreshLanguage();
+            hud.RefreshLanguage();
             orders.RefreshLanguage();
             chronicle.RefreshLanguage();
             yield return null;
 
             Assert.That(buildMenu.Root.Q<Button>(BuildMenu.ToggleName).text, Is.EqualTo("Build"));
-            Assert.That(research.Root.Q<Button>(ResearchScreen.ToggleName).text, Is.EqualTo("Research"));
+            Assert.That(hud.Root.Q<Button>("hud-open-research").tooltip, Is.EqualTo("Research"));
             Assert.That(orders.Root.Q<Button>(OrdersScreen.ToggleName).text, Is.EqualTo("Orders"));
             Assert.That(orders.Root.Q<Label>(OrdersScreen.TitleName).text, Is.EqualTo("Merchant Orders"));
             Assert.That(chronicle.Root.Q<Label>(ChronicleScreen.TitleName).text, Is.EqualTo("Chronicle"));

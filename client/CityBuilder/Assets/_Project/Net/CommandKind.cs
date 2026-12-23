@@ -65,5 +65,8 @@ namespace CityBuilder.Client.Net
 
         /// <summary><c>cancel-research</c>: stop the running research for a share of its coins (M1-06).</summary>
         CancelResearch,
+
+        /// <summary>Restart the authenticated player's town after confirmation.</summary>
+        RestartCity,
     }
 }

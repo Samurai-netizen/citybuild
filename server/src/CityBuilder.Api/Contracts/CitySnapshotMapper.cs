@@ -62,7 +62,7 @@ public static class CitySnapshotMapper
                     .Select(trip => new SnapshotTrip(
                         trip.Id, trip.SourceId, trip.TargetId, trip.Item.Value, trip.Quantity, trip.DepartedAt, trip.ArrivesAt, trip.Remaining, trip.Leg.ToString()))
                     .ToArray(),
-                state.Couriers.OrderBy(courier => courier.StationId).ThenBy(courier => courier.Slot).Select(ToCourier).ToArray(),
+                state.Couriers.OrderBy(courier => courier.StationId).ThenBy(courier => courier.Slot).Select(courier => ToCourier(state, courier)).ToArray(),
                 state.Routes.OrderBy(route => route.StationId).ThenBy(route => route.Slot).Select(ToRoute).ToArray(),
                 state.DeliveryLines.OrderBy(line => line.StationId).ThenBy(line => line.Slot).ThenBy(line => line.Id)
                     .Select(line => new SnapshotDeliveryLine(line.Id, line.StationId, line.Slot, line.SourceId, line.TargetId, line.Item.Value, line.Quantity))
@@ -145,20 +145,26 @@ public static class CitySnapshotMapper
     }
 
     /// <summary>A courier as the snapshot shows it: its state by name, its load by item id (ordinal), then origin.</summary>
+    /// <param name="state">The city holding its routes and deliveries.</param>
     /// <param name="courier">The courier.</param>
     /// <returns>The snapshot's courier.</returns>
-    private static SnapshotCourier ToCourier(Courier courier) =>
-        new(
+    private static SnapshotCourier ToCourier(CityState state, Courier courier)
+    {
+        bool returningCargo = courier.ToStop == DeliveryLine.ReturnLoadStop && !state.TryGetRoute(courier.StationId, courier.Slot, out _);
+        return new(
             courier.StationId,
             courier.Slot,
             courier.State.ToString(),
-            courier.ToStop,
+            returningCargo ? 1 : courier.ToStop,
             courier.DepartedAt,
             courier.ArrivesAt,
             courier.Stamina,
             courier.Loads.OrderBy(part => part.Item.Value, StringComparer.Ordinal).ThenBy(part => part.FromId)
                 .Select(part => new SnapshotCourierLoad(part.Item.Value, part.FromId, part.Quantity)).ToArray(),
-            courier.State == CourierState.Blocked ? courier.WaitsAt : null);
+            courier.State == CourierState.Blocked ? courier.WaitsAt : null,
+            courier.WalkFromId > 0 ? courier.WalkFromId : null,
+            returningCargo);
+    }
 
     /// <summary>The map's areas the city may use, by letter; none for content without a map (M1-03).</summary>
     /// <param name="state">The city.</param>

@@ -32,6 +32,7 @@ In the order the server maps them. "Bearer" means the request sends the access t
 | POST | `/api/v1/commands/claim-goal-reward` | Bearer | [ClaimGoalRewardRequest](#claimgoalrewardrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/fulfil-order` | Bearer | [FulfilOrderRequest](#fulfilorderrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/dismiss-order` | Bearer | [DismissOrderRequest](#dismissorderrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
+| POST | `/api/v1/commands/restart-city` | Bearer | [RestartCityRequest](#restartcityrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/rename-city` | Bearer | [RenameCityRequest](#renamecityrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/move-building` | Bearer | [MoveBuildingRequest](#movebuildingrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/demolish-building` | Bearer | [DemolishBuildingRequest](#demolishbuildingrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
@@ -345,6 +346,7 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `demolishRefundPermille` | `int32` | yes | no |
 | `cancelResearchRefundPermille` | `int32` | yes | no |
 | `timeScale` | `int32` | yes | no |
+| `buildingTilesUseRoadSpeed` | `boolean` | no | no |
 
 ### ContentStartingCity
 
@@ -495,6 +497,13 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `requestId` | `uuid` | yes | no |
 | `name` | `string` | yes | yes |
 
+### RestartCityRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `requestId` | `uuid` | yes | no |
+| `confirm` | `boolean` | yes | no |
+
 ### RoadTilesRequest
 
 | Property | Type | Required | Null |
@@ -614,6 +623,8 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `stamina` | `int64` | yes | no |
 | `load` | [SnapshotCourierLoad](#snapshotcourierload)[] | yes | no |
 | `waitsAt` | `int32` | yes | yes |
+| `walkFromId` | `int32` | no | yes |
+| `returningCargo` | `boolean` | no | no |
 
 ### SnapshotCourierLoad
 
@@ -789,6 +800,7 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `targetId` | `int32` | yes | no |
 | `itemId` | `string` | yes | yes |
 | `amount` | `string` | yes | yes |
+| `useResident` | `boolean` | no | no |
 
 ### TileRequest
 

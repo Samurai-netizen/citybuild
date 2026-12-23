@@ -73,7 +73,8 @@ public sealed class StoreLimitRuleTests
 
         Simulator.Advance(city, TestContent, 100);
 
-        Assert.Equal("\ncourier 2/1 AtStation stamina=600 load: wood@3=3", CityDump.CourierLine(city.Couriers[0]));
+        Assert.Equal("\ncourier 2/1 Blocked stamina=600 load: wood@3=3", CityDump.CourierLine(city.Couriers[0]));
+        Assert.Equal(3, city.Couriers[0].WaitsAt);
         Assert.Equal((100L, 100L), (Wood(city, 3), Wood(city, 4)));
     }
 
@@ -130,6 +131,21 @@ public sealed class StoreLimitRuleTests
             routes: [RouteOf(2, 2, (3, [(true, "wood", "all")]), (1, [(false, "wood", "all")]))]);
 
         RulesAssert.Rejected(MutationErrorCode.CourierBusy, city, target => CityRules.AssignWorkers(target, TestContent, 2, 1));
+    }
+
+    /// <summary>Two removed slots share room in one store even when either load would fit by itself.</summary>
+    [Fact]
+    public void AssignWorkers_RemovingTwoCouriersWithTheSameFullOrigin_RefusesWithoutLosingEitherLoad()
+    {
+        CityState city = LimitCity(campWood: 94, workers: 2, couriers:
+        [
+            new Courier(2, 1, CourierState.AtStation, 0, null, null, 600, [new CourierLoad(_wood, 3, 5)]),
+            new Courier(2, 2, CourierState.AtStation, 0, null, null, 600, [new CourierLoad(_wood, 3, 5)]),
+        ]);
+
+        RulesAssert.Rejected(MutationErrorCode.CourierBusy, city, target => CityRules.AssignWorkers(target, TestContent, 2, 0));
+        Assert.Equal(94L, Wood(city, 3));
+        Assert.Equal([5L, 5L], city.Couriers.Select(courier => courier.Carried));
     }
 
     /// <summary>The wood in the store of building <paramref name="buildingId"/>.</summary>

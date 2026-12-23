@@ -43,3 +43,12 @@ Measure with `adb logcat -s Unity`, Android Studio Profiler, or `adb shell dumps
 - [ ] Reference phone (Pixel 5): HUD, Chronicle tracker, dock, Build, Research, Orders, Inspector, and Settings fit inside safe area with no overlap or clipped Russian text.
 - [ ] Small phone: all eight inventory cells and buttons stay readable and tappable (`>= 32 dp` compact, `>= 40 dp` standard) on both landscape sides.
 - [ ] Tall phone: notch and gesture bar never cover the HUD, dock, close `×`, or banners on either landscape side.
+
+## Era I playtest recheck (CR-0024)
+
+- [ ] Tap the idle and active research area in the masthead. No town tile is selected. Check equal goods cells with both short and stacked amounts.
+- [ ] Check the lower-left tool panels with both landscape cutout directions. Check tile seams, the selection and building status strips at both zoom limits.
+- [ ] Use a resident after building a station. Send a station courier to a nearly full destination. Check the station cargo list and walk to the source, then home.
+- [ ] Check empty and locked goods, upcoming amount modes, the ten percentages and the new build order.
+- [ ] Leave until couriers tire. The welcome-back report requires a successful re-energize.
+- [ ] With a test account, cancel the restart warning, then confirm. The same account sees a fresh tutorial after reconnecting.

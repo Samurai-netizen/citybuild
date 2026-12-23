@@ -58,8 +58,8 @@ public sealed class InvariantPropertyTests(ITestOutputHelper output)
         Holds(contentName, Invariant.UnlockAndPrerequisites);
 
     /// <summary>
-    /// Invariant 14: no stamina is spent before <c>absentFrom</c> (a walk spends exactly its absent seconds at its end), a tired courier walks
-    /// home and rests, the report names the tired couriers, and no trip or courier carries more than its limit.
+    /// Invariant 14: no stamina is spent before <c>absentFrom</c> (a walk spends exactly its absent seconds at its end), a tired courier returns
+    /// any rejected cargo, walks home and rests, the report names the tired couriers, and no trip or courier carries more than its limit.
     /// </summary>
     [Theory]
     [MemberData(nameof(PropertyContent.Names), MemberType = typeof(PropertyContent))]

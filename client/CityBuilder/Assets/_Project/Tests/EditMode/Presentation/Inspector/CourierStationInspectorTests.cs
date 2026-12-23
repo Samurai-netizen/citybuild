@@ -46,7 +46,12 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Inspector
             var couriers = new[]
             {
                 new Courier(1, 2, CourierState.Resting, 0, null, null, 0),
-                new Courier(1, 1, CourierState.Walking, 2, 0, 30, 600),
+                new Courier(1, 1, CourierState.Walking, 2, 0, 30, 600, new[]
+                {
+                    new CourierLoad(new ItemId("logs"), 2, 3),
+                    new CourierLoad(new ItemId("logs"), 3, 2),
+                    new CourierLoad(new ItemId("planks"), 2, 1),
+                }),
             };
 
             BuildingInspectorModel model = Model(station, new[] { station, sawmill, house }, couriers, new[] { route });
@@ -56,7 +61,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Inspector
             Assert.That(lines[0], Does.StartWith("Courier 1 · Working · Stamina "));
             Assert.That(lines[0], Does.Contain("Route: " + NameOf("sawmill") + " → " + NameOf("house")));
             Assert.That(lines[1], Does.StartWith("Courier 2 · Resting · Stamina "));
-            Assert.That(lines[1], Does.EndWith("No route"));
+            Assert.That(lines[0], Does.Contain("5 Logs, 1 Planks"));
+            Assert.That(lines[1], Does.Contain("No cargo").And.EndWith("No route"));
             Assert.That(model.HasRouteEditor, Is.True);
         }
 

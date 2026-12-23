@@ -22,6 +22,5 @@
         </ui:ScrollView>
       </ui:VisualElement>
     </ui:VisualElement>
-    <ui:Button name="research-toggle" class="research-toggle btn btn--gold btn--dock" text="@research.title" />
   </ui:VisualElement>
 </ui:UXML>

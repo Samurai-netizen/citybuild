@@ -74,7 +74,7 @@ public sealed class DismissOrderDatabaseTests(PostgresServer server) : PostgresT
     }
 
     /// <summary>
-    /// After a dismiss, a settle past the refill second stores the new orders: slots 1 and 2 (both due at 2 200) hold orders 7 and 8 in slot
+    /// After a dismiss, a settle past the refill second stores the new orders: slots 1 and 2 (both due at 1 600) hold orders 7 and 8 in slot
     /// order with their goods rows, and the next order is 9.
     /// </summary>
     [Fact]

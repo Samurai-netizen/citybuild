@@ -160,7 +160,7 @@ namespace CityBuilder.Simulation.State
                 }
 
                 bool onRoute = TryGetRoute(courier.StationId, courier.Slot, out Route? route) && courier.ToStop <= route.Stops.Count;
-                bool onLines = route is null && FirstLineIndex(courier.StationId, courier.Slot) >= 0 && courier.ToStop <= 2;
+                bool onLines = route is null && FirstLineIndex(courier.StationId, courier.Slot) >= 0 && courier.ToStop <= DeliveryLine.ReturnLoadStop;
                 bool toStop = courier.State == CourierState.Walking || (courier.State == CourierState.Blocked && courier.ToStop >= 1);
                 if (toStop && !onRoute && !onLines)
                 {
@@ -186,10 +186,10 @@ namespace CityBuilder.Simulation.State
         }
 
         /// <summary>The city's progress through the Chronicle: chapter, completed goals, counters (M1-04, <c>04</c> section 20).</summary>
-        public ChronicleState Chronicle { get; }
+        public ChronicleState Chronicle { get; private set; }
 
         /// <summary>The city's merchant orders and caravan (M1-05, <c>04</c> section 21).</summary>
-        public OrderBoard Orders { get; }
+        public OrderBoard Orders { get; private set; }
 
         /// <summary>The owned decorations by id (ordinal order), each with its count, at least 1 (M1-04; M1-06 places them).</summary>
         private readonly SortedDictionary<DecorationId, long> _ownedDecorations;
@@ -206,6 +206,27 @@ namespace CityBuilder.Simulation.State
         /// <summary>The decorations standing on the map, by tile: column, then row (M1-06). Owned ones not placed are in <see cref="OwnedDecorations"/>.</summary>
         public IReadOnlyList<PlacedDecoration> PlacedDecorations { get; }
 
+        /// <summary>Clear progression and restore starting stock while preserving identity sequences for stale requests.</summary>
+        internal void Restart(StartingCityDefinition starter, long clockOriginUnixSec)
+        {
+            _buildings.Clear();
+            _completedResearch.Clear();
+            _roads.Clear();
+            _trips.Clear();
+            _couriers.Clear();
+            _routes.Clear();
+            _lines.Clear();
+            _ownedDecorations.Clear();
+            _placed.Clear();
+            TownName = null;
+            ActiveResearch = null;
+            Clock = 0;
+            Era = starter.Era;
+            Purse = starter.Purse;
+            Chronicle = new ChronicleState();
+            Orders = new OrderBoard(Orders.Seed, clockOriginUnixSec);
+        }
+
         /// <summary>
         /// The town's name (M1-06 decision 9), or null while its player has not named it (the content's <c>townName.defaultName</c> shows).
         /// The engine never reads it: it is kept here so it is saved with the city.
@@ -216,11 +237,11 @@ namespace CityBuilder.Simulation.State
         /// <param name="name">The checked name.</param>
         internal void Rename(string name) => TownName = name;
 
-        /// <summary>The city clock in seconds: how much game time the city has lived. It never decreases.</summary>
+        /// <summary>The game seconds since the town started. Only a confirmed restart resets it.</summary>
         public long Clock { get; private set; }
 
         /// <summary>The number of the era the city is in.</summary>
-        public int Era { get; }
+        public int Era { get; private set; }
 
         /// <summary>The id the next placed building gets. Ids are never reused.</summary>
         public int NextBuildingId { get; private set; }

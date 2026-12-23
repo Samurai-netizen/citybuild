@@ -172,7 +172,8 @@ namespace CityBuilder.Simulation.Content
                     : _fields.RequireId(data.RouteBuilding, path + ".routeBuilding", text => new BuildingTypeId(text)),
                 data.BuilderQueueLength ?? 0,
                 data.DemolishRefundPermille ?? 0,
-                data.CancelResearchRefundPermille ?? 0);
+                data.CancelResearchRefundPermille ?? 0,
+                data.BuildingTilesUseRoadSpeed ?? false);
 
         /// <summary>Reads the starting city: its era number and stock (the map may be empty).</summary>
         private StartingCityDefinition ReadStartingCity(StartingCityData data, string path) =>

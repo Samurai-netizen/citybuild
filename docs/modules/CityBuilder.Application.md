@@ -173,4 +173,8 @@ back in time, so a clock behind is a last settled second ahead of now. The conte
 - `Players/` (M1-12): `SecretHasher`, `GuestAuth`, `RefreshSession`, `IRefreshTokenRepository`, `RecoveryCodeGenerator`, `IssueRecoveryCode`, `RecoverAccount`, `DeleteAccount`, `PurgeDeletedAccounts`, and read-only `IPlayerDataExportRepository` / `PlayerDataExport`.
 - `Operations/` (M1-13): `IClientErrorReportRepository`, `RecordClientError`, and `ClientErrorInput` (validates length bounds and rejects control chars, Bearer tokens, JWTs, and emails before persisting).
 
-Last updated: M1-16
+## CR-0024 playtest changes
+
+The restart command uses the shared lock and receipt path, forgets previous research timestamps and reconciles the starter stock with the existing ledger.
+
+Last updated: CR-0024-T1

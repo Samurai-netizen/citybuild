@@ -798,12 +798,13 @@
 /* An action bar over the map while a flow runs (placement, roads, a trip): its lines, then its buttons at the right. In portrait it
    sits above the dock. */
 .action-bar {
-  width: var(--side-width);
+  align-self: flex-start;
+  width: var(--bar-width);
   max-width: 100%;
   margin-bottom: var(--dock-lift);
   flex-direction: column;
   align-items: stretch;
-  padding: var(--sp-2) var(--sp-3);
+  padding: var(--sp-1) var(--sp-2);
 }
 
 .portrait .action-bar {

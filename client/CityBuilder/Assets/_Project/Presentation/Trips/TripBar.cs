@@ -2,6 +2,7 @@
 
 using System;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
@@ -149,17 +150,30 @@ namespace CityBuilder.Client.Presentation.Trips
             UiKit.SetShown(e.Hint, model.HintText.Length > 0);
 
             bool interactive = model.Phase != TripPhase.Sending;
+            Button carrier = Root!.Q<Button>("trip-carrier");
+            UiKit.SetShown(carrier, model.ShowCarrierChoice);
+            carrier.SetEnabled(interactive);
+            carrier.text = Loc.Get(model.UseResident ? "trip.choose_station" : "trip.choose_resident");
             e.Item.text = model.ItemButtonText;
             e.Item.SetEnabled(interactive && model.AvailableItems.Count > 1);
             e.All.SetEnabled(interactive);
             e.Half.SetEnabled(interactive);
             e.Quarter.SetEnabled(interactive);
-            e.Percent.style.display = model.IsPercentUnlocked ? DisplayStyle.Flex : DisplayStyle.None;
-            e.Percent.SetEnabled(interactive && model.IsPercentUnlocked);
-            if (model.Amount.Mode == AmountMode.Percent)
+            Label amountNote = Root!.Q<Label>("trip-amount-note");
+            amountNote.text = model.AmountNote;
+            UiKit.SetShown(amountNote, amountNote.text.Length > 0);
+            TextField exact = Root.Q<TextField>("trip-exact");
+            UiKit.SetShown(exact, model.IsExactUnlocked);
+            exact.SetEnabled(interactive);
+            exact.label = Loc.Get("trip.exact_amount");
+            string input = model.Amount.Mode == AmountMode.Exact ? model.Amount.ToString() : string.Empty;
+            if (exact.value != input && !exact.Contains(exact.panel?.focusController?.focusedElement as VisualElement))
             {
-                e.Percent.text = model.Amount.ToString();
+                exact.SetValueWithoutNotify(input);
             }
+            UiKit.SetShown(e.Percent, model.IsPercentUnlocked);
+            e.Percent.SetEnabled(interactive && model.IsPercentUnlocked);
+            e.Percent.text = model.Amount.Mode == AmountMode.Percent ? model.Amount.ToString() : Loc.Get("trip.choose_percent");
 
             e.Confirm.style.display = model.Phase == TripPhase.PickingTarget ? DisplayStyle.None : DisplayStyle.Flex;
             e.Confirm.SetEnabled(model.CanConfirm);
@@ -200,11 +214,13 @@ namespace CityBuilder.Client.Presentation.Trips
             }
 
             _elements = elements;
+            root.Q<Button>("trip-carrier").clicked += () => _model?.ToggleCarrier();
             elements.Item.clicked += PressItem;
             elements.All.clicked += () => PressPreset("all");
             elements.Half.clicked += () => PressPreset("half");
             elements.Quarter.clicked += () => PressPreset("quarter");
             elements.Percent.clicked += PressPercent;
+            root.Q<TextField>("trip-exact").RegisterValueChangedCallback(evt => _model?.SetExact(evt.newValue));
             elements.Confirm.clicked += PressConfirm;
             elements.Cancel.clicked += PressCancel;
             root!.Q<Button>("trip-x").clicked += PressCancel;

@@ -10,10 +10,11 @@ namespace CityBuilder.BalanceSim.Strategies;
 /// </summary>
 public static class Workforce
 {
-    /// <summary>The workers kept free for hand deliveries: 1 until a courier station is built (then couriers carry), else 0.</summary>
+    /// <summary>Reserve a resident before a station is built or while a courier needs a full origin cleared.</summary>
     /// <param name="turn">The turn.</param>
     /// <returns>The reserve.</returns>
-    public static long HandDeliveryReserve(Turn turn) => CityQueries.HasBuiltCourierStation(turn.City, turn.Content) ? 0 : 1;
+    public static long HandDeliveryReserve(Turn turn) =>
+        !CityQueries.HasBuiltCourierStation(turn.City, turn.Content) || Logistics.HasWaitingReturn(turn.City) ? 1 : 0;
 
     /// <summary>Works out the assignment and applies it: decreases first, so every increase fits the free workers.</summary>
     /// <param name="turn">The turn.</param>

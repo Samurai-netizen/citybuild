@@ -24,7 +24,8 @@ namespace CityBuilder.Simulation.Content
             BuildingTypeId? routeBuilding,
             int builderQueueLength,
             int demolishRefundPermille = 0,
-            int cancelResearchRefundPermille = 0)
+            int cancelResearchRefundPermille = 0,
+            bool buildingTilesUseRoadSpeed = false)
         {
             DemolishRefundPermille = demolishRefundPermille;
             CancelResearchRefundPermille = cancelResearchRefundPermille;
@@ -36,6 +37,7 @@ namespace CityBuilder.Simulation.Content
             MaxLaborReductionPermille = maxLaborReductionPermille;
             GroundTileMillis = groundTileMillis;
             CrossingSpeedPermille = crossingSpeedPermille;
+            BuildingTilesUseRoadSpeed = buildingTilesUseRoadSpeed;
             MinWalkSeconds = minWalkSeconds;
             MaxWalkBonusPermille = maxWalkBonusPermille;
             TripCarryLimit = tripCarryLimit;
@@ -90,6 +92,9 @@ namespace CityBuilder.Simulation.Content
         /// crosses a building only when every way does (the path rule, <c>04</c> section 17).
         /// </summary>
         public int CrossingSpeedPermille { get; }
+
+        /// <summary>Whether completed building tiles use the speed of a level-one road.</summary>
+        public bool BuildingTilesUseRoadSpeed { get; }
 
         /// <summary>The shortest walk content may allow, in seconds: one step between two adjacent buildings with every walk bonus applied.</summary>
         public long MinWalkSeconds { get; }

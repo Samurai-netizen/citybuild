@@ -30,10 +30,9 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
                 Assert.That(root.Q<Label>(name), Is.Not.Null, name);
             }
 
-            foreach (string name in new[] { ResearchScreen.ToggleName, ResearchScreen.CloseName })
-            {
-                Assert.That(root.Q<Button>(name), Is.Not.Null, name);
-            }
+            Assert.That(root.Q<Button>(ResearchScreen.CloseName), Is.Not.Null);
+            Assert.That(root.Q<Button>("research-toggle"), Is.Null);
+            Assert.That(Layout("UI/Hud").Q<Button>("hud-open-research"), Is.Not.Null);
 
             Assert.That(root.Q<VisualElement>(ResearchScreen.PanelName).ClassListContains(UiKit.Hidden), Is.True);
         }

@@ -61,11 +61,12 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
         private const long SecondsPerHour = 3600;
 
         /// <summary>Creates the model; <see cref="Create"/> is the way in.</summary>
-        private WelcomeBackModel(string title, IReadOnlyList<WelcomeBackSection> sections, bool canReenergize)
+        private WelcomeBackModel(string title, IReadOnlyList<WelcomeBackSection> sections, bool canReenergize, bool requiresReenergize)
         {
             Title = title;
             Sections = sections;
             CanReenergize = canReenergize;
+            RequiresReenergize = requiresReenergize;
         }
 
         /// <summary>The title, such as <c>While you were away (7 h 12 m)</c>.</summary>
@@ -76,6 +77,9 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
 
         /// <summary>Whether the report offers <see cref="ReenergizeText"/>.</summary>
         public bool CanReenergize { get; }
+
+        /// <summary>Whether the town requires its tired couriers re-energized before continuing.</summary>
+        public bool RequiresReenergize { get; }
 
         /// <summary>Whether there is no section: <see cref="NothingHappenedText"/> is shown instead.</summary>
         public bool IsEmpty => Sections.Count == 0;
@@ -115,7 +119,7 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
             AddSection(sections, ResearchHeading, ResearchLines(content, settlement.CompletedResearch));
             AddSection(sections, ChronicleHeading, GoalLines(content, settlement.CompletedGoals));
             bool canReenergize = settlement.CourierSeconds > 0 || settlement.TiredCouriers.Count > 0;
-            return new WelcomeBackModel(Loc.Format("welcome.title", Duration(settlement.ElapsedSeconds)), sections, canReenergize);
+            return new WelcomeBackModel(Loc.Format("welcome.title", Duration(settlement.ElapsedSeconds)), sections, canReenergize, settlement.TiredCouriers.Count > 0);
         }
 
         /// <summary>The couriers' lines: longest working time and tired couriers.</summary>
