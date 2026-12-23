@@ -1,0 +1,59 @@
+# CR-0030 — Full-screen loading and reconnect screen
+
+- **Status:** Proposed
+- **Type:** Feature
+- **Requested by:** owner · **Date:** 2026-12-23
+- **Milestone / era:** M1 / Era I
+- **Conflicts with pillars (`22`) or the era rule (`25`):** none
+
+## Problem / goal
+
+Players need a recognizable startup screen that shows the game is loading. When the client loses its connection, players need a clear way to return to the town.
+
+## Proposal
+
+Use one full-screen view for startup and recoverable connection loss. Reuse the delivered town illustration and Russian wordmark from AR-M1-17. Fill the screen with the illustration while keeping the title, controls and version inside the device safe area. Use `Погост` in every language and localize the status and action through the existing string tables.
+
+Show a progress bar during startup, driven by completion of authentication, content loading, and initial town setup. On connection loss, show a localized reconnect action on the same screen. A retry shows an in-progress bar and status until the existing startup or connection flow reports the result.
+
+## Acceptance criteria
+
+- [ ] On launch, the illustration fills the viewport without stretching or bars. The title reads `Погост` in every supported language, and the current installed app version appears as small plain text in the lower-left safe area.
+- [ ] The loading bar and localized status appear while startup is pending. The bar advances with completed startup work and the screen dismisses when the town is ready.
+- [ ] Starting offline or losing connection while playing shows the same illustration, title and version with `Reconnect` in English and `Переподключиться` in Russian. The overlay blocks interaction with the town while displayed.
+- [ ] Pressing Reconnect starts one attempt. Repeated taps during that attempt have no effect. The progress bar and localized reconnecting status appear during the attempt. On failure, the action is available again.
+- [ ] The overlay dismisses once startup or an in-session retry succeeds and the town is ready. Existing automatic recovery still works, and an incompatible app version still shows its update action.
+- [ ] Device checks cover both supported landscape rotations and a portrait layout preview, including crop, contrast, safe-area placement and touch target size.
+
+## Out of scope
+
+- Changes to network retry policy, authentication, server contracts or city simulation.
+
+## Impact analysis
+
+| Area | Impact | Files / docs |
+|---|---|---|
+| Engine (`04`) | None | — |
+| Content (`23`, JSON) | Presentation strings only | `Resources/Localization/strings-*.json` |
+| API (`05`) | Reuse existing login, content and city requests | — |
+| Data / migration (`06`) | None | — |
+| Security (`07`) | Preserve existing authentication and command gating | — |
+| Client (`09`) | Shared screen and startup/reconnect state wiring | `GameRoot`, `StartupFlow`, `ConnectionFlow`, UI Toolkit |
+| Docs (recipes in `19`) | Describe screen, state transitions and visual verification | Unity client guide, Presentation module, client README |
+| Tests (`08`) | Startup progress, retry transitions, localization, input blocking and scene dismissal | Focused EditMode and PlayMode tests, device checks |
+| Assets (`27`) | Reuse licensed AR-M1-17 artwork and Russian logo, with a placeholder if the artwork is unavailable | `AR-M1-17`, `feature_graphic.png`, `logo_ru.png` |
+
+## Risks and alternatives
+
+- The illustration was composed for landscape. Preview the crop on narrow aspect ratios and keep title and controls legible against the artwork. If the delivered artwork cannot meet the layout, request a mobile crop through the asset pipeline.
+- Network requests can take an unknown amount of time. Use completed startup steps to advance progress and an indeterminate bar while a reconnect request is pending.
+- A lost connection and an incompatible version require different actions. Keep the existing update path available when the server requires a newer client.
+
+## Tasks (filled in after approval)
+
+| ID | Title | Model | Status |
+|---|---|---|---|
+
+## Owner approval
+
+- Approved on: —
