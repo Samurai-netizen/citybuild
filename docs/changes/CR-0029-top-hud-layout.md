@@ -20,11 +20,11 @@ Reduce the Chronicle opener (`chronicle-tracker`) to the width and height of the
 
 ## Acceptance criteria
 
-- [ ] Each visible masthead element and resource cell appears once and fits its allocated area, including with active research, resting couriers, a long city name and a next-event message.
-- [ ] The resource amount stays above the smaller rate as values update. The two labels and icon stay within the cell, even with long amounts or signed rates.
-- [ ] HUD icon boxes measure 21.6 × 21.6 UI units in both layouts and preserve the original icon proportions.
-- [ ] All eight cells retain equal widths. Safe-area insets and both landscape rotations leave the labels and controls clear. Research, About and Settings still open from their own tap targets.
-- [ ] The Chronicle opener matches the Build opener in both width and height at each layout breakpoint. It still opens the Chronicle, and its title, progress and badge fit inside the button.
+- [x] Each visible masthead element and resource cell appears once and fits its allocated area, including with active research, resting couriers, a long city name and a next-event message.
+- [x] The resource amount stays above the smaller rate as values update. The two labels and icon stay within the cell, even with long amounts or signed rates.
+- [x] HUD icon boxes measure 21.6 × 21.6 UI units in both layouts and preserve the original icon proportions.
+- [x] All eight cells retain equal widths. Safe-area insets and both landscape rotations leave the labels and controls clear. Research, About and Settings still open from their own tap targets.
+- [x] The Chronicle opener matches the Build opener in both width and height at each layout breakpoint. It still opens the Chronicle, and its title, progress and badge fit inside the button.
 
 ## Out of scope
 
@@ -52,7 +52,7 @@ Reduce the Chronicle opener (`chronicle-tracker`) to the width and height of the
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0029-T1 | Fix top HUD layout and the Chronicle opener | S | In progress |
+| CR-0029-T1 | Fix top HUD layout and the Chronicle opener | S | In review |
 
 ### CR-0029-T1 [MANUAL]
 
