@@ -84,6 +84,8 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(Element("connection-logo").style.backgroundImage.value.texture, Is.Not.Null);
             Assert.That(LabelOf("connection-version").text, Is.EqualTo(AppInfo.Version));
             Assert.That(Element("connection-progress-fill").style.width.value, Is.EqualTo(Length.Percent(50)));
+            Assert.That(Element(ConnectionBanner.BannerName).ClassListContains("ui-motion"), Is.False,
+                "Loading feedback should be visible immediately.");
             Assert.That(ButtonOf(ConnectionBanner.ActionName).ClassListContains(UiKit.Hidden), Is.True);
         }
 
