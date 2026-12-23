@@ -43,6 +43,7 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ### Changed
 - CR-0026-T1 gives the town a 20-minute lighting cycle with bright days, cool readable nights and moving building shadows.
+- CR-0025-T1 runs fast and integration tests in parallel on GitHub Actions and preserves the required server check.
 - Era I playtest (CR-0024-T1). Updated resident and station deliveries, walking speeds, cargo and unlocked goods, research and merchant balance, map and HUD controls, and welcome-back behavior. Added confirmed city restart that keeps the account and audit history.
 - Era I balance (M1-15) — BalanceSim now follows all Chronicle chapters and tracks income, stalls and visits. In `era1-8` the Town Charter costs 10,000 coins, up from 3,000. The [ten-day comparison](docs/balance/REPORT-era1-1.md) shows completion on days 5–7 at 3–5 visits a day.
 - CI `server` job speedups (CR-0022-T1): skip .NET restore, build, tests, and DocTools check on pull requests that touch no server-relevant paths (keeping `CI/server` green for branch protection while still running the full job on every push to `main`), and cache NuGet packages in `actions/setup-dotnet@v6` keyed on `**/packages.lock.json`.
