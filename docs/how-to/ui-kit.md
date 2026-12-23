@@ -49,12 +49,14 @@ One panel unit is about one dp on a phone (M0-59).
 | `--touch-sm` | 32 | a compact button inside a card or a row (`btn--sm`, `btn--round`); nothing tappable is smaller |
 | `--touch-lg` | 48 | the one main action of a dialog or a whole screen (`btn--lg`) |
 | `--sp-1` … `--sp-4` | 4, 8, 12, 16 | gaps and padding; two tappable things sit at least `--sp-2` apart |
-| `--icon-sm`, `--icon-md`, `--icon-lg`, `--icon-xl` | 16, 24, 40, 72 | an icon in text, in a row or on a button, on a card or a HUD chip, in a panel's header (`icon-sm` … `icon-xl`) |
+| `--icon-sm`, `--icon-md`, `--icon-lg`, `--icon-xl` | 16, 24, 40, 72 | an icon in text, in a row or on a button, on a card, in a panel's header (`icon-sm` … `icon-xl`) |
 | `--row-height` | 32 | a goods row |
 | `--card-width` | 184 | legacy width token, records now fill their pane |
 | `--bar-width`, `--dialog-width` | 360, 400 | an action bar, a dialog (both shrink to the screen) |
 | `--wide-width`, `--side-width` | 1080, 460 | the widest a panel in the middle (the inspector) or down the side (the route editor) grows |
-| `--chip-width`, `--chip-min-width` | 260, 112 | the widest a chip over the map grows (the Chronicle tracker); legacy minimum, unused by the equal-width inventory |
+| `--chip-min-width` | 112 | minimum width of the Research control in the HUD |
+| `--hud-icon-size` | 21.6 | masthead and inventory icon boxes (`hud-icon`) |
+| `--dock-width` | 156 / 120 | Build and Chronicle opener width in landscape / portrait |
 | `--list-min-height` | 120 | the least a list in a panel keeps when the panel is short |
 | `--dot-size`, `--toast-width` | 8, 320 | a status dot; the widest a toast grows |
 | `--badge-size`, `--progress-height` | 20, 8 | a badge, a progress bar's track |

@@ -7,7 +7,9 @@
 /* The tracker: a quiet button on the HUD's dark wood. */
 .chronicle-tracker {
   margin-top: var(--hud-height);
-  max-width: var(--chip-width);
+  width: var(--dock-width);
+  height: var(--touch);
+  flex-shrink: 0;
   padding: var(--sp-1) var(--sp-2);
   flex-direction: row;
   align-items: center;
@@ -18,14 +20,18 @@
 }
 
 .chronicle-tracker-words {
-  flex-shrink: 1;
+  flex-grow: 1;
+  flex-basis: 0;
+  min-width: 0;
   flex-direction: column;
 }
 
 .chronicle-tracker-title {
-  white-space: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--c-hud-text);
-  font-size: var(--font-md);
+  font-size: var(--font-sm);
   -unity-text-align: middle-left;
 }
 
@@ -33,6 +39,8 @@
   color: var(--c-hud-caption);
   -unity-text-align: middle-left;
 }
+
+.chronicle-tracker .badge--inline { flex-shrink: 0; }
 
 .chronicle-panel {
   align-self: stretch;

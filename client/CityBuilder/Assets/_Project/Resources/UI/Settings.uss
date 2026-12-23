@@ -1,7 +1,10 @@
 /* The gear has its own space in the masthead. The sheet clears the dock in both orientations. */
 .settings-root { align-items: flex-end; }
 .town-tools { height: var(--touch-sm); flex-direction: row; align-items: center; flex-shrink: 0; }
-.town-about { margin-right: var(--sp-2); color: var(--c-gold); font-size: var(--font-xl); }
+.town-tools .btn { align-items: center; justify-content: center; }
+.town-about { margin-right: var(--sp-2); }
+.town-about-icon { color: var(--c-gold); font-size: var(--hud-icon-size); -unity-text-align: middle-center; }
+.town-tools .glyph-settings { -unity-background-image-tint-color: var(--c-cream); }
 .about-line, .about-row { margin-top: var(--text-space-wide); }
 .about-row {
   flex-direction: row;

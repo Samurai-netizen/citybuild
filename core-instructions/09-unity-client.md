@@ -118,8 +118,7 @@ The cloud fringe blends with the land without writing depth. Solid markers and d
 
 The leather extends to all three screen edges. Both rows stay inside the safe area with extra corner padding.
 Mobile panels recheck the safe area after a half-turn even when the dimensions stay the same.
-Info and Settings share the research row. Inventory pictures are 24 units (18 on narrow screens). Stock and rate
-share a centre line until the amount reaches 10,000 or the pair would overlap. Larger values stack within the cell.
+About and Settings share the research row. The masthead and inventory use 21.6-unit icon boxes in both layouts. Each resource shows the amount above its smaller hourly rate. Long values scale to fit their own line (CR-0029).
 The HUD occupies 64 units, or 96 below 680 usable units of width, with a further 12 units before a menu.
 All eight goods stay in one row. The UI uses PT Serif Regular for copy and Bold for emphasis and figures.
 The i button left of Settings opens About this town. It shares the Settings menu slot and follows the same
@@ -185,7 +184,7 @@ open game is present) and sends intent; the server decides.
 
 ## The Chronicle (M1-04)
 The goal tracker under the HUD (the first unfinished goal of the open chapter, its progress, a badge with the rewards ready) is the button that
-opens the Chronicle: a sheet of the chapters (locked ones greyed) with one card per goal and **Claim** on a completed goal whose reward waits.
+opens the Chronicle. The tracker matches the Build button's width and height in each layout (CR-0029). The Chronicle is a sheet of the chapters (locked ones greyed) with one card per goal and **Claim** on a completed goal whose reward waits.
 It shows the server's numbers as sent (`ChronicleSnapshot`, never predicted), is one more member of the menu group, and scrolls vertically
 only. The claim moment (effect, sound) runs once per goal the server shows claimed, through hooks that are placeholders until M1-08. The
 welcome-back report lists the goals completed while away. Placeholder look (flat cards) until AR-M1-04.
@@ -292,7 +291,7 @@ server on `--urls http://0.0.0.0:8080`.
 
 Tap the HUD research region to open the research sheet. Only that region of the HUD takes pointer input. Build and Orders
 remain on the dock. Placement, route destination and delivery tools use compact panels at the safe lower-left edge.
-The HUD uses larger masthead icons and eight equal-width inventory cells. The map fills the grass seams and uses a framed
+The HUD uses eight equal-width inventory cells. The map fills the grass seams and uses a framed
 selection tint with the packaged overlay shader. Building work and storage bars have a contrasting border.
 
 The trip tool offers an explicit resident choice once a station is built. Cargo choices and building stock list revealed goods,

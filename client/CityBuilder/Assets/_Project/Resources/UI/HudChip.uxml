@@ -1,7 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <!-- One inventory cell. Align the stock and hourly change beside the original item picture. -->
   <ui:VisualElement name="hud-chip" class="hud-chip chip-dark" picking-mode="Ignore">
-    <ui:Label name="hud-chip-icon" class="hud-chip-icon icon-lg" picking-mode="Ignore" />
+    <ui:Label name="hud-chip-icon" class="hud-chip-icon hud-icon" picking-mode="Ignore" />
     <ui:VisualElement class="hud-chip-text" picking-mode="Ignore">
       <ui:VisualElement class="hud-chip-amount" picking-mode="Ignore">
         <ui:Label name="hud-chip-stock" class="hud-value" picking-mode="Ignore" />
