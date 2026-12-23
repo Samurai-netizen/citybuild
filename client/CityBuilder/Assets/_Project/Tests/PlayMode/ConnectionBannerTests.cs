@@ -3,6 +3,7 @@
 using System.Collections;
 using CityBuilder.Client.Core;
 using CityBuilder.Client.Presentation.Connection;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using NUnit.Framework;
 using UnityEngine;
@@ -129,6 +130,94 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(Element("connection-progress").ClassListContains(UiKit.Hidden), Is.False);
             _banner.PressAction();
             Assert.That(_requested, Is.Zero);
+        }
+
+        /// <summary>In-town recovery keeps the panel and button steady across a retry and failure.</summary>
+        [UnityTest]
+        public IEnumerator InTownRetry_KeepsPanelAndButtonBounds()
+        {
+            yield return CheckRetryBounds(ConnectionBannerModel.Create(ConnectionState.ServerError, 30, true));
+        }
+
+        /// <summary>Startup recovery keeps the same bounds while loading progress is reported.</summary>
+        [UnityTest]
+        public IEnumerator StartupRetry_KeepsPanelAndButtonBounds()
+        {
+            yield return CheckRetryBounds(ConnectionBannerModel.Loading(1, isRetrying: true));
+        }
+
+        /// <summary>Russian recovery copy keeps the panel and button steady through retry and failure.</summary>
+        [UnityTest]
+        public IEnumerator InTownRetry_Russian_KeepsPanelAndButtonBounds()
+        {
+            Language previousLanguage = Loc.CurrentLanguage;
+            try
+            {
+                Loc.ResetToResources(Language.Ru);
+                yield return CheckRetryBounds(
+                    ConnectionBannerModel.Create(ConnectionState.ServerError, 30, true),
+                    expectedIdleAction: "Переподключиться",
+                    expectedPendingAction: "Пробуем…");
+            }
+            finally
+            {
+                Loc.ResetToResources(previousLanguage);
+            }
+        }
+
+        /// <summary>Compares the real layout before, during and after a retry that fails.</summary>
+        private IEnumerator CheckRetryBounds(
+            ConnectionBannerModel pending,
+            string? expectedIdleAction = null,
+            string? expectedPendingAction = null)
+        {
+            var failure = ConnectionBannerModel.Create(ConnectionState.ServerError, 30, false, isMaintenance: true);
+            _banner.Show(failure);
+            yield return null;
+            yield return null;
+
+            VisualElement panel = Element(ConnectionBanner.BannerName);
+            Button button = ButtonOf(ConnectionBanner.ActionName);
+            Rect panelBounds = panel.worldBound;
+            Rect buttonBounds = button.worldBound;
+            Assert.That(buttonBounds.height, Is.EqualTo(48f).Within(1f));
+            if (expectedIdleAction != null)
+            {
+                Assert.That(button.text, Is.EqualTo(expectedIdleAction));
+            }
+
+            // Ensure wrapped maintenance copy fits inside the reserved message row without clipping or overflowing.
+            Label message = LabelOf(ConnectionBanner.MessageName);
+            Vector2 measuredMessage = message.MeasureTextSize(
+                message.text,
+                message.contentRect.width,
+                VisualElement.MeasureMode.AtMost,
+                0f,
+                VisualElement.MeasureMode.Undefined);
+            Assert.That(measuredMessage.y, Is.LessThanOrEqualTo(message.contentRect.height + 1f),
+                $"Status text '{message.text}' overflows its fixed row ({measuredMessage.y:F1} > {message.contentRect.height:F1}).");
+
+            _banner.Show(pending);
+            yield return null;
+            yield return null;
+
+            Assert.That(panel.worldBound, Is.EqualTo(panelBounds), "The panel should keep its size during a retry.");
+            Assert.That(button.ClassListContains(UiKit.Hidden), Is.False);
+            Assert.That(button.worldBound, Is.EqualTo(buttonBounds));
+            Assert.That(button.enabledSelf, Is.False);
+            Assert.That(Element("connection-progress").ClassListContains(UiKit.Hidden), Is.False);
+            if (expectedPendingAction != null)
+            {
+                Assert.That(button.text, Is.EqualTo(expectedPendingAction));
+            }
+
+            _banner.Show(failure);
+            yield return null;
+            yield return null;
+
+            Assert.That(panel.worldBound, Is.EqualTo(panelBounds));
+            Assert.That(button.worldBound, Is.EqualTo(buttonBounds));
+            Assert.That(button.enabledSelf, Is.True);
         }
 
         /// <summary>A signed-out model offers "Sign in again" on the banner.</summary>

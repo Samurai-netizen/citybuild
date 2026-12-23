@@ -9,11 +9,13 @@
           <ui:VisualElement name="connection-logo" class="connection-logo" picking-mode="Ignore" />
           <ui:Label name="connection-title" class="connection-title ribbon" text="@conn.screen.title" picking-mode="Ignore" />
           <ui:VisualElement name="connection-banner" class="connection-banner panel-parchment panel-parchment--alert hidden">
-            <ui:Label name="connection-message" class="t-body" picking-mode="Ignore" />
-            <ui:VisualElement name="connection-progress" class="connection-progress progress progress--gold hidden" picking-mode="Ignore">
-              <ui:VisualElement name="connection-progress-fill" class="progress__fill" picking-mode="Ignore" />
+            <ui:Label name="connection-message" class="connection-message t-body" picking-mode="Ignore" />
+            <ui:VisualElement class="connection-feedback" picking-mode="Ignore">
+              <ui:VisualElement name="connection-progress" class="progress progress--gold hidden" picking-mode="Ignore">
+                <ui:VisualElement name="connection-progress-fill" class="progress__fill" picking-mode="Ignore" />
+              </ui:VisualElement>
+              <ui:Label name="connection-synced" class="t-note hidden" picking-mode="Ignore" />
             </ui:VisualElement>
-            <ui:Label name="connection-synced" class="connection-synced t-note hidden" picking-mode="Ignore" />
             <ui:Button name="connection-action" class="connection-action btn btn--primary btn--lg hidden" text="@conn.screen.reconnect" />
           </ui:VisualElement>
         </ui:VisualElement>

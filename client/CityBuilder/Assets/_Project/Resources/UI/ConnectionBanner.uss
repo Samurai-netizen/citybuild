@@ -34,18 +34,31 @@
   padding: var(--sp-3);
 }
 
-.connection-progress,
+.connection-feedback,
 .connection-action {
   margin-top: var(--sp-2);
+}
+
+/* Reserve space for two lines of status and for either sync age or progress. */
+.connection-banner--recovery .connection-message {
+  height: var(--touch);
+  flex-shrink: 0;
+}
+
+.connection-banner--recovery .connection-feedback {
+  height: var(--sp-4);
+  flex-shrink: 0;
+  justify-content: center;
+}
+
+.connection-action {
+  height: var(--touch-lg);
+  flex-shrink: 0;
 }
 
 /* Keep the recovery action in place while it is pressed. */
 .connection-action:active {
   translate: 0 0;
-}
-
-.connection-synced {
-  margin-top: var(--text-space-wide);
 }
 
 .connection-version {
