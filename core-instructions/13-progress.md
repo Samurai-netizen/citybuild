@@ -7,7 +7,7 @@
 ## Resume point
 - **State:** IDLE
 - **Review pending:** CR-0026-T1 town lighting (PR #142). Reference Android phone checks for shadow visibility, readability and frame time are pending.
-- **Last completed:** CR-0028-T1 — Trading Post stockpiling and smaller merchant orders, in review · `docs/build-log/2026/2026-12-23-03-CR-0028-T1.md`.
+- **Last completed:** CR-0028-T1 — Trading Post stockpiling and smaller merchant orders, PR #147 in review · `docs/build-log/2026/2026-12-23-03-CR-0028-T1.md`.
 - **Next step:** M1-17 — RuStore listing and closed alpha. AR-M1-17 has five delivered graphics. M1-14 three-phone smoke including CR-0023 and CR-0024 phone checks (items 12–15, 17) pending owner run.
 - **Security review:** Owner review of `docs/SECURITY-REPORT-M1.md`, including the deletion fix and dependency alerts.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md` and hosting provider (M1-13).
