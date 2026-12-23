@@ -1,7 +1,7 @@
 <!-- Proposes drifting cloud shadows for the Era I town lighting cycle. -->
 # CR-0027 — Drifting cloud shadows
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Type:** Design change
 - **Requested by:** owner · **Date:** 2026-12-23
 - **Milestone / era:** M1 / Era I
@@ -46,8 +46,20 @@ Try a procedural mask on the existing URP sun light. A light cookie can dim dire
 - A ground overlay can darken lit paths without shading roofs, and can hide local light. Prefer testing the sunlight mask first.
 - Depends on CR-0026-T1 ([PR #142](https://github.com/Samurai-netizen/citybuild/pull/142)).
 
-## Tasks (filled in after approval)
+## Tasks
+
+| ID | Title | Model | Status |
+|---|---|---|---|
+| CR-0027-T1 | Drifting cloud shadows | S | Todo |
+
+**Depends on:** CR-0026-T1 (town day–night lighting), [PR #142](https://github.com/Samurai-netizen/citybuild/pull/142).
+
+**Read first:** `09` → City view, Life and performance; `21` → The look; `08` → Test-first loop and Test tiers; `14` → Unity and documentation.
+
+**Part A:** Test first that the world-space mask drifts along a shared heading at different speeds, repeats seamlessly, and fades with sunlight. Verify that city refresh keeps the same phase and that teardown restores the sunlight settings.
+
+**Part B:** Test first in the mobile render profile that the mask dims direct sunlight on terrain and roofs and leaves local lights visible. Check road and marker readability at both zoom limits, coverage at the center and outer districts, and the 33.3 ms p95 budget on the reference Android phone.
 
 ## Owner approval
 
-- Approved on: —
+- Approved on 2026-12-23 in chat — “Proceed with CR-0027 and clouds task”
