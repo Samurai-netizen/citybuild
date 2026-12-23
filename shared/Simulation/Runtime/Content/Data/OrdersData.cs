@@ -42,5 +42,8 @@ namespace CityBuilder.Simulation.Content.Data
         /// about equally likely, and a tier's space (no card repeats within it) at least this large.
         /// </summary>
         public long? ShapeBudget { get; set; }
+
+        /// <summary>The target share in permille of board cards with all quantities in the lower third of their ranges.</summary>
+        public int? SmallOrderSharePermille { get; set; }
     }
 }

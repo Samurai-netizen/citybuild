@@ -99,6 +99,54 @@ public sealed class Era1OrdersTests
         Assert.Equal(merchants, orders.Select(order => order.Merchant.Value).Distinct().Order());
     }
 
+    /// <summary>Paired fixed-seed comparisons cover each tier, with a large enough store to see the generated quantities.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    public void BoardOrder_Era1Bias_HasMoreSmallQuantitiesAndLowerMedian(int chapter)
+    {
+        var baselineData = ContentFile.ReadServer("era1-content.json");
+        baselineData.Orders!.SmallOrderSharePermille = null;
+        GameContent baseline = ContentAssert.Valid(baselineData);
+        OrderTierDefinition tier = Orders.TierFor(chapter);
+        List<MerchantOrder> original = [];
+        List<MerchantOrder> tuned = [];
+        foreach (long seed in new long[] { 42, -81, 20_261_202 })
+        {
+            CityState city = State.CityFixture.City(
+                buildings: [Idle(1, "trading_post", 2, 2, level: 3)],
+                completedResearch: _content.Research.Select(node => node.Id.Value).ToArray(),
+                chronicle: new ChronicleState(chapter, null, null, null, 0, 0, false),
+                orders: new OrderBoard(seed, 0));
+            for (int number = 1; number <= 1200; number++)
+            {
+                original.Add(OrderGenerator.BoardOrder(city, baseline, number, 1000)!);
+                tuned.Add(OrderGenerator.BoardOrder(city, _content, number, 1000)!);
+            }
+
+            Assert.True(OrderGenerator.Caravan(city, baseline, 7, 1000)!.SameCardAs(OrderGenerator.Caravan(city, _content, 7, 1000)!));
+            Assert.True(tuned[^1].SameCardAs(OrderGenerator.BoardOrder(city, _content, 1200, 1000)!));
+        }
+
+        Assert.True(SmallShare(tuned, tier) > SmallShare(original, tier));
+        Assert.True(MedianUnits(tuned) < MedianUnits(original));
+        Assert.Contains(tuned.SelectMany(order => order.Goods), good => tier.TryGetAmount(good.Item, out ValueRange range) && good.Quantity == range.Max);
+    }
+
+    /// <summary>Fraction of the order lines that ask for quantities in the lower third of the item's tier range.</summary>
+    private static double SmallShare(List<MerchantOrder> orders, OrderTierDefinition tier) =>
+        orders.SelectMany(order => order.Goods).Average(good =>
+        {
+            tier.TryGetAmount(good.Item, out ValueRange range);
+            return good.Quantity < range.Min + ((range.Span + 2) / 3) ? 1d : 0d;
+        });
+
+    /// <summary>The median number of units requested on a card, rounded to the upper middle card for even samples.</summary>
+    private static long MedianUnits(List<MerchantOrder> orders) =>
+        orders.Select(order => order.Goods.Sum(good => good.Quantity)).Order().ElementAt(orders.Count / 2);
+
     /// <summary>The effective store limit of the city's Trading Post for a good (its level-1 40, plus the storage research done).</summary>
     private static long Limit(CityState city, ItemId item)
     {

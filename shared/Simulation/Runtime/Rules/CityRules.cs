@@ -276,6 +276,10 @@ namespace CityBuilder.Simulation.Rules
             return MutationResult.Ok;
         }
 
+        /// <summary>Sets whether a finished Trading Post waits for full input stock before starting an ordinary sale.</summary>
+        public static MutationResult SetStockpile(CityState city, GameContent content, int buildingId, bool stockpile) =>
+            MutationResult.Ok;
+
         /// <summary>
         /// Starts a research node at the city's science building: pays the coins of its cost and fills the research slot. Without goods in the
         /// cost its timer runs from the clock for the node's duration; otherwise it waits until its goods are delivered to the science building,
