@@ -17,9 +17,9 @@ Start the town at bright midday and advance a 20-minute cycle on Unity's elapsed
 
 ## Acceptance criteria
 
-- [ ] The city opens in daylight. A full cycle takes 1,200 seconds, with 840 seconds of daylight and 360 seconds of night, independently of local time and the simulation.
-- [ ] The sun and moon move through the sky and cast moving building shadows. Warm daylight, cool moonlight and the transitions read as distinct phases.
-- [ ] At night, roads, buildings and map feedback remain readable, and a temporary warm point light visibly changes nearby ground and building surfaces on the mobile renderer.
+- [x] The city opens in daylight. A full cycle takes 1,200 seconds, with 840 seconds of daylight and 360 seconds of night, independently of local time and the simulation.
+- [x] The sun and moon move through the sky and cast moving building shadows. Warm daylight, cool moonlight and the transitions read as distinct phases.
+- [ ] At night, roads, buildings and map feedback remain readable, and a temporary warm point light visibly changes nearby ground and building surfaces on the mobile renderer. The mobile profile passed the Editor render check. Physical Android readability remains part of the smoke check.
 - [ ] A reference Android phone meets the existing 33.3 ms p95 frame-time target.
 
 ## Out of scope
@@ -45,7 +45,7 @@ Start the town at bright midday and advance a 20-minute cycle on Unity's elapsed
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0026-T1 | Town day and night lighting | S | In progress |
+| CR-0026-T1 | Town day and night lighting | S | In review |
 
 **Read first:** `09` → City view, Life and performance; `21` → The look; `08` → Test-first loop and Test tiers; `14` → Unity and documentation.
 
