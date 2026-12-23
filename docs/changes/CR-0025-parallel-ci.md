@@ -18,9 +18,9 @@ generated docs. Both use the existing SDK, NuGet cache, locked restore and Relea
 Keep `docs` independent and report the combined server result as `server`.
 
 ## Acceptance criteria
-- [ ] Preserve triggers, cancellation, path rules, and the full run on main. Unrelated PRs skip both expensive jobs.
-- [ ] Both test filters remain intact and the jobs can overlap. Keep all existing documentation and format checks.
-- [ ] The server check passes only on an intentional skip or successful detection and both required jobs succeeding.
+- [x] Preserve triggers, cancellation, path rules, and the full run on main. Unrelated PRs skip both expensive jobs.
+- [x] Both test filters remain intact and the jobs can overlap. Keep all existing documentation and format checks.
+- [x] The server check passes only on an intentional skip or successful detection and both required jobs succeeding.
       Detection errors, failures, cancellations and unexpected skips cannot produce a passing check.
 - [ ] Verify the job graph and result handling, then compare elapsed time on a full PR run with the baseline.
 
@@ -47,7 +47,7 @@ Sharing one runner risks resource contention during timing-sensitive tests.
 ## Tasks (filled in after approval)
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0025-T1 | Run server checks in parallel | O | In progress |
+| CR-0025-T1 | Run server checks in parallel | O | In review |
 
 Read first: `.github/workflows/ci.yml`, `core-instructions/18-git-and-ci.md` (CI), `docs/testing/README.md` (test groups).
 Part A splits the jobs and preserves the required result. Test first for independent jobs, path selection and failure propagation.
