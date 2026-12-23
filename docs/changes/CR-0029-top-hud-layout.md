@@ -1,4 +1,4 @@
-# CR-0029 — Fix the top HUD layout and resource labels
+# CR-0029 — Fix the top HUD layout and size the Chronicle button
 
 - **Status:** Proposed
 - **Type:** Bug
@@ -8,7 +8,7 @@
 
 ## Problem / goal
 
-The owner reports duplicated and overlapping elements in the city screen's top bar. The resource amount and per-hour rate need a stable layout with a stronger emphasis on the amount.
+The owner reports duplicated and overlapping elements in the city screen's top bar. The resource amount and per-hour rate need a stable layout with a stronger emphasis on the amount. The Chronicle opener is larger than the Build opener.
 
 ## Proposal
 
@@ -16,16 +16,19 @@ Show each resource's amount on the first line and its net rate per hour in small
 
 Use one visual size for the inventory, worker, builder, resting courier, research, About and Settings icons. Set it to 21.6 UI units, 10% below the current standard 24-unit HUD icon. Keep the existing touch areas for Research, About and Settings.
 
+Reduce the Chronicle opener (`chronicle-tracker`) to the width and height of the Build opener (`build-toggle`). Use the same width and height tokens in both layouts.
+
 ## Acceptance criteria
 
 - [ ] Each visible masthead element and resource cell appears once and fits its allocated area, including with active research, resting couriers, a long city name and a next-event message.
 - [ ] The resource amount stays above the smaller rate as values update. The two labels and icon stay within the cell, even with long amounts or signed rates.
 - [ ] HUD icon boxes measure 21.6 × 21.6 UI units in both layouts and preserve the original icon proportions.
 - [ ] All eight cells retain equal widths. Safe-area insets and both landscape rotations leave the labels and controls clear. Research, About and Settings still open from their own tap targets.
+- [ ] The Chronicle opener matches the Build opener in both width and height at each layout breakpoint. It still opens the Chronicle, and its title, progress and badge fit inside the button.
 
 ## Out of scope
 
-- New game artwork, changes to resource calculations, other menus and removal of the temporary landscape lock.
+- New game artwork, changes to resource calculations or menu contents, and removal of the temporary landscape lock.
 
 ## Impact analysis
 
@@ -36,9 +39,9 @@ Use one visual size for the inventory, worker, builder, resting courier, researc
 | API (`05`) | None | Existing snapshots |
 | Data / migration (`06`) | None | Existing saves |
 | Security (`07`) | None | Client presentation only |
-| Client (`09`) | Masthead, inventory cells and toolbar icons | `HudView`, HUD and Settings layouts, shared UI size tokens |
-| Docs (`19`) | Describe the revised HUD and phone checks | Unity client guide, Presentation module, release smoke checklist |
-| Tests (`08`) | Reproduce the overlap with a focused HUD regression check | `HudLayoutTests`, affected `HudViewTests`, [MANUAL] Device Simulator with narrow and wide safe areas and Russian and English text |
+| Client (`09`) | Masthead, inventory cells, toolbar icons and Chronicle opener | `HudView`, HUD, Settings and Chronicle layouts, shared UI size tokens and Build opener reference |
+| Docs (`19`) | Describe the revised HUD, Chronicle opener and phone checks | Unity client guide, Presentation module, release smoke checklist |
+| Tests (`08`) | Reproduce the overlap with a focused HUD regression check and compare the two opener bounds | `HudLayoutTests`, affected `HudViewTests`, [MANUAL] Device Simulator with narrow and wide safe areas and Russian and English text |
 
 ## Risks and alternatives
 
