@@ -5,8 +5,9 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IDLE
-- **Review pending:** Operations and delivered icon follow-up (M1-13, M1-17), PR #138.
+- **State:** IN PROGRESS — CR-0025-T1, `task/CR-0025-T1-parallel-ci`, `docs/build-log/2026/2026-12-23-02-CR-0025-T1.md`
+- **Part A:** Test job dependencies and server results, then split CI.
+- **Merged:** Operations and delivered icon follow-up (#138).
 - **Last completed:** CR-0024-T1 — 19 Era I playtest changes, stacked on CR-0023 (#136), draft PR in review · `docs/build-log/2026/2026-12-22-01-CR-0024-T1.md`.
 - **Next step:** M1-17 — RuStore listing and closed alpha. AR-M1-17 has five delivered graphics. M1-14 three-phone smoke including CR-0023 and CR-0024 phone checks (items 12–15, 17) pending owner run.
 - **Security review:** Owner review of `docs/SECURITY-REPORT-M1.md`, including the deletion fix and dependency alerts.

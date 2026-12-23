@@ -1,6 +1,6 @@
 # CR-0025 — Run server checks in parallel
 
-- **Status:** Proposed
+- **Status:** In progress
 - **Type:** Process
 - **Requested by:** owner · **Date:** 2026-12-23
 - **Milestone / era:** M1 / engineering
@@ -47,6 +47,10 @@ Sharing one runner risks resource contention during timing-sensitive tests.
 ## Tasks (filled in after approval)
 | ID | Title | Model | Status |
 |---|---|---|---|
+| CR-0025-T1 | Run server checks in parallel | O | In progress |
+
+Read first: `.github/workflows/ci.yml`, `core-instructions/18-git-and-ci.md` (CI), `docs/testing/README.md` (test groups).
+Part A splits the jobs and preserves the required result. Test first for independent jobs, path selection and failure propagation.
 
 ## Owner approval
-- Approved on: —
+- Approved on 2026-12-23 in chat — “Approve CR-0025 and the workflow edit”
