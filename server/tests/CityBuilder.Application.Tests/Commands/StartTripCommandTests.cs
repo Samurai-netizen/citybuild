@@ -121,6 +121,33 @@ public sealed class StartTripCommandTests
         Assert.Equal(Describe(byRule), Describe(byCommand));
     }
 
+    /// <summary>Both versions of the dispatch payload reserve a resident even when a station courier is free.</summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void Apply_WithAFreeCourier_RequiresAResident(bool useResident, bool freeResident)
+    {
+        CityState original = CityWithALog();
+        var station = new Building(10, new BuildingTypeId("courier_station"), 2, 3, 1, 1, BuildingPhase.Idle,
+            0, null, 0, 0, 0, 0);
+        List<Building> buildings = [.. original.Buildings, station];
+        if (freeResident)
+        {
+            buildings.Add(new Building(11, new BuildingTypeId("cottage"), 3, 2, 1, 0, BuildingPhase.Idle,
+                0, null, 0, 0, 0, 0));
+        }
+
+        var city = new CityState(original.Clock, 1, 12, original.Purse, buildings, [],
+            null, couriers: [new Courier(10, 1, CourierState.AtStation, 0, null, null, 14_400)]);
+
+        MutationResult result = new StartTripCommand(_requestId, 2, 5, "logs", "all", useResident).Apply(city, SettleFixture.Content);
+
+        Assert.Equal(freeResident ? null : MutationErrorCode.InsufficientWorkers, result.ErrorCode);
+        Assert.Empty(city.DeliveryLines);
+        Assert.Equal(freeResident ? 1 : 0, city.Trips.Count);
+    }
+
     /// <summary>
     /// Through the pipeline a minute after the two-sawmill city was settled, the trip takes the woodcutter's log (made at 240) to sawmill 5 by
     /// the free tile (1,1): 10 s on open ground. The ledger has only the settlement's row of that log, no command row, and the receipt is stored.
