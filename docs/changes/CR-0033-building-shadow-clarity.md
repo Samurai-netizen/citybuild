@@ -1,7 +1,7 @@
 <!-- Proposes tuning Era I town shadows so building silhouettes read clearly. -->
 # CR-0033 — Building shadow clarity
 
-- **Status:** Approved
+- **Status:** In progress
 - **Type:** Bug
 - **Requested by:** owner · **Date:** 2026-12-27
 - **Milestone / era:** M1 / Era I
@@ -20,6 +20,8 @@ Reproduce the issue at the normal town zoom levels using the mobile and desktop 
 - [ ] At close and far town zoom, building outlines are recognizable in cast shadows on terrain and roads, with slight edge softness.
 - [ ] At the town center and outer districts, panning and zooming show no obvious crawling or abrupt shadow cutoffs. Check midday, low sun, and moonlight with the existing cloud effect.
 - [ ] The Pixel 5 stays within the existing 33.3 ms p95 frame-time target in the largest finished Era I town.
+
+Unity verified cast-shadow contact, contrast, and a soft edge at two camera scales. Full-town visual checks and Pixel 5 performance are pending.
 
 ## Out of scope
 
@@ -43,7 +45,7 @@ New art, day–night timing changes, and changes to the drifting cloud effect.
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0033-T1 | Improve cast shadow definition | S | In progress |
+| CR-0033-T1 | Improve cast shadow definition | S | In review |
 
 Read first: `09` → City view and Android budgets; `08` → Test-first loop; `14` → Unity client; `19` → UI / client feature.
 
