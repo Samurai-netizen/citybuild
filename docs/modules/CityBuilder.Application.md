@@ -179,4 +179,6 @@ The restart command uses the shared lock and receipt path, forgets previous rese
 
 The `set-stockpile` command delegates the sale mode change to the shared engine. It records no direct coin or goods movement and uses the existing receipt and settlement pipeline.
 
-Last updated: CR-0028-T1
+The trip command always uses the resident path in the shared engine. It still hashes the original request shape for existing receipts.
+
+Last updated: CR-0031-T1

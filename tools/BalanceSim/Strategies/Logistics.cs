@@ -107,12 +107,6 @@ public static class Logistics
         return true;
     }
 
-    /// <summary>Whether a courier is holding excess from a one-off delivery at a full origin or a blocked return path.</summary>
-    internal static bool HasWaitingReturn(CityState city) =>
-        city.Couriers.Any(courier => courier.State == CourierState.Blocked
-            && courier.ToStop == DeliveryLine.ReturnLoadStop
-            && !city.TryGetRoute(courier.StationId, courier.Slot, out _));
-
     /// <summary>The goods already on their way to a building: trips (this load and the rest) and courier delivery lines.</summary>
     /// <param name="city">The city.</param>
     /// <param name="targetId">The building.</param>

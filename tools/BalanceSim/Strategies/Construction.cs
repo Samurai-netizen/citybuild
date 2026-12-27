@@ -71,7 +71,7 @@ public static class Construction
 
     /// <summary>
     /// Whether one more chain building would not fit on the routes: there is a courier station, and the routes the chain would need with one
-    /// more building per good (<see cref="Routes.NeededWithOneMore"/>) are more than the stations' couriers at full staffing, but one, can run.
+    /// more building per good (<see cref="Routes.NeededWithOneMore"/>) are more than the stations' couriers at full staffing can run.
     /// </summary>
     /// <param name="turn">The turn.</param>
     /// <returns>True when couriers, not producers, are the next need.</returns>
@@ -84,7 +84,7 @@ public static class Construction
         }
 
         long couriers = stations.Sum(station => (long)turn.DefinitionOf(station).GetLevel(station.Level).MaxWorkers);
-        return Routes.NeededWithOneMore(turn) > couriers - 1;
+        return Routes.NeededWithOneMore(turn) > couriers;
     }
 
     /// <summary>
@@ -197,8 +197,7 @@ public static class Construction
 
     /// <summary>
     /// The workers still uncovered when every producer and courier station is fully staffed: the workers of every house (a constructing one
-    /// at level 1), minus every producer's and station's worker slots, minus one worker kept free for hand deliveries until a courier station
-    /// is built (<see cref="Workforce"/>).
+    /// at level 1), minus every producer's and station's worker slots, minus one resident kept free for hand deliveries (<see cref="Workforce"/>).
     /// </summary>
     /// <param name="turn">The turn.</param>
     /// <returns>The workers; below 0 when the slots outnumber them.</returns>
@@ -215,7 +214,7 @@ public static class Construction
             }
         }
 
-        return free - Workforce.HandDeliveryReserve(turn);
+        return free - Workforce.HandDeliveryReserve;
     }
 
     /// <summary>A house instead of <paramref name="type"/> when the workers would not cover its level-1 slots and a house can be placed.</summary>

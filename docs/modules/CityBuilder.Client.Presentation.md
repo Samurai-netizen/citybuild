@@ -242,4 +242,6 @@ The desktop and mobile URP profiles shade lit materials with up to four addition
 
 The Trading Post inspector switches between immediate sales and stockpiling beside the goods store. It shows the confirmed mode, the plank capacity while stockpiling, and a localized explanation of when ordinary sales resume.
 
-Last updated: CR-0030-T1 (steady reconnect panel)
+Android smoke fixes use the packaged city material for birds and river glints and draw placement corners and crosses above the terrain. The town dialogs use the shared fixed card height and scroll content. The receiver’s inspector lists outstanding incoming quantities.
+
+Last updated: CR-0031-T1

@@ -157,4 +157,6 @@ The trip request can select a resident, courier snapshots restore their origin a
 
 The stockpile intent sends only the Trading Post id, request id and selected mode. Building snapshots carry the mode, and older snapshots that omit the field display immediate sales.
 
-Last updated: CR-0030-T1
+The trip request retains the optional carrier preference for older clients and command receipts. The server now always requires a free resident for one-off dispatch.
+
+Last updated: CR-0031-T1
