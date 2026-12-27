@@ -230,6 +230,8 @@
   "build.recipe_line.one": "{1} → {2} · {3} at {0} workers",
   "build.recipe_line.few": "{1} → {2} · {3} at {0} workers",
   "build.recipe_line.many": "{1} → {2} · {3} at {0} workers",
+  "deco.put_away": "Put away",
+  "deco.put_away_message": "Put away this decoration? You can place it again from Decorations in the Build menu.",
   "deco.none": "No decorations yet: Chronicle goals and caravans give them.",
   "deco.to_place": "{0} to place",
   "deco.all_placed": "All placed",

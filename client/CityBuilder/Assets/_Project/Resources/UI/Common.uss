@@ -95,6 +95,7 @@
   --chip-min-width: 112px; /* minimum width of the masthead research control */
   --dot-size: 8px; /* a status dot (the HUD's connection, CR-0014-T2) */
   --toast-width: 320px; /* the widest a toast grows: never wider than a phone in portrait (CR-0014-T2) */
+  --dialog-height: 280px; /* in-game dialog height across locales */
   --dialog-width: 400px; /* a dialog; it also shrinks to the screen */
   --wide-width: 1080px; /* the widest a panel in the middle of the screen grows (the inspector, CR-0014-T2) */
   --badge-size: 20px; /* a count on a button's corner */
@@ -477,6 +478,23 @@
   padding-bottom: var(--folio-edge);
   padding-top: var(--folio-edge);
   border-width: 2px;
+}
+
+.dialog--sized {
+  height: var(--dialog-height);
+  max-height: 94%;
+}
+.dialog--sized .dialog__scroll {
+  flex-grow: 1;
+  flex-basis: 0;
+  min-height: 0;
+}
+.dialog--sized .dialog__buttons {
+  flex-wrap: nowrap;
+}
+.dialog--sized .dialog__buttons > .btn {
+  flex-basis: 0;
+  flex-shrink: 1;
 }
 
 /* A docket heading spans the width of the decision, with consequences directly above its actions. */
