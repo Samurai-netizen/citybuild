@@ -61,9 +61,8 @@ and outputs land when it ends.
 - Goods move only when someone carries them. **Walkers** (couriers and workers on a trip) step from tile centre to tile centre in four
   directions, so every turn is 90°: 5 s per tile on open ground, faster on roads. They go around other buildings and cross one, slowly,
   only when there is no way around. Among the ways they could take, they pick the fastest, so they use roads when roads save time.
-- **Trips:** from a building, the player sends goods to another building or a construction site, any amount. Before the first Courier
-  Station a free worker carries them, load after load, and is free again after the last; once a station stands, a free courier gets them as
-  a queue of loads the player can cancel (CR-0008 amendment 1).
+- **Trips:** a free resident shuttles goods to another building or construction site and is free again after the last load.
+  Assigned couriers handle automatic routes. Saved courier deliveries can still finish or be cancelled.
 - **Courier Station:** its workers are its couriers. Each courier follows its **route**, a loop of stops; at each stop it takes goods from
   the building or puts goods into it, an item and an amount per action. Era I offers All, Half and Quarter; any percentage comes with an
   Era I research, an exact number with an Era II research. Routes need a Scriptorium, and a courier has a route or a queue of loads,
@@ -112,9 +111,9 @@ delivered goods do not (G39). Full rules: `25`.
   it passes a length and word check.
 - **Move:** a finished building moves to another free tile it may stand on, at once and for free, with its store, workers and level. Not
   while it is a construction site or upgrading. Routes keep the building as a stop; walkers find the new way.
-- **Demolish:** a finished building is removed after a confirmation that lists what is lost: half the coins paid for it come back, its
-  store's goods are lost, its workers become free. A Cottage only if its workers can leave (enough free workers); the science building not
-  while a research runs; the Town Hall never.
+- **Demolish:** a building or queued construction is removed after a confirmation that lists what is lost: half the coins paid for it come back, its
+  store's goods are lost, and its workers, tile and builder slot are released. A finished Cottage can be removed if its residents can leave.
+  A finished science building can be removed when its research slot is empty. The Town Hall is protected.
 - **Decorations** take a tile like a building, produce nothing and are walked around. They come as Chronicle rewards or for coins (a sink,
   `24`); they can be moved and put away for free.
 
@@ -124,10 +123,10 @@ coins go straight to the purse. It is the **only recurring coin source** (G7; Ch
 for the player market.
 - **Ordinary sales (CR-0028):** a finished Trading Post starts in **Sell immediately** mode. In **Stockpile** mode it starts an ordinary
   sale when the plank stock reaches its effective storage limit and checks the limit before each sale. Either mode allows manual
-  merchant fulfilment under the same order rules.
+  merchant fulfilment, including while ordinary production is paused.
 - **Merchant orders (M1):** the Trading Post has an **order board** with three slots. An order names a merchant, one to six goods (one to three kinds) the city
   can already make, and a price above the plain recipe. The player fulfils it from the Trading Post's store (no workers needed) or
-  dismisses it; an empty slot refills after a wait. Orders come from content tables through a seeded integer function of the city and the
+  dismisses it. An empty slot refills after 20 minutes. Orders come from content tables through a seeded integer function of the city and the
   order's number, so the server and every replay agree (`02` rule 6). Smaller quantities are more common on the board (CR-0028).
 - **The caravan:** once a day a caravan brings one bigger order with a better reward. It stays until the next one arrives; a skipped
   caravan costs nothing (`21` → Tone).

@@ -90,7 +90,8 @@ namespace CityBuilder.Client.Core
                     new List<KeyValuePair<ItemId, long>>(building.Store),
                     new List<KeyValuePair<ItemId, long>>(building.Needs),
                     building.Paused,
-                    building.QueuedOrder));
+                    building.QueuedOrder,
+                    building.Stockpile));
             }
 
             // The research changes in place when a delivery fills its needs or starts its timer (CR-0008), so it is copied too; so are trips,

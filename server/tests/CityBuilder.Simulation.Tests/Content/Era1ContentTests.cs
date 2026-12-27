@@ -1,4 +1,5 @@
 using CityBuilder.Simulation.Content;
+using CityBuilder.Simulation.Display;
 using CityBuilder.Simulation.Rules;
 using CityBuilder.Simulation.State;
 using CityBuilder.Simulation.Tests.Rules;
@@ -17,6 +18,18 @@ public sealed class Era1ContentTests
     /// <summary>The content under test, read and checked once (the test fails with every error if it is not valid).</summary>
     private static readonly GameContent _content = ContentAssert.Valid(ContentFile.ReadServer("era1-content.json"));
 
+    /// <summary>The inspector's level-two Quarry rate uses 23 whole seconds per stone with four workers.</summary>
+    [Fact]
+    public void Quarry_LevelTwoWithFourWorkers_ShowsAbout156Point5StonePerHour()
+    {
+        Building quarry = Idle(1, "quarry", 0, 0, level: 2);
+        CityState city = City(buildings: [quarry]);
+
+        ItemRate output = Assert.Single(ProductionDisplay.PerHour(city, _content, quarry, 4).Outputs);
+
+        Assert.Equal((new ItemId("stone"), 156_521L), (output.Item, output.MilliPerHour));
+    }
+
     /// <summary>CR-0024 discounts the selected nodes and limits the early merchant wait to ten minutes.</summary>
     [Theory]
     [InlineData("sharp_axes", 150, 0, 900)]
@@ -28,14 +41,14 @@ public sealed class Era1ContentTests
         Assert.Equal(coins, node.Cost.Where(item => item.Item.Value == "coins").Sum(item => item.Quantity));
         Assert.Equal(planks, node.Cost.Where(item => item.Item.Value == "planks").Sum(item => item.Quantity));
         Assert.Equal(duration, node.DurationSeconds);
-        Assert.Equal(600, _content.Orders!.Tiers[0].RefillSeconds);
+        Assert.Equal(1200, _content.Orders!.Tiers[0].RefillSeconds);
     }
 
     /// <summary>The file loads with the approved content version, one era, 8 goods including the currency, 13 building types and 16 nodes.</summary>
     [Fact]
     public void Load_Era1Content_IsValidWithTheCountsOf28()
     {
-        Assert.Equal("era1-10", _content.ContentVersion);
+        Assert.Equal("era1-11", _content.ContentVersion);
         Assert.Single(_content.Eras);
         Assert.Equal(8, _content.Items.Count);
         Assert.Equal(13, _content.Buildings.Count);

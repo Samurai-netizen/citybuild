@@ -139,9 +139,9 @@ public sealed class FulfilOrderContractTests(ApiFactory factory) : IClassFixture
         AssertNothingRan(store);
     }
 
-    /// <summary>A Trading Post without the goods is <c>ORDER_GOODS_SHORT</c> (422); a paused one is <c>ORDER_BUILDING_PAUSED</c> (409).</summary>
+    /// <summary>A Trading Post needs the goods to trade. Its production pause does not block a funded order.</summary>
     [Fact]
-    public async Task Post_GoodsShortOrPaused_IsProblemWithTheRulesCode()
+    public async Task Post_GoodsShortIsRefused_AFundedPausedPostTrades()
     {
         (FakeCityStore shortStore, WebApplicationFactory<Program> shortServer) = Serve(new FakeTimeProvider(_settledAt), store: [("logs", 19)]);
         await using WebApplicationFactory<Program> _ = shortServer;
@@ -149,9 +149,10 @@ public sealed class FulfilOrderContractTests(ApiFactory factory) : IClassFixture
         await using WebApplicationFactory<Program> __ = pausedServer;
 
         AssertProblem(await ApiClient.PostAsync(shortServer, _path, _playerId, _fulfilFirst), (HttpStatusCode)422, "ORDER_GOODS_SHORT", _requestId);
-        AssertProblem(await ApiClient.PostAsync(pausedServer, _path, _playerId, _fulfilFirst), HttpStatusCode.Conflict, "ORDER_BUILDING_PAUSED", _requestId);
+        Assert.Equal(HttpStatusCode.OK, (await ApiClient.PostAsync(pausedServer, _path, _playerId, _fulfilFirst)).Status);
         AssertNothingRan(shortStore);
-        AssertNothingRan(pausedStore);
+        Assert.Equal(OrderCity.Purse + 52, pausedStore.Stored(_playerId).State.Purse);
+        Assert.True(pausedStore.Stored(_playerId).State.Buildings[0].Paused);
     }
 
     /// <summary>

@@ -194,7 +194,7 @@ reward (M1-04).
   the caravan, and `orderNumber` the number on the card (the caravan's number for the caravan), so a card replaced since the player saw it
   is never fulfilled by mistake. Before the lock a `buildingId` below 1, a negative `slot` and an `orderNumber` below 1 are
   `INVALID_ARGUMENT`. Then: `ORDER_NOT_FOUND` (the slot is empty or holds another number; no caravan, or another one, in town),
-  `ORDER_BUILDING_MISSING` (the building isn't a finished Trading Post of **your** city), `ORDER_BUILDING_PAUSED`, `ORDER_GOODS_SHORT`
+  `ORDER_BUILDING_MISSING` (the building isn't a finished Trading Post of **your** city), `ORDER_GOODS_SHORT`
   (that Trading Post's store holds less than a good of the card). It takes the goods from that store (`ORDER_GOODS` ledger rows, negative)
   and pays the price into the purse (one `ORDER_PAYMENT` row, positive); a board slot is then empty until the clock plus the open
   chapter's tier's `refillSeconds`, the caravan leaves (the next one still comes at `nextCaravanAt`) and its `decorationId`, if any, goes
@@ -218,7 +218,7 @@ reward (M1-04).
     `RESEARCH_IN_PROGRESS` (the science building while a research runs), `COURIER_BUSY`, `GOODS_INSIDE` (goods would be lost and
     `confirmLoss` is false). The content's `rules.demolishRefundPermille` of the coins paid for it and its upgrades comes back
     (`REFUND_DEMOLISH`), a running cycle's inputs too, then every good lost with it is a `DEMOLISH_GOODS_LOST` row (negative). Its workers are
-    free, trips to it end with their loads put back, route stops at it go (`04` §18, §19).
+    free. A new construction can be demolished while queued or in progress, releasing the tile and its builder or queue slot. Trips to it end with their loads put back, route stops at it go (`04` §18, §19).
   - `place-decoration` (`{ requestId, decorationId, x, y }`): an id that can't be a content id, a negative tile or one past the map are
     `INVALID_ARGUMENT` before the lock. Then `UNKNOWN_DECORATION`, `DECORATION_NOT_OWNED` (every one the city owns is placed),
     `OUT_OF_BOUNDS`, `TERRAIN_BLOCKED`, `LAND_CLOSED`, `TILE_OCCUPIED`. It leaves `decorations` and shows in `placedDecorations`; it gives
@@ -252,10 +252,9 @@ reward (M1-04).
 - `start-trip` (`{ requestId, sourceId, targetId, itemId, amount, useResident? }`, CR-0008-T1 part E): ids ≥ 1 and different, an item id of the
   content-id form, an amount as above, else `INVALID_ARGUMENT` before the lock. Then `BUILDING_NOT_FOUND`, `UNKNOWN_ITEM`,
   `INVALID_ARGUMENT` (the currency, an unknown preset), `AMOUNT_MODE_LOCKED`, `ITEM_NOT_ACCEPTED`, `NO_PATH` (no walk joins source and target, M1-03), then with
-  a built courier station `NO_FREE_COURIER` (every courier has a route; `NO_PATH` when only cut-off couriers are free), without one `INSUFFICIENT_WORKERS`, then `NOTHING_TO_CARRY`, `DELIVERY_QUEUE_FULL`. The
-  amount is counted at the send (amendment 1, `04` §18): with a built courier station the engine picks a free courier and the delivery
-  appears as its lines in `deliveryLines` (of at most its station level's `carryLimit`; nothing leaves the store yet); without one a free
-  worker takes the first load (at most `tripCarryLimit`) and shuttles, shown in `trips` until the last load is delivered. It writes no
+  `INSUFFICIENT_WORKERS` and `NOTHING_TO_CARRY`. A free resident takes the first load (up to `tripCarryLimit`) and shuttles, shown
+  in `trips` until the last load is delivered. The server accepts either value of `useResident` for existing clients and receipts. Saved courier
+  deliveries still appear in `deliveryLines`. Dispatch writes no
   ledger rows: the goods stay in the city; a delivery to a project is `SETTLEMENT_DELIVERED` in the settle of its arrival.
 - `set-route` (`{ requestId, stationId, slot, stops: [{ buildingId, actions: [{ kind, itemId, amount }] }] }`): ids
   and `slot` ≥ 1, 0 to 16 stops, 1 to 8 actions per stop, `kind` `take` or `put`, item ids of the content-id form, amounts as above, else
@@ -449,7 +448,7 @@ reward (M1-04).
 | `GOAL_ALREADY_CLAIMED` | 409 | The goal's reward was claimed before (M1-04) |
 | `ORDER_NOT_FOUND` | 404 | No such card: the slot is empty or holds another order number, or no such caravan is in town (M1-05) |
 | `ORDER_GOODS_SHORT` | 422 | The Trading Post's store holds less than a good the order asks for (M1-05) |
-| `ORDER_BUILDING_PAUSED` | 409 | The Trading Post named is paused (M1-05) |
+| `ORDER_BUILDING_PAUSED` | 409 | Legacy response for pausing a Trading Post before CR-0031 |
 | `ORDER_BUILDING_MISSING` | 422 | The building named is not a finished Trading Post of the city (M1-05) |
 | `NOT_DEMOLISHABLE` | 422 | Demolish: the building's type can never be demolished, such as the Town Hall (M1-06) |
 | `GOODS_INSIDE` | 409 | Demolish: goods would be lost (store, a running cycle's inputs, loads taken from it) and `confirmLoss` was not true (M1-06) |
@@ -537,8 +536,7 @@ under `/api/v1/market/*` and `/api/v1/guilds/*` and use the same command pipelin
 
 ### Playtest changes (CR-0024)
 
-- `start-trip` accepts optional `useResident: true`, which explicitly reserves one free resident for a one-off delivery. Omitting it keeps
-  automatic selection and existing receipt payloads. An unavailable resident produces `INSUFFICIENT_WORKERS`.
+- CR-0024 added the optional `useResident` field. CR-0031 applies resident-only dispatch for either value and preserves existing receipt payloads.
 - Courier snapshots may include `walkFromId` for the origin of a walk and `returningCargo: true` for the leg that carries undelivered
   goods back. The wire `toStop` stays 1 for that leg for readers that only know the original pair of delivery stops.
 - `restart-city` requires `confirm: true`, works only for the authenticated active player's city, and returns a fresh snapshot after

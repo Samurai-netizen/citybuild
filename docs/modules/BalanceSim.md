@@ -51,12 +51,11 @@ Every step runs research, builds and upgrades, workers and logistics in order.
   once every chain type stands and when its goods can reach it without the building itself: other buildings hold them, or make them
   from inputs that can reach them the same way (M0-A: the only hut's upgrade waited for planks made from its own logs).
 - **Workers** (`Workforce`): courier stations first, then producers one worker at a time in chain order. Upgrading buildings get none.
-  One worker stays free for hand deliveries until a courier station is built.
+  One resident stays free for hand deliveries.
 - **Logistics** (`Logistics`, `Routes`): one route per good (its producers take, its waiting projects and consumers put, all), split into
-  balanced slices beyond the route limit. Neighbouring routes are joined when couriers are short. The city's last courier stays free for
-  deliveries, and couriers are re-energized at every check-in. Projects and producers no route serves get deliveries (by courier, or by
-  hand before a station exists) from the building with the most stock, in the cheapest amount the city may use (`DeliveryAmount`). No
-  roads are built.
+  balanced slices beyond the route limit. Neighbouring routes are joined when couriers are short. Couriers re-energize at each check-in.
+  Projects and producers that routes cannot serve get resident deliveries from the building with the most stock, using `DeliveryAmount`.
+  No roads are built.
 
 | Strategy | Research | Builds |
 |---|---|---|
@@ -112,4 +111,6 @@ output for the same arguments, and the scripted first-session scenario (`FirstSe
 
 CR-0024 keeps Trade Charter first for all strategies. The first-session scenario opens its station before committing to longer research, then grows housing and log production.
 
-Last updated: CR-0024-T1
+The logistics strategy plans resident-only manual dispatch and can assign routes to all available couriers.
+
+Last updated: CR-0031-T1

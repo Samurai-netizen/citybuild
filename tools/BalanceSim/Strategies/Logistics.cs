@@ -88,7 +88,7 @@ public static class Logistics
     /// <returns>False when no carrier is free (the caller stops sending this step), else true (sent or nothing to send).</returns>
     private static bool TrySend(Turn turn, Building target, ItemId item, long wanted)
     {
-        if (!HasFreeCarrier(turn))
+        if (CityQueries.FreeWorkers(turn.City, turn.Content) < 1)
         {
             return false;
         }
@@ -103,75 +103,9 @@ public static class Logistics
             return true;
         }
 
-        long quantity = DeliveryAmount.QuantityOf(turn, amount, source.GetStock(item));
-        bool canQueue = QueueHasRoom(turn, quantity);
-        bool hasWorker = CityQueries.FreeWorkers(turn.City, turn.Content) > 0;
-        bool useResident = hasWorker && (!canQueue || HasWaitingReturn(turn.City));
-        if (!canQueue && !useResident)
-        {
-            return false;
-        }
-
-        turn.Actions.SendDelivery(source.Id, target.Id, item, amount, useResident);
+        turn.Actions.SendDelivery(source.Id, target.Id, item, amount);
         return true;
     }
-
-    /// <summary>
-    /// Whether a delivery can go now: with a built courier station, a courier without a route whose queue has room; without one, a free
-    /// worker (04 §18).
-    /// </summary>
-    /// <param name="turn">The turn.</param>
-    /// <returns>True when a carrier is free.</returns>
-    private static bool HasFreeCarrier(Turn turn)
-    {
-        CityState city = turn.City;
-        if (CityQueries.FreeWorkers(city, turn.Content) > 0)
-        {
-            return true;
-        }
-
-        return city.Couriers.Any(courier => !city.TryGetRoute(courier.StationId, courier.Slot, out _)
-            && city.CountLines(courier.StationId, courier.Slot) < turn.Content.Rules.MaxDeliveryLines);
-    }
-
-    /// <summary>
-    /// Whether the courier the engine would pick has room for the delivery's lines (one per carry limit, 04 §18): every courier without a
-    /// route that has the fewest lines (the engine picks among them by walk) must fit <c>ceil(quantity / carry)</c> more. Always true
-    /// without a built station (a hand delivery has no queue).
-    /// </summary>
-    /// <param name="turn">The turn.</param>
-    /// <param name="quantity">The goods the delivery counts.</param>
-    /// <returns>True when the engine won't answer <c>DeliveryQueueFull</c>.</returns>
-    private static bool QueueHasRoom(Turn turn, long quantity)
-    {
-        CityState city = turn.City;
-        if (!CityQueries.HasBuiltCourierStation(city, turn.Content))
-        {
-            return true;
-        }
-
-        (Courier Courier, int Lines)[] free = [.. city.Couriers.Where(courier => !city.TryGetRoute(courier.StationId, courier.Slot, out _))
-            .Select(courier => (courier, city.CountLines(courier.StationId, courier.Slot)))];
-        if (free.Length == 0)
-        {
-            return false;
-        }
-
-        int fewest = free.Min(entry => entry.Lines);
-        return free.Where(entry => entry.Lines == fewest).All(entry =>
-        {
-            long carry = city.TryGetBuilding(entry.Courier.StationId, out Building? station)
-                ? turn.DefinitionOf(station).GetLevel(station.Level).CarryLimit
-                : 1;
-            return entry.Lines + ((quantity + carry - 1) / Math.Max(1, carry)) <= turn.Content.Rules.MaxDeliveryLines;
-        });
-    }
-
-    /// <summary>Whether a courier is holding excess from a one-off delivery at a full origin or a blocked return path.</summary>
-    internal static bool HasWaitingReturn(CityState city) =>
-        city.Couriers.Any(courier => courier.State == CourierState.Blocked
-            && courier.ToStop == DeliveryLine.ReturnLoadStop
-            && !city.TryGetRoute(courier.StationId, courier.Slot, out _));
 
     /// <summary>The goods already on their way to a building: trips (this load and the rest) and courier delivery lines.</summary>
     /// <param name="city">The city.</param>

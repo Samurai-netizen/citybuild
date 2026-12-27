@@ -9,7 +9,7 @@ namespace CityBuilder.Client.Presentation.Life
     public sealed class DayNightLightModel
     {
         /// <summary>Seconds for one complete rotation.</summary>
-        private const double CycleSeconds = 20d * 60d;
+        private const double CycleSeconds = 40d * 60d;
 
         /// <summary>The sun stays above the horizon for the first 70 percent of the cycle.</summary>
         private const double DaylightSeconds = CycleSeconds * 0.7d;

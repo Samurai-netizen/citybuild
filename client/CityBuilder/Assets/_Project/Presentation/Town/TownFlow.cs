@@ -8,6 +8,7 @@ using CityBuilder.Client.Net;
 using CityBuilder.Client.Presentation.Build;
 using CityBuilder.Client.Presentation.City;
 using CityBuilder.Client.Presentation.Inspector;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Research;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
@@ -78,7 +79,7 @@ namespace CityBuilder.Client.Presentation.Town
             string text = confirmation.CanDemolish
                 ? confirmation.RefundText + (confirmation.LossText.Length > 0 ? "\n" + confirmation.LossText : string.Empty)
                 : string.Empty;
-            Ask(confirmation.TitleText, text, confirmation.RefusalText, confirmation.CanDemolish ? "Demolish" : null, confirmation.Intent);
+            Ask(confirmation.TitleText, text, confirmation.RefusalText, confirmation.CanDemolish ? Loc.Get("inspector.demolish") : null, confirmation.Intent);
         }
 
         /// <summary>Asks whether to cancel the running research and shows its refund; does nothing when none runs.</summary>
@@ -87,7 +88,7 @@ namespace CityBuilder.Client.Presentation.Town
             CancelResearchConfirmation? confirmation = _disposed || _city == null ? null : CancelResearchConfirmation.Create(_content, _city);
             if (confirmation != null)
             {
-                Ask(confirmation.TitleText, confirmation.RefundText, string.Empty, "Cancel research", confirmation.Intent);
+                Ask(confirmation.TitleText, confirmation.RefundText, string.Empty, Loc.Get("research.cancel"), confirmation.Intent);
             }
         }
 
@@ -100,7 +101,7 @@ namespace CityBuilder.Client.Presentation.Town
                 return false;
             }
 
-            Ask(name, "Put it away? You can place it again from the build menu's decorations.", string.Empty, "Put away", intent);
+            Ask(name, Loc.Get("deco.put_away_message"), string.Empty, Loc.Get("deco.put_away"), intent);
             return true;
         }
 

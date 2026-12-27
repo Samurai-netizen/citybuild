@@ -211,13 +211,13 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Orders
             Assert.That(board.ReadyCount, Is.EqualTo(3));
         }
 
-        /// <summary>A paused Trading Post can't trade: Fulfil is off with the server's sentence, and nothing is ready.</summary>
+        /// <summary>A paused Trading Post offers manual fulfilment when its stock is ready.</summary>
         [Test]
-        public void Create_PausedTradingPost_SaysResumeIt()
+        public void Create_PausedTradingPost_OffersManualFulfilment()
         {
             OrderBoardModel board = Create(Board(), City(TradingPost(Post, logs: 40, planks: 40, paused: true)));
 
-            Assert.That((board.Slots[1].FulfilEnabled, board.Slots[1].FulfilNote, board.ReadyCount), Is.EqualTo((false, "Resume the Trading Post to trade", 0)));
+            Assert.That((board.Slots[1].FulfilEnabled, board.Slots[1].FulfilNote, board.ReadyCount), Is.EqualTo((true, string.Empty, 3)));
         }
 
         /// <summary>Without a finished Trading Post (one still being built) no card can be fulfilled, and no good offers "send goods".</summary>

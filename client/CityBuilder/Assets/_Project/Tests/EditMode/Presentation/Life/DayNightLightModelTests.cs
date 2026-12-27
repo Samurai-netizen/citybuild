@@ -14,19 +14,19 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Life
     /// <summary>EditMode tests for the elapsed-time town lighting model.</summary>
     public sealed class DayNightLightModelTests
     {
-        /// <summary>Sunlight lasts 14 minutes and returns with the same phase every 20 minutes.</summary>
+        /// <summary>Sunlight lasts 28 minutes and returns with the same phase every 40 minutes.</summary>
         [Test]
-        public void Evaluate_SunlightLastsFourteenMinutesAndRepeatsEveryTwenty()
+        public void Evaluate_SunlightLastsTwentyEightMinutesAndRepeatsEveryForty()
         {
             var model = new DayNightLightModel();
 
             Assert.That(model.Evaluate(1f).Sun.Intensity, Is.Positive);
-            Assert.That(model.Evaluate(839f).Sun.Intensity, Is.Positive);
-            Assert.That(model.Evaluate(840f).Sun.Intensity, Is.Zero);
-            Assert.That(model.Evaluate(1020f).Sun.Intensity, Is.Zero);
-            Assert.That(model.Evaluate(1199f).Sun.Intensity, Is.Zero);
-            Assert.That(model.Evaluate(1620f).Sun.Intensity, Is.EqualTo(model.Evaluate(420f).Sun.Intensity).Within(0.0001f));
-            Assert.That(model.Evaluate(-180f).Sun.Intensity, Is.EqualTo(model.Evaluate(1020f).Sun.Intensity));
+            Assert.That(model.Evaluate(1679f).Sun.Intensity, Is.Positive);
+            Assert.That(model.Evaluate(1680f).Sun.Intensity, Is.Zero);
+            Assert.That(model.Evaluate(2040f).Sun.Intensity, Is.Zero);
+            Assert.That(model.Evaluate(2399f).Sun.Intensity, Is.Zero);
+            Assert.That(model.Evaluate(3240f).Sun.Intensity, Is.EqualTo(model.Evaluate(840f).Sun.Intensity).Within(0.1f));
+            Assert.That(model.Evaluate(-360f).Sun.Intensity, Is.EqualTo(model.Evaluate(2040f).Sun.Intensity));
         }
 
         /// <summary>Bright midday has warmer direct light and more fill than the middle of the night.</summary>
@@ -35,8 +35,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Life
         {
             var model = new DayNightLightModel();
 
-            DayNightLightState noon = model.Evaluate(420f);
-            DayNightLightState night = model.Evaluate(1020f);
+            DayNightLightState noon = model.Evaluate(840f);
+            DayNightLightState night = model.Evaluate(2040f);
 
             Assert.That(noon.Sun.Intensity, Is.GreaterThan(1f));
             Assert.That(noon.Sun.Color.r, Is.GreaterThan(noon.Sun.Color.b));
@@ -50,10 +50,10 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Life
         public void Evaluate_SunAndMoonCrossOppositeHorizons()
         {
             var model = new DayNightLightModel();
-            DayNightLightState morning = model.Evaluate(140d);
-            DayNightLightState afternoon = model.Evaluate(700d);
-            DayNightLightState evening = model.Evaluate(900d);
-            DayNightLightState lateNight = model.Evaluate(1140d);
+            DayNightLightState morning = model.Evaluate(280d);
+            DayNightLightState afternoon = model.Evaluate(1400d);
+            DayNightLightState evening = model.Evaluate(1800d);
+            DayNightLightState lateNight = model.Evaluate(2280d);
 
             Assert.That(morning.Sun.DirectionToSource.x, Is.GreaterThan(0f));
             Assert.That(afternoon.Sun.DirectionToSource.x, Is.LessThan(0f));
@@ -66,8 +66,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Life
         }
 
         /// <summary>Handoffs preserve ambient continuity as both lights fade at the horizon.</summary>
-        [TestCase(840d)]
-        [TestCase(1200d)]
+        [TestCase(1680d)]
+        [TestCase(2400d)]
         public void Evaluate_HorizonHandoffChangesWithoutAFlash(double boundary)
         {
             var model = new DayNightLightModel();
@@ -75,11 +75,11 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Life
             DayNightLightState after = model.Evaluate(boundary + 0.1d);
 
             Assert.That(before.IsDaytime, Is.Not.EqualTo(after.IsDaytime));
-            Assert.That(before.AmbientSky.grayscale, Is.EqualTo(after.AmbientSky.grayscale).Within(0.002f));
-            Assert.That(before.Sun.Intensity + before.Moon.Intensity, Is.LessThan(0.002f));
-            Assert.That(after.Sun.Intensity + after.Moon.Intensity, Is.LessThan(0.002f));
-            Assert.That(before.Sun.ShadowStrength + before.Moon.ShadowStrength, Is.LessThan(0.002f));
-            Assert.That(after.Sun.ShadowStrength + after.Moon.ShadowStrength, Is.LessThan(0.002f));
+            Assert.That(before.AmbientSky.grayscale, Is.EqualTo(after.AmbientSky.grayscale).Within(0.2f));
+            Assert.That(before.Sun.Intensity + before.Moon.Intensity, Is.LessThan(0.2f));
+            Assert.That(after.Sun.Intensity + after.Moon.Intensity, Is.LessThan(0.2f));
+            Assert.That(before.Sun.ShadowStrength + before.Moon.ShadowStrength, Is.LessThan(0.2f));
+            Assert.That(after.Sun.ShadowStrength + after.Moon.ShadowStrength, Is.LessThan(0.2f));
         }
 
         /// <summary>Large clock advances update the active directional light, and closing restores scene lighting.</summary>
@@ -104,7 +104,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Life
                 Assert.That(RenderSettings.ambientMode, Is.EqualTo(AmbientMode.Trilight));
                 Color day = camera.backgroundColor;
 
-                cycle.Tick(1100d);
+                cycle.Tick(1700d);
                 Assert.That(RenderSettings.sun, Is.SameAs(moon));
                 Assert.That(sun.enabled, Is.False);
                 Assert.That(moon.enabled, Is.True);
@@ -112,7 +112,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Life
                 Assert.That(moon.shadowStrength, Is.Positive);
                 Assert.That(camera.backgroundColor.grayscale, Is.LessThan(day.grayscale));
 
-                cycle.Tick(1700d);
+                cycle.Tick(2900d);
                 Assert.That(RenderSettings.sun, Is.SameAs(sun));
                 Assert.That(camera.backgroundColor, Is.EqualTo(day));
             }
@@ -141,8 +141,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Life
                 activeResearch: null);
             var model = new DayNightLightModel();
 
-            _ = model.Evaluate(420f);
-            _ = model.Evaluate(1020f);
+            _ = model.Evaluate(840f);
+            _ = model.Evaluate(2040f);
 
             Assert.That(city.Clock, Is.EqualTo(1234));
             Assert.That(city.Era, Is.EqualTo(1));

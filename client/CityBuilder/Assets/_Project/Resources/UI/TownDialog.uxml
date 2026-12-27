@@ -3,12 +3,14 @@
   <Style src="Common.uss" />
   <ui:VisualElement name="town-root" class="layer" picking-mode="Ignore">
     <ui:VisualElement name="town-scrim" class="layer layer--center scrim hidden">
-      <ui:VisualElement name="town-card" class="dialog panel-parchment">
+      <ui:VisualElement name="town-card" class="dialog dialog--sized panel-parchment">
         <ui:Button name="town-x" class="btn btn--round glyph glyph-close book-x" text="" />
         <ui:Label name="town-title" class="ribbon dialog__title" />
-        <ui:Label name="town-text" class="t-body box" />
-        <ui:TextField name="town-field" class="hidden" max-length="40" />
-        <ui:Label name="town-note" class="t-error" />
+        <ui:ScrollView class="dialog__scroll themed-scroll" mode="Vertical">
+          <ui:Label name="town-text" class="t-body box" />
+          <ui:TextField name="town-field" class="hidden" max-length="40" />
+          <ui:Label name="town-note" class="t-error" />
+        </ui:ScrollView>
         <ui:VisualElement class="dialog__buttons">
           <ui:Button name="town-close" class="btn btn--quiet" text="@common.close" />
           <ui:Button name="town-confirm" class="btn btn--primary btn--lg" text="@common.ok" />

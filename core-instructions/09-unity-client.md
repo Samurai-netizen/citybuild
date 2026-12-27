@@ -6,7 +6,7 @@
 > (M0-49 to M0-53); the connection states, logging, client version and mobile layout (M0-55, M0-57 to M0-59); the Era I art (CR-0005) and
 > the new UI look (CR-0007); the roads, trips, couriers, routes, deliveries and pause of the logistics rework (CR-0008); Russian-first
 > localization, the AR-M1-07 medieval UI skin with Cyrillic display font, and the Settings screen (M1-07); game feel with audio,
-> moments, pooled billboard FX, UI motion, haptics, ambient townsfolk/animals/birds, and water shimmer (M1-08), plus a 20-minute town lighting cycle (CR-0026-T1).
+> moments, pooled billboard FX, UI motion, haptics, ambient townsfolk/animals/birds, and water shimmer (M1-08), plus a 40-minute town lighting cycle (CR-0026-T1, CR-0031).
 > Which type does what: the client module docs (`docs/modules/CityBuilder.Client.*.md`). Still to come: Era I art completion
 > (M1-09) and the tutorial (M1-10). A task that builds a part updates this line.
 
@@ -153,9 +153,11 @@ open game is present) and sends intent; the server decides.
   button is off with its reason (`Requires: Scriptorium`) until a science building stands.
 - **Trip flow (T2 part A, built):** from the inspector (`Send trip`), pick the target on the map (a building or a project), the good and All,
   Half or Quarter (a percentage once researched); the path is drawn by the shared engine (`04` §17, `GroundTiles.ShowPath`); the button is off
-  with its reason (no free worker, nothing to carry, nothing needed there); it sends `start-trip`. A running trip shows on both ends with its
-  countdown (`TripsText`). Since T3 (amendment 1) the bar sends the whole amount as a delivery: it names the carrier (`Courier 1 of Courier
-  Station`, or a free resident, which can be chosen even with a station) and the loads (`2 loads of 10`), and gives the server's reason when it is off.
+  with its reason (no free resident, nothing to carry, nothing needed there). A resident shuttles the selected quantity in the shown loads.
+  The source shows the active leg and countdown. The destination shows total incoming units by source and item, including outstanding
+  resident loads, saved courier jobs and cargo committed to a courier's next route stop.
+- **Placement marks (CR-0031):** corner strokes mark free tiles and crosses mark blocked or occupied tiles. The original ground materials
+  remain visible. Closed terrain and the fog fringe hide placement strokes. Tapping a blocked tile keeps the localized refusal in the bar.
 - **Road mode (T2 part B, built):** from the build menu (`build-roads`) or by tapping a road tile, select empty tiles to place roads (`place-roads`) or existing road tiles to upgrade (`upgrade-roads`) or remove (`remove-roads`), with total coin cost, speed (`2.5s / tile` → `1.5s / tile`) and the disable reason in `RoadRules` order (`RoadFlowModel`, `RoadBar`, `RoadFlow`). The ground draws roads by level using `RoadArms` (`GroundTiles.ShowRoads`), and `PlacementFlowModel` marks road tiles occupied. Picked new roads show as the real level 1 road at 75 % transparency, over the grass (`GroundTiles.ShowRoadPreview`, CR-0008-T3).
 - **Courier station and route editor (T2 part C, built; T3):** the station's inspector lists its couriers (the worker stepper sets how many),
   each one's state, stamina, route summary and current cargo, its delivery lines with **Cancel** and **Cancel all** (T3), and an **Edit routes** button, off
@@ -185,7 +187,7 @@ open game is present) and sends intent; the server decides.
 ## The Chronicle (M1-04)
 The goal tracker under the HUD (the first unfinished goal of the open chapter, its progress, a badge with the rewards ready) is the button that
 opens the Chronicle. The tracker matches the Build button's width and height in each layout (CR-0029). The Chronicle is a sheet of the chapters (locked ones greyed) with one card per goal and **Claim** on a completed goal whose reward waits.
-It shows the server's numbers as sent (`ChronicleSnapshot`, never predicted), is one more member of the menu group, and scrolls vertically
+If the predicted city reaches an open construction, research or production goal, the foreground client requests a city refresh. One request covers all goals detected from that snapshot. It shows the server's numbers as sent (`ChronicleSnapshot`, never predicted), is one more member of the menu group, and scrolls vertically
 only. The claim moment (effect, sound) runs once per goal the server shows claimed, through hooks that are placeholders until M1-08. The
 welcome-back report lists the goals completed while away. Placeholder look (flat cards) until AR-M1-04.
 
@@ -199,10 +201,10 @@ ready to confirm. The board shows the server's orders as sent; the client never 
 
 The Trading Post inspector places the **Sell immediately** and **Stockpile** choices beside its stock (CR-0028). It shows the
 server-confirmed mode, disables the choices while a change is pending, and explains that every ordinary sale in Stockpile mode
-needs full plank stock. The input stock is shown against the effective capacity. The order board still offers manual fulfilment.
+needs full plank stock. The input stock is shown against the effective capacity. The order board offers manual fulfilment while the post is paused. When the display clock reaches a known refill deadline, the client requests the new board.
 
 ## Town management (M1-06)
-A finished building's inspector has **Move** and **Demolish** (off while it is busy or the city is out of reach). Move closes the inspector
+The inspector offers **Move** for finished buildings and **Demolish** for buildings and construction sites. Move closes the inspector
 and starts the placement bar in move mode: the allowed tiles from the engine's rules, the cost line **Free**, **Move here**. Demolish opens
 the town dialog with the refund (content `demolishRefundPermille`) and the goods that would be lost, or why it can't go (the Town Hall is
 `demolishable: false`). The build sheet's **Decorations** swaps the cards for one card per decoration the town has (to place against
@@ -216,7 +218,7 @@ decorations stand on the map as the AR-M1-06 models. All texts come from view-mo
 - **Moments and effects (`Presentation/Moments/`):** `MomentQueue` and `MomentDetector` queue one non-overlapping moment per finished event (collapsing welcome-back settlements with multiple completions into one summary) with an input-block cap from `MomentConfig`. Includes `MomentBannerView`, `FlyToHudView`, `CounterTicker` (enabled in `GameRoot` behind `HudView.AnimateCounters`), `ConstructionRiseMotion`, zero-alloc pooled `BillboardFxPool` over the 6 accepted `Fx/*.png` textures (no `com.unity.modules.particlesystem`), `UiMotionHooks` + `Common.uss` press/open transitions, and `HapticsController` behind the Settings haptics toggle.
 - **Life (`Presentation/Life/`):** `AmbientLifeView` spawns pooled townsfolk, animals (the 5 accepted `AR-M1-08` FBX models in `Models/common/` with `MotionRig` walk cycles, ≤ 600 tris each), and lightweight circling birds, strictly capped by `LifeConfig.MaxAmbientFigures` and `FrameBudgetGovernor` (30 fps hysteresis). `WaterAndBreezeLifeView` animates pooled river glints and periodic drifting leaves; `SmokePuffs` adds gentle breeze sway.
 
-- **Town lighting (CR-0026-T1):** `DayNightLightCycle` starts the view at midday, evaluates `DayNightLightModel` from Unity's elapsed real time, and applies 14 minutes of daylight and six minutes of night per 20-minute rotation. Warm sun and cool moon travel on opposing paths with gradual horizon fades and a three-color ambient fill. The above-horizon source holds URP's main shadow map. Both render profiles support per-pixel local lights and render main-light shadows out to 96 world units. The cycle lives in Presentation (`LifeArchitectureTests`).
+- **Town lighting (CR-0026-T1):** `DayNightLightCycle` starts the view at midday, evaluates `DayNightLightModel` from Unity's elapsed real time, and applies 28 minutes of daylight and 12 minutes of night per 40-minute rotation. Warm sun and cool moon travel on opposing paths with gradual horizon fades and a three-color ambient fill. The above-horizon source holds URP's main shadow map. Both render profiles support per-pixel local lights and render main-light shadows out to 96 world units. The cycle lives in Presentation (`LifeArchitectureTests`).
 
 - **Drifting cloud shadows (CR-0027-T1).** `DayNightLightCycle` updates a world-space mask for the sun across the full grid on the existing lighting tick. The directional cookie shades sunlit terrain and roofs. It fades with sun elevation and leaves moonlight, ambient fill, local lights and the border mist independent.
 
@@ -232,6 +234,8 @@ including a deliberately cleared field. Only a valid, changed name can be submit
 
 ## UX rules
 - **Primary phone reference (decision 060).** Start mobile UI layout and visual checks with a 20:9 phone in landscape (2400 × 1080 reference). Verify both landscape rotations and retain the existing 19.5:9 and portrait checks where applicable.
+- **Equal bounds across languages (CR-0031).** Main sheets take the space available inside the safe area. The town decision and return
+  dialogs use a shared height and scroll their content. Longer labels wrap inside the same card.
 - **One menu at a time (owner directive OD-16, `15`).** The screens the player opens and closes (the build menu's sheet, the building inspector, the research screen, the Chronicle, the order board, the welcome-back report, and every later one) are one `MenuGroup`: when one opens, the others close. A menu joins the group in `GameRoot` with the action that closes it, and tells the group when it goes from closed to open (an `Opened` event). Its close action must be safe when the menu is already closed, and must not drop state that belongs to another flow (the inspector closes by dropping the tile only while it is shown, because the placement flow owns the tile while it runs). The placement bar and the toasts are not menus: they belong to a flow or to a result.
 - No optimistic economy: never subtract resources, change worker counts or spawn a finished building
   before the server confirms. A "pending" ghost or a pending stepper value is fine.

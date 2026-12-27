@@ -201,67 +201,45 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Trips
             Assert.That(model.HintText, Is.EqualTo(TripFlowModel.NothingToCarryReason));
         }
 
-        /// <summary>
-        /// With a built courier station the free courier carries the delivery (CR-0008 D14): its station level's carry limit (10) a load, so 12 logs
-        /// are 2 loads of 10, and the bar names the courier.
-        /// </summary>
-        [Test]
-        public void CourierStation_TheFreeCourierCarriesItInLoads()
+        /// <summary>The resident takes the load regardless of whether the station's courier is free, resting or on a route.</summary>
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        public void CourierStation_ManualDispatchUsesAFreeResident(bool withRoute, bool resting)
         {
             var model = new TripFlowModel(_content, _grid);
-            model.Update(StationCity(withRoute: false));
+            model.Update(StationCity(withRoute, resting));
             model.StartFrom(1);
-
             model.SelectTile(new GridCoordinate(3, 0));
 
             Assert.That((model.CarryQuantity, model.LoadLimit, model.LoadCount), Is.EqualTo((12L, 10L, 2L)));
-            Assert.That(model.CarrierText, Is.EqualTo("Courier 1 of Courier Station"));
-            Assert.That(model.DetailText, Does.StartWith("2 loads of 10 · Courier 1 of Courier Station · walk "));
+            Assert.That(model.CarrierText, Is.EqualTo("a worker"));
+            Assert.That(model.DetailText, Does.StartWith("2 loads of 10 · a worker · walk "));
             Assert.That(model.CanConfirm, Is.True);
-            Assert.That(model.NeedsReenergize, Is.False);
+            Assert.That(model.TryConfirm(out CommandIntent? intent), Is.True);
+            Assert.That(intent!.UseResident, Is.True);
         }
 
-        /// <summary>
-        /// The courier the engine picks rests (no stamina): the bar says so, Send stays pressable, and pressing it sends nothing but asks for
-        /// re-energize (M0-C-5, the owner's playtest: a send to a resting courier said "Sent" and nothing moved).
-        /// </summary>
+        /// <summary>A free courier cannot take the job when the last free resident is already assigned.</summary>
         [Test]
-        public void CourierStation_ThePickedCourierRests_AsksToReenergizeInsteadOfSending()
+        public void CourierStation_NoFreeResident_ExplainsWhySendIsDisabled()
         {
             var model = new TripFlowModel(_content, _grid);
-            model.Update(StationCity(withRoute: false, resting: true));
+            model.Update(StationCity(withRoute: false, freeWorkersBeforeStation: 1));
             model.StartFrom(1);
-            model.SelectTile(new GridCoordinate(3, 0));
-
-            Assert.That(model.CarrierText, Is.EqualTo("Courier 1 of Courier Station (resting)"));
-            Assert.That(model.NeedsReenergize, Is.True);
-            Assert.That(model.CanConfirm, Is.True, model.HintText);
-            Assert.That(model.TryConfirm(out CommandIntent? intent), Is.False);
-            Assert.That(intent, Is.Null);
-            Assert.That(model.Phase, Is.EqualTo(TripPhase.Confirming));
-        }
-
-        /// <summary>With a built courier station whose only courier has a route, no courier is free, and workers don't take over (CR-0008 D14).</summary>
-        [Test]
-        public void CourierStation_EveryCourierOnARoute_SaysNoFreeCourier()
-        {
-            var model = new TripFlowModel(_content, _grid);
-            model.Update(StationCity(withRoute: true));
-            model.StartFrom(1);
-
             model.SelectTile(new GridCoordinate(3, 0));
 
             Assert.That(model.CanConfirm, Is.False);
-            Assert.That(model.HintText, Is.EqualTo(TripFlowModel.NoFreeCourierReason));
+            Assert.That(model.HintText, Is.EqualTo(TripFlowModel.NoFreeWorkersReason));
         }
 
         /// <summary>
         /// The test city with a built courier station at (5, 5) that has one courier at the station (slot 1), with a route warehouse → cottage
         /// when <paramref name="withRoute"/> is set; the courier rests with no stamina when <paramref name="resting"/> is set.
         /// </summary>
-        private static CityState StationCity(bool withRoute, bool resting = false)
+        private static CityState StationCity(bool withRoute, bool resting = false, int freeWorkersBeforeStation = 2)
         {
-            CityState plain = TestCity(sawmillLogs: 12, sawmillPlanks: 0);
+            CityState plain = TestCity(sawmillLogs: 12, sawmillPlanks: 0, freeWorkers: freeWorkersBeforeStation);
             var buildings = new List<Building>(plain.Buildings)
             {
                 new Building(4, new BuildingTypeId("courier_station"), 5, 5, 1, 1, BuildingPhase.Idle, 0, null, 0, 0, 0, 0),
@@ -294,7 +272,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Trips
 
             Assert.That(model.TryConfirm(out CommandIntent? intent), Is.True);
             Assert.That(model.Phase, Is.EqualTo(TripPhase.Sending));
-            Assert.That(intent, Is.EqualTo(CommandIntent.StartTrip(1, 2, "logs", "all")));
+            Assert.That(intent, Is.EqualTo(CommandIntent.StartTrip(1, 2, "logs", "all", useResident: true)));
 
             model.FinishCommand(false);
             Assert.That(model.Phase, Is.EqualTo(TripPhase.Confirming));

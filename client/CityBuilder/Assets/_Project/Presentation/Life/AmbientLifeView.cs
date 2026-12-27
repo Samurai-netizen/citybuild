@@ -137,7 +137,7 @@ namespace CityBuilder.Client.Presentation.Life
 
             _root = new GameObject("AmbientLife");
             _root.transform.SetParent(parent, false);
-            _birdMaterial = PlaceholderArt.CreateMaterial(new Color(0.28f, 0.25f, 0.22f));
+            _birdMaterial = PlaceholderArt.CreateOverlay(new Color(0.28f, 0.25f, 0.22f));
 
             for (int i = 0; i < 5; i++)
             {

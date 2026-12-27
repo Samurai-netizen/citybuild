@@ -91,7 +91,7 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>The code the server would refuse the demolition with, or null when it would take it (<c>CityRules.DemolishBuilding</c>).</summary>
         private static string? RefusalCode(GameContent content, CityState city, Building building, BuildingDefinition definition)
         {
-            if (!building.IsBuilt || building.Phase == BuildingPhase.Upgrading || building.HasUpgradeWaiting || building.HasUpgradeQueued)
+            if (building.Phase == BuildingPhase.Upgrading || building.HasUpgradeWaiting || building.HasUpgradeQueued)
             {
                 return ApiErrorCodes.BuildingBusy;
             }
@@ -101,12 +101,12 @@ namespace CityBuilder.Client.Presentation.Inspector
                 return ApiErrorCodes.NotDemolishable;
             }
 
-            if (definition.GetLevel(building.Level).WorkersProvided > CityQueries.FreeWorkers(city, content))
+            if (building.IsBuilt && definition.GetLevel(building.Level).WorkersProvided > CityQueries.FreeWorkers(city, content))
             {
                 return ApiErrorCodes.InsufficientWorkers;
             }
 
-            if (definition.Kind == BuildingKind.Science && city.ActiveResearch != null)
+            if (building.IsBuilt && definition.Kind == BuildingKind.Science && city.ActiveResearch != null)
             {
                 return ApiErrorCodes.ResearchInProgress;
             }

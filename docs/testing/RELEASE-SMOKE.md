@@ -49,7 +49,21 @@ Measure with `adb logcat -s Unity`, Android Studio Profiler, or `adb shell dumps
 
 - [ ] Tap the idle and active research area in the masthead. No town tile is selected. Check equal goods cells as resource amounts change.
 - [ ] Check the lower-left tool panels with both landscape cutout directions. Check tile seams, the selection and building status strips at both zoom limits.
-- [ ] Use a resident after building a station. Send a station courier to a nearly full destination. Check the station cargo list and walk to the source, then home.
+- [ ] On a city saved with a legacy courier delivery, send its remaining load to a nearly full destination. Check the cargo list and return leg.
 - [ ] Check empty and locked goods, upcoming amount modes, the ten percentages and the new build order.
 - [ ] Leave until couriers tire. The welcome-back report requires a successful re-energize.
 - [ ] With a test account, cancel the restart warning, then confirm. The same account sees a fresh tutorial after reconnecting.
+
+
+## First Android smoke fixes (CR-0031)
+
+- [ ] Leave the town open while a Cottage finishes. The Chronicle advances and shows the completion once without another command.
+- [ ] Demolish a queued build and an active site. Check the refund, the released tile and the next builder job.
+- [ ] Send a resident from a sawmill to a destination in three loads of ten. Check 30, 20 and 10 in the receiving inspector as the loads arrive.
+  With a staffed station and every resident busy, check that a manual delivery requires a free resident.
+- [ ] Toggle Stockpile and Sell immediately at a staffed Trading Post while adding planks. Pause it and fulfil a funded order. Check that the vacant
+  slot refills at 20 minutes and that a saved 40-log card can be fulfilled or dismissed.
+- [ ] Follow the birds and watch glints on the river in daylight and at night. Check for magenta pixels and that the full lighting rotation takes
+  40 real minutes. Check the placement corners, crosses and fog at both zoom limits.
+- [ ] Open the same menus in English and Russian at each reference phone size. Compare their outer bounds and check wrapped or scrollable text.
+  Confirm the decoration removal question and the research cancellation button and dialog are translated.

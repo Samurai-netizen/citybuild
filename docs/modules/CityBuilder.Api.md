@@ -260,4 +260,6 @@ The dispatch choice and courier walk metadata are optional fields. The authentic
 
 The stockpile command accepts the Trading Post id and requested mode through the same command group. Building snapshots carry the stored mode, and content exposes the board quantity bias.
 
-Last updated: CR-0028-T1
+The existing demolition endpoint accepts unfinished sites. Manual merchant fulfilment works while the Trading Post is paused. The trip endpoint accepts the legacy preference field and reserves a resident.
+
+Last updated: CR-0031-T1

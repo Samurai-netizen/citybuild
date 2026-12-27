@@ -68,6 +68,68 @@ namespace CityBuilder.Client.Tests.EditMode.Core
             Assert.That(() => { display.Refresh(); }, Is.Not.AllocatingGCMemory());
         }
 
+        /// <summary>The predictor honours the server's sale mode and keeps reserve stock below capacity.</summary>
+        [Test]
+        public void Prediction_StockpilingPost_KeepsBelowCapacityStock()
+        {
+            var planks = new ItemId("planks");
+            var post = new Building(1, new BuildingTypeId("trading_post"), 3, 3, 1, 1, BuildingPhase.Idle,
+                0, null, 0, 0, 0, 0, new[] { new KeyValuePair<ItemId, long>(planks, 4L) }, stockpile: true);
+            var city = new CityState(0, 1, 2, 0, new[] { post }, Array.Empty<ResearchId>(), null);
+            _store.Apply(new CitySnapshot(1, _content.ContentVersion, city));
+
+            using var display = new DisplayCity(_store, _clock, _content);
+            _now += 120;
+            display.Refresh();
+
+            Building shown = display.Current!.Buildings[0];
+            Assert.That((shown.Stockpile, shown.GetStock(planks), shown.Phase), Is.EqualTo((true, 4L, BuildingPhase.Idle)));
+        }
+
+        /// <summary>A finished hut requests one server check while the goal remains unconfirmed in the store.</summary>
+        [Test]
+        public void Prediction_HutCompletes_SuggestsOneChronicleRefresh()
+        {
+            var goal = new GoalId("c1_cottage");
+            var site = new Building(1, new BuildingTypeId("house"), 3, 3, 1, 0, BuildingPhase.Constructing, 0, 30, 0, 0, 0, 0);
+            var city = new CityState(0, 1, 2, 0, new[] { site }, Array.Empty<ResearchId>(), null);
+            var chronicle = new ChronicleSnapshot(1, new[] { new GoalProgress(goal, 1, 0, 1, null, null) });
+            _store.Apply(new CitySnapshot(1, _content.ContentVersion, city, chronicle: chronicle));
+            using var display = new DisplayCity(_store, _clock, _content);
+
+            _now += 29;
+            display.Refresh();
+            Assert.That(display.TakeCityRefreshRequest(), Is.False);
+            _now += 1;
+            display.Refresh();
+            Assert.That(display.TakeCityRefreshRequest(), Is.True);
+            Assert.That(_store.Snapshot!.Chronicle!.Find(goal)!.IsCompleted, Is.False);
+            _now += 1;
+            display.Refresh();
+            Assert.That(display.TakeCityRefreshRequest(), Is.False);
+        }
+
+        /// <summary>A merchant slot due in the foreground asks for a fresh board at its server-defined deadline.</summary>
+        [Test]
+        public void Prediction_MerchantSlotRefillAtDeadline_SuggestsOneRefresh()
+        {
+            var city = new CityState(0, 1, 1, 0, Array.Empty<Building>(), Array.Empty<ResearchId>(), null);
+            var board = new OrdersSnapshot(true, new[] { new OrderSlot(1200), new OrderSlot(1200) }, null, null, 0);
+            _store.Apply(new CitySnapshot(1, _content.ContentVersion, city, orders: board));
+            using var display = new DisplayCity(_store, _clock, _content);
+
+            _now += 1199;
+            display.Refresh();
+            Assert.That(display.TakeCityRefreshRequest(), Is.False);
+            _now += 1;
+            display.Refresh();
+            Assert.That(display.TakeCityRefreshRequest(), Is.True);
+            Assert.That(_store.Snapshot!.Orders!.Slots[0].Order, Is.Null);
+            _now += 1;
+            display.Refresh();
+            Assert.That(display.TakeCityRefreshRequest(), Is.False);
+        }
+
         /// <summary>
         /// A disposed display city no longer listens to the store (M0-58): the next snapshot, which may be of other content, neither replaces the
         /// city it showed nor raises <see cref="DisplayCity.Changed"/>, and refreshing does nothing.

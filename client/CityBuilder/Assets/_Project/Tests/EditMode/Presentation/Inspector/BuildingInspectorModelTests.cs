@@ -140,8 +140,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Inspector
         }
 
         /// <summary>
-        /// Move and Demolish (M1-06): a finished building can be moved; one under construction can't (the server would call it busy), but
-        /// Demolish stays on, and its confirmation says why it is refused.
+        /// A finished building can be moved. Demolition is available during construction.
         /// </summary>
         [Test]
         public void MoveAndDemolish_FollowWhetherTheBuildingIsFinished()
@@ -627,9 +626,60 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Inspector
             Assert.That(scienceModel.NeedsText, Is.EqualTo("Still needs: 18 Planks"));
         }
 
-        /// <summary>Running trips appear on both the source and the target building with their countdowns (CR-0008).</summary>
+        /// <summary>The destination groups the resident's remaining loads and the courier's active and queued loads by source.</summary>
+        [TestCase(false, 40)]
+        [TestCase(true, 20)]
+        public void Trips_DestinationShowsTheOutstandingPlan(bool firstLoadsDelivered, int expected)
+        {
+            Building sawmill = BusySawmill();
+            var woodcutter = new Building(2, new BuildingTypeId("woodcutter"), 2, 0, 1, 2, BuildingPhase.Idle, 0, null, 0, 0, 0, 0);
+            var station = new Building(3, new BuildingTypeId("courier_station"), 3, 0, 1, 1, BuildingPhase.Idle, 0, null, 0, 0, 0, 0);
+            var logs = new ItemId("logs");
+            Trip trip = firstLoadsDelivered
+                ? new Trip(1, 2, 1, logs, 0, 10, 35, 10, TripLeg.ToSource)
+                : new Trip(1, 2, 1, logs, 10, 10, 35, 10);
+            var queued = new DeliveryLine(2, 3, 1, 2, 1, logs, 10);
+            DeliveryLine[] deliveries = firstLoadsDelivered
+                ? new[] { queued }
+                : new[] { new DeliveryLine(1, 3, 1, 2, 1, logs, 10), queued };
+            Courier courier = firstLoadsDelivered
+                ? new Courier(3, 1, CourierState.AtStation, 0, null, null, 600)
+                : new Courier(3, 1, CourierState.Walking, 2, 10, 35, 600, new[] { new CourierLoad(logs, 2, 10) });
+            var city = new CityState(20, 1, 10, 500, new[] { sawmill, woodcutter, station }, Array.Empty<ResearchId>(), null,
+                trips: new[] { trip }, nextTripId: 2, couriers: new[] { courier }, deliveryLines: deliveries, nextLineId: 3);
+
+            BuildingInspectorModel model = BuildingInspectorModel.Create(_content, city, sawmill, Nothing, CommandAvailability.Allowed)!;
+
+            Assert.That(model.TripsText, Is.EqualTo($"Incoming {expected} Logs from Woodcutter's Hut"));
+        }
+
+        /// <summary>A repeating route shows cargo committed to its next stop, retaining each origin when unloading part of the load.</summary>
         [Test]
-        public void Trips_ShownOnSourceAndTargetWithCountdowns()
+        public void Trips_RouteCargo_GroupsCommittedGoodsByOrigin()
+        {
+            Building sawmill = BusySawmill();
+            var woodcutter = new Building(2, new BuildingTypeId("woodcutter"), 2, 0, 1, 0, BuildingPhase.Idle, 0, null, 0, 0, 0, 0);
+            var station = new Building(3, new BuildingTypeId("courier_station"), 3, 0, 1, 1, BuildingPhase.Idle, 0, null, 0, 0, 0, 0);
+            var warehouse = new Building(4, new BuildingTypeId("warehouse"), 4, 0, 1, 0, BuildingPhase.Idle, 0, null, 0, 0, 0, 0);
+            var logs = new ItemId("logs");
+            var route = new Route(3, 1, new[]
+            {
+                new RouteStop(2, new[] { new RouteAction(RouteActionKind.Take, logs, Amount.Preset(new AmountPresetId("all"))) }),
+                new RouteStop(1, new[] { new RouteAction(RouteActionKind.Put, logs, Amount.Preset(new AmountPresetId("half"))) }),
+            });
+            var courier = new Courier(3, 1, CourierState.Walking, 2, 10, 35, 600,
+                new[] { new CourierLoad(logs, 2, 3), new CourierLoad(logs, 4, 5) });
+            var city = new CityState(20, 1, 10, 500, new[] { sawmill, woodcutter, station, warehouse },
+                Array.Empty<ResearchId>(), null, couriers: new[] { courier }, routes: new[] { route });
+
+            BuildingInspectorModel model = BuildingInspectorModel.Create(_content, city, sawmill, Nothing, CommandAvailability.Allowed)!;
+
+            Assert.That(model.TripsText, Is.EqualTo("Incoming 3 Logs from Woodcutter's Hut\nIncoming 1 Logs from Warehouse"));
+        }
+
+        /// <summary>The source shows the current leg with a countdown. The destination shows the total outstanding delivery.</summary>
+        [Test]
+        public void Trips_ShownOnSourceAndTarget()
         {
             Building sawmill = BusySawmill();
             var woodcutter = new Building(2, new BuildingTypeId("woodcutter"), 2, 0, 1, 2, BuildingPhase.Idle, 0, null, 0, 0, 0, 0);
@@ -649,7 +699,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Inspector
             BuildingInspectorModel targetModel = BuildingInspectorModel.Create(_content, city, sawmill, Nothing, CommandAvailability.Allowed)!;
             BuildingInspectorModel sourceModel = BuildingInspectorModel.Create(_content, city, woodcutter, Nothing, CommandAvailability.Allowed)!;
 
-            Assert.That(targetModel.TripsText, Is.EqualTo("Incoming 4 Logs from Woodcutter's Hut · 15s"));
+            Assert.That(targetModel.TripsText, Is.EqualTo("Incoming 4 Logs from Woodcutter's Hut"));
             Assert.That(sourceModel.TripsText, Is.EqualTo("Sending 4 Logs to Sawmill · 15s"));
         }
 

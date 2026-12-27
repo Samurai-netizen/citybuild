@@ -695,6 +695,11 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             }
 
             _displayCity?.Refresh();
+            if (_monitor?.State == ConnectionState.Connected && _displayCity?.TakeCityRefreshRequest() == true)
+            {
+                _monitor.RequestPoll();
+            }
+
             _ = _monitor?.TickAsync(destroyCancellationToken);
             _momentQueue?.Tick(Time.unscaledDeltaTime);
             if (_audio != null && _displayCity?.Current != null && _content != null && _world?.Rig != null)
@@ -1119,7 +1124,6 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                     _trips = trips;
                     _tripBar = tripBar;
                     _tripFlow = new TripFlow(trips, _world, _commandSender, tripBar, _inspector, destroyCancellationToken);
-                    _tripFlow.ReenergizeNeeded += AskReenergize;
                     _ = _menus.Join(trips.Cancel);
                 }
 

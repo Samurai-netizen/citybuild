@@ -393,4 +393,6 @@ too, but guards the Unity client's asmdefs and manifest, not the engine (see `do
 
 One-off couriers return excess cargo to its source, wait if full and walk home after their lines. A resident remains available after building a station. Path timing uses level-one road speed for completed buildings in Era I.
 
-Last updated: CR-0028-T1
+`DeliveryDisplay` groups open resident trips, legacy courier lines and cargo due at the next route stop by destination, source and item. Unfinished construction can be demolished and manual merchant fulfilment accepts a paused Trading Post.
+
+Last updated: CR-0031-T1

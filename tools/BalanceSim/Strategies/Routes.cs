@@ -9,7 +9,7 @@ namespace CityBuilder.BalanceSim.Strategies;
 /// §19). One loop per good the chain makes, raw goods first: its producers take it, then the projects waiting for it and its consumers put
 /// it (a put fills a waiting project first, §16), every action "all". A good with more stops than one route holds is split into balanced
 /// slices: slice <c>i</c> of <c>n</c> gets every <c>n</c>-th producer and every <c>n</c>-th receiver, so each slice both takes and puts.
-/// With fewer couriers than routes, neighbouring routes are joined into one loop where it fits. The routes go to the city's couriers in (station, slot) order; the last courier stays free for deliveries, and routes beyond the couriers
+/// With fewer couriers than routes, neighbouring routes are joined into one loop where it fits. The routes go to the city's couriers in (station, slot) order; routes beyond the available couriers
 /// wait (deliveries cover those buildings while the player is checked in).
 /// </summary>
 public static class Routes
@@ -28,8 +28,8 @@ public static class Routes
         }
 
         Courier[] couriers = [.. city.Couriers];
-        List<RouteStop[]> routes = Plan(turn, all, Math.Max(0, couriers.Length - 1));
-        for (int index = 0; index < couriers.Length - 1 && index < routes.Count; index++)
+        List<RouteStop[]> routes = Plan(turn, all, couriers.Length);
+        for (int index = 0; index < couriers.Length && index < routes.Count; index++)
         {
             (int station, int slot) = (couriers[index].StationId, couriers[index].Slot);
             if (city.CountLines(station, slot) == 0 && !SameRoute(city, station, slot, routes[index]))

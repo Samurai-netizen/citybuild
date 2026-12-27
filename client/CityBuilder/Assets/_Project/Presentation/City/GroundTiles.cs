@@ -85,11 +85,8 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The slot of <see cref="_materials"/> that holds the bridge's placeholder colour.</summary>
         private const int BridgeTintSlot = TerrainTintSlot + TerrainCount;
 
-        /// <summary>The slot of <see cref="_materials"/> that holds the colour of a tile the picked type can never use (M1-03).</summary>
-        private const int BlockedHintSlot = BridgeTintSlot + 1;
-
         /// <summary>The selection frame material kept for the life of the ground view.</summary>
-        private const int SelectionFrameSlot = BlockedHintSlot + 1;
+        private const int SelectionFrameSlot = BridgeTintSlot + 1;
 
         /// <summary>Shared material used to fill the grass seam under the tile bevels.</summary>
         private const int GroundSeamSlot = SelectionFrameSlot + 1;
@@ -99,9 +96,6 @@ namespace CityBuilder.Client.Presentation.City
 
         /// <summary>Whether each grass cell was included in the previous seam upload.</summary>
         private readonly bool[]? _seamVisible;
-
-        /// <summary>The colour of a tile the picked type can never use while the player picks where to build: a dull grey (M1-03).</summary>
-        private static readonly Color BlockedHintColor = new Color(0.35f, 0.33f, 0.33f);
 
         /// <summary>The colour of the bridge's placeholder deck while its model is missing: wood.</summary>
         private static readonly Color BridgeTint = new Color(0.55f, 0.38f, 0.22f);
@@ -133,11 +127,8 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The depth-only and the see-through copy of the road model's material that the road preview uses; made with the first ghost.</summary>
         private Material[]? _roadGhostMaterials;
 
-        /// <summary>The material each tile shows when it has no hint, row by row: the art's shared material, or a chessboard green.</summary>
-        private readonly Material[] _groundMaterials;
-
-        /// <summary>The tile blocks, row by row (<c>y * width + x</c>), so a hint can change a tile's material.</summary>
-        private readonly Renderer[] _tileRenderers;
+        /// <summary>The batched corner and cross strokes over the terrain during placement.</summary>
+        private Mesh? _placementHints;
 
         /// <summary>The tile objects, row by row (<c>y * width + x</c>), so a road can replace a tile in place.</summary>
         private readonly GameObject[] _tileObjects;
@@ -275,8 +266,6 @@ namespace CityBuilder.Client.Presentation.City
             _bridges = new bool[grid.Width * grid.Height];
             _scratchBridges = new bool[grid.Width * grid.Height];
             _tileObjects = new GameObject[grid.Width * grid.Height];
-            _tileRenderers = new Renderer[grid.Width * grid.Height];
-            _groundMaterials = new Material[grid.Width * grid.Height];
             _shownHints = new TileHint?[grid.Width * grid.Height];
             _underMist = new bool[_shownHints.Length];
             _roadLevels = new int[grid.Width * grid.Height];
@@ -312,7 +301,6 @@ namespace CityBuilder.Client.Presentation.City
             AddSelectionFrame(SelectionMarker);
             _materials[4] = PlaceholderArt.CreateOverlay(FreeHintColor);
             _materials[5] = PlaceholderArt.CreateOverlay(OccupiedHintColor);
-            _materials[BlockedHintSlot] = PlaceholderArt.CreateOverlay(BlockedHintColor);
             _materials[6] = PlaceholderArt.CreateOverlay(PathColor);
 
             _selection.Changed += ShowSelection;
@@ -325,15 +313,19 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>Only the three translucent rows and surveyed ground may show their terrain meshes.</summary>
         public void ShowOpenLand(MistView mist)
         {
+            bool hintsChanged = false;
             for (int i = 0; i < _tileObjects.Length; i++)
             {
                 var tile = new GridCoordinate(i % _grid.Width, i / _grid.Width);
-                _underMist[i] = mist.HasMistAt(tile);
+                bool mistHere = mist.HasMistAt(tile);
+                hintsChanged |= _shownHints[i].HasValue && _underMist[i] != mistHere;
+                _underMist[i] = mistHere;
                 _tileObjects[i].SetActive(!mist.ConcealsTerrain(tile));
-                if (_shownHints[i] is TileHint hint)
-                {
-                    _tileRenderers[i].sharedMaterial = HintMaterial(hint, i);
-                }
+            }
+
+            if (hintsChanged)
+            {
+                RebuildPlacementHints();
             }
 
             UpdateSeams();
@@ -349,63 +341,108 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>The number of tile blocks: the grid's width times its height.</summary>
         public int TileCount => _grid.Width * _grid.Height;
 
-        /// <summary>
-        /// Paints the tiles by their hints while the player picks where to build: a free tile green, an occupied one red, a blocked one grey, and
-        /// a closed one not at all (M1-03). <c>null</c> gives
-        /// every tile its ground colour back. A tile whose hint did not change is not touched, so calling it each second allocates nothing.
-        /// A hint array of the wrong size is a programming mistake.
-        /// </summary>
-        /// <param name="hints">One hint per tile, row by row (<c>y * width + x</c>), or null to show none.</param>
-        /// <exception cref="ArgumentException"><paramref name="hints"/> does not have one hint per tile.</exception>
+        /// <summary>Shows corner marks on free tiles and crosses on blocked tiles. Closed tiles stay covered by the fog.</summary>
+        /// <param name="hints">One hint per tile, row by row, or null to show none.</param>
+        /// <exception cref="ArgumentException">The array differs from the size of the grid.</exception>
         public void ShowHints(TileHint[]? hints)
         {
-            if (hints != null && hints.Length != _tileRenderers.Length)
+            if (hints != null && hints.Length != _shownHints.Length)
             {
-                throw new ArgumentException("There must be one hint per tile (" + _tileRenderers.Length + ").", nameof(hints));
+                throw new ArgumentException("There must be one hint per tile.", nameof(hints));
             }
 
-            for (int y = 0; y < _grid.Height; y++)
+            bool changed = false;
+            for (int index = 0; index < _shownHints.Length; index++)
             {
-                for (int x = 0; x < _grid.Width; x++)
-                {
-                    int index = y * _grid.Width + x;
-                    TileHint? hint = hints == null ? (TileHint?)null : hints[index];
-                    if (_shownHints[index] == hint)
-                    {
-                        continue;
-                    }
+                TileHint? hint = hints == null ? (TileHint?)null : hints[index];
+                changed |= _shownHints[index] != hint;
+                _shownHints[index] = hint;
+            }
 
-                    _shownHints[index] = hint;
-                    _tileRenderers[index].sharedMaterial = hint == null ? _groundMaterials[index] : HintMaterial(hint.Value, index);
-                }
+            if (changed)
+            {
+                RebuildPlacementHints();
             }
         }
 
-        /// <summary>
-        /// The material a tile shows for <paramref name="hint"/>: green when free, red when occupied, grey when blocked; a closed tile keeps its
-        /// ground, under the mist (M1-03).
-        /// </summary>
-        /// <param name="hint">The tile's hint.</param>
-        /// <param name="index">The tile's index, row by row.</param>
-        /// <returns>The material.</returns>
-        private Material HintMaterial(TileHint hint, int index)
+        /// <summary>Builds a single overlay mesh with one submesh for corners and one for crosses.</summary>
+        private void RebuildPlacementHints()
         {
-            if (_underMist[index])
+            var vertices = new List<Vector3>();
+            var corners = new List<int>();
+            var crosses = new List<int>();
+            for (int index = 0; index < _shownHints.Length; index++)
             {
-                return _groundMaterials[index];
+                TileHint? hint = _shownHints[index];
+                if (!hint.HasValue || hint == TileHint.Closed || _underMist[index])
+                {
+                    continue;
+                }
+
+                var tile = new GridCoordinate(index % _grid.Width, index / _grid.Width);
+                Vector3 center = _grid.ToWorldCenter(tile) + Vector3.up * (OverlayLift + 0.01f);
+                if (hint == TileHint.Free)
+                {
+                    for (int x = -1; x <= 1; x += 2)
+                    {
+                        for (int z = -1; z <= 1; z += 2)
+                        {
+                            Vector3 corner = center + new Vector3(x * 0.40f, 0f, z * 0.40f);
+                            AddHintStroke(vertices, corners, corner, corner - Vector3.right * (x * 0.16f));
+                            AddHintStroke(vertices, corners, corner, corner - Vector3.forward * (z * 0.16f));
+                        }
+                    }
+                }
+                else
+                {
+                    Vector3 rising = new Vector3(0.30f, 0f, 0.30f);
+                    Vector3 falling = new Vector3(0.30f, 0f, -0.30f);
+                    AddHintStroke(vertices, crosses, center - rising, center + rising);
+                    AddHintStroke(vertices, crosses, center - falling, center + falling);
+                }
             }
 
-            switch (hint)
+            if (_placementHints == null)
             {
-                case TileHint.Occupied:
-                    return _materials[5]!;
-                case TileHint.Blocked:
-                    return _materials[BlockedHintSlot]!;
-                case TileHint.Closed:
-                    return _groundMaterials[index];
-                default:
-                    return _materials[4]!;
+                if (vertices.Count == 0)
+                {
+                    return;
+                }
+
+                var overlay = new GameObject("Placement hints");
+                overlay.transform.SetParent(Root.transform, false);
+                _placementHints = new Mesh { name = "Placement hint strokes" };
+                _placementHints.MarkDynamic();
+                overlay.AddComponent<MeshFilter>().sharedMesh = _placementHints;
+                overlay.AddComponent<MeshRenderer>().sharedMaterials = new[] { _materials[4]!, _materials[5]! };
             }
+
+            _placementHints.Clear();
+            _placementHints.indexFormat = vertices.Count > ushort.MaxValue
+                ? UnityEngine.Rendering.IndexFormat.UInt32
+                : UnityEngine.Rendering.IndexFormat.UInt16;
+            _placementHints.SetVertices(vertices);
+            _placementHints.subMeshCount = 2;
+            _placementHints.SetTriangles(corners, 0);
+            _placementHints.SetTriangles(crosses, 1);
+            _placementHints.RecalculateNormals();
+        }
+
+        /// <summary>Appends a ground-facing stroke between two placement marker points.</summary>
+        private static void AddHintStroke(List<Vector3> vertices, List<int> indices, Vector3 start, Vector3 end)
+        {
+            Vector3 side = Vector3.Cross(Vector3.up, (end - start).normalized) * 0.022f;
+            int first = vertices.Count;
+            vertices.Add(start - side);
+            vertices.Add(end - side);
+            vertices.Add(end + side);
+            vertices.Add(start + side);
+            indices.Add(first);
+            indices.Add(first + 1);
+            indices.Add(first + 2);
+            indices.Add(first);
+            indices.Add(first + 2);
+            indices.Add(first + 3);
         }
 
         /// <summary>The hint a tile shows now, or null when it shows its ground colour (or is outside the grid).</summary>
@@ -575,13 +612,11 @@ namespace CityBuilder.Client.Presentation.City
                     instance.transform.localRotation = Quaternion.Euler(0f, 90f * turns, 0f) * instance.transform.localRotation;
                 }
 
-                _tileRenderers[index] = instance.GetComponentInChildren<Renderer>();
             }
             else
             {
                 instance = CreateBlock("Tile " + tile, TileFill, TileThickness, -TileThickness * 0.5f, _grid.ToWorldCenter(tile));
-                _tileRenderers[index] = instance.GetComponent<Renderer>();
-                _tileRenderers[index].sharedMaterial = terrain == Terrain.Grass || (roadLevel > 0 && !bridge)
+                instance.GetComponent<Renderer>().sharedMaterial = terrain == Terrain.Grass || (roadLevel > 0 && !bridge)
                     ? ((x + y) % 2 == 0 ? _materials[0]! : _materials[1]!)
                     : TintOf(terrain);
             }
@@ -592,12 +627,6 @@ namespace CityBuilder.Client.Presentation.City
             }
 
             _tileObjects[index] = instance;
-            _groundMaterials[index] = _tileRenderers[index].sharedMaterial;
-            TileHint? hint = _shownHints[index];
-            if (hint != null)
-            {
-                _tileRenderers[index].sharedMaterial = HintMaterial(hint.Value, index);
-            }
         }
 
         /// <summary>
@@ -806,6 +835,7 @@ namespace CityBuilder.Client.Presentation.City
             _selection.Changed -= ShowSelection;
             PlaceholderArt.Destroy(Root);
             PlaceholderArt.Destroy(_groundSeams);
+            PlaceholderArt.Destroy(_placementHints);
             foreach (Material? material in _materials)
             {
                 PlaceholderArt.Destroy(material);

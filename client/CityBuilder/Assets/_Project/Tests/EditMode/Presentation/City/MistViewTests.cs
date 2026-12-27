@@ -206,9 +206,9 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
             Assert.That(deep.Find("Bank").GetComponentInChildren<Renderer>().bounds.size.x, Is.GreaterThan(1f));
         }
 
-        /// <summary>Placement colours cannot disclose site validity under the patchy veil.</summary>
+        /// <summary>Placement markers cannot disclose site validity under the patchy veil.</summary>
         [Test]
-        public void CloudFringeKeepsItsGroundColourUnderPlacementHints()
+        public void PlacementHintsHideUnderTheCloudFringe()
         {
             var grid = new CityGrid(18, 14);
             var ground = new GroundTiles(grid, new TileSelection(grid), _parent.transform, _content.Map);
@@ -218,12 +218,16 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
                 Renderer fringe = ground.Root.transform.Find("Tile (13, 5)").GetComponentInChildren<Renderer>();
                 Material original = fringe.sharedMaterial;
                 var hints = new TileHint[18 * 14];
+                System.Array.Fill(hints, TileHint.Closed);
                 hints[5 * 18 + 13] = TileHint.Blocked;
                 ground.ShowHints(hints);
                 Assert.That(fringe.sharedMaterial, Is.SameAs(original));
+                Assert.That(ground.Root.transform.Find("Placement hints"), Is.Null);
                 _mist.Show(BuildMenuTestData.City(800, 0, 0, new[] { "open_fields" }, 0), _content);
                 ground.ShowOpenLand(_mist);
-                Assert.That(fringe.sharedMaterial, Is.Not.SameAs(original));
+                Assert.That(fringe.sharedMaterial, Is.SameAs(original));
+                Mesh markers = ground.Root.transform.Find("Placement hints").GetComponent<MeshFilter>().sharedMesh;
+                Assert.That(markers.GetIndexCount(1), Is.EqualTo(12));
             }
             finally
             {

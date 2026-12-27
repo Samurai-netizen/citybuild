@@ -18,7 +18,7 @@ namespace CityBuilder.Application.Commands.StartTrip;
 /// <param name="SourceId">The building whose store the goods come from.</param>
 /// <param name="TargetId">The building they go to.</param>
 /// <param name="ItemId">The good, an item id of the content.</param>
-/// <param name="UseResident">Reserve a free resident for this one-off trip. Defaults to automatic selection.</param>
+/// <param name="UseResident">Legacy carrier preference retained for request compatibility. One-off trips always reserve a free resident.</param>
 /// <param name="Amount">How much of the source's stock, in the API's form (<c>05</c> → Amounts): a preset id, <c>1%</c>…<c>100%</c>, or a number.</param>
 public sealed record StartTripCommand(Guid RequestId, int SourceId, int TargetId, string ItemId, string Amount,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool UseResident = false) : ICityCommand
@@ -76,7 +76,7 @@ public sealed record StartTripCommand(Guid RequestId, int SourceId, int TargetId
             Simulation.State.Amount.TryParse(Amount, out Amount? amount)
                 ? amount
                 : throw new InvalidOperationException("The amount's shape was not checked before the command was applied."),
-            UseResident);
+            useResident: true);
 
     /// <summary>The good carried, when the content has it.</summary>
     /// <inheritdoc />

@@ -34,9 +34,9 @@ public sealed class FulfilOrderDatabaseTests(PostgresServer server) : PostgresTe
     /// with the request id as reference, and the receipt; the audit is clean.
     /// </summary>
     [Fact]
-    public async Task Post_HeldOrder_StoresTheEmptySlotTheLedgerRowsAndTheReceipt()
+    public async Task Post_HeldOrderAtPausedPost_StoresTheEmptySlotTheLedgerRowsAndTheReceipt()
     {
-        (Guid player, Guid city) = await StoreOrderCityAsync(Factory, Database);
+        (Guid player, Guid city) = await StoreOrderCityAsync(Factory, Database, paused: true);
         Guid requestId = Guid.CreateVersion7();
 
         ApiResponse response = await FulfilAsync(player, requestId, "0", 4);
@@ -99,17 +99,15 @@ public sealed class FulfilOrderDatabaseTests(PostgresServer server) : PostgresTe
     /// <summary>
     /// Every rule's refusal stores nothing but its player event: an order number the slot doesn't hold, an empty slot, a caravan that isn't
     /// in town (<c>ORDER_NOT_FOUND</c>), a building that isn't a Trading Post (<c>ORDER_BUILDING_MISSING</c>), and, in cities of their own,
-    /// a Trading Post short of the goods (<c>ORDER_GOODS_SHORT</c>) and a paused one (<c>ORDER_BUILDING_PAUSED</c>).
+    /// a Trading Post short of the goods (<c>ORDER_GOODS_SHORT</c>).
     /// </summary>
     [Fact]
     public async Task Post_RuleRefuses_StoresNothingButTheEvents()
     {
         (Guid player, Guid city) = await StoreOrderCityAsync(Factory, Database);
         (Guid shortPlayer, Guid shortCity) = await StoreOrderCityAsync(Factory, Database, "short", store: [("logs", 19)]);
-        (Guid pausedPlayer, Guid pausedCity) = await StoreOrderCityAsync(Factory, Database, "paused", paused: true);
         string before = await StoredAsync(Factory, Database, player, city);
         string shortBefore = await StoredAsync(Factory, Database, shortPlayer, shortCity);
-        string pausedBefore = await StoredAsync(Factory, Database, pausedPlayer, pausedCity);
 
         string[] codes =
         [
@@ -118,13 +116,11 @@ public sealed class FulfilOrderDatabaseTests(PostgresServer server) : PostgresTe
             await CodeAsync(player, "null", 1),
             await CodeAsync(player, "0", 4, buildingId: 99),
             await CodeAsync(shortPlayer, "0", 4),
-            await CodeAsync(pausedPlayer, "0", 4),
         ];
 
-        Assert.Equal(["ORDER_NOT_FOUND", "ORDER_NOT_FOUND", "ORDER_NOT_FOUND", "ORDER_BUILDING_MISSING", "ORDER_GOODS_SHORT", "ORDER_BUILDING_PAUSED"], codes);
+        Assert.Equal(["ORDER_NOT_FOUND", "ORDER_NOT_FOUND", "ORDER_NOT_FOUND", "ORDER_BUILDING_MISSING", "ORDER_GOODS_SHORT"], codes);
         await AssertStoredWithRefusalsAsync(Factory, Database, player, city, before, codes[..4]);
         await AssertStoredWithRefusalsAsync(Factory, Database, shortPlayer, shortCity, shortBefore, codes[4]);
-        await AssertStoredWithRefusalsAsync(Factory, Database, pausedPlayer, pausedCity, pausedBefore, codes[5]);
     }
 
     /// <summary>

@@ -691,18 +691,20 @@ namespace CityBuilder.Client.Presentation.Inspector
             return string.Empty;
         }
 
-        /// <summary>
-        /// Running manual trips leaving from or arriving at <paramref name="buildingId"/> with their countdowns (CR-0008); goods carried back
-        /// or waiting to go back show on the source only (M0-C-3).
-        /// </summary>
+        /// <summary>Outstanding incoming deliveries by origin and good, then the current outgoing and return legs.</summary>
         private static string TripsTextFor(GameContent content, CityState city, int buildingId)
         {
-            if (city.Trips.Count == 0)
+            var lines = new List<string>();
+            var incoming = new List<KeyValuePair<(int SourceId, ItemId Item), long>>(DeliveryDisplay.Incoming(city, content, buildingId));
+            incoming.Sort((left, right) => left.Key.SourceId != right.Key.SourceId
+                ? left.Key.SourceId.CompareTo(right.Key.SourceId)
+                : string.CompareOrdinal(left.Key.Item.Value, right.Key.Item.Value));
+            foreach (KeyValuePair<(int SourceId, ItemId Item), long> delivery in incoming)
             {
-                return string.Empty;
+                string goods = Number(delivery.Value) + " " + ItemText.ItemName(content, delivery.Key.Item);
+                lines.Add(Loc.Format("inspector.trip.incoming", goods, BuildingNameOf(content, city, delivery.Key.SourceId)));
             }
 
-            var lines = new List<string>();
             for (int i = 0; i < city.Trips.Count; i++)
             {
                 Trip trip = city.Trips[i];
@@ -731,10 +733,6 @@ namespace CityBuilder.Client.Presentation.Inspector
                 else if (trip.SourceId == buildingId)
                 {
                     lines.Add(Loc.Format("inspector.trip.sending", item, BuildingNameOf(content, city, trip.TargetId), countdown));
-                }
-                else
-                {
-                    lines.Add(Loc.Format("inspector.trip.incoming", item, BuildingNameOf(content, city, trip.SourceId), countdown));
                 }
             }
 

@@ -70,6 +70,9 @@ The Woodcutter's Hut has 5 workers at L3, not 6: with `sharp_axes` a cycle of 6 
 | Bakery | 1 flour → 1 bread | 120 worker-s | 2 workers: 60 s, 60 bread/h (eats 60 flour/h) |
 | Trading Post | 2 planks → 10 coins | 120 worker-s | 2 workers: 60 s, 600 coins/h (eats 120 planks/h) |
 
+A level-2 Quarry with four workers produces one stone per `ceil(90 / 4) = 23` seconds. Its displayed active rate is roughly
+`3600 / 23 = 156.5` stone per hour. Sustaining that rate requires clearing its output store, which holds 80 stone before storage research.
+
 Every chain is 1 : 1 at level 1: one full raw producer feeds one full processor. Stone, flour and bread are sold only through merchant
 orders and the caravan; they are needed for level 3, the Town Hall and late research (`24` → Orders).
 

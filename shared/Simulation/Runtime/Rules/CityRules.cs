@@ -364,7 +364,7 @@ namespace CityBuilder.Simulation.Rules
         }
 
         /// <summary>
-        /// Demolishes a finished building (M1-06; <c>22</c> → Ownership): the content's share of the coins paid for it comes back, the goods
+        /// Demolishes a building or construction site (M1-06 and CR-0031; <c>22</c> → Ownership): the content's share of the coins paid for it comes back, the goods
         /// that go with it are lost (only when <paramref name="confirmLoss"/>), its workers are free, and nothing names it any more
         /// (<see cref="Demolition.Apply"/>). The refund is named as refunded currency; the lost goods as spent, with a running cycle's inputs
         /// refunded first, so the ledger shows every good that leaves.
@@ -375,7 +375,7 @@ namespace CityBuilder.Simulation.Rules
         /// <param name="confirmLoss">Whether the player confirmed losing the goods (<see cref="Demolition.Preview"/>); unused when none would be lost.</param>
         /// <returns>
         /// Ok, or the first failed check: <see cref="MutationErrorCode.BuildingNotFound"/>, <see cref="MutationErrorCode.BuildingBusy"/>
-        /// (constructing, queued, upgrading, or an upgrade waiting or queued), <see cref="MutationErrorCode.NotDemolishable"/> (the Town
+        /// (upgrading, or an upgrade waiting or queued), <see cref="MutationErrorCode.NotDemolishable"/> (the Town
         /// Hall), <see cref="MutationErrorCode.InsufficientWorkers"/> (a house whose workers can't leave: fewer free workers than it gives),
         /// <see cref="MutationErrorCode.ResearchInProgress"/> (the science building while a research runs), <see cref="MutationErrorCode.CourierBusy"/>
         /// (a courier station whose couriers' loads don't all fit back), <see cref="MutationErrorCode.GoodsInside"/> (goods would be lost, not confirmed).
@@ -389,7 +389,7 @@ namespace CityBuilder.Simulation.Rules
                 return MutationResult.Rejected(MutationErrorCode.BuildingNotFound);
             }
 
-            if (!building.IsBuilt || building.Phase == BuildingPhase.Upgrading || building.HasUpgradeWaiting || building.HasUpgradeQueued)
+            if (building.Phase == BuildingPhase.Upgrading || building.HasUpgradeWaiting || building.HasUpgradeQueued)
             {
                 return MutationResult.Rejected(MutationErrorCode.BuildingBusy);
             }
@@ -400,12 +400,12 @@ namespace CityBuilder.Simulation.Rules
                 return MutationResult.Rejected(MutationErrorCode.NotDemolishable);
             }
 
-            if (definition.GetLevel(building.Level).WorkersProvided > CityQueries.FreeWorkers(city, content))
+            if (building.IsBuilt && definition.GetLevel(building.Level).WorkersProvided > CityQueries.FreeWorkers(city, content))
             {
                 return MutationResult.Rejected(MutationErrorCode.InsufficientWorkers);
             }
 
-            if (definition.Kind == BuildingKind.Science && city.ActiveResearch != null)
+            if (building.IsBuilt && definition.Kind == BuildingKind.Science && city.ActiveResearch != null)
             {
                 return MutationResult.Rejected(MutationErrorCode.ResearchInProgress);
             }

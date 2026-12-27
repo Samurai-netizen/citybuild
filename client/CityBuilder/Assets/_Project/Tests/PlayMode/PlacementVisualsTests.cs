@@ -88,24 +88,25 @@ namespace CityBuilder.Client.Tests.PlayMode
             return task;
         }
 
-        /// <summary>Free tiles are painted green and occupied ones red, and the other tiles keep their colour.</summary>
+        /// <summary>Valid and invalid tiles receive different shapes without painting over the terrain.</summary>
         [Test]
-        public void ShowHints_PaintsFreeTilesGreen_AndOccupiedTilesRed()
+        public void ShowHints_DrawsCornersAndCrossesAboveUnchangedTerrain()
         {
-            Color before = Tile(4, 4).sharedMaterial.color;
+            Color freeGround = Tile(4, 4).sharedMaterial.color;
+            Color occupiedGround = Tile(1, 0).sharedMaterial.color;
 
             _world.ShowHints(Hints((1, 0)));
 
-            Color free = Tile(4, 4).sharedMaterial.color;
-            Color occupied = Tile(1, 0).sharedMaterial.color;
-            Assert.That(free.g, Is.GreaterThan(free.r + 0.3f), "a free tile is green");
-            Assert.That(occupied.r, Is.GreaterThan(occupied.g + 0.3f), "an occupied tile is red");
-            Assert.That(free, Is.Not.EqualTo(before));
-            Assert.That(_world.Ground!.ShownHintAt(new GridCoordinate(1, 0)), Is.EqualTo(TileHint.Occupied));
+            Mesh hints = _world.Ground!.Root.transform.Find("Placement hints").GetComponent<MeshFilter>().sharedMesh;
+            Assert.That(hints.GetIndexCount(0), Is.GreaterThan(hints.GetIndexCount(1)));
+            Assert.That(hints.GetIndexCount(1), Is.EqualTo(12));
+            Assert.That(Tile(4, 4).sharedMaterial.color, Is.EqualTo(freeGround));
+            Assert.That(Tile(1, 0).sharedMaterial.color, Is.EqualTo(occupiedGround));
+            Assert.That(_world.Ground.ShownHintAt(new GridCoordinate(1, 0)), Is.EqualTo(TileHint.Occupied));
             Assert.That(_world.Ground.ShownHintAt(new GridCoordinate(4, 4)), Is.EqualTo(TileHint.Free));
         }
 
-        /// <summary>Showing no hints gives every tile its own ground colour back, chessboard included.</summary>
+        /// <summary>Hiding placement removes the marker geometry and preserves the terrain.</summary>
         [Test]
         public void ShowHints_Null_RestoresTheGround()
         {
@@ -118,6 +119,7 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(Tile(0, 0).sharedMaterial.color, Is.EqualTo(light));
             Assert.That(Tile(1, 0).sharedMaterial.color, Is.EqualTo(dark));
             Assert.That(_world.Ground!.ShownHintAt(new GridCoordinate(1, 0)), Is.Null);
+            Assert.That(_world.Ground.Root.transform.Find("Placement hints").GetComponent<MeshFilter>().sharedMesh.vertexCount, Is.Zero);
         }
 
         /// <summary>A hint that changes (a building appeared) repaints that tile only.</summary>
@@ -130,7 +132,8 @@ namespace CityBuilder.Client.Tests.PlayMode
             _world.ShowHints(Hints((2, 2)));
 
             Assert.That(_world.Ground.ShownHintAt(new GridCoordinate(2, 2)), Is.EqualTo(TileHint.Occupied));
-            Assert.That(Tile(2, 2).sharedMaterial.color.r, Is.GreaterThan(0.6f));
+            Mesh hints = _world.Ground.Root.transform.Find("Placement hints").GetComponent<MeshFilter>().sharedMesh;
+            Assert.That(hints.GetIndexCount(1), Is.EqualTo(12));
         }
 
         /// <summary>A hint array that does not match the grid is refused, not half applied.</summary>
