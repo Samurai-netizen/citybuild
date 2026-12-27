@@ -695,6 +695,11 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             }
 
             _displayCity?.Refresh();
+            if (_monitor?.State == ConnectionState.Connected && _displayCity?.TakeChronicleRefreshRequest() == true)
+            {
+                _monitor.RequestPoll();
+            }
+
             _ = _monitor?.TickAsync(destroyCancellationToken);
             _momentQueue?.Tick(Time.unscaledDeltaTime);
             if (_audio != null && _displayCity?.Current != null && _content != null && _world?.Rig != null)

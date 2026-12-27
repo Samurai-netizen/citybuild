@@ -185,7 +185,7 @@ open game is present) and sends intent; the server decides.
 ## The Chronicle (M1-04)
 The goal tracker under the HUD (the first unfinished goal of the open chapter, its progress, a badge with the rewards ready) is the button that
 opens the Chronicle. The tracker matches the Build button's width and height in each layout (CR-0029). The Chronicle is a sheet of the chapters (locked ones greyed) with one card per goal and **Claim** on a completed goal whose reward waits.
-It shows the server's numbers as sent (`ChronicleSnapshot`, never predicted), is one more member of the menu group, and scrolls vertically
+If the predicted city reaches an open construction, research or production goal, the foreground client requests a city refresh. One request covers all goals detected from that snapshot. It shows the server's numbers as sent (`ChronicleSnapshot`, never predicted), is one more member of the menu group, and scrolls vertically
 only. The claim moment (effect, sound) runs once per goal the server shows claimed, through hooks that are placeholders until M1-08. The
 welcome-back report lists the goals completed while away. Placeholder look (flat cards) until AR-M1-04.
 
