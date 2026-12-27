@@ -1,5 +1,5 @@
 {
-  "contentVersion": "era1-10",
+  "contentVersion": "era1-11",
   "rules": {
     "gridWidth": 36,
     "gridHeight": 28,
@@ -1994,7 +1994,7 @@
           "min": 1300,
           "max": 1500
         },
-        "refillSeconds": 600
+        "refillSeconds": 1200
       },
       {
         "fromChapter": 3,
@@ -2028,7 +2028,7 @@
           "min": 1300,
           "max": 1500
         },
-        "refillSeconds": 1800
+        "refillSeconds": 1200
       },
       {
         "fromChapter": 4,
@@ -2044,7 +2044,7 @@
         "amounts": {
           "logs": {
             "min": 15,
-            "max": 40
+            "max": 30
           },
           "planks": {
             "min": 15,
@@ -2071,7 +2071,7 @@
           "min": 1400,
           "max": 1600
         },
-        "refillSeconds": 2400
+        "refillSeconds": 1200
       },
       {
         "fromChapter": 5,
@@ -2088,7 +2088,7 @@
         "amounts": {
           "logs": {
             "min": 20,
-            "max": 40
+            "max": 30
           },
           "planks": {
             "min": 20,
@@ -2119,7 +2119,7 @@
           "min": 1400,
           "max": 1600
         },
-        "refillSeconds": 2400
+        "refillSeconds": 1200
       }
     ],
     "caravan": {

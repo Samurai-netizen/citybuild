@@ -24,7 +24,7 @@ namespace CityBuilder.Simulation.Rules
         /// <param name="orderNumber">The order's number, as the board shows it.</param>
         /// <returns>
         /// Ok with the goods as spent and the price as refunded, or the first failed check: <see cref="MutationErrorCode.OrderNotFound"/>,
-        /// <see cref="MutationErrorCode.OrderBuildingMissing"/>, <see cref="MutationErrorCode.OrderBuildingPaused"/>,
+        /// <see cref="MutationErrorCode.OrderBuildingMissing"/>,
         /// <see cref="MutationErrorCode.OrderGoodsShort"/>.
         /// </returns>
         /// <exception cref="ArgumentNullException"><paramref name="city"/> or <paramref name="content"/> is null.</exception>
@@ -132,7 +132,7 @@ namespace CityBuilder.Simulation.Rules
         }
 
         /// <summary>
-        /// The building is a finished order building of the city, not paused, whose store holds every good of the order; the first failed
+        /// The building is a finished order building of the city whose store holds every good of the order; the first failed
         /// check's code, or null with the building.
         /// </summary>
         private static MutationErrorCode? CheckTradingPost(CityState city, OrdersDefinition orders, int buildingId, MerchantOrder order, out Building? tradingPost)
@@ -141,11 +141,6 @@ namespace CityBuilder.Simulation.Rules
             if (!city.TryGetBuilding(buildingId, out Building? building) || building.TypeId != orders.Building || !building.IsBuilt)
             {
                 return MutationErrorCode.OrderBuildingMissing;
-            }
-
-            if (building.Paused)
-            {
-                return MutationErrorCode.OrderBuildingPaused;
             }
 
             for (int index = 0; index < order.Goods.Count; index++)

@@ -194,7 +194,7 @@ reward (M1-04).
   the caravan, and `orderNumber` the number on the card (the caravan's number for the caravan), so a card replaced since the player saw it
   is never fulfilled by mistake. Before the lock a `buildingId` below 1, a negative `slot` and an `orderNumber` below 1 are
   `INVALID_ARGUMENT`. Then: `ORDER_NOT_FOUND` (the slot is empty or holds another number; no caravan, or another one, in town),
-  `ORDER_BUILDING_MISSING` (the building isn't a finished Trading Post of **your** city), `ORDER_BUILDING_PAUSED`, `ORDER_GOODS_SHORT`
+  `ORDER_BUILDING_MISSING` (the building isn't a finished Trading Post of **your** city), `ORDER_GOODS_SHORT`
   (that Trading Post's store holds less than a good of the card). It takes the goods from that store (`ORDER_GOODS` ledger rows, negative)
   and pays the price into the purse (one `ORDER_PAYMENT` row, positive); a board slot is then empty until the clock plus the open
   chapter's tier's `refillSeconds`, the caravan leaves (the next one still comes at `nextCaravanAt`) and its `decorationId`, if any, goes
@@ -449,7 +449,7 @@ reward (M1-04).
 | `GOAL_ALREADY_CLAIMED` | 409 | The goal's reward was claimed before (M1-04) |
 | `ORDER_NOT_FOUND` | 404 | No such card: the slot is empty or holds another order number, or no such caravan is in town (M1-05) |
 | `ORDER_GOODS_SHORT` | 422 | The Trading Post's store holds less than a good the order asks for (M1-05) |
-| `ORDER_BUILDING_PAUSED` | 409 | The Trading Post named is paused (M1-05) |
+| `ORDER_BUILDING_PAUSED` | 409 | Legacy response for pausing a Trading Post before CR-0031 |
 | `ORDER_BUILDING_MISSING` | 422 | The building named is not a finished Trading Post of the city (M1-05) |
 | `NOT_DEMOLISHABLE` | 422 | Demolish: the building's type can never be demolished, such as the Town Hall (M1-06) |
 | `GOODS_INSIDE` | 409 | Demolish: goods would be lost (store, a running cycle's inputs, loads taken from it) and `confirmLoss` was not true (M1-06) |

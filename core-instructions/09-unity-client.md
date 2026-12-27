@@ -199,7 +199,7 @@ ready to confirm. The board shows the server's orders as sent; the client never 
 
 The Trading Post inspector places the **Sell immediately** and **Stockpile** choices beside its stock (CR-0028). It shows the
 server-confirmed mode, disables the choices while a change is pending, and explains that every ordinary sale in Stockpile mode
-needs full plank stock. The input stock is shown against the effective capacity. The order board still offers manual fulfilment.
+needs full plank stock. The input stock is shown against the effective capacity. The order board offers manual fulfilment while the post is paused.
 
 ## Town management (M1-06)
 The inspector offers **Move** for finished buildings and **Demolish** for buildings and construction sites. Move closes the inspector

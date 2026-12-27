@@ -18,7 +18,7 @@ namespace CityBuilder.Client.Presentation.Orders
     /// <summary>
     /// What the order board says (M1-05, <c>29</c> → Merchant orders and the caravan): its slots in slot order and the caravan, each card held
     /// against asked in a Trading Post's store, Fulfil only when that store holds everything (else the reason, the server's order of checks:
-    /// a finished Trading Post, not paused, the goods), Dismiss for board orders, the refill and caravan countdowns on the display clock, and how
+    /// a finished Trading Post and the goods), Dismiss for board orders, the refill and caravan countdowns on the display clock, and how
     /// many cards are ready for the HUD's mark. The cards are the snapshot's (<see cref="OrdersSnapshot"/>): the client never makes one. The
     /// stores are the display city's. Immutable. No Unity objects.
     /// </summary>
@@ -41,9 +41,6 @@ namespace CityBuilder.Client.Presentation.Orders
 
         /// <summary>The note when no finished Trading Post stands.</summary>
         public static string NoTradingPostText => Loc.Get("error.order_building_missing");
-
-        /// <summary>The note when the compared Trading Post is paused.</summary>
-        public static string PausedText => Loc.Get("error.order_building_paused");
 
         /// <summary>Creates a model from its parts; use <see cref="Create"/>.</summary>
         private OrderBoardModel(bool isOpen, IReadOnlyList<OrderCardModel> slots, OrderCardModel? caravan, string nextCaravanText, int readyCount)
@@ -158,8 +155,7 @@ namespace CityBuilder.Client.Presentation.Orders
             GameContent content, CityState city, MerchantOrder order, int? slot, List<Building> posts, IReadOnlyList<CommandIntent> pending, CommandAvailability availability)
         {
             Building? post = Compared(posts, order);
-            bool holdsAll = post != null && Holds(post, order);
-            bool canFulfil = holdsAll && !post!.Paused;
+            bool canFulfil = post != null && Holds(post, order);
             var goods = new OrderGoodModel[order.Goods.Count];
             var missing = new StringBuilder();
             for (int index = 0; index < goods.Length; index++)
@@ -188,7 +184,6 @@ namespace CityBuilder.Client.Presentation.Orders
                 : onItsWay == CommandKind.DismissOrder ? SendingAwayText
                 : !availability.IsAllowed ? availability.Reason
                 : post == null ? NoTradingPostText
-                : post.Paused ? PausedText
                 : missingText;
             bool buttonsOn = onItsWay == null && availability.IsAllowed;
             string fallbackMerchant = content.Orders!.TryGetMerchant(order.Merchant, out MerchantDefinition? merchant) ? merchant.Name : order.Merchant.Value;
@@ -211,12 +206,12 @@ namespace CityBuilder.Client.Presentation.Orders
                 onItsWay != null);
         }
 
-        /// <summary>The Trading Post a card is compared with: the first not paused that holds all of it, else the first; null when none stands.</summary>
+        /// <summary>The Trading Post a card is compared with: the first that holds all of it, else the first; null when none stands.</summary>
         private static Building? Compared(List<Building> posts, MerchantOrder order)
         {
             for (int index = 0; index < posts.Count; index++)
             {
-                if (!posts[index].Paused && Holds(posts[index], order))
+                if (Holds(posts[index], order))
                 {
                     return posts[index];
                 }
