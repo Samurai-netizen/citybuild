@@ -473,9 +473,10 @@ asked it stays empty for the tier's refill wait. A due caravan gets caravan numb
 (an unfulfilled one leaves without a penalty); the next is due at the first day start after it:
 `t + daySeconds − FloorMod(origin + t − dayStartSecond, daySeconds)`.
 **The generator** (`OrderGenerator`) makes order or caravan `n` at second `t` from the seed, `n` and the city at `t`, nothing else:
-1. The tier is the last one from a chapter ≤ the open chapter (chapter 0 counts as 1). A merchant of the tier is **available** with its
-   goods that a building type the city may place makes (`IsUnlocked`) and the largest effective store limit of a finished order building
-   holds (> 0); none available: no order.
+1. The tier is the last one from a chapter ≤ the open chapter (chapter 0 counts as 1). Use the highest-level finished order building
+   for all the goods on a card. Storage limits never shrink with a level and completed research applies to all of the city's stores
+   that hold the good. An **available** merchant has a good that a building the city may place makes (`IsUnlocked`) and whose effective
+   limit in that store exceeds `storageReserve`. No finished store or no eligible goods means no card.
 2. **Shapes:** for each kinds count `k` of the range (the caravan's range for a caravan), clamped to the available merchants, every set of
    `k` merchants in the tier's order and every non-empty subset of each one's goods (bit masks 1, 2, … in merchant order) is a shape;
    its merchant is the kind's own (`k` = 1), the mixer (`k` ≥ 2) or the caravan's merchant. A shape's goods are sorted by item id.
@@ -486,7 +487,8 @@ asked it stays empty for the tier's refill wait. A due caravan gets caravan numb
    H(salt 0xB) mod size`, `H = Mix(seed ⊕ hash ⊕ salt)`: the space's hash (kind 1 board / 2 caravan, the tier's first chapter, its shapes)
    or the shape's (kind, merchant, goods, ranges, band). `Mix` is SplitMix64's finalizer; an id's hash mixes its UTF-16 units one by one.
 5. **Card:** `j`'s mixed-radix digits: the price level `j mod S`, then each good's amount `min + digit` in item order (× the caravan's
-   factor), capped at the largest finished order store's limit. `V` = Σ amount × price; `lo = ApplyPermille(V, min)`,
+   factor), capped at the selected store's effective limit for that good minus `storageReserve` (0 when omitted in older content).
+   This cap applies only to newly generated cards. `V` = Σ final amount × price; `lo = ApplyPermille(V, min)`,
    `hi = ApplyPermille(V, max)`; price = `lo + FloorDiv(level × (hi − lo), S − 1)` (`lo` when `S` = 1).
    When `smallOrderSharePermille` is set for the board, each shape splits into cards where all quantities fall in their lower third
    (rounded up) and the other cards. Reserve the target share of `L` for the first region, capped at its size. Keep at least one place

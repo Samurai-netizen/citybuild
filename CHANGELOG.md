@@ -47,6 +47,8 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 - Era I design lock (M1-01): the content `28-era1-content.md`, the map, Chronicle, orders and decorations `29-era1-chronicle.md`, the names `32-era1-names.md` (the game: Погост / Pogost), decisions G24–G44, the M1 edits of `21`, `22`, `24`, `25`, `10`, `30`, `31`; the style guide `docs/assets/STYLE.md` and nine asset requests (AR-M1-03 … AR-M1-17, 257 rows; 03 and 04 complete).
 
 ### Changed
+
+- New merchant orders and caravans leave 10 units of capacity free per good in a finished Trading Post, so the largest requests can be stocked without pausing it in Stockpile mode (CR-0032-T1).
 - CR-0027-T1 adds soft, drifting cloud shadows across the town. They shade sunlit ground and rooftops and fade as the sun drops.
 - CR-0026-T1 gives the town a 20-minute lighting cycle with bright days, cool readable nights and moving building shadows.
 - CR-0025-T1 runs fast and integration tests in parallel on GitHub Actions and preserves the required server check.

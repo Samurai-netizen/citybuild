@@ -79,6 +79,7 @@ namespace CityBuilder.Client.Net
                 DayStartSecond = orders.DayStartSecond,
                 ShapeBudget = orders.ShapeBudget,
                 SmallOrderSharePermille = orders.SmallOrderSharePermille,
+                StorageReserve = orders.StorageReserve,
                 Prices = Quantities(orders.Prices),
                 Merchants = orders.Merchants.ConvertAll(merchant => (MerchantData?)new MerchantData
                 {

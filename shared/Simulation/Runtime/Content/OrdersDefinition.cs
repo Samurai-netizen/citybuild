@@ -26,10 +26,12 @@ namespace CityBuilder.Simulation.Content
             IReadOnlyList<OrderTierDefinition> tiers,
             CaravanDefinition caravan,
             long shapeBudget,
-            int smallOrderSharePermille)
+            int smallOrderSharePermille,
+            long storageReserve)
         {
             ShapeBudget = shapeBudget;
             SmallOrderSharePermille = smallOrderSharePermille;
+            StorageReserve = storageReserve;
             Building = building;
             Slots = slots;
             DaySeconds = daySeconds;
@@ -81,6 +83,9 @@ namespace CityBuilder.Simulation.Content
 
         /// <summary>Target board share in permille for cards whose quantities are all in their lower thirds. Zero uses the original distribution.</summary>
         public int SmallOrderSharePermille { get; }
+
+        /// <summary>Units of each good's effective store limit held free when generating a card. Zero preserves legacy content.</summary>
+        public long StorageReserve { get; }
 
         /// <summary>Looks up a merchant by id.</summary>
         /// <param name="id">The merchant's id.</param>

@@ -124,7 +124,7 @@ the ledger audit's random player plays all six.
 
 ### Merchant orders (M1-05)
 `GET /content` carries `orders` (`ContentOrders`, `ContentMerchant`, `ContentOrderTier`, `ContentCaravan`, `ContentRange`), in the content
-file's form, `null` for content without orders. The snapshot's `city` carries `orders` (`SnapshotOrders`, `SnapshotOrderSlot`,
+file's form, `null` for content without orders. CR-0032 adds `storageReserve` to the content response. The snapshot's `city` carries `orders` (`SnapshotOrders`, `SnapshotOrderSlot`,
 `SnapshotOrder`), always an object, without the seed or the clock origin (`05`). The bodies are `FulfilOrderRequest` (`slot` a nullable
 number: `null` = the caravan) and `DismissOrderRequest`, both strict (`Disallow`, numbers as numbers). `ErrorCatalogue` adds
 `ORDER_NOT_FOUND` (404), `ORDER_GOODS_SHORT` (422), `ORDER_BUILDING_PAUSED` (409) and `ORDER_BUILDING_MISSING` (422). Tests:
@@ -262,4 +262,4 @@ The stockpile command accepts the Trading Post id and requested mode through the
 
 The existing demolition endpoint accepts unfinished sites. Manual merchant fulfilment works while the Trading Post is paused. The trip endpoint accepts the legacy preference field and reserves a resident.
 
-Last updated: CR-0031-T1
+Last updated: CR-0032-T1

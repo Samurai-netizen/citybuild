@@ -75,7 +75,9 @@ in `server/content/era1-content.json`.
   chapter 4) · `river_trader` (the caravan).
 - **Order price** = Σ (amount × reference price, `28`) × markup ‰ ÷ 1000, rounded down. A merchant offers only goods the city can make
   (its buildings unlocked). A **kind** is a merchant's goods (owner, M1-05): a merchant asks 1–2 of its own goods; an order of 2 or 3
-  kinds is the quartermaster's, 1–2 goods of each kind. Every amount is at most the largest store limit of a finished Trading Post.
+  kinds is the quartermaster's, 1–2 goods of each kind. New board orders and caravans reserve 10 units per requested good in the
+  highest-level finished Trading Post. The maximum is the effective storage limit for the good (including research) minus 10.
+  For example, a store that holds 40 units can support a request for at most 30. Calculate the price from the final capped quantities.
 
 | From chapter | Goods in an order | Amount per good | Markup | Refill after fulfil or dismiss |
 |---|---|---|---|---|

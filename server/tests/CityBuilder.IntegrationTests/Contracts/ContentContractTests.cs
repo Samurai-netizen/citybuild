@@ -295,7 +295,7 @@ public sealed class ContentContractTests(ApiFactory factory) : IClassFixture<Api
     /// <param name="orders">The orders.</param>
     /// <returns>Their text.</returns>
     private static string Orders(OrdersDefinition orders) =>
-        $"{orders.Building} {orders.Slots} {orders.DaySeconds} {orders.DayStartSecond} {orders.ShapeBudget} mixer {orders.Mixer}; prices " +
+        $"{orders.Building} {orders.Slots} {orders.DaySeconds} {orders.DayStartSecond} {orders.ShapeBudget} reserve {orders.StorageReserve} mixer {orders.Mixer}; prices " +
         string.Join(",", orders.Prices.Select(price => $"{price.Item}={price.Quantity}")) + "; merchants " +
         string.Join(",", orders.Merchants.Select(merchant => $"{merchant.Id} {merchant.Name} [{string.Join(" ", merchant.Items)}]")) + "; tiers " +
         string.Join(",", orders.Tiers.Select(tier =>

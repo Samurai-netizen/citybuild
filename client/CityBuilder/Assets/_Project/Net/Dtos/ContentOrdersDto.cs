@@ -57,6 +57,10 @@ namespace CityBuilder.Client.Net
         [JsonProperty(Required = Required.DisallowNull, NullValueHandling = NullValueHandling.Ignore)]
         public int? SmallOrderSharePermille { get; private set; }
 
+        /// <summary>Units to keep free per good on new cards, absent on older server responses.</summary>
+        [JsonProperty(Required = Required.DisallowNull, NullValueHandling = NullValueHandling.Ignore)]
+        public long? StorageReserve { get; private set; }
+
         /// <summary>The value of one of each good in coins, by item id.</summary>
         public Dictionary<string, long> Prices { get; }
 

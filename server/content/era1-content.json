@@ -1,5 +1,5 @@
 {
-  "contentVersion": "era1-11",
+  "contentVersion": "era1-12",
   "rules": {
     "gridWidth": 36,
     "gridHeight": 28,
@@ -1919,6 +1919,7 @@
     "dayStartSecond": 18000,
     "shapeBudget": 600,
     "smallOrderSharePermille": 700,
+    "storageReserve": 10,
     "prices": {
       "logs": 2,
       "planks": 5,

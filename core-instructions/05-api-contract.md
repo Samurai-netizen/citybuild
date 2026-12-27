@@ -114,7 +114,8 @@ types `openLand` and `unlockBridge` are M1-03's); `decorations` (`id`, `name`) a
 `condition`, `coins`, `decoration`; a condition is one flat object: `kind` (`townNamed`, `buildingCount`, `produced`, `researchDone`,
 `roadTiles`, `routesSet`, `ordersFulfilled`, `caravansFulfilled`, `everyTypeAtLevel`) and the fields that kind uses (`building`,
 `minLevel`, `count`, `item`, `research`, `road`: `road` or `bridge`), the others `null`; `[]` for content without a Chronicle); `orders`
-(M1-05, `04` §21: `building`, `slots`, `daySeconds`, `dayStartSecond`, `shapeBudget`, `smallOrderSharePermille` (0 disables the quantity bias), `prices` (an item map), `merchants` (`id`, `name`,
+(M1-05, `04` §21: `building`, `slots`, `daySeconds`, `dayStartSecond`, `shapeBudget`, `smallOrderSharePermille` (0 disables the quantity bias),
+`storageReserve` (units per good to leave free on new cards, 0 for older content), `prices` (an item map), `merchants` (`id`, `name`,
 `items`), `mixer`, `tiers` (`fromChapter`, `merchants`, `kinds`, `amounts`: item to range, `markupPermille`, `refillSeconds`) and
 `caravan` (`merchant`, `kinds`, `amountFactor`, `markupPermille`, `decorationEvery`, `decorations`); a range is `{ min, max }`; `null`
 for content without orders); `townName` (M1-06: `minLength`, `maxLength`, `deny`, `defaultName`; `null` for content where no town can be
