@@ -1124,7 +1124,6 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                     _trips = trips;
                     _tripBar = tripBar;
                     _tripFlow = new TripFlow(trips, _world, _commandSender, tripBar, _inspector, destroyCancellationToken);
-                    _tripFlow.ReenergizeNeeded += AskReenergize;
                     _ = _menus.Join(trips.Cancel);
                 }
 

@@ -186,7 +186,7 @@ internal static partial class EraOneLoop
         UpgradeAct upgrade => CityRules.UpgradeBuilding(city, content, upgrade.BuildingId),
         AssignAct assign => CityRules.AssignWorkers(city, content, assign.BuildingId, assign.Workers),
         ResearchAct research => CityRules.StartResearch(city, content, new ResearchId(research.ResearchId)),
-        TripAct trip => TripRules.StartTrip(city, content, trip.SourceId, trip.TargetId, new ItemId(trip.ItemId), Amount.Preset(new AmountPresetId(trip.Amount))),
+        TripAct trip => TripRules.StartTrip(city, content, trip.SourceId, trip.TargetId, new ItemId(trip.ItemId), Amount.Preset(new AmountPresetId(trip.Amount)), useResident: true),
         RouteAct route => CourierRules.SetRoute(city, content, route.StationId, route.Slot,
         [
             new RouteStop(route.FromId, [new RouteAction(RouteActionKind.Take, new ItemId(route.ItemId), Amount.Preset(new AmountPresetId("all")))]),

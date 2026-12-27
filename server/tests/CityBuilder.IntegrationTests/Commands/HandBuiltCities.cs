@@ -96,6 +96,27 @@ internal static class HandBuiltCities
         return (player, city);
     }
 
+    /// <summary>Seeds a queue from before resident-only dispatch using the database's delivery line schema.</summary>
+    public static async Task SeedLegacyDeliveriesAsync(TestDatabase database, Guid city, int sourceId, int targetId, params long[] quantities)
+    {
+        await using CityBuilderDbContext db = database.CreateContext();
+        CancellationToken token = TestContext.Current.CancellationToken;
+        CityRow row = await db.Cities.SingleAsync(entry => entry.Id == city, token);
+        db.CityDeliveryLines.AddRange(quantities.Select((quantity, index) => new CityDeliveryLineRow
+        {
+            CityId = city,
+            StationId = 4,
+            Slot = 1,
+            LineId = index + 1,
+            SourceId = sourceId,
+            TargetId = targetId,
+            ItemId = "logs",
+            Quantity = quantity,
+        }));
+        row.NextLineId = quantities.Length + 1;
+        await db.SaveChangesAsync(token);
+    }
+
     /// <summary>
     /// Stores a city built by hand (<see cref="StoreCityAsync"/>) with a <c>STARTING_GRANT</c> ledger row for each of its stored totals, as
     /// the first rows of its ledger, so the auditor can audit it like a city a login created (M0-B decision 7). Shared by <c>RaceTests</c>

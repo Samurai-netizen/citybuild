@@ -368,7 +368,7 @@
   "inspector.trip.waiting_put_back": "Waiting to put back {0}: no room yet",
   "inspector.trip.bringing_back": "Bringing back {0} from {1} · {2}",
   "inspector.trip.sending": "Sending {0} to {1} · {2}",
-  "inspector.trip.incoming": "Incoming {0} from {1} · {2}",
+  "inspector.trip.incoming": "Incoming {0} from {1}",
   "inspector.no_couriers": "No couriers yet: assign workers to the station",
   "inspector.route_prefix": "Route: {0}",
   "inspector.no_route": "No route",

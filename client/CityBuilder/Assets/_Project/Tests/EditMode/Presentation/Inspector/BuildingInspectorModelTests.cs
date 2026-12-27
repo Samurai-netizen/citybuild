@@ -653,6 +653,30 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Inspector
             Assert.That(model.TripsText, Is.EqualTo($"Incoming {expected} Logs from Woodcutter's Hut"));
         }
 
+        /// <summary>A repeating route shows cargo committed to its next stop, retaining each origin when unloading part of the load.</summary>
+        [Test]
+        public void Trips_RouteCargo_GroupsCommittedGoodsByOrigin()
+        {
+            Building sawmill = BusySawmill();
+            var woodcutter = new Building(2, new BuildingTypeId("woodcutter"), 2, 0, 1, 0, BuildingPhase.Idle, 0, null, 0, 0, 0, 0);
+            var station = new Building(3, new BuildingTypeId("courier_station"), 3, 0, 1, 1, BuildingPhase.Idle, 0, null, 0, 0, 0, 0);
+            var warehouse = new Building(4, new BuildingTypeId("warehouse"), 4, 0, 1, 0, BuildingPhase.Idle, 0, null, 0, 0, 0, 0);
+            var logs = new ItemId("logs");
+            var route = new Route(3, 1, new[]
+            {
+                new RouteStop(2, new[] { new RouteAction(RouteActionKind.Take, logs, Amount.Preset(new AmountPresetId("all"))) }),
+                new RouteStop(1, new[] { new RouteAction(RouteActionKind.Put, logs, Amount.Preset(new AmountPresetId("half"))) }),
+            });
+            var courier = new Courier(3, 1, CourierState.Walking, 2, 10, 35, 600,
+                new[] { new CourierLoad(logs, 2, 3), new CourierLoad(logs, 4, 5) });
+            var city = new CityState(20, 1, 10, 500, new[] { sawmill, woodcutter, station, warehouse },
+                Array.Empty<ResearchId>(), null, couriers: new[] { courier }, routes: new[] { route });
+
+            BuildingInspectorModel model = BuildingInspectorModel.Create(_content, city, sawmill, Nothing, CommandAvailability.Allowed)!;
+
+            Assert.That(model.TripsText, Is.EqualTo("Incoming 3 Logs from Woodcutter's Hut\nIncoming 1 Logs from Warehouse"));
+        }
+
         /// <summary>The source shows the current leg with a countdown. The destination shows the total outstanding delivery.</summary>
         [Test]
         public void Trips_ShownOnSourceAndTarget()

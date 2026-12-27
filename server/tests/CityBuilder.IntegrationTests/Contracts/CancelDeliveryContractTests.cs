@@ -36,82 +36,61 @@ public sealed class CancelDeliveryContractTests(ApiFactory factory) : IClassFixt
     /// <summary>The player of the city.</summary>
     private static readonly Guid _playerId = Guid.Parse("0199a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a90");
 
-    /// <summary>
-    /// With a built courier station, a delivery of all 30 logs becomes three lines of 10 for courier 4/1, the logs stay in the woodcutter's
-    /// store, no worker leaves, and the courier walks to the first line's source at once (4 tiles: 20 s).
-    /// </summary>
+    /// <summary>A saved courier queue is visible after the city is settled, with the original load quantities.</summary>
     [Fact]
-    public async Task StartTrip_WithACourierStation_QueuesLinesForTheCourier()
+    public async Task Get_LegacyCourierJobs_KeepsTheirLinesInTheSnapshot()
     {
-        (FakeCityStore _, WebApplicationFactory<Program> server) = Serve(new FakeTimeProvider(_settledAt));
+        (FakeCityStore _, WebApplicationFactory<Program> server) = Serve(new FakeTimeProvider(_settledAt), queuedLines: 3);
         await using WebApplicationFactory<Program> _ = server;
 
-        JsonNode snapshot = (await SendAll(server)).Json();
-
-        Assert.Equal(
-            """[{"id":1,"stationId":4,"slot":1,"sourceId":2,"targetId":3,"itemId":"logs","quantity":10},""" +
-            """{"id":2,"stationId":4,"slot":1,"sourceId":2,"targetId":3,"itemId":"logs","quantity":10},""" +
-            """{"id":3,"stationId":4,"slot":1,"sourceId":2,"targetId":3,"itemId":"logs","quantity":10}]""",
-            snapshot["city"]!["deliveryLines"]!.ToJsonString());
-        Assert.Equal("[]", snapshot["city"]!["trips"]!.ToJsonString());
+        JsonNode snapshot = (await ApiClient.GetAsync(server, "/api/v1/city", _playerId)).Json();
+        Assert.Equal([1, 2, 3], snapshot["city"]!["deliveryLines"]!.AsArray().Select(line => (int)line!["id"]!));
+        Assert.All(snapshot["city"]!["deliveryLines"]!.AsArray(), line => Assert.Equal(10, (long)line!["quantity"]!));
+        Assert.Empty(snapshot["city"]!["trips"]!.AsArray());
         Assert.Equal("""{"logs":30}""", snapshot["city"]!["buildings"]![1]!["store"]!.ToJsonString());
-        Assert.Equal(
-            """[{"stationId":4,"slot":1,"state":"Walking","toStop":1,"departedAt":0,"arrivesAt":18,"stamina":14400,"load":[],"waitsAt":null,"walkFromId":4}]""",
-            snapshot["city"]!["couriers"]!.ToJsonString());
+        Assert.Equal("Walking", (string)snapshot["city"]!["couriers"]![0]!["state"]!);
     }
 
-    /// <summary>With the only courier on a route, a delivery is <c>NO_FREE_COURIER</c>: workers don't carry once a station is built (D14).</summary>
+    /// <summary>A one-off request from an older client uses a resident while the courier is on a route.</summary>
     [Fact]
-    public async Task StartTrip_EveryCourierOnARoute_IsNoFreeCourier()
+    public async Task StartTrip_CourierOnARoute_UsesAResident()
     {
         (FakeCityStore _, WebApplicationFactory<Program> server) = Serve(new FakeTimeProvider(_settledAt), withRoute: true);
         await using WebApplicationFactory<Program> _ = server;
 
-        AssertProblem(await SendAll(server), (HttpStatusCode)422, "NO_FREE_COURIER", _tripRequestId);
+        ApiResponse response = await SendAll(server);
+
+        Assert.Equal(HttpStatusCode.OK, response.Status);
+        Assert.Single(response.Json()["city"]!["trips"]!.AsArray());
+        Assert.Empty(response.Json()["city"]!["deliveryLines"]!.AsArray());
     }
 
-    /// <summary>
-    /// A delivery whose lines don't fit in the courier's queue is <c>DELIVERY_QUEUE_FULL</c> and queues none of them (invariant 15, D17; only the
-    /// settle is saved, which sends the courier off on the lines it had): the 30 logs
-    /// make three lines, so they fit behind <c>maxDeliveryLines − 3</c> queued lines and not behind one more (M0-81).
-    /// </summary>
-    /// <param name="belowTheLimit">How many lines fewer than the content's maximum the courier has queued already.</param>
-    /// <param name="fits">Whether the three new lines fit.</param>
-    [Theory]
-    [InlineData(3, true)]
-    [InlineData(2, false)]
-    public async Task StartTrip_LinesBeyondTheQueue_IsDeliveryQueueFull(int belowTheLimit, bool fits)
+    /// <summary>A saved courier queue at capacity does not limit resident deliveries.</summary>
+    [Fact]
+    public async Task StartTrip_FullLegacyQueue_UsesAResidentWithoutChangingTheQueue()
     {
         GameContent content = ContentOf(factory);
-        int queued = content.Rules.MaxDeliveryLines - belowTheLimit;
-        var store = new FakeCityStore();
-        store.Add(ChronicleOpened(City(content, withRoute: false, queuedLines: queued), content));
-        await using WebApplicationFactory<Program> server = store.Serve(factory, new FakeTimeProvider(_settledAt));
+        int queued = content.Rules.MaxDeliveryLines;
+        (FakeCityStore _, WebApplicationFactory<Program> server) = Serve(new FakeTimeProvider(_settledAt), queuedLines: queued);
+        await using WebApplicationFactory<Program> _ = server;
 
         ApiResponse response = await SendAll(server);
 
-        if (fits)
-        {
-            Assert.Equal(HttpStatusCode.OK, response.Status);
-            Assert.Equal(content.Rules.MaxDeliveryLines, response.Json()["city"]!["deliveryLines"]!.AsArray().Count);
-            return;
-        }
-
-        AssertProblem(response, (HttpStatusCode)422, "DELIVERY_QUEUE_FULL", _tripRequestId);
-        Assert.Equal(queued, store.Stored(_playerId).State.DeliveryLines.Count);
-        Assert.Empty(store.Ledger);
+        Assert.Equal(HttpStatusCode.OK, response.Status);
+        JsonNode city = response.Json()["city"]!;
+        Assert.Single(city["trips"]!.AsArray());
+        Assert.Equal(queued, city["deliveryLines"]!.AsArray().Count);
     }
 
     /// <summary>
     /// A route for a courier that still has delivery lines is <c>COURIER_BUSY</c> (invariant 15, D19): the lines stay, no route is stored, and
-    /// only the delivery was saved (M0-81).
+    /// no mutation is saved.
     /// </summary>
     [Fact]
     public async Task SetRoute_CourierWithDeliveryLines_IsCourierBusy()
     {
-        (FakeCityStore store, WebApplicationFactory<Program> server) = Serve(new FakeTimeProvider(_settledAt));
+        (FakeCityStore store, WebApplicationFactory<Program> server) = Serve(new FakeTimeProvider(_settledAt), queuedLines: 3);
         await using WebApplicationFactory<Program> _ = server;
-        Assert.Equal(HttpStatusCode.OK, (await SendAll(server)).Status);
 
         ApiResponse response = await ApiClient.PostAsync(
             server,
@@ -120,7 +99,7 @@ public sealed class CancelDeliveryContractTests(ApiFactory factory) : IClassFixt
             $$"""{"requestId":"{{_requestId}}","stationId":4,"slot":1,"stops":[{"buildingId":2,"actions":[{"kind":"take","itemId":"logs","amount":"all"}]},{"buildingId":3,"actions":[{"kind":"put","itemId":"logs","amount":"all"}]}]}""");
 
         AssertProblem(response, (HttpStatusCode)422, "COURIER_BUSY", _requestId);
-        Assert.Equal(1, store.SaveCount);
+        Assert.Equal(0, store.SaveCount);
         CityState city = store.Stored(_playerId).State;
         Assert.Equal((3, 0), (city.DeliveryLines.Count, city.Routes.Count));
     }
@@ -129,9 +108,8 @@ public sealed class CancelDeliveryContractTests(ApiFactory factory) : IClassFixt
     [Fact]
     public async Task Post_OneLine_RemovesThatLine()
     {
-        (FakeCityStore _, WebApplicationFactory<Program> server) = Serve(new FakeTimeProvider(_settledAt));
+        (FakeCityStore _, WebApplicationFactory<Program> server) = Serve(new FakeTimeProvider(_settledAt), queuedLines: 3);
         await using WebApplicationFactory<Program> _ = server;
-        Assert.Equal(HttpStatusCode.OK, (await SendAll(server)).Status);
 
         ApiResponse response = await ApiClient.PostAsync(server, _path, _playerId, Body(4, 1, "2"));
 
@@ -145,11 +123,10 @@ public sealed class CancelDeliveryContractTests(ApiFactory factory) : IClassFixt
     [Fact]
     public async Task Post_All_RemovesEveryLineAndTheRoute()
     {
-        (FakeCityStore _, WebApplicationFactory<Program> lined) = Serve(new FakeTimeProvider(_settledAt));
+        (FakeCityStore _, WebApplicationFactory<Program> lined) = Serve(new FakeTimeProvider(_settledAt), queuedLines: 3);
         await using WebApplicationFactory<Program> _ = lined;
         (FakeCityStore _, WebApplicationFactory<Program> routed) = Serve(new FakeTimeProvider(_settledAt), withRoute: true);
         await using WebApplicationFactory<Program> __ = routed;
-        Assert.Equal(HttpStatusCode.OK, (await SendAll(lined)).Status);
 
         JsonNode afterLines = (await ApiClient.PostAsync(lined, _path, _playerId, Body(4, 1, "null"))).Json()["city"]!;
         JsonNode afterRoute = (await ApiClient.PostAsync(routed, _path, _playerId, Body(4, 1, "null"))).Json()["city"]!;
@@ -229,11 +206,12 @@ public sealed class CancelDeliveryContractTests(ApiFactory factory) : IClassFixt
     /// <summary>A server copy with a store holding <see cref="City"/>, settled at <see cref="_settledAt"/>, and the given clock.</summary>
     /// <param name="clock">The server clock.</param>
     /// <param name="withRoute">Whether courier 4/1 has a route.</param>
+    /// <param name="queuedLines">The number of saved courier deliveries.</param>
     /// <returns>The store and the server; the caller disposes the server.</returns>
-    private (FakeCityStore Store, WebApplicationFactory<Program> Server) Serve(FakeTimeProvider clock, bool withRoute = false)
+    private (FakeCityStore Store, WebApplicationFactory<Program> Server) Serve(FakeTimeProvider clock, bool withRoute = false, int queuedLines = 0)
     {
         var store = new FakeCityStore();
-        store.Add(ChronicleOpened(City(ContentOf(factory), withRoute), ContentOf(factory)));
+        store.Add(ChronicleOpened(City(ContentOf(factory), withRoute, queuedLines), ContentOf(factory)));
         return (store, store.Serve(factory, clock));
     }
 
@@ -244,7 +222,7 @@ public sealed class CancelDeliveryContractTests(ApiFactory factory) : IClassFixt
     /// </summary>
     /// <param name="content">The server's content.</param>
     /// <param name="withRoute">Whether the courier has a route.</param>
-    /// <param name="queuedLines">How many lines of 1 log, woodcutter → warehouse, courier 4/1 has queued already.</param>
+    /// <param name="queuedLines">How many lines of 10 logs, woodcutter → warehouse, courier 4/1 has queued already.</param>
     /// <returns>The city at state version 0.</returns>
     private static CityAggregate City(GameContent content, bool withRoute, int queuedLines = 0)
     {
@@ -264,7 +242,7 @@ public sealed class CancelDeliveryContractTests(ApiFactory factory) : IClassFixt
         var state = new CityState(
             0, era: 1, nextBuildingId: 6, purse: 100, buildings, [], activeResearch: null,
             couriers: [new Courier(4, 1, CourierState.AtStation, 0, null, null, 14_400)], routes: routes,
-            deliveryLines: Enumerable.Range(1, queuedLines).Select(id => new DeliveryLine(id, 4, 1, 2, 3, logs, 1)),
+            deliveryLines: Enumerable.Range(1, queuedLines).Select(id => new DeliveryLine(id, 4, 1, 2, 3, logs, 10)),
             nextLineId: queuedLines + 1);
         return new CityAggregate(
             Guid.Parse("0199a1b2-c3d4-7e5f-8a9b-0c1d2e3f4c90"), _playerId, state, [], _settledAt.ToUnixTimeSeconds(), 0, content.ContentVersion);

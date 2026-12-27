@@ -17,27 +17,16 @@ using CityBuilder.Simulation.State;
 namespace CityBuilder.Client.Presentation.Trips
 {
     /// <summary>
-    /// The state of the delivery flow (CR-0008, amendment 1): which source building the player started from, which target building they tapped
-    /// on the map, which item and amount (<c>all</c>, <c>half</c>, <c>quarter</c>, or a percentage once unlocked) to send, who carries it (the
-    /// courier the engine would pick, <see cref="CourierRules.PickFreeCourier"/>, or a worker while no courier station is built), in how many
-    /// loads, the shortest path across the city via <see cref="PathFinder"/>, and the words and enable rules of the Send button. The disable
-    /// reasons follow <see cref="TripRules.StartTrip"/> in the server's order (<c>Target does not need or store this item</c>, <c>No free
-    /// courier</c> or <c>No free workers</c>, <c>Nothing to carry</c>, <c>Courier queue full</c>) after the connection's
-    /// <see cref="CommandAvailability"/>. Pure C# with no Unity objects, so EditMode tests check every transition and refusal reason.
+    /// The source, target, item, amount and path of a one-off resident delivery. The model previews the quantity,
+    /// loads and walk time and explains why Send is unavailable before sending through the shared trip rule.
     /// </summary>
     public sealed class TripFlowModel
     {
         /// <summary>The reason shown when the target building neither needs the item for a project nor stores it.</summary>
         public static string TargetDoesNotAcceptReason => Loc.Get("trip.reason.target_rejects");
 
-        /// <summary>The reason shown when no courier station is built and the city has no free worker for a delivery.</summary>
+        /// <summary>The reason shown when the city has no free resident for a delivery.</summary>
         public static string NoFreeWorkersReason => Loc.Get("trip.reason.no_workers");
-
-        /// <summary>The reason shown when a courier station is built but every courier has a route (CR-0008 D14).</summary>
-        public static string NoFreeCourierReason => Loc.Get("trip.reason.no_courier");
-
-        /// <summary>The reason shown when the delivery's loads don't fit in the chosen courier's queue (CR-0008 D17).</summary>
-        public static string QueueFullReason => Loc.Get("trip.reason.queue_full");
 
         /// <summary>The reason shown when the resolved carry quantity at the source store is zero.</summary>
         public static string NothingToCarryReason => Loc.Get("trip.reason.nothing");
@@ -75,25 +64,6 @@ namespace CityBuilder.Client.Presentation.Trips
 
         /// <summary>Raised whenever the phase, selection, path, or words change.</summary>
         public event Action? Changed;
-
-        /// <summary>Whether the player chose an unassigned resident for this one-off job.</summary>
-        public bool UseResident { get; private set; }
-
-        /// <summary>Whether both carrier options should be shown for the current city.</summary>
-        public bool ShowCarrierChoice => _city != null && CityQueries.HasBuiltCourierStation(_city, _content);
-
-        /// <summary>Switch carriers before submitting the delivery.</summary>
-        public void ToggleCarrier()
-        {
-            if (!ShowCarrierChoice || Phase == TripPhase.Sending)
-            {
-                return;
-            }
-
-            UseResident = !UseResident;
-            Rebuild();
-            Changed?.Invoke();
-        }
 
         /// <summary>Where the player is in the flow.</summary>
         public TripPhase Phase { get; private set; } = TripPhase.Idle;
@@ -133,23 +103,14 @@ namespace CityBuilder.Client.Presentation.Trips
         /// <summary>How many units the delivery moves in all, counted from the source's stock now (CR-0008 D16).</summary>
         public long CarryQuantity { get; private set; }
 
-        /// <summary>The most one load carries: the chosen courier's station level, or the content's trip carry limit for a worker.</summary>
+        /// <summary>The most one load carries: the content's resident trip carry limit.</summary>
         public long LoadLimit { get; private set; }
 
         /// <summary>In how many loads the delivery goes: <see cref="CarryQuantity"/> over <see cref="LoadLimit"/>, rounded up; 0 with nothing to carry.</summary>
         public long LoadCount { get; private set; }
 
-        /// <summary>Who carries it, such as <c>Courier 1 of Courier Station</c> or <c>a worker</c>; empty when no one can.</summary>
+        /// <summary>The localized name of the one-off carrier.</summary>
         public string CarrierText { get; private set; } = string.Empty;
-
-        /// <summary>The courier the engine would pick, or null (a worker carries it, or no courier is free).</summary>
-        private Courier? _courier;
-
-        /// <summary>
-        /// Whether the courier the engine would pick rests (no stamina): Send stays pressable, but <see cref="TryConfirm"/> sends nothing, and
-        /// the flow asks the player to re-energize the couriers first (M0-C-5). The engine would queue the delivery and nobody would walk.
-        /// </summary>
-        public bool NeedsReenergize => _courier != null && _courier.State == CourierState.Resting;
 
         /// <summary>The main line of the trip bar.</summary>
         public string PromptText { get; private set; } = string.Empty;
@@ -216,7 +177,6 @@ namespace CityBuilder.Client.Presentation.Trips
                 return false;
             }
 
-            UseResident = false;
             Item = _items[0];
             Phase = TripPhase.PickingTarget;
             Rebuild();
@@ -345,17 +305,17 @@ namespace CityBuilder.Client.Presentation.Trips
             }
         }
 
-        /// <summary>Confirms the trip and returns the <see cref="CommandIntent"/> to send when <see cref="CanConfirm"/> is true and the courier doesn't rest (<see cref="NeedsReenergize"/>).</summary>
+        /// <summary>Confirms the trip and returns the <see cref="CommandIntent"/> to send when <see cref="CanConfirm"/> is true.</summary>
         public bool TryConfirm(out CommandIntent? intent)
         {
-            if (Phase != TripPhase.Confirming || !CanConfirm || NeedsReenergize || !SourceId.HasValue || !TargetId.HasValue)
+            if (Phase != TripPhase.Confirming || !CanConfirm || !SourceId.HasValue || !TargetId.HasValue)
             {
                 intent = null;
                 return false;
             }
 
             Phase = TripPhase.Sending;
-            intent = CommandIntent.StartTrip(SourceId.Value, TargetId.Value, Item.Value, Amount.ToString(), UseResident);
+            intent = CommandIntent.StartTrip(SourceId.Value, TargetId.Value, Item.Value, Amount.ToString(), useResident: true);
             Rebuild();
             Changed?.Invoke();
             return true;
@@ -397,7 +357,6 @@ namespace CityBuilder.Client.Presentation.Trips
             LoadLimit = 0;
             LoadCount = 0;
             CarrierText = string.Empty;
-            _courier = null;
             PromptText = string.Empty;
             DetailText = string.Empty;
             ItemButtonText = string.Empty;
@@ -463,7 +422,8 @@ namespace CityBuilder.Client.Presentation.Trips
             long stock = source!.GetStock(Item);
             CarryQuantity = Math.Min(ResolveAmount(Amount, stock), stock);
             _finder.Load(_city);
-            PickCarrier(source);
+            LoadLimit = _content.Rules.TripCarryLimit;
+            CarrierText = Loc.Get("trip.carrier_worker");
             LoadCount = CarryQuantity < 1 || LoadLimit < 1 ? 0 : IntegerMath.CeilDiv(CarryQuantity, LoadLimit);
             string itemName = ItemText.ItemName(_content, Item);
             string sourceName = BuildingNameOf(source);
@@ -504,34 +464,6 @@ namespace CityBuilder.Client.Presentation.Trips
             CanConfirm = HintText.Length == 0;
         }
 
-        /// <summary>
-        /// Who would carry the delivery, as <see cref="TripRules.StartTrip"/> decides: with a built courier station the courier
-        /// <see cref="CourierRules.PickFreeCourier"/> picks (its station level's carry limit per load), otherwise a worker (the content's trip
-        /// carry limit). Sets <see cref="LoadLimit"/>, <see cref="CarrierText"/> and the picked courier; the path finder is loaded.
-        /// </summary>
-        private void PickCarrier(Building source)
-        {
-            _courier = null;
-            if (UseResident || !CityQueries.HasBuiltCourierStation(_city!, _content))
-            {
-                LoadLimit = _content.Rules.TripCarryLimit;
-                CarrierText = Loc.Get("trip.carrier_worker");
-                return;
-            }
-
-            _courier = CourierRules.PickFreeCourier(_city!, _content, _finder, source);
-            if (_courier == null || !_city!.TryGetBuilding(_courier.StationId, out Building? station))
-            {
-                LoadLimit = 0;
-                CarrierText = string.Empty;
-                return;
-            }
-
-            LoadLimit = _content.TryGetBuilding(station!.TypeId, out BuildingDefinition? definition) ? definition!.GetLevel(station.Level).CarryLimit : 0;
-            CarrierText = Loc.Format("trip.carrier_courier", _courier.Slot.ToString(CultureInfo.InvariantCulture), BuildingNameOf(station))
-                + (_courier.State == CourierState.Resting ? Loc.Get("trip.resting_suffix") : string.Empty);
-        }
-
         /// <summary>The loads in words after a separator, such as <c> · 4 loads of 10</c> or <c> · 1 load</c>; empty with nothing to carry.</summary>
         private string LoadsText()
         {
@@ -561,13 +493,7 @@ namespace CityBuilder.Client.Presentation.Trips
                 return TargetDoesNotAcceptReason;
             }
 
-            bool couriers = !UseResident && CityQueries.HasBuiltCourierStation(_city!, _content);
-            if (couriers && _courier == null)
-            {
-                return NoFreeCourierReason;
-            }
-
-            if (!couriers && CityQueries.FreeWorkers(_city!, _content) < 1)
+            if (CityQueries.FreeWorkers(_city!, _content) < 1)
             {
                 return NoFreeWorkersReason;
             }
@@ -575,11 +501,6 @@ namespace CityBuilder.Client.Presentation.Trips
             if (CarryQuantity < 1)
             {
                 return NothingToCarryReason;
-            }
-
-            if (_courier != null && _city!.CountLines(_courier.StationId, _courier.Slot) + LoadCount > _content.Rules.MaxDeliveryLines)
-            {
-                return QueueFullReason;
             }
 
             return string.Empty;

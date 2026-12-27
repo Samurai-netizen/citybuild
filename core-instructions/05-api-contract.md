@@ -252,10 +252,9 @@ reward (M1-04).
 - `start-trip` (`{ requestId, sourceId, targetId, itemId, amount, useResident? }`, CR-0008-T1 part E): ids ≥ 1 and different, an item id of the
   content-id form, an amount as above, else `INVALID_ARGUMENT` before the lock. Then `BUILDING_NOT_FOUND`, `UNKNOWN_ITEM`,
   `INVALID_ARGUMENT` (the currency, an unknown preset), `AMOUNT_MODE_LOCKED`, `ITEM_NOT_ACCEPTED`, `NO_PATH` (no walk joins source and target, M1-03), then with
-  a built courier station `NO_FREE_COURIER` (every courier has a route; `NO_PATH` when only cut-off couriers are free), without one `INSUFFICIENT_WORKERS`, then `NOTHING_TO_CARRY`, `DELIVERY_QUEUE_FULL`. The
-  amount is counted at the send (amendment 1, `04` §18): with a built courier station the engine picks a free courier and the delivery
-  appears as its lines in `deliveryLines` (of at most its station level's `carryLimit`; nothing leaves the store yet); without one a free
-  worker takes the first load (at most `tripCarryLimit`) and shuttles, shown in `trips` until the last load is delivered. It writes no
+  `INSUFFICIENT_WORKERS` and `NOTHING_TO_CARRY`. A free resident takes the first load (up to `tripCarryLimit`) and shuttles, shown
+  in `trips` until the last load is delivered. The server accepts either value of `useResident` for existing clients and receipts. Saved courier
+  deliveries still appear in `deliveryLines`. Dispatch writes no
   ledger rows: the goods stay in the city; a delivery to a project is `SETTLEMENT_DELIVERED` in the settle of its arrival.
 - `set-route` (`{ requestId, stationId, slot, stops: [{ buildingId, actions: [{ kind, itemId, amount }] }] }`): ids
   and `slot` ≥ 1, 0 to 16 stops, 1 to 8 actions per stop, `kind` `take` or `put`, item ids of the content-id form, amounts as above, else
@@ -537,8 +536,7 @@ under `/api/v1/market/*` and `/api/v1/guilds/*` and use the same command pipelin
 
 ### Playtest changes (CR-0024)
 
-- `start-trip` accepts optional `useResident: true`, which explicitly reserves one free resident for a one-off delivery. Omitting it keeps
-  automatic selection and existing receipt payloads. An unavailable resident produces `INSUFFICIENT_WORKERS`.
+- CR-0024 added the optional `useResident` field. CR-0031 applies resident-only dispatch for either value and preserves existing receipt payloads.
 - Courier snapshots may include `walkFromId` for the origin of a walk and `returningCargo: true` for the leg that carries undelivered
   goods back. The wire `toStop` stays 1 for that leg for readers that only know the original pair of delivery stops.
 - `restart-city` requires `confirm: true`, works only for the authenticated active player's city, and returns a fresh snapshot after

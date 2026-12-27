@@ -503,8 +503,8 @@ content, seed 42); the Era I day at the fastest pace: `Era1OrdersTests`.
 
 ## CR-0024 one-off dispatch and restart
 
-A one-off dispatch can explicitly reserve a free resident even with a built courier station. With that choice it follows the worker
-trip rule. The default continues to use the station queue when the city has a station. The server verifies the free resident count.
+CR-0031 uses a free resident for every new one-off dispatch through the API. The server verifies the free resident count. Existing
+courier lines continue through the settlement and cancellation rules in §18. Couriers can be assigned automatic routes.
 
 A confirmed restart runs inside the existing city lock and resets the town to a starter state. The town's city and player ids,
 monotone state version, building and trip id sequences, command receipts and audit history are retained. The city clock and

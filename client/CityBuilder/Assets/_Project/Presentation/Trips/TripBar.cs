@@ -150,10 +150,6 @@ namespace CityBuilder.Client.Presentation.Trips
             UiKit.SetShown(e.Hint, model.HintText.Length > 0);
 
             bool interactive = model.Phase != TripPhase.Sending;
-            Button carrier = Root!.Q<Button>("trip-carrier");
-            UiKit.SetShown(carrier, model.ShowCarrierChoice);
-            carrier.SetEnabled(interactive);
-            carrier.text = Loc.Get(model.UseResident ? "trip.choose_station" : "trip.choose_resident");
             e.Item.text = model.ItemButtonText;
             e.Item.SetEnabled(interactive && model.AvailableItems.Count > 1);
             e.All.SetEnabled(interactive);
@@ -214,7 +210,6 @@ namespace CityBuilder.Client.Presentation.Trips
             }
 
             _elements = elements;
-            root.Q<Button>("trip-carrier").clicked += () => _model?.ToggleCarrier();
             elements.Item.clicked += PressItem;
             elements.All.clicked += () => PressPreset("all");
             elements.Half.clicked += () => PressPreset("half");

@@ -10,7 +10,7 @@ using static CityBuilder.IntegrationTests.Commands.HandBuiltCities;
 namespace CityBuilder.IntegrationTests.Commands;
 
 /// <summary>
-/// Courier deliveries end to end on PostgreSQL over HTTP (CR-0008 amendment 1): <c>start-trip</c> in a city with a staffed courier station
+/// Legacy courier delivery queues on PostgreSQL over HTTP. A seeded courier queue
 /// stores the courier's delivery lines and <c>cancel-delivery</c> deletes them, on the server's real content (a courier station level 1
 /// carries 10), endpoint, pipeline and repositories. The city is built by hand at clock 0: house 1 at (4,4), woodcutter 2 at (5,5) with 30
 /// logs, warehouse 3 at (5,7), courier station 4 at (7,7), staffed over HTTP. It checks the stored <c>city_delivery_lines</c> rows and
@@ -27,11 +27,11 @@ public sealed class CancelDeliveryDatabaseTests(PostgresServer server) : Postgre
     [Fact]
     public async Task Post_LinesStoredThenCancelled_AreRowsThatGo()
     {
-        (Guid player, Guid _) = await StoreCityAsync(
+        (Guid player, Guid city) = await StoreCityAsync(
             Factory, "deliverer", 1000, House(1), Woodcutter(2, BuildingPhase.Idle, workers: 0, logs: 30), Warehouse(3, logs: 0, planks: 0), CourierStation(4));
         Assert.Equal(HttpStatusCode.OK, (await PostAsync(player, "assign-workers", """{"buildingId":4,"workers":1}""")).Status);
 
-        Assert.Equal(HttpStatusCode.OK, (await PostAsync(player, "start-trip", """{"sourceId":2,"targetId":3,"itemId":"logs","amount":"all"}""")).Status);
+        await SeedLegacyDeliveriesAsync(Database, city, 2, 3, 10, 10, 10);
         Assert.Equal(["1 4/1 2->3 logs 10", "2 4/1 2->3 logs 10", "3 4/1 2->3 logs 10"], await LinesAsync());
         await using (CityBuilderDbContext db = Database.CreateContext())
         {

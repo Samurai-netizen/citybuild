@@ -101,10 +101,12 @@ public sealed class StartTripDatabaseTests(PostgresServer server) : PostgresTest
             Woodcutter(2, BuildingPhase.Idle, workers: 0, logs: 38), Warehouse(3, logs: 5, planks: 0), CourierStation(4));
         Assert.Equal(HttpStatusCode.OK, (await ApiClient.PostAsync(Factory, "/api/v1/commands/assign-workers", player,
             $$"""{"requestId":"{{Guid.CreateVersion7()}}","buildingId":4,"workers":1}""")).Status);
-        Assert.Equal(HttpStatusCode.OK, (await TripAsync(player, _requestId, 3, 2, "logs")).Status);
+        await SeedLegacyDeliveriesAsync(Database, city, 3, 2, 5);
+        Factory.Clock.Advance(TimeSpan.FromSeconds(1));
+        Assert.Equal(HttpStatusCode.OK, (await ApiClient.GetAsync(Factory, "/api/v1/city", player)).Status);
 
         CityState state = (await LoadAsync(Factory, player)).State;
-        Factory.Clock.Advance(TimeSpan.FromSeconds(state.Couriers[0].ArrivesAt!.Value));
+        Factory.Clock.Advance(TimeSpan.FromSeconds(state.Couriers[0].ArrivesAt!.Value - state.Clock));
         Assert.Equal(HttpStatusCode.OK, (await ApiClient.GetAsync(Factory, "/api/v1/city", player)).Status);
         state = (await LoadAsync(Factory, player)).State;
         Factory.Clock.Advance(TimeSpan.FromSeconds(state.Couriers[0].ArrivesAt!.Value - state.Clock));

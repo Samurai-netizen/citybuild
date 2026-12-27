@@ -153,9 +153,9 @@ open game is present) and sends intent; the server decides.
   button is off with its reason (`Requires: Scriptorium`) until a science building stands.
 - **Trip flow (T2 part A, built):** from the inspector (`Send trip`), pick the target on the map (a building or a project), the good and All,
   Half or Quarter (a percentage once researched); the path is drawn by the shared engine (`04` §17, `GroundTiles.ShowPath`); the button is off
-  with its reason (no free worker, nothing to carry, nothing needed there); it sends `start-trip`. A running trip shows on both ends with its
-  countdown (`TripsText`). Since T3 (amendment 1) the bar sends the whole amount as a delivery: it names the carrier (`Courier 1 of Courier
-  Station`, or a free resident, which can be chosen even with a station) and the loads (`2 loads of 10`), and gives the server's reason when it is off.
+  with its reason (no free resident, nothing to carry, nothing needed there). A resident shuttles the selected quantity in the shown loads.
+  The source shows the active leg and countdown. The destination shows total incoming units by source and item, including outstanding
+  resident loads, saved courier jobs and cargo committed to a courier's next route stop.
 - **Road mode (T2 part B, built):** from the build menu (`build-roads`) or by tapping a road tile, select empty tiles to place roads (`place-roads`) or existing road tiles to upgrade (`upgrade-roads`) or remove (`remove-roads`), with total coin cost, speed (`2.5s / tile` → `1.5s / tile`) and the disable reason in `RoadRules` order (`RoadFlowModel`, `RoadBar`, `RoadFlow`). The ground draws roads by level using `RoadArms` (`GroundTiles.ShowRoads`), and `PlacementFlowModel` marks road tiles occupied. Picked new roads show as the real level 1 road at 75 % transparency, over the grass (`GroundTiles.ShowRoadPreview`, CR-0008-T3).
 - **Courier station and route editor (T2 part C, built; T3):** the station's inspector lists its couriers (the worker stepper sets how many),
   each one's state, stamina, route summary and current cargo, its delivery lines with **Cancel** and **Cancel all** (T3), and an **Edit routes** button, off

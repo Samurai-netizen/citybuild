@@ -61,9 +61,8 @@ and outputs land when it ends.
 - Goods move only when someone carries them. **Walkers** (couriers and workers on a trip) step from tile centre to tile centre in four
   directions, so every turn is 90°: 5 s per tile on open ground, faster on roads. They go around other buildings and cross one, slowly,
   only when there is no way around. Among the ways they could take, they pick the fastest, so they use roads when roads save time.
-- **Trips:** from a building, the player sends goods to another building or a construction site, any amount. Before the first Courier
-  Station a free worker carries them, load after load, and is free again after the last; once a station stands, a free courier gets them as
-  a queue of loads the player can cancel (CR-0008 amendment 1).
+- **Trips:** a free resident shuttles goods to another building or construction site and is free again after the last load.
+  Assigned couriers handle automatic routes. Saved courier deliveries can still finish or be cancelled.
 - **Courier Station:** its workers are its couriers. Each courier follows its **route**, a loop of stops; at each stop it takes goods from
   the building or puts goods into it, an item and an amount per action. Era I offers All, Half and Quarter; any percentage comes with an
   Era I research, an exact number with an Era II research. Routes need a Scriptorium, and a courier has a route or a queue of loads,
