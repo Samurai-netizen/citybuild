@@ -98,15 +98,15 @@ namespace CityBuilder.Client.Tests.PlayMode
                 Assert.That(mask, Is.InstanceOf<RenderTexture>());
                 Assert.That(data.lightCookieSize.x, Is.GreaterThan(MapSize.x));
 
-                cycle.Tick(500d);
+                cycle.Tick(1200d);
                 Assert.That(sun.enabled, Is.False);
                 Assert.That(sun.cookie, Is.SameAs(Texture2D.whiteTexture));
                 Assert.That(moon.enabled, Is.True);
                 Assert.That(moon.cookie, Is.Null);
 
-                cycle.Tick(780d);
+                cycle.Tick(1560d);
                 Assert.That(sun.cookie, Is.SameAs(Texture2D.whiteTexture), "the low sun starts with a clear mask");
-                cycle.Tick(900d);
+                cycle.Tick(1800d);
                 Assert.That(sun.cookie, Is.SameAs(mask));
             }
             finally
