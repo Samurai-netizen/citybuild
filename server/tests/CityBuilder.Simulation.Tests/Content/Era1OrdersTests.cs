@@ -165,7 +165,97 @@ public sealed class Era1OrdersTests
         return limit;
     }
 
-    /// <summary>A caravan with a level-1 Trading Post asks 2 or 3 kinds (one in chapters 1–2), each amount at most the store's effective limit, which some reach.</summary>
+    /// <summary>Board orders and caravans retain ten free units per good at every tier, with upgrades and storage research.</summary>
+    [Theory]
+    [InlineData(1, 1, false)]
+    [InlineData(3, 1, false)]
+    [InlineData(4, 1, false)]
+    [InlineData(5, 1, false)]
+    [InlineData(5, 2, false)]
+    [InlineData(5, 3, false)]
+    [InlineData(5, 1, true)]
+    public void Cards_AtEveryTierAndEffectiveLimit_LeaveRoom(int chapter, int level, bool storageResearch)
+    {
+        CityState city = State.CityFixture.City(
+            buildings: [Idle(1, "trading_post", 2, 2, level: level)],
+            completedResearch: _content.Research.Where(node => storageResearch || node.Id.Value != "storehouses").Select(node => node.Id.Value).ToArray(),
+            chronicle: new ChronicleState(chapter, null, null, null, 0, 0, false),
+            orders: new OrderBoard(20_261_202, 0));
+        OrderTierDefinition tier = Orders.TierFor(chapter);
+        var boardGoods = new HashSet<ItemId>();
+        var caravanGoods = new HashSet<ItemId>();
+        bool mixedCaravan = false;
+        for (long number = 1; number <= 160; number++)
+        {
+            MerchantOrder order = OrderGenerator.BoardOrder(city, _content, number, 1000)!;
+            MerchantOrder caravan = OrderGenerator.Caravan(city, _content, number, 1000)!;
+            Assert.True(order.SameCardAs(OrderGenerator.BoardOrder(city, _content, number, 1000)!));
+            Assert.True(caravan.SameCardAs(OrderGenerator.Caravan(city, _content, number, 1000)!));
+            Assert.All(order.Goods, good => Assert.InRange(good.Quantity, 1, Limit(city, good.Item) - 10));
+            Assert.All(caravan.Goods, good => Assert.InRange(good.Quantity, 1, Limit(city, good.Item) - 10));
+            long orderValue = order.Goods.Sum(good => good.Quantity * Orders.PriceOf(good.Item));
+            Assert.InRange(order.Price, orderValue * tier.MarkupPermille.Min / 1000, orderValue * tier.MarkupPermille.Max / 1000);
+            Assert.Equal(caravan.Goods.Sum(good => good.Quantity * Orders.PriceOf(good.Item)) * 2, caravan.Price);
+            boardGoods.UnionWith(order.Goods.Select(good => good.Item));
+            caravanGoods.UnionWith(caravan.Goods.Select(good => good.Item));
+            mixedCaravan |= caravan.Goods.Select(good => Orders.Merchants.Single(merchant => merchant.Items.Contains(good.Item)).Id).Distinct().Count() > 1;
+        }
+
+        Assert.Equal(tier.Amounts.Select(amount => amount.Item.Value).Order(), boardGoods.Select(item => item.Value).Order());
+        Assert.Equal(boardGoods.Select(item => item.Value).Order(), caravanGoods.Select(item => item.Value).Order());
+        Assert.Equal(chapter >= 3, mixedCaravan);
+    }
+
+    /// <summary>Fixed caravans reach the reserved boundary, using the higher limit when the post is upgraded or researched.</summary>
+    [Theory]
+    [InlineData(1, false, 30)]
+    [InlineData(2, false, 70)]
+    [InlineData(1, true, 70)]
+    public void Caravan_UsesTheEffectiveLimitMinusTheReserve(int level, bool researched, long expected)
+    {
+        CityState city = State.CityFixture.City(
+            buildings: [Idle(1, "trading_post", 2, 2, level: level)],
+            completedResearch: researched ? ["trade_charter", "storehouses"] : ["trade_charter"],
+            orders: new OrderBoard(42, 0));
+
+        long largest = Enumerable.Range(1, 100)
+            .SelectMany(number => OrderGenerator.Caravan(city, _content, number, 1000)!.Goods)
+            .Max(good => good.Quantity);
+        Assert.Equal(expected, largest);
+    }
+
+    /// <summary>Mixed caravans get every limit from the highest-level finished post.</summary>
+    [Fact]
+    public void Caravan_MultiplePosts_UsesTheHighestFinishedLevelForAllGoods()
+    {
+        CityState city = State.CityFixture.City(
+            buildings: [Idle(1, "trading_post", 0, 0), Idle(2, "trading_post", 2, 2, level: 2), Constructing(3, "trading_post", 4, 4, 1000, 2000)],
+            orders: new OrderBoard(42, 0));
+        ItemQuantity[] goods = Enumerable.Range(1, 100)
+            .Select(number => OrderGenerator.Caravan(city, _content, number, 1000)!)
+            .Where(order => order.Goods.Count > 1)
+            .SelectMany(order => order.Goods).ToArray();
+
+        Assert.Equal(70, goods.Where(good => good.Item.Value == "logs").Max(good => good.Quantity));
+        Assert.Equal(70, goods.Where(good => good.Item.Value == "planks").Max(good => good.Quantity));
+    }
+
+    /// <summary>A post with exactly the reserve of every unlocked good cannot support a card.</summary>
+    [Fact]
+    public void Cards_OnlyTheReserveFits_ReturnNull()
+    {
+        var data = ContentFile.ReadServer("era1-content.json");
+        var storage = ContentFixture.Level(data, "trading_post", 1).Storage!;
+        storage["logs"] = 10;
+        storage["planks"] = 10;
+        GameContent content = ContentAssert.Valid(data);
+        CityState city = State.CityFixture.City(buildings: [Idle(1, "trading_post", 0, 0)]);
+
+        Assert.Null(OrderGenerator.BoardOrder(city, content, 1, 1000));
+        Assert.Null(OrderGenerator.Caravan(city, content, 1, 1000));
+    }
+
+    /// <summary>A caravan with a level-1 Trading Post asks 2 or 3 kinds (one in chapters 1–2), each amount leaving the reserve, and some reaching that boundary.</summary>
     [Theory]
     [InlineData(1, 1, 1)]
     [InlineData(5, 2, 3)]
@@ -178,12 +268,12 @@ public sealed class Era1OrdersTests
             MerchantOrder caravan = OrderGenerator.Caravan(city, _content, number, 1000)!;
             int kinds = caravan.Goods.Select(good => Orders.Merchants.Single(merchant => merchant.Items.Contains(good.Item)).Id).Distinct().Count();
             Assert.InRange(kinds, minMerchants, maxMerchants);
-            Assert.All(caravan.Goods, good => Assert.InRange(good.Quantity, 1, Limit(city, good.Item)));
+            Assert.All(caravan.Goods, good => Assert.InRange(good.Quantity, 1, Limit(city, good.Item) - 10));
             Assert.Equal(caravan.Goods.Sum(good => good.Quantity * Orders.PriceOf(good.Item)) * 2, caravan.Price);
         }
 
         Assert.Contains(
             Enumerable.Range(1, 30).Select(number => OrderGenerator.Caravan(city, _content, number, 1000)!).SelectMany(caravan => caravan.Goods),
-            good => good.Quantity == Limit(city, good.Item));
+            good => good.Quantity == Limit(city, good.Item) - 10);
     }
 }

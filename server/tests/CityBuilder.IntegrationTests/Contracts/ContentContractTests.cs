@@ -45,7 +45,7 @@ public sealed class ContentContractTests(ApiFactory factory) : IClassFixture<Api
         JsonNode orders = content["orders"]!;
         JsonShape.AssertObject(
             orders,
-            "building:string slots:int daySeconds:int dayStartSecond:int shapeBudget:int smallOrderSharePermille:int prices:object merchants:array mixer:string tiers:array caravan:object",
+            "building:string slots:int daySeconds:int dayStartSecond:int shapeBudget:int smallOrderSharePermille:int storageReserve:int prices:object merchants:array mixer:string tiers:array caravan:object",
             "$.orders");
         AssertEach(orders["merchants"], "id:string name:string items:array", "$.orders.merchants");
         AssertEach(
@@ -281,6 +281,7 @@ public sealed class ContentContractTests(ApiFactory factory) : IClassFixture<Api
         Assert.NotNull(rebuilt.Orders);
         Assert.Equal(Orders(server.Orders!), Orders(rebuilt.Orders));
         JsonNode orders = response.Json()["orders"]!;
+        Assert.Equal(10, (long)orders["storageReserve"]!);
         Assert.Equal(
             """{"id":"woodmonger","name":"Hob the Woodmonger","items":["logs","planks"]}""",
             orders["merchants"]![0]!.ToJsonString());

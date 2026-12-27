@@ -45,5 +45,8 @@ namespace CityBuilder.Simulation.Content.Data
 
         /// <summary>The target share in permille of board cards with all quantities in the lower third of their ranges.</summary>
         public int? SmallOrderSharePermille { get; set; }
+
+        /// <summary>Units of effective storage to reserve for each good on a new order or caravan.</summary>
+        public long? StorageReserve { get; set; }
     }
 }
