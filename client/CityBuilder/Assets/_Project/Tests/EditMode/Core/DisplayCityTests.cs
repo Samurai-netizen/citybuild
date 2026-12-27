@@ -109,6 +109,27 @@ namespace CityBuilder.Client.Tests.EditMode.Core
             Assert.That(display.TakeChronicleRefreshRequest(), Is.False);
         }
 
+        /// <summary>A merchant slot due in the foreground asks for a fresh board at its server-defined deadline.</summary>
+        [Test]
+        public void Prediction_MerchantSlotRefillAtDeadline_SuggestsOneRefresh()
+        {
+            var city = new CityState(0, 1, 1, 0, Array.Empty<Building>(), Array.Empty<ResearchId>(), null);
+            var board = new OrdersSnapshot(true, new[] { new OrderSlot(1200), new OrderSlot(1200) }, null, null, 0);
+            _store.Apply(new CitySnapshot(1, _content.ContentVersion, city, orders: board));
+            using var display = new DisplayCity(_store, _clock, _content);
+
+            _now += 1199;
+            display.Refresh();
+            Assert.That(display.TakeChronicleRefreshRequest(), Is.False);
+            _now += 1;
+            display.Refresh();
+            Assert.That(display.TakeChronicleRefreshRequest(), Is.True);
+            Assert.That(_store.Snapshot!.Orders!.Slots[0].Order, Is.Null);
+            _now += 1;
+            display.Refresh();
+            Assert.That(display.TakeChronicleRefreshRequest(), Is.False);
+        }
+
         /// <summary>
         /// A disposed display city no longer listens to the store (M0-58): the next snapshot, which may be of other content, neither replaces the
         /// city it showed nor raises <see cref="DisplayCity.Changed"/>, and refreshing does nothing.
