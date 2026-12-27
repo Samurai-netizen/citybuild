@@ -59,6 +59,7 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ### Fixed
 
+- Building shadows have more defined edges and a narrow soft transition on mobile and desktop (CR-0033-T1).
 - First Android smoke test (CR-0031-T1). Chronicle refreshes at goal completion, construction can be demolished, manual delivery uses residents and shows outstanding goods, paused Trading Posts can trade, merchant slots refill in 20 minutes, and town rendering, placement, localization and menu sizing are updated. The day/night cycle lasts 40 minutes.
 - CR-0029-T1 gives the top HUD one set of same-size icons and keeps hourly rates below resource amounts in smaller text. The Chronicle opener matches the Build button's size.
 - Phone smoke fixes (CR-0023-T1). Included the shader for cloud edges and selected tiles, stabilised first-run naming, tightened name checks and temporarily locked both landscape sides. The top bar reaches the screen edges, goods have larger icons and adaptive counts, text lines sit closer throughout the UI and the tutorial glove stays on desktop.
