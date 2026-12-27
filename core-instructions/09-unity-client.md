@@ -6,7 +6,7 @@
 > (M0-49 to M0-53); the connection states, logging, client version and mobile layout (M0-55, M0-57 to M0-59); the Era I art (CR-0005) and
 > the new UI look (CR-0007); the roads, trips, couriers, routes, deliveries and pause of the logistics rework (CR-0008); Russian-first
 > localization, the AR-M1-07 medieval UI skin with Cyrillic display font, and the Settings screen (M1-07); game feel with audio,
-> moments, pooled billboard FX, UI motion, haptics, ambient townsfolk/animals/birds, and water shimmer (M1-08), plus a 20-minute town lighting cycle (CR-0026-T1).
+> moments, pooled billboard FX, UI motion, haptics, ambient townsfolk/animals/birds, and water shimmer (M1-08), plus a 40-minute town lighting cycle (CR-0026-T1, CR-0031).
 > Which type does what: the client module docs (`docs/modules/CityBuilder.Client.*.md`). Still to come: Era I art completion
 > (M1-09) and the tutorial (M1-10). A task that builds a part updates this line.
 
@@ -216,7 +216,7 @@ decorations stand on the map as the AR-M1-06 models. All texts come from view-mo
 - **Moments and effects (`Presentation/Moments/`):** `MomentQueue` and `MomentDetector` queue one non-overlapping moment per finished event (collapsing welcome-back settlements with multiple completions into one summary) with an input-block cap from `MomentConfig`. Includes `MomentBannerView`, `FlyToHudView`, `CounterTicker` (enabled in `GameRoot` behind `HudView.AnimateCounters`), `ConstructionRiseMotion`, zero-alloc pooled `BillboardFxPool` over the 6 accepted `Fx/*.png` textures (no `com.unity.modules.particlesystem`), `UiMotionHooks` + `Common.uss` press/open transitions, and `HapticsController` behind the Settings haptics toggle.
 - **Life (`Presentation/Life/`):** `AmbientLifeView` spawns pooled townsfolk, animals (the 5 accepted `AR-M1-08` FBX models in `Models/common/` with `MotionRig` walk cycles, ≤ 600 tris each), and lightweight circling birds, strictly capped by `LifeConfig.MaxAmbientFigures` and `FrameBudgetGovernor` (30 fps hysteresis). `WaterAndBreezeLifeView` animates pooled river glints and periodic drifting leaves; `SmokePuffs` adds gentle breeze sway.
 
-- **Town lighting (CR-0026-T1):** `DayNightLightCycle` starts the view at midday, evaluates `DayNightLightModel` from Unity's elapsed real time, and applies 14 minutes of daylight and six minutes of night per 20-minute rotation. Warm sun and cool moon travel on opposing paths with gradual horizon fades and a three-color ambient fill. The above-horizon source holds URP's main shadow map. Both render profiles support per-pixel local lights and render main-light shadows out to 96 world units. The cycle lives in Presentation (`LifeArchitectureTests`).
+- **Town lighting (CR-0026-T1):** `DayNightLightCycle` starts the view at midday, evaluates `DayNightLightModel` from Unity's elapsed real time, and applies 28 minutes of daylight and 12 minutes of night per 40-minute rotation. Warm sun and cool moon travel on opposing paths with gradual horizon fades and a three-color ambient fill. The above-horizon source holds URP's main shadow map. Both render profiles support per-pixel local lights and render main-light shadows out to 96 world units. The cycle lives in Presentation (`LifeArchitectureTests`).
 
 - **Drifting cloud shadows (CR-0027-T1).** `DayNightLightCycle` updates a world-space mask for the sun across the full grid on the existing lighting tick. The directional cookie shades sunlit terrain and roofs. It fades with sun elevation and leaves moonlight, ambient fill, local lights and the border mist independent.
 

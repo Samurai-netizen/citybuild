@@ -72,7 +72,7 @@ namespace CityBuilder.Client.Presentation.Life
 
             _root = new GameObject("WaterLife");
             _root.transform.SetParent(parent, false);
-            _glintMaterial = PlaceholderArt.CreateMaterial(new Color(0.86f, 0.94f, 1.0f));
+            _glintMaterial = PlaceholderArt.CreateOverlay(new Color(0.86f, 0.94f, 1.0f));
 
             for (int i = 0; i < MaxGlints; i++)
             {
