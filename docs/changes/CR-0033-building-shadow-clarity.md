@@ -1,7 +1,7 @@
 <!-- Proposes tuning Era I town shadows so building silhouettes read clearly. -->
 # CR-0033 — Building shadow clarity
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Type:** Bug
 - **Requested by:** owner · **Date:** 2026-12-27
 - **Milestone / era:** M1 / Era I
@@ -39,8 +39,17 @@ New art, day–night timing changes, and changes to the drifting cloud effect.
 - Larger shadow maps or additional cascades can raise GPU cost. Measure on the Pixel 5 before settling on a mobile configuration.
 - Shorter shadow distances concentrate detail near the camera and can cut off shadows at far zoom. Lower bias can restore contact at the cost of visible surface artifacts.
 
-## Tasks (filled in after approval)
+## Tasks
+
+| ID | Title | Model | Status |
+|---|---|---|---|
+| CR-0033-T1 | Improve cast shadow definition | S | In progress |
+
+Read first: `09` → City view and Android budgets; `08` → Test-first loop; `14` → Unity client; `19` → UI / client feature.
+
+- **A.** Tune the mobile and desktop shadow profiles. Verify mobile shadow rendering and the existing cloud and local light checks.
+- **[MANUAL]** Compare normal town views at both zoom limits and record the Pixel 5 frame time using the release smoke checklist.
 
 ## Owner approval
 
-Pending.
+- Approved on 2026-12-27. Owner: “I approve CR-0033, proceed with the fix.”

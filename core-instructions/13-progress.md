@@ -5,7 +5,9 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IDLE
+- **State:** IN PROGRESS
+- **Current task:** CR-0033-T1 · `task/CR-0033-proposal` (PR #155) · `docs/build-log/2026/2026-12-27-03-CR-0033-T1.md`.
+- **Current part:** A, tune cast shadows. Next: verify the baseline and tune mobile and desktop URP profiles.
 - **Review pending:** CR-0032-T1, reserve Trading Post capacity for every order.
 - **Handset smoke pending:** CR-0031-T1 (merged in PR #153).
 - **Other review pending:** CR-0030-T1 steady reconnect panel (PR pending), plus handset cutout and reconnect checks from PR #151. CR-0029-T1 HUD phone layout (PR #148) and Pixel 5 checks for PR #142 and PR #146 remain pending.
