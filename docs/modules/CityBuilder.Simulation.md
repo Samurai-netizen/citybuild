@@ -196,8 +196,9 @@ table. Decisions: build log `docs/build-log/2026/2026-10-19-06-M0-16.md`, decisi
   `RefillAt`, `NextOrderNumber`, `Caravan`, `NextCaravanAt`, `CaravansArrived`); an order is a `MerchantOrder` (`Number`, `Merchant`, `Goods`,
   `Price`, `CreatedAt`, `Decoration`; `SameCardAs`).
 - **Generator:** `Rules.OrderGenerator.BoardOrder`, `.Caravan` and `.NextDayStart` (`04` §21): shapes of the tier share one order space,
-  two affine permutations of the number pick the shape and the card, so no card repeats within the space. Integer helpers:
-  `IntegerMath.ApplyPermille`, `.FloorMod`.
+  two affine permutations of the number pick the shape and the card. CR-0032 applies `OrdersDefinition.StorageReserve` to each good
+  in the highest-level finished post before pricing the final quantities. Capped quantities can make distinct draws display the same
+  card. Integer helpers: `IntegerMath.ApplyPermille`, `.FloorMod`.
 - **Settlement:** `OrderBoardSource`, the last event source of `Advance`: the board opens at the second the first order building is
   finished, slots refill at their second, a caravan arrives at each day start.
 
@@ -395,4 +396,4 @@ One-off couriers return excess cargo to its source, wait if full and walk home a
 
 `DeliveryDisplay` groups open resident trips, legacy courier lines and cargo due at the next route stop by destination, source and item. Unfinished construction can be demolished and manual merchant fulfilment accepts a paused Trading Post.
 
-Last updated: CR-0031-T1
+Last updated: CR-0032-T1

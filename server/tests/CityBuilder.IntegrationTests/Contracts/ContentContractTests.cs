@@ -45,7 +45,7 @@ public sealed class ContentContractTests(ApiFactory factory) : IClassFixture<Api
         JsonNode orders = content["orders"]!;
         JsonShape.AssertObject(
             orders,
-            "building:string slots:int daySeconds:int dayStartSecond:int shapeBudget:int smallOrderSharePermille:int prices:object merchants:array mixer:string tiers:array caravan:object",
+            "building:string slots:int daySeconds:int dayStartSecond:int shapeBudget:int smallOrderSharePermille:int storageReserve:int prices:object merchants:array mixer:string tiers:array caravan:object",
             "$.orders");
         AssertEach(orders["merchants"], "id:string name:string items:array", "$.orders.merchants");
         AssertEach(
@@ -281,6 +281,7 @@ public sealed class ContentContractTests(ApiFactory factory) : IClassFixture<Api
         Assert.NotNull(rebuilt.Orders);
         Assert.Equal(Orders(server.Orders!), Orders(rebuilt.Orders));
         JsonNode orders = response.Json()["orders"]!;
+        Assert.Equal(10, (long)orders["storageReserve"]!);
         Assert.Equal(
             """{"id":"woodmonger","name":"Hob the Woodmonger","items":["logs","planks"]}""",
             orders["merchants"]![0]!.ToJsonString());
@@ -294,7 +295,7 @@ public sealed class ContentContractTests(ApiFactory factory) : IClassFixture<Api
     /// <param name="orders">The orders.</param>
     /// <returns>Their text.</returns>
     private static string Orders(OrdersDefinition orders) =>
-        $"{orders.Building} {orders.Slots} {orders.DaySeconds} {orders.DayStartSecond} {orders.ShapeBudget} mixer {orders.Mixer}; prices " +
+        $"{orders.Building} {orders.Slots} {orders.DaySeconds} {orders.DayStartSecond} {orders.ShapeBudget} reserve {orders.StorageReserve} mixer {orders.Mixer}; prices " +
         string.Join(",", orders.Prices.Select(price => $"{price.Item}={price.Quantity}")) + "; merchants " +
         string.Join(",", orders.Merchants.Select(merchant => $"{merchant.Id} {merchant.Name} [{string.Join(" ", merchant.Items)}]")) + "; tiers " +
         string.Join(",", orders.Tiers.Select(tier =>

@@ -77,6 +77,11 @@ namespace CityBuilder.Simulation.Content
                 errors.Add(ContentErrorCode.InvalidValue, "orders.smallOrderSharePermille", $"The small order share is 0 to {IntegerMath.PermilleScale} ‰.");
             }
 
+            if (orders.StorageReserve < 0 || orders.StorageReserve > GameContentFactory.MaxQuantity)
+            {
+                errors.Add(ContentErrorCode.InvalidValue, "orders.storageReserve", $"The storage reserve is 0 to {GameContentFactory.MaxQuantity} units.");
+            }
+
             if (orders.ShapeBudget < 1 || orders.ShapeBudget > _maxShapeBudget)
             {
                 errors.Add(ContentErrorCode.InvalidValue, "orders.shapeBudget", $"The shape budget is 1 to {_maxShapeBudget}.");

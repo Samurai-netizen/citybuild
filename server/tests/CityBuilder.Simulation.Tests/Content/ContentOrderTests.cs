@@ -87,6 +87,7 @@ public sealed class ContentOrderTests
         ["orders.tiers[1].kinds"] = (ContentErrorCode.InvalidValue, data => Tier(data, 1).Kinds = Range(1, 3)),
         ["orders.tiers[1].amounts.boards"] = (ContentErrorCode.OrderMismatch, data => Tier(data, 1).Amounts!.Remove("boards")),
         ["orders.tiers[3].amounts.wood"] = (ContentErrorCode.InvalidValue, data => Tier(data, 3).Amounts!["wood"] = Range(0, 10)),
+        ["orders.storageReserve"] = (ContentErrorCode.InvalidValue, data => data.Orders!.StorageReserve = -1),
         ["orders.tiers[1].markupPermille"] = (ContentErrorCode.InvalidValue, data => Tier(data, 1).MarkupPermille = Range(900, 1200)),
         ["orders.tiers[3].refillSeconds"] = (ContentErrorCode.NotPositive, data => Tier(data, 3).RefillSeconds = 0),
         ["orders.caravan.markupPermille"] = (ContentErrorCode.InvalidValue, data => data.Orders!.Caravan!.MarkupPermille = 999),

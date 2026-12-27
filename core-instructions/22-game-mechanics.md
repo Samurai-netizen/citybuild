@@ -130,6 +130,9 @@ for the player market.
   order's number, so the server and every replay agree (`02` rule 6). Smaller quantities are more common on the board (CR-0028).
 - **The caravan:** once a day a caravan brings one bigger order with a better reward. It stays until the next one arrives; a skipped
   caravan costs nothing (`21` → Tone).
+- **Storage reserve (CR-0032):** each new board order or caravan leaves a small amount of effective storage free for every requested
+  good in one finished Trading Post. In Stockpile mode, planks for even the largest new order can accumulate before ordinary sales
+  resume. The quantities and prices on cards already issued stay fixed.
 
 ## Era-gated major mechanics (summary — details in `25`)
 | Era | Mechanic | One line |

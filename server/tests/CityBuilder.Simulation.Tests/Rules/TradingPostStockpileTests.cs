@@ -61,6 +61,43 @@ public sealed class TradingPostStockpileTests
         Assert.Equal(BuildingPhase.Producing, city.Buildings[0].Phase);
     }
 
+    /// <summary>A delivery covers the largest caravan's plank request without starting an ordinary sale.</summary>
+    [Fact]
+    public void FulfilCaravan_MaximumPlankOrder_CanBeStockpiledWithoutPausing()
+    {
+        CityState city = City(
+            buildings: [Idle(1, "trading_post", 0, 0, workers: 1, store: [("logs", 40), ("planks", 29)]), Idle(2, "sawmill", 5, 0)],
+            trips: [new Trip(1, 2, 1, _planks, 1, 990, 1001)]);
+        MerchantOrder caravan = Enumerable.Range(1, 100)
+            .Select(number => OrderGenerator.Caravan(city, _content, number, 1000)!)
+            .Where(order => order.Goods.Any(good => good.Item == _planks))
+            .MaxBy(order => order.Goods.Single(good => good.Item == _planks).Quantity)!;
+        CityState stocked = City(
+            buildings: city.Buildings.ToArray(),
+            trips: city.Trips.ToArray(),
+            orders: new OrderBoard(0, 0, true, [new OrderSlot(2000), new OrderSlot(2000), new OrderSlot(2000)], 1, caravan, 3000, caravan.Number));
+
+        Assert.True(CityRules.SetStockpile(stocked, _content, 1, true).IsOk);
+        Simulator.Advance(stocked, _content, 1);
+        Assert.Equal((30L, BuildingPhase.Idle), (stocked.Buildings[0].GetStock(_planks), stocked.Buildings[0].Phase));
+        Assert.True(MerchantRules.FulfilCaravan(stocked, _content, 1, caravan.Number).IsOk);
+        Assert.Equal((0L, caravan.Price), (stocked.Buildings[0].GetStock(_planks), stocked.Purse));
+    }
+
+    /// <summary>A card saved before the reserve keeps its full quantity and remains manually payable.</summary>
+    [Fact]
+    public void FulfilOrder_SavedAtTheOldMaximum_KeepsItsTerms()
+    {
+        var order = new MerchantOrder(1, new MerchantId("woodmonger"), [KeyValuePair.Create(new ItemId("logs"), 40L)], 106, 1000);
+        CityState city = City(
+            buildings: [Idle(1, "trading_post", 0, 0, store: [("logs", 40)])],
+            orders: new OrderBoard(0, 0, true, [new OrderSlot(order), new OrderSlot(2000), new OrderSlot(2000)], 2, null, 3000, 1));
+
+        Simulator.Advance(city, _content, 1);
+        Assert.True(MerchantRules.FulfilOrder(city, _content, 1, 0, order.Number).IsOk);
+        Assert.Equal((0L, 106L), (city.Buildings[0].GetStock(new ItemId("logs")), city.Purse));
+    }
+
     /// <summary>Finishing an upgrade preserves mode and uses the new effective limit of that Trading Post.</summary>
     [Fact]
     public void Advance_UpgradeFinishes_KeepsStockpileModeOnThatPost()

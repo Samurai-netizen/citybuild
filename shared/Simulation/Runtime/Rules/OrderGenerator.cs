@@ -83,9 +83,15 @@ namespace CityBuilder.Simulation.Rules
             }
 
             OrdersDefinition orders = content?.Orders ?? throw new ArgumentException("The content has no orders.", nameof(content));
+            Building? store = LargestFinishedStore(city, orders.Building);
+            if (store is null)
+            {
+                return null;
+            }
+
             OrderTierDefinition tier = orders.TierFor(city.Chronicle.OpenChapter);
             ValueRange markup = caravan ? new ValueRange(orders.Caravan.MarkupPermille, orders.Caravan.MarkupPermille) : tier.MarkupPermille;
-            List<Shape> shapes = Shapes(city, content!, orders, tier, caravan, markup, out List<long> lengths);
+            List<Shape> shapes = Shapes(city, content!, orders, store, tier, caravan, markup, out List<long> lengths);
             if (shapes.Count == 0)
             {
                 return null;
@@ -123,7 +129,7 @@ namespace CityBuilder.Simulation.Rules
                     amount = checked(amount * orders.Caravan.AmountFactor);
                 }
 
-                amount = Math.Min(amount, StoreCap(city, content!, orders, shape.Goods[index]));
+                amount = Math.Min(amount, OrderLimit(city, content!, store, shape.Goods[index], orders.StorageReserve));
                 amounts.Add(new KeyValuePair<ItemId, long>(shape.Goods[index], amount));
                 value = checked(value + (amount * orders.PriceOf(shape.Goods[index])));
             }
@@ -143,7 +149,7 @@ namespace CityBuilder.Simulation.Rules
         /// <paramref name="lengths"/> in the shapes' order.
         /// </summary>
         private static List<Shape> Shapes(
-            CityState city, GameContent content, OrdersDefinition orders, OrderTierDefinition tier, bool caravan, ValueRange markup, out List<long> lengths)
+            CityState city, GameContent content, OrdersDefinition orders, Building store, OrderTierDefinition tier, bool caravan, ValueRange markup, out List<long> lengths)
         {
             // The tier's merchants with something to ask: goods the city can make and the order building can store.
             var goods = new List<List<ItemId>>();
@@ -154,7 +160,7 @@ namespace CityBuilder.Simulation.Rules
                 var available = new List<ItemId>();
                 for (int item = 0; item < merchant!.Items.Count; item++)
                 {
-                    if (CanMake(city, content, merchant.Items[item]) && StoreCap(city, content, orders, merchant.Items[item]) > 0)
+                    if (CanMake(city, content, merchant.Items[item]) && OrderLimit(city, content, store, merchant.Items[item], orders.StorageReserve) > 0)
                     {
                         available.Add(merchant.Items[item]);
                     }
@@ -282,23 +288,29 @@ namespace CityBuilder.Simulation.Rules
             return false;
         }
 
-        /// <summary>The largest effective store limit for the good among the city's finished order buildings; 0 when none is finished.</summary>
-        private static long StoreCap(CityState city, GameContent content, OrdersDefinition orders, ItemId item)
+        /// <summary>
+        /// Selects one finished building for all limits. Valid content never shrinks a store at a higher level, and the same research
+        /// bonuses apply to every building of this type, so the highest-level store supports every good a smaller store can hold.
+        /// </summary>
+        private static Building? LargestFinishedStore(CityState city, BuildingTypeId type)
         {
-            long cap = 0;
+            Building? largest = null;
             IReadOnlyList<Building> buildings = city.Buildings;
             for (int index = 0; index < buildings.Count; index++)
             {
                 Building building = buildings[index];
-                if (building.TypeId == orders.Building && building.IsBuilt
-                    && CityQueries.TryGetEffectiveLimit(city, content, building, item, out long limit) && limit > cap)
+                if (building.TypeId == type && building.IsBuilt && (largest is null || building.Level > largest.Level))
                 {
-                    cap = limit;
+                    largest = building;
                 }
             }
 
-            return cap;
+            return largest;
         }
+
+        /// <summary>The quantity an order can ask for after reserving space for the given good.</summary>
+        private static long OrderLimit(CityState city, GameContent content, Building store, ItemId item, long reserve) =>
+            CityQueries.TryGetEffectiveLimit(city, content, store, item, out long limit) ? Math.Max(0, limit - reserve) : 0;
 
         /// <summary>The SplitMix64 finalizer: mixes the 64 bits of <paramref name="value"/> so that every input bit moves every output bit.</summary>
         private static ulong Mix(ulong value)

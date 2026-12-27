@@ -49,7 +49,8 @@ completed goals and the owned decorations. `CommandIntent.ClaimGoalReward(goalId
 
 ### Merchant orders (M1-05)
 `SnapshotOrdersDto`, `SnapshotOrderSlotDto`, `SnapshotOrderDto` (the city's optional `orders`); `ContentOrdersDto` with its merchants, tiers,
-caravan and ranges (the content's optional `orders`). `SnapshotMapper.ToOrders` refuses slots out of order or a slot with both or neither of
+caravan and ranges (the content's optional `orders`). `ContentMapper` passes the optional `storageReserve` through to the engine
+(CR-0032). `SnapshotMapper.ToOrders` refuses slots out of order or a slot with both or neither of
 an order and a refill second (`CLIENT_INVALID_RESPONSE`). `CommandIntent.FulfilOrder(buildingId, slot, orderNumber)`,
 `FulfilCaravan(buildingId, orderNumber)` (`slot` sent as `null`) and `DismissOrder(slot, orderNumber)` post to `/commands/fulfil-order` and
 `/commands/dismiss-order`. M1-05 recorded `content.json` (`era1-4`), the open board, the fulfil and dismiss answers and the four order errors
@@ -159,4 +160,4 @@ The stockpile intent sends only the Trading Post id, request id and selected mod
 
 The trip request retains the optional carrier preference for older clients and command receipts. The server now always requires a free resident for one-off dispatch.
 
-Last updated: CR-0031-T1
+Last updated: CR-0032-T1

@@ -251,6 +251,7 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `dayStartSecond` | `int64` | yes | no |
 | `shapeBudget` | `int64` | yes | no |
 | `smallOrderSharePermille` | `int32` | yes | no |
+| `storageReserve` | `int64` | yes | no |
 | `prices` | map of `int64` | yes | no |
 | `merchants` | [ContentMerchant](#contentmerchant)[] | yes | no |
 | `mixer` | `string` | yes | no |

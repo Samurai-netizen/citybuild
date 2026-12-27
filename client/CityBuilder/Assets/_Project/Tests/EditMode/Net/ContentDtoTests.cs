@@ -268,6 +268,17 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             Assert.That(caravan.Decorations, Is.EqualTo(new[] { "bench", "flower_bed", "hay_cart" }));
         }
 
+        /// <summary>The optional order reserve from the server reaches the engine's content data.</summary>
+        [Test]
+        public void TheOrders_StorageReserveIsMappedAndMayBeAbsent()
+        {
+            string legacy = Fixtures.Read("content.json");
+            string withReserve = legacy.Replace("\"shapeBudget\":", "\"storageReserve\":10,\"shapeBudget\":");
+
+            Assert.That(ContentMapper.ToData(_json.Deserialize<ContentResponseDto>(legacy)).Orders!.StorageReserve, Is.Null);
+            Assert.That(ContentMapper.ToData(_json.Deserialize<ContentResponseDto>(withReserve)).Orders!.StorageReserve, Is.EqualTo(10L));
+        }
+
         /// <summary>
         /// The town-name rules (M1-06): the lengths, the deny list and the default name; the two refund shares of the rules; and only the Town
         /// Hall can't be demolished. The M0 answer has no town-name rules, no refunds and no <c>demolishable</c> member.
