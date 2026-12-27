@@ -85,6 +85,9 @@ namespace CityBuilder.Client.Core
             return true;
         }
 
+        /// <summary>Consumes a pending request to check a Chronicle goal after a predicted completion.</summary>
+        public bool TakeChronicleRefreshRequest() => false;
+
         /// <summary>Stops listening to the store (M0-58): the content this city runs with is being replaced, and the next snapshot is another content's. Safe to call twice.</summary>
         public void Dispose()
         {
