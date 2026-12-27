@@ -695,7 +695,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             }
 
             _displayCity?.Refresh();
-            if (_monitor?.State == ConnectionState.Connected && _displayCity?.TakeChronicleRefreshRequest() == true)
+            if (_monitor?.State == ConnectionState.Connected && _displayCity?.TakeCityRefreshRequest() == true)
             {
                 _monitor.RequestPoll();
             }

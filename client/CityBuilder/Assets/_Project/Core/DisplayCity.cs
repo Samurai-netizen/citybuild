@@ -34,11 +34,11 @@ namespace CityBuilder.Client.Core
         /// <summary>Whether the engine refused the current snapshot; it is then shown as it is until the next one arrives.</summary>
         private bool _predictionFailed;
 
-        /// <summary>Whether the prediction suggests a goal completion since the latest authoritative snapshot.</summary>
-        private bool _chronicleRefreshPending;
+        /// <summary>Whether an event due since the authoritative snapshot calls for a city refresh.</summary>
+        private bool _cityRefreshPending;
 
         /// <summary>Whether a refresh was already requested for the latest snapshot.</summary>
-        private bool _chronicleRefreshRequested;
+        private bool _cityRefreshRequested;
 
         /// <summary>Creates a display city and computes it when the store already has a snapshot.</summary>
         /// <param name="store">The store whose snapshot it predicts from.</param>
@@ -91,16 +91,16 @@ namespace CityBuilder.Client.Core
             return true;
         }
 
-        /// <summary>Consumes a pending request to check a Chronicle goal after a predicted completion.</summary>
-        public bool TakeChronicleRefreshRequest()
+        /// <summary>Consumes a pending request to confirm a predicted goal or merchant refill.</summary>
+        public bool TakeCityRefreshRequest()
         {
-            if (_disposed || !_chronicleRefreshPending)
+            if (_disposed || !_cityRefreshPending)
             {
                 return false;
             }
 
-            _chronicleRefreshPending = false;
-            _chronicleRefreshRequested = true;
+            _cityRefreshPending = false;
+            _cityRefreshRequested = true;
             return true;
         }
 
@@ -121,8 +121,8 @@ namespace CityBuilder.Client.Core
         {
             CityState? shown = Current;
             _predictionFailed = false;
-            _chronicleRefreshPending = false;
-            _chronicleRefreshRequested = false;
+            _cityRefreshPending = false;
+            _cityRefreshRequested = false;
             Predict(_clock.ElapsedSeconds);
             if (shown != null)
             {
@@ -142,9 +142,10 @@ namespace CityBuilder.Client.Core
             try
             {
                 SettlementReport report = Simulator.Advance(city, _content, elapsed);
-                if (!_chronicleRefreshRequested && !_chronicleRefreshPending && snapshot.Chronicle != null)
+                if (!_cityRefreshRequested && !_cityRefreshPending)
                 {
-                    _chronicleRefreshPending = ReachedChronicleGoal(snapshot.Chronicle, city, report);
+                    _cityRefreshPending = ReachedMerchantRefill(snapshot, city.Clock)
+                        || (snapshot.Chronicle != null && ReachedChronicleGoal(snapshot.Chronicle, city, report));
                 }
             }
             catch (Exception exception) when (exception is InvalidOperationException || exception is ArgumentException || exception is OverflowException)
@@ -157,6 +158,25 @@ namespace CityBuilder.Client.Core
             Current = city;
             _computedElapsedSeconds = elapsed;
             Changed?.Invoke();
+        }
+
+        /// <summary>Checks whether the displayed clock crossed an authoritative board refill deadline.</summary>
+        private static bool ReachedMerchantRefill(CitySnapshot snapshot, long now)
+        {
+            if (snapshot.Orders == null)
+            {
+                return false;
+            }
+
+            foreach (OrderSlot slot in snapshot.Orders.Slots)
+            {
+                if (slot.RefillAt is long due && due > snapshot.Clock && due <= now)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Checks only goals that a predicted event could finish. The next server snapshot confirms their progress.</summary>

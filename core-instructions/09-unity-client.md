@@ -201,7 +201,7 @@ ready to confirm. The board shows the server's orders as sent; the client never 
 
 The Trading Post inspector places the **Sell immediately** and **Stockpile** choices beside its stock (CR-0028). It shows the
 server-confirmed mode, disables the choices while a change is pending, and explains that every ordinary sale in Stockpile mode
-needs full plank stock. The input stock is shown against the effective capacity. The order board offers manual fulfilment while the post is paused.
+needs full plank stock. The input stock is shown against the effective capacity. The order board offers manual fulfilment while the post is paused. When the display clock reaches a known refill deadline, the client requests the new board.
 
 ## Town management (M1-06)
 The inspector offers **Move** for finished buildings and **Demolish** for buildings and construction sites. Move closes the inspector
@@ -234,6 +234,8 @@ including a deliberately cleared field. Only a valid, changed name can be submit
 
 ## UX rules
 - **Primary phone reference (decision 060).** Start mobile UI layout and visual checks with a 20:9 phone in landscape (2400 × 1080 reference). Verify both landscape rotations and retain the existing 19.5:9 and portrait checks where applicable.
+- **Equal bounds across languages (CR-0031).** Main sheets take the space available inside the safe area. The town decision and return
+  dialogs use a shared height and scroll their content. Longer labels wrap inside the same card.
 - **One menu at a time (owner directive OD-16, `15`).** The screens the player opens and closes (the build menu's sheet, the building inspector, the research screen, the Chronicle, the order board, the welcome-back report, and every later one) are one `MenuGroup`: when one opens, the others close. A menu joins the group in `GameRoot` with the action that closes it, and tells the group when it goes from closed to open (an `Opened` event). Its close action must be safe when the menu is already closed, and must not drop state that belongs to another flow (the inspector closes by dropping the tile only while it is shown, because the placement flow owns the tile while it runs). The placement bar and the toasts are not menus: they belong to a flow or to a result.
 - No optimistic economy: never subtract resources, change worker counts or spawn a finished building
   before the server confirms. A "pending" ghost or a pending stepper value is fine.

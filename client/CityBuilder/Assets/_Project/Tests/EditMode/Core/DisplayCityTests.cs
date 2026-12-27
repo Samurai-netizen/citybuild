@@ -99,14 +99,14 @@ namespace CityBuilder.Client.Tests.EditMode.Core
 
             _now += 29;
             display.Refresh();
-            Assert.That(display.TakeChronicleRefreshRequest(), Is.False);
+            Assert.That(display.TakeCityRefreshRequest(), Is.False);
             _now += 1;
             display.Refresh();
-            Assert.That(display.TakeChronicleRefreshRequest(), Is.True);
+            Assert.That(display.TakeCityRefreshRequest(), Is.True);
             Assert.That(_store.Snapshot!.Chronicle!.Find(goal)!.IsCompleted, Is.False);
             _now += 1;
             display.Refresh();
-            Assert.That(display.TakeChronicleRefreshRequest(), Is.False);
+            Assert.That(display.TakeCityRefreshRequest(), Is.False);
         }
 
         /// <summary>A merchant slot due in the foreground asks for a fresh board at its server-defined deadline.</summary>
@@ -120,14 +120,14 @@ namespace CityBuilder.Client.Tests.EditMode.Core
 
             _now += 1199;
             display.Refresh();
-            Assert.That(display.TakeChronicleRefreshRequest(), Is.False);
+            Assert.That(display.TakeCityRefreshRequest(), Is.False);
             _now += 1;
             display.Refresh();
-            Assert.That(display.TakeChronicleRefreshRequest(), Is.True);
+            Assert.That(display.TakeCityRefreshRequest(), Is.True);
             Assert.That(_store.Snapshot!.Orders!.Slots[0].Order, Is.Null);
             _now += 1;
             display.Refresh();
-            Assert.That(display.TakeChronicleRefreshRequest(), Is.False);
+            Assert.That(display.TakeCityRefreshRequest(), Is.False);
         }
 
         /// <summary>
