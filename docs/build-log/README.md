@@ -11,7 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
-- [BL-20261227-01 · CR-0031-T1 · Android smoke test follow-up](2026/2026-12-27-01-CR-0031-T1.md) — In progress
+- [BL-20261227-01 · CR-0031-T1 · Android smoke test follow-up](2026/2026-12-27-01-CR-0031-T1.md) — Done
 - [BL-20261223-09 · CR-0030-T1-stable-reconnect · Keep the reconnect panel steady](2026/2026-12-23-09-CR-0030-T1-stable-reconnect.md) — Done
 - [BL-20261223-08 · CR-0030-T1-follow-up · Align loading controls to the upper left](2026/2026-12-23-08-CR-0030-T1-follow-up.md) — Done
 - [BL-20261223-07 · CR-0030-T1 · Shared loading and reconnect screen](2026/2026-12-23-07-CR-0030-T1.md) — Done
