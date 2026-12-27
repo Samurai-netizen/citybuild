@@ -88,15 +88,16 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Inspector
             Assert.That(confirmation.Intent, Is.Null);
         }
 
-        /// <summary>A building under construction is busy; the server would refuse it with <c>BUILDING_BUSY</c>.</summary>
+        /// <summary>An unfinished cottage offers demolition with the same coin refund as a finished cottage.</summary>
         [Test]
-        public void Create_ABuildingUnderConstruction_IsRefused()
+        public void Create_ABuildingUnderConstruction_OffersDemolition()
         {
             var site = new Building(1, new BuildingTypeId("house"), 0, 0, 1, 0, BuildingPhase.Constructing, 0, 100, 0, 0, 0, 0);
 
             DemolishConfirmation confirmation = DemolishConfirmation.Create(_content, City(new[] { site }), 1);
 
-            Assert.That((confirmation.CanDemolish, confirmation.RefusalText), Is.EqualTo((false, Sentence(ApiErrorCodes.BuildingBusy))));
+            Assert.That(confirmation.Intent, Is.EqualTo(CommandIntent.DemolishBuilding(1, false)));
+            Assert.That(confirmation.RefundText, Is.EqualTo("You get 25 Coins back"));
         }
 
         /// <summary>The scriptorium can't go while a research runs in it.</summary>

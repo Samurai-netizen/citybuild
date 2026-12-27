@@ -86,15 +86,13 @@ public sealed class DemolishBuildingTests
     }
 
     /// <summary>
-    /// The refusals, in the order of <c>04</c> section 8: unknown; under construction, queued, upgrading, or with an upgrade waiting or queued;
+    /// The refusals, in the order of <c>04</c> section 8: unknown; upgrading, or with an upgrade waiting or queued;
     /// a type that can't be demolished; a house whose workers can't leave; the science building while a research runs.
     /// </summary>
     [Fact]
     public void Demolish_Refusals()
     {
         RulesAssert.Rejected(MutationErrorCode.BuildingNotFound, City(buildings: [Idle(1, "depot", 0, 0)]), city => Demolish(city, 9));
-        RulesAssert.Rejected(MutationErrorCode.BuildingBusy, City(buildings: [Constructing(1, "depot", 0, 0, 990, 2000)]), city => Demolish(city, 1));
-        RulesAssert.Rejected(MutationErrorCode.BuildingBusy, City(buildings: [Queued(1, "depot", 0, 0, 1)]), city => Demolish(city, 1));
         RulesAssert.Rejected(MutationErrorCode.BuildingBusy, City(buildings: [Upgrading(1, "depot", 0, 0, 1, 0, 990, 2000)]), city => Demolish(city, 1));
         RulesAssert.Rejected(
             MutationErrorCode.BuildingBusy,
@@ -122,6 +120,23 @@ public sealed class DemolishBuildingTests
             MutationErrorCode.NotDemolishable,
             City(buildings: [Idle(1, "depot", 0, 0)]),
             city => CityRules.DemolishBuilding(city, fixedDepot, 1, true));
+    }
+
+    /// <summary>Removing an unfinished hut releases its plot without requiring the residents it has yet to provide.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Demolish_UnfinishedHut_RefundsAndFreesItsPlot(bool queued)
+    {
+        Building site = queued ? Queued(1, "hut", 0, 4, 1) : Constructing(1, "hut", 0, 4, 990, 2000);
+        CityState city = City(buildings: [site], nextQueuedOrder: 2);
+        Assert.Equal(0, CityQueries.FreeWorkers(city, TestContent));
+
+        RulesAssert.Ok(Demolish(city, 1));
+
+        Assert.Empty(city.Buildings);
+        Assert.Equal(0, CityQueries.BuildersBusy(city));
+        Assert.Equal(0, CityQueries.FreeWorkers(city, TestContent));
     }
 
     /// <summary>A house whose workers can leave (enough free workers) is demolished.</summary>
