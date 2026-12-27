@@ -156,6 +156,8 @@ open game is present) and sends intent; the server decides.
   with its reason (no free resident, nothing to carry, nothing needed there). A resident shuttles the selected quantity in the shown loads.
   The source shows the active leg and countdown. The destination shows total incoming units by source and item, including outstanding
   resident loads, saved courier jobs and cargo committed to a courier's next route stop.
+- **Placement marks (CR-0031):** corner strokes mark free tiles and crosses mark blocked or occupied tiles. The original ground materials
+  remain visible. Closed terrain and the fog fringe hide placement strokes. Tapping a blocked tile keeps the localized refusal in the bar.
 - **Road mode (T2 part B, built):** from the build menu (`build-roads`) or by tapping a road tile, select empty tiles to place roads (`place-roads`) or existing road tiles to upgrade (`upgrade-roads`) or remove (`remove-roads`), with total coin cost, speed (`2.5s / tile` → `1.5s / tile`) and the disable reason in `RoadRules` order (`RoadFlowModel`, `RoadBar`, `RoadFlow`). The ground draws roads by level using `RoadArms` (`GroundTiles.ShowRoads`), and `PlacementFlowModel` marks road tiles occupied. Picked new roads show as the real level 1 road at 75 % transparency, over the grass (`GroundTiles.ShowRoadPreview`, CR-0008-T3).
 - **Courier station and route editor (T2 part C, built; T3):** the station's inspector lists its couriers (the worker stepper sets how many),
   each one's state, stamina, route summary and current cargo, its delivery lines with **Cancel** and **Cancel all** (T3), and an **Edit routes** button, off
