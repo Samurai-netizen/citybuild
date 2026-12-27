@@ -5,7 +5,10 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IDLE
+- **State:** IN PROGRESS
+- **Current:** CR-0031-T1 · `task/CR-0031-proposal` · PR #153 · `docs/build-log/2026/2026-12-27-01-CR-0031-T1.md`.
+- **Parts:** A city updates, construction, deliveries and trading. B Android rendering, placement, localization and lighting.
+- **Next step for CR-0031-T1:** Part A, write queued and active demolition regressions.
 - **Review pending:** CR-0030-T1 steady reconnect panel (PR pending), plus handset cutout and reconnect checks from PR #151. CR-0029-T1 HUD phone layout (PR #148) and Pixel 5 checks for PR #142 and PR #146 remain pending.
 - **Last completed:** CR-0030-T1 — steady reconnect panel · `docs/build-log/2026/2026-12-23-09-CR-0030-T1-stable-reconnect.md`.
 - **Previous task:** CR-0029-T1 — HUD and Chronicle layout (PR #148).

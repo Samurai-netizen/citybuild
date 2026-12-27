@@ -1,6 +1,6 @@
 # CR-0031 — First Android smoke test follow-up
 
-- **Status:** Proposed
+- **Status:** In progress
 - **Type:** Bug / Design change
 - **Requested by:** owner · **Date:** 2026-12-27
 - **Milestone / era:** M1 / Era I
@@ -53,8 +53,17 @@ New art assets, quarry rebalance, automatic fulfilment of merchant orders, playe
 - The smoke APK and deployed content version were not provided. The `40/40` card and magenta rendering need device or deployment reproduction before assigning a cause.
 - Approve updates to the affected sections of the protected game-mechanics document `core-instructions/22-game-mechanics.md` along with the behaviour changes, so the recorded mechanics describe the shipped rules.
 
-## Tasks (filled in after approval)
+## Tasks
+
+| ID | Title | Model | Status |
+|---|---|---|---|
+| CR-0031-T1 | Android smoke test follow-up | O | In progress |
+
+Read first: `04` §4 and §18–21; `05` → Commands and Snapshot; `09` → Logistics, Chronicle, Order board, Town management, Game feel and Device testing; `08` → Test-first loop; `19` → content, engine and client recipes.
+
+- **A.** City updates, construction, deliveries and trading above.
+- **B.** Android rendering, placement, localization and lighting above.
 
 ## Owner approval
 
-- Pending.
+- Approved on 2026-12-27. Owner: “I approve the plan, proceed with the fixes.”
