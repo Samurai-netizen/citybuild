@@ -1,6 +1,6 @@
 # CR-0032 — Reserve Trading Post capacity for every order
 
-- **Status:** Proposed
+- **Status:** In progress
 - **Type:** Design change
 - **Requested by:** owner · **Date:** 2026-12-27
 - **Milestone / era:** M1 / Era I
@@ -42,8 +42,16 @@ The generator can ask for a quantity equal to the Trading Post's effective stora
 - With several Trading Posts, applying each item's cap from a different post could produce an order that no single post can hold. Check all requested quantities against the same eligible post.
 - Tight storage may reduce the variety of distinct offers. Cover the existing documented storage-cap exception in the replay checks.
 
-## Tasks (filled in after approval)
+## Tasks
+
+| ID | Title | Model | Status |
+|---|---|---|---|
+| CR-0032-T1 | Reserve Trading Post capacity for every order | O | In progress |
+
+Read first: `04` §21, `29` → Merchant orders and the caravan, `08` → Test-first loop, and `19` → New engine rule or effect type.
+
+- **A. Orders and content:** test the reserve for board orders and caravans, single-post eligibility, pricing, deterministic replay, content round trip and fulfilment with active workers. Preserve saved orders.
 
 ## Owner approval
 
-- Pending.
+- Approved 2026-12-27: “Одобряю CR-0032, приступай к реализации.” The owner asked to start after PR #153 merged.
