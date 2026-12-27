@@ -44,10 +44,21 @@ public sealed class Era1OrdersTests
             ["woodmonger", "stone_dealer", "miller_buyer", "baker_buyer", "quartermaster", "river_trader"],
             Orders.Merchants.Select(merchant => merchant.Id.Value));
         Assert.Equal([1, 3, 4, 5], Orders.Tiers.Select(tier => tier.FromChapter));
-        Assert.Equal([600L, 1800L, 2400L, 2400L], Orders.Tiers.Select(tier => tier.RefillSeconds));
+        Assert.Equal([1200L, 1200L, 1200L, 1200L], Orders.Tiers.Select(tier => tier.RefillSeconds));
         Assert.Equal([2L, 5L, 3L, 9L, 2L, 5L, 8L], _goods.Select(id => Orders.PriceOf(new ItemId(id))));
         Assert.Equal(("river_trader", 3L, 2000, 3), (Orders.Caravan.Merchant.Value, Orders.Caravan.AmountFactor, Orders.Caravan.MarkupPermille, Orders.Caravan.DecorationEvery));
         Assert.Equal(["bench", "flower_bed", "hay_cart"], Orders.Caravan.Decorations.Select(decoration => decoration.Value));
+    }
+
+    /// <summary>A new wood order asks for at most 30 logs in every chapter.</summary>
+    [Fact]
+    public void Load_Era1OrderTiers_CapLogsBelowTheSmallStoreLimit()
+    {
+        foreach (OrderTierDefinition tier in Orders.Tiers)
+        {
+            Assert.True(tier.TryGetAmount(new ItemId("logs"), out ValueRange logs));
+            Assert.Equal(30, logs.Max);
+        }
     }
 
     /// <summary>

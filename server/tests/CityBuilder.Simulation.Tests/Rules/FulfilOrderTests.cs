@@ -132,10 +132,16 @@ public sealed class FulfilOrderTests
             OrderCity(store: [("wood", wood), ("boards", boards)]),
             city => MerchantRules.FulfilOrder(city, OrderContent, _depot, 2, 3));
 
-    /// <summary>A paused Trading Post trades nothing.</summary>
+    /// <summary>Pausing ordinary production leaves funded orders available for manual fulfilment.</summary>
     [Fact]
-    public void FulfilOrder_TradingPostPaused_RefusedOrderBuildingPaused() =>
-        RulesAssert.Rejected(MutationErrorCode.OrderBuildingPaused, OrderCity(paused: true), city => MerchantRules.FulfilOrder(city, OrderContent, _depot, 0, 1));
+    public void FulfilOrder_TradingPostPaused_TakesStockAndPays()
+    {
+        CityState city = OrderCity(paused: true);
+
+        RulesAssert.Moved(MerchantRules.FulfilOrder(city, OrderContent, _depot, 2, 3), spent: "boards=5 wood=10", refunded: "gold=60");
+        Assert.True(city.Buildings.Single().Paused);
+        Assert.Equal(65, city.Purse);
+    }
 
     /// <summary>
     /// The building must be a finished order building of the city: an unknown id, another type (the workshop, 2), a depot under construction
@@ -198,10 +204,16 @@ public sealed class FulfilOrderTests
         RulesAssert.Rejected(
             MutationErrorCode.OrderGoodsShort, OrderCity(store: [("wood", 59), ("boards", 50)]), city => MerchantRules.FulfilCaravan(city, OrderContent, _depot, 2));
 
-    /// <summary>A paused Trading Post doesn't serve the caravan either.</summary>
+    /// <summary>Pausing ordinary production leaves the caravan available for manual fulfilment.</summary>
     [Fact]
-    public void FulfilCaravan_TradingPostPaused_RefusedOrderBuildingPaused() =>
-        RulesAssert.Rejected(MutationErrorCode.OrderBuildingPaused, OrderCity(paused: true), city => MerchantRules.FulfilCaravan(city, OrderContent, _depot, 2));
+    public void FulfilCaravan_TradingPostPaused_TakesStockAndPays()
+    {
+        CityState city = OrderCity(paused: true);
+
+        RulesAssert.Moved(MerchantRules.FulfilCaravan(city, OrderContent, _depot, 2), spent: "boards=30 wood=60", refunded: "gold=540");
+        Assert.True(city.Buildings.Single().Paused);
+        Assert.Equal(545, city.Purse);
+    }
 
     /// <summary>A dismissed order frees its slot for the refill wait; nothing is paid or counted, no goods move.</summary>
     [Fact]
