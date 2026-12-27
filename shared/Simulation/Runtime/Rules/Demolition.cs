@@ -35,7 +35,7 @@ namespace CityBuilder.Simulation.Rules
     }
 
     /// <summary>
-    /// The demolition of a finished building (M1-06): its preview and its effect on the city. The checks are <see cref="CityRules.DemolishBuilding"/>'s.
+    /// The demolition of a building or construction site: its preview and its effect on the city. The checks are <see cref="CityRules.DemolishBuilding"/>'s.
     /// </summary>
     public static class Demolition
     {

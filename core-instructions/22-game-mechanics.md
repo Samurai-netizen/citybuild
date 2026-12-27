@@ -112,9 +112,9 @@ delivered goods do not (G39). Full rules: `25`.
   it passes a length and word check.
 - **Move:** a finished building moves to another free tile it may stand on, at once and for free, with its store, workers and level. Not
   while it is a construction site or upgrading. Routes keep the building as a stop; walkers find the new way.
-- **Demolish:** a finished building is removed after a confirmation that lists what is lost: half the coins paid for it come back, its
-  store's goods are lost, its workers become free. A Cottage only if its workers can leave (enough free workers); the science building not
-  while a research runs; the Town Hall never.
+- **Demolish:** a building or queued construction is removed after a confirmation that lists what is lost: half the coins paid for it come back, its
+  store's goods are lost, and its workers, tile and builder slot are released. A finished Cottage can be removed if its residents can leave.
+  A finished science building can be removed when its research slot is empty. The Town Hall is protected.
 - **Decorations** take a tile like a building, produce nothing and are walked around. They come as Chronicle rewards or for coins (a sink,
   `24`); they can be moved and put away for free.
 

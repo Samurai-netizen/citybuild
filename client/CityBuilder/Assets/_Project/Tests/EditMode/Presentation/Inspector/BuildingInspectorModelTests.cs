@@ -140,8 +140,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Inspector
         }
 
         /// <summary>
-        /// Move and Demolish (M1-06): a finished building can be moved; one under construction can't (the server would call it busy), but
-        /// Demolish stays on, and its confirmation says why it is refused.
+        /// A finished building can be moved. Demolition is available during construction.
         /// </summary>
         [Test]
         public void MoveAndDemolish_FollowWhetherTheBuildingIsFinished()

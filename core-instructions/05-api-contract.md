@@ -218,7 +218,7 @@ reward (M1-04).
     `RESEARCH_IN_PROGRESS` (the science building while a research runs), `COURIER_BUSY`, `GOODS_INSIDE` (goods would be lost and
     `confirmLoss` is false). The content's `rules.demolishRefundPermille` of the coins paid for it and its upgrades comes back
     (`REFUND_DEMOLISH`), a running cycle's inputs too, then every good lost with it is a `DEMOLISH_GOODS_LOST` row (negative). Its workers are
-    free, trips to it end with their loads put back, route stops at it go (`04` §18, §19).
+    free. A new construction can be demolished while queued or in progress, releasing the tile and its builder or queue slot. Trips to it end with their loads put back, route stops at it go (`04` §18, §19).
   - `place-decoration` (`{ requestId, decorationId, x, y }`): an id that can't be a content id, a negative tile or one past the map are
     `INVALID_ARGUMENT` before the lock. Then `UNKNOWN_DECORATION`, `DECORATION_NOT_OWNED` (every one the city owns is placed),
     `OUT_OF_BOUNDS`, `TERRAIN_BLOCKED`, `LAND_CLOSED`, `TILE_OCCUPIED`. It leaves `decorations` and shows in `placedDecorations`; it gives

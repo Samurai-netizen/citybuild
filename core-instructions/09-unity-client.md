@@ -202,7 +202,7 @@ server-confirmed mode, disables the choices while a change is pending, and expla
 needs full plank stock. The input stock is shown against the effective capacity. The order board still offers manual fulfilment.
 
 ## Town management (M1-06)
-A finished building's inspector has **Move** and **Demolish** (off while it is busy or the city is out of reach). Move closes the inspector
+The inspector offers **Move** for finished buildings and **Demolish** for buildings and construction sites. Move closes the inspector
 and starts the placement bar in move mode: the allowed tiles from the engine's rules, the cost line **Free**, **Move here**. Demolish opens
 the town dialog with the refund (content `demolishRefundPermille`) and the goods that would be lost, or why it can't go (the Town Hall is
 `demolishable: false`). The build sheet's **Decorations** swaps the cards for one card per decoration the town has (to place against
