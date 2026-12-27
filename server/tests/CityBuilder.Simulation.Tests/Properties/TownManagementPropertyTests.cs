@@ -10,8 +10,11 @@ namespace CityBuilder.Simulation.Tests.Properties;
 /// <param name="output">Receives how many moves, demolitions and cancellations the seeds applied.</param>
 public sealed class TownManagementPropertyTests(ITestOutputHelper output)
 {
-    /// <summary>The seeds per content.</summary>
-    private const int _seeds = 120;
+    /// <summary>The minimum seeds per content before checking whether the sample has enough research cancellations.</summary>
+    private const int _minSeeds = 120;
+
+    /// <summary>The minimum successful cancellations each content sample must exercise.</summary>
+    private const int _minCancellations = 3;
 
     /// <summary>Every invariant holds on every step of every seed's history, and the seeds really move, demolish and cancel.</summary>
     /// <param name="contentName">The content the seeds run with.</param>
@@ -24,7 +27,7 @@ public sealed class TownManagementPropertyTests(ITestOutputHelper output)
         int moves = 0;
         int demolitions = 0;
         int cancels = 0;
-        for (int seed = 0; seed < _seeds; seed++)
+        for (int seed = 0; seed < PropertyContent.Seeds && (seed < _minSeeds || cancels < _minCancellations); seed++)
         {
             CityHistory history = CityGenerator.Generate(content, seed, townManagement: true);
             moves += history.Operations.Count(operation => operation is CityOperation.MoveBuilding);
@@ -52,6 +55,6 @@ public sealed class TownManagementPropertyTests(ITestOutputHelper output)
 
         output.WriteLine($"{contentName}: moves {moves}, demolitions {demolitions}, cancelled research {cancels}");
         Assert.True(failures.Count == 0, failures.FirstOrDefault());
-        Assert.True(moves >= 50 && demolitions >= 50 && cancels >= 3, $"moves {moves}, demolitions {demolitions}, cancels {cancels}");
+        Assert.True(moves >= 50 && demolitions >= 50 && cancels >= _minCancellations, $"moves {moves}, demolitions {demolitions}, cancels {cancels}");
     }
 }
