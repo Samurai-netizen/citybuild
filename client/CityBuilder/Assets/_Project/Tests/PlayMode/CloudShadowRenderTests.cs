@@ -16,7 +16,7 @@ using Object = UnityEngine.Object;
 
 namespace CityBuilder.Client.Tests.PlayMode
 {
-    /// <summary>Verifies the town's live directional cloud shadows using the Android render profile (CR-0027).</summary>
+    /// <summary>Verifies cloud shade and building shadows using the Android render profile.</summary>
     public sealed class CloudShadowRenderTests
     {
         /// <summary>The expanded town's width and depth in world units.</summary>
@@ -119,6 +119,80 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(data.lightCookieOffset, Is.EqualTo(originalOffset));
             yield return null;
             Assert.That(mask == null, Is.True, "the render texture was destroyed");
+        }
+
+        /// <summary>A building's mobile shadow reaches its footprint and leaves nearby terrain recognizably lit.</summary>
+        [UnityTest]
+        public IEnumerator MobileProfile_BuildingShadowKeepsContactAndADefinedEdge()
+        {
+            var material = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = Color.gray };
+            CreateSurface(PrimitiveType.Plane, Vector3.zero, new Vector3(4f, 1f, 4f), material);
+            CreateSurface(PrimitiveType.Cube, Vector3.up, Vector3.one * 2f, material);
+
+            Camera camera = CreateCamera();
+            camera.transform.SetPositionAndRotation(Vector3.up * 24f, Quaternion.Euler(90f, 0f, 0f));
+            camera.orthographic = true;
+            RenderTexture target = RenderTexture.GetTemporary(640, 640, 24);
+            camera.targetTexture = target;
+            var picture = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
+            Light sun = CreateLight("Sun", LightType.Directional);
+            sun.transform.rotation = Quaternion.Euler(45f, 0f, 0f);
+
+            try
+            {
+                yield return null;
+                var contact = new Vector3(0f, 0f, 1.1f);
+                var insideEdge = new Vector3(0.85f, 0f, 2f);
+                var outsideEdge = new Vector3(1.15f, 0f, 2f);
+
+                camera.orthographicSize = 5f;
+                sun.shadows = LightShadows.Hard;
+                Capture(camera, picture);
+                var edgePoints = new Vector3[21];
+                var hardEdge = new float[edgePoints.Length];
+                for (int i = 0; i < edgePoints.Length; i++)
+                {
+                    edgePoints[i] = new Vector3(0.8f + i * 0.02f, 0f, 2f);
+                    hardEdge[i] = RedAt(camera, picture, edgePoints[i]);
+                }
+
+                sun.shadows = LightShadows.Soft;
+                Capture(camera, picture);
+                float filteringEffect = 0f;
+                for (int i = 0; i < edgePoints.Length; i++)
+                {
+                    filteringEffect = Mathf.Max(filteringEffect,
+                        Mathf.Abs(hardEdge[i] - RedAt(camera, picture, edgePoints[i])));
+                }
+
+                Assert.That(filteringEffect, Is.GreaterThan(0.02f), "soft filtering changes the rendered edge");
+
+                foreach (float viewSize in new[] { 5f, 20f })
+                {
+                    camera.orthographicSize = viewSize;
+                    sun.shadows = LightShadows.None;
+                    Capture(camera, picture);
+                    float litContact = RedAt(camera, picture, contact);
+                    float litInside = RedAt(camera, picture, insideEdge);
+                    float litOutside = RedAt(camera, picture, outsideEdge);
+
+                    sun.shadows = LightShadows.Soft;
+                    Capture(camera, picture);
+                    Assert.That(litContact - RedAt(camera, picture, contact),
+                        Is.GreaterThan(0.12f), $"shadow meets the footprint at view size {viewSize}");
+                    Assert.That(litInside - RedAt(camera, picture, insideEdge),
+                        Is.GreaterThan(0.12f), $"silhouette remains shaded at view size {viewSize}");
+                    Assert.That(litOutside - RedAt(camera, picture, outsideEdge),
+                        Is.LessThan(0.04f), $"nearby ground remains lit at view size {viewSize}");
+                }
+            }
+            finally
+            {
+                camera.targetTexture = null;
+                RenderTexture.ReleaseTemporary(target);
+                Object.DestroyImmediate(picture);
+                Object.DestroyImmediate(material);
+            }
         }
 
         /// <summary>The mobile renderer shades sunlit ground and roofs while point and spot lights still brighten a shaded tile.</summary>
