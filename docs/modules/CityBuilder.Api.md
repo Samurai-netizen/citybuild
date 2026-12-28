@@ -3,7 +3,7 @@
 **Path:** `server/src/CityBuilder.Api/` · **Kind:** .NET project (ASP.NET Core minimal API host, `net10.0`) ·
 **References:** `CityBuilder.Application`, `CityBuilder.Infrastructure` · **Referenced by:** `CityBuilder.IntegrationTests`, `DocTools`
 
-New road or non-farm building placement on fertile soil returns `INVALID_ARGUMENT` through the existing content precheck.
+Non-farm building placement on fertile soil returns `INVALID_ARGUMENT` through the existing content precheck. Roads on fertile soil use the standard land-road commands.
 
 ## Purpose
 The HTTP host and the composition root of the server (`core-instructions/03-architecture.md`): hosting, logging,

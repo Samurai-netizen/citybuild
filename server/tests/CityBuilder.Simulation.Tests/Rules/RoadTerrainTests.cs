@@ -7,7 +7,7 @@ using static CityBuilder.Simulation.Tests.State.CityFixture;
 namespace CityBuilder.Simulation.Tests.Rules;
 
 /// <summary>
-/// Roads and bridges on the Era I map (<c>04</c> sections 8 and 17, M1-03): a road stands on open grass, with forest, rock and fertile soil reserved; a road placed on water is a bridge, once <c>bridge_building</c> is done; a bridge costs the bridge's coins, has one level and is
+/// Roads and bridges on the Era I map (<c>04</c> sections 8 and 17, M1-03): a road stands on open grass or fertile soil. A road placed on water is a bridge, once <c>bridge_building</c> is done; a bridge costs the bridge's coins, has one level and is
 /// removed like a road. Tiles are those of <c>29</c>: the river is x = 12.
 /// </summary>
 public sealed class RoadTerrainTests

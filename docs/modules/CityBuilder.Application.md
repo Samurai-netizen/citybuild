@@ -14,7 +14,7 @@
 > `ClaimGoalRewardCommand` (M1-04); `FulfilOrderCommand`, `DismissOrderCommand` and `OrderSeed` (M1-05); the town-management commands
 > (M1-06).
 
-For road placement, the content precheck rejects forest, rock and fertile soil via the shared terrain rule. Building placement uses the shared site rule.
+For road placement, the shared content precheck rejects forest and rock. Roads on fertile soil follow the usual placement and removal rules. Building placement uses the shared site rule.
 
 ## Purpose
 The use cases (`SettleCity`, `DevLogin`, `PlaceBuilding`, `UpgradeBuilding`, `AssignWorkers`, `StartResearch`, the three road commands, `StartTrip`, `SetRoute`, `ReenergizeCouriers`, `CancelDelivery`, `SetPaused`), the ports they

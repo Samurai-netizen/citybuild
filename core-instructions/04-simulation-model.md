@@ -205,7 +205,7 @@ frozen cycle counts as running (its inputs are refunded). Workers on a house, a 
     station never leaves its station (D23, D24).
 17. At most `builderQueueLength` orders are queued; after every advance no builder is free while an order is queued; queued orders start
     in the order they were made (CR-0013).
-18. Buildings stand on open grass or, for farms, open fertile soil, with their type's site met. Roads stand on open grass and bridges only on
+18. Buildings stand on open grass or, for farms, open fertile soil, with their type's site met. Roads stand on open grass or fertile soil and bridges on
     water; no walk steps onto water without a bridge or onto land under mist (M1-03).
 19. **Chronicle timing** (M1-04): a goal completes at the first second at which its chapter is open and the city meets it, the same for
     one advance or many; it completes once, and its second never changes.
@@ -370,7 +370,7 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
 - **Terrain (M1-03):** with a map in the content (`29` → Map) every tile is grass, forest, rock, fertile soil or water, and belongs to an
   area. **Open land** is the start area and every area an `OpenLand` of completed research names, from its completion second (derived,
   never stored). A building stands on open grass or, for farms, open fertile soil, with its type's `site` met: `nearForest` / `nearRock` a forest / rock tile beside
-  it in the four directions (that tile may lie under mist), `fertileSoil` on soil. A road stands on open grass; on water it is a
+  it in the four directions (that tile may lie under mist), `fertileSoil` on soil. A road stands on open grass or fertile soil. Removing it exposes the original terrain. On water it is a
   **bridge** (one level, `UnlockBridge` research, the bridge's cost and tile time). Forest and rock take `roughTileMillis` to cross; a walk
   never steps onto water without a bridge or onto land under mist. Content without a map is all grass and open.
 - **No path (M1-03):** when nothing joins two buildings, a new trip, line or route is refused (`NO_PATH`, §8). A walker whose next walk has

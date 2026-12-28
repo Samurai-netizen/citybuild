@@ -15,11 +15,11 @@ namespace CityBuilder.Simulation.Rules
     public static class RoadRules
     {
         /// <summary>Whether terrain can take a road or, on water, a bridge once unlocked.</summary>
-        public static bool AllowsRoad(Terrain terrain) => terrain == Terrain.Grass || terrain == Terrain.Water;
+        public static bool AllowsRoad(Terrain terrain) => terrain is Terrain.Grass or Terrain.Soil or Terrain.Water;
 
         /// <summary>
         /// Builds a level-1 road on every tile of the list and pays level 1's cost once per tile; on a water tile the road is a bridge and
-        /// costs the bridge's cost (M1-03). The checks run over the whole list: every tile in the grid, then every tile on grass or water, then
+        /// costs the bridge's cost (M1-03). The checks run over the whole list: every tile in the grid, then every tile on grass, fertile soil or water, then
         /// every tile on open land, then the bridge unlocked if a tile is water, then every tile empty, then the total cost.
         /// </summary>
         /// <param name="city">The city, settled to now.</param>

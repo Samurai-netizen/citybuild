@@ -260,7 +260,7 @@
   "hud.research.waiting": "Waiting for goods",
   "roads.reason.occupied": "Tile occupied",
   "roads.reason.out_of_bounds": "Outside the city",
-  "roads.reason.terrain_blocked": "Roads cannot cross forest, rock or fertile soil",
+  "roads.reason.terrain_blocked": "Roads cannot cross forest or rock",
   "roads.reason.land_closed": "Land not surveyed",
   "roads.reason.no_road": "No road on tile",
   "roads.reason.max_level": "Already at highest level",

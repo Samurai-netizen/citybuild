@@ -111,7 +111,7 @@ and the legacy vibrator service on earlier versions, with Unity's handheld fallb
 
 ### The map (M1-03)
 - `City.GroundLooks` picks each tile's model and quarter turns by terrain and tile hash (grass 8 variants, forest/rock/soil 3, water 2; soil
-  and water turn by half turns only) and the placeholder tint; `GroundTiles` draws terrain tiles and bridges oriented across the river.
+  and water turn by half turns only) and the placeholder tint; `GroundTiles` draws terrain tiles and bridges oriented across the river. Removing a road reveals the tile’s original terrain, including fertile soil.
 - `City.PlaceholderArt.CreateOverlay` loads the URP shader `CityOverlay` for ground markers, hints and cloud floors.
   It sets blending and depth writes on the material so the player needs only one shader pass.
 - `City.MistView` (CR-0018-T1) places survey stakes at the boundary. CR-0019-T1 increases density over four rows and extends

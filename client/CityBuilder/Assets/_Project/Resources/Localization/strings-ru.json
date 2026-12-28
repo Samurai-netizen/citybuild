@@ -260,7 +260,7 @@
   "hud.research.waiting": "Ждёт товары",
   "roads.reason.occupied": "Клетка занята",
   "roads.reason.out_of_bounds": "За пределами города",
-  "roads.reason.terrain_blocked": "Дороги нельзя прокладывать через лес, скалы или пашню",
+  "roads.reason.terrain_blocked": "Дороги нельзя прокладывать через лес или скалы",
   "roads.reason.land_closed": "Земля не отмежёвана",
   "roads.reason.no_road": "На клетке нет дороги",
   "roads.reason.max_level": "Уже высший уровень",

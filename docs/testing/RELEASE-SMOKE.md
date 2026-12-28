@@ -81,4 +81,4 @@ Measure with `adb logcat -s Unity`, Android Studio Profiler, or `adb shell dumps
 - [ ] On a fresh installation, check that vibration starts off. Enable it and test ordinary taps and completed milestones on
   a phone using the older Android vibrator service and one using `VibratorManager`. Restart and confirm the choice persists.
 - [ ] Place a lone bridge tile, then another one upstream, and then a road at a bank. Each bridge deck faces across the river.
-- [ ] Check that an open fertile tile accepts a farm and rejects a house, a building move and a mixed road batch.
+- [ ] Build a road on open fertile soil, remove the road and check that the same tile shows its original furrows and accepts a farm. Check that the soil blocks a house and a non-farm building move.

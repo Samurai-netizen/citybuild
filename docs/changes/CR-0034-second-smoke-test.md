@@ -13,7 +13,7 @@
 - Offer one return-to-town action after a long absence. Run the existing courier command automatically and wait for confirmation before entering.
 - Improve Android vibration compatibility. A new installation starts with vibration off and retains explicit user choices.
 - Orient bridge models across the river even on isolated tiles.
-- Reserve fertile soil for farms. Reject other buildings and roads on it through the shared rules.
+- Allow roads and farms on fertile soil. Restore the original soil on the same tile when a road is removed. Reject other buildings on fertile soil.
 - Run focused tests and open a PR. Skip the APK build.
 
 ## Impact
