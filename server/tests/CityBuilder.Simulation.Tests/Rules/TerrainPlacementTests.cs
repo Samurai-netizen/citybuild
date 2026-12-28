@@ -53,9 +53,10 @@ public sealed class TerrainPlacementTests
     public void PlaceBuilding_FarmOffFertileSoil_IsNeedsFertileSoil() =>
         RulesAssert.Rejected(MutationErrorCode.NeedsFertileSoil, Rich("open_fields"), city => Place(city, "farm", 14, 11));
 
-    /// <summary>Any other type stands on fertile soil too.</summary>
+    /// <summary>A house cannot take a tile reserved for a farm.</summary>
     [Fact]
-    public void PlaceBuilding_HouseOnFertileSoil_IsPlaced() => RulesAssert.Ok(Place(Rich("open_fields"), "house", 14, 3));
+    public void PlaceBuilding_HouseOnFertileSoil_IsTerrainBlocked() =>
+        RulesAssert.Rejected(MutationErrorCode.TerrainBlocked, Rich("open_fields"), city => Place(city, "house", 14, 3));
 
     /// <summary>Nothing stands on water, forest or rock: each is refused as blocked, whatever the type needs.</summary>
     [Theory]

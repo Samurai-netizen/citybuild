@@ -50,8 +50,7 @@ public sealed record PlaceBuildingCommand(Guid RequestId, string BuildingTypeId,
 
     /// <summary>
     /// Refuses a tile where the type can never stand on the server's map (M1-03, OD-13), before the city is locked: past the map, or where
-    /// <see cref="CityQueries.SiteError"/> answers (water, forest or rock; a Woodcutter's Hut with no forest beside it, a Quarry with no rock
-    /// beside it, a Farm off fertile soil). An unknown type is the rule's <c>UNKNOWN_BUILDING_TYPE</c>, and land under mist its
+    /// <see cref="CityQueries.SiteError"/> finds incompatible terrain or an unmet site requirement. An unknown type is the rule's <c>UNKNOWN_BUILDING_TYPE</c>, and land under mist its
     /// <c>LAND_CLOSED</c>: some city could have opened it.
     /// </summary>
     /// <param name="content">The server's content.</param>
@@ -75,7 +74,7 @@ public sealed record PlaceBuildingCommand(Guid RequestId, string BuildingTypeId,
             MutationErrorCode.NeedsForest => "This building needs forest beside its tile.",
             MutationErrorCode.NeedsRock => "This building needs rock beside its tile.",
             MutationErrorCode.NeedsFertileSoil => "This building stands only on fertile soil.",
-            _ => "No building stands on water, forest or rock.",
+            _ => "This building cannot stand on the selected terrain.",
         };
     }
 

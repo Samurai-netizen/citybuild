@@ -47,7 +47,7 @@ public sealed record PlaceRoadsCommand(Guid RequestId, IReadOnlyList<CommandTile
                 return $"Every tile must be on the map: it is {content.Rules.GridWidth} × {content.Rules.GridHeight} tiles.";
             }
 
-            if (content.TerrainAt(x, y) is Terrain.Forest or Terrain.Rock)
+            if (!RoadRules.AllowsRoad(content.TerrainAt(x, y)))
             {
                 return "No road stands on forest or rock.";
             }

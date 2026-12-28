@@ -325,15 +325,14 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.WelcomeBack
 
             Assert.That(Lines(model, WelcomeBackModel.DeliveredHeading), Is.EqualTo(new[] { "12 Logs" }));
             Assert.That(Lines(model, WelcomeBackModel.MovedHeading), Is.EqualTo(new[] { "30 Logs", "4 Planks" }));
-            Assert.That(model.CanReenergize, Is.False);
         }
 
         /// <summary>
-        /// A courier that spent stamina gives a working-time line and offers Re-energize; a tired one names its station and how long into the
+        /// A courier that spent stamina gives a working-time line; a tired one names its station and how long into the
         /// time away it got tired (counted from the clock the time away started at).
         /// </summary>
         [Test]
-        public void Create_WithTiredCouriers_SaysWhenAndOffersReenergize()
+        public void Create_WithTiredCouriers_SaysWhenTheyTired()
         {
             Building station = new Building(1, new BuildingTypeId("courier_station"), 0, 0, 1, 1, BuildingPhase.Idle, 0, null, 0, 0, 0, 0);
             // The clock is 100000, the time away 7200 s: it started at 92800, so 96400 is one hour in.
@@ -347,18 +346,15 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.WelcomeBack
             Assert.That(
                 Lines(model, WelcomeBackModel.CouriersHeading),
                 Is.EqualTo(new[] { "Worked 4 h", "Courier 2 of " + stationName + " got tired after 1 h" }));
-            Assert.That(model.CanReenergize, Is.True);
-            Assert.That(WelcomeBackModel.ReenergizeText, Is.EqualTo("Re-energize couriers"));
         }
 
-        /// <summary>No courier spent stamina: no couriers section and no Re-energize.</summary>
+        /// <summary>Without courier activity the report omits the courier section.</summary>
         [Test]
-        public void Create_WithRestedCouriers_HasNoCouriersSectionAndNoReenergize()
+        public void Create_WithRestedCouriers_HasNoCouriersSection()
         {
             WelcomeBackModel model = Report(Settlement(600, produced: new[] { ("logs", 3L) }));
 
             Assert.That(model.Sections.Select(section => section.Heading), Does.Not.Contain(WelcomeBackModel.CouriersHeading));
-            Assert.That(model.CanReenergize, Is.False);
         }
 
         /// <summary>A section copies its lines, refuses none, and needs a heading.</summary>

@@ -296,6 +296,7 @@ namespace CityBuilder.Client.Presentation.Build
 
             if (_toggle != null)
             {
+                UiKit.SetShown(_toggle, !open);
                 _toggle.EnableInClassList("dock-current", open);
                 _toggle.text = open ? Loc.Get("common.close") : Loc.Get("build.title");
             }

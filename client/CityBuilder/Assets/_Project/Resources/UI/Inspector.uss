@@ -1,7 +1,6 @@
 /* The heading stays in view while the player reads deliveries and changes staffing. */
 .inspector-panel {
-  width: 94%;
-  max-width: var(--wide-width);
+  align-self: stretch;
   margin-top: var(--hud-height);
   min-height: 0;
   flex-grow: 1;
@@ -40,7 +39,6 @@
   border-top-width: 1px;
   border-top-color: var(--c-wood-light);
 }
-.portrait .inspector-panel { width: 100%; }
 .portrait .inspector-icon { width: var(--icon-lg); height: var(--icon-lg); }
 .portrait .inspector-panel .t-title { font-size: var(--font-lg); }
 .portrait .inspector-status { font-size: var(--font-md); }

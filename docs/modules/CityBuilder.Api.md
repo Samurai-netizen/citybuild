@@ -3,6 +3,8 @@
 **Path:** `server/src/CityBuilder.Api/` · **Kind:** .NET project (ASP.NET Core minimal API host, `net10.0`) ·
 **References:** `CityBuilder.Application`, `CityBuilder.Infrastructure` · **Referenced by:** `CityBuilder.IntegrationTests`, `DocTools`
 
+Non-farm building placement on fertile soil returns `INVALID_ARGUMENT` through the existing content precheck. Roads on fertile soil use the standard land-road commands.
+
 ## Purpose
 The HTTP host and the composition root of the server (`core-instructions/03-architecture.md`): hosting, logging,
 service registration and endpoint mapping. It is the only project that wires Application to Infrastructure.
@@ -262,4 +264,4 @@ The stockpile command accepts the Trading Post id and requested mode through the
 
 The existing demolition endpoint accepts unfinished sites. Manual merchant fulfilment works while the Trading Post is paused. The trip endpoint accepts the legacy preference field and reserves a resident.
 
-Last updated: CR-0032-T1
+Last updated: CR-0034-T1

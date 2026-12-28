@@ -146,9 +146,9 @@ public static class ErrorCatalogue
     public static readonly ApiError DeliveryNotFound = new(
         "DELIVERY_NOT_FOUND", StatusCodes.Status422UnprocessableEntity, "Delivery not found", "This courier has no such delivery line any more.");
 
-    /// <summary>The tile is water, forest or rock: no building or road stands there (M1-03).</summary>
+    /// <summary>The terrain does not permit the requested construction.</summary>
     public static readonly ApiError TerrainBlocked = new(
-        "TERRAIN_BLOCKED", StatusCodes.Status422UnprocessableEntity, "Terrain blocked", "Nothing can be built on water, forest or rock. A road on water is a bridge.");
+        "TERRAIN_BLOCKED", StatusCodes.Status422UnprocessableEntity, "Terrain blocked", "Construction is blocked on this terrain.");
 
     /// <summary>The tile is on land no research has opened yet (M1-03).</summary>
     public static readonly ApiError LandClosed = new(

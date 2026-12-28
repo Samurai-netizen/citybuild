@@ -291,6 +291,37 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
             Assert.That(BuildingViewFactory.FindByName(_ground.Root.transform.Find("Tile (1, 1)"), RoadArms.XPlus), Is.Null);
         }
 
+        /// <summary>Removing a road reveals the original fertile soil mesh and rotation on the same tile.</summary>
+        [Test]
+        public void ShowRoads_WhenAFertileTileLosesItsRoad_RestoresTheSoil()
+        {
+            MapDefinition map = CityTestData.Content().Map!;
+            var grid = new CityGrid(map.Width, map.Height);
+            var parent = new GameObject("Fertile road parent");
+            var ground = new GroundTiles(grid, new TileSelection(grid), parent.transform, map);
+            try
+            {
+                const string tileName = "Tile (13, 3)";
+                Assert.That(map.TerrainAt(13, 3), Is.EqualTo(Terrain.Soil));
+                Transform original = ground.Root.transform.Find(tileName);
+                Mesh soil = original.GetComponentInChildren<MeshFilter>().sharedMesh;
+                Quaternion rotation = original.localRotation;
+
+                ground.ShowRoads(new[] { new RoadTile(13, 3, 1) });
+                Assert.That(ground.Root.transform.Find(tileName).GetComponentInChildren<MeshFilter>().sharedMesh, Is.Not.SameAs(soil));
+
+                ground.ShowRoads(null);
+                Transform restored = ground.Root.transform.Find(tileName);
+                Assert.That(restored.GetComponentInChildren<MeshFilter>().sharedMesh, Is.SameAs(soil));
+                Assert.That(Quaternion.Angle(restored.localRotation, rotation), Is.LessThan(0.01f));
+            }
+            finally
+            {
+                ground.Destroy();
+                Object.DestroyImmediate(parent);
+            }
+        }
+
         /// <summary>
         /// On the Era I map (M1-03) each tile shows its terrain's model as <see cref="GroundLooks"/> picks it, turned by its quarter turns: the
         /// river, a forest, a rock and a soil tile, and grass where the map has grass.
@@ -349,10 +380,11 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
 
         /// <summary>
         /// A bridge (M1-03) stands on its water tile: the river stays under it, the bridge model is the tile's <c>Bridge</c> child, turned so its
-        /// ends meet the roads on ±X, and the tile counts as a level 1 road; when the bridge goes, the bare river is back.
+        /// ends cross the river even without a road on either bank, and the tile counts as a level 1 road; when the bridge goes, the bare river is back.
         /// </summary>
-        [Test]
-        public void ShowRoads_ABridge_StandsOnItsWaterTileFacingItsRoads()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ShowRoads_ABridge_StandsAcrossTheRiver(bool connected)
         {
             MapDefinition map = CityTestData.Content().Map!;
             var grid = new CityGrid(map.Width, map.Height);
@@ -360,7 +392,9 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
             var ground = new GroundTiles(grid, new TileSelection(grid), parent.transform, map);
             try
             {
-                ground.ShowRoads(new[] { new RoadTile(11, 5, 1), new RoadTile(12, 5, 1, true), new RoadTile(13, 5, 1) });
+                ground.ShowRoads(connected
+                    ? new[] { new RoadTile(11, 5, 1), new RoadTile(12, 5, 1, true) }
+                    : new[] { new RoadTile(12, 5, 1, true), new RoadTile(12, 6, 1, true) });
 
                 Transform tile = ground.Root.transform.Find("Tile (12, 5)");
                 Mesh water = Resources.Load<GameObject>(GroundLooks.ModelPathFor(Terrain.Water, 12, 5)).GetComponentInChildren<MeshFilter>().sharedMesh;

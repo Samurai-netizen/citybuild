@@ -3,7 +3,7 @@ namespace CityBuilder.Simulation.Content
 {
     /// <summary>
     /// What a tile of the map is (<c>core-instructions/22-game-mechanics.md</c> → Terrain, <c>04</c> section 17). Terrain never changes and never
-    /// runs out. Grass and fertile soil take buildings and roads; forest and rock take neither and are walked slowly; water takes only a bridge.
+    /// runs out. Grass takes buildings and roads, fertile soil takes farms and roads, forest and rock are walked slowly, and water takes a bridge.
     /// </summary>
     public enum Terrain
     {
@@ -16,7 +16,7 @@ namespace CityBuilder.Simulation.Content
         /// <summary>Rock (<c>R</c>): no building or road; a Quarry needs one beside it; walked at the rough time.</summary>
         Rock,
 
-        /// <summary>Fertile soil (<c>S</c>): like grass, and the only terrain a Farm stands on.</summary>
+        /// <summary>Fertile soil (<c>S</c>): takes farms and roads and is walked at the ground time.</summary>
         Soil,
 
         /// <summary>Water (<c>W</c>): no building; only a bridge, and walked only on a bridge.</summary>

@@ -25,7 +25,10 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Moments
             var config = MomentConfig.Default;
             var controller = new HapticsController(settings, platform, config, () => now);
 
-            Assert.That(settings.HapticsEnabled, Is.True);
+            Assert.That(controller.Trigger(HapticStrength.Light), Is.False, "A fresh installation suppresses vibration");
+            Assert.That(platform.Calls, Is.Empty);
+
+            settings.SetHapticsEnabled(true);
             Assert.That(controller.Trigger(HapticStrength.Light), Is.True);
             Assert.That(platform.Calls, Is.EqualTo(new[] { HapticStrength.Light }));
 

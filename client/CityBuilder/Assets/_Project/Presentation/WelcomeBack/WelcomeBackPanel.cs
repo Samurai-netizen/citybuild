@@ -11,9 +11,8 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
 {
     /// <summary>
     /// The welcome-back report on the screen (M0-53): a thin component over a <see cref="WelcomeBackModel"/>. It loads <c>UI/WelcomeBack</c> from
-    /// <c>Resources</c> and shows a card in the middle of a dark scrim with the title, one heading and its lines per section, the production-cap
-    /// note, and a Continue button. <see cref="Show"/> opens it (and raises <see cref="Opened"/> so the other menus close, <see cref="MenuGroup"/>);
-    /// Continue or <see cref="Dismiss"/> closes it and raises <see cref="Dismissed"/>. While it is open the scrim takes the pointer, so the ground
+    /// <c>Resources</c> and shows a card in the middle of a dark scrim with the title, one heading and its lines per section, and a Return to town button. <see cref="Show"/> opens it (and raises <see cref="Opened"/> so the other menus close, <see cref="MenuGroup"/>);
+    /// Returning to town waits for the flow to confirm the courier command before it closes the report. While it is open the scrim takes the pointer, so the ground
     /// and the other screens leave the screen alone. It decides nothing and calls no server. <c>GameRoot</c> creates it once the start has
     /// connected, with <see cref="Create"/>.
     /// </summary>
@@ -50,11 +49,8 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
         /// <summary>The name of the label shown when nothing happened.</summary>
         public const string EmptyName = "welcome-empty";
 
-        /// <summary>The name of the Continue button.</summary>
+        /// <summary>The name of the Return to town button.</summary>
         public const string ContinueName = "welcome-continue";
-
-        /// <summary>The name of the Re-energize couriers button, shown only when the report offers it.</summary>
-        public const string ReenergizeName = "welcome-reenergize";
 
         /// <summary>The USS class that marks a section's heading (the panel's own name for it; WelcomeBack.uss spaces it).</summary>
         public const string HeadingClass = "welcome-heading";
@@ -89,14 +85,11 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
         /// <summary>Raised when the player dismisses the open report.</summary>
         public event Action? Dismissed;
 
-        /// <summary>Raised when the player presses Re-energize couriers.</summary>
-        public event Action? ReenergizeRequested;
+        /// <summary>Raised when the player presses Return to town.</summary>
+        public event Action? ReturnRequested;
 
-        /// <summary>Whether the Re-energize button waits for an answer: it is off then, so a second press sends nothing.</summary>
+        /// <summary>Whether the return action is waiting for server confirmation.</summary>
         public bool ReenergizeBusy { get; private set; }
-
-        /// <summary>Whether the Re-energize button is shown now.</summary>
-        public bool ShowsReenergize => _model != null && _model.CanReenergize && IsOpen;
 
         /// <summary>The root of the panel's element tree; null when the layout was not loaded.</summary>
         public VisualElement? Root => _document == null ? null : _document.rootVisualElement;
@@ -164,29 +157,19 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
             Dismissed?.Invoke();
         }
 
-        /// <summary>Turns the Re-energize button off while its command is on its way, and on again after.</summary>
-        /// <param name="busy">True while the command waits for the server.</param>
+        /// <summary>Updates the return button as the courier command starts or finishes.</summary>
         public void SetReenergizeBusy(bool busy)
         {
             ReenergizeBusy = busy;
-            Refresh();
+            _elements?.Continue.SetEnabled(!busy);
         }
 
-        /// <summary>The player pressed Re-energize couriers: what a finger on the button does, as a call. Does nothing when the button is not shown or waits.</summary>
-        public void PressReenergize()
-        {
-            if (ShowsReenergize && !ReenergizeBusy)
-            {
-                ReenergizeRequested?.Invoke();
-            }
-        }
-
-        /// <summary>The player pressed Continue: what a finger on the button does, as a call.</summary>
+        /// <summary>Requests a return once while the report is open and the button is enabled.</summary>
         public void PressContinue()
         {
-            if (_model?.RequiresReenergize != true)
+            if (IsOpen && !ReenergizeBusy)
             {
-                Dismiss();
+                ReturnRequested?.Invoke();
             }
         }
 
@@ -212,8 +195,6 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
 
             _elements = elements;
             elements.Continue.clicked += PressContinue;
-            root!.Q<Button>("welcome-x").clicked += PressContinue;
-            elements.Reenergize.clicked += PressReenergize;
             // The scrim fills the screen and holds the padding, so a press anywhere is the scrim's while the report is open.
             UiRoot.BindAndPadBySafeArea(elements.Scrim, BasePadding);
             VisualElement? portrait = root!.Q<VisualElement>("welcome-advisor-portrait");
@@ -256,14 +237,7 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
                 }
             }
 
-            UiKit.SetShown(e.Reenergize, model.CanReenergize);
-            e.Reenergize.SetEnabled(!ReenergizeBusy);
-            UiKit.SetShown(e.Continue, !model.RequiresReenergize);
-            UiKit.SetShown(Root!.Q<Button>("welcome-x"), !model.RequiresReenergize);
-            // One main action: Continue is the large primary button unless Re-energize is shown, which then is, and Continue turns quiet.
-            e.Continue.EnableInClassList("btn--primary", !model.CanReenergize);
-            e.Continue.EnableInClassList("btn--lg", !model.CanReenergize);
-            e.Continue.EnableInClassList("btn--quiet", model.CanReenergize);
+            e.Continue.SetEnabled(!ReenergizeBusy);
             SetLine(e.Empty, model.IsEmpty ? WelcomeBackModel.NothingHappenedText : string.Empty);
         }
 
@@ -299,8 +273,8 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
             /// <summary>The labels the panel writes.</summary>
             public Label Title = null!, Empty = null!;
 
-            /// <summary>The Continue button.</summary>
-            public Button Continue = null!, Reenergize = null!;
+            /// <summary>The Return to town button.</summary>
+            public Button Continue = null!;
 
             /// <summary>Finds every element in <paramref name="root"/>; null when one is missing.</summary>
             public static Elements? Find(VisualElement root)
@@ -312,10 +286,9 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
                     Title = root.Q<Label>(TitleName),
                     Empty = root.Q<Label>(EmptyName),
                     Continue = root.Q<Button>(ContinueName),
-                    Reenergize = root.Q<Button>(ReenergizeName),
                 };
                 bool complete = found.Scrim != null && found.Sections != null && found.Title != null && found.Empty != null
-                    && found.Continue != null && found.Reenergize != null;
+                    && found.Continue != null;
                 return complete ? found : null;
             }
         }

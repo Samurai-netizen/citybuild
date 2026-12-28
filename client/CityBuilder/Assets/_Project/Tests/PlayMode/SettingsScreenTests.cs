@@ -86,6 +86,34 @@ namespace CityBuilder.Client.Tests.PlayMode
             Loc.SetLanguage(_previousLanguage);
         }
 
+        /// <summary>Loading, reconnect and other connection blockers cover the town controls.</summary>
+        [UnityTest]
+        public IEnumerator ConnectionBlocker_DrawsAboveTheTownControls()
+        {
+            var banner = CityBuilder.Client.Presentation.Connection.ConnectionBanner.Create(_host.transform)!;
+            Assert.That(banner.GetComponent<UIDocument>().sortingOrder,
+                Is.GreaterThan(_screen.GetComponent<UIDocument>().sortingOrder));
+            yield return null;
+        }
+
+        /// <summary>The Settings sheet leaves the same gutter below the resource panel and on the other three edges.</summary>
+        [UnityTest]
+        public IEnumerator Settings_FillsTheSafeAreaBelowTheResourceHud()
+        {
+            _screen.SetOpen(true);
+            yield return null;
+            yield return null;
+
+            VisualElement layer = _screen.Root!.Q(SettingsScreen.RootName);
+            Rect sheet = layer.Q(SettingsScreen.PanelName).layout;
+            Rect bounds = layer.contentRect;
+            float hudHeight = layer.ClassListContains("narrow-hud") ? 96f : 64f;
+            Assert.That(sheet.xMin - bounds.xMin, Is.EqualTo(0f).Within(1f));
+            Assert.That(bounds.xMax - sheet.xMax, Is.EqualTo(0f).Within(1f));
+            Assert.That(bounds.yMax - sheet.yMax, Is.EqualTo(0f).Within(1f));
+            Assert.That(sheet.yMin - bounds.yMin, Is.EqualTo(hudHeight + 8f).Within(1f));
+        }
+
         /// <summary>Opening the settings screen notifies <see cref="MenuGroup"/> and closes any other open menu.</summary>
         [UnityTest]
         public IEnumerator OpeningSettings_ClosesOtherMenuInMenuGroup()

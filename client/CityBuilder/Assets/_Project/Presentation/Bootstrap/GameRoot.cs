@@ -42,7 +42,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
     /// It shows the top HUD (<see cref="HudView"/>) over the displayed city and the connection state.
     /// It also shows the build menu (<see cref="BuildMenu"/>), whose cards follow the displayed city, and tells the ground that a press on the menu or on the placement bar is not its own.
     /// It joins the menu, the ground, the placement bar and the command sender into the placement flow (<see cref="PlacementFlow"/>).
-    /// The menus the player opens and closes (the build menu's sheet, the inspector, the research screen, the welcome-back report) are one <see cref="MenuGroup"/>: opening one closes the others.
+    /// The menus the player opens and closes (the build menu's sheet, the inspector, the research screen) are one <see cref="MenuGroup"/>: opening one closes the others.
     /// It also shows the building inspector (<see cref="BuildingInspector"/>) for the building on the tapped tile and joins it to the command sender (<see cref="InspectorFlow"/>).
     /// It also shows the research screen (<see cref="ResearchScreen"/>) for the city's era and joins it to the command sender (<see cref="ResearchFlow"/>); it is one more member of the menu group.
     /// It also shows the order board (<see cref="OrdersScreen"/>, <see cref="OrdersFlow"/>, M1-05): the Orders button with its badge and the sheet of merchant cards; a Trading Post's inspector opens it, and it is one more member of the menu group.
@@ -374,7 +374,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             var worldObject = new GameObject("World");
             worldObject.transform.SetParent(transform, false);
             _world = worldObject.AddComponent<CityWorld>();
-            _world.IsInputBlocked = () => _monitor?.State != ConnectionState.Connected;
+            _world.IsInputBlocked = () => _monitor?.State != ConnectionState.Connected || _welcomePanel?.IsOpen == true;
             _audio = AudioService.Create(transform, _settings, _world.Camera, deferMusicStart: true);
             _haptics = new HapticsController(_settings, new UnityHapticsPlatform(), MomentConfig.Default, () => Time.realtimeSinceStartupAsDouble);
             _notificationPlatform = Application.platform == RuntimePlatform.Android
@@ -1137,8 +1137,6 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                     _routeFlow = new RouteEditorFlow(routes, _world, _commandSender, routeScreen, _inspector, destroyCancellationToken);
                     _routeFlow.ReenergizeNeeded += AskReenergize;
                     routeScreen.Opened += _menus.Join(_routeFlow.Close).NotifyOpened;
-                    routeScreen.Opened += RefreshDock;
-                    routes.Changed += RefreshDock;
                 }
 
                 if (_buildMenu != null)
@@ -1169,22 +1167,30 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             var flow = _inspectorFlow = new InspectorFlow(content, _world, _commandSender, _inspector, _placement?.Model, destroyCancellationToken, _trips, _roads, _routes);
             _inspector.Opened += _menus.Join(flow.Close).NotifyOpened;
             _inspector.Opened += NotifyMenuAudio;
-            _inspector.Opened += RefreshDock;
-            _inspector.Closed += RefreshDock;
             _world.IsPointerOverUi = IsOverUi;
         }
 
-        /// <summary>
-        /// Hides the dock's Build and Research buttons while a building's menu is open (the inspector or the route editor) and brings them back
-        /// when none is (CR-0008 D22, the owner's playtest point 4; gone, not faded, since playtest round 4).
-        /// </summary>
-        private void RefreshDock()
+        /// <summary>Updates shortcuts after the frame's menu transitions, before the next layout and render.</summary>
+        private void LateUpdate()
         {
-            bool hidden = (_inspector != null && _inspector.IsShown) || (_routeScreen != null && _routeScreen.IsOpen)
-                || (_ordersScreen != null && _ordersScreen.IsOpen);
-            _buildMenu?.SetDockHidden(hidden);
-            _chronicleScreen?.SetDockHidden(hidden);
-            _ordersScreen?.SetDockHidden(hidden);
+            bool hidden = _inspector?.IsShown == true || _routeScreen?.IsOpen == true || _ordersScreen?.IsOpen == true
+                || _researchScreen?.IsOpen == true || _chronicleScreen?.IsOpen == true || _buildMenu?.IsOpen == true
+                || _settingsScreen?.IsOpen == true || _settingsScreen?.AboutOpen == true
+                || _welcomePanel?.IsOpen == true || _townDialog?.IsOpen == true;
+            if (_buildMenu != null && _buildMenu.IsDockHidden != hidden)
+            {
+                _buildMenu.SetDockHidden(hidden);
+            }
+
+            if (_chronicleScreen != null && _chronicleScreen.IsDockHidden != hidden)
+            {
+                _chronicleScreen.SetDockHidden(hidden);
+            }
+
+            if (_ordersScreen != null && _ordersScreen.IsDockHidden != hidden)
+            {
+                _ordersScreen.SetDockHidden(hidden);
+            }
         }
 
         /// <summary>
@@ -1306,8 +1312,6 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             var flow = _ordersFlow = new OrdersFlow(content, _commandSender, _cityStore, _ordersScreen, destroyCancellationToken);
             _ordersScreen.Opened += _menus.Join(flow.Close).NotifyOpened;
             _ordersScreen.Opened += NotifyMenuAudio;
-            _ordersScreen.Opened += RefreshDock;
-            _ordersScreen.Closed += RefreshDock;
             _ordersScreen.SendGoodsRequested += StartOrderDelivery;
             if (_inspector != null)
             {
@@ -1325,8 +1329,8 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         }
 
         /// <summary>
-        /// Shows the welcome-back panel, joins it to the menu group and then makes the flow over the city store, so a report for the snapshot the
-        /// start stored (the answer after a long absence) opens the panel through the group. Does nothing when its assets are missing: the panel
+        /// Shows the welcome-back panel, wires it to close town menus, and makes the flow over the city store, so a report for the snapshot the
+        /// start stored (the answer after a long absence) opens the panel over the town. Does nothing when its assets are missing: the panel
         /// logs an error and stays null.
         /// </summary>
         private void CreateWelcomeBack(GameContent content, int timeScale)
@@ -1337,10 +1341,10 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 return;
             }
 
-            panel.Opened += _menus.Join(panel.Dismiss).NotifyOpened;
+            panel.Opened += _menus.CloseAll;
             panel.Opened += NotifyMenuAudio;
             panel.Dismissed += OnWelcomeBackDismissed;
-            _welcomeFlow = new WelcomeBackFlow(content, _cityStore, panel, timeScale, _commandSender, destroyCancellationToken);
+            _welcomeFlow = new WelcomeBackFlow(content, _cityStore, panel, timeScale, _commandSender!, destroyCancellationToken);
             _world!.IsPointerOverUi = IsOverUi;
         }
 

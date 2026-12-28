@@ -194,12 +194,20 @@ for block in blocks:
         fail(f"the kit block {block} is not defined in Common.uss")
     if block not in gallery_classes and block != "hidden" and not block.startswith("layer"):  # plumbing that cannot be seen
         fail(f"the gallery does not show the kit block {block}")
-for n, under in (("Toasts.uss", False), ("Inspector.uss", True), ("Research.uss", True), ("ConnectionBanner.uss", True)):
+for n, under in (("Toasts.uss", False), ("Inspector.uss", True), ("Research.uss", True), ("ConnectionBanner.uss", False)):
     t = no_comments(read(n))
     if under and "var(--hud-height)" not in t:
         fail(f"{n} does not start under the HUD by --hud-height")
     if re.search(r"margin-top\s*:\s*(224|124|108)px", t):
         fail(f"{n} writes an old HUD offset")
+
+if "var(--hud-height)" in no_comments(read("ConnectionBanner.uss")):
+    fail("the full-screen connection overlay must cover the HUD")
+connection = layout("ConnectionBanner.uxml")
+for name in ("connection-screen", "connection-blocker"):
+    match = re.search(r'name="' + name + r'"\s+class="([^"]+)"', connection)
+    if not match or "layer" not in match.group(1).split():
+        fail(f"{name} must span the full connection layer")
 
 # MobileLayoutTests --------------------------------------------------------------------------------------------------------------------
 views = 0
@@ -227,10 +235,11 @@ root_tokens, portrait_tokens = rule("Common.uss", ":root"), rule("Common.uss", "
 bar, portrait_bar = rule("Hud.uss", ".hud-panel"), rule("Hud.uss", ".narrow-hud .hud-panel")
 if "flex-direction: column" not in portrait_bar:
     fail("the portrait HUD is not a column")
-if px(bar, "height") + 12 != px(root_tokens, "--hud-height"):
-    fail("--hud-height is not the HUD's height and 12")
-if px(portrait_bar, "height") + 12 != px(portrait_tokens, "--hud-height"):
-    fail("the portrait --hud-height is not the portrait HUD's height and 12")
+gutter = px(root_tokens, "--sp-2")
+if px(bar, "height") + gutter != px(root_tokens, "--hud-height"):
+    fail("--hud-height must match the HUD height plus the sheet gutter")
+if px(portrait_bar, "height") + gutter != px(portrait_tokens, "--hud-height"):
+    fail("the narrow --hud-height must match the narrow HUD height plus the sheet gutter")
 if "margin-bottom: var(--dock-lift)" not in rule("Common.uss", ".portrait .action-bar"):
     fail("the portrait action bar does not sit above the dock")
 if px(root_tokens, "--dock-lift") != px(root_tokens, "--touch") + px(root_tokens, "--sp-2"):

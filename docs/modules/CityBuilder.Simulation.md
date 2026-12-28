@@ -163,7 +163,7 @@ table. Decisions: build log `docs/build-log/2026/2026-10-19-06-M0-16.md`, decisi
   is derived, never stored), `IsBridgeUnlocked`, `SiteError(content, type, x, y)` (`TerrainBlocked`, `NeedsForest`, `NeedsRock`,
   `NeedsFertileSoil`; a site's forest or rock may lie under mist).
 - **Rules:** `CityRules.PlaceBuilding` and `RoadRules.PlaceRoads` check terrain, then open land (`LandClosed`), then (roads on water)
-  `BridgeLocked`; a road on water is a bridge (`RoadTile.IsBridge`, one level, `MaxLevel` on upgrade), removed like a road. Trips, lines and
+  `BridgeLocked`; roads can cross open fertile soil and their removal frees it for farms. A road on water is a bridge (`RoadTile.IsBridge`, one level, `MaxLevel` on upgrade), removed like a road. Trips, lines and
   routes with no walk are refused with `NoPath`.
 - **Walks:** `PathFinder` crosses forest and rock at `RoughTileMillis`, water only on a bridge, never closed land; `TryMeasure` says when no
   walk exists. A walker whose next walk has none is stuck (`CourierState.Blocked` with `Courier.WaitsAt`; `TripLeg.BlockedAtSource`,
@@ -396,4 +396,4 @@ One-off couriers return excess cargo to its source, wait if full and walk home a
 
 `DeliveryDisplay` groups open resident trips, legacy courier lines and cargo due at the next route stop by destination, source and item. Unfinished construction can be demolished and manual merchant fulfilment accepts a paused Trading Post.
 
-Last updated: CR-0032-T1
+Last updated: CR-0034-T1

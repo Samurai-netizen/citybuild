@@ -31,6 +31,15 @@ namespace CityBuilder.Client.Presentation.Ui
             return member;
         }
 
+        /// <summary>Closes all town menus before showing a mandatory modal.</summary>
+        public void CloseAll()
+        {
+            foreach (Member member in _members)
+            {
+                member.Close();
+            }
+        }
+
         /// <summary>One menu's place in a <see cref="MenuGroup"/>.</summary>
         public sealed class Member
         {
@@ -47,6 +56,9 @@ namespace CityBuilder.Client.Presentation.Ui
                 _close = close;
             }
 
+            /// <summary>Closes this menu.</summary>
+            internal void Close() => _close();
+
             /// <summary>The menu has just opened: every other menu of the group is closed. Calling it for a menu that was open already is harmless.</summary>
             public void NotifyOpened()
             {
@@ -55,7 +67,7 @@ namespace CityBuilder.Client.Presentation.Ui
                     Member other = _group._members[index];
                     if (!ReferenceEquals(other, this))
                     {
-                        other._close();
+                        other.Close();
                     }
                 }
             }

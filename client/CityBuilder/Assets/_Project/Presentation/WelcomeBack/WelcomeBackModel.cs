@@ -42,9 +42,6 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
         /// <summary>The heading of the couriers' working time and tiredness.</summary>
         public static string CouriersHeading => Loc.Get("welcome.heading.couriers");
 
-        /// <summary>The text of the report's main button when couriers spent stamina.</summary>
-        public static string ReenergizeText => Loc.Get("courier.reenergize");
-
         /// <summary>The heading of the finished constructions and upgrades.</summary>
         public static string BuildingsHeading => Loc.Get("welcome.heading.buildings");
 
@@ -61,12 +58,10 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
         private const long SecondsPerHour = 3600;
 
         /// <summary>Creates the model; <see cref="Create"/> is the way in.</summary>
-        private WelcomeBackModel(string title, IReadOnlyList<WelcomeBackSection> sections, bool canReenergize, bool requiresReenergize)
+        private WelcomeBackModel(string title, IReadOnlyList<WelcomeBackSection> sections)
         {
             Title = title;
             Sections = sections;
-            CanReenergize = canReenergize;
-            RequiresReenergize = requiresReenergize;
         }
 
         /// <summary>The title, such as <c>While you were away (7 h 12 m)</c>.</summary>
@@ -74,12 +69,6 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
 
         /// <summary>The blocks that have something to say; empty when nothing happened.</summary>
         public IReadOnlyList<WelcomeBackSection> Sections { get; }
-
-        /// <summary>Whether the report offers <see cref="ReenergizeText"/>.</summary>
-        public bool CanReenergize { get; }
-
-        /// <summary>Whether the town requires its tired couriers re-energized before continuing.</summary>
-        public bool RequiresReenergize { get; }
 
         /// <summary>Whether there is no section: <see cref="NothingHappenedText"/> is shown instead.</summary>
         public bool IsEmpty => Sections.Count == 0;
@@ -118,8 +107,7 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
             AddSection(sections, BuildingsHeading, BuildingLines(content, city, settlement.CompletedBuildings));
             AddSection(sections, ResearchHeading, ResearchLines(content, settlement.CompletedResearch));
             AddSection(sections, ChronicleHeading, GoalLines(content, settlement.CompletedGoals));
-            bool canReenergize = settlement.CourierSeconds > 0 || settlement.TiredCouriers.Count > 0;
-            return new WelcomeBackModel(Loc.Format("welcome.title", Duration(settlement.ElapsedSeconds)), sections, canReenergize, settlement.TiredCouriers.Count > 0);
+            return new WelcomeBackModel(Loc.Format("welcome.title", Duration(settlement.ElapsedSeconds)), sections);
         }
 
         /// <summary>The couriers' lines: longest working time and tired couriers.</summary>

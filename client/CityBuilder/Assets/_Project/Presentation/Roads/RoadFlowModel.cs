@@ -32,7 +32,7 @@ namespace CityBuilder.Client.Presentation.Roads
         /// <summary>The reason shown when a picked tile is outside the grid.</summary>
         public static string OutOfBoundsReason => Loc.Get("roads.reason.out_of_bounds");
 
-        /// <summary>The reason shown when a picked tile is forest or rock, where no road can be built (M1-03).</summary>
+        /// <summary>The reason shown when the terrain disallows a new road.</summary>
         public static string TerrainBlockedReason => Loc.Get("roads.reason.terrain_blocked");
 
         /// <summary>The reason shown when a picked tile is land under mist (M1-03).</summary>
@@ -621,7 +621,7 @@ namespace CityBuilder.Client.Presentation.Roads
 
         /// <summary>
         /// The local refusal reason for <c>place-roads</c>, or empty when allowed: the connection, a
-        /// tile past the map, closed land, forest or rock, water without bridges (M1-03), an occupied tile, the coins.
+        /// tile past the map, closed land, blocked terrain, water without bridges (M1-03), an occupied tile, the coins.
         /// </summary>
         private string PlaceRefusalReason()
         {
@@ -653,7 +653,7 @@ namespace CityBuilder.Client.Presentation.Roads
             {
                 GridCoordinate tile = _tiles[i];
                 Terrain terrain = _content.TerrainAt(tile.X, tile.Y);
-                if (terrain == Terrain.Forest || terrain == Terrain.Rock)
+                if (!RoadRules.AllowsRoad(terrain))
                 {
                     return Loc.Format("roads.reason.at_tile", TerrainBlockedReason, tile.ToString());
                 }

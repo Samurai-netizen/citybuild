@@ -52,7 +52,7 @@ Measure with `adb logcat -s Unity`, Android Studio Profiler, or `adb shell dumps
 - [ ] Check the lower-left tool panels with both landscape cutout directions. Check tile seams, the selection and building status strips at both zoom limits.
 - [ ] On a city saved with a legacy courier delivery, send its remaining load to a nearly full destination. Check the cargo list and return leg.
 - [ ] Check empty and locked goods, upcoming amount modes, the ten percentages and the new build order.
-- [ ] Leave until couriers tire. The welcome-back report requires a successful re-energize.
+- [ ] Leave until couriers tire. The welcome-back report opens the town after Return to town successfully re-energizes the couriers.
 - [ ] With a test account, cancel the restart warning, then confirm. The same account sees a fresh tutorial after reconnecting.
 
 
@@ -68,3 +68,17 @@ Measure with `adb logcat -s Unity`, Android Studio Profiler, or `adb shell dumps
   40 real minutes. Check the placement corners, crosses and fog at both zoom limits.
 - [ ] Open the same menus in English and Russian at each reference phone size. Compare their outer bounds and check wrapped or scrollable text.
   Confirm the decoration removal question and the research cancellation button and dialog are translated.
+
+
+## Second Android smoke fixes (CR-0034)
+
+- [ ] Open several building inspectors in succession. Watch for flicker on opening and when production refreshes the inspector.
+- [ ] During startup, reconnect and the update gate, check that the settings gear and town information button are covered.
+- [ ] In both landscape rotations, open Info, Settings, Research, Chronicle, Build, Orders and a building inspector.
+  The construction and merchant buttons hide. Compare the sheet gutters at both sides, the bottom and below the resource panel.
+- [ ] Return after a long absence with rested and tired couriers. Confirm a single Return to town action. Interrupt the request
+  and check that the report stays open. After retry, check that the couriers have recovered and the report closes.
+- [ ] On a fresh installation, check that vibration starts off. Enable it and test ordinary taps and completed milestones on
+  a phone using the older Android vibrator service and one using `VibratorManager`. Restart and confirm the choice persists.
+- [ ] Place a lone bridge tile, then another one upstream, and then a road at a bank. Each bridge deck faces across the river.
+- [ ] Build a road on open fertile soil, remove the road and check that the same tile shows its original furrows and accepts a farm. Check that the soil blocks a house and a non-farm building move.

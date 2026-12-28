@@ -7,8 +7,7 @@ using static CityBuilder.Simulation.Tests.State.CityFixture;
 namespace CityBuilder.Simulation.Tests.Rules;
 
 /// <summary>
-/// Roads and bridges on the Era I map (<c>04</c> sections 8 and 17, M1-03): a road stands on open grass or fertile soil, never on forest or
-/// rock; a road placed on water is a bridge, once <c>bridge_building</c> is done; a bridge costs the bridge's coins, has one level and is
+/// Roads and bridges on the Era I map (<c>04</c> sections 8 and 17, M1-03): a road stands on open grass or fertile soil. A road placed on water is a bridge, once <c>bridge_building</c> is done; a bridge costs the bridge's coins, has one level and is
 /// removed like a road. Tiles are those of <c>29</c>: the river is x = 12.
 /// </summary>
 public sealed class RoadTerrainTests
@@ -57,9 +56,21 @@ public sealed class RoadTerrainTests
             City(purse: 64, completedResearch: ["bridge_building"]),
             city => Place(city, (11, 5), (12, 5)));
 
-    /// <summary>A road on the fertile soil of an opened area is placed.</summary>
+    /// <summary>A road occupies a fertile tile temporarily. Removing it frees the same tile for a farm.</summary>
     [Fact]
-    public void PlaceRoads_OnFertileSoilOfOpenLand_IsPlaced() => RulesAssert.Ok(Place(Rich("open_fields"), (13, 3)));
+    public void PlaceThenRemoveRoad_OnFertileSoil_FreesTheTileForAFarm()
+    {
+        CityState city = Rich("open_fields");
+        var farm = new BuildingTypeId("farm");
+
+        RulesAssert.Moved(Place(city, (13, 3)), spent: "coins=5", refunded: "");
+        RulesAssert.Rejected(MutationErrorCode.TileOccupied, city, state => CityRules.PlaceBuilding(state, _content, farm, 13, 3));
+        RulesAssert.Ok(RoadRules.RemoveRoads(city, _content, [(13, 3)]));
+
+        Assert.Empty(city.Roads);
+        Assert.Equal(Terrain.Soil, _content.TerrainAt(13, 3));
+        RulesAssert.Ok(CityRules.PlaceBuilding(city, _content, farm, 13, 3));
+    }
 
     /// <summary>A bridge has one level: an upgrade is refused.</summary>
     [Fact]

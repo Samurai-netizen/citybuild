@@ -43,7 +43,6 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         [TestCase("ReenergizePrompt", ReenergizePrompt.ReenergizeName)]
         [TestCase("ReenergizePrompt", ReenergizePrompt.NotNowName)]
         [TestCase("WelcomeBack", WelcomeBackPanel.ContinueName)]
-        [TestCase("WelcomeBack", WelcomeBackPanel.ReenergizeName)]
         [TestCase("ConnectionBanner", ConnectionBanner.BlockerActionName)]
         public void Buttons_SitInTheDialogsButtonRow(string layout, string buttonName)
         {

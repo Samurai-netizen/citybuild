@@ -48,7 +48,6 @@
   flex-basis: 0;
   min-height: 0;
   margin-top: var(--hud-height);
-  margin-bottom: var(--dock-lift);
 }
 
 .chronicle-scroll {

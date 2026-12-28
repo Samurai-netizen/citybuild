@@ -31,14 +31,14 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
         /// <summary>How many city seconds pass per real second; what counts as "away" is real time.</summary>
         private readonly int _timeScale;
 
-        /// <summary>Sends the re-energize command; null in tests that need no command.</summary>
-        private readonly CommandSender? _sender;
+        /// <summary>Sends the courier command as part of returning to town.</summary>
+        private readonly CommandSender _sender;
 
         /// <summary>Ends a command that is still open when the game object goes away.</summary>
         private readonly CancellationToken _cancellationToken;
 
-        /// <summary>The snapshot looked at last, so one snapshot is never reported twice.</summary>
-        private CitySnapshot? _last;
+        /// <summary>The snapshot last reported, so a command response without a report cannot cause it to be shown again.</summary>
+        private CitySnapshot? _lastReported;
 
         /// <summary>Whether <see cref="Dispose"/> has run.</summary>
         private bool _disposed;
@@ -48,7 +48,7 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
         /// <param name="store">The city store.</param>
         /// <param name="panel">The panel.</param>
         /// <param name="timeScale">The <c>timeScale</c> of <c>GET /content</c>, at least 1.</param>
-        /// <param name="sender">The command sender the Re-energize button uses; null leaves the button without effect.</param>
+        /// <param name="sender">The command sender used by Return to town.</param>
         /// <param name="cancellationToken">Cancelled when the game object goes away.</param>
         /// <exception cref="ArgumentNullException">A required argument is null.</exception>
         public WelcomeBackFlow(
@@ -56,16 +56,16 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
             ClientCityStore store,
             WelcomeBackPanel panel,
             int timeScale,
-            CommandSender? sender = null,
+            CommandSender sender,
             CancellationToken cancellationToken = default)
         {
             _content = content ?? throw new ArgumentNullException(nameof(content));
             _store = store ?? throw new ArgumentNullException(nameof(store));
             _panel = panel != null ? panel : throw new ArgumentNullException(nameof(panel));
             _timeScale = timeScale;
-            _sender = sender;
+            _sender = sender ?? throw new ArgumentNullException(nameof(sender));
             _cancellationToken = cancellationToken;
-            _panel.ReenergizeRequested += OnReenergizeRequested;
+            _panel.ReturnRequested += OnReturnRequested;
             _store.SnapshotChanged += OnSnapshotChanged;
             OnSnapshotChanged();
         }
@@ -80,27 +80,27 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
 
             _disposed = true;
             _store.SnapshotChanged -= OnSnapshotChanged;
-            _panel.ReenergizeRequested -= OnReenergizeRequested;
+            _panel.ReturnRequested -= OnReturnRequested;
         }
 
-        /// <summary>The player pressed Re-energize couriers: send the command; success closes the report, a refusal leaves it open (the toast says why).</summary>
-        private void OnReenergizeRequested()
+        /// <summary>The player pressed Return to town. A refusal leaves the report open for another attempt.</summary>
+        private void OnReturnRequested()
         {
-            if (_disposed || _sender == null)
+            if (_disposed)
             {
                 return;
             }
 
-            _ = ReenergizeAsync(_sender);
+            _ = ReenergizeAsync();
         }
 
         /// <summary>Sends <c>reenergize-couriers</c> and waits for the answer.</summary>
-        private async Task ReenergizeAsync(CommandSender sender)
+        private async Task ReenergizeAsync()
         {
             _panel.SetReenergizeBusy(true);
             try
             {
-                CommandOutcome outcome = await sender.SendAsync(CommandIntent.ReenergizeCouriers(), _cancellationToken);
+                CommandOutcome outcome = await _sender.SendAsync(CommandIntent.ReenergizeCouriers(), _cancellationToken);
                 if (!_disposed && outcome.IsSuccess)
                 {
                     _panel.Dismiss();
@@ -127,15 +127,15 @@ namespace CityBuilder.Client.Presentation.WelcomeBack
         private void OnSnapshotChanged()
         {
             CitySnapshot? snapshot = _store.Snapshot;
-            if (_disposed || snapshot == null || ReferenceEquals(snapshot, _last))
+            if (_disposed || snapshot == null || ReferenceEquals(snapshot, _lastReported))
             {
                 return;
             }
 
-            _last = snapshot;
             WelcomeBackModel? model = WelcomeBackModel.Create(_content, snapshot, _timeScale);
             if (model != null && _panel != null)
             {
+                _lastReported = snapshot;
                 _panel.Show(model);
             }
         }

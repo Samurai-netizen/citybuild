@@ -135,7 +135,7 @@ once per advance and kept (§17).
 ## 8. Mutations (all happen at `city.Clock`, after settling)
 | Mutation | Checks (error code) | Effect |
 |---|---|---|
-| PlaceBuilding | type known (`UNKNOWN_BUILDING_TYPE`), of the city's era or earlier and unlocked (`BUILDING_LOCKED`), in bounds (`OUT_OF_BOUNDS`), on grass or fertile soil (`TERRAIN_BLOCKED`) with the type's site met (`NEEDS_FOREST`, `NEEDS_ROCK`, `NEEDS_FERTILE_SOIL`; M1-03, §17), on open land (`LAND_CLOSED`), tile free of buildings and roads (`TILE_OCCUPIED`), below the type's `maxPerCity` (`BUILDING_LIMIT`), free builder or room in the builder queue (`NO_FREE_BUILDER`), the cost's coins (`INSUFFICIENT_RESOURCE`) | pay the coins, `Id = NextBuildingId++`, `Constructing`; its project needs the cost's goods (§16); with none, the timer runs from now for the build seconds. With no free builder: `Queued` with `QueuedOrder = NextQueuedOrder++` (CR-0013) |
+| PlaceBuilding | type known (`UNKNOWN_BUILDING_TYPE`), of the city's era or earlier and unlocked (`BUILDING_LOCKED`), in bounds (`OUT_OF_BOUNDS`), on grass, or on fertile soil for farms (`TERRAIN_BLOCKED`), with the type's site met (`NEEDS_FOREST`, `NEEDS_ROCK`, `NEEDS_FERTILE_SOIL`; M1-03, §17), on open land (`LAND_CLOSED`), tile free of buildings and roads (`TILE_OCCUPIED`), below the type's `maxPerCity` (`BUILDING_LIMIT`), free builder or room in the builder queue (`NO_FREE_BUILDER`), the cost's coins (`INSUFFICIENT_RESOURCE`) | pay the coins, `Id = NextBuildingId++`, `Constructing`; its project needs the cost's goods (§16); with none, the timer runs from now for the build seconds. With no free builder: `Queued` with `QueuedOrder = NextQueuedOrder++` (CR-0013) |
 | UpgradeBuilding | exists (`BUILDING_NOT_FOUND`), Idle/Producing without a waiting or queued upgrade (`BUILDING_BUSY`), level < the type's max level now (`MAX_LEVEL`; base max level + completed `MaxLevelBonus`, §5), free builder or room in the builder queue (`NO_FREE_BUILDER`), the next level's coins (`INSUFFICIENT_RESOURCE`) | pay the coins; with no goods in the upgrade cost the upgrade starts now (below); otherwise the building keeps working with an upgrade waiting for those goods (§16). With no free builder the upgrade is queued (`QueuedOrder = NextQueuedOrder++`, CR-0013) and the building keeps working |
 | AssignWorkers | exists (`BUILDING_NOT_FOUND`), a producer or courier station (`INVALID_ARGUMENT`), not Constructing or Queued (`BUILDING_BUSY`), `0 ≤ n ≤ MaxWorkers` of the current level, also while upgrading (`WORKER_LIMIT`), the increase `n − assigned` ≤ free (`INSUFFICIENT_WORKERS`); a station's removed couriers' combined loads fit back into their stores (`COURIER_BUSY`, M0-C-3) | set `n`; a producer gets the labor segment update (§3); a station gains couriers at its station or loses its highest slots (§19) |
 | StartResearch | known (`UNKNOWN_RESEARCH`), not done (`RESEARCH_COMPLETED`), slot free (`RESEARCH_IN_PROGRESS`), prerequisites + current era (`RESEARCH_LOCKED`), a completed science building (`NO_SCIENCE_BUILDING`), the coins (`INSUFFICIENT_RESOURCE`) | pay the coins, fill the slot; the goods are delivered to the science building, then the timer runs (§5) |
@@ -205,7 +205,7 @@ frozen cycle counts as running (its inputs are refunded). Workers on a house, a 
     station never leaves its station (D23, D24).
 17. At most `builderQueueLength` orders are queued; after every advance no builder is free while an order is queued; queued orders start
     in the order they were made (CR-0013).
-18. Buildings stand only on open grass or fertile soil with their type's site met; roads only on open grass or soil, bridges only on
+18. Buildings stand on open grass or, for farms, open fertile soil, with their type's site met. Roads stand on open grass or fertile soil and bridges on
     water; no walk steps onto water without a bridge or onto land under mist (M1-03).
 19. **Chronicle timing** (M1-04): a goal completes at the first second at which its chapter is open and the city meets it, the same for
     one advance or many; it completes once, and its second never changes.
@@ -369,8 +369,8 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
 - A walk keeps the time it started with; the map only changes between advances, and a change applies from the next walk.
 - **Terrain (M1-03):** with a map in the content (`29` → Map) every tile is grass, forest, rock, fertile soil or water, and belongs to an
   area. **Open land** is the start area and every area an `OpenLand` of completed research names, from its completion second (derived,
-  never stored). A building stands on open grass or soil with its type's `site` met: `nearForest` / `nearRock` a forest / rock tile beside
-  it in the four directions (that tile may lie under mist), `fertileSoil` on soil. A road stands on open grass or soil; on water it is a
+  never stored). A building stands on open grass or, for farms, open fertile soil, with its type's `site` met: `nearForest` / `nearRock` a forest / rock tile beside
+  it in the four directions (that tile may lie under mist), `fertileSoil` on soil. A road stands on open grass or fertile soil. Removing it exposes the original terrain. On water it is a
   **bridge** (one level, `UnlockBridge` research, the bridge's cost and tile time). Forest and rock take `roughTileMillis` to cross; a walk
   never steps onto water without a bridge or onto land under mist. Content without a map is all grass and open.
 - **No path (M1-03):** when nothing joins two buildings, a new trip, line or route is refused (`NO_PATH`, §8). A walker whose next walk has

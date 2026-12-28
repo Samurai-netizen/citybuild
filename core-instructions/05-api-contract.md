@@ -437,7 +437,7 @@ reward (M1-04).
 | `ROUTES_LOCKED` | 422 | A route before the city has built the `routeBuilding`, the Scriptorium (CR-0008 D15) |
 | `COURIER_BUSY` | 422 | A route for a courier that still has delivery lines (CR-0008 D19); fewer station workers while a removed courier carries goods its store can't take back (M0-C-3) |
 | `DELIVERY_NOT_FOUND` | 422 | The line to cancel is not one of that courier's (CR-0008 D18) |
-| `TERRAIN_BLOCKED` | 422 | A building or road on water, forest or rock (M1-03; a road on water is a bridge, `BRIDGE_LOCKED`); the engine's code: the API refuses these tiles before the lock as `INVALID_ARGUMENT` (OD-13) |
+| `TERRAIN_BLOCKED` | 422 | The terrain disallows construction. Fertile soil accepts roads and farm buildings. A road on water requires Bridge Building (`BRIDGE_LOCKED`); the engine's code: the API refuses these tiles before the lock as `INVALID_ARGUMENT` (OD-13) |
 | `LAND_CLOSED` | 422 | A building or road on land still under mist: no research has opened its area (M1-03) |
 | `NEEDS_FOREST` | 422 | A Woodcutter's Hut (a type with the site `nearForest`) without forest beside its tile (M1-03); the engine's code, `INVALID_ARGUMENT` before the lock over the API |
 | `NEEDS_ROCK` | 422 | A Quarry (site `nearRock`) without rock beside its tile (M1-03); the engine's code, `INVALID_ARGUMENT` before the lock over the API |

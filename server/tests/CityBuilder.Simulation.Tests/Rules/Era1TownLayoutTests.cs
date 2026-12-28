@@ -53,8 +53,8 @@ public sealed class Era1TownLayoutTests
     {
         CityState city = City(purse: 100_000, completedResearch: _research, buildings: [.. Built(_town.Length)]);
 
-        RulesAssert.Ok(RoadRules.PlaceRoads(city, _content, [(6, 5), (7, 5), (8, 5), (9, 5), (10, 5), (11, 5), (13, 5), (14, 5)]));
-        RulesAssert.Ok(RoadRules.PlaceRoads(city, _content, [(12, 5)]));
+        RulesAssert.Ok(RoadRules.PlaceRoads(city, _content, [(6, 8), (7, 8), (8, 8), (9, 8), (10, 8), (11, 8), (13, 8), (13, 9)]));
+        RulesAssert.Ok(RoadRules.PlaceRoads(city, _content, [(12, 8)]));
 
         var paths = new PathFinder(_content);
         paths.Load(city);

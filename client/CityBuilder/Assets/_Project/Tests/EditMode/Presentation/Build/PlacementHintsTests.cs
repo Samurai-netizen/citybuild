@@ -87,7 +87,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Build
             var cases = new[]
             {
                 (new GridCoordinate(6, 6), "A Woodcutter's Hut needs forest next to it"),
-                (new GridCoordinate(12, 5), "Nothing can be built on water, forest or rock"),
+                (new GridCoordinate(12, 5), "Construction is blocked on this terrain"),
                 (new GridCoordinate(15, 5), "That land is still unexplored. Research opens it"),
             };
             foreach ((GridCoordinate tile, string reason) in cases)

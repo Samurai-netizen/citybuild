@@ -38,7 +38,7 @@ Every error is Problem Details with the code in its `code` extension (`core-inst
 | `ROUTES_LOCKED` | 422 | Routes locked | Build a Scriptorium first; until then couriers make one-time deliveries. | `urn:citybuilder:error:routes-locked` |
 | `COURIER_BUSY` | 422 | Courier busy | This courier is busy: it still has deliveries, or carries goods its store can't take back yet. | `urn:citybuilder:error:courier-busy` |
 | `DELIVERY_NOT_FOUND` | 422 | Delivery not found | This courier has no such delivery line any more. | `urn:citybuilder:error:delivery-not-found` |
-| `TERRAIN_BLOCKED` | 422 | Terrain blocked | Nothing can be built on water, forest or rock. A road on water is a bridge. | `urn:citybuilder:error:terrain-blocked` |
+| `TERRAIN_BLOCKED` | 422 | Terrain blocked | Construction is blocked on this terrain. | `urn:citybuilder:error:terrain-blocked` |
 | `LAND_CLOSED` | 422 | Land not surveyed | This land is still under mist. Research opens it. | `urn:citybuilder:error:land-closed` |
 | `NEEDS_FOREST` | 422 | Needs forest | This building needs a forest tile next to it. | `urn:citybuilder:error:needs-forest` |
 | `NEEDS_ROCK` | 422 | Needs rock | This building needs a rock tile next to it. | `urn:citybuilder:error:needs-rock` |
