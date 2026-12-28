@@ -100,7 +100,8 @@
   --wide-width: 1080px; /* the widest a panel in the middle of the screen grows (the inspector, CR-0014-T2) */
   --badge-size: 20px; /* a count on a button's corner */
   --progress-height: 8px; /* a progress bar's track */
-  --hud-height: 76px; /* masthead and inventory and the gap under it (Hud.uss): every screen that sits below the HUD starts here */
+  --hud-height: 72px; /* masthead and inventory (Hud.uss), followed by an 8-unit gutter */
+  --settings-offset: 40px; /* the rest of the HUD plus its gutter after the 32-unit toolbar */
   --dock-width: 156px; /* the Build button; the Research button sits right of it */
   --dock-next: 164px; /* where the button after Build starts: the dock width and one gap */
   --dock-lift: 48px; /* the dock buttons (--touch) and one gap: what sits above the dock starts here */
@@ -108,8 +109,8 @@
 
 /* Only the masthead stacks on narrow screens. Reserve two lines plus one inventory strip. */
 .narrow-hud {
-  --hud-height: 108px;
-  --settings-offset: 76px;
+  --hud-height: 104px;
+  --settings-offset: 72px;
 }
 .portrait {
   --dock-width: 120px; /* Build, Research and Orders side by side: three widths and two gaps fit 400 less the padding (M1-05) */

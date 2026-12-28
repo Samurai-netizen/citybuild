@@ -83,7 +83,7 @@ namespace CityBuilder.Client.Presentation.Settings
             SoundVolume = Clamp01(_store.GetFloat(SoundVolumeKey, DefaultSoundVolume));
             MusicMuted = _store.GetInt(MusicMutedKey, 0) != 0;
             SoundMuted = _store.GetInt(SoundMutedKey, 0) != 0;
-            HapticsEnabled = _store.GetInt(HapticsEnabledKey, 1) != 0;
+            HapticsEnabled = _store.GetInt(HapticsEnabledKey, 0) != 0;
             NotifyOrders = _store.GetInt(NotifyOrdersKey, 1) != 0;
             NotifyResearch = _store.GetInt(NotifyResearchKey, 1) != 0;
             NotifyConstruction = _store.GetInt(NotifyConstructionKey, 1) != 0;

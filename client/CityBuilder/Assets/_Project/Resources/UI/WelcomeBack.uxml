@@ -5,7 +5,6 @@
   <ui:VisualElement name="welcome-root" class="layer" picking-mode="Ignore">
     <ui:VisualElement name="welcome-scrim" class="layer layer--center scrim hidden">
       <ui:VisualElement name="welcome-card" class="dialog dialog--sized panel-parchment">
-        <ui:Button name="welcome-x" class="btn btn--round glyph glyph-close book-x" text="" />
         <ui:Label name="welcome-title" class="ribbon dialog__title" />
         <ui:VisualElement name="welcome-advisor" class="welcome-advisor box box--light" picking-mode="Ignore">
           <ui:VisualElement name="welcome-advisor-portrait" class="welcome-advisor-portrait" picking-mode="Ignore" />
@@ -17,7 +16,6 @@
         </ui:ScrollView>
         <ui:VisualElement class="dialog__buttons">
           <ui:Button name="welcome-continue" class="btn btn--primary btn--lg" text="@welcome.back_to_town" />
-          <ui:Button name="welcome-reenergize" class="btn btn--primary btn--lg hidden" text="@courier.reenergize" />
         </ui:VisualElement>
       </ui:VisualElement>
     </ui:VisualElement>

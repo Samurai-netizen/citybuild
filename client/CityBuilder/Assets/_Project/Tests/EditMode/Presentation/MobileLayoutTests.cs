@@ -191,8 +191,8 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             string portraitTokens = Rule("Common.uss", ".narrow-hud");
 
             Assert.That(portraitBar, Does.Contain("flex-direction: column"));
-            Assert.That(Pixels(Rule("Hud.uss", ".hud-panel"), "height") + 12, Is.EqualTo(Pixels(rootTokens, "--hud-height")));
-            Assert.That(Pixels(portraitBar, "height") + 12, Is.EqualTo(Pixels(portraitTokens, "--hud-height")));
+            Assert.That(Pixels(Rule("Hud.uss", ".hud-panel"), "height") + 8, Is.EqualTo(Pixels(rootTokens, "--hud-height")));
+            Assert.That(Pixels(portraitBar, "height") + 8, Is.EqualTo(Pixels(portraitTokens, "--hud-height")));
         }
 
         /// <summary>

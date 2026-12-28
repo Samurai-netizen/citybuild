@@ -20,9 +20,7 @@ using Object = UnityEngine.Object;
 namespace CityBuilder.Client.Tests.PlayMode
 {
     /// <summary>
-    /// The Re-energize couriers button of the welcome-back report (CR-0008-T2 part E), with the real store, panel, flow and a command sender over a
-    /// controllable transport: the button shows only when a courier spent stamina, it sends <c>reenergize-couriers</c>, waits (a second press sends
-    /// nothing), and success closes the report while a refusal leaves it open.
+    /// Return to town sends <c>reenergize-couriers</c> once and waits for server confirmation. A refusal keeps the report open.
     /// </summary>
     public sealed class WelcomeBackReenergizeTests
     {
@@ -98,7 +96,8 @@ namespace CityBuilder.Client.Tests.PlayMode
             Button button = _panel.Root!.Q<Button>(WelcomeBackPanel.ContinueName);
             Assert.That(button.ClassListContains(UiKit.Hidden), Is.False);
             Assert.That(button.ClassListContains("btn--primary"), Is.True);
-            Assert.That(_panel.Root.Query<Button>().ToList(), Has.Count.EqualTo(1));
+            Assert.That(button.parent.Query<Button>().ToList(), Has.Count.EqualTo(1));
+            Assert.That(_panel.Root.Q<Button>("welcome-x"), Is.Null);
             yield return null;
         }
 
@@ -129,6 +128,7 @@ namespace CityBuilder.Client.Tests.PlayMode
             _panel.PressContinue();
             yield return null;
 
+            Assert.That(_transport.Requests, Has.Count.EqualTo(1));
             _transport.Respond(409, Fixture("error-409-TILE_OCCUPIED.json"));
             yield return null;
             yield return null;

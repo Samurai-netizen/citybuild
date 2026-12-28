@@ -38,6 +38,9 @@ namespace CityBuilder.Client.Tests.PlayMode
         /// <summary>The city store the flow follows.</summary>
         private ClientCityStore _store = null!;
 
+        /// <summary>The transport that confirms the return command in the tests.</summary>
+        private ControllableTransport _transport = null!;
+
         /// <summary>The panel under test.</summary>
         private WelcomeBackPanel _panel = null!;
 
@@ -104,7 +107,23 @@ namespace CityBuilder.Client.Tests.PlayMode
             }
 
             _panel = WelcomeBackPanel.Create(_host.transform)!;
-            _flow = new WelcomeBackFlow(_content, _store, _panel, 1);
+            _flow = new WelcomeBackFlow(_content, _store, _panel, 1, CreateSender());
+            yield return null;
+        }
+
+        /// <summary>Creates a command sender whose response the test controls.</summary>
+        private CommandSender CreateSender()
+        {
+            _transport = new ControllableTransport();
+            return new CommandSender(new ApiClient("http://localhost:8080", 30, _transport, allowInsecureHttp: true), _store, CommandPolicy.Default);
+        }
+
+        /// <summary>Confirms the return command and waits for the flow to close the panel.</summary>
+        private IEnumerator ConfirmReturn()
+        {
+            Assert.That(_transport.Requests, Has.Count.EqualTo(1));
+            _transport.Respond(200, Fixture("snapshot-command-place-building.json"));
+            yield return null;
             yield return null;
         }
 
@@ -185,7 +204,7 @@ namespace CityBuilder.Client.Tests.PlayMode
 
             _panel.PressContinue();
             _panel.PressContinue();
-            yield return null;
+            yield return ConfirmReturn();
 
             Assert.That(_panel.IsOpen, Is.False);
             Assert.That(ScrimShown(), Is.False);
@@ -206,7 +225,7 @@ namespace CityBuilder.Client.Tests.PlayMode
                 button.SendEvent(submit);
             }
 
-            yield return null;
+            yield return ConfirmReturn();
             Assert.That(_panel.IsOpen, Is.False);
         }
 
@@ -218,6 +237,7 @@ namespace CityBuilder.Client.Tests.PlayMode
             yield return Start(held);
             _panel.PressContinue();
 
+            yield return ConfirmReturn();
             _store.Replace(held);
             yield return null;
 
@@ -277,9 +297,9 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(_panel.IsOverUi(middle), Is.False);
         }
 
-        /// <summary>The report is in the menu group as <c>GameRoot</c> joins it: opening it closes the build menu, and opening the build menu closes it.</summary>
+        /// <summary>The mandatory report closes existing menus and stays open if another menu is requested.</summary>
         [UnityTest]
-        public IEnumerator InTheMenuGroup_TheReportAndTheBuildMenuCloseEachOther()
+        public IEnumerator InTheMenuGroup_OpeningAnotherMenuCannotDismissTheReport()
         {
             CitySnapshot start = Snapshot("snapshot-city-start.json");
             _store.Apply(start);
@@ -287,8 +307,8 @@ namespace CityBuilder.Client.Tests.PlayMode
             _panel = WelcomeBackPanel.Create(_host.transform)!;
             var menus = new MenuGroup();
             menu.Opened += menus.Join(() => menu.SetOpen(false)).NotifyOpened;
-            _panel.Opened += menus.Join(_panel.Dismiss).NotifyOpened;
-            _flow = new WelcomeBackFlow(_content, _store, _panel, 1);
+            _panel.Opened += menus.CloseAll;
+            _flow = new WelcomeBackFlow(_content, _store, _panel, 1, CreateSender());
             yield return null;
             menu.SetOpen(true);
             Assert.That(_panel.IsOpen, Is.False);
@@ -299,8 +319,7 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(menu.IsOpen, Is.False);
 
             menu.SetOpen(true);
-            Assert.That(menu.IsOpen, Is.True);
-            Assert.That(_panel.IsOpen, Is.False);
+            Assert.That(_panel.IsOpen, Is.True);
         }
 
         /// <summary>A flow that was disposed no longer reacts to the store.</summary>

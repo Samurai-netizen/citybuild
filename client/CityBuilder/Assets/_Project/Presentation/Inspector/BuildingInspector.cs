@@ -552,7 +552,8 @@ namespace CityBuilder.Client.Presentation.Inspector
 
             _shownBuildingId = model?.BuildingId ?? 0;
             bool wasHidden = e.Panel.ClassListContains(UiKit.Hidden);
-            UiKit.SetShown(e.Panel, model != null);
+            // Show the inspector immediately. Animating opacity after the first visible frame makes the panel flash.
+            e.Panel.EnableInClassList(UiKit.Hidden, model == null);
             if (model == null)
             {
                 if (!wasHidden)

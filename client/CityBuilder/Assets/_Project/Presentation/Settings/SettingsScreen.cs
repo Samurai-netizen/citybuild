@@ -26,8 +26,8 @@ namespace CityBuilder.Client.Presentation.Settings
         /// <summary>The screen layout under <c>Assets/_Project/Resources</c>.</summary>
         private const string LayoutPath = "UI/Settings";
 
-        /// <summary>Above the HUD and sheets, below dialogs and toasts.</summary>
-        private const float SortingOrder = 50f;
+        /// <summary>Above the HUD and town sheets, below modal and blocking screens.</summary>
+        private const float SortingOrder = 1.1f;
 
         /// <summary>Volume increment per stepper tap (10%).</summary>
         private const float VolumeStep = 0.1f;
