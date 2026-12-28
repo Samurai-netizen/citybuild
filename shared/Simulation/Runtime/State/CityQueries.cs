@@ -702,7 +702,7 @@ namespace CityBuilder.Simulation.State
             return map is null || (map.Survey is null
                 ? IsAreaOpen(city, content, map.AreaAt(x, y))
                 : map.AreaAt(x, y) == map.StartArea || city.Survey.Contains(x, y)
-                    || (city.TryGetRoad(x, y, out RoadTile road) && road.IsBridge));
+                    || (map.TerrainAt(x, y) == Terrain.Water && city.TryGetRoad(x, y, out RoadTile road) && road.IsBridge));
         }
 
         /// <summary>

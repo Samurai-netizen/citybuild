@@ -85,7 +85,7 @@ namespace CityBuilder.Simulation.Rules
                 && HasFrontier(city, content, new SurveyTile(x, y), null, allowBridge: false);
 
         /// <summary>Whether the active tile borders usable land or an actual bridge right now.</summary>
-        internal static bool CanWorkTile(CityState city, GameContent content, SurveyTile tile) =>
+        public static bool CanWorkTile(CityState city, GameContent content, SurveyTile tile) =>
             HasFrontier(city, content, tile, null, allowBridge: true);
 
         /// <summary>Checks the four adjoining tiles, including earlier queue entries during planning.</summary>

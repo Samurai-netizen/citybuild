@@ -176,6 +176,12 @@ namespace CityBuilder.Client.Net
             return SendAsync<CitySnapshotDto>("POST", "/commands/start-trip", request, true, cancellationToken);
         }
 
+        /// <summary>Save the ordered survey queue on the server.</summary>
+        public Task<ApiResult<CitySnapshotDto>> SetSurveyAsync(SetSurveyRequestDto request, CancellationToken cancellationToken)
+        {
+            return SendAsync<CitySnapshotDto>("POST", "/commands/set-survey", request, true, cancellationToken);
+        }
+
         /// <summary><c>POST /commands/place-roads</c> (CR-0008).</summary>
         public Task<ApiResult<CitySnapshotDto>> PlaceRoadsAsync(RoadTilesRequestDto request, CancellationToken cancellationToken)
         {

@@ -108,7 +108,8 @@ namespace CityBuilder.Simulation.Map
             {
                 for (int letter = 0; letter < _areaOpen.Length; letter++)
                 {
-                    _areaOpen[letter] = CityQueries.IsAreaOpen(city, _content, (char)('A' + letter));
+                    char area = (char)('A' + letter);
+                    _areaOpen[letter] = map.Survey is null ? CityQueries.IsAreaOpen(city, _content, area) : map.StartArea == area;
                 }
             }
 

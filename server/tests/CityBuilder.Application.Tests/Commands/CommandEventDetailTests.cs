@@ -50,6 +50,7 @@ public sealed class CommandEventDetailTests
         ["start-research unknown"] = (new StartResearchCommand(_id, "alchemy"), null),
         ["start-trip known"] = (new StartTripCommand(_id, 2, 3, "logs", "all"), "logs"),
         ["start-trip unknown"] = (new StartTripCommand(_id, 2, 3, "gold", "all"), null),
+        ["set-survey"] = (new SetSurveyCommand(_id, 1, [new CommandTile(1, 1)]), null),
         ["set-route"] = (new SetRouteCommand(_id, 1, 0, []), null),
         ["cancel-delivery"] = (new CancelDeliveryCommand(_id, 1, 0, null), null),
         ["reenergize-couriers"] = (new ReenergizeCouriersCommand(_id), null),

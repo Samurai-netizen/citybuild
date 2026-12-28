@@ -120,7 +120,12 @@ internal static class Era1WorstCase
 
         ResearchId[] research = [.. CaseContent.Research.Select(node => node.Id)];
         return new CityState(
-            Clock, 1, buildings.Count + 1, 0, buildings, research, activeResearch: null, couriers: couriers, routes: routes, roads: Bridges());
+            Clock, 1, buildings.Count + 1, 0, buildings, research, activeResearch: null, couriers: couriers, routes: routes, roads: Bridges(),
+            survey: new SurveyState(
+                from y in Enumerable.Range(0, CaseContent.Map!.Height)
+                from x in Enumerable.Range(0, CaseContent.Map.Width)
+                where CaseContent.Map.AreaAt(x, y) != CaseContent.Map.StartArea
+                select new SurveyTile(x, y)));
     }
 
     /// <summary>The first tile in reading order that is not taken and where a building of the type may stand (every area is open).</summary>

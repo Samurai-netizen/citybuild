@@ -113,4 +113,8 @@ CR-0024 keeps Trade Charter first for all strategies. The first-session scenario
 
 The logistics strategy plans resident-only manual dispatch and can assign routes to all available couriers.
 
-Last updated: CR-0031-T1
+Last updated: CR-0035-T1
+
+## Tile discovery (CR-0035)
+
+Era I strategies staff the survey office and open farmland from a bridge landing.

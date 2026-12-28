@@ -1,6 +1,8 @@
 #nullable enable
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using CityBuilder.Client.Core;
@@ -8,12 +10,15 @@ using CityBuilder.Client.Net;
 using CityBuilder.Client.Presentation.Build;
 using CityBuilder.Client.Presentation.City;
 using CityBuilder.Client.Presentation.Roads;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Routes;
 using CityBuilder.Client.Presentation.Trips;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
+using CityBuilder.Simulation.Rules;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace CityBuilder.Client.Presentation.Inspector
 {
@@ -67,6 +72,18 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>Whether <see cref="Dispose"/> has run.</summary>
         private bool _disposed;
 
+        /// <summary>The survey controls, created the first time a survey office is opened.</summary>
+        private SurveyQueueView? _survey;
+
+        /// <summary>The local plan while the player is choosing tiles.</summary>
+        private List<SurveyTile>? _surveyDraft;
+
+        /// <summary>The building that stays selected while the player taps the map.</summary>
+        private int _surveyOffice;
+
+        /// <summary>An explanation of the last rejected edit.</summary>
+        private string _surveyHint = string.Empty;
+
         /// <summary>Raised when the player presses Demolish, with the building's id: the town dialog asks (M1-06).</summary>
         public event Action<int>? DemolishAsked;
 
@@ -111,6 +128,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             }
 
             _world.Selection.Changed += OnSelectionChanged;
+            _world.Selection.Tapped += OnSurveyTileTapped;
             _sender.PendingChanged += Refresh;
             if (_placement != null)
             {
@@ -175,7 +193,7 @@ namespace CityBuilder.Client.Presentation.Inspector
         {
             if (!_disposed && _inspector.IsShown)
             {
-                _world.Selection!.ClearSelection();
+                OnClose();
             }
         }
 
@@ -191,6 +209,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             if (_world != null && _world.Selection != null)
             {
                 _world.Selection.Changed -= OnSelectionChanged;
+                _world.Selection.Tapped -= OnSurveyTileTapped;
             }
 
             _sender.PendingChanged -= Refresh;
@@ -237,6 +256,11 @@ namespace CityBuilder.Client.Presentation.Inspector
         private void OnSelectionChanged()
         {
             Refresh();
+            if (_surveyDraft != null)
+            {
+                return;
+            }
+
             GridCoordinate? tile = _world.Selection!.Selected;
             if (_disposed || !tile.HasValue || _city == null || !IsIdle() || !_city.TryGetDecorationAt(tile.Value.X, tile.Value.Y, out _))
             {
@@ -286,7 +310,9 @@ namespace CityBuilder.Client.Presentation.Inspector
                 return;
             }
 
-            _inspector.Show(ModelForSelection());
+            BuildingInspectorModel? model = ModelForSelection();
+            _inspector.Show(model);
+            RefreshSurvey(model);
         }
 
         /// <summary>The model of the building on the selected tile, or null when nothing is to be shown.</summary>
@@ -294,6 +320,12 @@ namespace CityBuilder.Client.Presentation.Inspector
         {
             GridCoordinate? tile = _world.Selection!.Selected;
             CityState? city = _city;
+            if (city != null && IsIdle() && _surveyDraft != null && city.TryGetBuilding(_surveyOffice, out Building? office))
+            {
+                return BuildingInspectorModel.Create(_content, city, office, InspectorPending.From(office.Id, _sender.Pending), _availability);
+            }
+
+            _surveyDraft = null;
             if (city == null || !tile.HasValue || !IsIdle())
             {
                 return null;
@@ -309,6 +341,160 @@ namespace CityBuilder.Client.Presentation.Inspector
             }
 
             return null;
+        }
+
+        /// <summary>Shows survey controls only at a completed office.</summary>
+        private void RefreshSurvey(BuildingInspectorModel? model)
+        {
+            CityState? city = _city;
+            SurveyDefinition? rules = _content.Map?.Survey;
+            if (model == null || city == null || rules == null || !city.TryGetBuilding(model.BuildingId, out Building? office)
+                || !office.IsBuilt || !_content.TryGetBuilding(office.TypeId, out BuildingDefinition? definition)
+                || definition.Kind != BuildingKind.SurveyStation)
+            {
+                _survey?.Hide();
+                return;
+            }
+
+            if (_survey == null && _inspector.Root?.Q<ScrollView>(BuildingInspector.ScrollName) is ScrollView scroll)
+            {
+                _survey = new SurveyQueueView(scroll.contentContainer, StartSurveyEdit, SaveSurvey, DiscardSurvey, MoveSurveyTile, RemoveSurveyTile);
+            }
+
+            int limit = rules.QueueLimits[office.Level - 1];
+            string message = _surveyDraft != null ? (_surveyHint.Length == 0 ? Loc.Get("survey.pick") : _surveyHint)
+                : office.Paused ? Loc.Get("survey.paused")
+                : office.AssignedWorkers < rules.MinimumWorkers ? Loc.Format("survey.minimum", rules.MinimumWorkers)
+                : city.Survey.Queue.Count > 0 && !SurveyRules.CanWorkTile(city, _content, city.Survey.Queue[0]) ? Loc.Get("survey.access")
+                : string.Empty;
+            bool pending = _sender.Pending.Any(entry => entry.Intent.Kind == CommandKind.SetSurvey);
+            _survey?.Show(_surveyDraft ?? city.Survey.Queue, limit, (int)((long)city.Survey.WorkDone * 100 / rules.TileWork),
+                _surveyDraft != null, _availability.IsAllowed && !pending, message);
+        }
+
+        /// <summary>Pins the office while the player edits its ordered tile selection.</summary>
+        private void StartSurveyEdit()
+        {
+            if (_city == null || _inspector.Model == null)
+            {
+                return;
+            }
+
+            _surveyOffice = _inspector.Model.BuildingId;
+            _surveyDraft = new List<SurveyTile>(_city.Survey.Queue);
+            _surveyHint = string.Empty;
+            Refresh();
+        }
+
+        /// <summary>Adds a tapped tile to the draft if it extends the planned frontier.</summary>
+        private void OnSurveyTileTapped(GridCoordinate coordinate)
+        {
+            if (_surveyDraft == null || !IsIdle() || _city == null || !_city.TryGetBuilding(_surveyOffice, out Building? office))
+            {
+                return;
+            }
+
+            var tile = new SurveyTile(coordinate.X, coordinate.Y);
+            if (_surveyDraft.Contains(tile))
+            {
+                return;
+            }
+
+            if (_surveyDraft.Count >= _content.Map!.Survey!.QueueLimits[office.Level - 1])
+            {
+                _surveyHint = Loc.Get("survey.full");
+                Refresh();
+                return;
+            }
+
+            var plan = new List<SurveyTile>(_surveyDraft) { tile };
+            ApplySurveyDraft(plan, office, _city);
+        }
+
+        /// <summary>Moves a queued tile earlier while preserving a reachable frontier.</summary>
+        private void MoveSurveyTile(int index)
+        {
+            if (_surveyDraft == null || index <= 0 || index >= _surveyDraft.Count || _city == null
+                || !_city.TryGetBuilding(_surveyOffice, out Building? office))
+            {
+                return;
+            }
+
+            var plan = new List<SurveyTile>(_surveyDraft);
+            (plan[index - 1], plan[index]) = (plan[index], plan[index - 1]);
+            ApplySurveyDraft(plan, office, _city);
+        }
+
+        /// <summary>Removes the chosen tile and any later tiles that relied on it.</summary>
+        private void RemoveSurveyTile(int index)
+        {
+            if (_surveyDraft == null || index < 0 || index >= _surveyDraft.Count || _city == null
+                || !_city.TryGetBuilding(_surveyOffice, out Building? office))
+            {
+                return;
+            }
+
+            var plan = new List<SurveyTile>(_surveyDraft.Count - 1);
+            for (int slot = 0; slot < _surveyDraft.Count; slot++)
+            {
+                if (slot != index)
+                {
+                    plan.Add(_surveyDraft[slot]);
+                    if (!SurveyRules.ValidateQueue(_city, _content, office.Level, plan).IsOk)
+                    {
+                        plan.RemoveAt(plan.Count - 1);
+                    }
+                }
+            }
+
+            ApplySurveyDraft(plan, office, _city);
+        }
+
+        /// <summary>Keeps only a valid draft and shows a reason for a rejected change.</summary>
+        private void ApplySurveyDraft(List<SurveyTile> plan, Building office, CityState city)
+        {
+            if (SurveyRules.ValidateQueue(city, _content, office.Level, plan).IsOk)
+            {
+                _surveyDraft = plan;
+                _surveyHint = string.Empty;
+            }
+            else
+            {
+                _surveyHint = Loc.Get("survey.unavailable");
+            }
+
+            Refresh();
+        }
+
+        /// <summary>Sends the chosen order and returns to the office.</summary>
+        private void SaveSurvey()
+        {
+            if (_surveyDraft == null || !_availability.IsAllowed || _city == null)
+            {
+                return;
+            }
+
+            RoadTileRequestDto[] tiles = _surveyDraft.Where(tile => !_city.Survey.Contains(tile.X, tile.Y))
+                .Select(tile => new RoadTileRequestDto(tile.X, tile.Y)).ToArray();
+            int buildingId = _surveyOffice;
+            DiscardSurvey();
+            Send(CommandIntent.SetSurvey(buildingId, tiles));
+        }
+
+        /// <summary>Leaves tile-picking mode and restores selection to the office.</summary>
+        private void DiscardSurvey()
+        {
+            _surveyDraft = null;
+            if (_city != null && _city.TryGetBuilding(_surveyOffice, out Building? office))
+            {
+                var officeTile = new GridCoordinate(office.X, office.Y);
+                if (_world.Selection!.Selected != officeTile)
+                {
+                    _world.Selection.Tap(officeTile);
+                }
+            }
+
+            Refresh();
         }
 
         /// <summary>− was pressed: the target one below the value on the screen.</summary>
@@ -375,7 +561,9 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>The close button was pressed: the tile is dropped, which hides the screen.</summary>
         private void OnClose()
         {
+            _surveyDraft = null;
             _world.Selection!.ClearSelection();
+            Refresh();
         }
 
         /// <summary>Cancel on a delivery line: sends <c>cancel-delivery</c> for that line of the shown station's courier (CR-0008 D18).</summary>

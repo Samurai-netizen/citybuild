@@ -66,7 +66,7 @@ Read first: simulation, map, commands, migrations, tests and client sections nam
 - 2026-12-29. Requested a research-gated discovery building, worker and queue limits, far-bank resources and asymmetric expansion. Requested tests and a GitHub PR after the complete implementation.
 - 2026-12-29. “Keep the layout pre-determined. Continue with the rest of the prompt.”
 
-- 2026-12-29. Clarified that the later-research requirement should be soft.
+- 2026-12-29. “I mean not a strict requirement, but a soft requirement.”
 
 ## Owner approval
 

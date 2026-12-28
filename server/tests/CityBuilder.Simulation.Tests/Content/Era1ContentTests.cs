@@ -48,10 +48,10 @@ public sealed class Era1ContentTests
     [Fact]
     public void Load_Era1Content_IsValidWithTheCountsOf28()
     {
-        Assert.Equal("era1-12", _content.ContentVersion);
+        Assert.Equal("era1-13", _content.ContentVersion);
         Assert.Single(_content.Eras);
         Assert.Equal(8, _content.Items.Count);
-        Assert.Equal(13, _content.Buildings.Count);
+        Assert.Equal(14, _content.Buildings.Count);
         Assert.Equal(16, _content.Research.Count);
     }
 

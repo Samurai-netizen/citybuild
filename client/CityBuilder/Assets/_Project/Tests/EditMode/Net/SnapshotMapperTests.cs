@@ -21,6 +21,23 @@ namespace CityBuilder.Client.Tests.EditMode.Net
     /// </summary>
     public sealed class SnapshotMapperTests
     {
+        /// <summary>Copies map discoveries and partial work into a predicted city.</summary>
+        [Test]
+        public void CopyCity_PreservesSurveyState()
+        {
+            var survey = new SurveyState(
+                new[] { new SurveyTile(10, 9) }, new[] { new SurveyTile(10, 8), new SurveyTile(10, 7) }, 597);
+            var city = new CityState(200, 1, 1, 1000, Array.Empty<Building>(), Array.Empty<ResearchId>(), null, survey: survey);
+            var snapshot = new CitySnapshot(3, "era1-13", city);
+
+            CityState copy = snapshot.CopyCity();
+
+            Assert.That(copy.Survey, Is.Not.SameAs(city.Survey));
+            Assert.That(copy.Survey.Discovered, Is.EqualTo(city.Survey.Discovered));
+            Assert.That(copy.Survey.Queue, Is.EqualTo(city.Survey.Queue));
+            Assert.That(copy.Survey.WorkDone, Is.EqualTo(597));
+        }
+
         /// <summary>
         /// Every real snapshot maps, and the engine derives from it what the server derived: the purse and totals, workers (on trips too), builders,
         /// each store, its limits and needs, the project, the stall reasons, roads and trips (CR-0008).

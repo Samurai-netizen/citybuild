@@ -1,6 +1,7 @@
-using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
+using CityBuilder.Simulation.Rules;
 using CityBuilder.Simulation.State;
+using CityBuilder.Simulation;
 
 namespace CityBuilder.BalanceSim.Strategies;
 
@@ -12,7 +13,7 @@ internal static class EraTown
     [
         "scriptorium", "woodcutter", "sawmill", "trading_post", "courier_station",
         "courier_station", "woodcutter", "sawmill", "trading_post", "warehouse",
-        "quarry", "stonemason", "farm", "farm", "windmill", "bakery", "town_hall",
+        "quarry", "stonemason", "survey_station", "farm", "farm", "windmill", "bakery", "town_hall",
     ];
 
     /// <summary>Balanced opens the stone and bread chains early and improves transport between unlocks.</summary>
@@ -34,6 +35,7 @@ internal static class EraTown
         Orders.Fulfil(turn);
         Research(turn, strategy);
         Roads(turn);
+        Survey(turn);
         while (turn.HasFreeBuilder() && Build(turn))
         {
             // A second builder can start in the same decision tick.
@@ -203,6 +205,51 @@ internal static class EraTown
         }
     }
 
+    /// <summary>Opens a small approach and grows toward arable land from the existing bridge.</summary>
+    private static void Survey(Turn turn)
+    {
+        if (turn.Content.Map?.Survey is not SurveyDefinition survey || turn.City.Survey.Queue.Count != 0
+            || turn.City.Buildings.FirstOrDefault(building => building.IsBuilt && turn.DefinitionOf(building).Kind == BuildingKind.SurveyStation) is not { } office
+            || turn.City.Roads.FirstOrDefault(road => road.IsBridge) is not { IsBridge: true } bridge)
+        {
+            return;
+        }
+
+        if (turn.City.Survey.Discovered.Count(tile => turn.Content.TerrainAt(tile.X, tile.Y) == Terrain.Soil)
+            >= _buildOrder.Count(type => type == "farm"))
+        {
+            if (office.AssignedWorkers > 0)
+            {
+                turn.Actions.AssignWorkers(office.Id, 0);
+            }
+
+            return;
+        }
+
+        int desired = survey.MinimumWorkers;
+        if (office.AssignedWorkers < desired)
+        {
+            if (CityQueries.FreeWorkers(turn.City, turn.Content) < desired - office.AssignedWorkers)
+            {
+                return;
+            }
+
+            turn.Actions.AssignWorkers(office.Id, desired);
+        }
+
+        var next = from y in Enumerable.Range(0, survey.SurveyableRows)
+                   from x in Enumerable.Range(bridge.X + 1, turn.Content.Rules.GridWidth - bridge.X - 1)
+                   where !CityQueries.IsLandOpen(turn.City, turn.Content, x, y)
+                   let tile = new SurveyTile(x, y)
+                   where SurveyRules.CanWorkTile(turn.City, turn.Content, tile)
+                   orderby turn.Content.TerrainAt(x, y) != Terrain.Soil, Math.Abs(x - bridge.X) + Math.Abs(y - bridge.Y)
+                   select (SurveyTile?)tile;
+        if (next.FirstOrDefault() is SurveyTile target)
+        {
+            turn.Actions.Survey(office.Id, target);
+        }
+    }
+
     /// <summary>Choose empty tiles on open land in distance order, breaking ties by row and column.</summary>
     private static IEnumerable<(int X, int Y)> RoadSites(Turn turn, bool bridge)
     {
@@ -211,7 +258,8 @@ internal static class EraTown
                from x in Enumerable.Range(0, turn.Content.Rules.GridWidth)
                let terrain = turn.Content.TerrainAt(x, y)
                where (bridge ? terrain == Terrain.Water : terrain is Terrain.Grass or Terrain.Soil)
-                   && CityQueries.IsLandOpen(turn.City, turn.Content, x, y)
+                   && (CityQueries.IsLandOpen(turn.City, turn.Content, x, y)
+                       || (bridge && SurveyRules.CanReachBridgeTile(turn.City, turn.Content, x, y)))
                    && CityQueries.TileAt(turn.City, x, y) == TileContent.Ground
                orderby Math.Abs(x - anchor.X) + Math.Abs(y - anchor.Y)
                select (x, y);

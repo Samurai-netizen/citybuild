@@ -12,7 +12,7 @@ namespace CityBuilder.Simulation.Tests.Settlement;
 /// Stuck walkers (<c>04</c> sections 17 to 19, M1-03 decision 4): a worker's delivery or a courier whose next walk has no path (a removed
 /// bridge) waits where it is with its load, spends no stamina, and walks again from the first second a path exists (a bridge placed). The
 /// town stands on the Era I map with area C open: a Cottage (5, 5), a Woodcutter's Hut with 50 logs (7, 9), a Warehouse on the east bank
-/// (14, 3), a Courier Station (4, 6); the river is x = 12, a bridge goes at (12, 5). The clock starts at 1000.
+/// (14, 3), a Courier Station (4, 6); the river is x = 20, a bridge goes at (20, 13). The clock starts at 1000.
 /// </summary>
 public sealed class BlockedWalkerTests
 {
@@ -167,7 +167,7 @@ public sealed class BlockedWalkerTests
         RulesAssert.Ok(TripRules.StartTrip(city, _content, 2, 3, _logs, Amount.Preset(new AmountPresetId("all"))));
         Simulator.Advance(city, _content, 0);
 
-        RulesAssert.Ok(RoadRules.RemoveRoads(city, _content, [(12, 5)]));
+        RulesAssert.Ok(RoadRules.RemoveRoads(city, _content, [(20, 13)]));
         Simulator.Advance(city, _content, 0);
         Simulator.Advance(city, _content, 100_000);
 
@@ -224,10 +224,10 @@ public sealed class BlockedWalkerTests
         Assert.Equal(CourierState.Blocked, Town(station: true, route: true, couriers: [new Courier(6, 1, CourierState.Blocked, 0, null, null, 600, waitsAt: 3)]).Couriers[0].State);
     }
 
-    /// <summary>Places the bridge at (12, 5) and runs the zero-length advance that ends every city request.</summary>
+    /// <summary>Places the bridge at (20, 13) and runs the zero-length advance that ends every city request.</summary>
     private static void PlaceBridge(CityState city)
     {
-        RulesAssert.Ok(RoadRules.PlaceRoads(city, _content, [(12, 5)]));
+        RulesAssert.Ok(RoadRules.PlaceRoads(city, _content, [(20, 13)]));
         Simulator.Advance(city, _content, 0);
     }
 
@@ -246,23 +246,30 @@ public sealed class BlockedWalkerTests
     {
         var buildings = new List<Building>
         {
-            Idle(1, "house", 5, 5),
-            Idle(2, "woodcutter", 7, 9, store: [("logs", woodcutterLogs)]),
-            Idle(3, "warehouse", 14, 3),
+            Idle(1, "house", 13, 13),
+            Idle(2, "woodcutter", 15, 17, store: [("logs", woodcutterLogs)]),
+            Idle(3, "warehouse", 22, 11),
         };
         if (station)
         {
-            buildings.Add(Idle(6, "courier_station", 4, 6, workers: 1));
+            buildings.Add(Idle(6, "courier_station", 12, 14, workers: 1));
         }
 
         return City(
             purse: 1000,
             buildings: [.. buildings],
             completedResearch: ["bridge_building", "open_fields", "stone_cutting", "trade_charter"],
-            roads: bridge ? [new RoadTile(12, 5, 1, isBridge: true)] : null,
+            roads: bridge ? [new RoadTile(20, 13, 1, isBridge: true)] : null,
+            survey: EastBank(),
             trips: trips,
             couriers: couriers,
             routes: route ? [RouteOf(6, 1, (2, [(true, "logs", "10")]), (3, [(false, "logs", "all")]))] : null,
             lines: lines);
     }
+
+    /// <summary>The established town has opened the landing and its warehouse approach.</summary>
+    private static SurveyState EastBank() => new(
+        from x in Enumerable.Range(21, 2)
+        from y in Enumerable.Range(11, 3)
+        select new SurveyTile(x, y));
 }

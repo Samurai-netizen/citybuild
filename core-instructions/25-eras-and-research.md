@@ -15,7 +15,7 @@ There are no XP points, player levels or city levels. A city progresses in three
 | Major mechanic — era entry only | Minor mechanic — research inside an era |
 |---|---|
 | A new system with its own rules **and** a new screen or a new kind of player decision | A new building, recipe, item, level cap, efficiency bonus, storage, slot or land |
-| Examples: open market, guilds, population needs, expeditions, fuel, power grid, automation | Examples: unlock Sawmill, −20 % labor, +250 storage, +1 builder slot, Land Survey (+2 rows) |
+| Examples: open market, guilds, population needs, expeditions, fuel, power grid, automation | Examples: unlock Sawmill, −20 % labor, +250 storage, +1 builder slot, Land Survey (unlocks the Survey Office) |
 
 When unsure, treat it as major and put it in the next era. The game stays simple early and gets deep later.
 **Logistics** (goods kept in building stores, trips, couriers, routes and roads) is a major mechanic in **Era I's base set** (owner,
@@ -57,7 +57,7 @@ Move, demolish, decorations, the town name and cancelling research are minor mec
 | `UnlockAmountMode(mode)` | Tally Sticks → any percentage in courier actions (Era I); an Era II node → exact numbers | yes (CR-0008-T1) |
 | `WalkSpeedBonus(‰)` | Sturdy Boots → walkers 20 % faster | yes (CR-0008-T1) |
 | `MaxLevelBonus(type, +n)` | Timber Framing → Cottage max level 3 | M1 (built in M1-02; JSON `maxLevelBonus`, a type's `baseMaxLevel`) |
-| `LandExpansion(area)` | Land Survey I → opens the next area of the map (M1: from the mist, `22` → Grid, terrain and land) | M1 (M1-03; M1-02 decision 1) |
+| `OpenLand(area)` | Legacy area-based maps open a whole area. Era I uses `UnlockBuilding(survey_station)` for worker-led discovery. | M1 (M1-03, CR-0035) |
 | `BuilderSlots(+n)` | Guild of Masons → +1 builder | M1 (built in M1-02; JSON `builderSlotBonus`) |
 | `ResearchSlots(+n)` | a later era only (Slots rule above) | later |
 | `UnlockRoadKind(kind)` | Bridge Building → bridges over water | M1 (M1-03) |

@@ -15,20 +15,20 @@ public sealed class Era1MapTests
     /// <summary>The map of the content, which has one.</summary>
     private static MapDefinition Map => Assert.IsType<MapDefinition>(_content.Map);
 
-    /// <summary>The content version moved on with the map, and the map is 36 × 28 with area A open at the start.</summary>
+    /// <summary>The content version moved on with the map, and the map is 50 × 36 with area A open at the start.</summary>
     [Fact]
-    public void Map_Era1_Is36By28WithStartAreaA()
+    public void Map_Era1_Is50By36WithStartAreaA()
     {
-        Assert.Equal("era1-12", _content.ContentVersion);
-        Assert.Equal((36, 28, 'A'), (Map.Width, Map.Height, Map.StartArea));
-        Assert.Equal((36, 28), (_content.Rules.GridWidth, _content.Rules.GridHeight));
-        Assert.Equal(['A', 'B', 'C'], Map.AreaLetters);
+        Assert.Equal("era1-13", _content.ContentVersion);
+        Assert.Equal((50, 36, 'A'), (Map.Width, Map.Height, Map.StartArea));
+        Assert.Equal((50, 36), (_content.Rules.GridWidth, _content.Rules.GridHeight));
+        Assert.Equal(['A', 'B', 'C', 'D'], Map.AreaLetters);
         Assert.Equal(2 * _content.Rules.GroundTileMillis, Map.RoughTileMillis);
     }
 
     /// <summary>
     /// Area A holds what <c>29</c> counts: 11 forest and 5 rock tiles, 19 grass tiles beside a forest and 7 beside rock (the neighbour may
-    /// lie under mist), no fertile soil; area C holds 100 fertile soil tiles; the river runs down x = 12.
+    /// lie under mist), no fertile soil; area C holds 168 fertile soil tiles; the river runs down x = 20.
     /// </summary>
     [Fact]
     public void Map_Areas_HoldTheTerrainOf29()
@@ -38,19 +38,21 @@ public sealed class Era1MapTests
         Assert.Equal(0, CountIn('A', Terrain.Soil));
         Assert.Equal(19, GrassBesideIn('A', Terrain.Forest));
         Assert.Equal(7, GrassBesideIn('A', Terrain.Rock));
-        Assert.Equal(100, CountIn('C', Terrain.Soil));
+        Assert.Equal(168, CountIn('C', Terrain.Soil));
         for (int y = 0; y < Map.Height; y++)
         {
-            Assert.Equal(Terrain.Water, Map.TerrainAt(12, y));
+            Assert.Equal(Terrain.Water, Map.TerrainAt(20, y));
         }
     }
 
-    /// <summary><c>land_survey</c> opens area B, <c>open_fields</c> area C, and <c>bridge_building</c> unlocks the bridge.</summary>
+    /// <summary><c>land_survey</c> unlocks the survey office, <c>open_fields</c> unlocks the farm, and <c>bridge_building</c> unlocks the bridge.</summary>
     [Fact]
-    public void Research_LandAndBridge_OpenTheAreasOf28()
+    public void Research_LandAndBridge_UnlockTheOfficeFarmAndBridge()
     {
-        Assert.Equal('B', Assert.Single(EffectsOf("land_survey").OfType<OpenLandEffect>()).Area);
-        Assert.Equal('C', Assert.Single(EffectsOf("open_fields").OfType<OpenLandEffect>()).Area);
+        Assert.Equal(new BuildingTypeId("survey_station"), Assert.Single(EffectsOf("land_survey").OfType<UnlockBuildingEffect>()).Building);
+        Assert.Equal(new BuildingTypeId("farm"), Assert.Single(EffectsOf("open_fields").OfType<UnlockBuildingEffect>()).Building);
+        Assert.Empty(EffectsOf("land_survey").OfType<OpenLandEffect>());
+        Assert.Empty(EffectsOf("open_fields").OfType<OpenLandEffect>());
         Assert.Single(EffectsOf("bridge_building").OfType<UnlockBridgeEffect>());
     }
 

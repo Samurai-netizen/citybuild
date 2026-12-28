@@ -12,6 +12,9 @@ namespace CityBuilder.Client.Net
         /// <summary><c>assign-workers</c>: set a building's absolute worker count (the worker stepper).</summary>
         AssignWorkers,
 
+        /// <summary>Replace a survey office queue.</summary>
+        SetSurvey,
+
         /// <summary><c>start-research</c>: start a research node.</summary>
         StartResearch,
 

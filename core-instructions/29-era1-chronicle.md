@@ -5,48 +5,13 @@
 > Rules: `22` (the Chronicle, orders, terrain, ownership), `24` (faucets and pacing), decisions G24–G44 in `12`.
 
 ## Map (one hand-made map, the same for every player)
-36 × 28 tiles, x left to right, y top to bottom. `.` grass · `F` forest · `R` rock · `S` fertile soil · `W` water (bridges only).
+50 × 30 tiles are available to new cities, x left to right and y top to bottom. The saved grid is 50 × 36 so migrated cities can retain previously open land in the six southern rows. The fixed terrain and area rows are in `server/content/era1-content.json`.
 
-```text
-     x 0         1         2         3
-       012345678901234567890123456789012345      areas
-    0   FFFFFF..RRRRW..SSS.FFFFFFF....RRRRRR      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
-    1   FF....FF..RRW.SSSS.FFFFFFF..RRRRRRRR      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
-    2   FFFF......RRW.SSSS.FFFFFFF..RRRRRRRR      BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC
-    3   FFFF.....RRRWSSSS...FFFFFF..FFRRRRRR      BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC
-    4   F.FF........WSSSS....F....FFFFFRRRRR      BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC
-    5   FFFF........WSS.FF.......FFFFFFRRRRR      BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC
-    6   F...........WSS.FF.......FFFFFFRRRRR      BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC
-    7   FF..........WSSSS..SSS....FFFFFR..R.      BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC
-    8   F...........W.SSSSSSSSS...FFFFF.....      BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC
-    9   FF......F...W.SSSS.SSS.FF..FF......F      BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC
-   10   F......FF...W..SS...S.FFFFF.....FFFF      BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC
-   11   FF..........W........FFFFFF.....FFFF      BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC
-   12   ..RR....FF..WRRR......FFFFF.....FFFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
-   13   .RRRR..FFF..WRRR.........F...S..FFFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
-   14   .........RRRW.S..........SSSSSSS.FFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
-   15   ..F..FF..RRRWSSSSS...RR..SSSSSSS.FF.      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
-   16   .FFFFFFF.RRRWSSSSSSRRRRR.SSSSSSFFFFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
-   17   FFFFFFFFF.R.WSSSSSSRRRRR...S...FFFFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
-   18   FFFFFFFFF...WSSSSS.RRRRRR......FFFFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
-   19   ...FF..SS...WSSSSS.RRRRRR......FFFFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
-   20   .......SSS..W...S..RRRRR.......FFFFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
-   21   RR....SSSSS.W...FF..RR.........FFFFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
-   22   RRR..SSSSSS.W...FFF......FF....FFFFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
-   23   RRRRRSSSSSS.W.FFFFFF.FFFFFFF.F.FFFFF      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
-   24   RRRRR.SSSSS.W.FFFFFF.FFFFFFFFFF.FFF.      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
-   25   RRRRR.SSSSS.W.FFFFFFFFFFFFFFFFFR..F.      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
-   26   RRRRR.SSSSS.W..FFFFFFFFFFFFFFFRRRRR.      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
-   27   RRRRR..SS...W...F..FFFFFFFFFFFRRRRRR      BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC
-```
-
-- **Area A** (the start): x 2–12, y 2–11: 10 × 10 of land and the river beside it. 11 forest and 5 rock tiles, 19 grass tiles beside a
-  forest (Woodcutter spots), 7 beside rock (Quarry spots), no fertile soil.
-- **Area B** (`land_survey`): the land west of x 13 outside area A: more forest and rock, room for houses.
-- **Area C** (`open_fields`): the east bank, x 13–35: 100 fertile soil tiles for farms. It is reached over a bridge.
-- Unopened areas lie under mist (`22`). A building needs every tile it stands on to be open; walkers may only walk open tiles.
-- As built (M1-03): the map is `map` in `server/content/era1-content.json` (`tiles` and `areas` as above, start area A); forest and rock
-  take 10 s per tile to cross (twice the ground); a forest or rock tile beside a site may lie under mist (`04` §17).
+- The starter plot contains 100 land tiles (`x 10–19, y 10–19`) and its ten adjacent water tiles. It retains 11 forest and 5 rock tiles.
+- The player can expand 10 tiles north, south and west of the starter land, and 30 east including the river column at `x 20`. All fertile soil is east of that column.
+- Land Survey unlocks the Survey Office. It can uncover land adjoining open land, or on the landing side of a built bridge. Tiles queued earlier can provide access to later queued tiles.
+- A bridge connects the east bank once the landing tile opens. The Farm needs both its Open Fields unlock and a discovered fertile tile. Milling, Timber Framing, Masonry and later research use goods from the farming chain through their costs.
+- The server's existing placement and path rules read tile access. Forest and rock take 10 seconds per tile to cross. A Woodcutter or Quarry can use adjacent terrain even when that resource tile is under mist.
 
 ## The Chronicle
 Goal conditions the engine checks (M1-04): `TownNamed` · `BuildingCount(type, minLevel, n)` · `Produced(item, n)` (since the chapter

@@ -1,13 +1,15 @@
 using System.Globalization;
 using System.Net;
 using System.Text.Json.Nodes;
+using CityBuilder.Infrastructure.Content;
+using CityBuilder.IntegrationTests.Content;
 using CityBuilder.IntegrationTests.Contracts;
 using CityBuilder.IntegrationTests.EndToEnd;
 using CityBuilder.IntegrationTests.Golden;
 using CityBuilder.IntegrationTests.Postgres;
-using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
+using CityBuilder.Simulation;
 using static CityBuilder.IntegrationTests.Commands.HandBuiltCities;
 
 namespace CityBuilder.IntegrationTests.Commands;
@@ -29,7 +31,7 @@ public sealed class Era1BuildingsDatabaseTests(PostgresServer server) : Postgres
     private const int _subject = 4;
 
     /// <summary>The Era I content, as the server loads it.</summary>
-    private static GameContent Content => CharterPlayer.Content;
+    private static GameContent Content { get; } = ContentFileLoader.Load(ContentFiles.LegacyMapContentPath);
 
     /// <summary>The bridge of the tests' cities (M1-03): the east bank, where the Farm stands, is reached over it.</summary>
     private static readonly RoadTile _bridge = new(12, 5, 1, isBridge: true);

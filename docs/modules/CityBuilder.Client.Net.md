@@ -160,4 +160,8 @@ The stockpile intent sends only the Trading Post id, request id and selected mod
 
 The trip request retains the optional carrier preference for older clients and command receipts. The server now always requires a free resident for one-off dispatch.
 
-Last updated: CR-0032-T1
+Last updated: CR-0035-T1
+
+## Tile discovery (CR-0035)
+
+The client sends the office id and ordered tiles through SetSurvey and restores survey limits and state from the server.

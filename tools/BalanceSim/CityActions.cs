@@ -145,6 +145,10 @@ public sealed class CityActions
     public bool PlaceRoad(int x, int y) =>
         Apply("PlaceRoads", RoadRules.PlaceRoads(_city, _content, [(x, y)]), SpendCategory.Roads);
 
+    /// <summary>Queues the next tile the survey crew will discover.</summary>
+    public bool Survey(int buildingId, SurveyTile tile) =>
+        Apply("SetSurvey", SurveyRules.SetQueue(_city, _content, buildingId, [tile]), null);
+
     /// <summary>Whether this visit changed the town beyond recurring courier upkeep.</summary>
     internal bool MadeDecision { get; set; }
 
