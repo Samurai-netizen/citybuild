@@ -1,6 +1,6 @@
 # CR-0035 — Worker-led tile discovery
 
-- **Status:** Proposed
+- **Status:** In progress
 - **Type:** Design change
 - **Requested by:** owner · **Date:** 2026-12-29
 - **Milestone / era:** M1 / Era I
@@ -14,7 +14,7 @@ Land Survey and Open Fields expose whole areas at once. Let players decide which
 
 - Keep one hand-authored terrain layout shared by all cities. Preserve the current starter plot of 100 land tiles and its adjacent river frontage. Measure expansion from the starter land edge: 10 tiles north, south and west, and 30 east in the river direction.
 - Replace the area unlock from Land Survey (`land_survey`, **Межевание**) with a two-level survey building unlock. Keep Open Fields as the Farm research and replace its area reveal with worker-led discovery.
-- Place all fertile soil on the far bank. Require discovery and river access to use it. Treat “everything after Межевание” as the agricultural progression tied to the far bank, including Open Fields, farming and milling. Confirm whether other research unlocks belong there too.
+- Place all fertile soil on the far bank. Require discovery and river access to use it. Make far-bank land valuable to later research branches through the goods they use. Research has no direct discovery or crossing prerequisite. Keep Land Survey and bridge research available before crossing.
 - Add a content-defined minimum worker requirement. Assignments below the minimum are valid and pause discovery without losing work. At least three assigned workers are needed for progress. A tile requires 600 worker-seconds, with each assigned worker contributing one unit per second. Worker caps are four at level 1 and six at level 2.
 - Add a courier-style building menu for selecting tiles on the map, ordering them in a queue, and seeing progress and staffing. Process one tile at a time in queue order. Proposed limits are five total entries at level 1 and eight at level 2, including the tile in progress.
 - Use the existing bridge unlock to reach the far bank. Define eligible frontier tiles and how queued tiles may extend it so a queue cannot skip unreached terrain or strand the first far-bank tile.
@@ -53,13 +53,21 @@ Land Survey and Open Fields expose whole areas at once. Let players decide which
 - The larger western and northern extents can shift stored coordinates. Preserve existing positions relative to terrain and protect occupied tiles and routes during migration.
 - Review queue frontier rules, migration policy for already-open areas and survey-building balance at intake before implementation. Existing area-reveal tests and protected golden fixtures may require targeted updates.
 
-## Tasks (filled in after approval)
+## Tasks
+
+| ID | Title | Model | Status |
+|---|---|---|---|
+| CR-0035-T1 | Survey building, map discovery and far-bank progression | O | In progress |
+
+Read first: simulation, map, commands, migrations, tests and client sections named in the impact table. Test queue eligibility, worker time, map bounds, crossing and persisted progress first.
 
 ## Owner input
 
 - 2026-12-29. Requested a research-gated discovery building, worker and queue limits, far-bank resources and asymmetric expansion. Requested tests and a GitHub PR after the complete implementation.
 - 2026-12-29. “Keep the layout pre-determined. Continue with the rest of the prompt.”
 
+- 2026-12-29. Clarified that the later-research requirement should be soft.
+
 ## Owner approval
 
-- Pending review of this proposal.
+- 2026-12-29. “Approved. I mean the other research too. I want to force player to use the other side of the river, it should be mandatory for progression to discover the map. Continue with the implementation, tests and PR.”
