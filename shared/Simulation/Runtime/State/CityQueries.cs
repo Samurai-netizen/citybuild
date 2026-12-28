@@ -750,7 +750,7 @@ namespace CityBuilder.Simulation.State
 
         /// <summary>
         /// The first rule of the map a building of the type breaks on the tile (M1-03, <c>04</c> section 8), or null when its terrain allows
-        /// it: <see cref="MutationErrorCode.TerrainBlocked"/> on water, forest or rock, or on fertile soil for a building with a different site, then the type's site
+        /// it: <see cref="MutationErrorCode.TerrainBlocked"/> for incompatible terrain, then a site error
         /// (<see cref="MutationErrorCode.NeedsForest"/>, <see cref="MutationErrorCode.NeedsRock"/>, <see cref="MutationErrorCode.NeedsFertileSoil"/>).
         /// It depends on the content only, never on the city, so the server can refuse it before it locks the city (OD-13).
         /// The tile must be on the grid.

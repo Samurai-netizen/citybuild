@@ -1,6 +1,6 @@
 # CR-0034 — Second Android smoke test
 
-- **Status:** Approved
+- **Status:** In progress
 - **Type:** Bug / Design change
 - **Requested by:** owner · **Date:** 2026-12-28
 - **Milestone / era:** M1 / Era I
@@ -24,7 +24,7 @@ Shared placement rules and their client previews, bridge rendering, town HUD and
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0034-T1 | Address second Android smoke test | O | In progress |
+| CR-0034-T1 | Address second Android smoke test | O | In review |
 
 Read first: `08` test-first loop, `09` UX and game feel, and `19` bug fix recipe.
 

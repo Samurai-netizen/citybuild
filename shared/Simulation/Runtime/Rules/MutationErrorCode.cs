@@ -108,7 +108,7 @@ namespace CityBuilder.Simulation.Rules
         /// <summary><c>DELIVERY_NOT_FOUND</c>: the delivery line to cancel is not one of that courier's lines (<c>04</c> section 8).</summary>
         DeliveryNotFound,
 
-        /// <summary>The tile is water, forest or rock: no building or road stands there (M1-03; a bridge goes on water, <see cref="BridgeLocked"/>).</summary>
+        /// <summary>The terrain does not permit the requested construction.</summary>
         TerrainBlocked,
 
         /// <summary>The tile is on land still under mist: no research has opened its area yet (M1-03).</summary>

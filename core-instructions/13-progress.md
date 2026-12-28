@@ -5,13 +5,12 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IN PROGRESS
-- **Task:** CR-0034-T1 · `task/CR-0034-T1-smoke-two` · `docs/build-log/2026/2026-12-28-01-CR-0034-T1.md`
-- **Next step for this task:** Part A green. Part B menus and C welcome-back and vibration are next.
+- **State:** IDLE
+- **Last completed:** CR-0034-T1 — second Android smoke fixes · `docs/build-log/2026/2026-12-28-01-CR-0034-T1.md`. Review and handset checks pending.
 - **Review pending:** CR-0033-T1 (PR #155). Full-town visual and Pixel 5 frame-time checks pending.
 - **Handset smoke pending:** CR-0031-T1 (merged in PR #153).
 - **Other review pending:** CR-0030-T1 steady reconnect panel (PR pending), plus handset cutout and reconnect checks from PR #151. CR-0029-T1 HUD phone layout (PR #148) and Pixel 5 checks for PR #142 and PR #146 remain pending.
-- **Last completed:** CR-0033-T1 — building shadow clarity · `docs/build-log/2026/2026-12-27-03-CR-0033-T1.md`.
+- **Previous task:** CR-0033-T1 — building shadow clarity · `docs/build-log/2026/2026-12-27-03-CR-0033-T1.md`.
 - **Previous reconnect task:** CR-0030-T1 — steady reconnect panel · `docs/build-log/2026/2026-12-23-09-CR-0030-T1-stable-reconnect.md`.
 - **Previous task:** CR-0029-T1 — HUD and Chronicle layout (PR #148).
 - **Next step:** M1-17 — RuStore listing and closed alpha. AR-M1-17 has five delivered graphics. M1-14 three-phone smoke including CR-0023 and CR-0024 phone checks (items 12–15, 17) pending owner run.
