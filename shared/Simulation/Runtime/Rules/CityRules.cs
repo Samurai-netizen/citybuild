@@ -199,7 +199,7 @@ namespace CityBuilder.Simulation.Rules
             }
 
             BuildingDefinition definition = CityQueries.DefinitionOf(content, building.TypeId);
-            if (definition.Kind != BuildingKind.Producer && definition.Kind != BuildingKind.CourierStation)
+            if (definition.Kind != BuildingKind.Producer && definition.Kind != BuildingKind.CourierStation && definition.Kind != BuildingKind.SurveyStation)
             {
                 return MutationResult.Rejected(MutationErrorCode.InvalidArgument);
             }
@@ -262,7 +262,7 @@ namespace CityBuilder.Simulation.Rules
             }
 
             BuildingKind kind = CityQueries.DefinitionOf(content, building.TypeId).Kind;
-            if (kind != BuildingKind.Producer && kind != BuildingKind.CourierStation)
+            if (kind != BuildingKind.Producer && kind != BuildingKind.CourierStation && kind != BuildingKind.SurveyStation)
             {
                 return MutationResult.Rejected(MutationErrorCode.InvalidArgument);
             }

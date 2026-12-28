@@ -69,6 +69,7 @@ namespace CityBuilder.Simulation.State
         /// <param name="placedDecorations">
         /// The decorations standing on the map (M1-06), in any order: one per tile, none on a building's or a road's tile; null for none.
         /// </param>
+        /// <param name="survey">The discovered tiles and the active discovery queue, or null for a new city.</param>
         /// <param name="townName">The town's name (M1-06); null for a town its player has not named, which shows the content's default.</param>
         /// <exception cref="ArgumentNullException">A list or a building is null.</exception>
         /// <exception cref="ArgumentException">The values don't form a valid city; the message says which rule they break.</exception>
@@ -92,9 +93,11 @@ namespace CityBuilder.Simulation.State
             IEnumerable<KeyValuePair<DecorationId, long>>? ownedDecorations = null,
             OrderBoard? orders = null,
             IEnumerable<PlacedDecoration>? placedDecorations = null,
-            string? townName = null)
+            string? townName = null,
+            SurveyState? survey = null)
         {
             TownName = townName;
+            Survey = survey ?? new SurveyState();
             Orders = orders ?? new OrderBoard();
             Chronicle = chronicle ?? new ChronicleState();
             _ownedDecorations = SortedDecorations(ownedDecorations ?? Array.Empty<KeyValuePair<DecorationId, long>>());
@@ -185,6 +188,9 @@ namespace CityBuilder.Simulation.State
             PlacedDecorations = _placed.AsReadOnly();
         }
 
+        /// <summary>The city's discovered tiles and survey queue.</summary>
+        public SurveyState Survey { get; private set; }
+
         /// <summary>The city's progress through the Chronicle: chapter, completed goals, counters (M1-04, <c>04</c> section 20).</summary>
         public ChronicleState Chronicle { get; private set; }
 
@@ -218,6 +224,7 @@ namespace CityBuilder.Simulation.State
             _lines.Clear();
             _ownedDecorations.Clear();
             _placed.Clear();
+            Survey = new SurveyState();
             TownName = null;
             ActiveResearch = null;
             Clock = 0;

@@ -699,7 +699,10 @@ namespace CityBuilder.Simulation.State
         public static bool IsLandOpen(CityState city, GameContent content, int x, int y)
         {
             MapDefinition? map = content.Map;
-            return map is null || IsAreaOpen(city, content, map.AreaAt(x, y));
+            return map is null || (map.Survey is null
+                ? IsAreaOpen(city, content, map.AreaAt(x, y))
+                : map.AreaAt(x, y) == map.StartArea || city.Survey.Contains(x, y)
+                    || (city.TryGetRoad(x, y, out RoadTile road) && road.IsBridge));
         }
 
         /// <summary>

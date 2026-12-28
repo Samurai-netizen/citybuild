@@ -64,7 +64,11 @@ namespace CityBuilder.Simulation.Settlement
             var walks = new WalkTimes(city, content);
             var couriers = new CourierArrivalSource(city, content, timers, walks, absentFrom);
             var trips = new TripArrivalSource(city, timers, walks);
-            IEventSource[] sources = { new ResearchTimerSource(), new BuildingTimerSource(timers, walks), trips, couriers, new OrderBoardSource() };
+            SurveyTimerSource? survey = content.Map?.Survey is SurveyDefinition surveyRules && city.Survey.Queue.Count > 0
+                ? new SurveyTimerSource(city, content, surveyRules) : null;
+            IEventSource[] sources = survey is null
+                ? new IEventSource[] { new ResearchTimerSource(), new BuildingTimerSource(timers, walks), trips, couriers, new OrderBoardSource() }
+                : new IEventSource[] { survey, new ResearchTimerSource(), new BuildingTimerSource(timers, walks), trips, couriers, new OrderBoardSource() };
             long? firstDueAt = NextDueAt(sources, city);
             if (firstDueAt < start)
             {
@@ -113,6 +117,7 @@ namespace CityBuilder.Simulation.Settlement
                 time = next.Value;
             }
 
+            survey?.Accrue(city, target);
             city.AdvanceClockTo(target);
             return report.Build(elapsed);
         }

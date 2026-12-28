@@ -119,7 +119,8 @@ namespace CityBuilder.Simulation.Map
                 int x = index % _width;
                 int y = index / _width;
                 Terrain terrain = map is null ? Terrain.Grass : map.TerrainAt(x, y);
-                bool open = map is null || _areaOpen[map.AreaAt(x, y) - 'A'];
+                bool open = map is null || _areaOpen[map.AreaAt(x, y) - 'A']
+                    || city.Survey.Contains(x, y);
                 _walkable[index] = open && terrain != Terrain.Water;
                 _tileMillis[index] = terrain == Terrain.Forest || terrain == Terrain.Rock ? map!.RoughTileMillis : ground;
             }
