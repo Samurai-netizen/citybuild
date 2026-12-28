@@ -653,7 +653,7 @@ namespace CityBuilder.Client.Presentation.Roads
             {
                 GridCoordinate tile = _tiles[i];
                 Terrain terrain = _content.TerrainAt(tile.X, tile.Y);
-                if (terrain == Terrain.Forest || terrain == Terrain.Rock)
+                if (!RoadRules.AllowsRoad(terrain))
                 {
                     return Loc.Format("roads.reason.at_tile", TerrainBlockedReason, tile.ToString());
                 }

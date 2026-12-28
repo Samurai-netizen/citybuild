@@ -33,7 +33,7 @@ public sealed record PlaceRoadsCommand(Guid RequestId, IReadOnlyList<CommandTile
 
     /// <summary>
     /// Refuses a list with a tile no road can ever take on the server's map (M1-03, OD-13), before the city is locked: past the map, or on
-    /// forest or rock. Water is the rule's: a bridge stands there once the city has researched it.
+    /// forest, rock or fertile soil. Water is the rule's: a bridge stands there once the city has researched it.
     /// </summary>
     /// <param name="content">The server's content.</param>
     /// <returns><see langword="null"/>, or what is wrong.</returns>
@@ -47,9 +47,9 @@ public sealed record PlaceRoadsCommand(Guid RequestId, IReadOnlyList<CommandTile
                 return $"Every tile must be on the map: it is {content.Rules.GridWidth} × {content.Rules.GridHeight} tiles.";
             }
 
-            if (content.TerrainAt(x, y) is Terrain.Forest or Terrain.Rock)
+            if (!RoadRules.AllowsRoad(content.TerrainAt(x, y)))
             {
-                return "No road stands on forest or rock.";
+                return "No road stands on forest, rock or fertile soil.";
             }
         }
 

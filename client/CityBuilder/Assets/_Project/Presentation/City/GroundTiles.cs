@@ -510,14 +510,8 @@ namespace CityBuilder.Client.Presentation.City
                 for (int x = 0; x < _grid.Width; x++)
                 {
                     int index = y * _grid.Width + x;
-                    if (_roadLevels[index] <= 0)
+                    if (_roadLevels[index] <= 0 || _bridges[index])
                     {
-                        continue;
-                    }
-
-                    if (_bridges[index])
-                    {
-                        FaceBridge(_tileObjects[index].transform, HasRoad(x + 1, y) || HasRoad(x - 1, y), HasRoad(x, y + 1) || HasRoad(x, y - 1));
                         continue;
                     }
 
@@ -529,27 +523,6 @@ namespace CityBuilder.Client.Presentation.City
                         HasRoad(x, y - 1));
                 }
             }
-        }
-
-        /// <summary>
-        /// Turns a bridge tile's bridge so its ends meet its roads: along ±X when a road joins it on ±X and none on ±Y, else along ±Z (the model's
-        /// own direction), in world terms whatever the water tile's turn.
-        /// </summary>
-        /// <param name="tile">The bridge tile's object.</param>
-        /// <param name="roadOnX">Whether a road or bridge joins it on +X or −X.</param>
-        /// <param name="roadOnY">Whether a road or bridge joins it on +Y or −Y.</param>
-        private static void FaceBridge(Transform tile, bool roadOnX, bool roadOnY)
-        {
-            Transform? bridge = tile.Find(BridgeChildName);
-            if (bridge == null)
-            {
-                return;
-            }
-
-            GameObject? model = Resources.Load<GameObject>(GroundLooks.BridgePath);
-            Quaternion own = model != null ? model.transform.localRotation : Quaternion.identity;
-            float turn = roadOnX && !roadOnY ? 90f : 0f;
-            bridge.rotation = tile.parent.rotation * Quaternion.Euler(0f, turn, 0f) * own;
         }
 
         /// <summary>Whether the tile at (<paramref name="x"/>, <paramref name="y"/>) is inside the grid and shows a road.</summary>
@@ -631,7 +604,7 @@ namespace CityBuilder.Client.Presentation.City
 
         /// <summary>
         /// Puts the bridge on a water tile as its <see cref="BridgeChildName"/> child: the art's bridge model, or a flat wooden deck while it is
-        /// missing; <see cref="FaceBridge"/> turns it toward its roads.
+        /// missing. Era I's river and its tile art run along Z, so the deck crosses along X.
         /// </summary>
         /// <param name="tile">The water tile's object.</param>
         private void AddBridge(Transform tile)
@@ -653,7 +626,7 @@ namespace CityBuilder.Client.Presentation.City
             }
 
             bridge.name = BridgeChildName;
-            bridge.transform.rotation = tile.parent.rotation * bridge.transform.localRotation;
+            bridge.transform.rotation = tile.parent.rotation * Quaternion.Euler(0f, 90f, 0f) * bridge.transform.localRotation;
         }
 
         /// <summary>The flat tint material of <paramref name="terrain"/>'s placeholder tile, made when first needed.</summary>

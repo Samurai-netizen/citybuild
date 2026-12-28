@@ -7,7 +7,7 @@
 ## Resume point
 - **State:** IN PROGRESS
 - **Task:** CR-0034-T1 · `task/CR-0034-T1-smoke-two` · `docs/build-log/2026/2026-12-28-01-CR-0034-T1.md`
-- **Next step for this task:** Part A placement and bridge tests, then B menus and C welcome-back and vibration.
+- **Next step for this task:** Part A green. Part B menus and C welcome-back and vibration are next.
 - **Review pending:** CR-0033-T1 (PR #155). Full-town visual and Pixel 5 frame-time checks pending.
 - **Handset smoke pending:** CR-0031-T1 (merged in PR #153).
 - **Other review pending:** CR-0030-T1 steady reconnect panel (PR pending), plus handset cutout and reconnect checks from PR #151. CR-0029-T1 HUD phone layout (PR #148) and Pixel 5 checks for PR #142 and PR #146 remain pending.
