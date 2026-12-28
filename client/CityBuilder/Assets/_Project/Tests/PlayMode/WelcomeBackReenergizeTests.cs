@@ -90,27 +90,15 @@ namespace CityBuilder.Client.Tests.PlayMode
             return mapped.Value!;
         }
 
-        /// <summary>The report offers the button, and it is shown in the layout.</summary>
+        /// <summary>The mandatory report exposes a single primary action, Return to town.</summary>
         [UnityTest]
-        public IEnumerator TheReport_OffersReenergizeWhenACourierSpentStamina()
+        public IEnumerator TheReport_ShowsOnlyReturnToTown()
         {
             Assert.That(_panel.IsOpen, Is.True);
-            Assert.That(_panel.ShowsReenergize, Is.True);
-            Button button = _panel.Root!.Q<Button>(WelcomeBackPanel.ReenergizeName);
+            Button button = _panel.Root!.Q<Button>(WelcomeBackPanel.ContinueName);
             Assert.That(button.ClassListContains(UiKit.Hidden), Is.False);
-            Button proceed = _panel.Root!.Q<Button>(WelcomeBackPanel.ContinueName);
-            Assert.That(proceed.ClassListContains("btn--quiet") && !proceed.ClassListContains("btn--lg"), Is.True, "one large button: Re-energize");
-            yield return null;
-        }
-
-        /// <summary>A tired courier prevents the report from being bypassed by Continue or Close.</summary>
-        [UnityTest]
-        public IEnumerator TheReport_WithTiredCouriers_CannotContinueBeforeReenergizing()
-        {
-            Assert.That(_panel.Root!.Q<Button>(WelcomeBackPanel.ContinueName).ClassListContains(UiKit.Hidden), Is.True);
-            Assert.That(_panel.Root.Q<Button>("welcome-x").ClassListContains(UiKit.Hidden), Is.True);
-            _panel.PressContinue();
-            Assert.That(_panel.IsOpen, Is.True);
+            Assert.That(button.ClassListContains("btn--primary"), Is.True);
+            Assert.That(_panel.Root.Query<Button>().ToList(), Has.Count.EqualTo(1));
             yield return null;
         }
 
@@ -118,8 +106,8 @@ namespace CityBuilder.Client.Tests.PlayMode
         [UnityTest]
         public IEnumerator Reenergize_SendsOnceAndSuccessClosesTheReport()
         {
-            _panel.PressReenergize();
-            _panel.PressReenergize();
+            _panel.PressContinue();
+            _panel.PressContinue();
             yield return null;
 
             Assert.That(_transport.Requests, Has.Count.EqualTo(1));
@@ -138,7 +126,7 @@ namespace CityBuilder.Client.Tests.PlayMode
         [UnityTest]
         public IEnumerator Reenergize_RefusedLeavesTheReportOpen()
         {
-            _panel.PressReenergize();
+            _panel.PressContinue();
             yield return null;
 
             _transport.Respond(409, Fixture("error-409-TILE_OCCUPIED.json"));

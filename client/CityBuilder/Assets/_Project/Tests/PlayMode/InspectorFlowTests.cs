@@ -236,6 +236,7 @@ namespace CityBuilder.Client.Tests.PlayMode
         public void TappingABuilding_ShowsItsInspector()
         {
             TapTile(2, 0);
+            Assert.That(_inspector.Root!.Q(BuildingInspector.PanelName).ClassListContains("ui-motion--enter"), Is.False);
 
             Assert.That(_inspector.IsShown, Is.True);
             Assert.That(LabelOf(BuildingInspector.NameName).text, Is.EqualTo("Sawmill"));
