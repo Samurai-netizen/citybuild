@@ -349,10 +349,11 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
 
         /// <summary>
         /// A bridge (M1-03) stands on its water tile: the river stays under it, the bridge model is the tile's <c>Bridge</c> child, turned so its
-        /// ends meet the roads on ±X, and the tile counts as a level 1 road; when the bridge goes, the bare river is back.
+        /// ends cross the river even without a road on either bank, and the tile counts as a level 1 road; when the bridge goes, the bare river is back.
         /// </summary>
-        [Test]
-        public void ShowRoads_ABridge_StandsOnItsWaterTileFacingItsRoads()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ShowRoads_ABridge_StandsAcrossTheRiver(bool connected)
         {
             MapDefinition map = CityTestData.Content().Map!;
             var grid = new CityGrid(map.Width, map.Height);
@@ -360,7 +361,9 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
             var ground = new GroundTiles(grid, new TileSelection(grid), parent.transform, map);
             try
             {
-                ground.ShowRoads(new[] { new RoadTile(11, 5, 1), new RoadTile(12, 5, 1, true), new RoadTile(13, 5, 1) });
+                ground.ShowRoads(connected
+                    ? new[] { new RoadTile(11, 5, 1), new RoadTile(12, 5, 1, true) }
+                    : new[] { new RoadTile(12, 5, 1, true), new RoadTile(12, 6, 1, true) });
 
                 Transform tile = ground.Root.transform.Find("Tile (12, 5)");
                 Mesh water = Resources.Load<GameObject>(GroundLooks.ModelPathFor(Terrain.Water, 12, 5)).GetComponentInChildren<MeshFilter>().sharedMesh;
