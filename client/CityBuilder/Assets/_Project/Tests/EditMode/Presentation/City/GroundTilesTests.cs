@@ -291,6 +291,37 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.City
             Assert.That(BuildingViewFactory.FindByName(_ground.Root.transform.Find("Tile (1, 1)"), RoadArms.XPlus), Is.Null);
         }
 
+        /// <summary>Removing a road reveals the original fertile soil mesh and rotation on the same tile.</summary>
+        [Test]
+        public void ShowRoads_WhenAFertileTileLosesItsRoad_RestoresTheSoil()
+        {
+            MapDefinition map = CityTestData.Content().Map!;
+            var grid = new CityGrid(map.Width, map.Height);
+            var parent = new GameObject("Fertile road parent");
+            var ground = new GroundTiles(grid, new TileSelection(grid), parent.transform, map);
+            try
+            {
+                const string tileName = "Tile (13, 3)";
+                Assert.That(map.TerrainAt(13, 3), Is.EqualTo(Terrain.Soil));
+                Transform original = ground.Root.transform.Find(tileName);
+                Mesh soil = original.GetComponentInChildren<MeshFilter>().sharedMesh;
+                Quaternion rotation = original.localRotation;
+
+                ground.ShowRoads(new[] { new RoadTile(13, 3, 1) });
+                Assert.That(ground.Root.transform.Find(tileName).GetComponentInChildren<MeshFilter>().sharedMesh, Is.Not.SameAs(soil));
+
+                ground.ShowRoads(null);
+                Transform restored = ground.Root.transform.Find(tileName);
+                Assert.That(restored.GetComponentInChildren<MeshFilter>().sharedMesh, Is.SameAs(soil));
+                Assert.That(Quaternion.Angle(restored.localRotation, rotation), Is.LessThan(0.01f));
+            }
+            finally
+            {
+                ground.Destroy();
+                Object.DestroyImmediate(parent);
+            }
+        }
+
         /// <summary>
         /// On the Era I map (M1-03) each tile shows its terrain's model as <see cref="GroundLooks"/> picks it, turned by its quarter turns: the
         /// river, a forest, a rock and a soil tile, and grass where the map has grass.

@@ -56,10 +56,21 @@ public sealed class RoadTerrainTests
             City(purse: 64, completedResearch: ["bridge_building"]),
             city => Place(city, (11, 5), (12, 5)));
 
-    /// <summary>A mixed road batch is refused if it crosses fertile soil.</summary>
+    /// <summary>A road occupies a fertile tile temporarily. Removing it frees the same tile for a farm.</summary>
     [Fact]
-    public void PlaceRoads_OnFertileSoilOfOpenLand_IsTerrainBlocked() =>
-        RulesAssert.Rejected(MutationErrorCode.TerrainBlocked, Rich("open_fields"), city => Place(city, (11, 5), (13, 3)));
+    public void PlaceThenRemoveRoad_OnFertileSoil_FreesTheTileForAFarm()
+    {
+        CityState city = Rich("open_fields");
+        var farm = new BuildingTypeId("farm");
+
+        RulesAssert.Moved(Place(city, (13, 3)), spent: "coins=5", refunded: "");
+        RulesAssert.Rejected(MutationErrorCode.TileOccupied, city, state => CityRules.PlaceBuilding(state, _content, farm, 13, 3));
+        RulesAssert.Ok(RoadRules.RemoveRoads(city, _content, [(13, 3)]));
+
+        Assert.Empty(city.Roads);
+        Assert.Equal(Terrain.Soil, _content.TerrainAt(13, 3));
+        RulesAssert.Ok(CityRules.PlaceBuilding(city, _content, farm, 13, 3));
+    }
 
     /// <summary>A bridge has one level: an upgrade is refused.</summary>
     [Fact]
