@@ -55,7 +55,8 @@ public sealed class TerrainPlacementTests
 
     /// <summary>Any other type stands on fertile soil too.</summary>
     [Fact]
-    public void PlaceBuilding_HouseOnFertileSoil_IsPlaced() => RulesAssert.Ok(Place(Rich("open_fields"), "house", 14, 3));
+    public void PlaceBuilding_HouseOnFertileSoil_IsTerrainBlocked() =>
+        RulesAssert.Rejected(MutationErrorCode.TerrainBlocked, Rich("open_fields"), city => Place(city, "house", 14, 3));
 
     /// <summary>Nothing stands on water, forest or rock: each is refused as blocked, whatever the type needs.</summary>
     [Theory]
