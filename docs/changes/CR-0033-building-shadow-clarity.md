@@ -46,7 +46,7 @@ New art, day–night timing changes, and changes to the drifting cloud effect.
 | ID | Title | Model | Status |
 |---|---|---|---|
 | CR-0033-T1 | Improve cast shadow definition | S | Done |
-| CR-0033-T2 | Smooth directional-light motion and test a 4096 mobile shadow map | S | In progress |
+| CR-0033-T2 | Smooth directional-light motion and test a 4096 mobile shadow map | S | In review |
 
 Read first: `09` → City view and Android budgets; `08` → Test-first loop; `14` → Unity client; `19` → UI / client feature.
 
@@ -59,5 +59,5 @@ Read first: `09` → City view and Android budgets; `08` → Test-first loop; `1
 
 ## CR-0033-T2 follow-up
 
-- Owner approved on 2026-12-29: “Okay, let’s try updating the sun and moon every frame and test the 4096 shadow map.”
+- Owner approved on 2026-12-29: “Okay, let's try updating the sun and moon every frame and test the 4096 shadow map.”
 - Make sun and moon rotation follow render frames, and compare the 2048 and 4096 mobile maps at the same coverage and filter. Verify with a stationary camera at low sun and apply the existing Pixel 5 frame-time target.
