@@ -5,9 +5,8 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IN PROGRESS — CR-0036-T1 · `task/CR-0036-T1-telegram-time-skip`
-- **Build log:** `docs/build-log/2026/2026-12-29-01-CR-0036-T1.md`
-- **Parts:** A offline settlement, B Telegram controls. Next: failing settlement tests.
+- **State:** IDLE
+- **Review pending:** CR-0036-T1 — Telegram offline time skip · `docs/build-log/2026/2026-12-29-01-CR-0036-T1.md`. Live Telegram smoke pending.
 - **Last completed:** CR-0034-T1 — second Android smoke fixes (PR #156), including roads on fertile soil · `docs/build-log/2026/2026-12-28-01-CR-0034-T1.md`. Review and handset checks pending.
 - **Review pending:** CR-0033-T1 (PR #155). Full-town visual and Pixel 5 frame-time checks pending.
 - **Handset smoke pending:** CR-0031-T1 (merged in PR #153).

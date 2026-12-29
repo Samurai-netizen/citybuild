@@ -52,7 +52,7 @@ The bot runs against an isolated development database. The tool has a private se
 
 | ID | Title | Status |
 |---|---|---|
-| CR-0036-T1 | Implement Telegram offline time skip | In progress |
+| CR-0036-T1 | Implement Telegram offline time skip | In review |
 
 ### CR-0036-T1 — Implement Telegram offline time skip
 
