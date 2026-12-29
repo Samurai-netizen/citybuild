@@ -46,11 +46,12 @@ public sealed class StaffedResearchContractTests(ApiFactory factory) : IClassFix
         string resume = $$"""{"requestId":"{{Guid.NewGuid()}}","buildingId":1,"workers":3}""";
         ApiResponse resumed = await ApiClient.PostAsync(server, "/api/v1/commands/assign-workers", player, resume);
         Assert.Equal(HttpStatusCode.OK, resumed.Status);
-        Assert.Equal(680, (long)resumed.Json()["city"]!["research"]!["endsAt"]!);
+        const long completionClock = 680;
+        Assert.Equal(completionClock, (long)resumed.Json()["city"]!["research"]!["endsAt"]!);
 
         clock.Advance(TimeSpan.FromSeconds(120));
         ApiResponse completed = await ApiClient.GetAsync(server, "/api/v1/city", player);
         Assert.Equal("trade_charter", (string?)Assert.Single(completed.Json()["settlement"]!["completedResearch"]!.AsArray()));
-        Assert.Equal(860, store.Stored(player).ResearchCompletedAt[new ResearchId("trade_charter")]);
+        Assert.Equal(completionClock, store.Stored(player).ResearchCompletedAt[new ResearchId("trade_charter")]);
     }
 }
