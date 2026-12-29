@@ -1,6 +1,6 @@
 # Relay
 
-Last updated: CR-0037-T4
+Last updated: CR-0037-T5
 
 Relay is a standalone .NET 10 service and desktop web UI for reading CityBuilder host metrics. See [Relay setup](../../server-monitoring/README.md).
 
@@ -27,3 +27,15 @@ The Monitor opens the built-in Operations deck or the saved layout for this brow
 With `Relay:ActivityService` configured, the background sampler uses a read-only PostgreSQL connection. It counts distinct non-dev, non-deleted actors with a game command event in the previous five minutes. The shared database provides one count across API instances. Background city reads do not contribute. The three registered metrics are `players`, `peak` and `daily`.
 
 Relay stores aggregate minute counts in versioned UTC day files and keeps at least 35 days. Restarts reload the saved counts. Failed or missed samples are gaps. The rolling peak uses the latest 1,440 minute slots, and the daily peak resets at midnight UTC. The existing private route accepts `hours=1`, `24` or `720`. Activity series report their display step in `stepSeconds`. The two longer ranges return maxima in five-minute and hourly buckets plus the latest exact reading.
+
+## Menus and private server profiles
+
+The browser stores shared layouts and appearance preferences in version 1 of `relay.workspace` and reads the old `relay.deck` format on first open. Favorites are scoped by profile. Server profiles accept only local HTTP SSH forwards. Bearer tokens stay in memory and each profile switch aborts requests and clears the previous readings, rules and inbox from the UI.
+
+Monitor, Library, Inspect and History use the same registry and request cache. The library includes 22 explicitly labeled sample or live definitions. Activity ranges and CPU history retain their original source limits.
+
+## Alerts
+
+`GET /api/alerts` returns the installation's rules and recent events. The authenticated rule endpoints are `POST /api/alerts/rules`, `PUT /api/alerts/rules/{id}` and `DELETE /api/alerts/rules/{id}`. `POST /api/alerts/events/{id}/acknowledge` marks an event read.
+
+The sampler evaluates registered live metrics every five seconds using their observation timestamps. Duplicate samples cannot extend a breach. Equality is a recovery for strict above and below rules, and missing observations interrupt an untriggered interval. The service persists each fired breach, so a restart or acknowledgement cannot trigger it again before recovery. A restart resets the in-progress duration of any untriggered interval. Rule count is capped at 100 and recent events at 250.

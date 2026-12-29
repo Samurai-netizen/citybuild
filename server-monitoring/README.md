@@ -12,6 +12,14 @@ Choose a metric and **Add widget** to place it in the first available space, or 
 
 **Undo** reverses the last change. **Cancel** discards the draft. **Save deck** keeps the named layout in this browser at the current Relay address. **Export layout** downloads the saved layout as versioned JSON. A widget whose metric is unavailable keeps its rectangle.
 
+## Menus and server profiles
+
+Use **Decks** to open Operations or Game activity, or create, rename, duplicate and delete your own layouts. Existing saved layouts migrate when Relay first opens this workspace. The deck editor prompts before leaving an open draft. In **Library**, filter the 22 metrics or favorite the ones you use. Open a tile's inspector to compare it in **History**, copy it to the deck, or start a live alert rule.
+
+**Server profiles** can use separate loopback ports for existing SSH tunnels. The default profile uses the current Relay address. For a second Relay service, configure `Relay__UiOrigin` on that service to the workspace's exact browser origin, such as `http://127.0.0.1:7091`. Then add its forwarded address, such as `http://127.0.0.1:7092`. Each connection requires its own access token in the browser. The Sample data profile uses fixtures and can be reset independently from Settings.
+
+Use **Alerts** to configure strict above or below thresholds on a live metric. Relay evaluates rules even when the browser is closed. **Inbox** and Recent events share acknowledgement state. Use `Relay__AlertFile` to point each service at its own private, writable file on persistent storage. Without this setting Relay writes `relay-alerts.json` in its working directory.
+
 ## First run on the existing VPS
 
 On the VPS, publish from the CityBuilder checkout with the .NET 10 SDK.

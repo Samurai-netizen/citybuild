@@ -1,6 +1,7 @@
 // Runs fixture and HTTP checks for the CPU widget's data source.
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
@@ -189,6 +190,57 @@ Check("Alert fires once for a sustained strict threshold and rearms after recove
     Require(!gate.Observe(start.AddSeconds(210), 5, true, 5, 60, 30) && !gate.Fired, "Recovery rearms the rule.");
     Require(!gate.Observe(start.AddSeconds(240), 7, true, 5, 60, 30), "Rearming starts a fresh interval.");
     Require(!gate.Observe(start.AddSeconds(300), 7, true, 5, 60, 30), "A missed cadence interrupts a qualifying interval.");
+});
+
+await CheckAsync("Alert endpoints enforce bearer access and retain acknowledgement across restart", async () =>
+{
+    string directory = Directory.CreateTempSubdirectory("relay-alerts-http-").FullName;
+    try
+    {
+        string file = Path.Combine(directory, "alerts.json");
+        CpuSeries series = new();
+        await using var app = Relay.Program.Create([$"--Relay:AlertFile={file}", "--Relay:UiOrigin=http://localhost:7099"], series);
+        await app.StartAsync();
+        var feature = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!;
+        using HttpClient client = new() { BaseAddress = new Uri(feature.Addresses.Single()) };
+        using var denied = await client.GetAsync("/api/alerts");
+        Require(denied.StatusCode == HttpStatusCode.Unauthorized, "Alerts require bearer access.");
+        using var preflight = new HttpRequestMessage(HttpMethod.Options, "/api/alerts/rules");
+        preflight.Headers.Add("Origin", "http://localhost:7099");
+        preflight.Headers.Add("Access-Control-Request-Method", "POST");
+        preflight.Headers.Add("Access-Control-Request-Headers", "authorization,content-type");
+        using var cors = await client.SendAsync(preflight);
+        Require(cors.Headers.TryGetValues("Access-Control-Allow-Origin", out var allowed) &&
+            allowed.Single() == "http://localhost:7099", "Only the configured workspace can use a separate forwarded origin.");
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", new string('a', 64));
+        using var invalid = await client.PostAsJsonAsync("/api/alerts/rules",
+            new AlertRule(Guid.Empty, "db-query", "above", 0, 1));
+        Require(invalid.StatusCode == HttpStatusCode.BadRequest, "Sample metrics cannot create live alert rules.");
+        using var created = await client.PostAsJsonAsync("/api/alerts/rules",
+            new AlertRule(Guid.Empty, "cpu", "above", 50, 1));
+        Require(created.IsSuccessStatusCode, "The live rule can be saved.");
+        var alerts = app.Services.GetRequiredService<AlertStore>();
+        DateTimeOffset now = TimeProvider.System.GetUtcNow();
+        for (int index = 0; index <= 5; index++)
+        {
+            DateTimeOffset at = now.AddSeconds((index - 5) * 15);
+            series.Record(at, $"cpu  {100 + index * 75} 0 0 {500 + index * 25} 0 0 0 0");
+            alerts.Evaluate(at);
+        }
+        Require(alerts.Read().Events.Length == 1, "Consecutive live CPU observations create one event.");
+        AlertEvent breach = alerts.Read().Events.Single();
+        using var acknowledged = await client.PostAsync($"/api/alerts/events/{breach.Id}/acknowledge", null);
+        Require(acknowledged.IsSuccessStatusCode, "The event can be acknowledged.");
+        var reopened = new AlertStore(file, app.Services.GetRequiredService<MetricCatalog>());
+        Require(reopened.Read().Events.Single().Acknowledged && reopened.Read().Rules.Single().Fired,
+            "Acknowledgement persists without rearming the threshold.");
+        reopened.Evaluate(now);
+        Require(reopened.Read().Events.Length == 1, "Restart does not duplicate a latched breach.");
+    }
+    finally
+    {
+        Directory.Delete(directory, recursive: true);
+    }
 });
 
 /// <summary>Reports a passing synchronous case or identifies the failing case.</summary>

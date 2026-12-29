@@ -17,6 +17,11 @@ export function createWidget(template, widget, metric, editing, read) {
     const observed = footer.querySelector("time");
     const resize = tile.querySelector(".resize-widget");
     const name = metric?.name ?? widget.metricId;
+    if (!editing) {
+        tile.tabIndex = 0;
+        tile.setAttribute("role", "button");
+        tile.setAttribute("aria-label", `Inspect ${name}`);
+    }
     tile.dataset.widget = widget.id;
     tile.dataset.metric = widget.metricId;
     tile.classList.add(widget.accent);
@@ -29,6 +34,13 @@ export function createWidget(template, widget, metric, editing, read) {
     footer.firstElementChild.textContent = rangeLabels[widget.hours];
     const scaleLabel = metric?.unit === "%" ? ", 0 to 100 percent" : metric?.unit ? `, in ${metric.unit}` : "";
     canvas.setAttribute("aria-label", `${name} history over ${rangeLabels[widget.hours]}${scaleLabel}`);
+
+    const axes = document.createElement("div");
+    axes.className = "axis-labels";
+    axes.hidden = true;
+    if (widget.axes) {
+        chart.after(axes);
+    }
 
     // Updates the readings, observation time and trace without recreating the tile.
     function render() {
@@ -44,7 +56,15 @@ export function createWidget(template, widget, metric, editing, read) {
         }
 
         if (!chart.hidden) {
-            draw(canvas, widget, metric, view.series);
+            const scale = draw(canvas, widget, metric, view.series);
+            if (widget.axes && scale) {
+                axes.hidden = false;
+                const end = new Date();
+                const start = new Date(end.getTime() - widget.hours * 3_600_000);
+                axes.textContent = `${start.toLocaleString()} – ${end.toLocaleString()} · ${numberFormat.format(scale.minimum)}–${numberFormat.format(scale.maximum)} ${metric.unit}`;
+            }
+        } else {
+            axes.hidden = true;
         }
     }
 
@@ -52,12 +72,12 @@ export function createWidget(template, widget, metric, editing, read) {
 }
 
 /// Adapts the original CPU endpoint and catalog series to the same tile display.
-function reading(metric, data) {
+export function reading(metric, data) {
     if (!metric) {
         return { value: "—", status: "Metric unavailable" };
     }
 
-    if (metric.id === "cpu") {
+    if (metric.id === "cpu" && metric.mode !== "sample") {
         const { series, disconnected, authenticated } = data;
         const view = cpuState(series, Date.now(), disconnected);
         return {
@@ -151,4 +171,5 @@ function draw(canvas, widget, metric, segments) {
         }
         context.stroke();
     }
+    return { minimum, maximum };
 }

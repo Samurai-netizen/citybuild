@@ -1,14 +1,12 @@
 // Connects the Monitor draft controls, grid and browser-local save.
 
-import { accents, canPlace, columns, createDeckDraft, decodeDeck, encodeDeck, findPlacement, rows, snapRectangle } from "./deck-layout.mjs";
-import { starterDeck } from "./starter-deck.mjs";
+import { accents, canPlace, columns, createDeckDraft, encodeDeck, findPlacement, rows, snapRectangle } from "./deck-layout.mjs";
 import { createWidget } from "./widget-view.mjs";
 
-const storageKey = "relay.deck";
 const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 /// Binds the active deck and returns callbacks for refreshing the shared readings and definitions.
-export function bindDeck(root, metrics, read) {
+export function bindDeck(root, metrics, read, workspace, inspect, pick) {
     // Looks up a control in the Monitor view.
     const element = selector => root.querySelector(selector);
     const grid = element(".deck");
@@ -31,30 +29,16 @@ export function bindDeck(root, metrics, read) {
     preview.hidden = true;
     preview.setAttribute("aria-hidden", "true");
     let available = metrics;
-    let saved = starterDeck;
     let draft;
     let selectedId;
     let anchor;
     let gesture;
     let tiles = [];
-    try {
-        const stored = localStorage.getItem(storageKey);
-        if (stored !== null) {
-            saved = decodeDeck(stored) ?? starterDeck;
-            if (saved === starterDeck) {
-                announce("Saved layout could not be opened. Showing Operations.");
-            }
-        }
-    } catch {
-        announce("Browser storage is unavailable.");
+    if (workspace.warning) {
+        announce(workspace.warning);
     }
 
-    edit.addEventListener("click", () => {
-        draft = createDeckDraft(saved);
-        redraw();
-        name.focus();
-        announce("Drag a widget or use its arrow keys. Use the corner handle to resize.");
-    });
+    edit.addEventListener("click", () => begin());
     exportButton.addEventListener("click", exportDeck);
     element("#cancel-deck").addEventListener("click", () => closeDraft("Draft discarded."));
     element("#save-deck").addEventListener("click", save);
@@ -70,7 +54,7 @@ export function bindDeck(root, metrics, read) {
             apply({ ...draft.current, name: name.value.trim() });
         }
     });
-    element("#add-widget").addEventListener("click", addWidget);
+    element("#add-widget").addEventListener("click", () => addWidget());
     element("#remove-widget").addEventListener("click", () => {
         const current = draft.current;
         apply({ ...current, widgets: current.widgets.filter(widget => widget.id !== selectedId) });
@@ -98,6 +82,24 @@ export function bindDeck(root, metrics, read) {
     exportButton.disabled = false;
     return {
         refresh,
+        begin,
+        exportDeck,
+        // Identifies when leaving Monitor requires a draft decision.
+        get editing() { return Boolean(draft); },
+        // Commits the draft or leaves it open when validation or storage fails.
+        save,
+        // Discards current changes before changing screens or decks.
+        discard() { closeDraft("Draft discarded."); },
+        // Updates Monitor after the workspace switches layouts.
+        redraw,
+        // Starts editing and places a chosen Library metric.
+        addMetric(id, hours) {
+            if (!draft) {
+                begin();
+            }
+            picker.value = id;
+            addWidget(hours);
+        },
         // Refreshes metric options and placeholders when the authenticated catalog changes.
         setMetrics(next) {
             if (JSON.stringify(available) !== JSON.stringify(next)) {
@@ -111,9 +113,17 @@ export function bindDeck(root, metrics, read) {
         },
         // Returns the widgets and ranges currently on screen.
         visibleWidgets() {
-            return (draft?.current ?? saved).widgets;
+            return (draft?.current ?? workspace.activeDeck).widgets;
         }
     };
+
+    // Creates a draft from the active saved layout.
+    function begin() {
+        draft = createDeckDraft(workspace.activeDeck);
+        redraw();
+        name.focus();
+        announce("Drag a widget or use its arrow keys. Use the corner handle to resize.");
+    }
 
     // Announces editor feedback without affecting the selected widget.
     function announce(message) {
@@ -152,9 +162,9 @@ export function bindDeck(root, metrics, read) {
     function redraw() {
         const activeWidget = document.activeElement?.closest("[data-widget]")?.dataset.widget;
         const activeResize = document.activeElement?.classList.contains("resize-widget");
-        const layout = draft?.current ?? saved;
+        const layout = draft?.current ?? workspace.activeDeck;
         const editing = Boolean(draft);
-        element("h1").textContent = saved.name;
+        element("h1").textContent = workspace.activeDeck.name;
         grid.setAttribute("aria-label", `${layout.name} widgets`);
         const occupied = layout.widgets.reduce((count, item) => count + item.width * item.height, 0);
         element("#deck-coverage").textContent = `${occupied} / ${columns * rows} cells`;
@@ -242,8 +252,11 @@ export function bindDeck(root, metrics, read) {
     }
 
     // Adds another view of the chosen metric, keeping the anchor if placement fails.
-    function addWidget() {
+    function addWidget(hours = 1) {
         const metric = definition(picker.value);
+        if (!metric) {
+            return;
+        }
         const rectangle = findPlacement(draft.current.widgets, metric.supportedSizes, anchor);
         if (!rectangle) {
             announce(anchor ? "Nothing fits at this cell. Choose another cell or free space." :
@@ -252,7 +265,7 @@ export function bindDeck(root, metrics, read) {
         }
 
         const widget = { ...rectangle, id: crypto.randomUUID(), metricId: metric.id,
-            chart: metric.defaultChart, hours: 1, accent: accents.includes(metric.accent) ? metric.accent : "mint" };
+            chart: metric.defaultChart, hours, accent: accents.includes(metric.accent) ? metric.accent : "mint" };
         anchor = undefined;
         selectedId = widget.id;
         apply({ ...draft.current, widgets: [...draft.current.widgets, widget] });
@@ -263,6 +276,11 @@ export function bindDeck(root, metrics, read) {
     // Enters anchored placement or selects a widget from the grid.
     function clickGrid(event) {
         if (!draft) {
+            const tile = event.target.closest("[data-widget]");
+            const widget = workspace.activeDeck.widgets.find(item => item.id === tile?.dataset.widget);
+            if (widget) {
+                inspect(widget.metricId, widget.hours);
+            }
             return;
         }
 
@@ -274,6 +292,7 @@ export function bindDeck(root, metrics, read) {
             redraw();
             picker.focus();
             announce(anchor ? `Adding at column ${column + 1}, row ${row + 1}.` : "Adding at the first available cell.");
+            pick(Boolean(anchor));
         } else if (tile) {
             selectWidget(tile.dataset.widget);
             if (event.target.closest(".resize-widget")) {
@@ -285,6 +304,11 @@ export function bindDeck(root, metrics, read) {
     // Moves with arrows on a widget name, or resizes with arrows on its corner.
     function keyGrid(event) {
         const tile = event.target.closest("[data-widget]");
+        if (!draft && tile && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            clickGrid(event);
+            return;
+        }
         const direction = directions[event.key];
         if (!draft || !tile || !direction || gesture) {
             return;
@@ -372,18 +396,18 @@ export function bindDeck(root, metrics, read) {
         if (!layout.name) {
             name.value = "";
             name.reportValidity();
-            return;
+            return false;
         }
 
         try {
-            localStorage.setItem(storageKey, encodeDeck(layout));
-        } catch {
-            announce("Could not save to browser storage. Your draft is still open.");
-            return;
+            workspace.saveDeck(layout);
+        } catch (error) {
+            announce(error.message);
+            return false;
         }
 
-        saved = layout;
-        closeDraft(`${saved.name} saved on this browser.`);
+        closeDraft(`${layout.name} saved on this browser.`);
+        return true;
     }
 
     // Returns to the saved deck and restores focus to its edit action.
@@ -397,7 +421,7 @@ export function bindDeck(root, metrics, read) {
 
     // Downloads the last saved layout as versioned JSON.
     function exportDeck() {
-        const url = URL.createObjectURL(new Blob([encodeDeck(saved)], { type: "application/json" }));
+        const url = URL.createObjectURL(new Blob([encodeDeck(workspace.activeDeck)], { type: "application/json" }));
         const link = document.createElement("a");
         link.href = url;
         link.download = "relay-deck.json";

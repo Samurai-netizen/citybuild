@@ -45,9 +45,25 @@ public static class Program
                 builder.Services.AddHostedService<ActivitySampler>();
             }
         }
+        string alertFile = builder.Configuration["Relay:AlertFile"] ?? "relay-alerts.json";
+        builder.Services.AddSingleton(provider => new AlertStore(alertFile, provider.GetRequiredService<MetricCatalog>()));
+        string? uiOrigin = builder.Configuration["Relay:UiOrigin"];
+        if (uiOrigin is not null && (!Uri.TryCreate(uiOrigin, UriKind.Absolute, out Uri? ui) || !ui.IsLoopback ||
+            ui.Scheme != "http" || ui.Host is not ("localhost" or "127.0.0.1") || ui.GetLeftPart(UriPartial.Authority) != uiOrigin))
+        {
+            throw new InvalidOperationException("Set Relay:UiOrigin to the exact HTTP origin of the loopback workspace.");
+        }
+
+        if (uiOrigin is not null)
+        {
+            builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy.WithOrigins(uiOrigin)
+                .WithMethods("GET", "POST", "PUT", "DELETE").WithHeaders("Authorization", "Content-Type")));
+        }
+
         if (series is null)
         {
             builder.Services.AddHostedService<CpuSampler>();
+            builder.Services.AddHostedService<AlertSampler>();
         }
 
         WebApplication app = builder.Build();
@@ -61,10 +77,15 @@ public static class Program
             }
 
             context.Response.Headers.ContentSecurityPolicy =
-                "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'";
+                "default-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:*; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'";
             context.Response.Headers.XContentTypeOptions = "nosniff";
             await next(context);
         });
+        if (uiOrigin is not null)
+        {
+            app.UseCors();
+        }
+
         app.UseDefaultFiles();
         app.UseStaticFiles();
         RouteGroupBuilder api = app.MapGroup("/api");
@@ -93,6 +114,15 @@ public static class Program
             return catalog.Read(id, clock.GetUtcNow(), hours ?? 1) is { } data ? Results.Ok(data) : Results.NotFound();
         });
 
+        api.MapGet("/alerts", (AlertStore alerts) => Results.Ok(alerts.Read()));
+        api.MapPost("/alerts/rules", (AlertRule rule, AlertStore alerts) =>
+            alerts.Save(Guid.Empty, rule) is { } saved ? Results.Ok(saved) : Results.BadRequest());
+        api.MapPut("/alerts/rules/{id:guid}", (Guid id, AlertRule rule, AlertStore alerts) =>
+            alerts.Save(id, rule) is { } saved ? Results.Ok(saved) : Results.BadRequest());
+        api.MapDelete("/alerts/rules/{id:guid}", (Guid id, AlertStore alerts) =>
+            alerts.Remove(id) ? Results.NoContent() : Results.NotFound());
+        api.MapPost("/alerts/events/{id:guid}/acknowledge", (Guid id, AlertStore alerts) =>
+            alerts.Acknowledge(id) ? Results.NoContent() : Results.NotFound());
         return app;
     }
 
