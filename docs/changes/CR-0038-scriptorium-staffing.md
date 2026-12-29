@@ -13,9 +13,9 @@ Research runs at a fixed speed once the Scriptorium receives its goods. Assignin
 ## Proposal
 
 - The Scriptorium has two levels. Level 1 accepts up to 6 workers and level 2 accepts up to 10 from the town's regular workforce. The player assigns them through the building inspector.
-- Use the current research durations as the baseline at 6 workers. Each assigned worker contributes one worker-second per city-clock second after the required goods arrive. A node with a current duration of 60 seconds takes 120 seconds at 3 workers, 60 at 6, or 36 at 10.
+- Use the current research durations as the baseline at 3 workers. Each assigned worker contributes one worker-second per city-clock second after the required goods arrive. A node with a current duration of 60 seconds takes 60 seconds at 3 workers, 30 at 6, or 18 at 10.
 - The player can finance research with zero workers. Once its goods have arrived, it pauses at zero workers and resumes from the same progress when staffed again. Staffing changes apply from the command's settlement time forward.
-- Level 2 uses the existing building upgrade flow. The level 1 staffing cap stays in effect until the upgrade completes, and assigned workers can keep researching during the upgrade. The upgrade costs 250 coins and 30 planks and takes 180 city-clock seconds.
+- Level 2 uses the existing building upgrade flow. The level 1 staffing cap stays in effect until the upgrade completes, and assigned workers can keep researching during the upgrade. The upgrade costs 500 coins, 30 logs, 40 planks, 30 stone, and 20 cut stone and takes 180 city-clock seconds.
 - For existing cities, preserve completed nodes, delivered goods and progress already earned under the old timer. Work still in progress follows the staffing rule after the transition. A Scriptorium with zero assigned workers shows the pause reason.
 
 ## Acceptance criteria
@@ -45,7 +45,7 @@ Research runs at a fixed speed once the Scriptorium receives its goods. Assignin
 
 ## Risks and alternatives
 
-- Six workers preserve today's research times but compete with production and hauling. Check early Era I progression with limited housing before approving the upgrade price and build time.
+- Three workers preserve the original research times. The level 2 upgrade needs goods from the wood and stone chains.
 - Scaling by the share of staffed slots would make 6 workers slower after upgrading. Scaling by headcount keeps each worker's contribution constant across levels.
 - Older clients infer progress from start and end times. Verify how they handle paused and rescheduled research before choosing the rollout sequence.
 

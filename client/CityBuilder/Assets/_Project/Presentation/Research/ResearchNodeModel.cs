@@ -104,13 +104,17 @@ namespace CityBuilder.Client.Presentation.Research
 
             string missing = MissingPrerequisites(content, city, node);
             ResearchStatus status = StatusOf(city, node, missing);
+            string duration = DurationText.Format(node.DurationSeconds);
+            int baselineWorkers = content.Rules.ResearchBaselineWorkers;
             var model = new ResearchNodeModel
             {
                 Id = node.Id.Value,
                 Name = Loc.ResearchName(content, node.Id),
                 EffectText = ResearchEffectText.Of(content, node),
                 CostText = node.Cost.Count == 0 ? Loc.Get("build.free") : Loc.Format("build.cost", ItemText.Quantities(content, node.Cost, ", ")),
-                TimeText = Loc.Format("research.takes", DurationText.Format(node.DurationSeconds)),
+                TimeText = baselineWorkers > 0
+                    ? Loc.Format("research.takes_at_staffing", duration, baselineWorkers)
+                    : Loc.Format("research.takes", duration),
                 Status = status,
                 Column = column,
             };

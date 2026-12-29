@@ -30,7 +30,7 @@ public sealed class ContentStartupTests(ApiFactory factory) : IClassFixture<ApiF
         using var defaults = new ApiFactory(legacyMap: false);
         IContentProvider provider = defaults.Services.GetRequiredService<IContentProvider>();
 
-        Assert.Equal("era1-14", provider.Content.ContentVersion);
+        Assert.Equal("era1-15", provider.Content.ContentVersion);
         Assert.Equal(ContentFileLoader.Load(ContentFiles.RealEra1ContentPath).ContentVersion, provider.Content.ContentVersion);
         // One load for the whole server: every request sees the same instance.
         Assert.Same(provider, defaults.Services.GetRequiredService<IContentProvider>());

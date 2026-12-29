@@ -167,7 +167,7 @@ public sealed class MigrationDatabaseTests(PostgresServer server) : PostgresTest
         {
             ActiveResearch research = Assert.IsType<ActiveResearch>(restored.State.ActiveResearch);
             Assert.True(research.IsPaused);
-            Assert.Equal((oldEnd - cutoff) * 6, research.Work!.Remaining);
+            Assert.Equal((oldEnd - cutoff) * 3, research.Work!.Remaining);
             Assert.Null(research.LegacyUntil);
         }
     }

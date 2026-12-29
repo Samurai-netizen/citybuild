@@ -38,8 +38,7 @@ namespace CityBuilder.Simulation.Settlement
             else if (research.LegacyUntil == time)
             {
                 Building? science = CityQueries.ScienceBuilding(city, content);
-                int baseline = science is null ? 0 : CityQueries.DefinitionOf(content, science.TypeId).GetLevel(1).MaxWorkers;
-                research.EndLegacyTimer(time, baseline, science?.AssignedWorkers ?? 0);
+                research.EndLegacyTimer(time, content.Rules.ResearchBaselineWorkers, science?.AssignedWorkers ?? 0);
             }
         }
     }

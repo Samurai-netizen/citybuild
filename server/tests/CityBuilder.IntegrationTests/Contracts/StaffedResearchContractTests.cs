@@ -26,7 +26,7 @@ public sealed class StaffedResearchContractTests(ApiFactory factory) : IClassFix
         ];
         var state = new CityState(0, 1, 3, 1000, buildings, [], null);
         var clock = new FakeTimeProvider(PostgresApiFactory.Start);
-        store.Add(new CityAggregate(Guid.NewGuid(), player, state, [], clock.GetUtcNow().ToUnixTimeSeconds(), 0, "era1-14"));
+        store.Add(new CityAggregate(Guid.NewGuid(), player, state, [], clock.GetUtcNow().ToUnixTimeSeconds(), 0, "era1-15"));
         await using var server = store.Serve(factory, clock, ContentFiles.RealEra1ContentPath);
         string start = $$"""{"requestId":"{{Guid.NewGuid()}}","researchId":"trade_charter"}""";
         Assert.Equal(HttpStatusCode.OK, (await ApiClient.PostAsync(server, "/api/v1/commands/start-research", player, start)).Status);
@@ -38,7 +38,7 @@ public sealed class StaffedResearchContractTests(ApiFactory factory) : IClassFix
         JsonNode research = paused.Json()["city"]!["research"]!;
         Assert.Null(research["endsAt"]);
         JsonNode work = Assert.IsAssignableFrom<JsonNode>(research["work"]);
-        Assert.Equal(900, (long)work["remaining"]!);
+        Assert.Equal(360, (long)work["remaining"]!);
         Assert.Equal(0, (int)work["workers"]!);
         Assert.Equal(paused.Body, (await ApiClient.PostAsync(server, "/api/v1/commands/assign-workers", player, pause)).Body);
 
@@ -46,9 +46,9 @@ public sealed class StaffedResearchContractTests(ApiFactory factory) : IClassFix
         string resume = $$"""{"requestId":"{{Guid.NewGuid()}}","buildingId":1,"workers":3}""";
         ApiResponse resumed = await ApiClient.PostAsync(server, "/api/v1/commands/assign-workers", player, resume);
         Assert.Equal(HttpStatusCode.OK, resumed.Status);
-        Assert.Equal(860, (long)resumed.Json()["city"]!["research"]!["endsAt"]!);
+        Assert.Equal(680, (long)resumed.Json()["city"]!["research"]!["endsAt"]!);
 
-        clock.Advance(TimeSpan.FromSeconds(300));
+        clock.Advance(TimeSpan.FromSeconds(120));
         ApiResponse completed = await ApiClient.GetAsync(server, "/api/v1/city", player);
         Assert.Equal("trade_charter", (string?)Assert.Single(completed.Json()["settlement"]!["completedResearch"]!.AsArray()));
         Assert.Equal(860, store.Stored(player).ResearchCompletedAt[new ResearchId("trade_charter")]);

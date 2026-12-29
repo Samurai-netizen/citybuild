@@ -1,11 +1,12 @@
 {
-  "contentVersion": "era1-14",
+  "contentVersion": "era1-15",
   "rules": {
     "gridWidth": 50,
     "gridHeight": 36,
     "builderSlots": 2,
     "builderQueueLength": 2,
     "researchSlots": 1,
+    "researchBaselineWorkers": 3,
     "minCycleSeconds": 10,
     "maxLaborReductionPermille": 500,
     "groundTileMillis": 5000,
@@ -898,8 +899,11 @@
           "level": 2,
           "maxWorkers": 10,
           "upgradeCost": {
-            "coins": 250,
-            "planks": 30
+            "coins": 500,
+            "logs": 30,
+            "planks": 40,
+            "stone": 30,
+            "cut_stone": 20
           },
           "upgradeSeconds": 180
         }

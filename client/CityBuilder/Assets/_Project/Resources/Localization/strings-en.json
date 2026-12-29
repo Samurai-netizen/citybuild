@@ -334,6 +334,7 @@
   "research.starting": "Starting research…",
   "research.busy": "Another research is running",
   "research.waiting_for_workers": "Waiting for workers",
+  "research.takes_at_staffing": "{0} with {1} workers",
   "research.takes": "Takes {0}",
   "research.status.done": "Researched",
   "research.status.waiting": "Waiting for goods: {0}",

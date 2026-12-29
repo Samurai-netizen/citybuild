@@ -16,7 +16,8 @@ public static class Workforce
 
     /// <summary>Works out the assignment and applies it: decreases first, so every increase fits the free workers.</summary>
     /// <param name="turn">The turn.</param>
-    public static void Assign(Turn turn)
+    /// <param name="researchLimit">An optional staffing target for a scripted scenario.</param>
+    public static void Assign(Turn turn, int researchLimit = int.MaxValue)
     {
         CityState city = turn.City;
         long pool = CityQueries.WorkersProvided(city, turn.Content) - city.Trips.Count - HandDeliveryReserve;
@@ -30,7 +31,7 @@ public static class Workforce
             desired[science.Id] = 0;
             if (city.ActiveResearch is { IsWaiting: false })
             {
-                researchCapacity = turn.DefinitionOf(science).GetLevel(science.Level).MaxWorkers;
+                researchCapacity = Math.Min(researchLimit, turn.DefinitionOf(science).GetLevel(science.Level).MaxWorkers);
             }
         }
         foreach (Building building in city.Buildings)

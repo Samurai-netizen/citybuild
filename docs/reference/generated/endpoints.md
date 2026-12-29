@@ -352,6 +352,7 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `cancelResearchRefundPermille` | `int32` | yes | no |
 | `timeScale` | `int32` | yes | no |
 | `buildingTilesUseRoadSpeed` | `boolean` | no | no |
+| `researchBaselineWorkers` | `int32` | no | no |
 
 ### ContentStartingCity
 

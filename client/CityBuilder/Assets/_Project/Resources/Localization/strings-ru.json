@@ -334,6 +334,7 @@
   "research.starting": "Начинаем исследование…",
   "research.busy": "Идёт другое исследование",
   "research.waiting_for_workers": "Ждёт работников",
+  "research.takes_at_staffing": "{0} при {1} работниках",
   "research.takes": "Займёт {0}",
   "research.status.done": "Изучено",
   "research.status.waiting": "Ждёт товары: {0}",

@@ -83,7 +83,7 @@ previous run. A running sale keeps its worker and timer rules. Merchant order an
 ## 5. Research
 - One research slot in M0. Research happens at the **science building** (§16): `StartResearch` needs a completed one, pays the node's
   coins, fills the slot, and waits for the node's goods to be delivered there. Once the goods are in, the Scriptorium requires
-  `DurationSeconds × level-1 MaxWorkers` worker-seconds. Each assigned worker contributes one unit per city-clock second.
+  `DurationSeconds × rules.researchBaselineWorkers` worker-seconds. Each assigned worker contributes one unit per city-clock second.
   At zero workers the slot keeps its progress and has no completion time. A staffing change credits the previous segment's work and
   projects completion after `CeilDiv(remaining work, assigned workers)` seconds at the new rate. Upgrading keeps the assignments
   and their rate. Older content with no science staffing cap uses the fixed research timer.

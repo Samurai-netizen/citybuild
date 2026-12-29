@@ -99,7 +99,7 @@ public static class FirstSessionScenario
             ActForFirstSession(turn, chapter1CompletedAt.HasValue);
 
             // 3. Assign workers and send hand deliveries every second.
-            Workforce.Assign(turn);
+            Workforce.Assign(turn, content.Rules.ResearchBaselineWorkers);
             Logistics.Run(turn);
 
             minPurse = Math.Min(minPurse, city.Purse);

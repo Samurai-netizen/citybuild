@@ -4,7 +4,7 @@
 **References:** `CityBuilder.Client.Core`, `CityBuilder.Simulation` (the engine package, for `GameContent`), the precompiled `Newtonsoft.Json.dll` of the package `com.unity.nuget.newtonsoft-json` 3.2.2, and the engine module `UnityWebRequest` (`com.unity.modules.unitywebrequest`, named in the manifest) ·
 **Referenced by:** `CityBuilder.Client.Presentation`, `CityBuilder.Client.Tests.EditMode`, `CityBuilder.Client.Tests.PlayMode`
 
-The snapshot mapper reads the optional staffed research segment. Snapshots from older content can still use fixed timers.
+The content mapper keeps the research baseline, and the snapshot mapper reads the optional staffed research segment. Snapshots from older content can still use fixed timers.
 
 ## Purpose
 All talking to the server: the HTTP client, the DTOs that mirror `core-instructions/05-api-contract.md`, and the translation of

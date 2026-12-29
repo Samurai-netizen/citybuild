@@ -5,7 +5,7 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ## Unreleased
 
-- Era I research progresses with assigned Scriptorium workers and pauses at zero staffing. Level 1 holds six workers, and the level 2 upgrade raises capacity to ten (CR-0038).
+- Era I research progresses with assigned Scriptorium workers and pauses at zero staffing. Three workers match the original research duration. Level 1 holds six workers, and level 2 raises capacity to ten (CR-0038).
 
 - Era I Survey Offices uncover queued tiles with staffed crews. Fertile soil is across the river and later research uses goods from the farming chain (CR-0035).
 

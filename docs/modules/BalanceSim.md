@@ -3,7 +3,7 @@
 **Path:** `tools/BalanceSim/` · **Kind:** .NET project (console, net10.0) · **References:** `CityBuilder.Simulation`,
 `CityBuilder.Infrastructure` (its content loader only) · **Referenced by:** `BalanceSim.Tests`
 
-Era I towns staff supplied research. The first research takes priority over producers. Subsequent research gets one worker before production and can use spare workers afterward. The scripted first session adds housing early to cover research and production.
+Era I towns staff supplied research. The first research takes priority over producers. Subsequent research gets one worker before production and can use spare workers afterward. The scripted first session adds housing early and staffs research at the baseline so production can keep running.
 
 ## Purpose
 BalanceSim plays the real content on the shared engine and reports the numbers `core-instructions/24-economy-design.md` asks for

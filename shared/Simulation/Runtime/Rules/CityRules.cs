@@ -356,8 +356,7 @@ namespace CityBuilder.Simulation.Rules
             IReadOnlyList<ItemQuantity> goods = Costs.GoodsOf(content, node.Cost);
             if (goods.Count == 0)
             {
-                int baselineWorkers = CityQueries.DefinitionOf(content, science.TypeId).GetLevel(1).MaxWorkers;
-                city.StartResearch(researchId, node.DurationSeconds, baselineWorkers, science.AssignedWorkers);
+                city.StartResearch(researchId, node.DurationSeconds, content.Rules.ResearchBaselineWorkers, science.AssignedWorkers);
             }
             else
             {

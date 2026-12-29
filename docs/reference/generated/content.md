@@ -8,7 +8,7 @@ Per-hour rates are at full staffing (the level's max workers) and without resear
 
 ## era1-content.json
 
-Content version `era1-14`. The starting city is in era 1 with 1000 `coins` and no buildings.
+Content version `era1-15`. The starting city is in era 1 with 1000 `coins` and no buildings.
 
 ### Rules
 
@@ -21,6 +21,7 @@ Content version `era1-14`. The starting city is in era 1 with 1000 `coins` and n
 | `gridHeight` | `36` |
 | `builderSlots` | `2` |
 | `researchSlots` | `1` |
+| `researchBaselineWorkers` | `3` |
 | `minCycleSeconds` | `10` |
 | `maxLaborReductionPermille` | `500` |
 | `groundTileMillis` | `5000` |
@@ -125,7 +126,7 @@ Content version `era1-14`. The starting city is in era 1 with 1000 `coins` and n
 | Level | Max workers | Recipe per cycle | Labor | Per hour at full staffing | Storage | Other | Upgrade cost | Upgrade time |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 6 | — | — | — | — | — | — | — |
-| 2 | 10 | — | — | — | — | — | 250 `coins`, 30 `planks` | 180 s (3 min) |
+| 2 | 10 | — | — | — | — | — | 500 `coins`, 20 `cut_stone`, 30 `logs`, 40 `planks`, 30 `stone` | 180 s (3 min) |
 
 #### Stonemason's Yard (stonemason)
 
@@ -282,6 +283,7 @@ Content version `mvp-3`. The starting city is in era 1 with 1000 `coins` and no 
 | `gridHeight` | `8` |
 | `builderSlots` | `2` |
 | `researchSlots` | `1` |
+| `researchBaselineWorkers` | `0` |
 | `minCycleSeconds` | `10` |
 | `maxLaborReductionPermille` | `500` |
 | `groundTileMillis` | `5000` |
