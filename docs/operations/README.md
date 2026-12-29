@@ -122,6 +122,8 @@ Relay samples CPU on the VPS and serves the Operations deck through an SSH tunne
 
 Configure the optional activity collector with a read-only PostgreSQL login and private persistent storage. The [Relay activity setup](../../server-monitoring/README.md#enable-game-activity-and-history) gives the grants, retention and rollback procedure.
 
+Use the [Relay update and rollback procedure](../../server-monitoring/README.md#update-or-roll-back) to switch releases independently of the game service. Keep the activity and alert data outside the publish directory.
+
 ## Opening the funnel, retention, and stalls report
 
 The funnel and retention report runs **read-only** from your machine against an SSH tunnel to PostgreSQL (or against a local copy of a daily backup), never exposing an analytics endpoint on the internet:

@@ -40,9 +40,11 @@ dotnet Relay.dll
 unset Relay__AccessToken
 ```
 
-Relay binds to `127.0.0.1:7091`. Its working directory supplies the web assets. If the port is occupied, set `Relay__Port` and forward the new port. Stop with Ctrl+C. History is kept in memory and restarts empty.
+Relay binds to `127.0.0.1:7091`. Its working directory supplies the web assets. If the port is occupied, set `Relay__Port` and forward the new port. Stop with Ctrl+C. CPU history is kept in memory and restarts empty. Game activity and alerts use their configured persistent paths.
 
-From macOS Terminal or Windows OpenSSH, forward the port through your existing SSH account. Keep the SSH session open.
+## Open Relay from macOS or Windows
+
+Use Terminal on macOS or PowerShell on Windows with OpenSSH Client available. Replace `<user>@<vps>` with your SSH destination before running the command. Keep the terminal open while using Relay.
 
 ```sh
 ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:7091:127.0.0.1:7091 <user>@<vps>
@@ -63,6 +65,28 @@ GRANT SELECT (player_id, event_type, created_at) ON public.player_events TO rela
 Set `Relay__ActivityDirectory` to a private, persistent directory writable only by Relay's service account. Keep one Relay writer per directory. The sampler uses one read-only query per minute with a two-second statement timeout. Run the query against the deployed database and check its runtime and plan before enabling continual sampling there. To turn collection off, remove `Relay__ActivityService` and restart Relay. Existing aggregate files remain available for a later restart with collection enabled.
 
 The three Operations widgets switch from **Sample** to **Live** once they have an observation. Players online means distinct non-dev, non-deleted players who sent a game command in the previous five minutes. Background polling is excluded. Daily peak resets at UTC midnight, and 24h peak covers the trailing 1,440 one-minute slots. Failed or missed samples leave gaps. Relay retains at least 35 days and begins filling them after the collector starts. The 1h, 24h and 30d views use one-minute, five-minute and hourly resolution respectively.
+
+## Update or roll back
+
+On the VPS, publish each tested revision to a separate directory, such as `$HOME/relay-releases/<revision>`. Retain the previous directory and keep `Relay__ActivityDirectory` and `Relay__AlertFile` at stable absolute paths outside the release directories. Back up these files after stopping Relay and before switching versions.
+
+1. Stop the Relay process. Keep the game API and PostgreSQL running.
+2. Start the new version from its publish directory with the existing Relay configuration and loopback port. Check sign-in, a new CPU sample and the saved deck from the same browser address. Keeping the same scheme, host and port preserves browser-local layouts.
+3. If the check fails, stop Relay and restart from the previous directory using the same port. Restore the backed-up aggregate and alert files if the version changed their format. If the previous version predates the workspace migration, it reads the old Operations deck. The newer workspace remains in browser storage for a later upgrade.
+
+To disable only game activity, remove `Relay__ActivityService` and restart Relay. To disable Relay entirely, stop its process and close the SSH tunnel. The game database has no Relay migration to reverse. Export the active deck from Settings if you need a portable layout backup.
+
+## Pilot checklist
+
+- Compare Relay CPU observations with consecutive aggregate `/proc/stat` readings. Measure Relay process CPU and memory separately from the host CPU percentage shown in Monitor.
+- Use synthetic command activity to check the five-minute count, then inspect the activity query plan with production-like row counts. Record query latency and the daily activity file size. Measure resource use on the target VPS and agree on budgets before enabling routine collection.
+- Interrupt database access and verify that the next minute shows a gap. Restore access and check that sampling resumes, then stop Relay and confirm the game service still responds.
+- Rotate the Relay token through the service configuration. The previous token should receive access denied, and the replacement should connect. With the new token active, interrupt the tunnel and confirm that Relay reconnects after it reopens.
+- On both macOS and Windows, reopen a saved deck and repeat the update and rollback steps using the same browser origin.
+
+## Worked example — add a metric
+
+The DB query-time fixture shows the full registry path. Add a module modeled on `DbQueryMetric.cs` and give its `MetricDefinition` a stable ID, version, unit, source, sampling cadence and supported sizes. The reader returns ordered UTC `MetricSample` observations. Use a null value for an unavailable interval. Register the module as a `MetricModule` singleton in `Program.cs`, then use the private catalog and series checks in `Relay.Checks` to verify discovery and a gap. The Library finds registered modules automatically. Set fixture mode to `sample` so alerts apply only to live sources.
 
 ## Local verification
 

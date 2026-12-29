@@ -5,8 +5,8 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IN PROGRESS
-- **Active:** CR-0037-T6 (PR #161), synthetic Relay pilot on `task/CR-0037-proposal`.
+- **State:** IDLE
+- **Partial:** CR-0037-T6 (PR #161), synthetic pilot passed. Await VPS and Windows verification and production budgets.
 - **Review pending:** CR-0037-T5 (PR #161), Relay menus, live profiles and alerts. Synthetic pilot and Windows verification are next.
 - **Review pending:** CR-0037-T4 (PR #161), game activity and retained history. VPS query cost and deployment verification pending.
 - **Review pending:** CR-0037-T2/T3 (PR #161), metric registry and deck editor.

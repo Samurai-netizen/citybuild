@@ -70,7 +70,7 @@ The activity collector counts distinct authenticated players with a recorded gam
 | CR-0037-T3 | Magnetic deck editor | S | In review |
 | CR-0037-T4 | Game activity and retained history | S | In review |
 | CR-0037-T5 | Menus and live integrations | S | In review |
-| CR-0037-T6 | Synthetic pilot and desktop release preparation | S | In progress |
+| CR-0037-T6 | Synthetic pilot and desktop release preparation | S | Blocked (VPS and Windows verification) |
 
 ## CR-0037-T1 — CPU monitoring slice
 
