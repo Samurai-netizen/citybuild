@@ -70,6 +70,45 @@ await CheckAsync("Authenticated loopback endpoint", async () =>
     Require(body.RootElement.GetProperty("sampleSeconds").GetInt32() == 15, "Expected a 15-second cadence.");
 });
 
+await CheckAsync("Private catalog discovers CPU and fixture-backed query time", async () =>
+{
+    await using var app = Relay.Program.Create([], new CpuSeries());
+    await app.StartAsync();
+    var feature = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!;
+    using HttpClient client = new() { BaseAddress = new Uri(feature.Addresses.Single()) };
+    using var denied = await client.GetAsync("/api/metrics");
+    Require(denied.StatusCode == HttpStatusCode.Unauthorized, "The catalog must require a token.");
+    using var deniedSeries = await client.GetAsync("/api/metrics/db-query");
+    Require(deniedSeries.StatusCode == HttpStatusCode.Unauthorized, "The fixture series must also require a token.");
+
+    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", new string('a', 64));
+    using JsonDocument catalog = JsonDocument.Parse(await client.GetStringAsync("/api/metrics"));
+    var definitions = catalog.RootElement.EnumerateArray().ToDictionary(metric => metric.GetProperty("id").GetString()!);
+    Require(definitions.Keys.Order().SequenceEqual(new[] { "cpu", "db-query" }), "Expected both registered metrics.");
+    JsonElement query = definitions["db-query"];
+    Require(query.GetProperty("unit").GetString() == "ms" && query.GetProperty("mode").GetString() == "sample",
+        "Database query time must use milliseconds and be labeled as a sample.");
+    Require(query.GetProperty("version").GetInt32() == 1 &&
+        query.GetProperty("sampleSeconds").GetInt32() == 15 &&
+        query.GetProperty("supportedSizes").GetArrayLength() > 0 &&
+        query.GetProperty("allowedAggregations").GetArrayLength() > 0 &&
+        query.GetProperty("defaultChart").GetString() == "line",
+        "Expected the metadata needed to build a picker.");
+
+    using JsonDocument fixture = JsonDocument.Parse(await client.GetStringAsync("/api/metrics/db-query"));
+    Require(fixture.RootElement.GetProperty("state").GetString() == "available", "Fixture should be available.");
+    var readings = fixture.RootElement.GetProperty("samples").EnumerateArray().ToArray();
+    Require(readings.Length >= 3 && readings[1].GetProperty("value").ValueKind == JsonValueKind.Null &&
+        readings[^1].GetProperty("value").GetDouble() == 26, "Expected fixture samples with a gap.");
+    Require(readings[0].GetProperty("at").GetDateTimeOffset() < readings[^1].GetProperty("at").GetDateTimeOffset(),
+        "Expected ordered timestamps.");
+
+    using JsonDocument emptyCpu = JsonDocument.Parse(await client.GetStringAsync("/api/metrics/cpu"));
+    Require(emptyCpu.RootElement.GetProperty("state").GetString() == "missing", "An empty CPU series should be missing.");
+    using var missing = await client.GetAsync("/api/metrics/unknown");
+    Require(missing.StatusCode == HttpStatusCode.NotFound, "Unknown IDs must return 404.");
+});
+
 /// <summary>Reports a passing synchronous case or identifies the failing case.</summary>
 static void Check(string name, Action run) => CheckAsync(name, () => { run(); return Task.CompletedTask; }).GetAwaiter().GetResult();
 
