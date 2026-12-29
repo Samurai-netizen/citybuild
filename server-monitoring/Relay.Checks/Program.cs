@@ -109,6 +109,72 @@ await CheckAsync("Private catalog discovers CPU and fixture-backed query time", 
     Require(missing.StatusCode == HttpStatusCode.NotFound, "Unknown IDs must return 404.");
 });
 
+Check("Activity history survives restart and preserves gaps, zero and UTC peaks", () =>
+{
+    string directory = Directory.CreateTempSubdirectory("relay-activity-").FullName;
+    try
+    {
+        ActivityHistory history = new(directory, start);
+        history.Record(start.AddMinutes(-1), 9);
+        history.Record(start, 0);
+        history.Record(start.AddMinutes(2), 3);
+        history.Record(start.AddMinutes(2), 42);
+        history.Record(start.AddMinutes(3), null);
+        history = new ActivityHistory(directory, start.AddMinutes(3));
+        DateTimeOffset now = start.AddMinutes(3);
+        Require(history.Read(ActivityMetric.Players, now, 1).Select(sample => sample.Value)
+            .SequenceEqual(new double?[] { 9, 0, null, 3, null }), "Expected gap and zero to remain distinct across restart.");
+        Require(history.Read(ActivityMetric.UtcPeak, now, 1).Select(sample => sample.Value)
+            .SequenceEqual(new double?[] { 9, 0, null, 3, null }), "Midnight must reset the daily peak.");
+        Require(history.Read(ActivityMetric.RollingPeak, now, 1).Select(sample => sample.Value)
+            .SequenceEqual(new double?[] { 9, 9, null, 9, null }), "Rolling peak must cross midnight.");
+
+        history.Record(start.AddMinutes(1438), 1);
+        history.Record(start.AddMinutes(1439), 2);
+        Require(history.Read(ActivityMetric.RollingPeak, start.AddMinutes(1438), 1)[^1].Value == 9,
+            "The 1439th previous minute must still be included.");
+        Require(history.Read(ActivityMetric.RollingPeak, start.AddMinutes(1439), 1)[^1].Value == 3,
+            "The 1440th previous minute must expire exactly at the boundary.");
+        Require(history.Read(ActivityMetric.Players, start.AddMinutes(1439), 24).Length <= 289,
+            "A 24-hour response must use five-minute buckets.");
+        Require(history.Read(ActivityMetric.Players, start.AddMinutes(1439), 720).Length <= 721,
+            "A 30-day response must use hourly buckets.");
+        history.Record(start.AddDays(36), 4);
+        Require(Directory.GetFiles(directory).Length == 1, "Expired history files must be removed.");
+    }
+    finally
+    {
+        Directory.Delete(directory, recursive: true);
+    }
+});
+
+await CheckAsync("Private activity history accepts only supported windows", async () =>
+{
+    string directory = Directory.CreateTempSubdirectory("relay-activity-http-").FullName;
+    try
+    {
+        DateTimeOffset now = TimeProvider.System.GetUtcNow();
+        ActivityHistory history = new(directory, now);
+        history.Record(now, 17);
+        await using var app = Relay.Program.Create([], new CpuSeries(), history);
+        await app.StartAsync();
+        var feature = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!;
+        using HttpClient client = new() { BaseAddress = new Uri(feature.Addresses.Single()) };
+        using var denied = await client.GetAsync("/api/metrics/players?hours=720");
+        Require(denied.StatusCode == HttpStatusCode.Unauthorized, "Activity history must require a token.");
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", new string('a', 64));
+        using var invalid = await client.GetAsync("/api/metrics/players?hours=2");
+        Require(invalid.StatusCode == HttpStatusCode.BadRequest, "Unsupported windows must be rejected.");
+        using JsonDocument body = JsonDocument.Parse(await client.GetStringAsync("/api/metrics/players?hours=720"));
+        Require(body.RootElement.GetProperty("samples")[0].GetProperty("value").GetDouble() == 17,
+            "An authenticated history read must show the live aggregate.");
+    }
+    finally
+    {
+        Directory.Delete(directory, recursive: true);
+    }
+});
+
 /// <summary>Reports a passing synchronous case or identifies the failing case.</summary>
 static void Check(string name, Action run) => CheckAsync(name, () => { run(); return Task.CompletedTask; }).GetAwaiter().GetResult();
 

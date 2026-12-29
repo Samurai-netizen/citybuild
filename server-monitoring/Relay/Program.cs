@@ -11,7 +11,7 @@ public static class Program
     public static Task Main(string[] args) => Create(args).RunAsync();
 
     /// <summary>Creates the service for production or a fixture-backed HTTP check.</summary>
-    public static WebApplication Create(string[] args, CpuSeries? series = null)
+    public static WebApplication Create(string[] args, CpuSeries? series = null, ActivityHistory? activity = null)
     {
         WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
         string? configuredToken = builder.Configuration["Relay:AccessToken"];
