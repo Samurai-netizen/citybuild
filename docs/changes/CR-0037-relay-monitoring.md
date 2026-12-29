@@ -68,6 +68,7 @@ Proposed online definition for approval is distinct authenticated players active
 | CR-0037-T1 | CPU monitoring slice | S | In review |
 | CR-0037-T2 | Metric registry and query-time fixture | S | In review |
 | CR-0037-T3 | Magnetic deck editor | S | In review |
+| CR-0037-T4 | Game activity and retained history | S | In progress |
 
 ## CR-0037-T1 — CPU monitoring slice
 
@@ -92,6 +93,15 @@ Read first: the approved plan, phase 4, and the Relay module documentation.
 - A. Test the 8×10 placement rules, including all edges, exact coverage, deterministic anchored and unanchored placement, collision rejection, and scale-independent pointer proposals. Test draft undo, cancel and versioned save and reload.
 - Add the editor to Monitor with pointer and keyboard movement, corner and control resizing, independent widget settings, missing metric placeholders and JSON export.
 - [MANUAL] Check the editor in a desktop browser at two display scales, including pointer cancellation and live CPU after a layout change.
+
+## CR-0037-T4 — Game activity and retained history
+
+Read first: the approved plan, phase 5, and the Relay module documentation.
+
+- A. Sample distinct players using recent authenticated command events from the shared game database. Exclude developer accounts and background polls. Use the existing PostgreSQL tooling and a read-only role.
+- Retain 35 days of minute counts and expose active players, rolling 24-hour peak and UTC daily peak. Verify restart, midnight, expiry, missing samples and the private history API.
+- Connect the three Operations widgets and their 1h, 24h and 30d ranges. Fetch each requested metric and range once per refresh cycle.
+- [MANUAL] Confirm the read-only collector and its cost on the VPS before enabling regular sampling there.
 
 ## Owner approval
 
