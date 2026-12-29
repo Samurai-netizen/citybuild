@@ -1,0 +1,73 @@
+/* Relay's Operations shell, strict grid coordinates and CPU chart styling. */
+:root {
+    color-scheme: dark;
+    font: 15px/1.35 system-ui, sans-serif;
+    background: #141d2a;
+    color: #eef5f9;
+    --mint: #73efd0;
+    --muted: #b6c7d7;
+    --mono: Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.shell { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+.masthead { background: #101522; }
+.masthead-inner, .server-inner, .deck-header, .credentials, .tile-heading, .tile-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.masthead-inner { justify-content: flex-start; gap: 32px; min-height: 58px; }
+.brand { font-size: 24px; }
+.active { color: var(--mint); border-bottom: 2px solid; padding-block: 17px; }
+.server-bar { background: linear-gradient(90deg, #2c6878, #474475); }
+.server-inner { min-height: 40px; }
+.deck-header { min-height: 96px; padding-block: 12px; }
+h1 { margin: 0 0 3px; font-size: 27px; }
+h2 { margin: 0; font: inherit; }
+label, .meta { color: var(--muted); font-size: 12px; }
+input, button { font: inherit; padding: 6px 9px; border: 1px solid #637990; border-radius: 2px; }
+input { background: #101522; color: inherit; width: min(190px, 30vw); }
+button { background: var(--mint); color: #101522; font-weight: 650; cursor: pointer; }
+:focus-visible { outline: 2px solid #74caff; outline-offset: 3px; }
+.deck {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-rows: repeat(10, 52px);
+    gap: 4px;
+    min-width: 720px;
+}
+main { overflow-x: auto; }
+.tile {
+    --accent: var(--mint);
+    background: linear-gradient(160deg, #223448, #1c263b);
+    border-top: 2px solid var(--accent);
+    padding: 8px 11px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font: 11px var(--mono);
+}
+.tile strong { color: var(--accent); font-size: clamp(17px, 2.2vw, 29px); }
+.tile small, .tile-footer { margin-top: auto; color: var(--muted); font-size: 10px; }
+.tile-heading { text-transform: uppercase; }
+#cpu-status { color: var(--muted); text-transform: none; }
+.chart { position: relative; flex: 1; min-height: 0; }
+canvas { width: 100%; height: 100%; position: absolute; inset: 0; }
+.cpu { grid-area: 6 / 1 / span 2 / span 2; }
+.players { grid-area: 1 / 1 / span 2 / span 2; }
+.peak { grid-area: 1 / 3 / span 2 / span 2; }
+.average { grid-area: 1 / 5 / span 2 / span 2; }
+.requests { grid-area: 1 / 7 / span 2 / span 2; }
+.daily { grid-area: 3 / 1 / span 3 / span 5; }
+.latency { grid-area: 3 / 6 / span 3 / span 3; }
+.memory { grid-area: 6 / 3 / span 2 / span 2; }
+.disk { grid-area: 6 / 5 / span 2 / span 2; }
+.network { grid-area: 6 / 7 / span 2 / span 2; }
+.errors { grid-area: 8 / 1 / span 2 / span 3; }
+.database { grid-area: 8 / 4 / span 2 / span 2; }
+.blue { --accent: #74caff; }
+.amber { --accent: #ffc27a; }
+.coral { --accent: #ff878c; }
+.violet { --accent: #b79aff; }

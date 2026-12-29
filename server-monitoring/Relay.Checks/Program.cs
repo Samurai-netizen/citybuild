@@ -30,7 +30,9 @@ Check("One-hour history and sample cap", () =>
 {
     CpuSeries series = new();
     for (int i = 0; i <= 250; i++)
+    {
         series.Record(start.AddSeconds(i * 15), "cpu  10 0 10 10 0 0 0 0");
+    }
 
     CpuSample[] samples = series.Read(start.AddSeconds(250 * 15));
     Require(samples.Length == 240, "Expected 240 readings in the trailing hour.");
@@ -90,5 +92,7 @@ static async Task CheckAsync(string name, Func<Task> run)
 static void Require(bool condition, string message)
 {
     if (!condition)
+    {
         throw new InvalidOperationException(message);
+    }
 }

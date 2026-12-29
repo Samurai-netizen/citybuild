@@ -78,6 +78,10 @@ also builds the engine project and `tools/`. Doc comments are required on every 
 | `MetricsReport` | `tools/MetricsReport/` | the player metrics page: checkpoints, funnels, actions, friction, return, from `player_events` (read-only) | [module](../modules/MetricsReport.md) |
 | Test projects | `server/tests/`, `tools/DocTools.Tests/`, `tools/BalanceSim.Tests/`, `tools/MetricsReport.Tests/` | one per layer, plus `CityBuilder.IntegrationTests` (in-memory host and PostgreSQL in Docker) and `CityBuilder.Repository.Tests` (the documentation check) | each module doc → Tests; `docs/testing/README.md` |
 
+### Operations monitoring
+
+`server-monitoring/Relay` is a standalone .NET 10 web service. It reads Linux host CPU counters independently of the game API and database. `Relay.Checks` is its focused verification project. See `docs/modules/Relay.md`.
+
 ### Unity client
 The client uses the engine as the local package `com.citybuilder.simulation` (`Packages/manifest.json`). Assemblies live under
 `client/CityBuilder/Assets/_Project/`:
@@ -105,7 +109,7 @@ These cells of the dependency table in `03` are enforced by tests that read the 
 | Domain and Application reference no ASP.NET Core or EF Core | `DomainDependencyTests`, `ApplicationDependencyTests` |
 | Only the city transaction runner holds `ICityRepository`, and only `SettleCity` and `CommandPipeline` hold the runner | `CityBuilder.Application.Tests` → `ApplicationDependencyTests` |
 | Infrastructure doesn't reference Api, and references no ASP.NET Core assembly | `CityBuilder.IntegrationTests` → `InfrastructureDependencyTests` |
-| Api is the only production project whose project file uses the Web SDK or an ASP.NET Core package | `CityBuilder.Repository.Tests` → `Architecture/ProjectFileTests` |
+| Api is the only game-server production project whose project file uses the Web SDK or an ASP.NET Core package | `CityBuilder.Repository.Tests` → `Architecture/ProjectFileTests` |
 | Each `server/src` project's project references stay in its "May reference" cell (Api: Application and Infrastructure only) | `CityBuilder.Repository.Tests` → `Architecture/ProjectFileTests` |
 | No engine type has a public setter or mutable field (the `Content.Data` JSON holders excepted) and no field holds a float, double or decimal | `CityBuilder.Simulation.Tests` → `Architecture/EngineShapeTests` |
 | No engine source uses `float`, `double`, `decimal`, a clock, `Thread` or randomness, holds a content id as a string or compares an era with a number (other than the bounds 0 and 1) | `CityBuilder.Repository.Tests` → `Architecture/EngineSourceTests` (syntax scans of `shared/Simulation/Runtime/`) |

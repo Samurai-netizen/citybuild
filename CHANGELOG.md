@@ -7,6 +7,8 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ### Added
 
+- CR-0037-T1 — Relay Operations deck with live VPS CPU history over a private connection.
+
 - The illustrated loading screen groups «Погост», startup progress and localized reconnect in the upper-left safe area. The wordmark is centered over Reconnect, which stays in place while pressed. It shows the installed version in Nunito Bold and blocks new gameplay commands until server sync (CR-0030-T1).
 - Development players hide Unity’s on-screen Development Build watermark (CR-0030-T1).
 - The reconnect panel and button keep their size and position during retry (CR-0030-T1).

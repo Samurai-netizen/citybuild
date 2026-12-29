@@ -116,6 +116,10 @@ TELEGRAM_BOT_TOKEN="<token>" TELEGRAM_CHAT_ID="<chat_id>" bash scripts/ops/uptim
 
 The script records the last state (`up` / `down`) and sends a Telegram message on transitions (**DOWN** and **RECOVERED**).
 
+## Relay host CPU monitoring
+
+Relay samples CPU on the VPS and serves the Operations deck through an SSH tunnel to a loopback listener. See the [Relay setup and verification guide](../../server-monitoring/README.md).
+
 ## Opening the funnel, retention, and stalls report
 
 The funnel and retention report runs **read-only** from your machine against an SSH tunnel to PostgreSQL (or against a local copy of a daily backup), never exposing an analytics endpoint on the internet:

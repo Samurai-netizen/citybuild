@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- Relay's Operations deck and host CPU widget. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <title>Operations · Relay</title>
+  <link rel="stylesheet" href="relay.css">
+  <script type="module" src="relay.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <strong class="brand">Relay</strong>
+      <span class="active">Monitor</span>
+    </div>
+  </header>
+  <div class="server-bar">
+    <div class="shell server-inner">
+      <span>CityBuilder VPS</span>
+      <span id="connection" role="status">Disconnected</span>
+    </div>
+  </div>
+  <main class="shell">
+    <div class="deck-header">
+      <div>
+        <h1>Operations</h1>
+        <span class="meta">8 × 10 deck</span>
+      </div>
+      <form id="connect" autocomplete="off">
+        <label for="token">Relay access token</label>
+        <div class="credentials">
+          <input id="token" type="password" maxlength="64" pattern="[0-9A-Fa-f]{64}" required spellcheck="false">
+          <button>Connect</button>
+        </div>
+      </form>
+    </div>
+    <div class="deck" aria-label="Operations widgets">
+      <div class="tile players sample"><span>Players online</span><strong>1,284</strong><small>Sample</small></div>
+      <div class="tile peak sample"><span>24h peak</span><strong>1,672</strong><small>Sample</small></div>
+      <div class="tile average sample blue"><span>Avg request</span><strong>42 ms</strong><small>Sample</small></div>
+      <div class="tile requests sample amber"><span>Requests/s</span><strong>318</strong><small>Sample</small></div>
+      <div class="tile daily sample"><span>Daily peak players</span><strong>1,672</strong><small>Sample</small></div>
+      <div class="tile latency sample blue"><span>API p95</span><strong>118 ms</strong><small>Sample</small></div>
+      <section class="tile cpu blue" aria-labelledby="cpu-label">
+        <div class="tile-heading"><h2 id="cpu-label">CPU</h2><span id="cpu-status" role="status">Disconnected</span></div>
+        <strong id="cpu-value">—</strong>
+        <div class="chart">
+          <canvas id="cpu-chart" role="img" aria-label="CPU utilization trend over the last hour, from 0 to 100 percent"></canvas>
+        </div>
+        <div class="tile-footer"><span>1h</span><time id="cpu-time">No observation</time></div>
+      </section>
+      <div class="tile memory sample"><span>Memory</span><strong>9.6 GB</strong><small>Sample</small></div>
+      <div class="tile disk sample amber"><span>Disk</span><strong>47%</strong><small>Sample</small></div>
+      <div class="tile network sample blue"><span>Network out</span><strong>18 Mb/s</strong><small>Sample</small></div>
+      <div class="tile errors sample coral"><span>HTTP 5xx</span><strong>0.08%</strong><small>Sample</small></div>
+      <div class="tile database sample violet"><span>DB query</span><strong>26 ms</strong><small>Sample</small></div>
+    </div>
+  </main>
+</body>
+</html>

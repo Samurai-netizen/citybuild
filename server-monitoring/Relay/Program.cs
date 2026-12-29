@@ -1,5 +1,6 @@
 // Entry point for the Relay monitoring service.
-using Microsoft.AspNetCore.Builder;
+using System.Net;
+using System.Security.Cryptography;
 
 namespace Relay;
 
@@ -10,6 +11,68 @@ public static class Program
     public static Task Main(string[] args) => Create(args).RunAsync();
 
     /// <summary>Creates the service for production or a fixture-backed HTTP check.</summary>
-    public static WebApplication Create(string[] args, CpuSeries? series = null) =>
-        WebApplication.CreateBuilder(args).Build();
+    public static WebApplication Create(string[] args, CpuSeries? series = null)
+    {
+        WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+        string? configuredToken = builder.Configuration["Relay:AccessToken"];
+        if (configuredToken is not { Length: 64 } || !configuredToken.All(char.IsAsciiHexDigit))
+        {
+            throw new InvalidOperationException("Set Relay__AccessToken to 64 hexadecimal characters.");
+        }
+
+        int port = builder.Configuration.GetValue("Relay:Port", 7091);
+        byte[] expected = Convert.FromHexString(configuredToken);
+        builder.WebHost.ConfigureKestrel(options => options.Listen(IPAddress.Loopback, port));
+        builder.Services.AddSingleton(TimeProvider.System);
+        builder.Services.AddSingleton(series ?? new CpuSeries());
+        if (series is null)
+        {
+            builder.Services.AddHostedService<CpuSampler>();
+        }
+
+        WebApplication app = builder.Build();
+        app.Use(async (context, next) =>
+        {
+            if (context.Request.Host.Host is not ("127.0.0.1" or "localhost"))
+            {
+                context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                return;
+            }
+
+            context.Response.Headers.ContentSecurityPolicy =
+                "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'";
+            context.Response.Headers.XContentTypeOptions = "nosniff";
+            await next(context);
+        });
+        app.UseDefaultFiles();
+        app.UseStaticFiles();
+        app.MapGet("/api/cpu", (HttpContext context, CpuSeries history, TimeProvider clock) =>
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            if (!HasAccess(context.Request, expected))
+            {
+                context.Response.Headers.WWWAuthenticate = "Bearer";
+                return Results.Unauthorized();
+            }
+
+            return Results.Ok(new { sampleSeconds = CpuSeries.SampleSeconds, samples = history.Read(clock.GetUtcNow()) });
+        });
+
+        return app;
+    }
+
+    /// <summary>Checks the only accepted credential from a request's bearer header.</summary>
+    private static bool HasAccess(HttpRequest request, byte[] expected)
+    {
+        string authorization = request.Headers.Authorization.ToString();
+        const string prefix = "Bearer ";
+        if (authorization.Length != prefix.Length + 64 || !authorization.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        Span<byte> supplied = stackalloc byte[32];
+        return Convert.FromHexString(authorization.AsSpan(prefix.Length), supplied, out _, out _) == System.Buffers.OperationStatus.Done
+            && CryptographicOperations.FixedTimeEquals(supplied, expected);
+    }
 }
