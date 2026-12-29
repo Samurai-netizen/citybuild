@@ -21,3 +21,9 @@ To add a metric, follow `DbQueryMetric`. Define a stable ID and version, impleme
 The Monitor opens the built-in Operations deck or the saved layout for this browser origin. `deck-layout.mjs` defines the 8×10 grid in zero-based integer cells, including clamping, collision rejection, row-major placement and draft undo. Browser storage uses `relay.deck` with schema version 1. Its export contains the deck name and each widget's ID, metric ID, rectangle, chart, history window in hours and accent. Unknown metric IDs remain valid and keep their rectangles. The browser validates the entire saved layout on load.
 
 `deck-editor.mjs` binds pointer and keyboard controls to the draft. `widget-view.mjs` applies per-widget display settings to shared metric readings, and CPU views continue to read the original CPU endpoint through one poller.
+
+## Game activity history
+
+With `Relay:ActivityService` configured, the background sampler uses a read-only PostgreSQL connection. It counts distinct non-dev, non-deleted actors with a game command event in the previous five minutes. The shared database provides one count across API instances. Background city reads do not contribute. The three registered metrics are `players`, `peak` and `daily`.
+
+Relay stores aggregate minute counts in versioned UTC day files and keeps at least 35 days. Restarts reload the saved counts. Failed or missed samples are gaps. The rolling peak uses the latest 1,440 minute slots, and the daily peak resets at midnight UTC. The existing private route accepts `hours=1`, `24` or `720`. Activity series report their display step in `stepSeconds`. The two longer ranges return maxima in five-minute and hourly buckets plus the latest exact reading.

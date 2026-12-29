@@ -28,6 +28,23 @@ public static class Program
         builder.Services.AddSingleton<MetricModule>(CpuMetric.Create);
         builder.Services.AddSingleton(_ => DbQueryMetric.Create());
         builder.Services.AddSingleton<MetricCatalog>();
+        string? activityService = builder.Configuration["Relay:ActivityService"];
+        if (activity is not null || !string.IsNullOrWhiteSpace(activityService))
+        {
+            builder.Services.AddSingleton(activity ?? new ActivityHistory(
+                builder.Configuration["Relay:ActivityDirectory"] ?? "activity-history", TimeProvider.System.GetUtcNow()));
+            RegisterActivity(builder.Services, ActivityMetric.Players, "players", "Players online",
+                "Distinct non-dev players who sent a game command in the previous five minutes.");
+            RegisterActivity(builder.Services, ActivityMetric.RollingPeak, "peak", "24h peak",
+                "Highest observed active-player count in the trailing 24 hours.");
+            RegisterActivity(builder.Services, ActivityMetric.UtcPeak, "daily", "Daily peak players",
+                "Highest observed active-player count since UTC midnight.");
+            if (activity is null)
+            {
+                builder.Services.AddSingleton(new ActivitySource(activityService!));
+                builder.Services.AddHostedService<ActivitySampler>();
+            }
+        }
         if (series is null)
         {
             builder.Services.AddHostedService<CpuSampler>();
@@ -66,10 +83,30 @@ public static class Program
         api.MapGet("/cpu", (CpuSeries history, TimeProvider clock) =>
             Results.Ok(new { sampleSeconds = CpuSeries.SampleSeconds, samples = history.Read(clock.GetUtcNow()) }));
         api.MapGet("/metrics", (MetricCatalog catalog) => Results.Ok(catalog.Definitions()));
-        api.MapGet("/metrics/{id}", (string id, MetricCatalog catalog, TimeProvider clock) =>
-            catalog.Read(id, clock.GetUtcNow()) is { } data ? Results.Ok(data) : Results.NotFound());
+        api.MapGet("/metrics/{id}", (string id, int? hours, MetricCatalog catalog, TimeProvider clock) =>
+        {
+            if (hours is not (null or 1 or 24 or 720))
+            {
+                return Results.BadRequest();
+            }
+
+            return catalog.Read(id, clock.GetUtcNow(), hours ?? 1) is { } data ? Results.Ok(data) : Results.NotFound();
+        });
 
         return app;
+    }
+
+    /// <summary>Registers a bounded history view over the same shared player counts.</summary>
+    private static void RegisterActivity(IServiceCollection services, ActivityMetric metric, string id, string name, string description)
+    {
+        services.AddSingleton(provider =>
+        {
+            ActivityHistory history = provider.GetRequiredService<ActivityHistory>();
+            return new MetricModule(
+                new MetricDefinition(id, 1, name, "", description, "Game command activity", "live", 60,
+                    ["latest", "max"], "line", [new(1, 1), new(2, 1), new(2, 2)]),
+                now => history.Read(metric, now, 1), (now, hours) => history.Read(metric, now, hours));
+        });
     }
 
     /// <summary>Checks the only accepted credential from a request's bearer header.</summary>
