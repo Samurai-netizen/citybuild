@@ -1,6 +1,6 @@
 # CR-0036 — Offline time skip through Telegram
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Type:** Feature
 - **Requested by:** owner · **Date:** 2026-12-29
 - **Milestone / era:** Development tooling / Era I
@@ -48,8 +48,19 @@ The bot runs against an isolated development database. The tool has a private se
 - Real time continues between skips. Persist the real settlement anchor and test the next city read so the simulated interval cannot be lost or counted twice.
 - The existing global speed setting remains available for accelerated whole-server playtests.
 
-## Tasks (filled in after approval)
+## Tasks
+
+| ID | Title | Status |
+|---|---|---|
+| CR-0036-T1 | Implement Telegram offline time skip | Todo |
+
+### CR-0036-T1 — Implement Telegram offline time skip
+
+**Read first:** `core-instructions/04-simulation-model.md` §§1–2 and 7, `06-data-model.md` (city persistence and command receipts), `07-security-model.md` (trust boundaries and logging), `08-testing-strategy.md` (test-first loop and tiers), and `19-change-recipes.md` (new project and database change).
+
+- **Part A — Offline settlement.** Tests first for normal elapsed settlement, the offline interval, post-skip wall-clock settlement, ledger and snapshot updates, transaction failure and replay.
+- **Part B — Telegram controls.** Tests first for private chat and sender authorization, invalid configuration, fixed duration presets, target eligibility and production isolation. Add the separate project and document configuration and operation.
 
 ## Owner approval
 
-- Pending review of this proposal.
+- **2026-12-29** — “I approve CR-0036. Go ahead and implement it.”
