@@ -175,6 +175,22 @@ await CheckAsync("Private activity history accepts only supported windows", asyn
     }
 });
 
+Check("Alert fires once for a sustained strict threshold and rearms after recovery", () =>
+{
+    var gate = new SustainedThreshold();
+    Require(!gate.Observe(start, 5, true, 5, 60, 30), "Equality does not start an above breach.");
+    Require(!gate.Observe(start.AddSeconds(30), 6, true, 5, 60, 30), "A single observation cannot fire.");
+    Require(!gate.Observe(start.AddSeconds(60), null, true, 5, 60, 30), "Missing data interrupts the breach.");
+    Require(!gate.Observe(start.AddSeconds(90), 7, true, 5, 60, 30), "Start a new consecutive interval.");
+    Require(!gate.Observe(start.AddSeconds(120), 8, true, 5, 60, 30), "The interval is still short.");
+    Require(gate.Observe(start.AddSeconds(150), 7, true, 5, 60, 30), "Fire after one minute of qualifying observations.");
+    Require(!gate.Observe(start.AddSeconds(150), 8, true, 5, 60, 30), "Repeated samples never fire twice.");
+    Require(!gate.Observe(start.AddSeconds(180), null, true, 5, 60, 30) && gate.Fired, "A gap is not recovery.");
+    Require(!gate.Observe(start.AddSeconds(210), 5, true, 5, 60, 30) && !gate.Fired, "Recovery rearms the rule.");
+    Require(!gate.Observe(start.AddSeconds(240), 7, true, 5, 60, 30), "Rearming starts a fresh interval.");
+    Require(!gate.Observe(start.AddSeconds(300), 7, true, 5, 60, 30), "A missed cadence interrupts a qualifying interval.");
+});
+
 /// <summary>Reports a passing synchronous case or identifies the failing case.</summary>
 static void Check(string name, Action run) => CheckAsync(name, () => { run(); return Task.CompletedTask; }).GetAwaiter().GetResult();
 
