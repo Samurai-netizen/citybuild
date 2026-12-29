@@ -44,6 +44,7 @@
           </ui:VisualElement>
           <ui:VisualElement class="inspector-column inspector-stock box" name="inspector-stock">
             <ui:Label name="inspector-needs" class="inspector-needs t-note" />
+            <ui:Button name="inspector-local-upgrade-stock" class="inspector-action btn btn--secondary btn--sm hidden" text="@inspector.use_local_stock" />
             <ui:Label name="inspector-store" class="inspector-store t-body" />
             <ui:VisualElement name="inspector-sale-mode">
               <ui:Label class="t-heading" text="@inspector.sale_mode.heading" />

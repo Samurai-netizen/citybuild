@@ -396,8 +396,10 @@ One-off couriers return excess cargo to its source, wait if full and walk home a
 
 `DeliveryDisplay` groups open resident trips, legacy courier lines and cargo due at the next route stop by destination, source and item. Unfinished construction can be demolished and manual merchant fulfilment accepts a paused Trading Post.
 
-Last updated: CR-0035-T1
+Last updated: CR-0039-T1
 
 ## Tile discovery (CR-0035)
 
 SurveyRules checks the ordered frontier and the survey timer settles worker-seconds before reopening map paths.
+
+`CityRules.SupplyUpgradeFromLocalStock` applies eligible store stock to a waiting upgrade and uses the normal upgrade transition when the final need is filled.

@@ -626,6 +626,22 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Inspector
             Assert.That(scienceModel.NeedsText, Is.EqualTo("Still needs: 18 Planks"));
         }
 
+        /// <summary>Only a waiting upgrade with matching stock shows the action, which follows command availability.</summary>
+        [Test]
+        public void LocalStock_OnlyShownWithStockAndWaitingUpgrade()
+        {
+            var needs = new[] { new KeyValuePair<ItemId, long>(new ItemId("planks"), 30) };
+            var waiting = new Building(1, new BuildingTypeId("sawmill"), 0, 0, 1, 0, BuildingPhase.Idle, 0, null, 0, 0, 0, 0, null, needs);
+            var active = new Building(1, new BuildingTypeId("sawmill"), 0, 0, 1, 0, BuildingPhase.Upgrading, 0, 90, 2, 0, 0, 0);
+
+            Assert.That(Model(new[] { waiting }, planks: 3, availability: CommandAvailability.Allowed).CanSupplyUpgradeFromLocalStock, Is.True);
+            var pending = new InspectorPending(null, false, localUpgradeStockPending: true);
+            BuildingInspectorModel sending = Model(new[] { waiting }, pending: pending, planks: 3, availability: CommandAvailability.Allowed);
+            Assert.That((sending.HasLocalUpgradeStock, sending.CanSupplyUpgradeFromLocalStock), Is.EqualTo((true, false)));
+            Assert.That(Model(new[] { waiting }, planks: 0).HasLocalUpgradeStock, Is.False);
+            Assert.That(Model(new[] { active }, planks: 3).HasLocalUpgradeStock, Is.False);
+        }
+
         /// <summary>The destination groups the resident's remaining loads and the courier's active and queued loads by source.</summary>
         [TestCase(false, 40)]
         [TestCase(true, 20)]

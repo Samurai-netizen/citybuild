@@ -254,8 +254,10 @@ The Trading Post inspector switches between immediate sales and stockpiling besi
 
 Android smoke fixes use the packaged city material for birds and river glints and draw placement corners and crosses above the terrain. The town dialogs use the shared fixed card height and scroll content. The receiver’s inspector lists outstanding incoming quantities.
 
-Last updated: CR-0035-T1
+Last updated: CR-0039-T1
 
 ## Tile discovery (CR-0035)
 
 The office inspector pins the selected building during tile picking, validates the draft, and shows the active tile and staffing.
+
+The building inspector shows **Use local stock** while its waiting upgrade can use matching goods from the building’s store.

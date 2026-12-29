@@ -7,7 +7,7 @@
 ## Resume point
 - **State:** IN PROGRESS
 - **Task:** CR-0039-T1 · `task/CR-0039-proposal` · PR #165 · `docs/build-log/2026/2026-12-29-01-CR-0039-T1.md`.
-- **Next step:** Write the focused local-stock simulation tests, then implement the command and inspector action.
+- **Next step:** Finish HTTP verification for the implemented command and update PR #165.
 - **Review pending:** CR-0035-T1 worker-led tile discovery · `docs/build-log/2026/2026-12-28-02-CR-0035-T1.md`. Survey Office models and handset check pending.
 - **Last completed:** CR-0034-T1 — second Android smoke fixes (PR #156), including roads on fertile soil · `docs/build-log/2026/2026-12-28-01-CR-0034-T1.md`. Review and handset checks pending.
 - **Review pending:** CR-0033-T1 (PR #155). Full-town visual and Pixel 5 frame-time checks pending.
