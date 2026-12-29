@@ -36,7 +36,7 @@ public sealed class OfflineTimeSkipTests
         SettleCityResult settled = await UseCase(repository, clock).ExecuteAsync(PlayerId, token);
         Assert.Equal(30, settled.Settlement.ElapsedSeconds);
         Assert.Equal(result + 30, settled.City.State.Clock);
-        Assert.Equal(2, settled.City.StateVersion);
+        Assert.Equal(2, repository.SaveCount);
     }
 
     /// <summary>The skipped interval starts offline even if the player is still inside their presence grace.</summary>
