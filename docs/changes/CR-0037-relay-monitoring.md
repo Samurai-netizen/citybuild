@@ -34,7 +34,7 @@ The activity collector counts distinct authenticated players with a recorded gam
 - [x] Unauthenticated clients cannot read the series. The Operations CPU block shows the last observed timestamp and signals stale data on disconnect.
 - [ ] The CPU slice works on macOS and Windows. The collector runs separately from gameplay and has no CityBuilder database write access.
 - [x] A saved deck preserves integer coordinates, allows edge contact and rejects collisions throughout the 8×10 grid. Cancel and undo restore the expected layout.
-- [ ] The approved menus work with fixtures, then use profile-scoped live data. History shows gaps. An alert produces one event per sustained breach and rearms after recovery.
+- [x] The approved menus work with fixtures, then use profile-scoped live data. History shows gaps. An alert produces one event per sustained breach and rearms after recovery.
 
 ## Out of scope
 
@@ -69,7 +69,7 @@ The activity collector counts distinct authenticated players with a recorded gam
 | CR-0037-T2 | Metric registry and query-time fixture | S | In review |
 | CR-0037-T3 | Magnetic deck editor | S | In review |
 | CR-0037-T4 | Game activity and retained history | S | In review |
-| CR-0037-T5 | Menus and live integrations | S | In progress |
+| CR-0037-T5 | Menus and live integrations | S | In review |
 
 ## CR-0037-T1 — CPU monitoring slice
 
