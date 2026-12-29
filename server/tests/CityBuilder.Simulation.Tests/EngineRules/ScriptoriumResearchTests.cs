@@ -1,0 +1,65 @@
+using CityBuilder.Simulation.Content;
+using CityBuilder.Simulation.Display;
+using CityBuilder.Simulation.Rules;
+using CityBuilder.Simulation.Settlement;
+using CityBuilder.Simulation.State;
+using CityBuilder.Simulation.Tests.Content;
+using CityBuilder.Simulation.Tests.Rules;
+using static CityBuilder.Simulation.Tests.State.CityFixture;
+
+namespace CityBuilder.Simulation.Tests.EngineRules;
+
+/// <summary>Verifies Era I research labor, staffing caps and completion times.</summary>
+public sealed class ScriptoriumResearchTests
+{
+    /// <summary>The playable content, including both Scriptorium levels.</summary>
+    private static readonly GameContent _content = ContentAssert.Valid(ContentFile.ReadServer("era1-content.json"));
+
+    /// <summary>A coin-only research taking 900 seconds at the level-one baseline.</summary>
+    private static readonly ResearchId _research = new("sharp_axes");
+
+    /// <summary>The cap comes from the current level and the rate scales by headcount.</summary>
+    [Theory]
+    [InlineData(1, 3, 1800)]
+    [InlineData(1, 6, 900)]
+    [InlineData(2, 6, 900)]
+    [InlineData(2, 10, 540)]
+    public void Start_WithAssignedWorkers_CompletesAtScaledSecond(int level, int workers, long duration)
+    {
+        CityState city = Town(level);
+        RulesAssert.Rejected(MutationErrorCode.WorkerLimit, city,
+            current => CityRules.AssignWorkers(current, _content, 1, level == 1 ? 7 : 11));
+        RulesAssert.Ok(CityRules.AssignWorkers(city, _content, 1, workers));
+        RulesAssert.Ok(CityRules.StartResearch(city, _content, _research));
+
+        Assert.Equal(city.Clock + duration, city.ActiveResearch!.EndsAt);
+        Assert.Empty(Simulator.Advance(city, _content, duration - 1).CompletedResearch);
+        Assert.Equal(_research, Assert.Single(Simulator.Advance(city, _content, 1).CompletedResearch));
+    }
+
+    /// <summary>Paused research keeps its exact work and can finish after an offline advance.</summary>
+    [Fact]
+    public void AssignmentChanges_KeepWorkAcrossPauseAndResume()
+    {
+        CityState city = Town(2);
+        RulesAssert.Ok(CityRules.StartResearch(city, _content, _research));
+        Assert.Null(city.ActiveResearch!.EndsAt);
+        Simulator.Advance(city, _content, 500);
+        RulesAssert.Ok(CityRules.AssignWorkers(city, _content, 1, 3));
+        Simulator.Advance(city, _content, 600);
+        RulesAssert.Ok(CityRules.AssignWorkers(city, _content, 1, 0));
+        Assert.Null(city.ActiveResearch.EndsAt);
+        Assert.Empty(Simulator.Advance(city, _content, 4000).CompletedResearch);
+        Assert.Equal(333, ProgressDisplay.ResearchProgressPermille(city, city.Clock));
+
+        RulesAssert.Ok(CityRules.AssignWorkers(city, _content, 1, 10));
+        Assert.Equal(city.Clock + 360, city.ActiveResearch.EndsAt);
+        Assert.Equal(333, ProgressDisplay.ResearchProgressPermille(city, city.Clock));
+        Assert.Equal(_research, Assert.Single(Simulator.Advance(city, _content, 5000).CompletedResearch));
+    }
+
+    /// <summary>Three cottages provide enough labor to isolate the Scriptorium's cap.</summary>
+    private static CityState Town(int level) => City(clock: 1000, purse: 500,
+        buildings: [Idle(1, "scriptorium", 12, 12, level), Idle(2, "house", 13, 12),
+            Idle(3, "house", 14, 12), Idle(4, "house", 15, 12)]);
+}
