@@ -1,4 +1,5 @@
 // Connects the Operations CPU block to the private Relay endpoint.
+import { bindCatalog } from "./metric-catalog.mjs";
 import { cpuState } from "./cpu-state.mjs";
 
 const form = document.querySelector("#connect");
@@ -12,6 +13,14 @@ const canvas = document.querySelector("#cpu-chart");
 let token = "";
 let series = { sampleSeconds: 15, samples: [] };
 let disconnected = true;
+const setCatalogConnected = bindCatalog(document.querySelector("#metric-catalog"), async path => {
+    const response = await request(path);
+    if (!response.ok) {
+        throw new Error("Metric unavailable.");
+    }
+
+    return response.json();
+});
 
 form.addEventListener("submit", event => {
     event.preventDefault();
@@ -26,15 +35,21 @@ new ResizeObserver(render).observe(canvas);
 input.disabled = false;
 connect.disabled = false;
 
+/// Sends a request through the signed-in Relay session.
+function request(path) {
+    return fetch(path, {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(5000)
+    });
+}
+
 /// Loads the CPU series and schedules the next read after this request completes.
 async function poll() {
     try {
-        const response = await fetch("/api/cpu", {
-            headers: { Authorization: `Bearer ${token}` },
-            signal: AbortSignal.timeout(5000)
-        });
+        const response = await request("/api/cpu");
         if (response.status === 401) {
             token = "";
+            setCatalogConnected(false);
             series = { sampleSeconds: 15, samples: [] };
             form.hidden = false;
             connect.disabled = false;
@@ -52,9 +67,11 @@ async function poll() {
         disconnected = false;
         form.hidden = true;
         connection.textContent = "Connected";
+        setCatalogConnected(true);
     } catch {
         disconnected = true;
         connection.textContent = "Connection lost · retrying";
+        setCatalogConnected(false);
     }
 
     render();

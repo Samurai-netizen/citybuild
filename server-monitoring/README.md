@@ -2,6 +2,8 @@
 
 Relay samples the Linux host's aggregate CPU counters every 15 seconds. The Operations deck shows the busy percentage, last observation time and up to an hour of history. Gaps appear in the chart when a reading is unavailable. The other tiles display labeled sample values.
 
+After connecting, open **Metric catalog** to browse the registered CPU and DB query metrics. DB query values are labeled **Sample** and come from a built-in fixture.
+
 ## First run on the existing VPS
 
 On the VPS, publish from the CityBuilder checkout with the .NET 10 SDK.
@@ -36,7 +38,7 @@ Open `http://127.0.0.1:7091`, enter the Relay token and select **Connect**. The 
 
 ```sh
 dotnet run --project server-monitoring/Relay.Checks
-node --test server-monitoring/Relay.Checks/cpu-state.test.mjs
+node --test server-monitoring/Relay.Checks/*.test.mjs
 ```
 
 To inspect the layout on macOS or Windows, run the web project with the same token configuration. Live CPU sampling requires Linux, so the tile shows **Unavailable** on these hosts. The fixture checks verify the data and view states independently of the host.

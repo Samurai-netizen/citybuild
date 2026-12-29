@@ -31,6 +31,10 @@ input, button { font: inherit; padding: 6px 9px; border: 1px solid #637990; bord
 input { background: #101522; color: inherit; width: min(190px, 30vw); }
 button { background: var(--mint); color: #101522; font-weight: 650; cursor: pointer; }
 :focus-visible { outline: 2px solid #74caff; outline-offset: 3px; }
+#metric-catalog { margin-bottom: 12px; }
+#metric-catalog summary { cursor: pointer; color: var(--mint); }
+#metric-catalog select { margin: 8px; }
+#metric-catalog p { margin: 0 0 4px; color: var(--muted); }
 .deck {
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));

@@ -25,12 +25,16 @@ public static class Program
         builder.WebHost.ConfigureKestrel(options => options.Listen(IPAddress.Loopback, port));
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddSingleton(series ?? new CpuSeries());
+        builder.Services.AddSingleton<MetricModule>(CpuMetric.Create);
+        builder.Services.AddSingleton(_ => DbQueryMetric.Create());
+        builder.Services.AddSingleton<MetricCatalog>();
         if (series is null)
         {
             builder.Services.AddHostedService<CpuSampler>();
         }
 
         WebApplication app = builder.Build();
+        _ = app.Services.GetRequiredService<MetricCatalog>();
         app.Use(async (context, next) =>
         {
             if (context.Request.Host.Host is not ("127.0.0.1" or "localhost"))
@@ -46,8 +50,10 @@ public static class Program
         });
         app.UseDefaultFiles();
         app.UseStaticFiles();
-        app.MapGet("/api/cpu", (HttpContext context, CpuSeries history, TimeProvider clock) =>
+        RouteGroupBuilder api = app.MapGroup("/api");
+        api.AddEndpointFilter(async (invocation, next) =>
         {
+            HttpContext context = invocation.HttpContext;
             context.Response.Headers.CacheControl = "no-store";
             if (!HasAccess(context.Request, expected))
             {
@@ -55,8 +61,13 @@ public static class Program
                 return Results.Unauthorized();
             }
 
-            return Results.Ok(new { sampleSeconds = CpuSeries.SampleSeconds, samples = history.Read(clock.GetUtcNow()) });
+            return await next(invocation);
         });
+        api.MapGet("/cpu", (CpuSeries history, TimeProvider clock) =>
+            Results.Ok(new { sampleSeconds = CpuSeries.SampleSeconds, samples = history.Read(clock.GetUtcNow()) }));
+        api.MapGet("/metrics", (MetricCatalog catalog) => Results.Ok(catalog.Definitions()));
+        api.MapGet("/metrics/{id}", (string id, MetricCatalog catalog, TimeProvider clock) =>
+            catalog.Read(id, clock.GetUtcNow()) is { } data ? Results.Ok(data) : Results.NotFound());
 
         return app;
     }
