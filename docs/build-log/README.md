@@ -11,6 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
+- [BL-20261229-01 · CR-0037-T1 · Relay CPU monitoring slice](2026/2026-12-29-01-CR-0037-T1.md) — In progress
 - [BL-20261228-01 · CR-0034-T1 · Second Android smoke test](2026/2026-12-28-01-CR-0034-T1.md) — Done
 - [BL-20261227-03 · CR-0033-T1 · Improve cast shadow definition](2026/2026-12-27-03-CR-0033-T1.md) — Done
 - [BL-20261227-02 · CR-0032-T1 · Reserve Trading Post capacity for every order](2026/2026-12-27-02-CR-0032-T1.md) — Done

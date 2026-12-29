@@ -5,7 +5,9 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IDLE
+- **State:** IN PROGRESS
+- **Task:** CR-0037-T1 — Relay CPU monitoring slice · `task/CR-0037-proposal` (PR #161).
+- **Next step for CR-0037-T1:** Add focused counter, HTTP and widget-state tests before implementation.
 - **Last completed:** CR-0034-T1 — second Android smoke fixes (PR #156), including roads on fertile soil · `docs/build-log/2026/2026-12-28-01-CR-0034-T1.md`. Review and handset checks pending.
 - **Review pending:** CR-0033-T1 (PR #155). Full-town visual and Pixel 5 frame-time checks pending.
 - **Handset smoke pending:** CR-0031-T1 (merged in PR #153).

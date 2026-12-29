@@ -1,6 +1,6 @@
 # CR-0037 — Relay server monitoring console
 
-- **Status:** Proposed
+- **Status:** In progress
 - **Type:** Feature
 - **Requested by:** owner · **Date:** 2026-12-29
 - **Milestone / era:** Era I operations, outside game progression
@@ -14,7 +14,7 @@ Operators need live VPS and game-service metrics and enough history to investiga
 
 Use `server-monitoring/` for Relay. Start with one VPS, one game service and one live metric. The first implementation slice samples host CPU every 15 seconds, reads back a timestamped history through an authenticated endpoint and displays it in the Operations deck. Use fixture data for the remaining widgets until their collectors are ready.
 
-The proposed stack is a .NET 10 monitoring service, private time-series storage and an installable web client. Confirm the VPS, collector privileges, authenticated access and any new dependencies before building the live connection. Use fixtures to verify the first slice independently of production access.
+The proposed stack is a .NET 10 monitoring service, private time-series storage and an installable web client. Use the existing VPS with an unprivileged Linux process and a loopback listener reached through SSH. Confirm any new dependencies before adding them. Use fixtures to verify the first slice independently of production access.
 
 Later slices follow the approved design with its strict 8×10 editor, Operations and Game activity starter decks, 22 metrics and the Monitor, Decks, Library, History, Alerts, Inbox, Server profiles, Settings and Help workflows.
 
@@ -65,8 +65,17 @@ Proposed online definition for approval is distinct authenticated players active
 
 | ID | Title | Model | Status |
 |---|---|---|---|
+| CR-0037-T1 | CPU monitoring slice | S | In progress |
+
+## CR-0037-T1 — CPU monitoring slice
+
+Read first: the proposal and telemetry inventory above, the focused test loop in `08`, and the deploy boundary in the operations runbook.
+
+- A. Test the Linux aggregate CPU counters and 15-second history, including missing reads and counter resets. Test denied and successful series requests and the widget’s fresh, stale and unavailable states.
+- Deliver the CPU block in the Operations deck with the approved Relay styling and document the SSH setup. The broader deck editor and other metrics belong to later tasks.
+- [MANUAL] Verify the existing VPS connection and check the widget from macOS and Windows.
 
 ## Owner approval
 
 - **Design direction:** The owner approved the interactive Relay desktop design and asked to start implementation in a new folder under `citybuild/`.
-- **Implementation and infrastructure approval:** Pending.
+- **Implementation approval (2026-12-29):** “Approved. Use the existing VPS and .NET 10. Start implementing the CPU widget.”
