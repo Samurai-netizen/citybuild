@@ -30,8 +30,8 @@ Proposed online definition for approval is distinct authenticated players active
 
 ## Acceptance criteria
 
-- [ ] A deterministic CPU counter fixture produces a timestamped series at 15-second intervals, including a gap when a sample is unavailable.
-- [ ] Unauthenticated clients cannot read the series. The Operations CPU block shows the last observed timestamp and signals stale data on disconnect.
+- [x] A deterministic CPU counter fixture produces a timestamped series at 15-second intervals, including a gap when a sample is unavailable.
+- [x] Unauthenticated clients cannot read the series. The Operations CPU block shows the last observed timestamp and signals stale data on disconnect.
 - [ ] The CPU slice works on macOS and Windows. The collector runs separately from gameplay and has no CityBuilder database write access.
 - [ ] A saved deck preserves integer coordinates, allows edge contact and rejects collisions throughout the 8×10 grid. Cancel and undo restore the expected layout.
 - [ ] The approved menus work with fixtures, then use profile-scoped live data. History shows gaps. An alert produces one event per sustained breach and rearms after recovery.
@@ -65,7 +65,7 @@ Proposed online definition for approval is distinct authenticated players active
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0037-T1 | CPU monitoring slice | S | In progress |
+| CR-0037-T1 | CPU monitoring slice | S | In review |
 
 ## CR-0037-T1 — CPU monitoring slice
 
