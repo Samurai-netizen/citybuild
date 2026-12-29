@@ -48,6 +48,10 @@ namespace CityBuilder.Client.Net
         [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
         public List<string>? OpenAreas { get; private set; }
 
+        /// <summary>Map discovery state when the server uses individual tile surveys.</summary>
+        [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
+        public SnapshotSurveyDto? Survey { get; private set; }
+
         /// <summary>Item id to the city's total, every item of the content (stores, loads, the purse; CR-0008).</summary>
         public Dictionary<string, long> Totals { get; }
 

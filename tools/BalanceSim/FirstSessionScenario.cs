@@ -248,7 +248,9 @@ public static class FirstSessionScenario
             return;
         }
 
-        (int X, int Y)? tile = Construction.FindBestTile(turn.City, turn.Content, definition);
+        // Keep the first cottage near the southeast corner of the starter plot as the map expands.
+        (int X, int Y) starterAnchor = (turn.Content.Rules.GridWidth - 1, turn.Content.Rules.GridHeight - 1);
+        (int X, int Y)? tile = Construction.FindBestTile(turn.City, turn.Content, definition, starterAnchor);
         if (tile.HasValue)
         {
             turn.Actions.Place(definition.Id, tile.Value.X, tile.Value.Y);

@@ -94,6 +94,8 @@ Every step runs research, builds and upgrades, workers and logistics in order.
 - A new metric: measure it in `RunRecorder`, write it in `SummaryMarkdown` or `Timeline`, and describe it under Output.
 - From M2 on, simple market agents (`24` → Balance simulator) *(planned, M2)*.
 
+The scripted Era I tutorial places its first cottage near the starter plot’s southeast corner so the expanded map preserves the opening delivery distances.
+
 ## Tests
 `tools/BalanceSim.Tests` is in the server's solution, so the fast suite runs it:
 `dotnet test server/CityBuilder.slnx --filter "Category!=Integration"`. It covers the check-in patterns, the check-in list, the
@@ -113,4 +115,8 @@ CR-0024 keeps Trade Charter first for all strategies. The first-session scenario
 
 The logistics strategy plans resident-only manual dispatch and can assign routes to all available couriers.
 
-Last updated: CR-0031-T1
+Last updated: CR-0035-T1
+
+## Tile discovery (CR-0035)
+
+Era I strategies staff the survey office and open farmland from a bridge landing.

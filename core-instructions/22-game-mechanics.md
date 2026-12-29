@@ -82,8 +82,8 @@ and outputs land when it ends.
   crosses it. Terrain never runs out and never changes.
 - The start is a plot of about 10×10 (8×8 in M0). Land beyond the border stays unusable under **mist**. Cloud density increases
   over four rows. The first three show diminishing glimpses of terrain, with full cover from the fourth row.
-  Beyond the 36 × 28 playable map, continuous low clouds remain after every survey.
-  **Land Survey** and **Open Fields** reveal land and move the mist to the new frontier.
+  A staffed **Survey Office** reveals one queued tile at a time after **Land Survey**. Bridge landings open by survey and fertile soil lies across the river.
+  **Open Fields** unlocks the Farm. Later research uses goods from the far bank through ordinary costs.
 - In Era V, power coverage adds a second reason to place buildings carefully.
 
 ## Storage, builders, offline · Era I

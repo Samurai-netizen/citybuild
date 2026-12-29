@@ -287,6 +287,12 @@ reward (M1-04).
   second as the player's last-seen second; the player counts as away from 300 s after it (`Simulation:PresenceGraceSeconds`, times the
   dev scale), and only then do couriers spend stamina (`04` §2). The client sends nothing for it.
 
+### `POST /commands/set-survey`
+
+The body contains `requestId`, `buildingId` and an ordered `tiles` array of `{ x, y }` objects. It replaces the queue at the acting city's survey office, with an empty list clearing it. The limit includes the active tile and is set by the current office level. Duplicate or malformed entries, water, coordinates outside discovery bounds and lists above the office limit return `INVALID_ARGUMENT`. Missing offices return `BUILDING_NOT_FOUND`, construction sites return `BUILDING_BUSY`, and a queue that skips the frontier returns `LAND_CLOSED`.
+
+Maps that use an office include `map.survey` with `minimumWorkers`, `tileWork`, `queueLimits` and `surveyableRows`. Their city snapshot includes `survey` with `discovered`, ordered `queue`, and `workDone` in worker-seconds. The area list still describes area-based access.
+
 ## Snapshot (every successful city/command response)
 
 ```json

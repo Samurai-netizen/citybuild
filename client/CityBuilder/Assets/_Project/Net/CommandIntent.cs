@@ -105,6 +105,10 @@ namespace CityBuilder.Client.Net
         /// <summary>The stops of a set-route intent (empty clears the route); empty for the others.</summary>
         public IReadOnlyList<RouteStopRequestDto> Stops { get; }
 
+        /// <summary>Replace the survey queue of the given office.</summary>
+        public static CommandIntent SetSurvey(int buildingId, IReadOnlyList<RoadTileRequestDto> tiles)
+            => new CommandIntent(CommandKind.SetSurvey, null, 0, 0, buildingId, 0, tiles: tiles);
+
         /// <summary>Build <paramref name="buildingTypeId"/> on the tile (<paramref name="x"/>, <paramref name="y"/>).</summary>
         /// <exception cref="ArgumentException">The type id is null or blank.</exception>
         public static CommandIntent PlaceBuilding(string buildingTypeId, int x, int y)
@@ -322,6 +326,8 @@ namespace CityBuilder.Client.Net
                     return "PlaceBuilding(" + ContentId + " at " + X + "," + Y + ")";
                 case CommandKind.UpgradeBuilding:
                     return "UpgradeBuilding(building " + BuildingId + ")";
+                case CommandKind.SetSurvey:
+                    return "SetSurvey(building " + BuildingId + ", tiles " + Tiles.Count + ")";
                 case CommandKind.AssignWorkers:
                     return "AssignWorkers(building " + BuildingId + ", workers " + Workers + ")";
                 case CommandKind.StartTrip:
@@ -376,6 +382,8 @@ namespace CityBuilder.Client.Net
                     return api.PlaceBuildingAsync(new PlaceBuildingRequestDto(requestId, ContentId!, X, Y), cancellationToken);
                 case CommandKind.UpgradeBuilding:
                     return api.UpgradeBuildingAsync(new UpgradeBuildingRequestDto(requestId, BuildingId), cancellationToken);
+                case CommandKind.SetSurvey:
+                    return api.SetSurveyAsync(new SetSurveyRequestDto(requestId, BuildingId, Tiles), cancellationToken);
                 case CommandKind.AssignWorkers:
                     return api.AssignWorkersAsync(new AssignWorkersRequestDto(requestId, BuildingId, Workers), cancellationToken);
                 case CommandKind.StartTrip:

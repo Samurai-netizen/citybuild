@@ -5,6 +5,9 @@ namespace CityBuilder.IntegrationTests.Content;
 /// <summary>Where the tests find content files.</summary>
 internal static class ContentFiles
 {
+    /// <summary>The frozen era1-12 map for contract scenarios that use its original coordinates.</summary>
+    public static string LegacyMapContentPath { get; } = Path.Combine(AppContext.BaseDirectory, "Fixtures", "content-before-tile-discovery.json");
+
     /// <summary>The copy of <c>server/content/mvp-content.json</c> that the Api build puts into this test project's output too.</summary>
     public static string RealMvpContentPath { get; } = Path.Combine(AppContext.BaseDirectory, "content", "mvp-content.json");
 

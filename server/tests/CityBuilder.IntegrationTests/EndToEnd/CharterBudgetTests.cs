@@ -8,8 +8,7 @@ namespace CityBuilder.IntegrationTests.EndToEnd;
 
 /// <summary>
 /// The M1-03 acceptance run: the charter player's script (<see cref="CharterPlayer"/>) replayed for its first 7 days on the Era I map, as the
-/// server settles it (one advance per request, then a zero-length advance per act), with every expansion of the map (each research that
-/// opens land or unlocks the bridge) completing inside those 7 days. Every advance stays inside the CI limit of the performance budget
+/// server settles it (one advance per request, then a zero-length advance per act), with the research that unlocks access and the first far-bank tile discoveries inside those seven days. Every advance stays inside the CI limit of the performance budget
 /// (<c>04</c> section 12: Release 2 s, Debug three times as much), so opening land never makes a settle expensive.
 /// </summary>
 public sealed class CharterBudgetTests
@@ -50,11 +49,10 @@ public sealed class CharterBudgetTests
         slowest = Math.Max(slowest, Timed(() => Simulator.Advance(city, content, _sevenDays - city.Clock, lastRequest + CharterPlayer.GraceSeconds)));
 
         Assert.Equal(_sevenDays, city.Clock);
-        string[] expansions = [.. content.Research
-            .Where(node => node.Effects.Any(effect => effect is OpenLandEffect or UnlockBridgeEffect))
-            .Select(node => node.Id.Value)];
-        Assert.Equal(["bridge_building", "land_survey", "open_fields"], expansions.Order());
-        Assert.All(expansions, id => Assert.Contains(new ResearchId(id), city.CompletedResearch));
+        Assert.Contains(new ResearchId("bridge_building"), city.CompletedResearch);
+        Assert.Contains(new ResearchId("land_survey"), city.CompletedResearch);
+        Assert.Contains(new ResearchId("open_fields"), city.CompletedResearch);
+        Assert.Contains(city.Survey.Discovered, tile => tile.X > 20 && content.TerrainAt(tile.X, tile.Y) == Terrain.Soil);
         Assert.True(slowest <= _ciLimitMicroseconds, $"slowest advance {slowest:N0} µs, limit {_ciLimitMicroseconds:N0} µs");
     }
 

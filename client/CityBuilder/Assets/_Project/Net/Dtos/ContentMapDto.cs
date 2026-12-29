@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using CityBuilder.Simulation.Content.Data;
 
 namespace CityBuilder.Client.Net
 {
@@ -37,5 +38,9 @@ namespace CityBuilder.Client.Net
 
         /// <summary>The area letters, one string per row; research opens an area by its letter.</summary>
         public List<string> Areas { get; }
+
+        /// <summary>Survey mechanics on maps that open one tile at a time.</summary>
+        [JsonProperty(Required = Required.Default, NullValueHandling = NullValueHandling.Ignore)]
+        public SurveyData? Survey { get; private set; }
     }
 }

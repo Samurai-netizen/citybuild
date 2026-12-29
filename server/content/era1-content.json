@@ -1,8 +1,8 @@
 {
-  "contentVersion": "era1-12",
+  "contentVersion": "era1-13",
   "rules": {
-    "gridWidth": 36,
-    "gridHeight": 28,
+    "gridWidth": 50,
+    "gridHeight": 36,
     "builderSlots": 2,
     "builderQueueLength": 2,
     "researchSlots": 1,
@@ -129,65 +129,90 @@
     "startArea": "A",
     "roughTileMillis": 10000,
     "tiles": [
-      "FFFFFF..RRRRW..SSS.FFFFFFF....RRRRRR",
-      "FF....FF..RRW.SSSS.FFFFFFF..RRRRRRRR",
-      "FFFF......RRW.SSSS.FFFFFFF..RRRRRRRR",
-      "FFFF.....RRRWSSSS...FFFFFF..FFRRRRRR",
-      "F.FF........WSSSS....F....FFFFFRRRRR",
-      "FFFF........WSS.FF.......FFFFFFRRRRR",
-      "F...........WSS.FF.......FFFFFFRRRRR",
-      "FF..........WSSSS..SSS....FFFFFR..R.",
-      "F...........W.SSSSSSSSS...FFFFF.....",
-      "FF......F...W.SSSS.SSS.FF..FF......F",
-      "F......FF...W..SS...S.FFFFF.....FFFF",
-      "FF..........W........FFFFFF.....FFFF",
-      "..RR....FF..WRRR......FFFFF.....FFFF",
-      ".RRRR..FFF..WRRR.........F...S..FFFF",
-      ".........RRRW.S..........SSSSSSS.FFF",
-      "..F..FF..RRRWSSSSS...RR..SSSSSSS.FF.",
-      ".FFFFFFF.RRRWSSSSSSRRRRR.SSSSSSFFFFF",
-      "FFFFFFFFF.R.WSSSSSSRRRRR...S...FFFFF",
-      "FFFFFFFFF...WSSSSS.RRRRRR......FFFFF",
-      "...FF..SS...WSSSSS.RRRRRR......FFFFF",
-      ".......SSS..W...S..RRRRR.......FFFFF",
-      "RR....SSSSS.W...FF..RR.........FFFFF",
-      "RRR..SSSSSS.W...FFF......FF....FFFFF",
-      "RRRRRSSSSSS.W.FFFFFF.FFFFFFF.F.FFFFF",
-      "RRRRR.SSSSS.W.FFFFFF.FFFFFFFFFF.FFF.",
-      "RRRRR.SSSSS.W.FFFFFFFFFFFFFFFFFR..F.",
-      "RRRRR.SSSSS.W..FFFFFFFFFFFFFFFRRRRR.",
-      "RRRRR..SS...W...F..FFFFFFFFFFFRRRRRR"
+      "...FF...FFFFF.......W..SSS........................",
+      "...FFF..FFFFF.......W..SSS........................",
+      "....FF..FFFFF.......W..SSS........................",
+      "........FFFFF.......W..SSS........................",
+      "..RR....FFFFF.......W..SSS........................",
+      "..RR....FFFFF.......W..SSS........................",
+      "........FFFFF.......W..SSS........................",
+      "........FFFFF.......W..SSS........................",
+      "...FF...FFFFFF..RRRRW..SSS.FFFFFFF....RRRRRR..SS..",
+      "...FFF..FF....FF..RRW.SSSS.FFFFFFF..RRRRRRRR..SS..",
+      "....FF..FFFF......RRW.SSSS.FFFFFFF..RRRRRRRR..SS..",
+      "........FFFF.....RRRWSSSS...FFFFFF..FFRRRRRR..SS..",
+      "..RR....F.FF........WSSSS....F....FFFFFRRRRR..SS..",
+      "..RR....FFFF........WSS.FF.......FFFFFFRRRRR..SS..",
+      "........F...........WSS.FF.......FFFFFFRRRRR..SS..",
+      "........FF..........WSSSS..SSS....FFFFFR..R...SS..",
+      "...FF...F...........W.SSSSSSSSS...FFFFF.......SS..",
+      "...FFF..FF......F...W.SSSS.SSS.FF..FF......F..SS..",
+      "....FF..F......FF...W..SS...S.FFFFF.....FFFF..SS..",
+      "........FF..........W........FFFFFF.....FFFF..SS..",
+      "..RR......RR....FF..WRRR......FFFFF.....FFFF..SS..",
+      "..RR.....RRRR..FFF..WRRR.........F...S..FFFF..SS..",
+      ".................RRRW.S..........SSSSSSS.FFF..SS..",
+      "..........F..FF..RRRWSSSSS...RR..SSSSSSS.FF...SS..",
+      "...FF....FFFFFFF.RRRWSSSSSSRRRRR.SSSSSSFFFFF..SS..",
+      "...FFF..FFFFFFFFF.R.WSSSSSSRRRRR...S...FFFFF..SS..",
+      "....FF..FFFFFFFFF...WSSSSS.RRRRRR......FFFFF..SS..",
+      "...........FF.......WSSSSS.RRRRRR......FFFFF..SS..",
+      "..RR................W...S..RRRRR.......FFFFF..SS..",
+      "..RR....RR..........W...FF..RR.........FFFFF..SS..",
+      "........RRR.........W...FFF......FF....FFFFF......",
+      "........RRRRR.......W.FFFFFF.FFFFFFF.F.FFFFF......",
+      "...FF...RRRRR.......W.FFFFFF.FFFFFFFFFF.FFF.......",
+      "...FFF..RRRRR.......W.FFFFFFFFFFFFFFFFFR..F.......",
+      "....FF..RRRRR.......W..FFFFFFFFFFFFFFFRRRRR.......",
+      "........RRRRR.......W...F..FFFFFFFFFFFRRRRRR......"
     ],
     "areas": [
-      "BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC",
-      "BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC",
-      "BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC",
-      "BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC",
-      "BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC",
-      "BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC",
-      "BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC",
-      "BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC",
-      "BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC",
-      "BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC",
-      "BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC",
-      "BBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCC",
-      "BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC",
-      "BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC",
-      "BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC",
-      "BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC",
-      "BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC",
-      "BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC",
-      "BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC",
-      "BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC",
-      "BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC",
-      "BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC",
-      "BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC",
-      "BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC",
-      "BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC",
-      "BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC",
-      "BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC",
-      "BBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCC"
-    ]
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+    ],
+    "survey": {
+      "minimumWorkers": 3,
+      "tileWork": 600,
+      "queueLimits": [
+        5,
+        8
+      ],
+      "surveyableRows": 30
+    }
   },
   "bridge": {
     "name": "Bridge",
@@ -914,6 +939,37 @@
       ]
     },
     {
+      "id": "survey_station",
+      "name": "Survey Office",
+      "kind": "surveyStation",
+      "era": 1,
+      "availableAtStart": false,
+      "maxPerCity": 1,
+      "baseMaxLevel": 2,
+      "cost": {
+        "coins": 300,
+        "planks": 30,
+        "stone": 20
+      },
+      "buildSeconds": 120,
+      "levels": [
+        {
+          "level": 1,
+          "maxWorkers": 4
+        },
+        {
+          "level": 2,
+          "maxWorkers": 6,
+          "upgradeCost": {
+            "coins": 500,
+            "planks": 40,
+            "cut_stone": 25
+          },
+          "upgradeSeconds": 300
+        }
+      ]
+    },
+    {
       "id": "warehouse",
       "name": "Warehouse",
       "kind": "warehouse",
@@ -1131,10 +1187,6 @@
         {
           "type": "unlockBuilding",
           "building": "farm"
-        },
-        {
-          "type": "openLand",
-          "area": "C"
         }
       ]
     },
@@ -1219,7 +1271,8 @@
       "era": 1,
       "cost": {
         "coins": 600,
-        "planks": 80
+        "planks": 80,
+        "grain": 20
       },
       "durationSeconds": 7200,
       "prerequisites": [
@@ -1255,7 +1308,8 @@
       "cost": {
         "coins": 1200,
         "planks": 100,
-        "cut_stone": 80
+        "cut_stone": 80,
+        "flour": 25
       },
       "durationSeconds": 18000,
       "prerequisites": [
@@ -1391,8 +1445,8 @@
       ],
       "effects": [
         {
-          "type": "openLand",
-          "area": "B"
+          "type": "unlockBuilding",
+          "building": "survey_station"
         }
       ]
     },

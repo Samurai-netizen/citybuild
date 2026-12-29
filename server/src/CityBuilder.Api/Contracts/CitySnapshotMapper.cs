@@ -72,7 +72,11 @@ public static class CitySnapshotMapper
                     state.OwnedDecorations.ToDictionary(pair => pair.Key.Value, pair => pair.Value, StringComparer.Ordinal), StringComparer.Ordinal),
                 ToOrders(state.Orders),
                 state.TownName ?? content.TownName?.DefaultName,
-                state.PlacedDecorations.Select(placed => new SnapshotPlacedDecoration(placed.Id.Value, placed.X, placed.Y)).ToArray()),
+                state.PlacedDecorations.Select(placed => new SnapshotPlacedDecoration(placed.Id.Value, placed.X, placed.Y)).ToArray(),
+                content.Map?.Survey is null ? null : new SnapshotSurvey(
+                    state.Survey.Discovered.Select(tile => new TileRequest(tile.X, tile.Y)).ToArray(),
+                    state.Survey.Queue.Select(tile => new TileRequest(tile.X, tile.Y)).ToArray(),
+                    state.Survey.WorkDone)),
             new SnapshotSettlement(
                 settlement.ElapsedSeconds,
                 ToAmounts(settlement.Produced),

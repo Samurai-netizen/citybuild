@@ -5,6 +5,8 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ## Unreleased
 
+- Era I Survey Offices uncover queued tiles with staffed crews. Fertile soil is across the river and later research uses goods from the farming chain (CR-0035).
+
 ### Added
 
 - CR-0037-T3 — Relay’s 8×10 deck editor with drag, resize, undo and versioned local layouts.

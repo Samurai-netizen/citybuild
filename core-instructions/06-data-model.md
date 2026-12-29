@@ -120,6 +120,10 @@ trail never disappears with what it belongs to), and `cities.player_id` is `REST
 **Names:** snake_case everywhere, constraints included: `pk_<table>`, `ux_<table>_<columns>` (unique), `ix_<table>_<columns>`,
 `fk_<table>_<principal>_<column>`, `ck_<table>_<column>`.
 
+### Tile discovery (CR-0035)
+
+`cities.survey` is nullable `jsonb`. When set it contains `discovered`, `queue` and `workDone`. The same city row lock protects edits and settlements. Null is an empty discovery state. The migration shifts old Era I building, decoration and road coordinates by (+8, +8), then records cells unlocked by the old research. Southern rows outside the new discovery limit hold previously open legacy tiles. Existing buildings keep their relative coordinates and ids. Rolling back the map migration requires restoring a pre-migration backup.
+
 ## Write transaction pattern
 
 ```

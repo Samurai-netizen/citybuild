@@ -106,6 +106,11 @@ namespace CityBuilder.Simulation.Rules
             RemoveLines(city, content, id);
             TrimRoutes(city, content, id);
             StopBlockedAt(city, content, id);
+            if (CityQueries.DefinitionOf(content, building.TypeId).Kind == BuildingKind.SurveyStation)
+            {
+                city.Survey.SetQueue(System.Array.Empty<SurveyTile>());
+            }
+
             city.RemoveBuilding(id);
             city.AddToPurse(preview.Refund);
 

@@ -1,4 +1,5 @@
 using CityBuilder.IntegrationTests.Auth;
+using CityBuilder.IntegrationTests.Content;
 using CityBuilder.IntegrationTests.RateLimits;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -27,6 +28,7 @@ public sealed class PostgresApiFactory(TestDatabase database) : WebApplicationFa
     /// <param name="builder">The host builder of the server under test.</param>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        builder.UseSetting("Content:FilePath", ContentFiles.LegacyMapContentPath);
         builder.UseSetting("ConnectionStrings:CityBuilder", database.ConnectionString);
         builder.UseSetting("Database:ApplyMigrationsAtStartup", "false");
         builder.UseSetting("Auth:SigningKey", TestTokens.SigningKey);
