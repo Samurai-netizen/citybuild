@@ -1,6 +1,6 @@
 # Relay server monitoring
 
-Relay samples the Linux host's aggregate CPU counters every 15 seconds. The Operations deck shows the busy percentage, last observation time and up to an hour of history. Gaps appear in the chart when a reading is unavailable. The other tiles display labeled sample values.
+Relay samples the Linux host's aggregate CPU counters every 15 seconds. The Operations deck shows the busy percentage, last observation time and up to an hour of history. Gaps appear in the chart when a reading is unavailable. The other tiles display labeled sample values until their live sources are configured.
 
 After connecting, open **Metric catalog** to browse the registered CPU and DB query metrics. DB query values are labeled **Sample** and come from a built-in fixture.
 
@@ -41,6 +41,20 @@ ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:7091:127.0.0.1:7091 <user>@<vps>
 ```
 
 Open `http://127.0.0.1:7091`, enter the Relay token and select **Connect**. The first interval needs two observations, so allow up to 30 seconds for the first chart value after opening the deck. Verify that the percentage updates during VPS activity and that closing the SSH tunnel shows a stale value and timestamp. Reopening the tunnel allows automatic reconnect.
+
+## Enable game activity and history
+
+Set `Relay__ActivityService` to a libpq service available to the Relay user. Run Relay where it can invoke the PostgreSQL `psql` client and reach the game database. Use a dedicated login with column-level read grants and store its credential in that user's PostgreSQL passfile. For a database using the standard `public` schema, grant access to the existing login as follows.
+
+```sql
+GRANT USAGE ON SCHEMA public TO relay_reader;
+GRANT SELECT (id, dev_name, deleted_at) ON public.players TO relay_reader;
+GRANT SELECT (player_id, event_type, created_at) ON public.player_events TO relay_reader;
+```
+
+Set `Relay__ActivityDirectory` to a private, persistent directory writable only by Relay's service account. Keep one Relay writer per directory. The sampler uses one read-only query per minute with a two-second statement timeout. Run the query against the deployed database and check its runtime and plan before enabling continual sampling there. To turn collection off, remove `Relay__ActivityService` and restart Relay. Existing aggregate files remain available for a later restart with collection enabled.
+
+The three Operations widgets switch from **Sample** to **Live** once they have an observation. Players online means distinct non-dev, non-deleted players who sent a game command in the previous five minutes. Background polling is excluded. Daily peak resets at UTC midnight, and 24h peak covers the trailing 1,440 one-minute slots. Failed or missed samples leave gaps. Relay retains at least 35 days and begins filling them after the collector starts. The 1h, 24h and 30d views use one-minute, five-minute and hourly resolution respectively.
 
 ## Local verification
 

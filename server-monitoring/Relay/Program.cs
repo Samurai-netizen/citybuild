@@ -104,7 +104,7 @@ public static class Program
             ActivityHistory history = provider.GetRequiredService<ActivityHistory>();
             return new MetricModule(
                 new MetricDefinition(id, 1, name, "", description, "Game command activity", "live", 60,
-                    ["latest", "max"], "line", [new(1, 1), new(2, 1), new(2, 2)]),
+                    ["latest", "max"], "line", [new(1, 1), new(2, 1), new(2, 2)], [1, 24, 720]),
                 now => history.Read(metric, now, 1), (now, hours) => history.Read(metric, now, hours));
         });
     }

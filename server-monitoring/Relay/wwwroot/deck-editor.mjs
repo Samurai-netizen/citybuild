@@ -109,9 +109,9 @@ export function bindDeck(root, metrics, read) {
                 redraw();
             }
         },
-        // Reports the unique metric IDs in the displayed layout.
-        metricIds() {
-            return [...new Set((draft?.current ?? saved).widgets.map(widget => widget.metricId))];
+        // Returns the widgets and ranges currently on screen.
+        visibleWidgets() {
+            return (draft?.current ?? saved).widgets;
         }
     };
 

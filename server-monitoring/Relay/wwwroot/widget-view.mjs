@@ -32,7 +32,7 @@ export function createWidget(template, widget, metric, editing, read) {
 
     // Updates the readings, observation time and trace without recreating the tile.
     function render() {
-        const view = reading(metric, read(widget.metricId));
+        const view = reading(metric, read(metric, widget.hours));
         value.textContent = view.value;
         status.textContent = view.status;
         tile.title = `${name} · ${view.status}${view.at ? ` · ${view.at}` : ""}`;
@@ -84,7 +84,7 @@ function reading(metric, data) {
         value: latest ? `${numberFormat.format(latest.value)}${separator}${metric.unit}` : "—",
         status,
         at: latest?.at,
-        series: splitSeries(data.samples, metric.sampleSeconds)
+        series: splitSeries(data.samples, data.stepSeconds ?? metric.sampleSeconds)
     };
 }
 

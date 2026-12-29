@@ -1,5 +1,6 @@
 // Keeps the private Relay session and shares each metric reading across the deck.
 import { bindCatalog } from "./metric-catalog.mjs";
+import { metricPath, metricRequests } from "./metric-reading.mjs";
 import { bindDeck } from "./deck-editor.mjs";
 import { starterMetrics } from "./starter-deck.mjs";
 
@@ -13,8 +14,13 @@ let token = "";
 let series = { sampleSeconds: 15, samples: [] };
 let disconnected = true;
 const setCatalogConnected = bindCatalog(document.querySelector("#metric-catalog"), requestData);
-const deck = bindDeck(document.querySelector("main"), starterMetrics, metricId =>
-    metricId === "cpu" ? { series, disconnected, authenticated: Boolean(token) } : readings.get(metricId));
+const deck = bindDeck(document.querySelector("main"), starterMetrics, (metric, hours) => {
+    if (metric?.id === "cpu") {
+        return { series, disconnected, authenticated: Boolean(token) };
+    }
+
+    return metric ? readings.get(metricPath(metric, hours)) : undefined;
+});
 
 form.addEventListener("submit", event => {
     event.preventDefault();
@@ -105,13 +111,19 @@ async function refreshModules() {
         }
     }
 
-    const displayed = new Set(deck.metricIds());
-    await Promise.all(definitions.filter(metric => metric.id !== "cpu" && displayed.has(metric.id)).map(async metric => {
+    const paths = metricRequests(deck.visibleWidgets(), definitions);
+    const visible = new Set(paths);
+    for (const path of readings.keys()) {
+        if (!visible.has(path)) {
+            readings.delete(path);
+        }
+    }
+    await Promise.all(paths.map(async path => {
         try {
-            readings.set(metric.id, await requestData(`/api/metrics/${encodeURIComponent(metric.id)}`));
+            readings.set(path, await requestData(path));
         } catch {
-            const previous = readings.get(metric.id);
-            readings.set(metric.id, previous ? { ...previous, state: "stale" } : { samples: [], state: "unavailable" });
+            const previous = readings.get(path);
+            readings.set(path, previous ? { ...previous, state: "stale" } : { samples: [], state: "unavailable" });
         }
     }));
 }

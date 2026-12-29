@@ -16,16 +16,18 @@ const fixtures = [
     ["db-query", "DB query", "26 ms", 3, 7, 2, 2, "violet"]
 ];
 
+const historyMetrics = new Set(["cpu", "db-query", "players", "peak", "daily"]);
+
 export const starterDeck = {
     name: "Operations",
     widgets: fixtures.map(([metricId, , , column, row, width, height, accent]) =>
         ({ id: `${metricId}-starter`, metricId, column, row, width, height, accent,
-            hours: 1, chart: metricId === "cpu" || metricId === "db-query" ? "line" : "value" }))
+            hours: 1, chart: historyMetrics.has(metricId) ? "line" : "value" }))
 };
 
 export const starterMetrics = fixtures.map(([id, name, sampleValue, , , , , accent]) => ({
     id, name, sampleValue, accent, supportedSizes,
     mode: id === "cpu" ? "live" : "sample",
-    defaultChart: id === "cpu" || id === "db-query" ? "line" : "value",
+    defaultChart: historyMetrics.has(id) ? "line" : "value",
     unit: id === "cpu" ? "%" : id === "db-query" ? "ms" : ""
 }));

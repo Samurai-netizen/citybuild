@@ -8,7 +8,8 @@ public sealed record MetricSize(int Width, int Height);
 /// <summary>Versioned metadata for discovering and displaying a metric.</summary>
 public sealed record MetricDefinition(string Id, int Version, string Name, string Unit, string Description,
     string Source, string Mode, int SampleSeconds, IReadOnlyList<string> AllowedAggregations,
-    string DefaultChart, IReadOnlyList<MetricSize> SupportedSizes);
+    string DefaultChart, IReadOnlyList<MetricSize> SupportedSizes,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int[]? HistoryHours = null);
 
 /// <summary>One observed or missing metric value.</summary>
 public sealed record MetricSample(DateTimeOffset At, double? Value);
