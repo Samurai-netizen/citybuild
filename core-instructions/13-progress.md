@@ -5,9 +5,8 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IN PROGRESS
-- **Active:** CR-0037-T3 (PR #161), magnetic editor on `task/CR-0037-proposal`.
-- **Next Relay step:** Part A, test grid placement, draft and save behaviour. Build log `docs/build-log/2026/2026-12-29-03-CR-0037-T3.md`.
+- **State:** IDLE
+- **Review pending:** CR-0037-T3 (PR #161), 8×10 deck editor. Next Relay slice is game activity and history.
 - **Review pending:** CR-0037-T2 (PR #161), metric registry and query-time fixture.
 - **Review pending:** CR-0037-T1 (PR #161), Relay CPU slice. macOS fixture smoke passed. VPS tunnel and Windows checks pending.
 - **Review pending:** CR-0035-T1 worker-led tile discovery · `docs/build-log/2026/2026-12-28-02-CR-0035-T1.md`. Survey Office models and handset check pending.
