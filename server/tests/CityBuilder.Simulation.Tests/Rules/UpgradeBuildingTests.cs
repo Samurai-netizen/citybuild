@@ -31,7 +31,7 @@ public sealed class UpgradeBuildingTests
         Building building = city.Buildings[0];
 
         Assert.True(CityQueries.CanSupplyUpgradeFromLocalStock(building));
-        RulesAssert.Moved(CityRules.SupplyUpgradeFromLocalStock(city, TestContent, 1), spent: "boards=1,wood=5", refunded: "");
+        RulesAssert.Moved(CityRules.SupplyUpgradeFromLocalStock(city, TestContent, 1), spent: "boards=1 wood=5", refunded: "");
 
         Assert.Equal((3L, 0L, 2L), (building.GetStock(_wood), building.GetStock(_boards), building.GetNeed(_boards)));
         Assert.Equal(30, city.Buildings[1].GetStock(_boards));
