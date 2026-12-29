@@ -55,6 +55,39 @@ public sealed class MigrationDatabaseTests(PostgresServer server) : PostgresTest
         Assert.Equal(_tables, tables.Order(StringComparer.Ordinal));
     }
 
+    /// <summary>A Trading Post and a held card survive the migration from the preceding schema in an isolated test database.</summary>
+    [Fact]
+    public async Task SetStockpile_PreviousSchema_GivesExistingPostImmediateSalesAndKeepsItsCard()
+    {
+        await using CityBuilderDbContext db = Database.CreateContext();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        Guid player = Guid.NewGuid();
+        Guid city = Guid.NewGuid();
+        IMigrator migrator = db.GetService<IMigrator>();
+        await migrator.MigrateAsync("20261222185336_CourierWalkOrigin", cancellationToken);
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO players (id, dev_name, created_at)
+            VALUES ({player}, 'stockpile_migration', now());
+            INSERT INTO cities (id, player_id, era, clock_seconds, last_settled_unix, next_building_id, purse, state_version,
+                content_version, created_at, updated_at, orders_open, next_order_number, next_caravan_at)
+            VALUES ({city}, {player}, 1, 0, 0, 2, 100, 1, 'era1-12', now(), now(), true, 5, 86400);
+            INSERT INTO city_buildings (city_id, building_id, type_id, x, y, level, assigned_workers, phase)
+            VALUES ({city}, 1, 'trading_post', 12, 12, 1, 0, 'Idle');
+            INSERT INTO city_stores (city_id, building_id, item_id, quantity)
+            VALUES ({city}, 1, 'planks', 20);
+            INSERT INTO city_orders (city_id, slot, order_number, merchant_id, price, created_at)
+            VALUES ({city}, 0, 4, 'woodmonger', 52, 0);
+            INSERT INTO city_order_goods (city_id, slot, item_id, quantity)
+            VALUES ({city}, 0, 'planks', 20);
+            """, cancellationToken);
+        await migrator.MigrateAsync(cancellationToken: cancellationToken);
+
+        var state = (await DatabaseCities.LoadAsync(Factory, player)).State;
+        Assert.False(state.Buildings[0].Stockpile);
+        Assert.Equal(4L, state.Orders.Slots[0].Order!.Number);
+        Assert.Equal(20L, state.Buildings[0].Store.Single(good => good.Key.Value == "planks").Value);
+    }
+
     /// <summary>Existing coordinates and areas unlocked by research survive the survey migration.</summary>
     [Fact]
     public async Task Migrate_TileDiscovery_KeepsTheTownAndExposesPreviouslyUnlockedLand()
