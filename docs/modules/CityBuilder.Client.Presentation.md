@@ -242,7 +242,7 @@ The courier walk animation uses the pathfinder’s step weights, including compl
 
 ## Town lighting
 
-`CityWorld` starts the lighting at midday. The cycle continues through city refreshes and uses elapsed real time to pick up the current phase when the app returns. The sun is above the horizon for 28 minutes and the moon for 12. The active light uses the main shadow map, with fading shadow opacity at sunrise and sunset.
+`CityWorld` starts the lighting at midday. The cycle continues through city refreshes and uses elapsed real time to pick up the current phase when the app returns. Both directional lights rotate every frame. The cloud mask, light intensity, and ambient colors refresh every 80 ms. The sun is above the horizon for 28 minutes and the moon for 12. The active light uses the main shadow map, with fading shadow opacity at sunrise and sunset.
 
 Both URP profiles use the four-tap soft-shadow filter for a narrow edge on cast shadows. Mobile uses one 2048 × 2048 directional shadow map over 96 world units. Its depth and normal bias keep shadows closer to building footprints.
 
