@@ -5,6 +5,8 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ## Unreleased
 
+- Era I Survey Offices uncover queued tiles with staffed crews. Fertile soil is across the river and later research uses goods from the farming chain (CR-0035).
+
 ### Added
 
 - The illustrated loading screen groups «Погост», startup progress and localized reconnect in the upper-left safe area. The wordmark is centered over Reconnect, which stays in place while pressed. It shows the installed version in Nunito Bold and blocks new gameplay commands until server sync (CR-0030-T1).

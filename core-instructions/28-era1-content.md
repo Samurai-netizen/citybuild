@@ -10,7 +10,7 @@
 
 | Rule | Value |
 |---|---|
-| Map | 36 × 28 tiles, terrain per tile (`29` → Map); the city starts with area A (10 × 10); areas B and C open by research |
+| Map | Fixed 50 × 30 surveyable tiles (`29` → Map), including the 10 × 10 starter land and its river frontage |
 | Builder slots / research slots | 2 / 1; +1 builder slot from `guild_of_masons` |
 | Building levels | 1–3; level 3 needs a research (`MaxLevelBonus`), except the Town Hall (3 from the start) |
 | Terrain needs | `woodcutter`: a forest tile beside it · `quarry`: a rock tile beside it · `farm`: stands on fertile soil (`22`, G43) |
@@ -94,22 +94,21 @@ orders and the caravan; they are needed for level 3, the Town Hall and late rese
 | Production | `sharp_axes` | 150c | 15 min | — | Woodcutter labor −200 ‰ |
 | Production | `frame_saw` | 400c + 30 planks | 1 h | `sharp_axes` | Sawmill labor −200 ‰ |
 | Production | `stone_cutting` | 300c + 30 planks | 30 min | `trade_charter` | unlock `quarry`, `stonemason` |
-| Production | `open_fields` | 800c + 60 planks + 30 cut_stone | 3 h | `bridge_building` | unlock `farm`; land: area C (the east bank) |
+| Production | `open_fields` | 800c + 60 planks + 30 cut_stone | 3 h | `bridge_building` | unlock `farm` (fertile soil on the east bank) |
 | Production | `milling` | 1000c + 60 planks + 60 cut_stone + 50 grain | 4 h | `open_fields` | unlock `windmill`, `bakery` |
 | Construction | `storehouses` | 300c + 50 logs | 45 min | `trade_charter` | +40 of every good in every store that holds it |
-| Construction | `timber_framing` | 600c + 80 planks | 2 h | `frame_saw` | max level +1: Cottage, Woodcutter's Hut, Sawmill, Farm |
-| Construction | `masonry` | 1200c + 100 planks + 80 cut_stone | 5 h | `stone_cutting` | max level +1: Quarry, Stonemason, Windmill, Bakery, Trading Post, Courier Station, Warehouse; unlock `town_hall` |
+| Construction | `timber_framing` | 600c + 80 planks + 20 grain | 2 h | `frame_saw` | max level +1: Cottage, Woodcutter's Hut, Sawmill, Farm |
+| Construction | `masonry` | 1200c + 100 planks + 80 cut_stone + 25 flour | 5 h | `stone_cutting` | max level +1: Quarry, Stonemason, Windmill, Bakery, Trading Post, Courier Station, Warehouse; unlock `town_hall` |
 | Construction | `guild_of_masons` | 1500c + 120 cut_stone + 60 bread | 6 h | `masonry` | +1 builder slot |
 | Logistics | `tally_sticks` | 100c | 7 min 30 s | `trade_charter` | 10–100% choices in trips and courier actions |
 | Logistics | `sturdy_boots` | 200c + 20 logs | 20 min | — | walks −200 ‰ |
 | Logistics | `bridge_building` | 500c + 60 planks + 40 cut_stone | 2 h | `stone_cutting` | unlock the bridge road kind |
-| Logistics | `land_survey` | 700c + 40 planks + 40 stone | 3 h | `sturdy_boots` | land: area B (the north, west and south rim) |
+| Logistics | `land_survey` | 700c + 40 planks + 40 stone | 3 h | `sturdy_boots` | unlocks Survey Office |
 
 Total research time about 39 h; the longest node (8 h) is under ¼ of five days (`25`). This is below the "research ≈ 60–70 % of the
 era" rule of `24`: with one slot and 3–5 check-ins a day, the rest of the week is gated by goods and builders. M1-15 checks the pacing.
 A node may have several effects (`masonry`, `open_fields`); `04` gets that rule in M1-02 if it doesn't hold today.
-As built (M1-03): "land: area B / C" is an `openLand` effect with that `area`, "unlock the bridge road kind" an `unlockBridge`
-effect; the bridge is the content's `bridge`; the raw producers' terrain is each type's `site` (`nearForest`, `nearRock`, `fertileSoil`).
+Land Survey unlocks the two-level Survey Office. It costs 300 coins, 30 planks and 20 stone to build (120 s). Level 2 costs 500 coins, 40 planks and 25 cut stone (300 s). One office per city, 4/6 worker slots, 5/8 queued tiles including the active tile, and a minimum of 3 workers at both levels. Each discovery takes 600 worker-seconds.
 
 ## Starting city
 purse 1000 coins · era 1 · area A of the map · no buildings, no goods, no research · the Chronicle at chapter 1 · default town name

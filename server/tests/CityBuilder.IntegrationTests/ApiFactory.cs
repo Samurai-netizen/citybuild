@@ -1,4 +1,5 @@
 using CityBuilder.IntegrationTests.Auth;
+using CityBuilder.IntegrationTests.Content;
 using CityBuilder.IntegrationTests.Persistence;
 using CityBuilder.IntegrationTests.RateLimits;
 using Microsoft.AspNetCore.Hosting;
@@ -14,6 +15,17 @@ namespace CityBuilder.IntegrationTests;
 /// </summary>
 public class ApiFactory : WebApplicationFactory<Program>
 {
+    /// <summary>Whether to use the historical coordinates of the existing contract scenarios.</summary>
+    private readonly bool _legacyMap;
+
+    /// <summary>Creates a host for the existing contracts that address the original map coordinates.</summary>
+    public ApiFactory() : this(legacyMap: true)
+    {
+    }
+
+    /// <summary>Creates a host that can also exercise the current content file.</summary>
+    internal ApiFactory(bool legacyMap) => _legacyMap = legacyMap;
+
     /// <summary>
     /// Turns off the watching of <c>appsettings.json</c> for every test server in this process, before the first one starts. Its host reads
     /// the setting from the environment, too early for <see cref="ConfigureWebHost"/>. Hundreds of servers that each watch the file make
@@ -31,6 +43,11 @@ public class ApiFactory : WebApplicationFactory<Program>
     /// <param name="builder">The host builder of the server under test.</param>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        if (_legacyMap)
+        {
+            builder.UseSetting("Content:FilePath", ContentFiles.LegacyMapContentPath);
+        }
+
         builder.UseSetting("ConnectionStrings:CityBuilder", PersistenceTestContext.UnusedConnectionString);
         builder.UseSetting("Database:ApplyMigrationsAtStartup", "false");
         builder.UseSetting("Auth:SigningKey", TestTokens.SigningKey);

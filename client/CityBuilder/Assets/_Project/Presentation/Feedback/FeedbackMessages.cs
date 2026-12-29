@@ -59,6 +59,8 @@ namespace CityBuilder.Client.Presentation.Feedback
                     return Loc.Get("success.place_building");
                 case CommandKind.UpgradeBuilding:
                     return Loc.Get("success.upgrade_building");
+                case CommandKind.SetSurvey:
+                    return Loc.Get("survey.saved");
                 case CommandKind.AssignWorkers:
                     return Loc.Get("success.assign_workers");
                 case CommandKind.StartResearch:

@@ -92,6 +92,48 @@ internal sealed class CharterPlayer(GameContent content)
     /// <summary>The river tile the player bridges once Bridge Building is done, so walks reach the Farm (M1-03).</summary>
     private static readonly (int X, int Y) _bridge = (12, 5);
 
+    /// <summary>The coordinate change made by the survey map.</summary>
+    private int Offset => content.Map?.Survey is null ? 0 : 8;
+
+    /// <summary>The plan shifted onto the survey map, with an office before the farms.</summary>
+    private IEnumerable<(string Type, int X, int Y)> BuildPlan()
+    {
+        foreach ((string type, int x, int y) in _buildPlan)
+        {
+            if (Offset > 0 && type == "farm" && y == 3)
+            {
+                yield return ("survey_station", 18, 17);
+            }
+
+            yield return (type, x + Offset, y + Offset);
+        }
+    }
+
+    /// <summary>Staffs the office and queues the bridge landing and two farm sites in order.</summary>
+    private IEnumerable<LoopAct> SurveyActs(CityState city)
+    {
+        if (Offset == 0 || city.Buildings.FirstOrDefault(building => building.TypeId.Value == "survey_station") is not { IsBuilt: true } office)
+        {
+            yield break;
+        }
+
+        int minimum = content.Map!.Survey!.MinimumWorkers;
+        if (office.AssignedWorkers < minimum && CityQueries.FreeWorkers(city, content) >= minimum - office.AssignedWorkers)
+        {
+            yield return new AssignAct(office.Id, minimum);
+        }
+
+        if (city.Survey.Queue.Count == 0 && city.TryGetRoad(_bridge.X + Offset, _bridge.Y + Offset, out _))
+        {
+            SurveyTile[] tiles = [.. Enumerable.Range(11, 3).Reverse().Select(y => new SurveyTile(21, y))
+                .Where(tile => !CityQueries.IsLandOpen(city, content, tile.X, tile.Y))];
+            if (tiles.Length > 0)
+            {
+                yield return new SurveyAct(office.Id, tiles);
+            }
+        }
+    }
+
     /// <summary>The script and the engine's city at its end, played once per test run.</summary>
     private static readonly Lazy<(IReadOnlyList<(long Time, LoopAct[] Acts)> Steps, CityState End)> _played = new(() => PlayFor(0, 0));
 
@@ -235,7 +277,7 @@ internal sealed class CharterPlayer(GameContent content)
 
         if (!upgrading && !trading)
         {
-            yield return new PlaceAct("courier_station", _station.X, _station.Y);
+            yield return new PlaceAct("courier_station", _station.X + Offset, _station.Y + Offset);
             yield break;
         }
 
@@ -263,7 +305,7 @@ internal sealed class CharterPlayer(GameContent content)
             yield return new RenameAct(_townName);
         }
 
-        foreach (LoopAct act in Fulfils(city).Concat(CourierGoals(city)))
+        foreach (LoopAct act in Fulfils(city).Concat(CourierGoals(city)).Concat(SurveyActs(city)))
         {
             yield return act;
         }
@@ -283,9 +325,9 @@ internal sealed class CharterPlayer(GameContent content)
             yield return place;
         }
 
-        if (CityQueries.IsBridgeUnlocked(city, content) && !city.TryGetRoad(_bridge.X, _bridge.Y, out _) && city.Purse >= Coins(content.Bridge!.Cost))
+        if (CityQueries.IsBridgeUnlocked(city, content) && !city.TryGetRoad(_bridge.X + Offset, _bridge.Y + Offset, out _) && city.Purse >= Coins(content.Bridge!.Cost))
         {
-            yield return new RoadAct(_bridge.X, _bridge.Y);
+            yield return new RoadAct(_bridge.X + Offset, _bridge.Y + Offset);
         }
 
         if (NextUpgrade(city) is { } upgrade)
@@ -407,7 +449,7 @@ internal sealed class CharterPlayer(GameContent content)
         long reserve = NextPlanned(city) is { } planned ? Coins(planned.Cost) : 0;
         foreach ((int x, int y, int level) in _upgradePlan)
         {
-            Building? building = city.Buildings.FirstOrDefault(candidate => candidate.X == x && candidate.Y == y);
+            Building? building = city.Buildings.FirstOrDefault(candidate => candidate.X == x + Offset && candidate.Y == y + Offset);
             bool ready = building is { Phase: BuildingPhase.Idle or BuildingPhase.Producing } && building.Level == level - 1
                 && CityQueries.MaxLevel(city, content, building.TypeId) >= level
                 && city.Purse >= Coins(Definition(building).GetLevel(level).UpgradeCost) + reserve;
@@ -426,9 +468,9 @@ internal sealed class CharterPlayer(GameContent content)
     private IEnumerable<LoopAct> Roads(CityState city)
     {
         bool started = city.Buildings.Any(building => Definition(building).Kind == BuildingKind.Warehouse);
-        foreach ((int x, int y) in _roadTiles.Where(tile => started && !city.TryGetRoad(tile.X, tile.Y, out _)).Take(1))
+        foreach ((int x, int y) in _roadTiles.Where(tile => started && !city.TryGetRoad(tile.X + Offset, tile.Y + Offset, out _)).Take(1))
         {
-            yield return new RoadAct(x, y);
+            yield return new RoadAct(x + Offset, y + Offset);
         }
     }
 
@@ -439,9 +481,9 @@ internal sealed class CharterPlayer(GameContent content)
     /// </summary>
     /// <param name="city">The city.</param>
     /// <returns>The acts, or nothing.</returns>
-    private static IEnumerable<LoopAct> CourierGoals(CityState city)
+    private IEnumerable<LoopAct> CourierGoals(CityState city)
     {
-        Building? station = city.Buildings.FirstOrDefault(building => building.X == _station.X && building.Y == _station.Y);
+        Building? station = city.Buildings.FirstOrDefault(building => building.X == _station.X + Offset && building.Y == _station.Y + Offset);
         bool done = _courierGoals.All(goal => city.Chronicle.TryGetGoal(goal, out _));
         if (done)
         {
@@ -462,7 +504,7 @@ internal sealed class CharterPlayer(GameContent content)
         Building? to = city.Buildings.FirstOrDefault(building => building.TypeId.Value == "sawmill");
         if (station is null)
         {
-            yield return new PlaceAct("courier_station", _station.X, _station.Y);
+            yield return new PlaceAct("courier_station", _station.X + Offset, _station.Y + Offset);
         }
         else if (station.IsBuilt && city.Routes.Count == 0 && from is not null && to is not null)
         {
@@ -482,7 +524,14 @@ internal sealed class CharterPlayer(GameContent content)
         foreach (string id in _researchOrder)
         {
             Assert.True(content.TryGetResearch(new ResearchId(id), out ResearchDefinition? node), id);
-            if (!city.CompletedResearch.Contains(node.Id))
+            bool canSupplyFood = Offset == 0 || node.Cost.All(item => item.Item.Value switch
+            {
+                "grain" => city.Buildings.Any(building => building.IsBuilt && building.TypeId.Value == "farm"),
+                "flour" => city.Buildings.Any(building => building.IsBuilt && building.TypeId.Value == "windmill"),
+                "bread" => city.Buildings.Any(building => building.IsBuilt && building.TypeId.Value == "bakery"),
+                _ => true,
+            });
+            if (canSupplyFood && !city.CompletedResearch.Contains(node.Id))
             {
                 bool ready = node.Prerequisites.All(city.CompletedResearch.Contains) && city.Purse >= Coins(node.Cost) + reserve;
                 if (ready)
@@ -500,7 +549,7 @@ internal sealed class CharterPlayer(GameContent content)
     /// <returns>The type.</returns>
     private BuildingDefinition? NextPlanned(CityState city)
     {
-        foreach ((string type, int x, int y) in _buildPlan)
+        foreach ((string type, int x, int y) in BuildPlan())
         {
             if (!city.Buildings.Any(building => building.X == x && building.Y == y))
             {
@@ -530,11 +579,12 @@ internal sealed class CharterPlayer(GameContent content)
         long taken = city.Buildings.Sum(building => (long)Definition(building).GetLevel(building.Level).MaxWorkers) + next.GetLevel(1).MaxWorkers;
         if (provided < taken + _tripWorkers)
         {
-            (int x, int y) = _houseTiles.First(tile => !city.Buildings.Any(building => building.X == tile.X && building.Y == tile.Y));
+            (int x, int y) = _houseTiles.Select(tile => (tile.X + Offset, tile.Y + Offset))
+                .First(tile => !city.Buildings.Any(building => building.X == tile.Item1 && building.Y == tile.Item2));
             return new PlaceAct("house", x, y);
         }
 
-        (string type, int planX, int planY) = _buildPlan.First(entry => !city.Buildings.Any(building => building.X == entry.X && building.Y == entry.Y));
+        (string type, int planX, int planY) = BuildPlan().First(entry => !city.Buildings.Any(building => building.X == entry.X && building.Y == entry.Y));
         return CityQueries.IsUnlocked(city, content, next.Id) && city.Purse >= Coins(next.Cost) ? new PlaceAct(type, planX, planY) : null;
     }
 

@@ -45,6 +45,7 @@ public static partial class CommandEndpoints
         commands.MapPost("/place-building", PlaceBuildingAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/upgrade-building", UpgradeBuildingAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/assign-workers", AssignWorkersAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
+        commands.MapPost("/set-survey", SetSurveyAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/start-research", StartResearchAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/place-roads", PlaceRoadsAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/upgrade-roads", UpgradeRoadsAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
@@ -150,6 +151,26 @@ public static partial class CommandEndpoints
         }
 
         var command = new AssignWorkersCommand(request.RequestId, request.BuildingId, request.Workers);
+        return await ExecuteAsync(command, player, pipeline, content, json, loggers, cancellationToken);
+    }
+
+    /// <summary>Replaces the acting player's survey queue through the command pipeline.</summary>
+    private static async Task<Results<ContentHttpResult, ProblemHttpResult>> SetSurveyAsync(
+        SetSurveyRequest? request,
+        ICurrentPlayer player,
+        CommandPipeline pipeline,
+        IContentProvider content,
+        IOptions<HttpJsonOptions> json,
+        ILoggerFactory loggers,
+        CancellationToken cancellationToken)
+    {
+        if (request is null)
+        {
+            return ApiProblem.Of(ErrorCatalogue.InvalidArgument.WithDetail("The body must be a JSON object."));
+        }
+
+        var command = new SetSurveyCommand(request.RequestId, request.BuildingId,
+            request.Tiles?.Select(tile => tile is null ? null : new CommandTile(tile.X, tile.Y)).ToArray());
         return await ExecuteAsync(command, player, pipeline, content, json, loggers, cancellationToken);
     }
 

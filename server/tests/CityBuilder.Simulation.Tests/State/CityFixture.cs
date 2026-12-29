@@ -96,7 +96,8 @@ internal static class CityFixture
         ChronicleState? chronicle = null,
         (string Id, long Count)[]? decorations = null,
         OrderBoard? orders = null,
-        (string Id, int X, int Y)[]? placed = null)
+        (string Id, int X, int Y)[]? placed = null,
+        SurveyState? survey = null)
     {
         buildings ??= [];
         trips ??= [];
@@ -121,7 +122,8 @@ internal static class CityFixture
             chronicle,
             decorations?.Select(decoration => KeyValuePair.Create(new DecorationId(decoration.Id), decoration.Count)),
             orders,
-            placed?.Select(decoration => new PlacedDecoration(new DecorationId(decoration.Id), decoration.X, decoration.Y)));
+            placed?.Select(decoration => new PlacedDecoration(new DecorationId(decoration.Id), decoration.X, decoration.Y)),
+            survey: survey);
     }
 
     /// <summary>A delivery line of courier <paramref name="stationId"/>/<paramref name="slot"/>: up to <paramref name="quantity"/> of a good from one building to another.</summary>

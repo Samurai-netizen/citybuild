@@ -383,12 +383,14 @@ namespace CityBuilder.Simulation.Content
                     return BuildingKind.Warehouse;
                 case _kindCourierStation:
                     return BuildingKind.CourierStation;
+                case "surveyStation":
+                    return BuildingKind.SurveyStation;
                 case _kindScience:
                     return BuildingKind.Science;
                 default:
                     _fields.InvalidValue(
                         path,
-                        $"'{text}' is not a building kind: use '{_kindHouse}', '{_kindProducer}', '{_kindWarehouse}', '{_kindCourierStation}' or '{_kindScience}'.");
+                        $"'{text}' is not a building kind: use '{_kindHouse}', '{_kindProducer}', '{_kindWarehouse}', '{_kindCourierStation}', 'surveyStation' or '{_kindScience}'.");
                     return BuildingKind.House;
             }
         }

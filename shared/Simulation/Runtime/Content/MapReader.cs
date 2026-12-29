@@ -56,7 +56,8 @@ namespace CityBuilder.Simulation.Content
                 return null;
             }
 
-            return new MapDefinition(id, startArea.Value, roughTileMillis, rules.GridWidth, rules.GridHeight, terrain, areas);
+            SurveyDefinition? survey = data.Survey is null ? null : new SurveyDefinition(data.Survey);
+            return new MapDefinition(id, startArea.Value, roughTileMillis, rules.GridWidth, rules.GridHeight, terrain, areas, survey);
         }
 
         /// <summary>Reads the bridge, or null without one.</summary>

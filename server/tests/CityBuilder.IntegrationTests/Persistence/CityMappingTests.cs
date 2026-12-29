@@ -32,6 +32,20 @@ public sealed class CityMappingTests
         Assert.Equal(Describe(city), Describe(loaded));
     }
 
+    /// <summary>Restores worker-seconds and queue order along with the already discovered tiles.</summary>
+    [Fact]
+    public void ToAggregate_RoundTrip_PreservesSurveyQueueAndProgress()
+    {
+        CityRows rows = CityMapping.ToRows(Empty());
+        rows.City.Survey = """{"discovered":[{"x":8,"y":9}],"queue":[{"x":8,"y":8},{"x":8,"y":7}],"workDone":597}""";
+
+        CityAggregate restored = CityMapping.ToAggregate(CityMapping.ToRows(CityMapping.ToAggregate(rows)));
+
+        Assert.Equal([new SurveyTile(8, 9)], restored.State.Survey.Discovered);
+        Assert.Equal([new SurveyTile(8, 8), new SurveyTile(8, 7)], restored.State.Survey.Queue);
+        Assert.Equal(597, restored.State.Survey.WorkDone);
+    }
+
     /// <summary>
     /// The Chronicle sample city (M1-04) comes back from its rows with every value equal: the chapter and the counters in the <c>cities</c>
     /// row, one <c>city_goals</c> row per completed goal (claimed or not), one <c>city_chronicle_counters</c> row per produced item with its

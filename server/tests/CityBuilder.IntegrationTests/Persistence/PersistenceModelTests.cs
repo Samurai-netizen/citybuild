@@ -43,7 +43,7 @@ public sealed partial class PersistenceModelTests
             ("orders_open", "boolean", false), ("next_order_number", "bigint", false), ("next_caravan_at", "bigint", true),
             ("caravans_arrived", "bigint", false), ("research_id", "text", true),
             ("research_started_at", "bigint", true), ("research_ends_at", "bigint", true), ("state_version", "bigint", false),
-            ("content_version", "text", false), ("created_at", "timestamp with time zone", false),
+            ("survey", "jsonb", true), ("content_version", "text", false), ("created_at", "timestamp with time zone", false),
             ("updated_at", "timestamp with time zone", false),
         ],
         ["city_stores"] = [("city_id", "uuid", false), ("building_id", "integer", false), ("item_id", "text", false), ("quantity", "bigint", false)],

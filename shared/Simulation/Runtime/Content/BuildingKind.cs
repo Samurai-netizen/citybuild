@@ -19,5 +19,8 @@ namespace CityBuilder.Simulation.Content
 
         /// <summary>Where research happens, one per city; a research's goods are delivered to it (<c>04</c> section 16, CR-0008 D11). JSON: <c>science</c>.</summary>
         Science,
+
+        /// <summary>Assigns workers to individual tile discoveries.</summary>
+        SurveyStation,
     }
 }

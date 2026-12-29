@@ -90,6 +90,7 @@ public static class CityMapping
             ResearchEndsAt = active?.EndsAt,
             StateVersion = city.StateVersion,
             ContentVersion = city.ContentVersion,
+            Survey = SurveyMapping.Write(state.Survey),
         };
 
         var buildings = state.Buildings.Select(building => ToBuildingRow(city.CityId, building)).ToList();
@@ -273,7 +274,8 @@ public static class CityMapping
                 rows.Decorations.Select(row => new KeyValuePair<DecorationId, long>(new DecorationId(row.DecorationId), row.Count)),
                 ToOrderBoard(rows),
                 rows.PlacedDecorations.Select(row => new PlacedDecoration(new DecorationId(row.DecorationId), row.X, row.Y)),
-                city.TownName);
+                city.TownName,
+                SurveyMapping.Read(city.Survey));
             IEnumerable<KeyValuePair<ResearchId, long>> completedAt =
                 rows.Research.Select(row => new KeyValuePair<ResearchId, long>(new ResearchId(row.ResearchId), row.CompletedAt));
 

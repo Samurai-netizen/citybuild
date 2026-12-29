@@ -374,7 +374,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             GameContent content, CityState city, Building building, BuildingDefinition definition, bool? pendingPause, CommandAvailability availability)
         {
             bool station = definition.Kind == BuildingKind.CourierStation;
-            HasPause = (station || definition.Kind == BuildingKind.Producer) && building.IsBuilt;
+            HasPause = (station || definition.Kind == BuildingKind.Producer || definition.Kind == BuildingKind.SurveyStation) && building.IsBuilt;
             if (!HasPause)
             {
                 return;
@@ -414,7 +414,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             CommandAvailability availability)
         {
             bool station = content.TryGetBuilding(building.TypeId, out BuildingDefinition? definition) && definition!.Kind == BuildingKind.CourierStation;
-            HasStepper = (level.Recipe != null || (station && level.MaxWorkers > 0)) && building.IsBuilt;
+            HasStepper = (level.Recipe != null || ((station || definition?.Kind == BuildingKind.SurveyStation) && level.MaxWorkers > 0)) && building.IsBuilt;
             if (!HasStepper)
             {
                 return;
@@ -498,7 +498,7 @@ namespace CityBuilder.Client.Presentation.Inspector
         private static string UpgradeGainTextFor(
             GameContent content, BuildingDefinition definition, BuildingLevelDefinition current, BuildingLevelDefinition next)
         {
-            if (current.Recipe != null)
+            if (current.Recipe != null || definition.Kind == BuildingKind.SurveyStation)
             {
                 return Loc.Format("inspector.gain_workers", Number(current.MaxWorkers), Number(next.MaxWorkers));
             }

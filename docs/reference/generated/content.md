@@ -8,7 +8,7 @@ Per-hour rates are at full staffing (the level's max workers) and without resear
 
 ## era1-content.json
 
-Content version `era1-12`. The starting city is in era 1 with 1000 `coins` and no buildings.
+Content version `era1-13`. The starting city is in era 1 with 1000 `coins` and no buildings.
 
 ### Rules
 
@@ -17,8 +17,8 @@ Content version `era1-12`. The starting city is in era 1 with 1000 `coins` and n
 | `builderQueueLength` | `2` |
 | `demolishRefundPermille` | `500` |
 | `cancelResearchRefundPermille` | `500` |
-| `gridWidth` | `36` |
-| `gridHeight` | `28` |
+| `gridWidth` | `50` |
+| `gridHeight` | `36` |
 | `builderSlots` | `2` |
 | `researchSlots` | `1` |
 | `minCycleSeconds` | `10` |
@@ -65,6 +65,7 @@ Content version `era1-12`. The starting city is in era 1 with 1000 `coins` and n
 | `sawmill` | Sawmill | `Producer` | 1 | at start | — | 150 `coins`, 2 `logs` | 60 s (1 min) | 3 | 2 |
 | `scriptorium` | Scriptorium | `Science` | 1 | at start | 1 | 100 `coins` | 30 s | 1 | 1 |
 | `stonemason` | Stonemason's Yard | `Producer` | 1 | research `stone_cutting` | — | 200 `coins`, 20 `planks`, 20 `stone` | 150 s (2 min 30 s) | 3 | 2 |
+| `survey_station` | Survey Office | `SurveyStation` | 1 | research `land_survey` | 1 | 300 `coins`, 30 `planks`, 20 `stone` | 120 s (2 min) | 2 | 2 |
 | `town_hall` | Town Hall | `House` | 1 | research `masonry` | 1 | 600 `coins`, 40 `cut_stone`, 60 `planks` | 600 s (10 min) | 3 | 3 |
 | `trading_post` | Trading Post | `Producer` | 1 | research `trade_charter` | — | 200 `coins` | 75 s (1 min 15 s) | 3 | 2 |
 | `warehouse` | Warehouse | `Warehouse` | 1 | at start | — | 100 `coins`, 20 `logs` | 60 s (1 min) | 3 | 2 |
@@ -132,6 +133,13 @@ Content version `era1-12`. The starting city is in era 1 with 1000 `coins` and n
 | 1 | 3 | 2 `stone` → 1 `cut_stone` | 270 worker-s | 80 `stone` → 40 `cut_stone` | 20 `cut_stone`, 40 `stone` | — | — | — |
 | 2 | 6 | 2 `stone` → 1 `cut_stone` | 270 worker-s | 160 `stone` → 80 `cut_stone` | 40 `cut_stone`, 80 `stone` | — | 350 `coins`, 40 `planks` | 240 s (4 min) |
 | 3 | 9 | 2 `stone` → 1 `cut_stone` | 270 worker-s | 240 `stone` → 120 `cut_stone` | 60 `cut_stone`, 120 `stone` | — | 600 `coins`, 30 `cut_stone`, 40 `planks` | 480 s (8 min) |
+
+#### Survey Office (survey_station)
+
+| Level | Max workers | Recipe per cycle | Labor | Per hour at full staffing | Storage | Other | Upgrade cost | Upgrade time |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 4 | — | — | — | — | — | — | — |
+| 2 | 6 | — | — | — | — | — | 500 `coins`, 25 `cut_stone`, 40 `planks` | 300 s (5 min) |
 
 #### Town Hall (town_hall)
 
@@ -245,16 +253,16 @@ flowchart LR
 | `frame_saw` | Frame Saw | 1 | 400 `coins`, 30 `planks` | 3600 s (1 h) | `sharp_axes` | 20 % less labor for `sawmill` |
 | `guild_of_masons` | Guild of Masons | 1 | 60 `bread`, 1500 `coins`, 120 `cut_stone` | 21600 s (6 h) | `masonry` | +1 builder slot |
 | `honest_scales` | Honest Scales | 1 | 600 `coins`, 60 `planks` | 7200 s (2 h) | `trade_charter` | 20 % less labor for `trading_post` |
-| `land_survey` | Land Survey | 1 | 700 `coins`, 40 `planks`, 40 `stone` | 10800 s (3 h) | `sturdy_boots` | opens land: area B |
-| `masonry` | Masonry | 1 | 1200 `coins`, 80 `cut_stone`, 100 `planks` | 18000 s (5 h) | `stone_cutting` | +1 max level for `quarry`; +1 max level for `stonemason`; +1 max level for `windmill`; +1 max level for `bakery`; +1 max level for `trading_post`; +1 max level for `courier_station`; +1 max level for `warehouse`; unlocks `town_hall` |
+| `land_survey` | Land Survey | 1 | 700 `coins`, 40 `planks`, 40 `stone` | 10800 s (3 h) | `sturdy_boots` | unlocks `survey_station` |
+| `masonry` | Masonry | 1 | 1200 `coins`, 80 `cut_stone`, 25 `flour`, 100 `planks` | 18000 s (5 h) | `stone_cutting` | +1 max level for `quarry`; +1 max level for `stonemason`; +1 max level for `windmill`; +1 max level for `bakery`; +1 max level for `trading_post`; +1 max level for `courier_station`; +1 max level for `warehouse`; unlocks `town_hall` |
 | `milling` | Milling | 1 | 1000 `coins`, 60 `cut_stone`, 50 `grain`, 60 `planks` | 14400 s (4 h) | `open_fields` | unlocks `windmill`; unlocks `bakery` |
-| `open_fields` | Open Fields | 1 | 800 `coins`, 30 `cut_stone`, 60 `planks` | 10800 s (3 h) | `bridge_building` | unlocks `farm`; opens land: area C |
+| `open_fields` | Open Fields | 1 | 800 `coins`, 30 `cut_stone`, 60 `planks` | 10800 s (3 h) | `bridge_building` | unlocks `farm` |
 | `sharp_axes` | Sharpened Axes | 1 | 150 `coins` | 900 s (15 min) | — | 20 % less labor for `woodcutter` |
 | `stone_cutting` | Stone Cutting | 1 | 300 `coins`, 30 `planks` | 1800 s (30 min) | `trade_charter` | unlocks `quarry`; unlocks `stonemason` |
 | `storehouses` | Storehouses | 1 | 300 `coins`, 50 `logs` | 2700 s (45 min) | `trade_charter` | +40 storage limit for `logs`; +40 storage limit for `planks`; +40 storage limit for `stone`; +40 storage limit for `cut_stone`; +40 storage limit for `grain`; +40 storage limit for `flour`; +40 storage limit for `bread` |
 | `sturdy_boots` | Sturdy Boots | 1 | 200 `coins`, 20 `logs` | 1200 s (20 min) | — | 20 % faster walking |
 | `tally_sticks` | Tally Sticks | 1 | 100 `coins` | 450 s (7 min 30 s) | `trade_charter` | unlocks the amount mode `Percent` |
-| `timber_framing` | Timber Framing | 1 | 600 `coins`, 80 `planks` | 7200 s (2 h) | `frame_saw` | +1 max level for `house`; +1 max level for `woodcutter`; +1 max level for `sawmill`; +1 max level for `farm` |
+| `timber_framing` | Timber Framing | 1 | 600 `coins`, 20 `grain`, 80 `planks` | 7200 s (2 h) | `frame_saw` | +1 max level for `house`; +1 max level for `woodcutter`; +1 max level for `sawmill`; +1 max level for `farm` |
 | `town_charter` | Town Charter | 1 | 150 `bread`, 10000 `coins`, 150 `cut_stone`, 100 `planks` | 28800 s (8 h) | `bridge_building`, `frame_saw`, `guild_of_masons`, `honest_scales`, `land_survey`, `masonry`, `milling`, `open_fields`, `sharp_axes`, `stone_cutting`, `storehouses`, `sturdy_boots`, `tally_sticks`, `timber_framing`, `trade_charter` | grants the town charter (the era's last node) |
 | `trade_charter` | Trade Charter | 1 | 150 `coins` | 180 s (3 min) | — | unlocks `trading_post` |
 

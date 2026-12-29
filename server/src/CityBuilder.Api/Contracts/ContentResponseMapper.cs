@@ -141,6 +141,7 @@ public static class ContentResponseMapper
             BuildingKind.Warehouse => "Warehouse",
             BuildingKind.CourierStation => "CourierStation",
             BuildingKind.Science => "Science",
+            BuildingKind.SurveyStation => "SurveyStation",
             _ => throw new InvalidOperationException($"Building kind {building.Kind} has no wire name; add it to the contract."),
         },
         building.Era,
@@ -182,7 +183,15 @@ public static class ContentResponseMapper
             areas[y] = new string(areaRow);
         }
 
-        return new ContentMap(map.Id, map.StartArea.ToString(), map.RoughTileMillis, tiles, areas);
+        return new ContentMap(map.Id, map.StartArea.ToString(), map.RoughTileMillis, tiles, areas, map.Survey is SurveyDefinition survey
+            ? new CityBuilder.Simulation.Content.Data.SurveyData
+            {
+                MinimumWorkers = survey.MinimumWorkers,
+                TileWork = survey.TileWork,
+                QueueLimits = survey.QueueLimits.ToList(),
+                SurveyableRows = survey.SurveyableRows,
+            }
+            : null);
     }
 
     /// <summary>The letter of a terrain in <c>map.tiles</c>, as the content file spells it.</summary>

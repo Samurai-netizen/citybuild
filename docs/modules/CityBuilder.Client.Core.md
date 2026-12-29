@@ -86,4 +86,8 @@ folder area follows the recipe "New project, assembly or folder area" in `core-i
 
 The displayed copy preserves each Trading Post’s sale mode. The predictor can request a fresh server snapshot when an open Chronicle goal reaches its threshold or an order slot is due. The server confirms both updates.
 
-Last updated: CR-0031-T1
+Last updated: CR-0035-T1
+
+## Tile discovery (CR-0035)
+
+CitySnapshot copies discovered land and partial survey work into its display simulation.

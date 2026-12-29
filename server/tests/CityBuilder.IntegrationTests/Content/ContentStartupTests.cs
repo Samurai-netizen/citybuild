@@ -27,12 +27,13 @@ public sealed class ContentStartupTests(ApiFactory factory) : IClassFixture<ApiF
     [Fact]
     public void Start_DefaultConfiguration_ServesTheEra1Content()
     {
-        IContentProvider provider = factory.Services.GetRequiredService<IContentProvider>();
+        using var defaults = new ApiFactory(legacyMap: false);
+        IContentProvider provider = defaults.Services.GetRequiredService<IContentProvider>();
 
-        Assert.Equal("era1-12", provider.Content.ContentVersion);
+        Assert.Equal("era1-13", provider.Content.ContentVersion);
         Assert.Equal(ContentFileLoader.Load(ContentFiles.RealEra1ContentPath).ContentVersion, provider.Content.ContentVersion);
         // One load for the whole server: every request sees the same instance.
-        Assert.Same(provider, factory.Services.GetRequiredService<IContentProvider>());
+        Assert.Same(provider, defaults.Services.GetRequiredService<IContentProvider>());
     }
 
     /// <summary>Content with two rule errors stops the server from starting, with both errors and the file's path.</summary>

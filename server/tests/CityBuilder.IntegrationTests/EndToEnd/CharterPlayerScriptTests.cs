@@ -24,8 +24,8 @@ public sealed class CharterPlayerScriptTests
             .Select(step => $"{step.Time}: {string.Join(", ", step.Acts.Select(act => act.ToString()))}")));
         Assert.Equal(CharterPlayer.Content.Research.Select(node => node.Id).Order(), end.CompletedResearch.Order());
         Assert.True(end.Clock <= CharterPlayer.LimitSeconds);
-        Assert.True(end.TryGetRoad(12, 5, out RoadTile bridge) && bridge.IsBridge);
-        Assert.Contains(end.Buildings, building => building.TypeId.Value == "farm" && building.X > 12 && building.IsBuilt);
+        Assert.True(end.TryGetRoad(20, 13, out RoadTile bridge) && bridge.IsBridge);
+        Assert.Contains(end.Buildings, building => building.TypeId.Value == "farm" && building.X > 20 && building.IsBuilt && end.Survey.Contains(building.X, building.Y));
     }
 
     /// <summary>

@@ -50,4 +50,5 @@ as a CR. That's how the owner keeps control over what gets built (`core-instruct
 | [CR-0032](CR-0032-trading-post-order-headroom.md) | Reserve Trading Post capacity for every order | Design change | In progress |
 | [CR-0033](CR-0033-building-shadow-clarity.md) | Building shadow clarity | Bug | In progress |
 | [CR-0034](CR-0034-second-smoke-test.md) | Second Android smoke test | Bug / Design change | In progress |
+| [CR-0035](CR-0035-tile-discovery.md) | Worker-led tile discovery | Design change | In progress |
 | [CR-0036](CR-0036-telegram-offline-time-skip.md) | Offline time skip through Telegram | Feature | Approved |
