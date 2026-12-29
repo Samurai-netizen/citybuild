@@ -21,13 +21,13 @@ Land Survey and Open Fields expose whole areas at once. Let players decide which
 
 ## Acceptance criteria
 
-- [ ] Every new city uses the same resource layout. The starter land count, asymmetric expansion bounds, and all fertile-soil coordinates match the approved map.
-- [ ] Land Survey unlocks the survey building. Open Fields unlocks the Farm. Neither reveals an area by itself.
-- [ ] Below three assigned workers no discovery work accrues. At three, four and six workers, an uninterrupted tile takes 200, 150 and 100 seconds respectively. A worker count change preserves elapsed work.
-- [ ] The menu accepts player-selected tiles in the chosen order, enforces both level limits, and shows the active tile, progress and remaining queue. Duplicate, already open and unreachable selections are rejected.
-- [ ] An authorized bridge crossing allows the player to discover far-bank land. Farming tiles stay closed to placement until individually discovered.
-- [ ] The server owns queue and tile state. Retries do not duplicate work, and saves resume progress and reveal individual tiles in order.
-- [ ] Existing cities retain buildings, routes and access to land they already opened. The migration handles coordinate shifts and terrain changes on occupied tiles.
+- [x] Every new city uses the same resource layout. The starter land count, asymmetric expansion bounds, and all fertile-soil coordinates match the approved map.
+- [x] Land Survey unlocks the survey building. Open Fields unlocks the Farm. Neither reveals an area by itself.
+- [x] Below three assigned workers no discovery work accrues. At three, four and six workers, an uninterrupted tile takes 200, 150 and 100 seconds respectively. A worker count change preserves elapsed work.
+- [x] The menu accepts player-selected tiles in the chosen order, enforces both level limits, and shows the active tile, progress and remaining queue. Duplicate, already open and unreachable selections are rejected.
+- [x] An authorized bridge crossing allows the player to discover far-bank land. Farming tiles stay closed to placement until individually discovered.
+- [x] The server owns queue and tile state. Retries do not duplicate work, and saves resume progress and reveal individual tiles in order.
+- [x] Existing cities retain buildings, routes and access to land they already opened. The migration handles coordinate shifts and terrain changes on occupied tiles.
 - [ ] Run affected tests after the complete implementation and open the GitHub implementation PR with the results.
 
 ## Out of scope
@@ -57,7 +57,7 @@ Land Survey and Open Fields expose whole areas at once. Let players decide which
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0035-T1 | Survey building, map discovery and far-bank progression | O | In progress |
+| CR-0035-T1 | Survey building, map discovery and far-bank progression | O | In review |
 
 Read first: simulation, map, commands, migrations, tests and client sections named in the impact table. Test queue eligibility, worker time, map bounds, crossing and persisted progress first.
 

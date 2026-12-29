@@ -8,7 +8,6 @@ using CityBuilder.IntegrationTests.Persistence;
 using CityBuilder.IntegrationTests.Postgres;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using static CityBuilder.IntegrationTests.Persistence.DatabaseCities;

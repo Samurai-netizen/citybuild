@@ -4,12 +4,11 @@ using System.Text.Json.Nodes;
 using CityBuilder.Infrastructure.Content;
 using CityBuilder.IntegrationTests.Content;
 using CityBuilder.IntegrationTests.Contracts;
-using CityBuilder.IntegrationTests.EndToEnd;
 using CityBuilder.IntegrationTests.Golden;
 using CityBuilder.IntegrationTests.Postgres;
+using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
-using CityBuilder.Simulation;
 using static CityBuilder.IntegrationTests.Commands.HandBuiltCities;
 
 namespace CityBuilder.IntegrationTests.Commands;
