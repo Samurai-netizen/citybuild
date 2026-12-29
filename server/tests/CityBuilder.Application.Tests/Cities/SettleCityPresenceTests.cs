@@ -134,7 +134,7 @@ public sealed class SettleCityPresenceTests
 
     /// <summary>The test city of the class summary, with courier 6/1 at its station and its route set, as a new object each time.</summary>
     /// <returns>The city at clock 180.</returns>
-    private static CityState RoutedCity()
+    internal static CityState RoutedCity()
     {
         CityState sawmills = Commands.PipelineFixture.TwoSawmillsRepository().Stored(PlayerId).State;
         var station = new Building(6, new BuildingTypeId("courier_station"), 1, 1, 1, 1, BuildingPhase.Idle, 0, null, 0, 0, 0, 0);
