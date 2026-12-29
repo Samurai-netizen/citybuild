@@ -16,6 +16,21 @@ namespace CityBuilder.IntegrationTests.Persistence;
 /// </summary>
 public sealed class CityMappingTests
 {
+    /// <summary>A save and reload preserves a paused research's progress and its zero staffing.</summary>
+    [Fact]
+    public void ToAggregate_RoundTrip_PreservesPausedResearchLabor()
+    {
+        CityAggregate sample = Empty();
+        var research = new ActiveResearch(new ResearchId("trade_charter"), 0, null, null, new ResearchWork(100, 1080, 900, 0));
+        var state = new CityState(500, 1, 1, 0, [], [], research);
+        var city = new CityAggregate(sample.CityId, sample.PlayerId, state, [], sample.LastSettledUnixSec, 0, sample.ContentVersion);
+
+        ActiveResearch restored = Assert.IsType<ActiveResearch>(CityMapping.ToAggregate(CityMapping.ToRows(city)).State.ActiveResearch);
+        Assert.True(restored.IsPaused);
+        Assert.Equal(900, restored.Work!.Remaining);
+        Assert.Equal(100, restored.Work.SegmentStartedAt);
+    }
+
     /// <summary>
     /// The full sample city (every phase, a frozen cycle, a cycle started at clock 0, completed and running research, era 2) and a new empty
     /// city come back from their rows with every value equal.
