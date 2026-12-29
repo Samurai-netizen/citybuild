@@ -70,6 +70,7 @@ The activity collector counts distinct authenticated players with a recorded gam
 | CR-0037-T3 | Magnetic deck editor | S | In review |
 | CR-0037-T4 | Game activity and retained history | S | In review |
 | CR-0037-T5 | Menus and live integrations | S | In review |
+| CR-0037-T6 | Synthetic pilot and desktop release preparation | S | In progress |
 
 ## CR-0037-T1 — CPU monitoring slice
 
@@ -111,6 +112,13 @@ Read first: the approved plan, phase 6, and the Relay module documentation.
 - A. Build deck management, the searchable library, inspection, comparison, settings and help against the existing deck editor and registry.
 - B. Scope authenticated reads and alerts to the selected server profile, rejecting results after switches. Test sustained thresholds, gaps, rearming, pause and acknowledgement.
 - [MANUAL] Check menu and dialog flows on desktop with sample and authenticated data.
+
+## CR-0037-T6 — Synthetic pilot and desktop release preparation
+
+Read first: the approved plan, phase 7, and Relay setup.
+
+- Run a disposable Linux and PostgreSQL pilot with synthetic commands. Compare CPU and player aggregates with source measurements, record resource use and storage growth, and verify collector outage, credential rotation and shutdown.
+- Document desktop setup, version switching, rollback and a worked metric example. Treat VPS deployment, production budgets and Windows verification as separate pilot gates until the target is accessible.
 
 ## Owner approval
 
