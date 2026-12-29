@@ -67,6 +67,7 @@ Proposed online definition for approval is distinct authenticated players active
 |---|---|---|---|
 | CR-0037-T1 | CPU monitoring slice | S | In review |
 | CR-0037-T2 | Metric registry and query-time fixture | S | In review |
+| CR-0037-T3 | Magnetic deck editor | S | In progress |
 
 ## CR-0037-T1 — CPU monitoring slice
 
@@ -83,6 +84,14 @@ Read first: the approved plan, phase 3, and the Relay module documentation.
 - A. Test that the private catalog discovers registered modules, serves their metadata and typed series, and rejects callers without a token.
 - Prove registration with a database query-time fixture. Display its sample mode in the catalog and keep the CPU collector and grid placement independent of the catalog.
 - Preserve the existing CPU route for current clients. Live database instrumentation belongs to a later task.
+
+## CR-0037-T3 — Magnetic deck editor
+
+Read first: the approved plan, phase 4, and the Relay module documentation.
+
+- A. Test the 8×10 placement rules, including all edges, exact coverage, deterministic anchored and unanchored placement, collision rejection, and scale-independent pointer proposals. Test draft undo, cancel and versioned save and reload.
+- Add the editor to Monitor with pointer and keyboard movement, corner and control resizing, independent widget settings, missing metric placeholders and JSON export.
+- [MANUAL] Check the editor in a desktop browser at two display scales, including pointer cancellation and live CPU after a layout change.
 
 ## Owner approval
 

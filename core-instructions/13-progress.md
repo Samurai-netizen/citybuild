@@ -5,8 +5,10 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IDLE
-- **Review pending:** CR-0037-T2 (PR #161), metric registry and query-time fixture. Next Relay slice is the magnetic editor.
+- **State:** IN PROGRESS
+- **Active:** CR-0037-T3 (PR #161), magnetic editor on `task/CR-0037-proposal`.
+- **Next Relay step:** Part A, test grid placement, draft and save behaviour. Build log `docs/build-log/2026/2026-12-29-03-CR-0037-T3.md`.
+- **Review pending:** CR-0037-T2 (PR #161), metric registry and query-time fixture.
 - **Review pending:** CR-0037-T1 (PR #161), Relay CPU slice. macOS fixture smoke passed. VPS tunnel and Windows checks pending.
 - **Last completed:** CR-0034-T1 — second Android smoke fixes (PR #156), including roads on fertile soil · `docs/build-log/2026/2026-12-28-01-CR-0034-T1.md`. Review and handset checks pending.
 - **Review pending:** CR-0033-T1 (PR #155). Full-town visual and Pixel 5 frame-time checks pending.
