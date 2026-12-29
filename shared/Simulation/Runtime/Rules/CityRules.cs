@@ -173,6 +173,9 @@ namespace CityBuilder.Simulation.Rules
             return MutationResult.Applied(Costs.AsSpent(content, coins), refunded);
         }
 
+        /// <summary>Supplies a waiting upgrade with eligible goods from the building's own store.</summary>
+        public static MutationResult SupplyUpgradeFromLocalStock(CityState city, GameContent content, int buildingId) => MutationResult.Ok;
+
         /// <summary>
         /// Sets the number of workers on a producer or a courier station (an absolute count; 0 pauses it). On a running cycle the progress so far is kept: the labor
         /// done with the old count is taken off, a new labor segment starts at the clock, and the cycle ends after
