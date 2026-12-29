@@ -6,7 +6,7 @@ namespace CityBuilder.Simulation.Content
 {
     /// <summary>
     /// A node of an era's research tree: the player pays its cost up front, waits its duration, and its effects apply when it completes
-    /// (<c>core-instructions/04-simulation-model.md</c>, section 5). Research needs no workers.
+    /// (<c>core-instructions/04-simulation-model.md</c>, section 5).
     /// </summary>
     public sealed class ResearchDefinition
     {
@@ -44,7 +44,7 @@ namespace CityBuilder.Simulation.Content
         /// <summary>What starting the research costs, paid in full at the start, sorted by item id. May be empty.</summary>
         public IReadOnlyList<ItemQuantity> Cost { get; }
 
-        /// <summary>How long the research takes, in seconds (greater than zero).</summary>
+        /// <summary>How long the research takes at baseline staffing, in seconds (greater than zero).</summary>
         public long DurationSeconds { get; }
 
         /// <summary>The nodes that must be completed first, sorted by id. Each is in the same era or an earlier one, and the graph has no cycles.</summary>

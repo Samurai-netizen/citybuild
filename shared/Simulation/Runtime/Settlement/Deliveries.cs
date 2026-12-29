@@ -48,7 +48,8 @@ namespace CityBuilder.Simulation.Settlement
                 if (!research.IsWaiting)
                 {
                     content.TryGetResearch(research.Id, out ResearchDefinition? node);
-                    research.StartTimer(time, checked(time + node!.DurationSeconds));
+                    int baselineWorkers = CityQueries.DefinitionOf(content, building.TypeId).GetLevel(1).MaxWorkers;
+                    research.Begin(time, node!.DurationSeconds, baselineWorkers, building.AssignedWorkers);
                 }
             }
 

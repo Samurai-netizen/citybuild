@@ -53,7 +53,7 @@ full or its inputs run out (§6), and goods move only with walkers (§18, §19).
 - **Auto-staffing:** when construction completes, a producer or courier station gets `min(free, MaxWorkers)` workers.
   Nothing else is assigned automatically. Assigning 0 workers freezes a cycle; **pausing** (`SetPaused`, §8, CR-0008 D23) lets a
   producer finish its cycle and start no new one, with its workers still assigned.
-- Houses, warehouses and the science building have no recipe and take no workers. During an upgrade, workers stay assigned but do nothing.
+- Houses and warehouses have no recipe and take no workers. The Scriptorium has no recipe and its assigned workers can continue research during an upgrade.
 
 ## 4. Building phases
 | Phase | Meaning | Timer fields |
@@ -82,8 +82,11 @@ previous run. A running sale keeps its worker and timer rules. Merchant order an
 
 ## 5. Research
 - One research slot in M0. Research happens at the **science building** (§16): `StartResearch` needs a completed one, pays the node's
-  coins, fills the slot, and waits for the node's goods to be delivered there. Its timer starts when nothing is missing:
-  `ActiveResearch.EndsAt = t + Duration` (at once when the node costs coins only). Research needs no workers.
+  coins, fills the slot, and waits for the node's goods to be delivered there. Once the goods are in, the Scriptorium requires
+  `DurationSeconds × level-1 MaxWorkers` worker-seconds. Each assigned worker contributes one unit per city-clock second.
+  At zero workers the slot keeps its progress and has no completion time. A staffing change credits the previous segment's work and
+  projects completion after `CeilDiv(remaining work, assigned workers)` seconds at the new rate. Upgrading keeps the assignments
+  and their rate. Older content with no science staffing cap uses the fixed research timer.
 - On completion, the node is added to `CompletedResearch` and its effects apply at that moment:
   `UnlockBuilding(type)`, `LaborReduction(type, ‰)`, `StorageCapBonus(item, +n)` (raises the limit of the item in every store that holds
   it, §16), `UnlockAmountMode(mode)` (§19), `WalkSpeedBonus(‰)` (§17) (M0 set); since M1-02 `MaxLevelBonus(type, +n)` (a type's max level
@@ -170,7 +173,7 @@ construction site, or with its timer from then when its cost has no goods; an up
 starts at the exact second a construction or upgrade completes or a research adds a slot. Cancelling a queued order is M1-06.
 Checks run in the listed order; the first failure is returned and changes nothing; a list of tiles or stops is applied all or nothing. An
 applied mutation names what it paid and refunded (the ledger rows of `06`). "Current era" means the node's era equals the city's, and a
-frozen cycle counts as running (its inputs are refunded). Workers on a house, a warehouse or the science building are `INVALID_ARGUMENT`.
+frozen cycle counts as running (its inputs are refunded). A worker assignment to a building without worker slots is `INVALID_ARGUMENT`.
 
 ## 9. Determinism rules (shared code)
 - Integers only (`long` quantities, seconds, milliseconds and labor; `int` building instance ids, trip ids, slots and permille). Content

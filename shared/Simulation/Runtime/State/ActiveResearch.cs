@@ -8,7 +8,7 @@ namespace CityBuilder.Simulation.State
     /// <summary>
     /// The research a city runs in its one research slot (<c>core-instructions/04-simulation-model.md</c>, sections 5 and 16). Its coins were paid
     /// when it was started; while goods it needs are missing it <b>waits</b> (no start, no end) for deliveries to the science building, and its
-    /// timer runs from the second the last of them arrives. Only the engine changes it.
+    /// work begins once its goods arrive and continues at the assigned rate. Only the engine changes it.
     /// </summary>
     public sealed class ActiveResearch
     {
@@ -34,7 +34,9 @@ namespace CityBuilder.Simulation.State
         /// <param name="endsAt">When it completes, not before the start; null while it waits.</param>
         /// <param name="needs">The goods it still needs, each at most once, none below 0 (0 is left out); null or empty when its timer runs.</param>
         /// <exception cref="ArgumentException">The values are neither a running nor a waiting research.</exception>
-        public ActiveResearch(ResearchId id, long? startedAt, long? endsAt, IEnumerable<KeyValuePair<ItemId, long>>? needs)
+        /// <param name="work">The current labor segment, or null for a fixed timer or a research awaiting goods.</param>
+        public ActiveResearch(
+            ResearchId id, long? startedAt, long? endsAt, IEnumerable<KeyValuePair<ItemId, long>>? needs, ResearchWork? work = null)
         {
             Id = id;
             var seen = new HashSet<ItemId>();
@@ -48,8 +50,9 @@ namespace CityBuilder.Simulation.State
                 _needs.Set(need.Key, need.Value);
             }
 
-            bool running = startedAt >= 0 && endsAt >= startedAt && _needs.Count == 0;
-            bool waiting = !startedAt.HasValue && !endsAt.HasValue && _needs.Count > 0;
+            bool running = startedAt >= 0 && _needs.Count == 0
+                && (work is null ? endsAt >= startedAt : work.SegmentStartedAt >= startedAt && work.EndsAt == endsAt);
+            bool waiting = !startedAt.HasValue && !endsAt.HasValue && _needs.Count > 0 && work is null;
             if (!running && !waiting)
             {
                 throw new ArgumentException(FormattableString.Invariant(
@@ -59,6 +62,7 @@ namespace CityBuilder.Simulation.State
             StartedAt = startedAt;
             EndsAt = endsAt;
             Needs = _needs;
+            Work = work;
         }
 
         /// <summary>The research node.</summary>
@@ -67,8 +71,14 @@ namespace CityBuilder.Simulation.State
         /// <summary>When its timer started, in city-clock seconds; null while it waits for goods.</summary>
         public long? StartedAt { get; private set; }
 
-        /// <summary>When it completes and its effects apply, in city-clock seconds: its timer's start plus the node's duration; null while it waits.</summary>
+        /// <summary>Projected completion in city-clock seconds, or null while waiting for goods or workers.</summary>
         public long? EndsAt { get; private set; }
+
+        /// <summary>The labor segment, or null for fixed timers and research awaiting goods.</summary>
+        public ResearchWork? Work { get; private set; }
+
+        /// <summary>Whether the goods are in and staffing is needed to continue.</summary>
+        public bool IsPaused => Work is { Workers: 0 };
 
         /// <summary>The goods it still needs at the science building, by item id; empty once its timer runs.</summary>
         public IReadOnlyDictionary<ItemId, long> Needs { get; }
@@ -99,7 +109,7 @@ namespace CityBuilder.Simulation.State
         /// <summary>Its needs are in: the timer runs from <paramref name="startedAt"/> to <paramref name="endsAt"/>.</summary>
         internal void StartTimer(long startedAt, long endsAt)
         {
-            if (_needs.Count > 0 || EndsAt.HasValue || endsAt < startedAt)
+            if (_needs.Count > 0 || StartedAt.HasValue || endsAt < startedAt)
             {
                 throw new InvalidOperationException(FormattableString.Invariant($"Research {Id}: only a research whose goods are in starts its timer."));
             }
@@ -107,5 +117,68 @@ namespace CityBuilder.Simulation.State
             StartedAt = startedAt;
             EndsAt = endsAt;
         }
+        /// <summary>Starts the research once the last delivery arrives, at the science building's current staffing.</summary>
+        internal void Begin(long time, long duration, int baselineWorkers, int workers)
+        {
+            StartTimer(time, checked(time + duration));
+            if (baselineWorkers > 0)
+            {
+                long total = checked(duration * baselineWorkers);
+                SetWork(new ResearchWork(time, total, total, workers));
+            }
+        }
+
+        /// <summary>Preserves all earned labor and changes the rate from this second onward.</summary>
+        internal void AssignWorkers(long time, int workers)
+        {
+            if (Work is { } work && work.Workers != workers)
+            {
+                SetWork(new ResearchWork(time, work.Total, work.RemainingAt(time), workers));
+            }
+        }
+
+        /// <summary>Keeps the next event in sync with the current labor segment.</summary>
+        private void SetWork(ResearchWork work)
+        {
+            Work = work;
+            EndsAt = work.EndsAt;
+        }
+    }
+
+    /// <summary>The work remaining at a staffing change and the rate until the next change, in worker-seconds.</summary>
+    public sealed class ResearchWork
+    {
+        /// <summary>Restores a labor segment from a snapshot or save.</summary>
+        public ResearchWork(long segmentStartedAt, long total, long remaining, int workers)
+        {
+            if (segmentStartedAt < 0 || total < 1 || total > long.MaxValue / IntegerMath.PermilleScale
+                || remaining < 1 || remaining > total || workers < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(remaining), "Invalid research labor segment.");
+            }
+
+            SegmentStartedAt = segmentStartedAt;
+            Total = total;
+            Remaining = remaining;
+            Workers = workers;
+        }
+
+        /// <summary>The city-clock second at which this staffing rate took effect.</summary>
+        public long SegmentStartedAt { get; }
+
+        /// <summary>The node's full work requirement.</summary>
+        public long Total { get; }
+
+        /// <summary>Work still required at the segment's start.</summary>
+        public long Remaining { get; }
+
+        /// <summary>Assigned workers contributing one unit of work each per second.</summary>
+        public int Workers { get; }
+
+        /// <summary>The first second at which there is enough work to complete, or null at zero workers.</summary>
+        public long? EndsAt => Workers == 0 ? (long?)null : checked(SegmentStartedAt + IntegerMath.CeilDiv(Remaining, Workers));
+
+        /// <summary>The work outstanding at the given clock, bounded by the segment's starting balance.</summary>
+        public long RemainingAt(long time) => EndsAt <= time ? 0 : checked(Remaining - Math.Max(0, time - SegmentStartedAt) * Workers);
     }
 }

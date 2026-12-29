@@ -86,7 +86,10 @@ namespace CityBuilder.Simulation.Content
                     ForbidStoreAndCouriers(level, ContentErrorCode.InvalidCourierStationLevel, path, "A survey station", errors);
                     break;
                 default:
-                    ForbidWorkersAndRecipe(level, ContentErrorCode.InvalidScienceLevel, path, "The science building", errors);
+                    int baselineWorkers = building.Levels[0].MaxWorkers;
+                    Forbid(level.MaxWorkers < baselineWorkers || (baselineWorkers == 0 && level.MaxWorkers != 0)
+                        || level.MaxWorkers < 0 || level.WorkersProvided != 0 || level.Recipe is not null,
+                        ContentErrorCode.InvalidScienceLevel, path, "A science building keeps at least its baseline staffing and has no recipe or housing.", errors);
                     ForbidStoreAndCouriers(level, ContentErrorCode.InvalidScienceLevel, path, "The science building", errors);
                     break;
             }
@@ -197,7 +200,7 @@ namespace CityBuilder.Simulation.Content
             Func<BuildingLevelDefinition, int> workers = building.Kind == BuildingKind.House
                 ? level => level.WorkersProvided
                 : level => level.MaxWorkers;
-            if (building.Kind != BuildingKind.House && building.Kind != BuildingKind.Producer && building.Kind != BuildingKind.CourierStation && building.Kind != BuildingKind.SurveyStation)
+            if (building.Kind != BuildingKind.House && building.Kind != BuildingKind.Producer && building.Kind != BuildingKind.CourierStation && building.Kind != BuildingKind.SurveyStation && building.Kind != BuildingKind.Science)
             {
                 return;
             }

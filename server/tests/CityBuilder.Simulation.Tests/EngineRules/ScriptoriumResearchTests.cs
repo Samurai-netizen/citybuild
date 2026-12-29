@@ -58,6 +58,34 @@ public sealed class ScriptoriumResearchTests
         Assert.Equal(_research, Assert.Single(Simulator.Advance(city, _content, 5000).CompletedResearch));
     }
 
+    /// <summary>Deliveries satisfy the upgrade first; research starts with its last good and keeps working during the upgrade.</summary>
+    [Fact]
+    public void UpgradeAndResearchDeliveries_KeepTheOldCapUntilUpgradeCompletes()
+    {
+        var stoneCutting = new ResearchId("stone_cutting");
+        CityState city = City(clock: 1000, purse: 1000, completedResearch: ["trade_charter"],
+            buildings: [Idle(1, "scriptorium", 12, 12), Idle(2, "house", 13, 12),
+                Idle(3, "house", 14, 12), Idle(4, "house", 15, 12), Idle(5, "warehouse", 12, 13)],
+            trips: [Trip(1, 5, 1, "planks", 30, 990, 1010), Trip(2, 5, 1, "planks", 30, 990, 1020)]);
+        RulesAssert.Ok(CityRules.UpgradeBuilding(city, _content, 1));
+        RulesAssert.Ok(CityRules.AssignWorkers(city, _content, 1, 6));
+        RulesAssert.Ok(CityRules.StartResearch(city, _content, stoneCutting));
+
+        Simulator.Advance(city, _content, 19);
+        Assert.True(city.ActiveResearch!.IsWaiting);
+        Assert.Equal(BuildingPhase.Upgrading, city.Buildings[0].Phase);
+        Simulator.Advance(city, _content, 1);
+        Assert.Equal(2820, city.ActiveResearch.EndsAt);
+        RulesAssert.Rejected(MutationErrorCode.WorkerLimit, city, current => CityRules.AssignWorkers(current, _content, 1, 7));
+
+        Simulator.Advance(city, _content, 170);
+        Assert.Equal(2, city.Buildings[0].Level);
+        Assert.Equal(6, city.Buildings[0].AssignedWorkers);
+        Assert.Equal(94, ProgressDisplay.ResearchProgressPermille(city, city.Clock));
+        RulesAssert.Ok(CityRules.AssignWorkers(city, _content, 1, 10));
+        Assert.Equal(2168, city.ActiveResearch.EndsAt);
+    }
+
     /// <summary>Three cottages provide enough labor to isolate the Scriptorium's cap.</summary>
     private static CityState Town(int level) => City(clock: 1000, purse: 500,
         buildings: [Idle(1, "scriptorium", 12, 12, level), Idle(2, "house", 13, 12),

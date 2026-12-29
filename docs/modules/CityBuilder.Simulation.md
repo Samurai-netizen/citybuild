@@ -12,6 +12,8 @@
 > (M0-14, CR-0001); invariants 4–13 of `04` §10 hold over the same seeds (M0-15), and the worst case of `04` §12 settles 8 hours in about
 > 40 ms (M0-16, numbers under Tests). The display helpers for the client's screens (`Display/`, `04` §15) exist (M0-17).
 
+Era I research uses worker-seconds once supplied. The research slot keeps a labor segment and a projected finish second.
+
 ## Purpose
 The deterministic simulation engine: integer-only game rules and the helpers they share (`core-instructions/04-simulation-model.md`).
 The server runs it as the authority; the Unity client runs the same code for display only and snaps to every server snapshot
@@ -396,7 +398,7 @@ One-off couriers return excess cargo to its source, wait if full and walk home a
 
 `DeliveryDisplay` groups open resident trips, legacy courier lines and cargo due at the next route stop by destination, source and item. Unfinished construction can be demolished and manual merchant fulfilment accepts a paused Trading Post.
 
-Last updated: CR-0035-T1
+Last updated: CR-0038-T1
 
 ## Tile discovery (CR-0035)
 
