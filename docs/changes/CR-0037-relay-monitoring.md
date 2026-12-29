@@ -69,6 +69,7 @@ The activity collector counts distinct authenticated players with a recorded gam
 | CR-0037-T2 | Metric registry and query-time fixture | S | In review |
 | CR-0037-T3 | Magnetic deck editor | S | In review |
 | CR-0037-T4 | Game activity and retained history | S | In review |
+| CR-0037-T5 | Menus and live integrations | S | In progress |
 
 ## CR-0037-T1 — CPU monitoring slice
 
@@ -102,6 +103,14 @@ Read first: the approved plan, phase 5, and the Relay module documentation.
 - Retain 35 days of minute counts and expose active players, rolling 24-hour peak and UTC daily peak. Verify restart, midnight, expiry, missing samples and the private history API.
 - Connect the three Operations widgets and their 1h, 24h and 30d ranges. Fetch each requested metric and range once per refresh cycle.
 - [MANUAL] Confirm the read-only collector and its cost on the VPS before enabling regular sampling there.
+
+## CR-0037-T5 — Menus and live integrations
+
+Read first: the approved plan, phase 6, and the Relay module documentation.
+
+- A. Build deck management, the searchable library, inspection, comparison, settings and help against the existing deck editor and registry.
+- B. Scope authenticated reads and alerts to the selected server profile, rejecting results after switches. Test sustained thresholds, gaps, rearming, pause and acknowledgement.
+- [MANUAL] Check menu and dialog flows on desktop with sample and authenticated data.
 
 ## Owner approval
 
