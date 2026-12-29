@@ -3,6 +3,7 @@ import { cpuState } from "./cpu-state.mjs";
 
 const form = document.querySelector("#connect");
 const input = document.querySelector("#token");
+const connect = form.querySelector("button");
 const connection = document.querySelector("#connection");
 const status = document.querySelector("#cpu-status");
 const value = document.querySelector("#cpu-value");
@@ -16,12 +17,14 @@ form.addEventListener("submit", event => {
     event.preventDefault();
     token = input.value;
     input.value = "";
-    form.querySelector("button").disabled = true;
+    connect.disabled = true;
     connection.textContent = "Connecting";
     void poll();
 });
 
 new ResizeObserver(render).observe(canvas);
+input.disabled = false;
+connect.disabled = false;
 
 /// Loads the CPU series and schedules the next read after this request completes.
 async function poll() {
@@ -34,7 +37,7 @@ async function poll() {
             token = "";
             series = { sampleSeconds: 15, samples: [] };
             form.hidden = false;
-            form.querySelector("button").disabled = false;
+            connect.disabled = false;
             connection.textContent = "Access denied";
             input.focus();
             render();
