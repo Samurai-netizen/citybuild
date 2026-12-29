@@ -1,6 +1,6 @@
 # CR-0039 — Supply a building upgrade from local stock
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Type:** Feature
 - **Requested by:** owner · **Date:** 2026-12-29
 - **Milestone / era:** Era I
@@ -47,8 +47,16 @@ On tap, send the building ID and request ID through the normal command pipeline.
 - Courier arrivals can change the requirements while the inspector is open. Settling before applying the command and recalculating the quantities inside the transaction prevents overconsumption.
 - Eligibility is based on actual matching stock. A building type allowlist would need maintenance whenever storage or upgrade costs change.
 
-## Tasks (filled in after approval)
+## Tasks
+
+### CR-0039-T1 — Apply local stock to a waiting upgrade
+
+- **Status:** In progress
+- **Read first:** `04` §§8, 16, `05` Commands, `06` ledger, `07` command integrity, `08` test-first and negative tests, `09` logistics, `14` code documentation, `19` new command.
+- **Part A, tests first:** Partial and final supply, stock caps, unrelated stock, stale and invalid actions, and the normal upgrade transition.
+- **Part B, tests first:** Command validation and replay, ledger reconciliation, and visibility and submission in the inspector.
+- **Manual:** Tap the button in the Unity inspector and check the refreshed quota and timer.
 
 ## Owner approval
 
-- Approved on: —
+- Approved on: 2026-12-29 (“Approved”).
