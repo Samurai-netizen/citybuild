@@ -7,6 +7,7 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ### Added
 
+- CR-0037-T3 — Relay’s 8×10 deck editor with drag, resize, undo and versioned local layouts.
 - CR-0037-T1 — Relay Operations deck with live VPS CPU history over a private connection.
 
 - The illustrated loading screen groups «Погост», startup progress and localized reconnect in the upper-left safe area. The wordmark is centered over Reconnect, which stays in place while pressed. It shows the installed version in Nunito Bold and blocks new gameplay commands until server sync (CR-0030-T1).

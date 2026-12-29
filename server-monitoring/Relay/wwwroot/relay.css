@@ -1,4 +1,4 @@
-/* Relay's Operations shell, strict grid coordinates and CPU chart styling. */
+/* Relay's Operations shell, grid editor and responsive widget tiles. */
 :root {
     color-scheme: dark;
     font: 15px/1.35 system-ui, sans-serif;
@@ -9,6 +9,7 @@
     --mono: Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; }
 .shell { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
 .masthead { background: #101522; }
@@ -27,7 +28,7 @@ body { margin: 0; }
 h1 { margin: 0 0 3px; font-size: 27px; }
 h2 { margin: 0; font: inherit; }
 label, .meta { color: var(--muted); font-size: 12px; }
-input, button { font: inherit; padding: 6px 9px; border: 1px solid #637990; border-radius: 2px; }
+input, button, select { font: inherit; padding: 6px 9px; border: 1px solid #637990; border-radius: 2px; }
 input { background: #101522; color: inherit; width: min(190px, 30vw); }
 button { background: var(--mint); color: #101522; font-weight: 650; cursor: pointer; }
 :focus-visible { outline: 2px solid #74caff; outline-offset: 3px; }
@@ -44,6 +45,7 @@ button { background: var(--mint); color: #101522; font-weight: 650; cursor: poin
 }
 main { overflow-x: auto; }
 .tile {
+    position: relative;
     --accent: var(--mint);
     background: linear-gradient(160deg, #223448, #1c263b);
     border-top: 2px solid var(--accent);
@@ -54,23 +56,67 @@ main { overflow-x: auto; }
     font: 11px var(--mono);
 }
 .tile strong { color: var(--accent); font-size: clamp(17px, 2.2vw, 29px); }
-.tile small, .tile-footer { margin-top: auto; color: var(--muted); font-size: 10px; }
+.tile small, .tile-footer { color: var(--muted); font-size: 10px; }
 .tile-heading { text-transform: uppercase; }
-#cpu-status { color: var(--muted); text-transform: none; }
+.tile-heading h2 { min-width: 0; overflow-wrap: anywhere; }
+.tile-footer { margin-top: auto; }
 .chart { position: relative; flex: 1; min-height: 0; }
 canvas { width: 100%; height: 100%; position: absolute; inset: 0; }
-.cpu { grid-area: 6 / 1 / span 2 / span 2; }
-.players { grid-area: 1 / 1 / span 2 / span 2; }
-.peak { grid-area: 1 / 3 / span 2 / span 2; }
-.average { grid-area: 1 / 5 / span 2 / span 2; }
-.requests { grid-area: 1 / 7 / span 2 / span 2; }
-.daily { grid-area: 3 / 1 / span 3 / span 5; }
-.latency { grid-area: 3 / 6 / span 3 / span 3; }
-.memory { grid-area: 6 / 3 / span 2 / span 2; }
-.disk { grid-area: 6 / 5 / span 2 / span 2; }
-.network { grid-area: 6 / 7 / span 2 / span 2; }
-.errors { grid-area: 8 / 1 / span 2 / span 3; }
-.database { grid-area: 8 / 4 / span 2 / span 2; }
+.compact { padding: 3px 6px; }
+.compact strong { font-size: clamp(14px, 1.6vw, 21px); }
+.compact .tile-heading { gap: 4px; }
+.wide-compact:has(.chart:not([hidden])) { padding-right: 45%; }
+.wide-compact .chart { position: absolute; inset: 8px 26px 8px 58%; }
+.deck-actions, .editor-controls {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.deck-actions { margin-bottom: 8px; }
+#editor {
+    background: #1c263b;
+    border: 1px solid #637990;
+    padding: 12px;
+}
+.editor-controls label { display: grid; gap: 4px; }
+.editor-controls input[type="number"] { width: 72px; }
+#widget-settings { margin: 10px 0 0; border: 1px solid #637990; }
+#editor-status { color: var(--muted); min-height: 1.35em; margin: 8px 0; }
+#editor-status:empty { display: none; }
+.editing .tile { touch-action: none; cursor: grab; padding-right: 22px; user-select: none; }
+.editing .tile.wide-compact:has(.chart:not([hidden])) { padding-right: 45%; }
+.editing .tile.selected { box-shadow: inset 0 0 0 2px var(--mint); }
+.tile-select {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    text-transform: inherit;
+    text-align: left;
+    line-height: 1.1;
+    padding: 0;
+    cursor: grab;
+}
+.resize-widget {
+    position: absolute;
+    bottom: 1px;
+    right: 1px;
+    padding: 0 4px;
+    cursor: nwse-resize;
+}
+.empty-cell {
+    border: 1px dashed #637990;
+    background: #1a2738;
+    color: var(--muted);
+}
+.empty-cell:hover, .empty-cell[aria-pressed="true"] { border-color: var(--mint); color: var(--mint); }
+.placement-preview {
+    z-index: 1;
+    pointer-events: none;
+    border: 2px solid var(--mint);
+    background: #73efd02e;
+}
+.placement-preview.collision { border-color: #ff878c; background: #ff878c36; }
 .blue { --accent: #74caff; }
 .amber { --accent: #ffc27a; }
 .coral { --accent: #ff878c; }

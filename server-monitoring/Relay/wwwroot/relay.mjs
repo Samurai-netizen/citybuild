@@ -1,26 +1,20 @@
-// Connects the Operations CPU block to the private Relay endpoint.
+// Keeps the private Relay session and shares each metric reading across the deck.
 import { bindCatalog } from "./metric-catalog.mjs";
-import { cpuState } from "./cpu-state.mjs";
+import { bindDeck } from "./deck-editor.mjs";
+import { starterMetrics } from "./starter-deck.mjs";
 
 const form = document.querySelector("#connect");
 const input = document.querySelector("#token");
 const connect = form.querySelector("button");
 const connection = document.querySelector("#connection");
-const status = document.querySelector("#cpu-status");
-const value = document.querySelector("#cpu-value");
-const observed = document.querySelector("#cpu-time");
-const canvas = document.querySelector("#cpu-chart");
+const readings = new Map();
+let definitions;
 let token = "";
 let series = { sampleSeconds: 15, samples: [] };
 let disconnected = true;
-const setCatalogConnected = bindCatalog(document.querySelector("#metric-catalog"), async path => {
-    const response = await request(path);
-    if (!response.ok) {
-        throw new Error("Metric unavailable.");
-    }
-
-    return response.json();
-});
+const setCatalogConnected = bindCatalog(document.querySelector("#metric-catalog"), requestData);
+const deck = bindDeck(document.querySelector("main"), starterMetrics, metricId =>
+    metricId === "cpu" ? { series, disconnected, authenticated: Boolean(token) } : readings.get(metricId));
 
 form.addEventListener("submit", event => {
     event.preventDefault();
@@ -31,7 +25,6 @@ form.addEventListener("submit", event => {
     void poll();
 });
 
-new ResizeObserver(render).observe(canvas);
 input.disabled = false;
 connect.disabled = false;
 
@@ -43,19 +36,32 @@ function request(path) {
     });
 }
 
-/// Loads the CPU series and schedules the next read after this request completes.
+/// Reads private JSON or rejects when the endpoint cannot provide it.
+async function requestData(path) {
+    const response = await request(path);
+    if (!response.ok) {
+        throw new Error("Metric unavailable.");
+    }
+
+    return response.json();
+}
+
+/// Loads CPU independently of optional modules and schedules the next read.
 async function poll() {
     try {
         const response = await request("/api/cpu");
         if (response.status === 401) {
             token = "";
+            definitions = undefined;
+            readings.clear();
             setCatalogConnected(false);
+            deck.setMetrics(starterMetrics);
             series = { sampleSeconds: 15, samples: [] };
             form.hidden = false;
             connect.disabled = false;
             connection.textContent = "Access denied";
             input.focus();
-            render();
+            deck.refresh();
             return;
         }
 
@@ -68,59 +74,44 @@ async function poll() {
         form.hidden = true;
         connection.textContent = "Connected";
         setCatalogConnected(true);
+        deck.refresh();
+        await refreshModules();
     } catch {
         disconnected = true;
+        definitions = undefined;
+        for (const [id, data] of readings) {
+            readings.set(id, { ...data, state: "stale" });
+        }
         connection.textContent = "Connection lost · retrying";
         setCatalogConnected(false);
     }
 
-    render();
+    deck.refresh();
     setTimeout(poll, series.sampleSeconds * 1000);
 }
 
-/// Updates the latest reading and draws the chart at its current display size.
-function render() {
-    const now = Date.now();
-    const view = cpuState(series, now, disconnected);
-    status.textContent = token ? view.status : "Disconnected";
-    value.textContent = view.latest ? `${view.latest.busyPercent.toFixed(1)}%` : "—";
-    if (view.latest) {
-        observed.dateTime = view.latest.at;
-        observed.title = view.latest.at;
-        observed.textContent = new Date(view.latest.at).toLocaleTimeString();
-    } else {
-        observed.removeAttribute("datetime");
-        observed.removeAttribute("title");
-        observed.textContent = "No observation";
-    }
-
-    draw(view.segments, now);
-}
-
-/// Draws separate traces across the same one-hour axis, leaving missing intervals blank.
-function draw(segments, now) {
-    const ratio = window.devicePixelRatio || 1;
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
-    canvas.width = width * ratio;
-    canvas.height = height * ratio;
-    const context = canvas.getContext("2d");
-    context.scale(ratio, ratio);
-    context.strokeStyle = "#74caff";
-    context.fillStyle = "#74caff";
-    for (const segment of segments) {
-        context.beginPath();
-        for (const [index, sample] of segment.entries()) {
-            const x = Math.min(width - 1, (Date.parse(sample.at) - now + 3_600_000) / 3_600_000 * width);
-            const y = 1 + (100 - sample.busyPercent) / 100 * Math.max(0, height - 2);
-            if (index === 0) {
-                context.moveTo(x, y);
-                context.fillRect(x - 1, y - 1, 2, 2);
-            } else {
-                context.lineTo(x, y);
+/// Discovers registered modules and refreshes each displayed non-CPU metric once.
+async function refreshModules() {
+    if (!definitions) {
+        try {
+            definitions = await requestData("/api/metrics");
+            const merged = new Map(starterMetrics.map(metric => [metric.id, metric]));
+            for (const metric of definitions) {
+                merged.set(metric.id, { ...merged.get(metric.id), ...metric });
             }
+            deck.setMetrics([...merged.values()]);
+        } catch {
+            return;
         }
-
-        context.stroke();
     }
+
+    const displayed = new Set(deck.metricIds());
+    await Promise.all(definitions.filter(metric => metric.id !== "cpu" && displayed.has(metric.id)).map(async metric => {
+        try {
+            readings.set(metric.id, await requestData(`/api/metrics/${encodeURIComponent(metric.id)}`));
+        } catch {
+            const previous = readings.get(metric.id);
+            readings.set(metric.id, previous ? { ...previous, state: "stale" } : { samples: [], state: "unavailable" });
+        }
+    }));
 }

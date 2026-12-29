@@ -4,6 +4,14 @@ Relay samples the Linux host's aggregate CPU counters every 15 seconds. The Oper
 
 After connecting, open **Metric catalog** to browse the registered CPU and DB query metrics. DB query values are labeled **Sample** and come from a built-in fixture.
 
+## Edit the Operations deck
+
+Select **Edit deck** to open a draft. Drag a widget by its body, use its bottom-right handle to resize, or adjust **Width** and **Height**. With the widget name focused, use the arrow keys to move it. Arrow keys on the resize handle change its size. A red outline and status message mark a blocked move.
+
+Choose a metric and **Add widget** to place it in the first available space, or select a **+** cell to anchor it there. Each copy can use its own display, time range and accent. CPU data covers up to one hour today. Longer time ranges show the retained samples with empty space where older samples are unavailable.
+
+**Undo** reverses the last change. **Cancel** discards the draft. **Save deck** keeps the named layout in this browser at the current Relay address. **Export layout** downloads the saved layout as versioned JSON. A widget whose metric is unavailable keeps its rectangle.
+
 ## First run on the existing VPS
 
 On the VPS, publish from the CityBuilder checkout with the .NET 10 SDK.

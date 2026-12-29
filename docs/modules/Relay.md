@@ -1,6 +1,6 @@
 # Relay
 
-Last updated: CR-0037-T2
+Last updated: CR-0037-T3
 
 Relay is a standalone .NET 10 service and desktop web UI for reading CityBuilder host metrics. See [Relay setup](../../server-monitoring/README.md).
 
@@ -15,3 +15,9 @@ The collector uses the first row of Linux `/proc/stat`. Busy time is the delta o
 Authenticated clients can read `GET /api/metrics` for the registry's versioned definitions and `GET /api/metrics/{id}` for timestamped samples. Each definition advertises its source, live or sample mode, unit, cadence, supported aggregations, default chart and grid sizes. A series carries one of `available`, `missing`, `unavailable` or `stale`, with null values marking gaps. Unknown IDs return 404. The CPU widget continues to use its original `/api/cpu` contract.
 
 To add a metric, follow `DbQueryMetric`. Define a stable ID and version, implement a reader that returns ordered observations, and register it as a `MetricModule` in the composition root. The picker discovers it from the registry. The query-time module returns a fixture and requires no database connection.
+
+## Deck editor
+
+The Monitor opens the built-in Operations deck or the saved layout for this browser origin. `deck-layout.mjs` defines the 8×10 grid in zero-based integer cells, including clamping, collision rejection, row-major placement and draft undo. Browser storage uses `relay.deck` with schema version 1. Its export contains the deck name and each widget's ID, metric ID, rectangle, chart, history window in hours and accent. Unknown metric IDs remain valid and keep their rectangles. The browser validates the entire saved layout on load.
+
+`deck-editor.mjs` binds pointer and keyboard controls to the draft. `widget-view.mjs` applies per-widget display settings to shared metric readings, and CPU views continue to read the original CPU endpoint through one poller.

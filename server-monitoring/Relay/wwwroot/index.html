@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Relay's Operations deck and host CPU widget. -->
+<!-- Relay’s Operations deck, private connection and deck editor. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -26,7 +26,7 @@
     <div class="deck-header">
       <div>
         <h1>Operations</h1>
-        <span class="meta">8 × 10 deck</span>
+        <span class="meta" id="deck-coverage">8 × 10 deck</span>
       </div>
       <form id="connect" autocomplete="off">
         <label for="token">Relay access token</label>
@@ -43,27 +43,49 @@
       <p></p>
       <output aria-live="polite"></output>
     </details>
-    <div class="deck" aria-label="Operations widgets">
-      <div class="tile players sample"><span>Players online</span><strong>1,284</strong><small>Sample</small></div>
-      <div class="tile peak sample"><span>24h peak</span><strong>1,672</strong><small>Sample</small></div>
-      <div class="tile average sample blue"><span>Avg request</span><strong>42 ms</strong><small>Sample</small></div>
-      <div class="tile requests sample amber"><span>Requests/s</span><strong>318</strong><small>Sample</small></div>
-      <div class="tile daily sample"><span>Daily peak players</span><strong>1,672</strong><small>Sample</small></div>
-      <div class="tile latency sample blue"><span>API p95</span><strong>118 ms</strong><small>Sample</small></div>
-      <section class="tile cpu blue" aria-labelledby="cpu-label">
-        <div class="tile-heading"><h2 id="cpu-label">CPU</h2><span id="cpu-status" role="status">Disconnected</span></div>
-        <strong id="cpu-value">—</strong>
-        <div class="chart">
-          <canvas id="cpu-chart" role="img" aria-label="CPU utilization trend over the last hour, from 0 to 100 percent"></canvas>
-        </div>
-        <div class="tile-footer"><span>1h</span><time id="cpu-time">No observation</time></div>
-      </section>
-      <div class="tile memory sample"><span>Memory</span><strong>9.6 GB</strong><small>Sample</small></div>
-      <div class="tile disk sample amber"><span>Disk</span><strong>47%</strong><small>Sample</small></div>
-      <div class="tile network sample blue"><span>Network out</span><strong>18 Mb/s</strong><small>Sample</small></div>
-      <div class="tile errors sample coral"><span>HTTP 5xx</span><strong>0.08%</strong><small>Sample</small></div>
-      <div class="tile database sample violet"><span>DB query</span><strong>26 ms</strong><small>Sample</small></div>
+    <div class="deck-actions">
+      <button id="edit-deck" type="button" disabled>Edit deck</button>
+      <button id="export-deck" type="button" disabled>Export layout</button>
     </div>
+    <section id="editor" aria-label="Deck editor" hidden>
+      <div class="editor-controls">
+        <label>Deck name <input id="deck-name" maxlength="64" required></label>
+        <label>Metric to add <select id="add-metric"></select></label>
+        <button id="add-widget" type="button">Add widget</button>
+        <button id="undo-deck" type="button">Undo</button>
+        <button id="cancel-deck" type="button">Cancel</button>
+        <button id="save-deck" type="button">Save deck</button>
+      </div>
+      <fieldset id="widget-settings" hidden>
+        <legend id="widget-label">Widget settings</legend>
+        <div class="editor-controls">
+          <label>Width <input id="widget-width" type="number" min="1" max="8"></label>
+          <label>Height <input id="widget-height" type="number" min="1" max="10"></label>
+          <label>Display <select id="widget-chart">
+            <option value="line">Line</option><option value="bars">Bars</option><option value="value">Value</option>
+          </select></label>
+          <label>History <select id="widget-hours">
+            <option value="1">1h</option><option value="24">24h</option><option value="720">30d</option>
+          </select></label>
+          <label>Accent <select id="widget-accent">
+            <option value="mint">Mint</option><option value="blue">Blue</option><option value="amber">Amber</option>
+            <option value="coral">Coral</option><option value="violet">Violet</option>
+          </select></label>
+          <button id="remove-widget" type="button">Remove widget</button>
+        </div>
+      </fieldset>
+    </section>
+    <p id="editor-status" role="status"></p>
+    <div class="deck" aria-label="Deck widgets"></div>
+    <template id="widget-template">
+      <section class="tile">
+        <div class="tile-heading"><h2><span></span><button type="button" class="tile-select" hidden></button></h2><small></small></div>
+        <strong>—</strong>
+        <div class="chart"><canvas role="img"></canvas></div>
+        <div class="tile-footer"><span></span><time></time></div>
+        <button class="resize-widget" type="button" hidden>↘</button>
+      </section>
+    </template>
   </main>
 </body>
 </html>
