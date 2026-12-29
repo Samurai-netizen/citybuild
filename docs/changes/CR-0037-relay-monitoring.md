@@ -66,7 +66,7 @@ Proposed online definition for approval is distinct authenticated players active
 | ID | Title | Model | Status |
 |---|---|---|---|
 | CR-0037-T1 | CPU monitoring slice | S | In review |
-| CR-0037-T2 | Metric registry and query-time fixture | S | In progress |
+| CR-0037-T2 | Metric registry and query-time fixture | S | In review |
 
 ## CR-0037-T1 — CPU monitoring slice
 
