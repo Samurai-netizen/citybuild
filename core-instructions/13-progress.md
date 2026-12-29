@@ -5,9 +5,8 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IN PROGRESS
-- **Active:** CR-0037-T4 (PR #161), game activity and history on `task/CR-0037-proposal`.
-- **Next Relay step:** Verify bounded history and the read-only activity source.
+- **State:** IDLE
+- **Review pending:** CR-0037-T4 (PR #161), game activity and retained history. VPS query cost and deployment verification pending.
 - **Review pending:** CR-0037-T3 (PR #161), 8×10 deck editor. Next Relay slice is game activity and history.
 - **Review pending:** CR-0037-T2 (PR #161), metric registry and query-time fixture.
 - **Review pending:** CR-0037-T1 (PR #161), Relay CPU slice. macOS fixture smoke passed. VPS tunnel and Windows checks pending.

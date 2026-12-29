@@ -26,7 +26,7 @@ Later slices follow the approved design with its strict 8×10 editor, Operations
 | API and client diagnostics | Rotated container logs and bounded, authenticated client error reports. | Define bounded server request metrics for latency histograms, throughput and 5xx responses. Define DB timing and connection metrics separately. |
 | Player metrics | The read-only MetricsReport uses city last-seen timestamps and gameplay events, including `session.start`. It supports excluding named test accounts. | Define which authenticated requests count toward online presence. Exclude test accounts and background polling, deduplicate players across instances and persist aggregate samples for peaks and history. |
 
-Proposed online definition for approval is distinct authenticated players active during the previous five minutes under those exclusions. Sample once per minute for the trailing 24-hour peak and UTC daily peaks. Keep at least 35 days of minute summaries for the 30-day view.
+The activity collector counts distinct authenticated players with a recorded game command in the previous five minutes. It excludes developer and deleted accounts, and snapshot polling does not contribute. It samples once per minute for the trailing 24-hour peak and UTC daily peak and keeps at least 35 days of minute counts.
 
 ## Acceptance criteria
 
@@ -68,7 +68,7 @@ Proposed online definition for approval is distinct authenticated players active
 | CR-0037-T1 | CPU monitoring slice | S | In review |
 | CR-0037-T2 | Metric registry and query-time fixture | S | In review |
 | CR-0037-T3 | Magnetic deck editor | S | In review |
-| CR-0037-T4 | Game activity and retained history | S | In progress |
+| CR-0037-T4 | Game activity and retained history | S | In review |
 
 ## CR-0037-T1 — CPU monitoring slice
 
