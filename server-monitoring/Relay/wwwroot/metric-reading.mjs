@@ -17,3 +17,8 @@ export function describeReading(metric, series) {
     const value = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(observation.value);
     return `${status} · ${value}${separator}${metric.unit}`;
 }
+
+/// Plans shared history requests for the active deck.
+export function metricRequests() {
+    return [];
+}
