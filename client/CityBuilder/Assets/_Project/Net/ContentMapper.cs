@@ -172,6 +172,7 @@ namespace CityBuilder.Client.Net
                 RoughTileMillis = map.RoughTileMillis,
                 Tiles = map.Tiles.ConvertAll(row => (string?)row),
                 Areas = map.Areas.ConvertAll(row => (string?)row),
+                Survey = map.Survey,
             };
         }
 
@@ -304,6 +305,8 @@ namespace CityBuilder.Client.Net
                     return "warehouse";
                 case BuildingKindDto.CourierStation:
                     return "courierStation";
+                case BuildingKindDto.SurveyStation:
+                    return "surveyStation";
                 case BuildingKindDto.Science:
                     return "science";
                 default:

@@ -56,6 +56,7 @@ public sealed class CityConfiguration : IEntityTypeConfiguration<CityRow>
         builder.Property(c => c.ResearchEndsAt).HasColumnName("research_ends_at");
         builder.Property(c => c.StateVersion).HasColumnName("state_version").IsConcurrencyToken();
         builder.Property(c => c.ContentVersion).HasColumnName("content_version");
+        builder.Property(c => c.Survey).HasColumnName("survey").HasColumnType("jsonb");
         builder.Property(c => c.CreatedAt).HasColumnName("created_at");
         builder.Property(c => c.UpdatedAt).HasColumnName("updated_at");
 

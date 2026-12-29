@@ -62,7 +62,8 @@ namespace CityBuilder.Simulation.Rules
 
             for (int index = 0; index < tiles.Count; index++)
             {
-                if (!CityQueries.IsLandOpen(city, content, tiles[index].X, tiles[index].Y))
+                if (!CityQueries.IsLandOpen(city, content, tiles[index].X, tiles[index].Y)
+                    && !SurveyRules.CanReachBridgeTile(city, content, tiles[index].X, tiles[index].Y))
                 {
                     return MutationResult.Rejected(MutationErrorCode.LandClosed);
                 }

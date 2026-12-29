@@ -2,11 +2,13 @@ using System.Net;
 using System.Text.Json.Nodes;
 using CityBuilder.Application.Audit;
 using CityBuilder.Application.Cities;
+using CityBuilder.IntegrationTests.Content;
 using CityBuilder.IntegrationTests.Golden;
 using CityBuilder.IntegrationTests.Persistence;
 using CityBuilder.IntegrationTests.Postgres;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using static CityBuilder.IntegrationTests.Persistence.DatabaseCities;
 
@@ -38,10 +40,11 @@ public sealed class CharterHttpTests(PostgresServer server) : PostgresTest(serve
     [Fact]
     public async Task Play_CharterScriptOverHttp_FinishesChaptersOneToFiveWithTheEnginesCity()
     {
-        GoldenHttpPlayer player = await GoldenHttpPlayer.LoginAsync(Factory, _name);
+        await using WebApplicationFactory<Program> live = Factory.WithWebHostBuilder(host => host.UseSetting("Content:FilePath", ContentFiles.RealEra1ContentPath));
+        GoldenHttpPlayer player = await GoldenHttpPlayer.LoginAsync(live, _name);
         try
         {
-            Guid cityId = (await LoadAsync(Factory, player.PlayerId)).CityId;
+            Guid cityId = (await LoadAsync(live, player.PlayerId)).CityId;
             (IReadOnlyList<(long Time, LoopAct[] Acts)> script, CityState engine) =
                 CharterPlayer.PlayFor(OrderSeed.Of(cityId), PostgresApiFactory.Start.ToUnixTimeSeconds());
             long clock = 0;
@@ -53,7 +56,7 @@ public sealed class CharterHttpTests(PostgresServer server) : PostgresTest(serve
                 if (time - loggedInAt >= _loginSeconds)
                 {
                     player.Dispose();
-                    player = await GoldenHttpPlayer.LoginAsync(Factory, _name);
+                    player = await GoldenHttpPlayer.LoginAsync(live, _name);
                     loggedInAt = time;
                 }
 
@@ -69,17 +72,18 @@ public sealed class CharterHttpTests(PostgresServer server) : PostgresTest(serve
             if (engine.Clock - loggedInAt >= _loginSeconds)
             {
                 player.Dispose();
-                player = await GoldenHttpPlayer.LoginAsync(Factory, _name);
+                player = await GoldenHttpPlayer.LoginAsync(live, _name);
             }
 
             JsonNode last = await player.GetCityAsync();
             Assert.Contains(CharterPlayer.Charter.Value, last["city"]!["research"]!["completed"]!.AsArray().Select(node => (string)node!));
 
-            CityAggregate stored = await LoadAsync(Factory, player.PlayerId);
+            CityAggregate stored = await LoadAsync(live, player.PlayerId);
             long second = PostgresApiFactory.Start.ToUnixTimeSeconds() + engine.Clock;
             var expected = new CityAggregate(
                 stored.CityId, stored.PlayerId, engine, stored.ResearchCompletedAt, second, stored.StateVersion, CharterPlayer.Content.ContentVersion, second);
             Assert.Equal(SampleCities.Describe(expected), SampleCities.Describe(stored));
+            Assert.Equal(engine.Survey.Discovered, stored.State.Survey.Discovered);
             Assert.Equal(CharterPlayer.Content.Research.Select(node => node.Id).Order(), stored.State.CompletedResearch.Order());
 
             // M1-06 acceptance (from M1-04): every goal of chapters 1 to 5 is completed, the epilogue is open, and each reward is claimed once.

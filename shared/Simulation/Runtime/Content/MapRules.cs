@@ -16,7 +16,33 @@ namespace CityBuilder.Simulation.Content
         public static void Check(ContentDraft draft, ContentErrorList errors)
         {
             CheckMap(draft, errors);
+            CheckSurvey(draft, errors);
             CheckBridge(draft, errors);
+        }
+
+        /// <summary>Checks discovery settings and the single-station limit.</summary>
+        private static void CheckSurvey(ContentDraft draft, ContentErrorList errors)
+        {
+            SurveyDefinition? survey = draft.Map?.Survey;
+            BuildingDefinition[] stations = draft.Buildings.Where(building => building.Kind == BuildingKind.SurveyStation).ToArray();
+            if (survey is null && stations.Length == 0)
+            {
+                return;
+            }
+
+            if (survey is null || stations.Length != 1 || stations[0].MaxPerCity != 1)
+            {
+                errors.Add(ContentErrorCode.MapMismatch, "map.survey", "A survey map needs exactly one survey station type limited to one per city.");
+                return;
+            }
+
+            if (survey.MinimumWorkers < 1 || survey.TileWork < 1 || survey.SurveyableRows < 1 || survey.SurveyableRows > draft.Map!.Height
+                || survey.QueueLimits.Count != stations[0].Levels.Count
+                || survey.QueueLimits.Any(limit => limit < 1 || limit > SurveyDefinition.MaximumQueueLength)
+                || stations[0].Levels.Any(level => level.MaxWorkers < survey.MinimumWorkers))
+            {
+                errors.Add(ContentErrorCode.MapMismatch, "map.survey", "Survey work, rows, staffing and queue limits must fit the map and every station level.");
+            }
         }
 
         /// <summary>Rule 13b: the map's own values, and every site and area to open against it.</summary>

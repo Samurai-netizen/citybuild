@@ -720,6 +720,10 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("state_version");
 
+                    b.Property<string>("Survey")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("survey");
+
                     b.Property<string>("TownName")
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)")

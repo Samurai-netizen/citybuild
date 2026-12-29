@@ -380,13 +380,15 @@ public static class Construction
         return rate;
     }
 
-    /// <summary>Finds a valid open ground tile for <paramref name="definition"/>, preferring tiles close to existing buildings.</summary>
-    internal static (int X, int Y)? FindBestTile(CityState city, GameContent content, BuildingDefinition definition)
+    /// <summary>Finds an open site near the first building or an optional anchor for an empty city.</summary>
+    internal static (int X, int Y)? FindBestTile(
+        CityState city, GameContent content, BuildingDefinition definition, (int X, int Y)? initialAnchor = null)
     {
         (int X, int Y)? best = null;
         int bestDistance = int.MaxValue;
-        int anchorX = city.Buildings.Count > 0 ? city.Buildings[0].X : content.Rules.GridWidth / 2;
-        int anchorY = city.Buildings.Count > 0 ? city.Buildings[0].Y : content.Rules.GridHeight / 2;
+        (int anchorX, int anchorY) = city.Buildings.Count > 0
+            ? (city.Buildings[0].X, city.Buildings[0].Y)
+            : initialAnchor ?? (content.Rules.GridWidth / 2, content.Rules.GridHeight / 2);
 
         for (int y = 0; y < content.Rules.GridHeight; y++)
         {

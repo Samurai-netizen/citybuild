@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 namespace CityBuilder.Api.Contracts;
 
 /// <summary>The <c>city</c> object of a <see cref="CitySnapshot"/>: the settled state of a player's city (<c>core-instructions/04-simulation-model.md</c>).</summary>
@@ -27,6 +28,7 @@ namespace CityBuilder.Api.Contracts;
 /// <param name="TownName">The town's name, JSON <c>townName</c> (M1-06): the player's, else the content's <c>townName.defaultName</c>;
 /// <c>null</c> for content where no town can be named.</param>
 /// <param name="PlacedDecorations">The decorations standing on the map, JSON <c>placedDecorations</c>, by column, then row (M1-06).</param>
+/// <param name="Survey">Discovered tiles and pending survey work on discovery maps.</param>
 public sealed record SnapshotCity(
     long Clock,
     int Era,
@@ -47,4 +49,5 @@ public sealed record SnapshotCity(
     IReadOnlyDictionary<string, long> Decorations,
     SnapshotOrders Orders,
     string? TownName,
-    IReadOnlyList<SnapshotPlacedDecoration> PlacedDecorations);
+    IReadOnlyList<SnapshotPlacedDecoration> PlacedDecorations,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SnapshotSurvey? Survey = null);

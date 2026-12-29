@@ -27,5 +27,9 @@ namespace CityBuilder.Client.Net
         /// <summary>The science building, one per city, where research happens (CR-0008).</summary>
         [EnumMember(Value = "Science")]
         Science,
+
+        /// <summary>Building that supplies workers for tile discovery.</summary>
+        [EnumMember(Value = "SurveyStation")]
+        SurveyStation,
     }
 }

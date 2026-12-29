@@ -20,5 +20,8 @@ namespace CityBuilder.Simulation.Content.Data
 
         /// <summary>Required. The area of each tile, in the shape of <see cref="Tiles"/>: one capital letter per tile.</summary>
         public List<string?>? Areas { get; set; }
+
+        /// <summary>Optional worker-led discovery settings.</summary>
+        public SurveyData? Survey { get; set; }
     }
 }

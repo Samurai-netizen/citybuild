@@ -8,7 +8,7 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 
 | Table | Columns | Primary key | References |
 |---|---|---|---|
-| `cities` | 29 | `id` | `players` |
+| `cities` | 30 | `id` | `players` |
 | `city_buildings` | 17 | `city_id`, `building_id` | `cities` |
 | `city_chronicle_counters` | 4 | `city_id`, `item_id` | `cities` |
 | `city_courier_loads` | 6 | `city_id`, `station_id`, `slot`, `item_id`, `from_building_id` | `city_couriers` |
@@ -63,6 +63,7 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | `research_id` | `text` | yes | — |
 | `research_started_at` | `bigint` | yes | — |
 | `state_version` | `bigint` | no | — |
+| `survey` | `jsonb` | yes | — |
 | `town_name` | `character varying(40)` | yes | — |
 | `town_named` | `boolean` | no | — |
 | `updated_at` | `timestamp with time zone` | no | — |
@@ -545,3 +546,4 @@ In the order they apply (`server/src/CityBuilder.Infrastructure/Persistence/Migr
 | 19 | `20261221002051_AddClientErrorReports` |
 | 20 | `20261222185336_CourierWalkOrigin` |
 | 21 | `20261223022750_AddTradingPostStockpile` |
+| 22 | `20261228232416_TileDiscovery` |

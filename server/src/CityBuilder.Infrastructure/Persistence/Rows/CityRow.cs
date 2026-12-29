@@ -87,6 +87,9 @@ public sealed class CityRow
     /// <summary><c>content_version</c>: the content version the city was last settled with.</summary>
     public string ContentVersion { get; set; } = string.Empty;
 
+    /// <summary>Discovered tiles, the active queue and partial survey work as JSON.</summary>
+    public string? Survey { get; set; }
+
     /// <summary><c>created_at</c>: when the city was created (UTC).</summary>
     public DateTimeOffset CreatedAt { get; set; }
 

@@ -1,3 +1,6 @@
+using System.Text.Json.Serialization;
+using CityBuilder.Simulation.Content.Data;
+
 namespace CityBuilder.Api.Contracts;
 
 /// <summary>
@@ -11,4 +14,5 @@ namespace CityBuilder.Api.Contracts;
 /// <c>F</c> forest, <c>R</c> rock, <c>S</c> fertile soil, <c>W</c> water.</param>
 /// <param name="Areas">The areas, JSON <c>areas</c>: one string per row, one capital letter per tile; an area other than the start area
 /// opens with an <c>openLand</c> effect.</param>
-public sealed record ContentMap(string Id, string StartArea, long RoughTileMillis, IReadOnlyList<string> Tiles, IReadOnlyList<string> Areas);
+/// <param name="Survey">Individual tile discovery rules on maps that use a survey office.</param>
+public sealed record ContentMap(string Id, string StartArea, long RoughTileMillis, IReadOnlyList<string> Tiles, IReadOnlyList<string> Areas, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SurveyData? Survey = null);

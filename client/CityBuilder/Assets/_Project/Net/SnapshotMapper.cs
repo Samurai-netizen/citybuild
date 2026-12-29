@@ -267,7 +267,11 @@ namespace CityBuilder.Client.Net
                 ToDecorations(city.Decorations),
                 null,
                 ToPlaced(city.PlacedDecorations),
-                city.TownName);
+                city.TownName,
+                city.Survey == null ? null : new SurveyState(
+                    city.Survey.Discovered.ConvertAll(tile => new SurveyTile(tile.X, tile.Y)),
+                    city.Survey.Queue.ConvertAll(tile => new SurveyTile(tile.X, tile.Y)),
+                    city.Survey.WorkDone));
         }
 
         /// <summary>The answer's placed decorations as the engine's (M1-06); none for an answer without them.</summary>

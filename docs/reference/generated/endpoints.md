@@ -20,6 +20,7 @@ In the order the server maps them. "Bearer" means the request sends the access t
 | POST | `/api/v1/commands/place-building` | Bearer | [PlaceBuildingRequest](#placebuildingrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/upgrade-building` | Bearer | [UpgradeBuildingRequest](#upgradebuildingrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/assign-workers` | Bearer | [AssignWorkersRequest](#assignworkersrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
+| POST | `/api/v1/commands/set-survey` | Bearer | [SetSurveyRequest](#setsurveyrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/start-research` | Bearer | [StartResearchRequest](#startresearchrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/place-roads` | Bearer | [RoadTilesRequest](#roadtilesrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/upgrade-roads` | Bearer | [RoadTilesRequest](#roadtilesrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
@@ -221,6 +222,7 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `roughTileMillis` | `int64` | yes | no |
 | `tiles` | `string`[] | yes | no |
 | `areas` | `string`[] | yes | no |
+| `survey` | [SurveyData](#surveydata) | no | yes |
 
 ### ContentMerchant
 
@@ -554,6 +556,14 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `buildingId` | `int32` | yes | no |
 | `stockpile` | `boolean` | yes | no |
 
+### SetSurveyRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `requestId` | `uuid` | yes | no |
+| `buildingId` | `int32` | yes | no |
+| `tiles` | [TileRequest](#tilerequest)[] | yes | yes |
+
 ### SnapshotBuilders
 
 | Property | Type | Required | Null |
@@ -621,6 +631,7 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `orders` | [SnapshotOrders](#snapshotorders) | yes | no |
 | `townName` | `string` | yes | yes |
 | `placedDecorations` | [SnapshotPlacedDecoration](#snapshotplaceddecoration)[] | yes | no |
+| `survey` | [SnapshotSurvey](#snapshotsurvey) | no | yes |
 
 ### SnapshotCourier
 
@@ -765,6 +776,14 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `completedGoals` | `string`[] | yes | no |
 | `eraChanged` | `boolean` | yes | no |
 
+### SnapshotSurvey
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `discovered` | [TileRequest](#tilerequest)[] | yes | no |
+| `queue` | [TileRequest](#tilerequest)[] | yes | no |
+| `workDone` | `int32` | yes | no |
+
 ### SnapshotTiredCourier
 
 | Property | Type | Required | Null |
@@ -813,6 +832,15 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `itemId` | `string` | yes | yes |
 | `amount` | `string` | yes | yes |
 | `useResident` | `boolean` | no | no |
+
+### SurveyData
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `minimumWorkers` | `int32` | no | no |
+| `tileWork` | `int32` | no | no |
+| `queueLimits` | `int32`[] | no | no |
+| `surveyableRows` | `int32` | no | no |
 
 ### TileRequest
 

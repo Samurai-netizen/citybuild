@@ -200,6 +200,10 @@ The Trading Post inspector places the **Sell immediately** and **Stockpile** cho
 server-confirmed mode, disables the choices while a change is pending, and explains that every ordinary sale in Stockpile mode
 needs full plank stock. The input stock is shown against the effective capacity. The order board offers manual fulfilment while the post is paused. When the display clock reaches a known refill deadline, the client requests the new board.
 
+## Discovery queue (CR-0035)
+
+The Survey Office inspector shows staffing, queue capacity, active tile progress and the queued order. Edit mode pins the office while taps on the city map add tiles. The player can move tiles earlier, remove them or discard the draft. The server accepts a complete ordered queue. Individual discoveries use the existing mist and path refresh.
+
 ## Town management (M1-06)
 The inspector offers **Move** for finished buildings and **Demolish** for buildings and construction sites. Move closes the inspector
 and starts the placement bar in move mode: the allowed tiles from the engine's rules, the cost line **Free**, **Move here**. Demolish opens
