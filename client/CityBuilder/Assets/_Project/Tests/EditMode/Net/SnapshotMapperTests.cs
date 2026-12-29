@@ -216,6 +216,21 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             Assert.That(completed.CompletedResearch.Select(id => id.Value), Does.Contain("trade_charter"));
         }
 
+        /// <summary>A paused research retains its work through DTO mapping and the copy used for prediction.</summary>
+        [Test]
+        public void ToSnapshot_PausedResearch_KeepsWorkInPrediction()
+        {
+            CitySnapshotDto dto = CityTestData.Dto("snapshot-city-start.json");
+            var work = new SnapshotResearchWorkDto(0, 3600, 3000, 0);
+            CitySnapshotDto paused = WithResearch(dto, new SnapshotResearchDto("trade_charter", 0, null,
+                dto.City.Research.Needs, dto.City.Research.Completed, work));
+
+            CityState city = SnapshotMapper.ToSnapshot(paused).Value!.CopyCity();
+
+            Assert.That(city.ActiveResearch!.IsPaused, Is.True);
+            Assert.That(city.ActiveResearch.Work!.Remaining, Is.EqualTo(3000));
+        }
+
         /// <summary>A research that waits for goods at the science building has no times and keeps its needs (CR-0008).</summary>
         [Test]
         public void ToSnapshot_WaitingResearch_KeepsItsNeedsWithoutTimes()

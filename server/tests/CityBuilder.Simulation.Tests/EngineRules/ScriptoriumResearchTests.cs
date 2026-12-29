@@ -58,6 +58,34 @@ public sealed class ScriptoriumResearchTests
         Assert.Equal(_research, Assert.Single(Simulator.Advance(city, _content, 5000).CompletedResearch));
     }
 
+    /// <summary>A partial second rounds the finish up and repeated settlements do not round away earned work.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void FinishWithFractionalSecond_IsIndependentOfSettlementSplits(bool split)
+    {
+        CityState city = Town(2);
+        RulesAssert.Ok(CityRules.AssignWorkers(city, _content, 1, 3));
+        RulesAssert.Ok(CityRules.StartResearch(city, _content, _research));
+        Simulator.Advance(city, _content, 1);
+        RulesAssert.Ok(CityRules.AssignWorkers(city, _content, 1, 10));
+        Assert.Equal(1541, city.ActiveResearch!.EndsAt);
+
+        if (split)
+        {
+            for (int index = 0; index < 539; index++)
+            {
+                Assert.Empty(Simulator.Advance(city, _content, 1).CompletedResearch);
+            }
+        }
+        else
+        {
+            Assert.Empty(Simulator.Advance(city, _content, 539).CompletedResearch);
+        }
+
+        Assert.Equal(_research, Assert.Single(Simulator.Advance(city, _content, 1).CompletedResearch));
+    }
+
     /// <summary>Deliveries satisfy the upgrade first; research starts with its last good and keeps working during the upgrade.</summary>
     [Fact]
     public void UpgradeAndResearchDeliveries_KeepTheOldCapUntilUpgradeCompletes()

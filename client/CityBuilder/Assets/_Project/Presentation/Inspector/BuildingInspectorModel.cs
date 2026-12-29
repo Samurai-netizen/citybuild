@@ -401,7 +401,7 @@ namespace CityBuilder.Client.Presentation.Inspector
         }
 
         /// <summary>
-        /// Sets the stepper's members. A producer or a courier station that is built has a stepper; a producer's rates are shown at the assigned workers, and, when a
+        /// Sets the stepper's members. A finished building with worker slots has a stepper; a producer's rates are shown at the assigned workers, and, when a
         /// target is on its way, at that target too. While commands are not allowed both buttons are off and the note is the reason; the shown
         /// value, the pending target included, stays, because the sender is still on its way with it.
         /// </summary>
@@ -414,7 +414,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             CommandAvailability availability)
         {
             bool station = content.TryGetBuilding(building.TypeId, out BuildingDefinition? definition) && definition!.Kind == BuildingKind.CourierStation;
-            HasStepper = (level.Recipe != null || ((station || definition?.Kind == BuildingKind.SurveyStation) && level.MaxWorkers > 0)) && building.IsBuilt;
+            HasStepper = level.MaxWorkers > 0 && building.IsBuilt;
             if (!HasStepper)
             {
                 return;
@@ -498,7 +498,7 @@ namespace CityBuilder.Client.Presentation.Inspector
         private static string UpgradeGainTextFor(
             GameContent content, BuildingDefinition definition, BuildingLevelDefinition current, BuildingLevelDefinition next)
         {
-            if (current.Recipe != null || definition.Kind == BuildingKind.SurveyStation)
+            if (current.Recipe != null || definition.Kind == BuildingKind.SurveyStation || definition.Kind == BuildingKind.Science)
             {
                 return Loc.Format("inspector.gain_workers", Number(current.MaxWorkers), Number(next.MaxWorkers));
             }

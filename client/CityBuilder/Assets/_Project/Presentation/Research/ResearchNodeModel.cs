@@ -122,14 +122,20 @@ namespace CityBuilder.Client.Presentation.Research
                     break;
                 case ResearchStatus.InProgress:
                     ActiveResearch running = city.ActiveResearch!;
-                    if (running.EndsAt == null)
+                    model.ProgressPermille = ProgressDisplay.ResearchProgressPermille(city, city.Clock);
+                    if (running.IsWaiting)
                     {
                         model.StatusText = Loc.Format("research.status.waiting", ItemText.Needs(content, running.Needs, ", "));
-                        break;
+                    }
+                    else if (running.IsPaused)
+                    {
+                        model.StatusText = Loc.Get("research.waiting_for_workers");
+                    }
+                    else if (running.EndsAt is long end)
+                    {
+                        model.StatusText = Loc.Format("research.status.in_progress", DurationText.Format(Math.Max(0, end - city.Clock)));
                     }
 
-                    model.ProgressPermille = ProgressDisplay.ResearchProgressPermille(city, city.Clock);
-                    model.StatusText = Loc.Format("research.status.in_progress", DurationText.Format(Math.Max(0, running.EndsAt.Value - city.Clock)));
                     break;
                 case ResearchStatus.Locked:
                     model.StatusText = Loc.Format("build.requires", missing);

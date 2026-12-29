@@ -354,7 +354,8 @@ Maps that use an office include `map.survey` with `minimumWorkers`, `tileWork`, 
 - Staffed research includes a `work` object with `segmentStartedAt`, `total`, `remaining` at that second, and `workers`.
   It keeps `startedAt` once the goods arrive. With zero workers `endsAt` is null until staffed again. When a research is
   waiting for goods or uses a legacy fixed timer, the snapshot omits `work`. The worker count still comes from `assign-workers`.
-  `trips` are the manual trips under way. `settlement.delivered` (handed to projects), `moved` (put into stores) and `refunded` (an
+  Deploy Era I staffed content with the updated Unity client. Earlier clients reject science levels with worker slots.
+- `trips` are the manual trips under way. `settlement.delivered` (handed to projects), `moved` (put into stores) and `refunded` (an
   upgrade's inputs given back at its last delivery) are item maps like `produced`. `maxWorkers` is the most workers the building's current level takes, also while it is being built or upgraded (0 for houses).
   `phase` is `Constructing`, `Upgrading`, `Idle`, `Producing` or `Queued`; the timer fields a phase doesn't use are 0.
 - Builder queue (CR-0013): a `Queued` building is placed and paid and waits for a free builder (no times, store or needs). `queuePlace`

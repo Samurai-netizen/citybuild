@@ -197,7 +197,7 @@ namespace CityBuilder.Client.Presentation.City
                 case BuildingKind.Producer:
                     return building.Phase == BuildingPhase.Producing && !status.Stalled;
                 case BuildingKind.Science:
-                    return city.ActiveResearch != null && city.ActiveResearch.StartedAt.HasValue;
+                    return city.ActiveResearch?.EndsAt.HasValue == true;
                 case BuildingKind.CourierStation:
                     return HasCourierOnTheRoad(city, building.Id);
                 case BuildingKind.Warehouse:

@@ -312,6 +312,18 @@ namespace CityBuilder.Client.Presentation.Tutorial
                 case "c1_trade_charter":
                 {
                     bool researching = city.ActiveResearch != null && city.ActiveResearch.Id.Value == "trade_charter";
+                    if (researching && city.ActiveResearch!.IsPaused)
+                    {
+                        return Build(
+                            TutorialStepId.ResearchTradeCharter,
+                            advisor,
+                            AdvisorMood.Calm,
+                            Loc.Get("tutorial.step.staff_scriptorium"),
+                            Loc.Get("tutorial.hint.staff_scriptorium"),
+                            TutorialSpotlightTarget.BuildingInspector,
+                            dismissedStep);
+                    }
+
                     return Build(
                         TutorialStepId.ResearchTradeCharter,
                         advisor,

@@ -26,16 +26,15 @@ namespace CityBuilder.Simulation.State
         }
 
         /// <summary>
-        /// Creates the running research with every value: either its timer runs (a start and an end, no needs) or it waits for goods (needs,
-        /// no start and no end).
+        /// Restores research that is waiting for goods, has a fixed timer, or has a staffed labor segment.
         /// </summary>
         /// <param name="id">The research node.</param>
         /// <param name="startedAt">When its timer started, at least 0; null while it waits.</param>
         /// <param name="endsAt">When it completes, not before the start; null while it waits.</param>
         /// <param name="needs">The goods it still needs, each at most once, none below 0 (0 is left out); null or empty when its timer runs.</param>
-        /// <exception cref="ArgumentException">The values are neither a running nor a waiting research.</exception>
         /// <param name="work">The current labor segment, or null for a fixed timer or a research awaiting goods.</param>
         /// <param name="legacyUntil">The city-clock cutoff for a pre-staffing save, or null.</param>
+        /// <exception cref="ArgumentException">The values do not form a valid research state.</exception>
         public ActiveResearch(
             ResearchId id, long? startedAt, long? endsAt, IEnumerable<KeyValuePair<ItemId, long>>? needs,
             ResearchWork? work = null, long? legacyUntil = null)
@@ -58,7 +57,7 @@ namespace CityBuilder.Simulation.State
             if ((!running && !waiting) || legacyUntil < 0 || (legacyUntil.HasValue && work is not null))
             {
                 throw new ArgumentException(FormattableString.Invariant(
-                    $"Research {id}: either a start not below 0 and an end not before it, or (waiting for goods) needs and no start or end."));
+                    $"Research {id}: the start, end, needs and labor must agree with the research state."));
             }
 
             StartedAt = startedAt;

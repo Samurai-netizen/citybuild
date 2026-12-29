@@ -55,18 +55,14 @@ namespace CityBuilder.Client.Presentation.Hud
             }
 
             string name = Loc.ResearchName(content, research.Id);
-            if (research.EndsAt == null)
-            {
-                // It waits at the science building for goods (CR-0008); its timer has not started.
-                return new ResearchRingModel(true, 0, name, WaitingText);
-            }
-
-            long secondsLeft = Math.Max(0, research.EndsAt.Value - city.Clock);
+            string remaining = research.EndsAt is long end
+                ? DurationText.Format(Math.Max(0, end - city.Clock))
+                : research.IsPaused ? Loc.Get("research.waiting_for_workers") : WaitingText;
             return new ResearchRingModel(
                 true,
                 ProgressDisplay.ResearchProgressPermille(city, city.Clock),
                 name,
-                DurationText.Format(secondsLeft));
+                remaining);
         }
 
         /// <summary>True when every value is the same: the view has nothing to redraw.</summary>

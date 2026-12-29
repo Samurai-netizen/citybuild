@@ -189,10 +189,10 @@ public static class FirstSessionScenario
             turn.Actions.StartResearch(tradeCharter);
         }
 
-        // Step 4: Build Sawmill (for planks) and a second Cottage so workers cover Woodcutter + Sawmill + Trading Post + delivery.
+        // Step 4: Add housing for both researchers and production, then build the Sawmill.
         if (HasActiveOrBuilding(city, "scriptorium", 1))
         {
-            TryPlaceIfMissing(turn, "house", 2);
+            TryPlaceIfMissing(turn, "house", 4);
             TryPlaceIfMissing(turn, "sawmill", 1);
         }
 
@@ -208,8 +208,7 @@ public static class FirstSessionScenario
             TryPlaceIfMissing(turn, "courier_station", 1);
             if (city.Buildings.Any(building => building.TypeId.Value == "courier_station" && building.IsBuilt))
             {
-                // Add staffing headroom and open a second source of logs for the growing town.
-                TryPlaceIfMissing(turn, "house", 3);
+                // Add a second source of logs for the growing town.
                 TryPlaceIfMissing(turn, "woodcutter", 2);
             }
         }

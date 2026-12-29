@@ -260,7 +260,7 @@ quantities, durations, milliseconds and labor ≤ 10¹²; grid size and worker c
 2. Ids are unique per kind; era numbers are 1..n; every reference (era, item, building type, research node) exists.
 3. Levels are 1..max. A house level provides ≥ 1 worker and nothing else; a producer level has ≥ 1 worker slot, a recipe with an output and
    a store; a courier station level has ≥ 1 worker slot, a carry limit and stamina; a warehouse level has a store; a science building level
-   has none of these. Max workers, workers provided, carry limits and stamina never drop from one level to the next.
+   may have worker slots for research. Max workers, workers provided, carry limits and stamina never drop from one level to the next.
 4. Exactly one item is the **currency** (`currency: true`). It is never a recipe input, in a store or a storage bonus, and never carried;
    it may be a recipe output and in costs. A storage bonus targets a good, a labor reduction a producer.
 5. A building type that is not available at the start is unlocked by exactly one research node; one that is available, by none.
