@@ -1,0 +1,94 @@
+// Runs fixture and HTTP checks for the CPU widget's data source.
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text.Json;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.Extensions.DependencyInjection;
+using Relay;
+
+DateTimeOffset start = new(2026, 12, 29, 0, 0, 0, TimeSpan.Zero);
+
+Check("CPU accounting and gaps", () =>
+{
+    CpuSeries series = new();
+    series.Record(start, "cpu  100 0 30 500 10 5 5 0 20 0");
+    series.Record(start.AddSeconds(15), "cpu  140 0 50 530 20 5 5 0 40 0");
+    series.Record(start.AddSeconds(30), null);
+    series.Record(start.AddSeconds(45), "cpu  180 0 50 550 20 5 5 0 40 0");
+    series.Record(start.AddSeconds(60), "cpu  1 0 1 2 0 0 0 0 0 0");
+    series.Record(start.AddSeconds(75), "cpu  11 0 1 12 0 0 0 0 0 0");
+    series.Record(start.AddSeconds(90), "cpu  11 0 1 12 0 0 0 0 0 0");
+    series.Record(start.AddSeconds(105), "cpu0  12 0 1 12 0 0 0 0 0 0");
+    CpuSample[] samples = series.Read(start.AddSeconds(105));
+    Require(samples.Select(sample => sample.BusyPercent).SequenceEqual(
+        new double?[] { null, 60, null, null, null, 50, null, null }), "Expected percentages with explicit gaps.");
+    Require(samples[1].At == start.AddSeconds(15), "The interval must carry its observation time.");
+});
+
+Check("One-hour history and sample cap", () =>
+{
+    CpuSeries series = new();
+    for (int i = 0; i <= 250; i++)
+        series.Record(start.AddSeconds(i * 15), "cpu  10 0 10 10 0 0 0 0");
+
+    CpuSample[] samples = series.Read(start.AddSeconds(250 * 15));
+    Require(samples.Length == 240, "Expected 240 readings in the trailing hour.");
+    Require(samples[0].At == start.AddSeconds(11 * 15), "Old samples must expire at the boundary.");
+    Require(series.Read(start.AddHours(3)).Length == 0, "Expired samples must not be served.");
+});
+
+await CheckAsync("Authenticated loopback endpoint", async () =>
+{
+    CpuSeries series = new();
+    DateTimeOffset now = TimeProvider.System.GetUtcNow();
+    series.Record(now.AddSeconds(-15), "cpu  10 0 10 10 0 0 0 0");
+    series.Record(now, "cpu  20 0 10 20 0 0 0 0");
+    string token = new('a', 64);
+    Environment.SetEnvironmentVariable("Relay__AccessToken", token);
+    Environment.SetEnvironmentVariable("Relay__Port", "0");
+    await using var app = Relay.Program.Create([], series);
+    await app.StartAsync();
+    var feature = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!;
+    Uri address = new(feature.Addresses.Single());
+    Require(address.Host == "127.0.0.1", "Relay must listen on IPv4 loopback.");
+    using HttpClient client = new() { BaseAddress = address };
+    using var denied = await client.GetAsync("/api/cpu");
+    Require(denied.StatusCode == HttpStatusCode.Unauthorized, "Missing credentials must be rejected.");
+    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", new string('b', 64));
+    using var incorrect = await client.GetAsync("/api/cpu");
+    Require(incorrect.StatusCode == HttpStatusCode.Unauthorized, "Wrong credentials must be rejected.");
+    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+    using var response = await client.GetAsync("/api/cpu");
+    Require(response.IsSuccessStatusCode, "The authenticated request must succeed.");
+    Require(response.Headers.CacheControl?.NoStore == true, "Telemetry must not enter the HTTP cache.");
+    using JsonDocument body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+    Require(body.RootElement.GetProperty("samples")[1].GetProperty("busyPercent").GetDouble() == 50,
+        "Expected the fixture reading through HTTP.");
+    Require(body.RootElement.GetProperty("sampleSeconds").GetInt32() == 15, "Expected a 15-second cadence.");
+});
+
+/// <summary>Reports a passing synchronous case or identifies the failing case.</summary>
+static void Check(string name, Action run) => CheckAsync(name, () => { run(); return Task.CompletedTask; }).GetAwaiter().GetResult();
+
+/// <summary>Reports a passing asynchronous case or identifies the failing case.</summary>
+static async Task CheckAsync(string name, Func<Task> run)
+{
+    try
+    {
+        await run();
+        Console.WriteLine($"PASS {name}");
+    }
+    catch (InvalidOperationException failure)
+    {
+        Console.Error.WriteLine($"FAIL {name}: {failure.Message}");
+        Environment.ExitCode = 1;
+    }
+}
+
+/// <summary>Fails a check with a description when its assertion is false.</summary>
+static void Require(bool condition, string message)
+{
+    if (!condition)
+        throw new InvalidOperationException(message);
+}
