@@ -1,7 +1,7 @@
 using CityBuilder.Application.Cities;
 using CityBuilder.Simulation.Settlement;
-using Microsoft.Extensions.Time.Testing;
 using CityBuilder.Simulation.State;
+using Microsoft.Extensions.Time.Testing;
 using static CityBuilder.Application.Tests.Cities.SettleFixture;
 
 namespace CityBuilder.Application.Tests.Cities;

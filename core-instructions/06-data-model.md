@@ -120,6 +120,8 @@ trail never disappears with what it belongs to), and `cities.player_id` is `REST
 **Names:** snake_case everywhere, constraints included: `pk_<table>`, `ux_<table>_<columns>` (unique), `ix_<table>_<columns>`,
 `fk_<table>_<principal>_<column>`, `ck_<table>_<column>`.
 
+The Telegram development tool (CR-0036) uses `command_receipts` with type `dev.telegram.offline-skip`. Its receipt and settlement ledger commit with the city in one transaction. Its setup script installs a partial unique index on the skip request id in the dedicated development database. The index prevents the same Telegram message from being applied to two cities if the allowlist changes before a replay.
+
 ## Write transaction pattern
 
 ```

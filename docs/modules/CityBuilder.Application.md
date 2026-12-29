@@ -21,6 +21,8 @@ The use cases (`SettleCity`, `DevLogin`, `PlaceBuilding`, `UpgradeBuilding`, `As
 need (`ICityRepository`, `IUnitOfWork`, `IContentProvider`, `ICommandReceiptRepository`) and the command pipeline, as described in
 `core-instructions/03-architecture.md`. It decides what happens; it doesn't know about HTTP or databases.
 
+`OfflineTimeSkip` is used by the standalone Telegram development tool. It settles the real window and runs a separate interval with absence from the start. Both advances share a transaction and a single save. A replay returns the clock from the existing receipt.
+
 ## Key types
 | Type | Responsibility |
 |---|---|
@@ -183,4 +185,4 @@ The `set-stockpile` command delegates the sale mode change to the shared engine.
 
 The trip command always uses the resident path in the shared engine. It still hashes the original request shape for existing receipts.
 
-Last updated: CR-0034-T1
+Last updated: CR-0036-T1

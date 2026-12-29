@@ -76,6 +76,7 @@ also builds the engine project and `tools/`. Doc comments are required on every 
 | `DocTools` | `tools/DocTools/` | the generated reference pages (`generate`, `check`) | [module](../modules/DocTools.md) |
 | `BalanceSim` | `tools/BalanceSim/` | the balance simulator: strategies × check-in patterns, a summary and a timeline per run | [module](../modules/BalanceSim.md) |
 | `MetricsReport` | `tools/MetricsReport/` | the player metrics page: checkpoints, funnels, actions, friction, return, from `player_events` (read-only) | [module](../modules/MetricsReport.md) |
+| `CityBuilder.TelegramTimeSkip` | `telegram-time-skip/` | standalone bot that uses Application and Infrastructure to settle isolated development cities | [module](../modules/CityBuilder.TelegramTimeSkip.md) |
 | Test projects | `server/tests/`, `tools/DocTools.Tests/`, `tools/BalanceSim.Tests/`, `tools/MetricsReport.Tests/` | one per layer, plus `CityBuilder.IntegrationTests` (in-memory host and PostgreSQL in Docker) and `CityBuilder.Repository.Tests` (the documentation check) | each module doc → Tests; `docs/testing/README.md` |
 
 ### Unity client
