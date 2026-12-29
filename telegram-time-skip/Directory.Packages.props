@@ -1,0 +1,4 @@
+<Project>
+  <!-- Use the repository's existing package versions for the tool and its tests. -->
+  <Import Project="../server/Directory.Packages.props" />
+</Project>
