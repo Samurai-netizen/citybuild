@@ -35,7 +35,7 @@ public sealed class Era1BudgetTests(ITestOutputHelper output)
 #endif
 
     /// <summary>
-    /// The built city has the shape of the case: 64 buildings, each where the map lets its type stand, all 13 types at their highest level,
+    /// The built city has the shape of the case: 64 buildings, each where the map lets its type stand, all 14 types at their highest level,
     /// 108 couriers on routes, workers to spare, and every route walkable.
     /// </summary>
     [Fact]
@@ -55,12 +55,12 @@ public sealed class Era1BudgetTests(ITestOutputHelper output)
             Assert.True(paths.TryMeasure(source.X, source.Y, target.X, target.Y, out _));
         });
         Assert.Equal(CaseContent.Buildings.Count, city.Buildings.Select(building => building.TypeId).Distinct().Count());
-        Assert.Equal(13, CaseContent.Buildings.Count);
+        Assert.Equal(14, CaseContent.Buildings.Count);
         Assert.All(city.Buildings, building =>
             Assert.Equal(CityQueries.MaxLevel(city, CaseContent, building.TypeId), building.Level));
         Assert.Equal(Stations * CouriersPerStation, city.Couriers.Count);
         Assert.Equal(city.Couriers.Count, city.Routes.Count);
-        Assert.Equal(10, CityQueries.FreeWorkers(city, CaseContent));
+        Assert.Equal(1, CityQueries.FreeWorkers(city, CaseContent));
     }
 
     /// <summary>8 hours away: every good of the three chains is made and every carried good is moved; no courier tires yet.</summary>
