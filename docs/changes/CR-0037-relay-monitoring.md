@@ -66,6 +66,7 @@ Proposed online definition for approval is distinct authenticated players active
 | ID | Title | Model | Status |
 |---|---|---|---|
 | CR-0037-T1 | CPU monitoring slice | S | In review |
+| CR-0037-T2 | Metric registry and query-time fixture | S | In progress |
 
 ## CR-0037-T1 — CPU monitoring slice
 
@@ -75,7 +76,16 @@ Read first: the proposal and telemetry inventory above, the focused test loop in
 - Deliver the CPU block in the Operations deck with the approved Relay styling and document the SSH setup. The broader deck editor and other metrics belong to later tasks.
 - [MANUAL] Verify the existing VPS connection and check the widget from macOS and Windows.
 
+## CR-0037-T2 — Metric registry and query-time fixture
+
+Read first: the approved plan, phase 3, and the Relay module documentation.
+
+- A. Test that the private catalog discovers registered modules, serves their metadata and typed series, and rejects callers without a token.
+- Prove registration with a database query-time fixture. Display its sample mode in the catalog and keep the CPU collector and grid placement independent of the catalog.
+- Preserve the existing CPU route for current clients. Live database instrumentation belongs to a later task.
+
 ## Owner approval
 
 - **Design direction:** The owner approved the interactive Relay desktop design and asked to start implementation in a new folder under `citybuild/`.
 - **Implementation approval (2026-12-29):** “Approved. Use the existing VPS and .NET 10. Start implementing the CPU widget.”
+- **Delivery (2026-12-29):** “Do everything in the same PR. Continue working.” Continue Relay on PR #161.
