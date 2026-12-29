@@ -18,11 +18,11 @@ On tap, send the building ID and request ID through the normal command pipeline.
 
 ## Acceptance criteria
 
-- [ ] The button appears only while the selected building's upgrade is waiting for goods and its own store contains a positive quantity of at least one required good. Before ordering, while queued for a builder, during the timed upgrade, and after completion, the button is hidden.
-- [ ] One tap applies every matching good up to its remaining requirement. Excess stock and unrelated goods stay in the store. Only stock currently available in that store can be applied.
-- [ ] Partial supply updates the stock and requirements. Filling the last requirement starts the normal upgrade timer and applies the usual production, refund, and courier effects.
-- [ ] If a delivery or another action changes the state before the tap reaches the server, the command uses the latest settled requirements and stock. A stale action with nothing eligible consumes nothing. Replaying a successful request cannot spend goods again.
-- [ ] The command consumes goods only from the acting player's selected building and records the consumption in the resource ledger.
+- [x] The button appears only while the selected building's upgrade is waiting for goods and its own store contains a positive quantity of at least one required good. Before ordering, while queued for a builder, during the timed upgrade, and after completion, the button is hidden.
+- [x] One tap applies every matching good up to its remaining requirement. Excess stock and unrelated goods stay in the store. Only stock currently available in that store can be applied.
+- [x] Partial supply updates the stock and requirements. Filling the last requirement starts the normal upgrade timer and applies the usual production, refund, and courier effects.
+- [x] If a delivery or another action changes the state before the tap reaches the server, the command uses the latest settled requirements and stock. A stale action with nothing eligible consumes nothing. Replaying a successful request cannot spend goods again.
+- [x] The command consumes goods only from the acting player's selected building and records the consumption in the resource ledger.
 
 ## Out of scope
 
@@ -51,7 +51,7 @@ On tap, send the building ID and request ID through the normal command pipeline.
 
 ### CR-0039-T1 — Apply local stock to a waiting upgrade
 
-- **Status:** In progress
+- **Status:** In review
 - **Read first:** `04` §§8, 16, `05` Commands, `06` ledger, `07` command integrity, `08` test-first and negative tests, `09` logistics, `14` code documentation, `19` new command.
 - **Part A, tests first:** Partial and final supply, stock caps, unrelated stock, stale and invalid actions, and the normal upgrade transition.
 - **Part B, tests first:** Command validation and replay, ledger reconciliation, and visibility and submission in the inspector.
