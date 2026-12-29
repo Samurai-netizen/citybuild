@@ -20,11 +20,11 @@ Research runs at a fixed speed once the Scriptorium receives its goods. Assignin
 
 ## Acceptance criteria
 
-- [ ] The normal assignment command enforces the current level's cap and the available town workforce. Upgrading to level 2 raises the cap from 6 to 10 and keeps existing assignments.
-- [ ] Fully supplied research progresses in direct proportion to assigned workers. Goods still in transit contribute no progress. Zero workers pause progress and assigning workers again resumes it.
-- [ ] A mid-research staffing change preserves accrued work and updates the completion estimate. Offline settlement, split settlement and reconnect agree on the completion second and apply research effects once.
-- [ ] The inspector shows assigned workers, capacity and the upgrade. The research screen and HUD show retained progress and an updated estimate, or explain whether research is waiting for goods or workers.
-- [ ] Existing cities retain their research state through rollout. A node that reached its old completion time before the transition completes under the old rule. Other active nodes carry their earned progress into the new rule.
+- [x] The normal assignment command enforces the current level's cap and the available town workforce. Upgrading to level 2 raises the cap from 6 to 10 and keeps existing assignments.
+- [x] Fully supplied research progresses in direct proportion to assigned workers. Goods still in transit contribute no progress. Zero workers pause progress and assigning workers again resumes it.
+- [x] A mid-research staffing change preserves accrued work and updates the completion estimate. Offline settlement, split settlement and reconnect agree on the completion second and apply research effects once.
+- [x] The inspector shows assigned workers, capacity and the upgrade. The research screen and HUD show retained progress and an updated estimate, or explain whether research is waiting for goods or workers.
+- [x] Existing cities retain their research state through rollout. A node that reached its old completion time before the transition completes under the old rule. Other active nodes carry their earned progress into the new rule.
 
 ## Out of scope
 
@@ -53,7 +53,7 @@ Research runs at a fixed speed once the Scriptorium receives its goods. Assignin
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0038-T1 | Scriptorium staffing and upgrades | O | In progress |
+| CR-0038-T1 | Scriptorium staffing and upgrades | O | In review |
 
 ### CR-0038-T1
 

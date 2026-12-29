@@ -1,10 +1,10 @@
 using CityBuilder.Application.Cities;
 using CityBuilder.Infrastructure.Content;
+using CityBuilder.Infrastructure.Persistence;
 using CityBuilder.IntegrationTests.Content;
+using CityBuilder.IntegrationTests.Postgres;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.State;
-using CityBuilder.Infrastructure.Persistence;
-using CityBuilder.IntegrationTests.Postgres;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
