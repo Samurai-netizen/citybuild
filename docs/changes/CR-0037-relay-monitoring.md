@@ -1,0 +1,72 @@
+# CR-0037 — Relay server monitoring console
+
+- **Status:** Proposed
+- **Type:** Feature
+- **Requested by:** owner · **Date:** 2026-12-29
+- **Milestone / era:** Era I operations, outside game progression
+- **Conflicts with pillars (`22`) or the era rule (`25`):** none
+
+## Problem / goal
+
+Operators need live VPS and game-service metrics and enough history to investigate incidents from macOS and Windows. The owner approved the Relay desktop design and requested implementation in a new top-level folder.
+
+## Proposal
+
+Use `server-monitoring/` for Relay. Start with one VPS, one game service and one live metric. The first implementation slice samples host CPU every 15 seconds, reads back a timestamped history through an authenticated endpoint and displays it in the Operations deck. Use fixture data for the remaining widgets until their collectors are ready.
+
+The proposed stack is a .NET 10 monitoring service, private time-series storage and an installable web client. Confirm the VPS, collector privileges, authenticated access and any new dependencies before building the live connection. Use fixtures to verify the first slice independently of production access.
+
+Later slices follow the approved design with its strict 8×10 editor, Operations and Game activity starter decks, 22 metrics and the Monitor, Decks, Library, History, Alerts, Inbox, Server profiles, Settings and Help workflows.
+
+## Existing telemetry and gaps
+
+| Source | Available today | What Relay needs |
+|---|---|---|
+| API health and uptime check | `GET /health` and an external Telegram check that reports down and recovered transitions. | Keep the external check. Collect host uptime and CPU, memory, disk and network counters separately. |
+| API and client diagnostics | Rotated container logs and bounded, authenticated client error reports. | Define bounded server request metrics for latency histograms, throughput and 5xx responses. Define DB timing and connection metrics separately. |
+| Player metrics | The read-only MetricsReport uses city last-seen timestamps and gameplay events, including `session.start`. It supports excluding named test accounts. | Define which authenticated requests count toward online presence. Exclude test accounts and background polling, deduplicate players across instances and persist aggregate samples for peaks and history. |
+
+Proposed online definition for approval is distinct authenticated players active during the previous five minutes under those exclusions. Sample once per minute for the trailing 24-hour peak and UTC daily peaks. Keep at least 35 days of minute summaries for the 30-day view.
+
+## Acceptance criteria
+
+- [ ] A deterministic CPU counter fixture produces a timestamped series at 15-second intervals, including a gap when a sample is unavailable.
+- [ ] Unauthenticated clients cannot read the series. The Operations CPU block shows the last observed timestamp and signals stale data on disconnect.
+- [ ] The CPU slice works on macOS and Windows. The collector runs separately from gameplay and has no CityBuilder database write access.
+- [ ] A saved deck preserves integer coordinates, allows edge contact and rejects collisions throughout the 8×10 grid. Cancel and undo restore the expected layout.
+- [ ] The approved menus work with fixtures, then use profile-scoped live data. History shows gaps. An alert produces one event per sustained breach and rearms after recovery.
+
+## Out of scope
+
+- Android implementation in the desktop release.
+- Changes to gameplay, simulation, the Unity client or the public game API contract.
+- OS notifications and native desktop packaging decisions until the desktop pilot establishes a need.
+
+## Impact analysis
+
+| Area | Impact | Files / docs |
+|---|---|---|
+| Engine (`04`) | No change. | — |
+| Content (`23`, JSON) | No change. | — |
+| API (`05`) | Separate monitoring API. Later phases may add bounded server-side instrumentation under an approved task. | `server-monitoring/` |
+| Data / migration (`06`) | Store aggregate time series privately, outside the game database. | `server-monitoring/` |
+| Security (`07`) | Authenticate reads over a private connection or TLS gateway. Keep collector ports and database credentials off desktop clients. Publish aggregate data with bounded labels. | `server-monitoring/`, `docs/operations/README.md` |
+| Client (`09`) | Standalone desktop-facing web UI. | `server-monitoring/` |
+| Docs (`19`) | Add operator setup, a rollback procedure and a worked example for adding a metric. | `server-monitoring/README.md`, `docs/operations/README.md` |
+| Tests (`08`) | Use fixture counters and a controlled clock, authenticated read integration tests and desktop workflow checks. | `server-monitoring/` |
+
+## Risks and alternatives
+
+- Logs and the existing MetricsReport support incident triage today. A separate collector adds operational work but provides the periodic samples and alert inputs Relay needs.
+- Monitoring competes for VPS resources. Bound buffers, measure CPU and storage overhead in the synthetic pilot and drop samples under overload.
+- The two desktop platforms need separate install and reconnect checks. An installable web client is the initial proposal. Revisit native packaging if the pilot establishes a need.
+
+## Tasks (filled in after approval)
+
+| ID | Title | Model | Status |
+|---|---|---|---|
+
+## Owner approval
+
+- **Design direction:** The owner approved the interactive Relay desktop design and asked to start implementation in a new folder under `citybuild/`.
+- **Implementation and infrastructure approval:** Pending.
