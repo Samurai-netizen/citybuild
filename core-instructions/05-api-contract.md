@@ -351,6 +351,9 @@ Maps that use an office include `map.survey` with `minimumWorkers`, `tileWork`, 
   lists every good its level's store holds with its effective limit (base plus research), empty without a store; `needs` is what its
   waiting project still needs and `project` that project (`null`, `"Construction"`: a site, `phaseEndsAt` `null`; `"Upgrade"`: it keeps
   working). The research's `needs` is what it still needs at the science building; `startedAt` and `endsAt` are `null` while it waits.
+- Staffed research includes a `work` object with `segmentStartedAt`, `total`, `remaining` at that second, and `workers`.
+  It keeps `startedAt` once the goods arrive. With zero workers `endsAt` is null until staffed again. When a research is
+  waiting for goods or uses a legacy fixed timer, the snapshot omits `work`. The worker count still comes from `assign-workers`.
   `trips` are the manual trips under way. `settlement.delivered` (handed to projects), `moved` (put into stores) and `refunded` (an
   upgrade's inputs given back at its last delivery) are item maps like `produced`. `maxWorkers` is the most workers the building's current level takes, also while it is being built or upgraded (0 for houses).
   `phase` is `Constructing`, `Upgrading`, `Idle`, `Producing` or `Queued`; the timer fields a phase doesn't use are 0.
@@ -414,7 +417,7 @@ Maps that use an office include `map.survey` with `minimumWorkers`, `tileWork`, 
 | Code | HTTP | When |
 |---|---|---|
 | `AUTHENTICATION_REQUIRED` | 401 | Missing, invalid or expired token, or no accessible city (including pending deletion) |
-| `INVALID_ARGUMENT` | 400 | Malformed JSON, unknown or missing field, bad GUID, body too large, a value no city could make valid (OD-13: a building id below 1, a negative coordinate, a tile past the map, a building where its type can never stand on the map or a road on forest or rock (M1-03), a negative worker count, a type, research, item or goal id that can't be a content id, an amount of none of the three forms), workers on a building that takes none (a house, a warehouse, the science building), a trip to its own source or with the currency, an unknown amount preset (CR-0008) |
+| `INVALID_ARGUMENT` | 400 | Malformed JSON, unknown or missing field, bad GUID, body too large, a value no city could make valid (OD-13: a building id below 1, a negative coordinate, a tile past the map, a building where its type can never stand on the map or a road on forest or rock (M1-03), a negative worker count, a type, research, item or goal id that can't be a content id, an amount of none of the three forms), workers on a building without worker slots, a trip to its own source or with the currency, an unknown amount preset (CR-0008) |
 | `UNKNOWN_BUILDING_TYPE` | 422 | Type id not in content |
 | `BUILDING_LOCKED` | 422 | Type of a later era than the city's, or not unlocked by research yet |
 | `OUT_OF_BOUNDS` | 422 | Coordinates past the grid's width or height; the engine's code, which the API answers before the lock as `INVALID_ARGUMENT` for `place-building` and `place-roads` (M1-03, OD-13) |

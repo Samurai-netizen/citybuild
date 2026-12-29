@@ -35,8 +35,10 @@ namespace CityBuilder.Simulation.State
         /// <param name="needs">The goods it still needs, each at most once, none below 0 (0 is left out); null or empty when its timer runs.</param>
         /// <exception cref="ArgumentException">The values are neither a running nor a waiting research.</exception>
         /// <param name="work">The current labor segment, or null for a fixed timer or a research awaiting goods.</param>
+        /// <param name="legacyUntil">The city-clock cutoff for a pre-staffing save, or null.</param>
         public ActiveResearch(
-            ResearchId id, long? startedAt, long? endsAt, IEnumerable<KeyValuePair<ItemId, long>>? needs, ResearchWork? work = null)
+            ResearchId id, long? startedAt, long? endsAt, IEnumerable<KeyValuePair<ItemId, long>>? needs,
+            ResearchWork? work = null, long? legacyUntil = null)
         {
             Id = id;
             var seen = new HashSet<ItemId>();
@@ -53,7 +55,7 @@ namespace CityBuilder.Simulation.State
             bool running = startedAt >= 0 && _needs.Count == 0
                 && (work is null ? endsAt >= startedAt : work.SegmentStartedAt >= startedAt && work.EndsAt == endsAt);
             bool waiting = !startedAt.HasValue && !endsAt.HasValue && _needs.Count > 0 && work is null;
-            if (!running && !waiting)
+            if ((!running && !waiting) || legacyUntil < 0 || (legacyUntil.HasValue && work is not null))
             {
                 throw new ArgumentException(FormattableString.Invariant(
                     $"Research {id}: either a start not below 0 and an end not before it, or (waiting for goods) needs and no start or end."));
@@ -63,6 +65,7 @@ namespace CityBuilder.Simulation.State
             EndsAt = endsAt;
             Needs = _needs;
             Work = work;
+            LegacyUntil = legacyUntil;
         }
 
         /// <summary>The research node.</summary>
@@ -76,6 +79,9 @@ namespace CityBuilder.Simulation.State
 
         /// <summary>The labor segment, or null for fixed timers and research awaiting goods.</summary>
         public ResearchWork? Work { get; private set; }
+
+        /// <summary>The settlement event that switches a saved research to staffed work.</summary>
+        public long? LegacyUntil { get; private set; }
 
         /// <summary>Whether the goods are in and staffing is needed to continue.</summary>
         public bool IsPaused => Work is { Workers: 0 };
@@ -121,10 +127,22 @@ namespace CityBuilder.Simulation.State
         internal void Begin(long time, long duration, int baselineWorkers, int workers)
         {
             StartTimer(time, checked(time + duration));
-            if (baselineWorkers > 0)
+            if (baselineWorkers > 0 && !LegacyUntil.HasValue)
             {
                 long total = checked(duration * baselineWorkers);
                 SetWork(new ResearchWork(time, total, total, workers));
+            }
+        }
+
+        /// <summary>Changes a pre-staffing research to labor, preserving elapsed progress at the baseline rate.</summary>
+        internal void EndLegacyTimer(long time, int baselineWorkers, int workers)
+        {
+            LegacyUntil = null;
+            if (StartedAt is long start && EndsAt is long end && baselineWorkers > 0)
+            {
+                long total = checked((end - start) * baselineWorkers);
+                long remaining = checked((end - time) * baselineWorkers);
+                SetWork(new ResearchWork(time, total, remaining, workers));
             }
         }
 

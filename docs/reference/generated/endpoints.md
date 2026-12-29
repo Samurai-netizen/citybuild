@@ -726,6 +726,16 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `endsAt` | `int64` | yes | yes |
 | `needs` | map of `int64` | yes | no |
 | `completed` | `string`[] | yes | no |
+| `work` | [SnapshotResearchWork](#snapshotresearchwork) | no | yes |
+
+### SnapshotResearchWork
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `segmentStartedAt` | `int64` | yes | no |
+| `total` | `int64` | yes | no |
+| `remaining` | `int64` | yes | no |
+| `workers` | `int32` | yes | no |
 
 ### SnapshotRoad
 

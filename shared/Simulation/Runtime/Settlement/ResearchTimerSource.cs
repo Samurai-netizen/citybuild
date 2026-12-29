@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
 
@@ -11,14 +12,34 @@ namespace CityBuilder.Simulation.Settlement
     internal sealed class ResearchTimerSource : IEventSource
     {
         /// <inheritdoc/>
-        public long? NextDueAt(CityState city) => city.ActiveResearch?.EndsAt;
+        public long? NextDueAt(CityState city)
+        {
+            ActiveResearch? research = city.ActiveResearch;
+            if (research?.LegacyUntil is long cutoff)
+            {
+                return Math.Min(cutoff, research.EndsAt ?? cutoff);
+            }
+
+            return research?.EndsAt;
+        }
 
         /// <inheritdoc/>
         public void CompleteDue(CityState city, GameContent content, long time, SettlementReportBuilder report)
         {
-            if (city.ActiveResearch != null && city.ActiveResearch.EndsAt == time)
+            if (city.ActiveResearch is not { } research)
+            {
+                return;
+            }
+
+            if (research.EndsAt == time)
             {
                 report.AddCompletedResearch(city.CompleteResearch());
+            }
+            else if (research.LegacyUntil == time)
+            {
+                Building? science = CityQueries.ScienceBuilding(city, content);
+                int baseline = science is null ? 0 : CityQueries.DefinitionOf(content, science.TypeId).GetLevel(1).MaxWorkers;
+                research.EndLegacyTimer(time, baseline, science?.AssignedWorkers ?? 0);
             }
         }
     }

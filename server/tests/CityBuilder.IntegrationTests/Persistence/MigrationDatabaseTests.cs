@@ -1,4 +1,8 @@
 using CityBuilder.Application.Cities;
+using CityBuilder.Infrastructure.Content;
+using CityBuilder.IntegrationTests.Content;
+using CityBuilder.Simulation;
+using CityBuilder.Simulation.State;
 using CityBuilder.Infrastructure.Persistence;
 using CityBuilder.IntegrationTests.Postgres;
 using Microsoft.AspNetCore.Hosting;
@@ -121,6 +125,51 @@ public sealed class MigrationDatabaseTests(PostgresServer server) : PostgresTest
         Assert.Equal(23 * 28, survey["discovered"]!.AsArray().Count);
         Assert.Empty(survey["queue"]!.AsArray());
         Assert.Contains(survey["discovered"]!.AsArray(), tile => (int)tile!["x"]! == 43 && (int)tile["y"]! == 35);
+    }
+
+    /// <summary>Existing research settles at the old rate until rollout and preserves its progress or earlier completion.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Migrate_StaffedResearch_PreservesLegacyTimerThroughCutover(bool alreadyFinished)
+    {
+        CancellationToken token = TestContext.Current.CancellationToken;
+        await using CityBuilderDbContext db = Database.CreateContext();
+        IMigrator migrator = db.GetService<IMigrator>();
+        await migrator.MigrateAsync("20261228232416_TileDiscovery", cancellationToken: token);
+        Guid player = Guid.NewGuid();
+        Guid city = Guid.NewGuid();
+        long oldEnd = alreadyFinished ? 1050 : 1900;
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO players (id, dev_name, created_at)
+            VALUES ({player}, 'staffing_migration', now());
+            INSERT INTO cities (id, player_id, era, clock_seconds, last_settled_unix, next_building_id, purse, state_version,
+                research_id, research_started_at, research_ends_at, content_version, created_at, updated_at)
+            VALUES ({city}, {player}, 1, 1000, floor(extract(epoch FROM statement_timestamp()))::bigint - 60, 2, 100, 1,
+                'sharp_axes', 1000, {oldEnd}, 'era1-13', now(), now());
+            INSERT INTO city_buildings (city_id, building_id, type_id, x, y, level, assigned_workers, phase)
+            VALUES ({city}, 1, 'scriptorium', 12, 12, 1, 0, 'Idle');
+            """, token);
+        await migrator.MigrateAsync(cancellationToken: token);
+
+        CityAggregate restored = await DatabaseCities.LoadAsync(Factory, player);
+        Assert.Equal(oldEnd, restored.State.ActiveResearch!.EndsAt);
+        long cutoff = Assert.IsType<long>(restored.State.ActiveResearch.LegacyUntil);
+        Assert.InRange(cutoff, 1060, 1120);
+        restored.Advance(ContentFileLoader.Load(ContentFiles.RealEra1ContentPath), 2000);
+
+        if (alreadyFinished)
+        {
+            Assert.Null(restored.State.ActiveResearch);
+            Assert.Equal(oldEnd, restored.ResearchCompletedAt[new ResearchId("sharp_axes")]);
+        }
+        else
+        {
+            ActiveResearch research = Assert.IsType<ActiveResearch>(restored.State.ActiveResearch);
+            Assert.True(research.IsPaused);
+            Assert.Equal((oldEnd - cutoff) * 6, research.Work!.Remaining);
+            Assert.Null(research.LegacyUntil);
+        }
     }
 
     /// <summary>

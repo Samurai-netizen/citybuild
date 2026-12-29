@@ -279,7 +279,12 @@ internal sealed class CitySettler
 
         if (city.ActiveResearch is { } research)
         {
-            text.Append(CultureInfo.InvariantCulture, $"r {research.Id} {research.StartedAt}..{research.EndsAt}");
+            text.Append(CultureInfo.InvariantCulture, $"r {research.Id} {research.StartedAt}..{research.EndsAt} legacy {research.LegacyUntil}");
+            if (research.Work is { } work)
+            {
+                text.Append(CultureInfo.InvariantCulture, $" {work.Remaining}/{work.Total}@{work.SegmentStartedAt} w{work.Workers}");
+            }
+
             AppendAmounts(text, " n", research.Needs);
             text.Append('\n');
         }

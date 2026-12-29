@@ -711,9 +711,29 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("research_id");
 
+                    b.Property<long?>("ResearchLegacyUntil")
+                        .HasColumnType("bigint")
+                        .HasColumnName("research_legacy_until");
+
+                    b.Property<long?>("ResearchRemainingWork")
+                        .HasColumnType("bigint")
+                        .HasColumnName("research_remaining_work");
+
+                    b.Property<long?>("ResearchSegmentStartedAt")
+                        .HasColumnType("bigint")
+                        .HasColumnName("research_segment_started_at");
+
                     b.Property<long?>("ResearchStartedAt")
                         .HasColumnType("bigint")
                         .HasColumnName("research_started_at");
+
+                    b.Property<long?>("ResearchTotalWork")
+                        .HasColumnType("bigint")
+                        .HasColumnName("research_total_work");
+
+                    b.Property<int?>("ResearchWorkers")
+                        .HasColumnType("integer")
+                        .HasColumnName("research_workers");
 
                     b.Property<long>("StateVersion")
                         .IsConcurrencyToken()
