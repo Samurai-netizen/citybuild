@@ -5,7 +5,9 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IDLE
+- **State:** IN PROGRESS
+- **Task:** CR-0038-T1 · `task/CR-0038-T1-scriptorium-staffing` · `docs/build-log/2026/2026-12-29-01-CR-0038-T1.md`
+- **Parts:** A engine and content, B persistence and API, C Unity and balance simulator. Next: failing engine tests.
 - **Review pending:** CR-0035-T1 worker-led tile discovery · `docs/build-log/2026/2026-12-28-02-CR-0035-T1.md`. Survey Office models and handset check pending.
 - **Last completed:** CR-0034-T1 — second Android smoke fixes (PR #156), including roads on fertile soil · `docs/build-log/2026/2026-12-28-01-CR-0034-T1.md`. Review and handset checks pending.
 - **Review pending:** CR-0033-T1 (PR #155). Full-town visual and Pixel 5 frame-time checks pending.
