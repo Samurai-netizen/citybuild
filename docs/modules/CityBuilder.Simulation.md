@@ -54,8 +54,9 @@ reported, and the graph phase (`GraphRules`, then `ReachabilityRules`, rules 14 
 The JSON format is the shape of the `*Data` classes in camelCase; the worked example is `docs/how-to/add-building-or-item.md`. Design decisions: build log `docs/build-log/2026/2026-10-14-05-M0-07a.md`, decisions 2–8 and 11–31.
 
 The optional `founding` object names the founding warehouse and the cottage type. It specifies the initial residents and one
-cottage limit per hall level. The factory exposes them as `GameContent.Founding` after validation. The shipped M0 and Era I
-catalogs omit this object and use their existing opening rules.
+cottage limit per hall level. The factory exposes them as `GameContent.Founding` after validation. The building, road and
+decoration placement rules open the map when the free, permanent hall completes. The shipped M0 and Era I catalogs omit
+this object and use their existing opening rules.
 
 `GameContent.ConstructionCrews` is optional. Its base and researched crew limits fit the worker count bound. The factory uses the
 work scale, contribution ratio and shortage speed to build exact work-rate tables for every crew size. A typed
@@ -407,7 +408,7 @@ One-off couriers return excess cargo to its source, wait if full and walk home a
 
 `DeliveryDisplay` groups open resident trips, legacy courier lines and cargo due at the next route stop by destination, source and item. Unfinished construction can be demolished and manual merchant fulfilment accepts a paused Trading Post.
 
-Last updated: CR-0042-T4
+Last updated: CR-0042-T5
 
 ## Tile discovery (CR-0035)
 

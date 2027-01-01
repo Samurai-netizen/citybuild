@@ -28,7 +28,7 @@ namespace CityBuilder.Simulation.Rules
         /// <param name="y">The tile row.</param>
         /// <returns>
         /// Ok, or the first failed check: <see cref="MutationErrorCode.UnknownBuildingType"/>, <see cref="MutationErrorCode.BuildingLocked"/>
-        /// (a later era than the city's, or not unlocked yet), <see cref="MutationErrorCode.OutOfBounds"/>, the map's rules (M1-03:
+        /// (a later era, missing research, or a type other than the hall before founding completes), <see cref="MutationErrorCode.OutOfBounds"/>, the map's rules (M1-03:
         /// <see cref="MutationErrorCode.TerrainBlocked"/>, the site's <c>Needs…</c>, <see cref="MutationErrorCode.LandClosed"/>), <see cref="MutationErrorCode.TileOccupied"/>
         /// (a building or a road), <see cref="MutationErrorCode.BuildingLimit"/> (the type's <c>maxPerCity</c>),
         /// <see cref="MutationErrorCode.NoFreeBuilder"/> (every builder busy and the queue full), <see cref="MutationErrorCode.InsufficientResource"/> (the cost's coins).
@@ -44,7 +44,8 @@ namespace CityBuilder.Simulation.Rules
                 return MutationResult.Rejected(MutationErrorCode.UnknownBuildingType);
             }
 
-            if (!CityQueries.IsUnlocked(city, content, typeId))
+            if (!CityQueries.IsUnlocked(city, content, typeId)
+                || (content.Founding is FoundingDefinition founding && typeId != founding.Hall && CityQueries.IsFoundingPending(city, content)))
             {
                 return MutationResult.Rejected(MutationErrorCode.BuildingLocked);
             }

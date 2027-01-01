@@ -415,6 +415,24 @@ namespace CityBuilder.Simulation.State
             return count;
         }
 
+        /// <summary>Whether this catalog requires a founding camp that the city has yet to complete.</summary>
+        internal static bool IsFoundingPending(CityState city, GameContent content) =>
+            content.Founding is FoundingDefinition founding && CompletedFoundingHall(city, founding) is null;
+
+        /// <summary>Finds the finished hall, including an established hall whose next level is still under construction.</summary>
+        internal static Building? CompletedFoundingHall(CityState city, FoundingDefinition founding)
+        {
+            foreach (Building building in city.Buildings)
+            {
+                if (building.TypeId == founding.Hall && building.IsBuilt)
+                {
+                    return building;
+                }
+            }
+
+            return null;
+        }
+
         /// <summary>
         /// The city's completed science building, where research happens and its goods are delivered (<c>04</c> section 16), or null when it has
         /// none yet (a construction site or a building still constructing doesn't count). Content rule 10 allows one per city.
