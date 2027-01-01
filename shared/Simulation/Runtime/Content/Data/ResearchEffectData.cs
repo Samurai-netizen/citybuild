@@ -11,7 +11,7 @@ namespace CityBuilder.Simulation.Content.Data
         /// <summary>
         /// Required: <c>unlockBuilding</c> (needs <see cref="Building"/>), <c>laborReduction</c> (<see cref="Building"/>, <see cref="Permille"/>),
         /// <c>storageCapBonus</c> (<see cref="Item"/>, <see cref="Amount"/>), <c>unlockAmountMode</c> (<see cref="Mode"/>) or
-        /// <c>walkSpeedBonus</c> (<see cref="Permille"/>).
+        /// <c>walkSpeedBonus</c> (<see cref="Permille"/>). <c>constructionCrewLimitBonus</c> takes a positive <see cref="Amount"/>.
         /// </summary>
         public string? Type { get; set; }
 
@@ -24,7 +24,7 @@ namespace CityBuilder.Simulation.Content.Data
         /// <summary>The labor reduction in permille.</summary>
         public int? Permille { get; set; }
 
-        /// <summary>The storage cap bonus, in items.</summary>
+        /// <summary>The quantity of a bonus, in the units of its effect type.</summary>
         public long? Amount { get; set; }
 
         /// <summary>The amount mode a research unlocks, <c>percent</c> or <c>exact</c> (<c>unlockAmountMode</c> only).</summary>

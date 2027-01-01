@@ -199,6 +199,7 @@ public static class ContentPage
         WalkSpeedBonusEffect walk => $"{Permille(walk.Permille)} faster walking",
         MaxLevelBonusEffect bonus => $"+{PageFormat.Number(bonus.Amount)} max level for {MarkdownPage.Code(bonus.Building.Value)}",
         BuilderSlotBonusEffect slots => $"+{PageFormat.Number(slots.Amount)} builder slot" + (slots.Amount == 1 ? string.Empty : "s"),
+        ConstructionCrewLimitBonusEffect crew => $"+{PageFormat.Number(crew.Amount)} builder limit per construction site",
         GrantCharterEffect => "grants the town charter (the era's last node)",
         OpenLandEffect open => $"opens land: area {open.Area}",
         UnlockBridgeEffect => "unlocks the bridge (a road on water)",

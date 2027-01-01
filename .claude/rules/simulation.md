@@ -19,7 +19,8 @@ and Unity 6.3 (client, Mono/IL2CPP), and it must behave identically in both.
   structs over text with ordinal comparison, such as `ItemId` (decision 022 in `12`). No `float`, `double` or `decimal`.
 - Durations use one shared helper, `IntegerMath.CeilDiv(long dividend, long divisor)` (dividend ≥ 0, divisor > 0), labor
   reductions use `IntegerMath.ApplyPermilleReduction`, and display estimates (`Display/`, never authority) round down with
-  `IntegerMath.FloorDiv`. No other division of game values; index arithmetic (a midpoint, a heap parent) is not game logic.
+  `IntegerMath.FloorDiv`. Use these helpers for game-value divisions. The crew rate validator may take an exact quotient after checking
+  its remainder. Index arithmetic is unrestricted by the game-value rules.
 - No `DateTime`, `TimeProvider`, `Random`, `Guid.NewGuid`, I/O, logging, or statics with mutable state.
 - Never iterate a `Dictionary`/`HashSet` where order affects results. Sort keys with
   `StringComparer.Ordinal`, or use arrays indexed by sorted ids.

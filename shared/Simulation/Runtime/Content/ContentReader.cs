@@ -45,6 +45,9 @@ namespace CityBuilder.Simulation.Content
         /// <summary>The JSON name of <see cref="BuilderSlotBonusEffect"/>.</summary>
         private const string _effectBuilderSlotBonus = "builderSlotBonus";
 
+        /// <summary>The JSON name of <see cref="ConstructionCrewLimitBonusEffect"/>.</summary>
+        private const string _effectConstructionCrewLimitBonus = "constructionCrewLimitBonus";
+
         /// <summary>The JSON name of <see cref="GrantCharterEffect"/>.</summary>
         private const string _effectGrantCharter = "grantCharter";
 
@@ -109,13 +112,37 @@ namespace CityBuilder.Simulation.Content
             List<ChapterDefinition> chapters = _chronicle.ReadChapters(data.Chapters);
             OrdersDefinition? orders = _orders.Read(data.Orders);
             TownNameDefinition? townName = data.TownName is null ? null : ReadTownName(data.TownName, "townName");
+            FoundingDefinition? founding = data.Founding is null ? null : ReadFounding(data.Founding);
             if (_errors.Count > 0 || rules is null || startingCity is null)
             {
                 return null;
             }
 
             return new ContentDraft(
-                version, rules, startingCity, eras, items, buildings, research, roadLevels, amountPresets, map, bridge, decorations, chapters, orders, townName);
+                version, rules, startingCity, eras, items, buildings, research, roadLevels, amountPresets, map, bridge, decorations, chapters, orders, townName, founding);
+        }
+
+        /// <summary>Reads the founding building references, starting residents and limits by hall level.</summary>
+        private FoundingDefinition? ReadFounding(FoundingData data)
+        {
+            int founders = _fields.RequireInt(data.Founders, "founding.founders");
+            BuildingTypeId? hall = _fields.RequireId(data.Hall, "founding.hall", value => new BuildingTypeId(value));
+            BuildingTypeId? cottage = _fields.RequireId(data.Cottage, "founding.cottage", value => new BuildingTypeId(value));
+            var cottageLimits = new List<int>();
+            if (data.CottageLimits is null)
+            {
+                _fields.Missing("founding.cottageLimits");
+            }
+            else
+            {
+                for (int index = 0; index < data.CottageLimits.Count; index++)
+                {
+                    string path = "founding.cottageLimits[" + index.ToString(CultureInfo.InvariantCulture) + "]";
+                    cottageLimits.Add(_fields.RequireInt(data.CottageLimits[index], path));
+                }
+            }
+
+            return hall.HasValue && cottage.HasValue ? new FoundingDefinition(founders, hall.Value, cottage.Value, cottageLimits) : null;
         }
 
         /// <summary>Reads the town-name rules (M1-06): both lengths, the deny list and the default name are required; a missing or empty word is reported.</summary>
@@ -281,6 +308,9 @@ namespace CityBuilder.Simulation.Content
                 case _effectBuilderSlotBonus:
                     AllowOnlyEffectFields(data, path, building: false, item: false, permille: false, amount: true, mode: false);
                     return new BuilderSlotBonusEffect(_fields.RequireLong(data.Amount, path + ".amount"));
+                case _effectConstructionCrewLimitBonus:
+                    AllowOnlyEffectFields(data, path, building: false, item: false, permille: false, amount: true, mode: false);
+                    return new ConstructionCrewLimitBonusEffect(_fields.RequireLong(data.Amount, path + ".amount"));
                 case _effectGrantCharter:
                     AllowOnlyEffectFields(data, path, building: false, item: false, permille: false, amount: false, mode: false);
                     return new GrantCharterEffect();
@@ -296,7 +326,7 @@ namespace CityBuilder.Simulation.Content
                         path + ".type",
                         $"'{data.Type}' is not an effect type: use '{_effectUnlockBuilding}', '{_effectLaborReduction}', '{_effectStorageCapBonus}', "
                         + $"'{_effectUnlockAmountMode}', '{_effectWalkSpeedBonus}', '{_effectMaxLevelBonus}', '{_effectBuilderSlotBonus}', "
-                        + $"'{_effectGrantCharter}', '{_effectOpenLand}' or '{_effectUnlockBridge}'.");
+                        + $"'{_effectConstructionCrewLimitBonus}', '{_effectGrantCharter}', '{_effectOpenLand}' or '{_effectUnlockBridge}'.");
                     return null;
             }
         }
@@ -365,7 +395,7 @@ namespace CityBuilder.Simulation.Content
             BuildingSite site = _map.ReadSite(data.Site, path + ".site");
             return new BuildingDefinition(
                 id.Value, name, kind, era, cost, buildSeconds, availableAtStart, maxPerCity, unlockedBy, sortedLevels, baseMaxLevel, site,
-                data.Demolishable ?? true);
+                data.Demolishable ?? true, data.ShortageSpeedPermille ?? IntegerMath.PermilleScale);
         }
 
         /// <summary>Reads <c>kind</c>: <c>house</c> or <c>producer</c>. A missing or unknown value is reported, and the stand-in is <see cref="BuildingKind.House"/>.</summary>

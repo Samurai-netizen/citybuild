@@ -13,6 +13,7 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ### Added
 
+- The simulation validates opt-in Era I founding, housing, construction crew and shortage definitions (CR-0042-T4).
 - BalanceSim can reserve a scribe during delivery waits and vary decision cadence for Era I control runs (CR-0042-T3).
 - BalanceSim tracks exact research time before the Charter, including delivery and staffing waits (CR-0042-T2).
 - BalanceSim offers calm, standard and engaged first-week schedules with visit frequency and duration that change by day (CR-0042-T1).

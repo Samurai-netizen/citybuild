@@ -58,6 +58,7 @@ Move, demolish, decorations, the town name and cancelling research are minor mec
 | `MaxLevelBonus(type, +n)` | Timber Framing → Cottage max level 3 | M1 (built in M1-02; JSON `maxLevelBonus`, a type's `baseMaxLevel`) |
 | `OpenLand(area)` | Legacy area-based maps open a whole area. Era I uses `UnlockBuilding(survey_station)` for worker-led discovery. | M1 (M1-03, CR-0035) |
 | `BuilderSlots(+n)` | Guild of Masons → +1 builder | M1 (built in M1-02; JSON `builderSlotBonus`) |
+| `ConstructionCrewLimitBonus(+n)` | Guild of Masons → one more builder per construction site when the catalog enables crews | M1 (defined in CR-0042-T4; applied in T7) |
 | `ResearchSlots(+n)` | a later era only (Slots rule above) | later |
 | `UnlockRoadKind(kind)` | Bridge Building → bridges over water | M1 (M1-03) |
 | `GrantCharter` | Town Charter → Era I is complete | M1 (built in M1-02; JSON `grantCharter`, the snapshot's `chartered`) |
