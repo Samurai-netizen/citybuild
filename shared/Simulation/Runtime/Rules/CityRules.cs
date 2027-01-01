@@ -173,6 +173,42 @@ namespace CityBuilder.Simulation.Rules
             return MutationResult.Applied(Costs.AsSpent(content, coins), refunded);
         }
 
+        /// <summary>Supplies a waiting upgrade with eligible goods from the building's own store.</summary>
+        public static MutationResult SupplyUpgradeFromLocalStock(CityState city, GameContent content, int buildingId)
+        {
+            RequireArguments(city, content);
+            if (!city.TryGetBuilding(buildingId, out Building? building))
+            {
+                return MutationResult.Rejected(MutationErrorCode.BuildingNotFound);
+            }
+
+            if (!CityQueries.CanSupplyUpgradeFromLocalStock(building))
+            {
+                return MutationResult.Ok;
+            }
+
+            var spent = new List<ItemQuantity>();
+            foreach (KeyValuePair<ItemId, long> need in building.Needs)
+            {
+                long quantity = Math.Min(need.Value, building.GetStock(need.Key));
+                if (quantity > 0)
+                {
+                    spent.Add(new ItemQuantity(need.Key, quantity));
+                }
+            }
+
+            foreach (ItemQuantity contribution in spent)
+            {
+                building.TakeFromStore(contribution.Item, contribution.Quantity);
+                building.FillNeed(contribution.Item, contribution.Quantity);
+            }
+
+            IReadOnlyList<ItemQuantity>? refunded = building.HasUpgradeWaiting
+                ? null
+                : ProjectRules.StartUpgrade(city, content, building, city.Clock);
+            return MutationResult.Applied(spent.AsReadOnly(), refunded);
+        }
+
         /// <summary>
         /// Sets a building's absolute worker count. On a running cycle or research, the progress so far is kept: the labor
         /// done with the old count is taken off, a new labor segment starts at the clock, and the cycle ends after

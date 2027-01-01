@@ -55,7 +55,7 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
 
             foreach (string name in new[]
             {
-                BuildingInspector.MinusName, BuildingInspector.PlusName, BuildingInspector.UpgradeName, BuildingInspector.SendTripName,
+                BuildingInspector.MinusName, BuildingInspector.PlusName, BuildingInspector.UpgradeName, BuildingInspector.LocalUpgradeStockName, BuildingInspector.SendTripName,
                 BuildingInspector.CloseName,
             })
             {

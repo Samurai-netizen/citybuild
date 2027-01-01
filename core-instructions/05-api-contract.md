@@ -161,6 +161,7 @@ reward (M1-04).
   city could use them. Then, in the order of `04` §8: `UNKNOWN_BUILDING_TYPE`, `BUILDING_LOCKED`, `LAND_CLOSED` (M1-03, `04` §17), `TILE_OCCUPIED`, `NO_FREE_BUILDER`, `INSUFFICIENT_RESOURCE`. It pays the type's cost (`COST_PLACE` ledger rows) and
   the building appears with the next id, level 1, `Constructing` until the clock plus the type's build seconds. With every builder busy
   and room in the builder queue (CR-0013) it still pays and the building is `Queued` instead; `NO_FREE_BUILDER` then means the queue is full too.
+- `supply-upgrade-from-local-stock` (`{ requestId, buildingId }`): after settlement, consumes up to each remaining upgrade requirement from the acting city’s selected building and records `COST_UPGRADE` ledger rows. Completing the requirements starts the normal upgrade and records any `REFUND_UPGRADE` rows. A stale action for an existing building returns the current snapshot without spending. A missing building returns `BUILDING_NOT_FOUND`.
 - `upgrade-building` (`{ requestId, buildingId }`) checks in the order of `04` §8: `BUILDING_NOT_FOUND` (the id is looked up in **your**
   city only; ids count from 1 in each city, so one only another city has is not found; below 1 is `INVALID_ARGUMENT`), `BUILDING_BUSY`
   (constructing, queued, upgrading, or an upgrade already waiting or queued), `MAX_LEVEL`, `NO_FREE_BUILDER` (every builder busy and the

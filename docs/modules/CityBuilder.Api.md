@@ -271,3 +271,5 @@ Last updated: CR-0038-T1
 ## Tile discovery (CR-0035)
 
 The survey command replaces an ordered selection. Content exposes survey limits and snapshots include authoritative discoveries and progress.
+
+`POST /api/v1/commands/supply-upgrade-from-local-stock` uses the upgrade request body and returns the standard city snapshot.

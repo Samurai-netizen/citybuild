@@ -55,7 +55,7 @@ and outputs land when it ends.
 - An upgrade raises a building's worker limit, which means more output per tile. Some upgrades in later eras also improve the recipe.
 - Upgrading takes time and a builder slot, and stops production for that time. Research can raise the max level.
 - An upgrade's coins are paid at once and its goods are delivered to the building. The building keeps producing until the last good
-  arrives; then the upgrade runs.
+  arrives; then the upgrade runs. While waiting, the player can apply matching goods from the building’s own store with **Use local stock**.
 
 ## Logistics · Era I
 - Goods move only when someone carries them. **Walkers** (couriers and workers on a trip) step from tile centre to tile centre in four

@@ -403,3 +403,5 @@ Last updated: CR-0038-T1
 ## Tile discovery (CR-0035)
 
 SurveyRules checks the ordered frontier and the survey timer settles worker-seconds before reopening map paths.
+
+`CityRules.SupplyUpgradeFromLocalStock` applies eligible store stock to a waiting upgrade and uses the normal upgrade transition when the final need is filled.

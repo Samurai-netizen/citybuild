@@ -54,4 +54,5 @@ as a CR. That's how the owner keeps control over what gets built (`core-instruct
 | [CR-0036](CR-0036-telegram-offline-time-skip.md) | Offline time skip through Telegram | Feature | In progress |
 | [CR-0037](CR-0037-relay-monitoring.md) | Relay server monitoring console | Feature | In progress |
 | [CR-0038](CR-0038-scriptorium-staffing.md) | Scriptorium staffing and upgrades | Design change | In progress |
+| [CR-0039](CR-0039-upgrade-from-local-stock.md) | Supply a building upgrade from local stock | Feature | Approved |
 | [CR-0040](CR-0040-building-indicator-styles.md) | Building indicator styles | Feature | Proposed |

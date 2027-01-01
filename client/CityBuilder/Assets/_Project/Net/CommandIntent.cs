@@ -122,6 +122,12 @@ namespace CityBuilder.Client.Net
             return new CommandIntent(CommandKind.UpgradeBuilding, null, 0, 0, buildingId, 0);
         }
 
+        /// <summary>Creates the intent to apply the selected building's stock to its waiting upgrade.</summary>
+        public static CommandIntent SupplyUpgradeFromLocalStock(int buildingId)
+        {
+            return new CommandIntent(CommandKind.SupplyUpgradeFromLocalStock, null, 0, 0, buildingId, 0);
+        }
+
         /// <summary>Give the building <paramref name="buildingId"/> exactly <paramref name="workers"/> workers (0 pauses it).</summary>
         public static CommandIntent AssignWorkers(int buildingId, int workers)
         {
@@ -326,6 +332,8 @@ namespace CityBuilder.Client.Net
                     return "PlaceBuilding(" + ContentId + " at " + X + "," + Y + ")";
                 case CommandKind.UpgradeBuilding:
                     return "UpgradeBuilding(building " + BuildingId + ")";
+                case CommandKind.SupplyUpgradeFromLocalStock:
+                    return "SupplyUpgradeFromLocalStock(building " + BuildingId + ")";
                 case CommandKind.SetSurvey:
                     return "SetSurvey(building " + BuildingId + ", tiles " + Tiles.Count + ")";
                 case CommandKind.AssignWorkers:
@@ -382,6 +390,8 @@ namespace CityBuilder.Client.Net
                     return api.PlaceBuildingAsync(new PlaceBuildingRequestDto(requestId, ContentId!, X, Y), cancellationToken);
                 case CommandKind.UpgradeBuilding:
                     return api.UpgradeBuildingAsync(new UpgradeBuildingRequestDto(requestId, BuildingId), cancellationToken);
+                case CommandKind.SupplyUpgradeFromLocalStock:
+                    return api.SupplyUpgradeFromLocalStockAsync(new UpgradeBuildingRequestDto(requestId, BuildingId), cancellationToken);
                 case CommandKind.SetSurvey:
                     return api.SetSurveyAsync(new SetSurveyRequestDto(requestId, BuildingId, Tiles), cancellationToken);
                 case CommandKind.AssignWorkers:

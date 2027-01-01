@@ -158,6 +158,12 @@ namespace CityBuilder.Client.Net
             return SendAsync<CitySnapshotDto>("POST", "/commands/upgrade-building", request, true, cancellationToken);
         }
 
+        /// <summary>Sends the local stock contribution command for the selected building.</summary>
+        public Task<ApiResult<CitySnapshotDto>> SupplyUpgradeFromLocalStockAsync(UpgradeBuildingRequestDto request, CancellationToken cancellationToken)
+        {
+            return SendAsync<CitySnapshotDto>("POST", "/commands/supply-upgrade-from-local-stock", request, true, cancellationToken);
+        }
+
         /// <summary><c>POST /commands/assign-workers</c>.</summary>
         public Task<ApiResult<CitySnapshotDto>> AssignWorkersAsync(AssignWorkersRequestDto request, CancellationToken cancellationToken)
         {

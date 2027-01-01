@@ -98,6 +98,7 @@
   "error.client_invalid_response": "The server's answer was not understood. Try again later",
   "error.command_failed": "That did not work. Try again",
   "success.place_building": "Construction started",
+  "inspector.use_local_stock": "Use local stock",
   "success.upgrade_building": "Upgrade started",
   "success.assign_workers": "Workers updated",
   "success.start_research": "Research started",

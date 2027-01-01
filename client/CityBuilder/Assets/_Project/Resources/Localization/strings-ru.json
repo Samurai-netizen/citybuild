@@ -98,6 +98,7 @@
   "error.client_invalid_response": "Ответ сервера не распознан. Попробуйте позже",
   "error.command_failed": "Не удалось выполнить. Попробуйте снова",
   "success.place_building": "Стройка началась",
+  "inspector.use_local_stock": "Использовать запасы",
   "success.upgrade_building": "Улучшение началось",
   "success.assign_workers": "Работники назначены",
   "success.start_research": "Исследование началось",

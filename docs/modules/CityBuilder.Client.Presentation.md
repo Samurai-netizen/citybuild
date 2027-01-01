@@ -261,3 +261,5 @@ Last updated: CR-0033-T2, CR-0038-T1
 ## Tile discovery (CR-0035)
 
 The office inspector pins the selected building during tile picking, validates the draft, and shows the active tile and staffing.
+
+The building inspector shows **Use local stock** while its waiting upgrade can use matching goods from the building’s store.

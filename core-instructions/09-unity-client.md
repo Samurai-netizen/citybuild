@@ -154,6 +154,7 @@ open game is present) and sends intent; the server decides.
   building's **store** (each good as amount / limit) next to its stall reason, and what a construction site, a waiting upgrade or the science
   building with a waiting research still needs. The research screen shows a research waiting for goods at the science building, and its start
   button is off with its reason (`Requires: Scriptorium`) until a science building stands.
+- **Local upgrade stock (CR-0039):** the inspector shows **Use local stock** beside the remaining requirements when the building has at least one of the goods its upgrade is waiting for. The server response refreshes the store and either the remaining requirements or the upgrade timer.
 - **Trip flow (T2 part A, built):** from the inspector (`Send trip`), pick the target on the map (a building or a project), the good and All,
   Half or Quarter (a percentage once researched); the path is drawn by the shared engine (`04` §17, `GroundTiles.ShowPath`); the button is off
   with its reason (no free resident, nothing to carry, nothing needed there). A resident shuttles the selected quantity in the shown loads.

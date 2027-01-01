@@ -167,3 +167,5 @@ Last updated: CR-0038-T1
 ## Tile discovery (CR-0035)
 
 The client sends the office id and ordered tiles through SetSurvey and restores survey limits and state from the server.
+
+`SupplyUpgradeFromLocalStock` sends the building ID and request ID through the standard command sender.

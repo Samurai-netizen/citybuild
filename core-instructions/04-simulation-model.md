@@ -343,10 +343,11 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
   that good (the inputs since M0-C-3: an upgrade that ends the cycle gives them back, and they must fit).
 - **The purse** holds the currency: in no building, uncapped. Every coin cost is paid from it at once; coins a cycle produces go into it.
   A **city total** of an item adds every store, every walker's load and, for the currency, the purse.
-- **Projects.** A coin cost is paid when ordered; the goods of a cost are never taken from a store. They are **needs** the building waits
+- **Projects.** A coin cost is paid when ordered; the goods of a cost are **needs** the building waits
   for: a **construction site** (`Constructing` without a timer), an **upgrade waiting for goods** (the building keeps working and its
   builder slot is taken), and the **research** at the science building. When a delivery makes the needs empty at `t`, the project starts
   at `t`: the construction timer runs for the build seconds, the upgrade starts (§8), the research timer runs (§5).
+- **Local upgrade stock (CR-0039).** A player can supply a waiting upgrade from the same building’s store. For every needed good, spend the smaller of the remaining need and the stock on hand. If the last need is filled, start the normal upgrade at the settled clock. This action does nothing when a building has no eligible stock or no waiting upgrade.
 - **Deliveries** (§6): a walker arriving at a building hands each carried good first to the building's project (the research for the
   science building), at most what it still needs, used up at once (`delivered` in the report); then into the store, at most its room
   (`moved`). Nothing ever enters a store above its limit (§10 invariant 6): a returned load goes back at most the room, and the rest stays
