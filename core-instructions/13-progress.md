@@ -6,7 +6,7 @@
 
 ## Resume point
 - **State:** IN PROGRESS · CR-0042-T1 · `task/CR-0042-T1-balance-week` · `docs/build-log/2027/2027-01-01-03-CR-0042-T1.md`
-- **Next step:** Part A, standard 31-visit schedule and horizon boundaries. Part B adds the other presets and CLI regression checks.
+- **Next step:** Part A green at `e69a5357`. Part B starts with calm and engaged schedule tests and a mixed-preset CLI regression.
 - **Review pending:** CR-0038-T1 Scriptorium staffing · `docs/build-log/2026/2026-12-29-08-CR-0038-T1.md`. Handset smoke pending.
 - **Handset smoke pending:** CR-0039-T1 (PR #165), local stock for waiting upgrades · `docs/build-log/2026/2026-12-29-09-CR-0039-T1.md`.
 - **Live Telegram smoke pending:** CR-0036-T1 (PR #159), offline time skip · `docs/build-log/2026/2026-12-29-07-CR-0036-T1.md`.
