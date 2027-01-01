@@ -66,6 +66,8 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ### Fixed
 
+- Rotate the sun and moon each frame and trial a 4096 mobile shadow map (CR-0033-T2).
+
 - Fixed town menus and return flow after the second Android smoke test. Improved vibration compatibility, aligned bridges across the river and made road removal reveal the original fertile soil (CR-0034-T1).
 - Building shadows have more defined edges and a narrow soft transition on mobile and desktop (CR-0033-T1).
 - First Android smoke test (CR-0031-T1). Chronicle refreshes at goal completion, construction can be demolished, manual delivery uses residents and shows outstanding goods, paused Trading Posts can trade, merchant slots refill in 20 minutes, and town rendering, placement, localization and menu sizing are updated. The day/night cycle lasts 40 minutes.
