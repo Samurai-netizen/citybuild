@@ -58,4 +58,4 @@ as a CR. That's how the owner keeps control over what gets built (`core-instruct
 | [CR-0040](CR-0040-building-indicator-styles.md) | Building indicator styles | Feature | Proposed |
 | [CR-0041](CR-0041-tutorial-character-guides.md) | Tutorial character guides | Feature | In progress |
 | [CR-0042](CR-0042-era1-progression.md) | Era I progression from camp to free town · [AI plan](CR-0042/ai-plan.md) | Design change | Approved |
-| [CR-0043](CR-0043-town-ui.md) | A new UI set for every game screen | Design change | Approved |
+| [CR-0043](CR-0043-town-ui.md) | A new UI set for every game screen | Design change | In progress |

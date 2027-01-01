@@ -1,6 +1,6 @@
 # CR-0043 — A new UI set for every game screen
 
-- **Status:** Approved
+- **Status:** In progress
 - **Type:** Design change
 - **Requested by:** owner · **Date:** 2027-01-02
 - **Milestone / era:** M1 / Era I
@@ -50,12 +50,20 @@ follow the asset request process in `27` for any missing artwork.
 
 ## Acceptance criteria
 
-- [ ] Account for every runtime layout, template, dynamic control and map overlay in a migration checklist. Verify each against the new set. No legacy screen or parallel theme remains active.
+- [x] Account for every runtime layout, template, dynamic control and map overlay in a migration checklist. Verify each against the new set. No legacy screen or parallel theme remains active.
 - [ ] The gallery demonstrates every component and applicable normal, focused, pressed, selected, disabled, pending and error state. Pressing a control leaves its target and neighbours stationary.
 - [ ] Verify English and Russian in both orientations at 400 × 866 and 400 × 889 panel units and their transposes, including cutouts, long names and large totals. All eight goods remain visible in one row. No clipped commands or overlapping controls.
 - [ ] Preserve 32, 40 and 48 dp compact, standard and main targets with at least 8 dp separation. Verify map input outside panels, scroll gestures, close, cancel and back navigation.
 - [ ] Verify one tap sends at most one command, browsing sends none, pending actions cannot repeat and failures leave recovery available. Check offline, empty, locked, unaffordable and full-storage cases.
 - [ ] Focused kit and affected screen tests pass. Review the rendered gallery and each screen family in Unity and check readability and touch feedback on a phone.
+
+### Verification notes
+
+The [migration checklist](../how-to/ui-kit.md#town-controls-cr-0043) covers the layouts, shared templates and runtime overlays.
+The gallery, English and Russian Build and Research views were rendered in both orientations. Additional landscape
+checks covered Orders, placement, Inspector, routes, Chronicle, settings, loading and the return report.
+The automated tests cover the existing command and navigation flows. Full device checks and the complete matrix
+of cutouts, states and translations remain open.
 
 ## Out of scope
 
@@ -81,11 +89,11 @@ and unrelated websites or tools. Preserve the visual identity established by CR-
 - A palette swap would leave passive labels and actions with similar silhouettes. Validate the depth cues in the gallery before migrating all views.
 - Rebuilt rows can miss shared styling. Check a fresh view and the same view after a snapshot refresh.
 
-## Tasks (filled in after approval)
+## Tasks
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0043-T1 | Redesign the town UI across all screens and the gallery | O | In progress |
+| CR-0043-T1 | Redesign the town UI across all screens and the gallery | O | In review |
 
 ## Owner approval
 
