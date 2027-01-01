@@ -58,6 +58,18 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             }
         }
 
+        /// <summary>Show the result and requirements before the player reaches a record's main command.</summary>
+        [TestCase("BuildCard", "card-recipe", "card-place")]
+        [TestCase("ResearchNode", "research-node-cost", "research-node-finance")]
+        [TestCase("OrderCard", "orders-card-goods", "orders-card-fulfil")]
+        public void Records_PresentRequirementsBeforeTheCommand(string layout, string detail, string command)
+        {
+            string tree = Read(layout + ".uxml");
+            int position = tree.IndexOf("name=\"" + detail + "\"", System.StringComparison.Ordinal);
+            Assert.That(position, Is.GreaterThanOrEqualTo(0));
+            Assert.That(tree.IndexOf("name=\"" + command + "\"", System.StringComparison.Ordinal), Is.GreaterThan(position));
+        }
+
         /// <summary>The text of a file of the UI folder.</summary>
         private static string Read(string name) => File.ReadAllText(Path.Combine(UiFolder, name));
 
