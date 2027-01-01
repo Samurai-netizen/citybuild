@@ -63,10 +63,10 @@ namespace CityBuilder.Simulation.Settlement
             switch (building.Phase)
             {
                 case BuildingPhase.Constructing:
-                    // Founding catalogs reserve the free workforce for the player's next assignments (04 section 3).
+                    // Crew and founding catalogs reserve the free workforce for the player's next assignments (04 section 3).
                     BuildingDefinition definition = CityQueries.DefinitionOf(content, building.TypeId);
                     BuildingLevelDefinition level = definition.GetLevel(building.Level);
-                    int workers = content.Founding is null ? (int)Math.Min(CityQueries.FreeWorkers(city, content), level.MaxWorkers) : 0;
+                    int workers = content.Founding is null && building.ConstructionWorkRemaining == 0 ? (int)Math.Min(CityQueries.FreeWorkers(city, content), level.MaxWorkers) : 0;
                     building.CompleteConstruction(workers);
                     if (workers > 0 && definition.Kind == BuildingKind.CourierStation)
                     {

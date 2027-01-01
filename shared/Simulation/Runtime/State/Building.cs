@@ -60,6 +60,9 @@ namespace CityBuilder.Simulation.State
         /// producing, without needs); otherwise 0. That orders are unique and below the city's next order is the city's check.
         /// </param>
         /// <param name="stockpile">Whether a Trading Post waits for full input stock between ordinary sales.</param>
+        /// <param name="constructionWorkers">The residents assigned to a crew project, including while it waits for goods.</param>
+        /// <param name="constructionWorkRemaining">The exact work units remaining when the current crew segment began, or 0 without a crew project.</param>
+        /// <param name="constructionSegmentStartedAt">The clock at the start of the active crew segment, or 0 without one.</param>
         /// <exception cref="ArgumentException">The values don't form a valid building; the message says which rule they break.</exception>
         public Building(
             int id,
@@ -79,7 +82,10 @@ namespace CityBuilder.Simulation.State
             IEnumerable<KeyValuePair<ItemId, long>>? needs = null,
             bool paused = false,
             int queuedOrder = 0,
-            bool stockpile = false)
+            bool stockpile = false,
+            int constructionWorkers = 0,
+            long constructionWorkRemaining = 0,
+            long constructionSegmentStartedAt = 0)
         {
             Id = id;
             TypeId = typeId;
@@ -87,6 +93,9 @@ namespace CityBuilder.Simulation.State
             Y = y;
             Level = level;
             AssignedWorkers = assignedWorkers;
+            ConstructionWorkers = constructionWorkers;
+            ConstructionWorkRemaining = constructionWorkRemaining;
+            ConstructionSegmentStartedAt = constructionSegmentStartedAt;
             Phase = phase;
             PhaseStartedAt = phaseStartedAt;
             PhaseEndsAt = phaseEndsAt;
@@ -140,6 +149,9 @@ namespace CityBuilder.Simulation.State
 
         /// <summary>Exact work units remaining when the current crew segment began.</summary>
         public long ConstructionWorkRemaining { get; private set; }
+
+        /// <summary>The clock when the current construction segment began, or zero when no crew is working.</summary>
+        public long ConstructionSegmentStartedAt { get; private set; }
 
         /// <summary>What the building is doing.</summary>
         public BuildingPhase Phase { get; private set; }
@@ -234,6 +246,36 @@ namespace CityBuilder.Simulation.State
             }
 
             return building;
+        }
+
+        /// <summary>Orders a crew construction with its full work budget and material needs, without starting a timer.</summary>
+        internal static Building OrderCrewConstruction(int id, BuildingTypeId typeId, int x, int y, long time, long work,
+            IReadOnlyList<ItemQuantity> needs) =>
+            new Building(id, typeId, x, y, 1, 0, BuildingPhase.Constructing, time, null, 0, 0, 0, 0,
+                needs: ToPairs(needs), constructionWorkRemaining: work);
+
+        /// <summary>Credits the active crew segment before assigning its replacement at the settled clock.</summary>
+        internal void AssignConstructionWorkers(ConstructionCrewDefinition rules, int workers, long time)
+        {
+            if (PhaseEndsAt.HasValue)
+            {
+                // A settled project with an end is still before its last second, so the exact product fits in its remaining work.
+                long rate = rules.WorkUnitsPerSecond(ConstructionWorkers, underShortage: false);
+                ConstructionWorkRemaining = checked(ConstructionWorkRemaining - (time - ConstructionSegmentStartedAt) * rate);
+            }
+
+            ConstructionWorkers = workers;
+            ScheduleConstruction(rules, time);
+        }
+
+        /// <summary>Projects the crew's finish after the final good arrives or the crew is reassigned.</summary>
+        internal void ScheduleConstruction(ConstructionCrewDefinition rules, long time)
+        {
+            bool working = ConstructionWorkers > 0 && _needs.Count == 0;
+            ConstructionSegmentStartedAt = working ? time : 0;
+            PhaseEndsAt = working
+                ? checked(time + IntegerMath.CeilDiv(ConstructionWorkRemaining, rules.WorkUnitsPerSecond(ConstructionWorkers, underShortage: false)))
+                : (long?)null;
         }
 
         /// <summary>Places a construction in the builder queue as order <paramref name="order"/> (CR-0013): level 1, no workers, no timer.</summary>
@@ -444,6 +486,7 @@ namespace CityBuilder.Simulation.State
             ClearPhaseFields();
             Phase = BuildingPhase.Idle;
             AssignedWorkers = workers;
+            ClearConstruction();
         }
 
         /// <summary>Ends the upgrade: the building reaches its target level and is idle. The workers stay assigned.</summary>
@@ -484,6 +527,22 @@ namespace CityBuilder.Simulation.State
             SegmentStartedAt = 0;
         }
 
+        /// <summary>Releases the crew and clears its work when the project finishes.</summary>
+        private void ClearConstruction()
+        {
+            ConstructionWorkers = 0;
+            ConstructionWorkRemaining = 0;
+            ConstructionSegmentStartedAt = 0;
+        }
+
+        /// <summary>Checks that a crew construction's timer exists exactly when materials and residents are available.</summary>
+        private bool HasValidConstructionTimer()
+        {
+            return ConstructionWorkers > 0 && _needs.Count == 0
+                ? ConstructionSegmentStartedAt >= PhaseStartedAt && PhaseEndsAt > ConstructionSegmentStartedAt
+                : ConstructionSegmentStartedAt == 0 && PhaseEndsAt is null;
+        }
+
         /// <summary>
         /// Why the fields can't form a building, as the end of the restoring constructor's error message, or null when they can: each phase
         /// uses exactly its own fields, and the others are 0 or null.
@@ -493,6 +552,13 @@ namespace CityBuilder.Simulation.State
             if (Id < 1 || X < 0 || Y < 0 || Level < 1 || AssignedWorkers < 0 || PhaseStartedAt < 0 || QueuedOrder < 0)
             {
                 return "the id and level must be at least 1, and the tile, workers, start and queued order must not be negative.";
+            }
+
+            if (ConstructionWorkRemaining < 0 || ConstructionWorkers < 0 || ConstructionSegmentStartedAt < 0
+                || (ConstructionWorkRemaining == 0 && (ConstructionWorkers != 0 || ConstructionSegmentStartedAt != 0))
+                || (ConstructionWorkRemaining > 0 && Phase != BuildingPhase.Constructing))
+            {
+                return "construction crew fields must describe a construction project.";
             }
 
             if (QueuedOrder > 0 && Phase != BuildingPhase.Queued && !(HasUpgradeQueued && _needs.Count == 0))
@@ -508,9 +574,9 @@ namespace CityBuilder.Simulation.State
             switch (Phase)
             {
                 case BuildingPhase.Constructing:
-                    bool timerOrSite = _needs.Count == 0
-                        ? PhaseEndsAt >= PhaseStartedAt
-                        : PhaseStartedAt == 0 && PhaseEndsAt == null;
+                    bool timerOrSite = ConstructionWorkRemaining > 0
+                        ? HasValidConstructionTimer()
+                        : (_needs.Count == 0 ? PhaseEndsAt >= PhaseStartedAt : PhaseStartedAt == 0 && PhaseEndsAt == null);
                     return timerOrSite && AssignedWorkers == 0 && TargetLevel == 0 && HasNoCycle() && !Paused
                         ? null
                         : "a constructing building has no workers, no target level or cycle, is not paused, and either an end not before its "

@@ -58,6 +58,9 @@ full or its inputs run out (§6), and goods move only with walkers (§18, §19).
   of the order of the entries. A resident on a manual trip remains occupied. Courier load returns share each origin store's room
   across every removed slot in the transfer. With `founding`, a Survey Office accepts zero workers or at least its configured minimum.
   A refusal changes no assignments, work or stock. A successful transfer keeps the earned work of producers, scribes and surveyors.
+- With `constructionCrews`, construction assignments count in the same pool as building jobs and manual trips. The engine can
+  transfer both kinds of assignment in one mutation. Each target may appear once per kind.
+  The per-site cap is the catalog base plus completed `ConstructionCrewLimitBonus` effects.
 - **Staffing after construction:** with `founding`, a completed building starts with zero workers. In legacy catalogs
   a newly completed building with worker slots takes `min(free, MaxWorkers)`. Assigning 0 workers freezes a cycle; **pausing** (`SetPaused`, §8, CR-0008 D23) lets a
   producer finish its cycle and start no new one, with its workers still assigned.
@@ -66,7 +69,7 @@ full or its inputs run out (§6), and goods move only with walkers (§18, §19).
 ## 4. Building phases
 | Phase | Meaning | Timer fields |
 |---|---|---|
-| `Constructing` | Placed, not usable yet; uses a builder slot. A **construction site** while goods are missing (§16): no timer | `PhaseStartedAt`, `PhaseEndsAt` (both 0/null while waiting) |
+| `Constructing` | Placed and unusable. Legacy catalogs use a builder slot. Crew-based construction waits for both goods and residents (§16) | `PhaseStartedAt`, `PhaseEndsAt` (end null while waiting), and crew state when enabled |
 | `Upgrading` | No production; uses a builder slot; level rises at end | `PhaseStartedAt`, `PhaseEndsAt`, `TargetLevel` |
 | `Idle` | Ready, not producing | — |
 | `Producing` | Inputs consumed, outputs reserved | `CycleLabor`, `LaborRemaining`, `SegmentStartedAt`, `PhaseEndsAt` (null if frozen) |
@@ -75,6 +78,12 @@ full or its inputs run out (§6), and goods move only with walkers (§18, §19).
 Fields a phase doesn't use are 0 (`PhaseEndsAt` null), and `Producing` keeps the cycle's start in `PhaseStartedAt`, so equal situations are
 equal field by field. An `Idle` or `Producing` building may also have an **upgrade waiting for goods** (§16): it keeps working. It may
 instead have a **queued upgrade** (CR-0013): `QueuedOrder` ≥ 1, no needs yet; it keeps working too.
+For crew construction, `PhaseStartedAt` records when the new site was ordered. The crew segment starts only when goods and workers
+are available. A crew member assigned while goods are missing already counts as occupied. Each second accrues the configured exact
+work rate for that crew size. Reassignment credits the elapsed segment at the old rate, then uses
+`now + ceil(remainingWork / newRate)` with a positive crew and all goods. With zero workers the end is null and work is preserved.
+Completion or demolition releases the crew. Crew constructions take no builder slot or place in the legacy queue.
+
 **Paused** is a flag beside the phase (CR-0008 D23), only on a producer or a courier station: a paused producer starts no cycle (§6), a
 paused station's couriers go home and stay there (§19). It changes nothing else: the store stays open to walkers (D25), timers run, and
 it stays through an upgrade.

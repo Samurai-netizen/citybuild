@@ -40,6 +40,7 @@ The focused tests below also cover rules that apply only to particular content.
 | 23 | No orphaned references or decoration overlap | `Observe_EveryStep_OrphansNothing`, `TownManagementPropertyTests` | `MoveBuildingTests`, `DemolishBuildingTests`, `DecorationTests`, `EraOneRaceTests` |
 | 24 | Founding hall first and unique, cottage sites within the hall limit | Focused tests across all five hall levels | `Rules/FoundingCampTests` |
 | 25 | Atomic workforce transfers | Covered by focused rules | `Rules/WorkforceTransferTests` (rollback, full employment, trips, shared courier return room and retained labor) |
+| 26 | Per-site construction crews conserve workers and work | Covered by focused split advance cases | `Rules/ConstructionCrewTests` (limits, research, delivery, pause and resume, completion and demolition) |
 
 ## Error codes (`05` → Errors)
 Every code is held to the table and its shape by `Contracts/ErrorCatalogueTests`, every engine code to its API code and status by

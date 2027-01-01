@@ -9,7 +9,8 @@ namespace CityBuilder.Simulation.Rules
     internal static class WorkforceRules
     {
         /// <summary>Prepares each building once, then applies the assignments only if the total and all load returns fit.</summary>
-        internal static MutationResult Transfer(CityState city, GameContent content, IReadOnlyList<(int BuildingId, int Workers)> assignments)
+        internal static MutationResult Transfer(CityState city, GameContent content, IReadOnlyList<(int BuildingId, int Workers)> assignments,
+            IReadOnlyList<(int BuildingId, int Workers)> crews)
         {
             var prepared = new (Building Building, BuildingKind Kind, BuildingLevelDefinition Level, int Workers)[assignments.Count];
             HashSet<int>? seen = prepared.Length > 1 ? new HashSet<int>() : null;
@@ -39,6 +40,42 @@ namespace CityBuilder.Simulation.Rules
                 prepared[index] = (building, definition.Kind, level, workers);
             }
 
+            ConstructionCrewDefinition? crewRules = content.ConstructionCrews;
+            if (crews.Count > 0 && crewRules is null)
+            {
+                return MutationResult.Rejected(MutationErrorCode.InvalidArgument);
+            }
+
+            var projects = crews.Count == 0 ? System.Array.Empty<Building>() : new Building[crews.Count];
+            int limit = projects.Length == 0 ? 0 : CityQueries.ConstructionCrewLimit(city, content);
+            seen = projects.Length > 1 ? new HashSet<int>() : null;
+            for (int index = 0; index < projects.Length; index++)
+            {
+                (int buildingId, int workers) = crews[index];
+                if (seen?.Add(buildingId) == false)
+                {
+                    return MutationResult.Rejected(MutationErrorCode.InvalidArgument);
+                }
+
+                if (!city.TryGetBuilding(buildingId, out Building? project))
+                {
+                    return MutationResult.Rejected(MutationErrorCode.BuildingNotFound);
+                }
+
+                if (project.ConstructionWorkRemaining == 0)
+                {
+                    return MutationResult.Rejected(MutationErrorCode.BuildingBusy);
+                }
+
+                if (workers < 0 || workers > limit)
+                {
+                    return MutationResult.Rejected(MutationErrorCode.WorkerLimit);
+                }
+
+                increase = checked(increase + ((long)workers - project.ConstructionWorkers));
+                projects[index] = project;
+            }
+
             if (increase > CityQueries.FreeWorkers(city, content))
             {
                 return MutationResult.Rejected(MutationErrorCode.InsufficientWorkers);
@@ -56,6 +93,11 @@ namespace CityBuilder.Simulation.Rules
             foreach (var (building, kind, level, workers) in prepared)
             {
                 Apply(city, content, building, kind, level, workers);
+            }
+
+            for (int index = 0; index < projects.Length; index++)
+            {
+                projects[index].AssignConstructionWorkers(crewRules!, crews[index].Workers, city.Clock);
             }
 
             return MutationResult.Ok;

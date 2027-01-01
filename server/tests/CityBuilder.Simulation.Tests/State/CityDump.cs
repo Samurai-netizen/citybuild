@@ -30,6 +30,12 @@ internal static class CityDump
                 text.Append(CultureInfo.InvariantCulture, $" queued={building.QueuedOrder}");
             }
 
+            if (building.ConstructionWorkRemaining > 0)
+            {
+                text.Append(CultureInfo.InvariantCulture,
+                    $" crew={building.ConstructionWorkers} work={building.ConstructionWorkRemaining}@{building.ConstructionSegmentStartedAt}");
+            }
+
             text.Append(" store:").Append(Amounts(building.Store)).Append(" needs:").Append(Amounts(building.Needs)).Append('\n');
         }
 

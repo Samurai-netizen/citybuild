@@ -19,7 +19,7 @@ namespace CityBuilder.Simulation.Settlement
         /// when it is the science building, each at most what it still needs and used up at once (<c>delivered</c>); then into its store, at
         /// most its room (<c>moved</c>). A project whose needs become empty starts at <paramref name="time"/>: the construction timer runs for the
         /// build seconds, the upgrade starts (a running cycle ends and its inputs are refunded into the store), the research timer runs. Returns
-        /// what is left, which the walker keeps or brings back.
+        /// what is left, which the walker keeps or brings back. Crew construction also needs assigned residents to start.
         /// </summary>
         public static long Deliver(
             CityState city, GameContent content, int buildingIndex, ItemId item, long quantity, long time, SettlementReportBuilder report, BuildingTimerQueue timers)
@@ -72,7 +72,14 @@ namespace CityBuilder.Simulation.Settlement
         {
             if (building.Phase == BuildingPhase.Constructing)
             {
-                building.StartConstructionTimer(time, checked(time + CityQueries.DefinitionOf(content, building.TypeId).BuildSeconds));
+                if (building.ConstructionWorkRemaining > 0)
+                {
+                    building.ScheduleConstruction(content.ConstructionCrews!, time);
+                }
+                else
+                {
+                    building.StartConstructionTimer(time, checked(time + CityQueries.DefinitionOf(content, building.TypeId).BuildSeconds));
+                }
             }
             else
             {
@@ -83,7 +90,10 @@ namespace CityBuilder.Simulation.Settlement
                 }
             }
 
-            timers.Set(buildingIndex, building.PhaseEndsAt!.Value);
+            if (building.PhaseEndsAt.HasValue)
+            {
+                timers.Set(buildingIndex, building.PhaseEndsAt.Value);
+            }
         }
     }
 }

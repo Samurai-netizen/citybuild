@@ -63,7 +63,7 @@ namespace CityBuilder.Simulation.State
             IReadOnlyList<Building> buildings = city.Buildings;
             for (int index = 0; index < buildings.Count; index++)
             {
-                assigned = checked(assigned + buildings[index].AssignedWorkers);
+                assigned = checked(assigned + buildings[index].AssignedWorkers + buildings[index].ConstructionWorkers);
             }
 
             return assigned;
@@ -216,6 +216,29 @@ namespace CityBuilder.Simulation.State
             }
 
             return checked((int)slots);
+        }
+
+        /// <summary>The per-site construction crew limit from content and completed research, or zero for a catalog with builder slots.</summary>
+        public static int ConstructionCrewLimit(CityState city, GameContent content)
+        {
+            if (content.ConstructionCrews is not ConstructionCrewDefinition crews)
+            {
+                return 0;
+            }
+
+            long limit = crews.BaseLimit;
+            foreach (ResearchId id in city.CompletedResearch)
+            {
+                foreach (ResearchEffect effect in ResearchOf(content, id).Effects)
+                {
+                    if (effect is ConstructionCrewLimitBonusEffect bonus)
+                    {
+                        limit = checked(limit + bonus.Amount);
+                    }
+                }
+            }
+
+            return checked((int)limit);
         }
 
         /// <summary>A building type's max level: its base max level plus every completed <see cref="MaxLevelBonusEffect"/> for it (<c>04</c> section 8).</summary>

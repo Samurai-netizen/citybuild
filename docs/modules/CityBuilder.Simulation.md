@@ -87,6 +87,11 @@ leave newly completed buildings unstaffed. Legacy catalogs fill new worker slots
 effective stock check for each sale cycle. Manual merchant fulfilment uses the held card and available stock. The board generator
 can favor lower-third quantities in each card shape while preserving its distinct cards and leaving caravan generation unchanged.
 
+With `GameContent.ConstructionCrews`, `CityRules.AssignConstructionWorkers` changes the crew on one project and
+`CityRules.TransferWorkers` can set project and building headcounts together. An unstaffed site can receive materials.
+`ConstructionWorkRemaining` measures exact work at `ConstructionSegmentStartedAt`. The timer rounds up only at completion.
+Construction uses individual crew caps from `CityQueries.ConstructionCrewLimit`.
+
 ## Settlement: `Simulator.Advance`
 ```mermaid
 flowchart LR
