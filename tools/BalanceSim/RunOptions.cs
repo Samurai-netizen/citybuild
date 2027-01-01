@@ -23,6 +23,9 @@ public sealed record RunOptions(
     long SampleSeconds,
     long GraceSeconds)
 {
+    /// <summary>Whether to reserve one scribe for a research order that is still waiting for goods.</summary>
+    public bool ReserveWaitingScribe { get; init; }
+
     /// <summary>The seconds between the strategy's decisions while the player is present.</summary>
     public const long PresentTickSeconds = 10;
 

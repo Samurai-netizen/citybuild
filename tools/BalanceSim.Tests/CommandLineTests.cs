@@ -54,7 +54,17 @@ public sealed class CommandLineTests
         Assert.All(settings.Runs, run => Assert.Equal(72 * 3_600, run.RunSeconds));
         Assert.Equal(["08:00,13:00,20:00 daily", "every 4h", "once a day"], settings.Runs.Select(run => run.Sessions.Text).Distinct());
         Assert.All(settings.Runs, run => Assert.Equal((30 * 60L, 5 * 60L), (run.FirstSessionSeconds, run.SessionSeconds)));
+        Assert.All(settings.Runs, run => Assert.False(run.ReserveWaitingScribe));
         Assert.Equal(Path.Combine(TestContent.Root, "server", "content", "mvp-content.json"), settings.ContentPath);
+    }
+
+    /// <summary>The staffing control applies to each requested run when explicitly enabled.</summary>
+    [Fact]
+    public void Parse_ReserveWaitingScribe_AppliesToEveryRequestedRun()
+    {
+        CommandLine.Settings settings = CommandLine.Parse(["--sessions", "once a day", "--reserve-waiting-scribe"], TestContent.Root);
+
+        Assert.All(settings.Runs, run => Assert.True(run.ReserveWaitingScribe));
     }
 
     /// <summary>A mixed run uses changing preset lengths and still applies explicit lengths to the legacy pattern.</summary>
