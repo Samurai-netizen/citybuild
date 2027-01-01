@@ -1,6 +1,6 @@
 # CR-0041 — Tutorial character guides
 
-- **Status:** Proposed
+- **Status:** In progress
 - **Type:** Feature
 - **Requested by:** owner · **Date:** 2027-01-01
 - **Milestone / era:** M1 / Era I
@@ -30,7 +30,7 @@ M1-10 shows an advisor line and a broad destination for each Chapter 1 goal. A p
 
 ### Character artwork and reusable presentation
 
-Use the owner's four preview images as visual references once supplied. The following is the proposed pose set for the asset request. Keep each person's appearance, props, framing and lighting consistent across variants. Ask for transparent game-ready art and check readability in the actual panel on a phone. Record provenance and acceptance through the asset pipeline (`27`, OD-22).
+Use the owner's real-screenshot previews as visual references. Apply the character and dialogue panel over the running game's own scene. The following is the proposed pose set for the asset request. Keep each person's appearance, props, framing and lighting consistent across variants. Ask for transparent game-ready art and check readability in the actual panel on a phone. Record provenance and acceptance through the asset pipeline (`27`, OD-22).
 
 | Character | Calm: introduction or wait | Directing: active instruction or recovery | Glad: milestone or confirmation |
 |---|---|---|---|
@@ -72,12 +72,20 @@ Add one Markdown how-to for developers and AI coders. Document how to register a
 
 ## Risks and alternatives
 
-- The four references have yet to be identified. Confirm which image depicts each advisor before putting the art request into production. Exercise the flow during development with the accepted portraits and the code placeholder.
+- The owner supplied screenshot-backed previews for Gordon, Agatha, Ambrose and Wat. Use those previews for framing, expression and the dialogue layout. Exercise the flow during development with the accepted portraits and the code placeholder.
 - Screen changes, safe-area changes and virtualized rows can invalidate a highlight. Resolve controls on their owning screens and fall back to a visible next action when necessary.
 - A tutorial that requires every tap can trap a player with a different town layout or work already completed. Drive guidance from current progress and allow the player to carry on outside the suggested action.
 
-## Tasks (filled in after approval)
+## Tasks
+
+| ID | Title | Model | Status |
+|---|---|---|---|
+| CR-0041-T1 | Shared character presentation and Chapter 1 action guidance | O | In progress |
+
+Parts: A. Character catalog, popup and pose fallback. B. Snapshot-driven action cues and live target resolution.
+C. Four advisor pose sets, authoring how-to and affected verification.
 
 ## Owner approval
 
-- Approved on: —
+- Approved 2027-01-01. “I approve CR-0041. Go ahead and generate the portraits, use a one-time exception for this task.”
+- Visual direction 2027-01-01. “Don't use those previews with generated background - delete them. Use previews where screenshot is a background.”
