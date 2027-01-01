@@ -225,63 +225,27 @@ namespace CityBuilder.Simulation.Rules
         /// <returns>
         /// Ok, or the first failed check: <see cref="MutationErrorCode.BuildingNotFound"/>, <see cref="MutationErrorCode.InvalidArgument"/> (neither
         /// a building with worker slots), <see cref="MutationErrorCode.BuildingBusy"/> (constructing or queued), <see cref="MutationErrorCode.WorkerLimit"/>
-        /// (negative or above the level's max), <see cref="MutationErrorCode.InsufficientWorkers"/> (the increase is more than the free workers).
+        /// (outside the level's limits or below an opted-in survey minimum for a nonzero crew), <see cref="MutationErrorCode.InsufficientWorkers"/>
+        /// (the increase exceeds the free workers), or <see cref="MutationErrorCode.CourierBusy"/> (the returned loads do not fit).
         /// </returns>
         /// <exception cref="ArgumentNullException"><paramref name="city"/> or <paramref name="content"/> is null.</exception>
-        public static MutationResult AssignWorkers(CityState city, GameContent content, int buildingId, int workers)
+        public static MutationResult AssignWorkers(CityState city, GameContent content, int buildingId, int workers) =>
+            TransferWorkers(city, content, new[] { (buildingId, workers) });
+
+        /// <summary>
+        /// Sets the final worker counts on distinct buildings at the settled city clock. Checks every target, the net change
+        /// against free residents, and all required courier load returns before applying any assignment (<c>04</c> sections 3 and 8).
+        /// </summary>
+        public static MutationResult TransferWorkers(CityState city, GameContent content, IReadOnlyList<(int BuildingId, int Workers)> assignments)
         {
             RequireArguments(city, content);
-            if (!city.TryGetBuilding(buildingId, out Building? building))
+            if (assignments is null)
             {
-                return MutationResult.Rejected(MutationErrorCode.BuildingNotFound);
+                throw new ArgumentNullException(nameof(assignments));
             }
 
-            BuildingDefinition definition = CityQueries.DefinitionOf(content, building.TypeId);
-            BuildingLevelDefinition level = definition.GetLevel(building.Level);
-            if (level.MaxWorkers == 0)
-            {
-                return MutationResult.Rejected(MutationErrorCode.InvalidArgument);
-            }
-
-            if (!building.IsBuilt)
-            {
-                return MutationResult.Rejected(MutationErrorCode.BuildingBusy);
-            }
-
-            if (workers < 0 || workers > level.MaxWorkers)
-            {
-                return MutationResult.Rejected(MutationErrorCode.WorkerLimit);
-            }
-
-            // Fewer workers than now always fit: the increase is then negative.
-            if ((long)workers - building.AssignedWorkers > CityQueries.FreeWorkers(city, content))
-            {
-                return MutationResult.Rejected(MutationErrorCode.InsufficientWorkers);
-            }
-
-            // A removed courier gives its load back; it must all fit, since the courier leaves (M0-C-3: never above a limit).
-            if (definition.Kind == BuildingKind.CourierStation && !CourierRules.RemovedLoadsFitBack(city, content, building, workers))
-            {
-                return MutationResult.Rejected(MutationErrorCode.CourierBusy);
-            }
-
-            int before = building.AssignedWorkers;
-            building.AssignWorkers(workers, city.Clock);
-            if (definition.Kind == BuildingKind.CourierStation)
-            {
-                CourierRules.StaffStation(city, content, level, building, before);
-            }
-            else if (definition.Kind == BuildingKind.Science)
-            {
-                city.ActiveResearch?.AssignWorkers(city.Clock, workers);
-            }
-
-            return MutationResult.Ok;
+            return WorkforceRules.Transfer(city, content, assignments);
         }
-
-        /// <summary>Sets the final worker counts on several buildings as one mutation at the settled city clock.</summary>
-        public static MutationResult TransferWorkers(CityState city, GameContent content, IReadOnlyList<(int BuildingId, int Workers)> assignments) =>
-            throw new NotImplementedException();
 
         /// <summary>
         /// Pauses or resumes a producer or a courier station (<c>04</c> sections 4, 6, 8 and 19, CR-0008 D23 and D24). Only the flag changes: a
