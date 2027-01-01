@@ -7,7 +7,7 @@
 ## Resume point
 - **State:** IN PROGRESS
 - **CR-0042-T7:** Construction crews and exact progress · `task/CR-0042-T7-construction-crews`, stacked on #177 · `docs/build-log/2027/2027-01-01-09-CR-0042-T7.md`.
-- **Parts:** A. Crew assignments and exact construction timers. B. Upgrades and material arrivals. **Next:** write the per-site limit and pause/resume tests.
+- **Part A done:** Construction crews and material arrivals. Last green `45c59458`. **Next:** write tests for crew-based upgrades and founding.
 - **Review pending:** CR-0038-T1 Scriptorium staffing · `docs/build-log/2026/2026-12-29-08-CR-0038-T1.md`. Handset smoke pending.
 - **Handset smoke pending:** CR-0039-T1 (PR #165), local stock for waiting upgrades · `docs/build-log/2026/2026-12-29-09-CR-0039-T1.md`.
 - **Live Telegram smoke pending:** CR-0036-T1 (PR #159), offline time skip · `docs/build-log/2026/2026-12-29-07-CR-0036-T1.md`.
