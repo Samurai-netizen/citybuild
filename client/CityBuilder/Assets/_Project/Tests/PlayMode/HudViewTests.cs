@@ -8,6 +8,7 @@ using CityBuilder.Client.Net;
 using CityBuilder.Client.Presentation.Build;
 using CityBuilder.Client.Presentation.Chronicle;
 using CityBuilder.Client.Presentation.Hud;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Tutorial;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Client.Presentation.Settings;
@@ -87,6 +88,194 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(model.ShowsBanner, Is.True);
             Assert.That(TutorialOverlay.ShouldShowPointer(model, mobile: false), Is.True);
             Assert.That(TutorialOverlay.ShouldShowPointer(model, mobile: true), Is.False);
+        }
+
+        /// <summary>The tutorial moves its noninteractive outline when a real HUD control moves and hides it when disabled.</summary>
+        [UnityTest]
+        public IEnumerator TutorialOutline_FollowsTheControlAndLeavesItTappable()
+        {
+            TutorialOverlay overlay = TutorialOverlay.Create(_host.transform)!;
+            var chapter = new ChronicleSnapshot(1, System.Array.Empty<GoalProgress>());
+            overlay.Show(TutorialGuideModel.Create(_content, CityFactory.CreateStarterCity(_content), chapter, tutorialSkipped: false));
+            var target = new Button { name = "tutorial-test-target" };
+            target.style.position = Position.Absolute;
+            target.style.left = 80;
+            target.style.top = 120;
+            target.style.width = 124;
+            target.style.height = 36;
+            _hud.Root!.Add(target);
+            yield return null;
+            yield return null;
+
+            VisualElement root = overlay.GetComponent<UIDocument>().rootVisualElement;
+            VisualElement outline = root.Q(TutorialOverlay.PointerWrapName);
+            overlay.Present("tutorial.action.build_open", target);
+            yield return null;
+
+            float firstX = outline.worldBound.x;
+            Assert.That(outline.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(outline.pickingMode, Is.EqualTo(PickingMode.Ignore));
+            Assert.That(target.panel.Pick(target.worldBound.center), Is.SameAs(target));
+
+            target.style.left = 128;
+            yield return null;
+            overlay.Present("tutorial.action.build_open", target);
+            yield return null;
+
+            Assert.That(outline.worldBound.x - firstX, Is.EqualTo(48f).Within(1f));
+            target.SetEnabled(false);
+            overlay.Present("tutorial.action.build_open", target);
+            yield return null;
+            Assert.That(outline.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+        }
+
+        /// <summary>The popup leaves room for the town, text, portrait and touch control at both phone widths.</summary>
+        [UnityTest]
+        public IEnumerator TutorialDialogue_FitsPhoneAndClearsPortrait()
+        {
+            Language original = Loc.CurrentLanguage;
+            try
+            {
+                foreach (Language language in new[] { Language.En, Language.Ru })
+                {
+                    Loc.SetLanguage(language);
+                    TutorialOverlay overlay = TutorialOverlay.Create(_host.transform)!;
+                    var chapter = new ChronicleSnapshot(1, System.Array.Empty<GoalProgress>());
+                    VisualElement root = overlay.GetComponent<UIDocument>().rootVisualElement.Q(TutorialOverlay.RootName);
+                    overlay.Show(TutorialGuideModel.Create(_content, CityFactory.CreateStarterCity(_content), chapter, tutorialSkipped: false));
+                    foreach (int width in new[] { 889, 866, 400 })
+                    {
+                        root.style.width = width;
+                        root.style.height = width == 400 ? 866 : 400;
+                        yield return null;
+                        foreach (bool compact in new[] { false, true })
+                        {
+                            overlay.Present("tutorial.action.staff_unavailable", compact: compact,
+                                line: Loc.Get("tutorial.dialogue.delivery_source"), speaker: AdvisorId.Courier);
+                            yield return null;
+                            yield return null;
+
+                            AssertDialogueFits(root, width);
+                        }
+                    }
+
+                    Object.DestroyImmediate(overlay.gameObject);
+                }
+            }
+            finally
+            {
+                Loc.SetLanguage(original);
+            }
+        }
+
+        /// <summary>Checks the measured portrait, text and touch target in the localized dialogue.</summary>
+        private static void AssertDialogueFits(VisualElement root, int width)
+        {
+            VisualElement banner = root.Q(TutorialOverlay.BannerName);
+            VisualElement portrait = root.Q(TutorialOverlay.PortraitName);
+            Button dismiss = root.Q<Button>(TutorialOverlay.DismissName);
+            Assert.That(dismiss.text, Is.EqualTo(Loc.Get("tutorial.dismiss")));
+            AssertInside(banner, root);
+            AssertInside(portrait, banner);
+            AssertInside(dismiss, banner);
+            Assert.That(dismiss.worldBound.height, Is.GreaterThanOrEqualTo(32f));
+            if (width > 400)
+            {
+                Assert.That(banner.worldBound.width, Is.LessThan(width * 0.62f));
+                Assert.That(banner.worldBound.height, Is.LessThan(180f));
+            }
+
+            foreach (string name in new[] { TutorialOverlay.AdvisorNameElement, TutorialOverlay.LineName, TutorialOverlay.HintName })
+            {
+                VisualElement text = root.Q(name);
+                AssertInside(text, banner);
+                Assert.That(text.worldBound.xMin, Is.GreaterThanOrEqualTo(portrait.worldBound.xMax + 6f), name);
+                Assert.That(text.worldBound.Overlaps(dismiss.worldBound), Is.False, name);
+            }
+        }
+
+        /// <summary>A low target lifts the guide below the stacked town header in portrait.</summary>
+        [UnityTest]
+        public IEnumerator TutorialDialogue_ClearsPortraitInventory()
+        {
+            TutorialOverlay overlay = TutorialOverlay.Create(_host.transform)!;
+            var chapter = new ChronicleSnapshot(1, System.Array.Empty<GoalProgress>());
+            overlay.Show(TutorialGuideModel.Create(_content, CityFactory.CreateStarterCity(_content), chapter, tutorialSkipped: false));
+            VisualElement root = overlay.GetComponent<UIDocument>().rootVisualElement.Q(TutorialOverlay.RootName);
+            root.style.width = _hud.Root!.style.width = 400;
+            root.style.height = _hud.Root.style.height = 866;
+            var target = new Button();
+            target.style.position = Position.Absolute;
+            target.style.bottom = 8;
+            target.style.left = 8;
+            target.style.width = 120;
+            target.style.height = 40;
+            _hud.Root.Add(target);
+            PanelSettings settings = overlay.GetComponent<UIDocument>().panelSettings;
+            RenderTexture previous = settings.targetTexture;
+            RenderTexture phone = RenderTexture.GetTemporary(400, 866);
+            try
+            {
+                settings.targetTexture = phone;
+                yield return null;
+                yield return null;
+                overlay.Present("tutorial.action.build_open", target);
+                yield return null;
+                yield return null;
+                Rect popup = root.Q(TutorialOverlay.BannerName).worldBound;
+                Assert.That(popup.yMax, Is.LessThan(target.worldBound.yMin));
+                Assert.That(popup.yMin, Is.GreaterThanOrEqualTo(_hud.Root.Q("hud-panel").worldBound.yMax));
+            }
+            finally
+            {
+                settings.targetTexture = previous;
+                RenderTexture.ReleaseTemporary(phone);
+            }
+        }
+
+        /// <summary>Keep the active ledger column visible when the guide moves from the list to its detail action.</summary>
+        [UnityTest]
+        public IEnumerator TutorialDialogue_LeavesTheTargetColumnFree()
+        {
+            TutorialOverlay overlay = TutorialOverlay.Create(_host.transform)!;
+            var chapter = new ChronicleSnapshot(1, System.Array.Empty<GoalProgress>());
+            overlay.Show(TutorialGuideModel.Create(_content, CityFactory.CreateStarterCity(_content), chapter, tutorialSkipped: false));
+            UIDocument document = overlay.GetComponent<UIDocument>();
+            VisualElement root = document.rootVisualElement.Q(TutorialOverlay.RootName);
+            // The batch Editor viewport can be narrower than the right column. Size the shared panel too.
+            PanelSettings settings = document.panelSettings;
+            RenderTexture previous = settings.targetTexture;
+            RenderTexture phone = RenderTexture.GetTemporary(866, 400);
+            try
+            {
+                settings.targetTexture = phone;
+                var target = new Button();
+                target.style.position = Position.Absolute;
+                target.style.top = 154;
+                target.style.width = 145;
+                target.style.height = 40;
+                _hud.Root!.Add(target);
+                foreach (int left in new[] { 20, 625 })
+                {
+                    target.style.left = left;
+                    yield return null;
+                    yield return null;
+                    AssertInside(target, target.panel.visualTree);
+                    overlay.Present("tutorial.action.build_pick", target, compact: true);
+                    yield return null;
+                    yield return null;
+                    Assert.That(root.Q(TutorialOverlay.PointerWrapName).resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+                    Assert.That(root.Q(TutorialOverlay.PointerName).resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+                    Assert.That(root.Q(TutorialOverlay.PointerFallbackName).resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+                    Rect popup = root.Q(TutorialOverlay.BannerName).worldBound;
+                    Assert.That(left == 20 ? popup.xMin > target.worldBound.xMax : popup.xMax < target.worldBound.xMin, Is.True);
+                }
+            }
+            finally
+            {
+                settings.targetTexture = previous;
+                RenderTexture.ReleaseTemporary(phone);
+            }
         }
 
         /// <summary>Only the backing reaches the edges. Tools share the research row even with asymmetric cutouts.</summary>

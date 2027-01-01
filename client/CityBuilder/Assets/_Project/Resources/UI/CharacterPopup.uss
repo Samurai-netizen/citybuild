@@ -1,0 +1,105 @@
+/* Parchment dialogue and cutout portrait over the real town, based on the owner's four references. */
+
+.character-popup {
+    width: 100%;
+    max-width: var(--guide-width);
+    min-height: var(--guide-cutout);
+    flex-shrink: 0;
+    padding-left: var(--town-inset);
+    padding-top: var(--sp-4);
+}
+
+.character-paper {
+    flex-grow: 1;
+    padding: 0 var(--sp-3) var(--sp-2) var(--guide-paper-gutter);
+    background-color: var(--c-card);
+    border-width: var(--text-space-wide);
+    border-color: var(--c-wood-light);
+    border-radius: var(--sp-3);
+}
+
+.character-name {
+    align-self: flex-start;
+    margin-top: var(--guide-name-rise);
+    margin-bottom: var(--sp-1);
+    max-width: 100%;
+    padding: var(--text-space) var(--sp-3);
+    color: var(--c-cream);
+    background-color: var(--c-go-edge);
+    border-width: var(--text-space);
+    border-color: var(--c-gold);
+    border-radius: var(--sp-2);
+    white-space: normal;
+}
+
+.character-line {
+    white-space: normal;
+    color: var(--c-ink);
+}
+
+.character-footer {
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: var(--sp-1);
+}
+
+.character-hint {
+    flex-grow: 1;
+    flex-shrink: 1;
+    color: var(--c-go-ink);
+    white-space: normal;
+}
+
+.character-dismiss {
+    min-height: var(--touch);
+    flex-shrink: 0;
+    margin-left: var(--sp-2);
+    color: var(--c-go-ink);
+}
+
+.character-cutout {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: var(--guide-cutout);
+    height: var(--guide-cutout);
+    align-items: center;
+    justify-content: center;
+}
+
+.character-portrait {
+    width: 100%;
+    height: 100%;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.character-initials {
+    padding: var(--sp-2);
+    background-color: var(--c-go-edge);
+    border-radius: var(--sp-2);
+    color: var(--c-cream);
+}
+
+.portrait .character-popup,
+.tutorial-compact .character-popup {
+    max-width: var(--guide-width-small);
+    min-height: var(--guide-cutout-small);
+    padding-left: var(--folio-side);
+}
+
+.portrait .character-paper,
+.tutorial-compact .character-paper {
+    padding-left: var(--guide-paper-gutter-small);
+}
+
+.portrait .character-name,
+.tutorial-compact .character-name {
+    font-size: var(--font-md);
+}
+
+.portrait .character-cutout,
+.tutorial-compact .character-cutout {
+    width: var(--guide-cutout-small);
+    height: var(--guide-cutout-small);
+}

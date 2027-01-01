@@ -178,6 +178,25 @@ namespace CityBuilder.Client.Presentation.Build
         /// <summary>The root of the menu's element tree; null when the layout was not loaded.</summary>
         public VisualElement? Root => _document == null ? null : _document.rootVisualElement;
 
+        /// <summary>The Place action for the requested building record, if the menu has one.</summary>
+        public Button? PlaceButton(string typeId)
+        {
+            if (_model == null || ShowsDecorations)
+            {
+                return null;
+            }
+
+            for (int index = 0; index < _cards.Count && index < _model.Cards.Count; index++)
+            {
+                if (_model.Cards[index].TypeId.Value == typeId)
+                {
+                    return _cards[index].Root.Q<Button>("card-place");
+                }
+            }
+
+            return null;
+        }
+
         /// <summary>
         /// Makes the menu: a child object of <paramref name="parent"/> with a <see cref="UIDocument"/> of the shared panel settings. The
         /// cards of <paramref name="model"/> are built in <c>Start</c>, before the first frame, when the document's tree exists. Returns null,

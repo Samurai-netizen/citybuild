@@ -263,6 +263,9 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>The root of the inspector's element tree; null when the layout was not loaded.</summary>
         public VisualElement? Root => _document == null ? null : _document.rootVisualElement;
 
+        /// <summary>The native sell action the tutorial can highlight while stockpiling.</summary>
+        public Button? SellImmediatelyButton => Root?.Q<Button>(SellImmediatelyName);
+
         /// <summary>What the screen shows now; null while the panel is hidden.</summary>
         public BuildingInspectorModel? Model => _model;
 
