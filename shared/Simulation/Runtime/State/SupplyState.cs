@@ -7,6 +7,30 @@ namespace CityBuilder.Simulation.State
     /// <summary>The founding hall's delivered stock reserved for city upkeep.</summary>
     public sealed class SupplyState
     {
+        /// <summary>Restores nonnegative pantry units, paid coverage and the active seconds used from founding grace.</summary>
+        public SupplyState(long timberStock = 0, long breadStock = 0, long timberCoverage = 0, long breadCoverage = 0, long graceSecondsUsed = 0)
+        {
+            if (timberStock < 0 || breadStock < 0 || timberCoverage < 0 || breadCoverage < 0 || graceSecondsUsed < 0)
+            {
+                throw new ArgumentException("Supply stock, coverage and used grace must be nonnegative.");
+            }
+
+            TimberStock = timberStock;
+            BreadStock = breadStock;
+            TimberCoverage = timberCoverage;
+            BreadCoverage = breadCoverage;
+            GraceSecondsUsed = graceSecondsUsed;
+        }
+
+        /// <summary>Paid timber coverage left, in resident-seconds.</summary>
+        public long TimberCoverage { get; private set; }
+
+        /// <summary>Paid bread coverage left, in resident-seconds.</summary>
+        public long BreadCoverage { get; private set; }
+
+        /// <summary>Active seconds already used from the one-time founding allowance.</summary>
+        public long GraceSecondsUsed { get; private set; }
+
         /// <summary>The number of delivered timber units awaiting consumption.</summary>
         public long TimberStock { get; private set; }
 

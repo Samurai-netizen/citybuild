@@ -1,5 +1,6 @@
 #nullable enable
 using System.Collections.Generic;
+using CityBuilder.Simulation.State;
 
 namespace CityBuilder.Simulation.Settlement
 {
@@ -49,6 +50,9 @@ namespace CityBuilder.Simulation.Settlement
 
         /// <summary>The inputs of the cycles that started, per item in ordinal order; only items above 0.</summary>
         public IReadOnlyDictionary<ItemId, long> Consumed { get; }
+
+        /// <summary>Whole pantry units opened for city upkeep, per item in ordinal order.</summary>
+        public IReadOnlyDictionary<ItemId, long> UpkeepConsumed { get; } = new ItemTotals();
 
         /// <summary>The goods walkers handed to projects, used up there (<c>04</c> section 16), per item in ordinal order; only items above 0.</summary>
         public IReadOnlyDictionary<ItemId, long> Delivered { get; }

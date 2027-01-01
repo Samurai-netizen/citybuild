@@ -71,6 +71,7 @@ namespace CityBuilder.Simulation.State
         /// </param>
         /// <param name="survey">The discovered tiles and the active discovery queue, or null for a new city.</param>
         /// <param name="townName">The town's name (M1-06); null for a town its player has not named, which shows the content's default.</param>
+        /// <param name="supplies">The hall pantry stock and coverage, or null for a new pantry.</param>
         /// <exception cref="ArgumentNullException">A list or a building is null.</exception>
         /// <exception cref="ArgumentException">The values don't form a valid city; the message says which rule they break.</exception>
         public CityState(
@@ -94,10 +95,12 @@ namespace CityBuilder.Simulation.State
             OrderBoard? orders = null,
             IEnumerable<PlacedDecoration>? placedDecorations = null,
             string? townName = null,
-            SurveyState? survey = null)
+            SurveyState? survey = null,
+            SupplyState? supplies = null)
         {
             TownName = townName;
             Survey = survey ?? new SurveyState();
+            Supplies = supplies ?? new SupplyState();
             Orders = orders ?? new OrderBoard();
             Chronicle = chronicle ?? new ChronicleState();
             _ownedDecorations = SortedDecorations(ownedDecorations ?? Array.Empty<KeyValuePair<DecorationId, long>>());
@@ -189,7 +192,7 @@ namespace CityBuilder.Simulation.State
         }
 
         /// <summary>Stock reserved in the hall pantry for the city's upkeep.</summary>
-        public SupplyState Supplies { get; private set; } = new SupplyState();
+        public SupplyState Supplies { get; private set; }
 
         /// <summary>The city's discovered tiles and survey queue.</summary>
         public SurveyState Survey { get; private set; }
