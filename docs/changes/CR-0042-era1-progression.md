@@ -80,7 +80,7 @@
 
 | ID | Title | Depends on | Status |
 |---|---|---|---|
-| CR-0042-T1 | BalanceSim. Расписания первой недели | PR #170 | Todo |
+| CR-0042-T1 | BalanceSim. Расписания первой недели | PR #170 | In review |
 | CR-0042-T2 | BalanceSim. Причины ожидания Грамоты | T1 | Todo |
 | CR-0042-T3 | BalanceSim. Контрольные стратегии и повтор замеров | T2 | Todo |
 | CR-0042-T4 | Движок. Определения новой версии правил | T3 | Todo |
