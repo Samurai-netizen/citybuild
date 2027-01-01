@@ -56,6 +56,7 @@ public sealed class SupplyShortageTests
     public void Advance_CrewDepletionAndRefill_UsesExactWorkAndKeepsSplitInvariant(long arrival, long end)
     {
         GameContent content = WithSupplies();
+        // Recreate the same paid coverage and incoming load for both settlement splits.
         CityState MakeCity() => City(clock: 0, purse: 100,
             buildings: [Idle(1, "depot", 0, 0), Idle(2, "lumber_camp", 1, 0)],
             trips: [Trip(1, 2, 1, "wood", 1, 0, arrival)],

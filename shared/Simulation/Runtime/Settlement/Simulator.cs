@@ -159,13 +159,14 @@ namespace CityBuilder.Simulation.Settlement
 
             // Held goods next, so goods back in a store can feed a cycle that starts in this pass (M0-C-3).
             HeldLoads.PutBackWhereRoom(city, content);
+            ConstructionCrewDefinition? crewRules = content.Upkeep is null ? null : content.ConstructionCrews;
             IReadOnlyList<Building> buildings = city.Buildings;
             for (int index = 0; index < buildings.Count; index++)
             {
                 Building building = buildings[index];
-                if (building.PhaseEndsAt.HasValue && building.ConstructionWorkRemaining > 0
-                    && (building.Phase == BuildingPhase.Constructing || building.Phase == BuildingPhase.Upgrading)
-                    && building.ConstructionUnderShortage != underShortage && content.ConstructionCrews is { } crewRules)
+                if (crewRules is not null && building.ConstructionUnderShortage != underShortage
+                    && building.PhaseEndsAt.HasValue && building.ConstructionWorkRemaining > 0
+                    && (building.Phase == BuildingPhase.Constructing || building.Phase == BuildingPhase.Upgrading))
                 {
                     building.ChangeConstructionSupply(crewRules, time, underShortage);
                     // The project's crew and goods are in place and the validated shortage rate is positive.
