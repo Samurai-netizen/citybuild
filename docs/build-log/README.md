@@ -11,7 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
-- [BL-20270101-01 · CR-0041-T1 · Tutorial character guides](2027/2027-01-01-01-CR-0041-T1.md) — In progress
+- [BL-20270101-01 · CR-0041-T1 · Tutorial character guides](2027/2027-01-01-01-CR-0041-T1.md) — Done
 - [BL-20270101-02 · CR-0042 · Era I progression proposal](2027/2027-01-01-02-CR-0042.md) — Done
 - [BL-20261229-01 · CR-0033-T2 · Smooth directional shadows](2026/2026-12-29-01-CR-0033-T2.md) — Done
 - [BL-20261229-07 · CR-0036-T1 · Telegram offline time skip](2026/2026-12-29-07-CR-0036-T1.md) — Done

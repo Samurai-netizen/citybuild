@@ -5,7 +5,7 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IN PROGRESS · CR-0041-T1 resize tutorial dialogue on town and sheet views (PR #169) · `docs/build-log/2027/2027-01-01-01-CR-0041-T1.md`. First-session handset smoke and portrait preview pending.
+- **State:** IDLE · **Review pending:** CR-0041-T1 tutorial character dialogue (PR #169) · `docs/build-log/2027/2027-01-01-01-CR-0041-T1.md`. Town and Build preview checked. Full first-session handset smoke pending.
 - **Approved in PR #170:** CR-0042-T1, BalanceSim first-week schedules · `docs/changes/CR-0042/ai-plan.md`. Start with the 31-visit standard schedule test.
 - **Review pending:** CR-0038-T1 Scriptorium staffing · `docs/build-log/2026/2026-12-29-08-CR-0038-T1.md`. Handset smoke pending.
 - **Handset smoke pending:** CR-0039-T1 (PR #165), local stock for waiting upgrades · `docs/build-log/2026/2026-12-29-09-CR-0039-T1.md`.
