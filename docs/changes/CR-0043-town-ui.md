@@ -1,6 +1,6 @@
 # CR-0043 — A new UI set for every game screen
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Type:** Design change
 - **Requested by:** owner · **Date:** 2027-01-02
 - **Milestone / era:** M1 / Era I
@@ -85,7 +85,8 @@ and unrelated websites or tools. Preserve the visual identity established by CR-
 
 | ID | Title | Model | Status |
 |---|---|---|---|
+| CR-0043-T1 | Redesign the town UI across all screens and the gallery | O | In progress |
 
 ## Owner approval
 
-- Approved on: —
+- Approved on: 2027-01-02. “Approved, proceed with the full UI redesign.”
