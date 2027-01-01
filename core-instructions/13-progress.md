@@ -6,7 +6,7 @@
 
 ## Resume point
 - **State:** IN PROGRESS · CR-0042-T6, shared workforce and atomic transfers · `task/CR-0042-T6-shared-workforce`
-- **Build log:** `docs/build-log/2027/2027-01-01-08-CR-0042-T6.md`. Parts A: atomic assignments, B: opt-in manual staffing. Next: red batch rollback test. Base: PR #176 at `a111b2ac`.
+- **Build log:** `docs/build-log/2027/2027-01-01-08-CR-0042-T6.md`. Part A green at `a18b17dc`. Next: red tests for unstaffed completions under founding and legacy auto-staffing. Base: PR #176 at `a111b2ac`.
 - **Review pending:** CR-0038-T1 Scriptorium staffing · `docs/build-log/2026/2026-12-29-08-CR-0038-T1.md`. Handset smoke pending.
 - **Handset smoke pending:** CR-0039-T1 (PR #165), local stock for waiting upgrades · `docs/build-log/2026/2026-12-29-09-CR-0039-T1.md`.
 - **Live Telegram smoke pending:** CR-0036-T1 (PR #159), offline time skip · `docs/build-log/2026/2026-12-29-07-CR-0036-T1.md`.
