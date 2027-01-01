@@ -1,0 +1,158 @@
+/* Relay's Operations shell, grid editor and responsive widget tiles. */
+:root {
+    color-scheme: dark;
+    font: 15px/1.35 system-ui, sans-serif;
+    background: #141d2a;
+    color: #eef5f9;
+    --mint: #73efd0;
+    --muted: #b6c7d7;
+    --mono: Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+.shell { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+.masthead { background: #101522; }
+.masthead-inner, .server-inner, .deck-header, .credentials, .tile-heading, .tile-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.masthead-inner { justify-content: flex-start; gap: 32px; min-height: 58px; }
+.brand { font-size: 24px; }
+.active { color: var(--mint); border-bottom: 2px solid; padding-block: 17px; }
+.server-bar { background: linear-gradient(90deg, #2c6878, #474475); }
+.server-inner { min-height: 40px; }
+.deck-header { min-height: 96px; padding-block: 12px; }
+h1 { margin: 0 0 3px; font-size: 27px; }
+h2 { margin: 0; font: inherit; }
+label, .meta { color: var(--muted); font-size: 12px; }
+input, button, select { font: inherit; padding: 6px 9px; border: 1px solid #637990; border-radius: 2px; }
+input { background: #101522; color: inherit; width: min(190px, 30vw); }
+button { background: var(--mint); color: #101522; font-weight: 650; cursor: pointer; }
+:focus-visible { outline: 2px solid #74caff; outline-offset: 3px; }
+#metric-catalog { margin-bottom: 12px; }
+#metric-catalog summary { cursor: pointer; color: var(--mint); }
+#metric-catalog select { margin: 8px; }
+#metric-catalog p { margin: 0 0 4px; color: var(--muted); }
+.deck {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-rows: repeat(10, 52px);
+    gap: 4px;
+    min-width: 720px;
+}
+main { overflow-x: auto; }
+.tile {
+    position: relative;
+    --accent: var(--mint);
+    background: linear-gradient(160deg, #223448, #1c263b);
+    border-top: 2px solid var(--accent);
+    padding: 8px 11px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font: 11px var(--mono);
+}
+.tile strong { color: var(--accent); font-size: clamp(17px, 2.2vw, 29px); }
+.tile small, .tile-footer { color: var(--muted); font-size: 10px; }
+.tile-heading { text-transform: uppercase; }
+.tile-heading h2 { min-width: 0; overflow-wrap: anywhere; }
+.tile-footer { margin-top: auto; }
+.chart { position: relative; flex: 1; min-height: 0; }
+canvas { width: 100%; height: 100%; position: absolute; inset: 0; }
+.compact { padding: 3px 6px; }
+.compact strong { font-size: clamp(14px, 1.6vw, 21px); }
+.compact .tile-heading { gap: 4px; }
+.wide-compact:has(.chart:not([hidden])) { padding-right: 45%; }
+.wide-compact .chart { position: absolute; inset: 8px 26px 8px 58%; }
+.deck-actions, .editor-controls {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.deck-actions { margin-bottom: 8px; }
+#editor {
+    background: #1c263b;
+    border: 1px solid #637990;
+    padding: 12px;
+}
+.editor-controls label { display: grid; gap: 4px; }
+.editor-controls input[type="number"] { width: 72px; }
+#widget-settings { margin: 10px 0 0; border: 1px solid #637990; }
+#editor-status { color: var(--muted); min-height: 1.35em; margin: 8px 0; }
+#editor-status:empty { display: none; }
+.editing .tile { touch-action: none; cursor: grab; padding-right: 22px; user-select: none; }
+.editing .tile.wide-compact:has(.chart:not([hidden])) { padding-right: 45%; }
+.editing .tile.selected { box-shadow: inset 0 0 0 2px var(--mint); }
+.tile-select {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    text-transform: inherit;
+    text-align: left;
+    line-height: 1.1;
+    padding: 0;
+    cursor: grab;
+}
+.resize-widget {
+    position: absolute;
+    bottom: 1px;
+    right: 1px;
+    padding: 0 4px;
+    cursor: nwse-resize;
+}
+.empty-cell {
+    border: 1px dashed #637990;
+    background: #1a2738;
+    color: var(--muted);
+}
+.empty-cell:hover, .empty-cell[aria-pressed="true"] { border-color: var(--mint); color: var(--mint); }
+.placement-preview {
+    z-index: 1;
+    pointer-events: none;
+    border: 2px solid var(--mint);
+    background: #73efd02e;
+}
+.placement-preview.collision { border-color: #ff878c; background: #ff878c36; }
+.blue { --accent: #74caff; }
+.amber { --accent: #ffc27a; }
+.coral { --accent: #ff878c; }
+.violet { --accent: #b79aff; }
+
+#navigation { display: flex; flex-wrap: wrap; gap: 5px; }
+#navigation button, #profile-link {
+    background: transparent;
+    border-color: transparent;
+    color: inherit;
+}
+#navigation button[aria-current="page"] { color: var(--mint); border-bottom-color: var(--mint); }
+.view { padding-block: 22px; }
+.view h1 { margin-bottom: 12px; }
+.view .deck-actions { margin-top: 12px; }
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 10px;
+    margin-block: 12px;
+}
+.menu-card { background: #223448; padding: 12px; min-width: 0; }
+.menu-card h2, dialog h2 { font-size: 17px; font-weight: 650; }
+.menu-card p { color: var(--muted); overflow-wrap: anywhere; }
+.menu-card .deck-actions { align-items: center; }
+.deck-miniature { display: grid; grid-template: repeat(10, 4px) / repeat(8, 1fr); gap: 2px; margin-block: 8px; }
+.deck-miniature span { background: #73efd080; }
+.history-charts { display: grid; gap: 10px; margin-block: 12px; }
+.history-charts .tile { height: 190px; }
+.history-charts .axis-labels { color: var(--muted); font: 11px var(--mono); display: flex; justify-content: space-between; }
+dialog { background: #1c263b; color: inherit; border: 1px solid #637990; width: min(660px, calc(100% - 32px)); }
+dialog::backdrop { background: #101522c0; }
+.toggle { display: flex !important; align-items: center; }
+.toggle input { width: auto; }
+.high-contrast { --muted: #fff; --mint: #91ffe2; background: #0c111a; }
+.large-labels label, .large-labels .meta, .large-labels .tile { font-size: 14px; }
+.large-labels .tile small, .large-labels .tile-footer { font-size: 12px; }
+#menu-status:empty, #deck-dialog-status:empty, #rule-error:empty { display: none; }
+.library-trend { color: var(--mint); font: 14px var(--mono); letter-spacing: 2px; }

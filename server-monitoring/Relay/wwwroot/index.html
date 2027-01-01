@@ -1,0 +1,221 @@
+<!doctype html>
+<!-- Relay’s Operations deck, private connection and deck editor. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <title>Operations · Relay</title>
+  <link rel="stylesheet" href="relay.css">
+  <script type="module" src="relay.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <strong class="brand">Relay</strong>
+      <nav id="navigation" aria-label="Relay">
+        <button data-page="monitor">Monitor</button><button data-page="decks">Decks</button>
+        <button data-page="library">Library</button><button data-page="history">History</button>
+        <button data-page="alerts">Alerts</button><button data-page="inbox">Inbox <span id="unread"></span></button>
+        <button data-page="settings">Settings</button><button data-page="help" aria-label="Help">?</button>
+      </nav>
+    </div>
+  </header>
+  <div class="server-bar">
+    <div class="shell server-inner">
+      <button id="profile-link" data-page="profiles">CityBuilder VPS</button>
+      <span id="connection" role="status">Disconnected</span>
+    </div>
+  </div>
+  <main class="shell">
+    <section id="monitor" data-view="monitor">
+    <div class="deck-header">
+      <div>
+        <h1>Operations</h1>
+        <span class="meta" id="deck-coverage">8 × 10 deck</span>
+      </div>
+      <form id="connect" autocomplete="off">
+        <label for="token">Relay access token</label>
+        <div class="credentials">
+          <input id="token" type="password" maxlength="64" pattern="[0-9A-Fa-f]{64}" required disabled spellcheck="false">
+          <button disabled>Connect</button>
+        </div>
+      </form>
+    </div>
+    <details id="metric-catalog" hidden>
+      <summary>Metric catalog</summary>
+      <label for="metric-picker">Metric</label>
+      <select id="metric-picker" disabled></select>
+      <p></p>
+      <output aria-live="polite"></output>
+    </details>
+    <div class="deck-actions">
+      <button data-page="decks">Switch deck</button><button id="quick-add">+ Widget</button>
+      <button id="edit-deck" type="button" disabled>Edit deck</button>
+      <button id="export-deck" type="button" disabled>Export layout</button>
+    </div>
+    <section id="editor" aria-label="Deck editor" hidden>
+      <div class="editor-controls">
+        <label>Deck name <input id="deck-name" maxlength="64" required></label>
+        <label>Metric to add <select id="add-metric"></select></label>
+        <button id="add-widget" type="button">Add widget</button>
+        <button id="undo-deck" type="button">Undo</button>
+        <button id="cancel-deck" type="button">Cancel</button>
+        <button id="save-deck" type="button">Save deck</button>
+      </div>
+      <fieldset id="widget-settings" hidden>
+        <legend id="widget-label">Widget settings</legend>
+        <div class="editor-controls">
+          <label>Width <input id="widget-width" type="number" min="1" max="8"></label>
+          <label>Height <input id="widget-height" type="number" min="1" max="10"></label>
+          <label>Display <select id="widget-chart">
+            <option value="line">Line</option><option value="bars">Bars</option><option value="value">Value</option>
+          </select></label>
+          <label>History <select id="widget-hours">
+            <option value="1">1h</option><option value="24">24h</option><option value="720">30d</option>
+          </select></label>
+          <label>Accent <select id="widget-accent">
+            <option value="mint">Mint</option><option value="blue">Blue</option><option value="amber">Amber</option>
+            <option value="coral">Coral</option><option value="violet">Violet</option>
+          </select></label>
+          <button id="remove-widget" type="button">Remove widget</button>
+        </div>
+      </fieldset>
+    </section>
+    <p id="editor-status" role="status"></p>
+    <div class="deck" aria-label="Deck widgets"></div>
+    </section>
+    <template id="widget-template">
+      <section class="tile">
+        <div class="tile-heading"><h2><span></span><button type="button" class="tile-select" hidden></button></h2><small></small></div>
+        <strong>—</strong>
+        <div class="chart"><canvas role="img"></canvas></div>
+        <div class="tile-footer"><span></span><time></time></div>
+        <button class="resize-widget" type="button" hidden>↘</button>
+      </section>
+    </template>
+    <p id="menu-status" role="status"></p>
+    <section class="view" data-view="decks" hidden>
+      <h1>My decks</h1>
+      <button id="new-deck">New deck</button>
+      <div id="deck-list" class="cards"></div>
+    </section>
+    <section class="view" data-view="library" hidden>
+      <h1>Widget library</h1>
+      <div class="editor-controls">
+        <label>Search <input id="library-search" type="search"></label>
+        <label>Category <select id="library-filter">
+          <option>All</option><option>Game</option><option>API &amp; DB</option><option>VPS</option><option>Favorites</option>
+        </select></label>
+      </div>
+      <div id="library-list" class="cards"></div>
+    </section>
+    <section class="view" data-view="history" hidden>
+      <h1>Compare metrics</h1>
+      <div class="editor-controls">
+        <label>First metric <select id="history-first"></select></label>
+        <label>Second metric <select id="history-second"></select></label>
+        <label>History <select id="history-hours"><option value="1">1h</option><option value="24">24h</option><option value="720">30d</option></select></label>
+      </div>
+      <div id="history-charts" class="history-charts"></div>
+    </section>
+    <section class="view" data-view="profiles" hidden>
+      <h1>Server profiles</h1>
+      <p>Connect through an existing SSH forward. Relay keeps access tokens in memory.</p>
+      <form id="add-profile" class="editor-controls">
+        <label>Name <input name="name" required maxlength="64"></label>
+        <label>Forwarded address <input name="address" placeholder="http://127.0.0.1:7092" required></label>
+        <button>Add server</button>
+      </form>
+      <div id="profile-list" class="cards"></div>
+    </section>
+    <section class="view" data-view="alerts" hidden>
+      <h1>Alert rules</h1><p id="alert-status" role="status"></p>
+      <button id="new-alert">New rule</button>
+      <div id="alert-list" class="cards"></div>
+      <h2>Recent events</h2><div id="recent-events" class="cards"></div>
+    </section>
+    <section class="view" data-view="inbox" hidden>
+      <h1>Inbox</h1><button data-page="alerts">View rules</button>
+      <div id="inbox-list" class="cards"></div>
+    </section>
+    <section class="view" data-view="settings" hidden>
+      <h1>Settings</h1>
+      <p>Decks and display preferences are stored in this browser.</p>
+      <button data-page="local-profile">Local profile</button>
+      <div class="editor-controls">
+        <label class="toggle"><input id="contrast" type="checkbox"> High contrast</label>
+        <label class="toggle"><input id="larger" type="checkbox"> Larger labels</label>
+      </div>
+      <div class="deck-actions">
+        <button data-page="profiles">Server profiles</button><button data-page="help">Quick guide</button>
+        <button id="settings-export">Export layout</button><button id="reset-demo">Reset demo</button>
+      </div>
+    </section>
+    <section class="view" data-view="local-profile" hidden>
+      <h1>Local profile</h1>
+      <p>Relay keeps layouts and preferences on this device. Alert rules and inbox events belong to the selected server.</p>
+      <div class="deck-actions">
+        <button data-page="settings">Preferences</button><button data-page="profiles">Server profiles</button>
+      </div>
+    </section>
+    <section class="view" data-view="help" hidden>
+      <h1>Quick guide</h1>
+      <ul>
+        <li>Connect through a server profile to see live readings. Sample readings are labeled in the library and on tiles.</li>
+        <li>Open a tile to inspect it, compare it in History, add another view, or create an alert.</li>
+        <li>Drag a widget or use its arrow keys to move it. Use the corner handle or size controls to resize it.</li>
+        <li>Undo reverses a draft change. Save deck keeps it in this browser. Cancel discards the draft.</li>
+        <li>Use Decks to open, create, rename, duplicate or delete a layout. Favorite metrics are available as a Library filter.</li>
+        <li>Alerts use fresh live observations. The Inbox lets you acknowledge an event without changing its rule.</li>
+      </ul>
+    </section>
+    <dialog id="picker-dialog" aria-labelledby="picker-title">
+      <h2 id="picker-title">Add widget</h2>
+      <div class="editor-controls">
+        <label>Search <input id="picker-search" type="search" autofocus></label>
+        <label>Category <select id="picker-filter">
+          <option>All</option><option>Game</option><option>API &amp; DB</option><option>VPS</option><option>Favorites</option>
+        </select></label>
+      </div>
+      <div id="picker-list" class="cards"></div>
+      <form method="dialog"><button>Cancel</button></form>
+    </dialog>
+    <dialog id="inspect-dialog" aria-labelledby="inspect-title">
+      <h2 id="inspect-title">Inspect metric</h2>
+      <div id="inspect-chart" class="history-charts"></div>
+      <div class="deck-actions">
+        <button id="inspect-compare">Compare</button><button id="inspect-alert">Create alert</button>
+        <button id="inspect-add">Add to deck</button>
+        <form method="dialog"><button>Close</button></form>
+      </div>
+    </dialog>
+    <dialog id="discard-dialog" aria-labelledby="discard-title">
+      <h2 id="discard-title">Leave deck editor?</h2>
+      <form method="dialog" class="deck-actions">
+        <button value="stay" autofocus>Keep editing</button><button value="discard">Discard draft</button>
+        <button value="save">Save &amp; continue</button>
+      </form>
+    </dialog>
+    <dialog id="deck-dialog" aria-labelledby="deck-dialog-title">
+      <h2 id="deck-dialog-title">Deck name</h2>
+      <form id="deck-form" class="editor-controls">
+        <label>Name <input name="name" required maxlength="64" autofocus></label>
+        <button>Save</button><button type="button" class="close-dialog">Cancel</button>
+      </form>
+      <p id="deck-dialog-status" role="status"></p>
+    </dialog>
+    <dialog id="rule-dialog" aria-labelledby="rule-title">
+      <h2 id="rule-title">Alert rule</h2>
+      <form id="rule-form" class="editor-controls">
+        <label>Metric <select name="metricId" required></select></label>
+        <label>Condition <select name="direction"><option value="above">Above</option><option value="below">Below</option></select></label>
+        <label>Threshold <input name="threshold" type="number" step="any" required></label>
+        <label>Duration (minutes) <input name="durationMinutes" type="number" min="1" max="1440" required></label>
+        <button>Save rule</button><button class="close-dialog" type="button">Cancel</button>
+      </form>
+      <p id="rule-error" role="status"></p>
+    </dialog>
+  </main>
+</body>
+</html>
