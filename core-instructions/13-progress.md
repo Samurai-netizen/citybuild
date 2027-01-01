@@ -5,8 +5,8 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IN PROGRESS · CR-0042-T2 · `task/CR-0042-T2-charter-wait-times` · `docs/build-log/2027/2027-01-01-04-CR-0042-T2.md`
-- **Next step:** Parts A and B green through `a8be2dde`. Finish Release checks and reconcile two Era I run reports.
+- **State:** IDLE
+- **CR-0042-T2 in review:** Charter wait times · `docs/build-log/2027/2027-01-01-04-CR-0042-T2.md`. Next after merge: CR-0042-T3, control strategies.
 - **Review pending:** CR-0038-T1 Scriptorium staffing · `docs/build-log/2026/2026-12-29-08-CR-0038-T1.md`. Handset smoke pending.
 - **Handset smoke pending:** CR-0039-T1 (PR #165), local stock for waiting upgrades · `docs/build-log/2026/2026-12-29-09-CR-0039-T1.md`.
 - **Live Telegram smoke pending:** CR-0036-T1 (PR #159), offline time skip · `docs/build-log/2026/2026-12-29-07-CR-0036-T1.md`.
