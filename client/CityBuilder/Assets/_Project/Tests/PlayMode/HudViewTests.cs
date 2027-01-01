@@ -133,15 +133,15 @@ namespace CityBuilder.Client.Tests.PlayMode
         [UnityTest]
         public IEnumerator TutorialDialogue_FitsPhoneAndClearsPortrait()
         {
-            TutorialOverlay overlay = TutorialOverlay.Create(_host.transform)!;
-            var chapter = new ChronicleSnapshot(1, System.Array.Empty<GoalProgress>());
-            VisualElement root = overlay.GetComponent<UIDocument>().rootVisualElement.Q(TutorialOverlay.RootName);
             Language original = Loc.CurrentLanguage;
             try
             {
                 foreach (Language language in new[] { Language.En, Language.Ru })
                 {
                     Loc.SetLanguage(language);
+                    TutorialOverlay overlay = TutorialOverlay.Create(_host.transform)!;
+                    var chapter = new ChronicleSnapshot(1, System.Array.Empty<GoalProgress>());
+                    VisualElement root = overlay.GetComponent<UIDocument>().rootVisualElement.Q(TutorialOverlay.RootName);
                     overlay.Show(TutorialGuideModel.Create(_content, CityFactory.CreateStarterCity(_content), chapter, tutorialSkipped: false));
                     foreach (int width in new[] { 889, 866, 400 })
                     {
@@ -155,33 +155,42 @@ namespace CityBuilder.Client.Tests.PlayMode
                             yield return null;
                             yield return null;
 
-                            VisualElement banner = root.Q(TutorialOverlay.BannerName);
-                            VisualElement portrait = root.Q(TutorialOverlay.PortraitName);
-                            VisualElement dismiss = root.Q(TutorialOverlay.DismissName);
-                            AssertInside(banner, root);
-                            AssertInside(portrait, banner);
-                            AssertInside(dismiss, banner);
-                            Assert.That(dismiss.worldBound.height, Is.GreaterThanOrEqualTo(32f));
-                            if (width > 400)
-                            {
-                                Assert.That(banner.worldBound.width, Is.LessThan(width * 0.62f));
-                                Assert.That(banner.worldBound.height, Is.LessThan(180f));
-                            }
-
-                            foreach (string name in new[] { TutorialOverlay.AdvisorNameElement, TutorialOverlay.LineName, TutorialOverlay.HintName })
-                            {
-                                VisualElement text = root.Q(name);
-                                AssertInside(text, banner);
-                                Assert.That(text.worldBound.xMin, Is.GreaterThanOrEqualTo(portrait.worldBound.xMax + 6f), name);
-                                Assert.That(text.worldBound.Overlaps(dismiss.worldBound), Is.False, name);
-                            }
+                            AssertDialogueFits(root, width);
                         }
                     }
+
+                    Object.DestroyImmediate(overlay.gameObject);
                 }
             }
             finally
             {
                 Loc.SetLanguage(original);
+            }
+        }
+
+        /// <summary>Checks the measured portrait, text and touch target in the localized dialogue.</summary>
+        private static void AssertDialogueFits(VisualElement root, int width)
+        {
+            VisualElement banner = root.Q(TutorialOverlay.BannerName);
+            VisualElement portrait = root.Q(TutorialOverlay.PortraitName);
+            Button dismiss = root.Q<Button>(TutorialOverlay.DismissName);
+            Assert.That(dismiss.text, Is.EqualTo(Loc.Get("tutorial.dismiss")));
+            AssertInside(banner, root);
+            AssertInside(portrait, banner);
+            AssertInside(dismiss, banner);
+            Assert.That(dismiss.worldBound.height, Is.GreaterThanOrEqualTo(32f));
+            if (width > 400)
+            {
+                Assert.That(banner.worldBound.width, Is.LessThan(width * 0.62f));
+                Assert.That(banner.worldBound.height, Is.LessThan(180f));
+            }
+
+            foreach (string name in new[] { TutorialOverlay.AdvisorNameElement, TutorialOverlay.LineName, TutorialOverlay.HintName })
+            {
+                VisualElement text = root.Q(name);
+                AssertInside(text, banner);
+                Assert.That(text.worldBound.xMin, Is.GreaterThanOrEqualTo(portrait.worldBound.xMax + 6f), name);
+                Assert.That(text.worldBound.Overlaps(dismiss.worldBound), Is.False, name);
             }
         }
 
@@ -209,6 +218,9 @@ namespace CityBuilder.Client.Tests.PlayMode
                 overlay.Present("tutorial.action.build_pick", target, compact: true);
                 yield return null;
                 yield return null;
+                Assert.That(root.Q(TutorialOverlay.PointerWrapName).resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+                Assert.That(root.Q(TutorialOverlay.PointerName).resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+                Assert.That(root.Q(TutorialOverlay.PointerFallbackName).resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
                 Rect popup = root.Q(TutorialOverlay.BannerName).worldBound;
                 Assert.That(left == 20 ? popup.xMin > target.worldBound.xMax : popup.xMax < target.worldBound.xMin, Is.True);
             }
