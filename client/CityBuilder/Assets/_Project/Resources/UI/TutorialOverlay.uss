@@ -20,12 +20,12 @@
     margin-top: var(--hud-height);
 }
 
-.tutorial-compact {
+.tutorial-compact .tutorial-popup-slot {
     align-items: flex-start;
 }
 
-.tutorial-compact .tutorial-popup-slot {
-    align-items: flex-start;
+.tutorial-popup-right .tutorial-popup-slot {
+    align-items: flex-end;
 }
 
 .tutorial-pointer-wrap {

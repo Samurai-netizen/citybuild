@@ -6,8 +6,10 @@
     <ui:VisualElement class="character-paper" picking-mode="Ignore">
       <ui:Label name="tutorial-advisor-name" class="t-heading character-name" picking-mode="Ignore" />
       <ui:Label name="tutorial-line" class="t-body character-line" picking-mode="Ignore" />
-      <ui:Label name="tutorial-hint" class="t-small character-hint" picking-mode="Ignore" />
-      <ui:Button name="tutorial-dismiss" class="btn btn--sm btn--quiet character-dismiss" text="@tutorial.dismiss" />
+      <ui:VisualElement class="character-footer" picking-mode="Ignore">
+        <ui:Label name="tutorial-hint" class="t-small character-hint" picking-mode="Ignore" />
+        <ui:Button name="tutorial-dismiss" class="btn btn--sm btn--quiet character-dismiss" text="@tutorial.dismiss" />
+      </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="tutorial-portrait-box" class="character-cutout" picking-mode="Ignore">
       <ui:VisualElement name="tutorial-portrait" class="character-portrait" picking-mode="Ignore" />

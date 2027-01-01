@@ -98,12 +98,12 @@
   --dialog-height: 280px; /* in-game dialog height across locales */
   --dialog-width: 400px; /* a dialog; it also shrinks to the screen */
   /* Character dialogue over the town and the narrower layout over sheets. */
-  --guide-width: 720px;
-  --guide-cutout: 156px;
-  --guide-cutout-small: 82px;
-  --guide-paper-min: 96px;
-  --guide-paper-gutter: 108px;
-  --guide-paper-gutter-small: 62px;
+  --guide-width: 480px;
+  --guide-cutout: 116px;
+  --guide-cutout-small: 88px;
+  --guide-width-small: 384px;
+  --guide-paper-gutter: 80px;
+  --guide-paper-gutter-small: 72px;
   --guide-name-rise: -18px;
   --guide-pointer-rise: -38px;
   --wide-width: 1080px; /* the widest a panel in the middle of the screen grows (the inspector, CR-0014-T2) */

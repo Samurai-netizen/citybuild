@@ -173,7 +173,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
                 }
             }
 
-            TrackTarget(bounds);
+            TrackTarget(bounds, compact);
         }
 
         /// <summary>Hides the guide behind a modal or until the next action.</summary>
@@ -214,14 +214,16 @@ namespace CityBuilder.Client.Presentation.Tutorial
             return rect.width >= 6f && rect.height >= 6f && control.panel.visualTree.worldBound.Overlaps(rect) ? rect : null;
         }
 
-        /// <summary>Places the highlight without intercepting interaction and moves the popup away from low targets.</summary>
-        private void TrackTarget(Rect? bounds)
+        /// <summary>Places the highlight without intercepting interaction and keeps dialogue clear of the active sheet column and low targets.</summary>
+        private void TrackTarget(Rect? bounds, bool compact)
         {
             if (_layer == null || _pointerWrap == null)
             {
                 return;
             }
 
+            bool onRight = compact && bounds.HasValue && bounds.Value.center.x < _layer.worldBound.center.x;
+            _layer.EnableInClassList("tutorial-popup-right", onRight);
             float slotHeight = _slot?.resolvedStyle.height ?? 0f;
             float bottomStart = _layer.worldBound.yMax - Mathf.Max(slotHeight, 140f) - 12f;
             _layer.EnableInClassList("tutorial-popup-top", bounds.HasValue && bounds.Value.yMax >= bottomStart);

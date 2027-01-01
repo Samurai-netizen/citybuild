@@ -3,15 +3,15 @@
 .character-popup {
     width: 100%;
     max-width: var(--guide-width);
+    min-height: var(--guide-cutout);
     flex-shrink: 0;
     padding-left: var(--town-inset);
-    padding-top: var(--folio-edge);
+    padding-top: var(--sp-4);
 }
 
 .character-paper {
-    position: relative;
-    min-height: var(--guide-paper-min);
-    padding: var(--folio-side) var(--sp-4) var(--text-space-title) var(--guide-paper-gutter);
+    flex-grow: 1;
+    padding: 0 var(--sp-3) var(--sp-2) var(--guide-paper-gutter);
     background-color: var(--c-card);
     border-width: var(--text-space-wide);
     border-color: var(--c-wood-light);
@@ -19,11 +19,11 @@
 }
 
 .character-name {
-    position: absolute;
-    top: var(--guide-name-rise);
-    left: var(--guide-paper-gutter);
-    max-width: 76%;
-    padding: var(--text-space-wide) var(--sp-4);
+    align-self: flex-start;
+    margin-top: var(--guide-name-rise);
+    margin-bottom: var(--sp-1);
+    max-width: 100%;
+    padding: var(--text-space) var(--sp-3);
     color: var(--c-cream);
     background-color: var(--c-go-edge);
     border-width: var(--text-space);
@@ -37,15 +37,24 @@
     color: var(--c-ink);
 }
 
-.character-hint {
+.character-footer {
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
     margin-top: var(--sp-1);
+}
+
+.character-hint {
+    flex-grow: 1;
+    flex-shrink: 1;
     color: var(--c-go-ink);
     white-space: normal;
 }
 
 .character-dismiss {
-    align-self: flex-end;
-    margin-top: var(--text-space);
+    min-height: var(--touch);
+    flex-shrink: 0;
+    margin-left: var(--sp-2);
     color: var(--c-go-ink);
 }
 
@@ -74,8 +83,9 @@
 
 .portrait .character-popup,
 .tutorial-compact .character-popup {
-    max-width: var(--dialog-width);
-    padding-left: var(--sp-4);
+    max-width: var(--guide-width-small);
+    min-height: var(--guide-cutout-small);
+    padding-left: var(--folio-side);
 }
 
 .portrait .character-paper,
@@ -85,7 +95,7 @@
 
 .portrait .character-name,
 .tutorial-compact .character-name {
-    left: var(--guide-paper-gutter-small);
+    font-size: var(--font-md);
 }
 
 .portrait .character-cutout,
