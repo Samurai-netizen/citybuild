@@ -19,8 +19,9 @@ namespace CityBuilder.Simulation.Rules
 
         /// <summary>
         /// Builds a level-1 road on every tile of the list and pays level 1's cost once per tile; on a water tile the road is a bridge and
-        /// costs the bridge's cost (M1-03). Roads require a completed camp in founding catalogs. The tile checks run over the whole list: every tile in the grid, then every tile on grass, fertile soil or water, then
-        /// every tile on open land, then the bridge unlocked if a tile is water, then every tile empty, then the total cost.
+        /// costs the bridge's cost (M1-03). Roads require a completed camp in founding catalogs. The tile checks run over the whole list:
+        /// every tile in the grid, then every tile on grass, fertile soil or water, then every tile on open land, then the bridge unlocked
+        /// if a tile is water, then every tile empty, then the total cost.
         /// </summary>
         /// <param name="city">The city, settled to now.</param>
         /// <param name="content">The game content: the grid and the road levels.</param>

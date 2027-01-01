@@ -11,7 +11,7 @@ The rows say which classes hold a rule; the individual test names of the threats
 ## Engine invariants (`04` §10)
 Invariants 4 to 11 and 13 to 17 and 23 are checked on every step of seeded random histories by `Properties/InvariantChecks` (one test per
 invariant in `InvariantPropertyTests`), and `Observe_PropertySeeds_ExerciseEveryCheck` fails if the seeds stop reaching a check's cases.
-The focused rule tests below are the readable examples of the same rule.
+The focused tests below also cover rules that apply only to particular content.
 
 | # | Invariant | Property test (`CityBuilder.Simulation.Tests`) | Focused tests |
 |---|---|---|---|
@@ -23,7 +23,7 @@ The focused rule tests below are the readable examples of the same rule.
 | 6 | Stores within their limit | `Observe_EveryStep_ProductionKeepsStockPlusReservedWithinTheCap` | `EngineRules/StoreLimitRuleTests` (M0-C-3) |
 | 7 | Clock never decreases | `Observe_EveryStep_MovesTheClockByTheRequestedTimeOnly` | `Settlement/*` |
 | 8 | No production while building | `Observe_EveryStep_ProducesNothingBeforeConstructionOrDuringAnUpgrade` | `Rules/UpgradeBuildingTests` |
-| 9 | Worker limits, one courier per worker | `Observe_EveryStep_AssignsNoMoreWorkersThanProvidedOrAllowed` | `Rules/AssignWorkersTests`, `EngineRules/WorkerRuleTests`; HTTP `Security/WorkerLaborDatabaseTests` |
+| 9 | Worker limits, one courier per worker | `Observe_EveryStep_AssignsNoMoreWorkersThanProvidedOrAllowed` | `Rules/AssignWorkersTests`, `Rules/FoundingCampTests`, `EngineRules/WorkerRuleTests`; HTTP `Security/WorkerLaborDatabaseTests` |
 | 10 | Builder slots, one research | `Observe_EveryStep_KeepsBuildersWithinTheSlotsAndOneResearch` | `Rules/StartResearchTests`, `EngineRules/LevelCapAndBuilderSlotRuleTests` (the slots of `builderSlotBonus`, M1-02); HTTP race `Security_TwoStartsAtOnce_StartExactlyOneResearch` |
 | 11 | Labor accounting | `Observe_EveryStep_CompletesEachCycleWhenItsWorkerSecondsReachItsLabor` | `ApplyPermilleReductionTests`; HTTP `Security_MovingWorkersBetweenBuildings_NeverMakesMoreThanTheLaborAllows` |
 | 12 | Walks cross buildings only when they must | none (a map property, not a city step) | `Map/PathFinderTests` (never crosses with a way around, crosses once when walled in), `Map/PathFinderBruteForceTests` (random maps against brute force) |
@@ -38,6 +38,7 @@ The focused rule tests below are the readable examples of the same rule.
 | 21 | Order timing: the board opens, slots refill and caravans arrive at their exact seconds, however time is split (M1-05) | none (focused) | `Settlement/OrderBoardAdvanceTests` (opening mid-absence, refill second, day starts, split pieces), `Rules/OrderGeneratorTests` (fixed vectors, day start) |
 | 22 | Orders inside the content: unlocked goods, tier ranges, store cap, band; no repeated card within the space (M1-05) | none (focused) | `Rules/OrderGeneratorTests`, `Content/Era1OrdersTests` (a day at the fastest pace per tier), `Content/ContentOrderTests` (rule 18) |
 | 23 | No orphaned references or decoration overlap | `Observe_EveryStep_OrphansNothing`, `TownManagementPropertyTests` | `MoveBuildingTests`, `DemolishBuildingTests`, `DecorationTests`, `EraOneRaceTests` |
+| 24 | Founding hall first and unique, cottage sites within the hall limit | Focused tests across all five hall levels | `Rules/FoundingCampTests` |
 
 ## Error codes (`05` → Errors)
 Every code is held to the table and its shape by `Contracts/ErrorCatalogueTests`, every engine code to its API code and status by
@@ -52,7 +53,7 @@ For the three `NEEDS_*` codes, moves return 422 after reading the building. Plac
 | `AUTHENTICATION_REQUIRED` | — | `Auth/*`, `UnauthenticatedContractTests`, `ApiAttackDatabaseTests`, `EraOneRaceTests` (pending deletion) |
 | `INVALID_ARGUMENT` | `RoadRulesTests`, `SetRouteTests`, `PauseTests` | every `…ContractTests` (`Security_…Is400BeforeTheCityIsLocked`), `ApiAttackContractTests` |
 | `UNKNOWN_BUILDING_TYPE` | `PlaceBuildingTests` | `PlaceBuildingContractTests`, `PlaceBuildingDatabaseTests` |
-| `BUILDING_LOCKED` | `PlaceBuildingTests`, `ResearchRuleTests` | `PlaceBuildingContractTests`, `PlaceBuildingDatabaseTests` |
+| `BUILDING_LOCKED` | `PlaceBuildingTests`, `ResearchRuleTests`, `FoundingCampTests` | `PlaceBuildingContractTests`, `PlaceBuildingDatabaseTests` |
 | `OUT_OF_BOUNDS` | `PlaceBuildingTests`, `RoadRulesTests` | Engine and mapping only. Off-map placement and moves return `INVALID_ARGUMENT` before locking (`ApiAttackContractTests`, `RoadCommandsContractTests`). |
 | `TILE_OCCUPIED` | `PlaceBuildingTests`, `RoadRulesTests` | `RoadCommandsContractTests`, `RaceTests` |
 | `INSUFFICIENT_RESOURCE` | `PlaceBuildingTests`, `UpgradeBuildingTests`, `RoadRulesTests` | `PlaceBuildingDatabaseTests`, `StartResearchContractTests`, `RaceTests` |
@@ -67,7 +68,7 @@ For the three `NEEDS_*` codes, moves return 422 after reading the building. Plac
 | `RESEARCH_IN_PROGRESS` | `StartResearchTests` | `StartResearchContractTests`, `StartResearchDatabaseTests` (also raced) |
 | `RESEARCH_COMPLETED` | `StartResearchTests` | `StartResearchContractTests`, `StartResearchDatabaseTests` |
 | `ROAD_NOT_FOUND` | `RoadRulesTests` | `RoadCommandsContractTests`, `RoadCommandsDatabaseTests` |
-| `BUILDING_LIMIT` | `PlaceBuildingTests` | `PlaceBuildingDatabaseTests` |
+| `BUILDING_LIMIT` | `PlaceBuildingTests`, `FoundingCampTests` | `PlaceBuildingDatabaseTests` |
 | `NO_SCIENCE_BUILDING` | `StartResearchTests` | `StartResearchDatabaseTests` |
 | `UNKNOWN_ITEM` | `StartTripTests`, `SetRouteTests` | `StartTripContractTests`, `SetRouteContractTests` |
 | `AMOUNT_MODE_LOCKED` | `StartTripTests`, `SetRouteTests` | `StartTripContractTests`, `SetRouteContractTests` |

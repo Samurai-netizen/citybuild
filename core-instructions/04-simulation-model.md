@@ -231,6 +231,8 @@ A cottage upgrade uses its existing place, and demolition releases it.
     largest finished order store's limit, at a price inside its band; no card repeats within its tier's order space.
 23. **Nothing orphaned** (M1-06): every trip, delivery line, courier, route stop and load names buildings the city has, after any sequence
     of placing, moving and demolishing; a placed decoration shares its tile with no building or road.
+24. **Founding and cottages** (CR-0042-T5): the founding hall occupies at most one tile. It must complete before other placement opens,
+    and cottages in every phase fit the completed hall level's limit.
 
 Which tests hold each invariant, error code and threat: `docs/testing/COVERAGE-MATRIX.md` (M0-81).
 

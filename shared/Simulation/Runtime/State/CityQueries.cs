@@ -582,13 +582,13 @@ namespace CityBuilder.Simulation.State
         }
 
         /// <summary>
-        /// Whether the city may place a building type: the type belongs to the city's era or an earlier one (owner directive OD-10), and it is
-        /// available at the start or the research that unlocks it is completed.
+        /// Whether a building type passes the era and research checks (owner directive OD-10). Its era is the city's or earlier, and it is
+        /// available at the start or unlocked by completed research.
         /// </summary>
         /// <param name="city">The city.</param>
         /// <param name="content">The game content.</param>
         /// <param name="type">The building type.</param>
-        /// <returns>True when the type may be placed; false for a type of a later era or one the content doesn't know.</returns>
+        /// <returns>True when the era and research requirements are met for a known type.</returns>
         public static bool IsUnlocked(CityState city, GameContent content, BuildingTypeId type)
         {
             if (!content.TryGetBuilding(type, out BuildingDefinition? definition) || definition.Era > city.Era)

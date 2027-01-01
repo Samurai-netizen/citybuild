@@ -28,10 +28,11 @@ namespace CityBuilder.Simulation.Rules
         /// <param name="y">The tile row.</param>
         /// <returns>
         /// Ok, or the first failed check: <see cref="MutationErrorCode.UnknownBuildingType"/>, <see cref="MutationErrorCode.BuildingLocked"/>
-        /// (a later era, missing research, or a type other than the hall before founding completes), <see cref="MutationErrorCode.OutOfBounds"/>, the map's rules (M1-03:
-        /// <see cref="MutationErrorCode.TerrainBlocked"/>, the site's <c>Needs…</c>, <see cref="MutationErrorCode.LandClosed"/>), <see cref="MutationErrorCode.TileOccupied"/>
-        /// (a building or a road), <see cref="MutationErrorCode.BuildingLimit"/> (the type's <c>maxPerCity</c> or the finished hall's cottage limit),
-        /// <see cref="MutationErrorCode.NoFreeBuilder"/> (every builder busy and the queue full), <see cref="MutationErrorCode.InsufficientResource"/> (the cost's coins).
+        /// (a later era, missing research, or a type other than the hall before founding completes), <see cref="MutationErrorCode.OutOfBounds"/>,
+        /// the map's rules (M1-03: <see cref="MutationErrorCode.TerrainBlocked"/>, the site's <c>Needs…</c>, <see cref="MutationErrorCode.LandClosed"/>),
+        /// <see cref="MutationErrorCode.TileOccupied"/> (a building, road, or decoration), <see cref="MutationErrorCode.BuildingLimit"/>
+        /// (the type's <c>maxPerCity</c> or the finished hall's cottage limit), <see cref="MutationErrorCode.NoFreeBuilder"/> (every builder busy and
+        /// the queue full), <see cref="MutationErrorCode.InsufficientResource"/> (the cost's coins).
         /// </returns>
         /// <exception cref="ArgumentNullException"><paramref name="city"/> or <paramref name="content"/> is null.</exception>
         public static MutationResult PlaceBuilding(CityState city, GameContent content, BuildingTypeId typeId, int x, int y)
