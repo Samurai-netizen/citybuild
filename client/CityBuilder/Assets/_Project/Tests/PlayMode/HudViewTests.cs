@@ -201,28 +201,41 @@ namespace CityBuilder.Client.Tests.PlayMode
             TutorialOverlay overlay = TutorialOverlay.Create(_host.transform)!;
             var chapter = new ChronicleSnapshot(1, System.Array.Empty<GoalProgress>());
             overlay.Show(TutorialGuideModel.Create(_content, CityFactory.CreateStarterCity(_content), chapter, tutorialSkipped: false));
-            VisualElement root = overlay.GetComponent<UIDocument>().rootVisualElement.Q(TutorialOverlay.RootName);
-            root.style.width = 866;
-            root.style.height = 400;
-            var target = new Button();
-            target.style.position = Position.Absolute;
-            target.style.top = 154;
-            target.style.width = 145;
-            target.style.height = 40;
-            _hud.Root!.Add(target);
-            foreach (int left in new[] { 20, 625 })
+            UIDocument document = overlay.GetComponent<UIDocument>();
+            VisualElement root = document.rootVisualElement.Q(TutorialOverlay.RootName);
+            // The batch Editor viewport can be narrower than the right column. Size the shared panel too.
+            PanelSettings settings = document.panelSettings;
+            RenderTexture previous = settings.targetTexture;
+            RenderTexture phone = RenderTexture.GetTemporary(866, 400);
+            try
             {
-                target.style.left = left;
-                yield return null;
-                yield return null;
-                overlay.Present("tutorial.action.build_pick", target, compact: true);
-                yield return null;
-                yield return null;
-                Assert.That(root.Q(TutorialOverlay.PointerWrapName).resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
-                Assert.That(root.Q(TutorialOverlay.PointerName).resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
-                Assert.That(root.Q(TutorialOverlay.PointerFallbackName).resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
-                Rect popup = root.Q(TutorialOverlay.BannerName).worldBound;
-                Assert.That(left == 20 ? popup.xMin > target.worldBound.xMax : popup.xMax < target.worldBound.xMin, Is.True);
+                settings.targetTexture = phone;
+                var target = new Button();
+                target.style.position = Position.Absolute;
+                target.style.top = 154;
+                target.style.width = 145;
+                target.style.height = 40;
+                _hud.Root!.Add(target);
+                foreach (int left in new[] { 20, 625 })
+                {
+                    target.style.left = left;
+                    yield return null;
+                    yield return null;
+                    AssertInside(target, target.panel.visualTree);
+                    overlay.Present("tutorial.action.build_pick", target, compact: true);
+                    yield return null;
+                    yield return null;
+                    Assert.That(root.Q(TutorialOverlay.PointerWrapName).resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+                    Assert.That(root.Q(TutorialOverlay.PointerName).resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+                    Assert.That(root.Q(TutorialOverlay.PointerFallbackName).resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+                    Rect popup = root.Q(TutorialOverlay.BannerName).worldBound;
+                    Assert.That(left == 20 ? popup.xMin > target.worldBound.xMax : popup.xMax < target.worldBound.xMin, Is.True);
+                }
+            }
+            finally
+            {
+                settings.targetTexture = previous;
+                RenderTexture.ReleaseTemporary(phone);
             }
         }
 

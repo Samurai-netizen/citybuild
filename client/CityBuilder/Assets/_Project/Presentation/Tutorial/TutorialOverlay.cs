@@ -173,7 +173,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
                 }
             }
 
-            TrackTarget(bounds, compact);
+            TrackTarget(bounds, compact, allowGlove: !compact || control == null);
         }
 
         /// <summary>Hides the guide behind a modal or until the next action.</summary>
@@ -215,7 +215,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
         }
 
         /// <summary>Places the highlight without intercepting interaction and keeps dialogue clear of the active sheet column and low targets.</summary>
-        private void TrackTarget(Rect? bounds, bool compact)
+        private void TrackTarget(Rect? bounds, bool compact, bool allowGlove)
         {
             if (_layer == null || _pointerWrap == null)
             {
@@ -239,7 +239,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
             _pointerWrap.style.top = origin.y - 3f;
             _pointerWrap.style.width = rect.width + 6f;
             _pointerWrap.style.height = rect.height + 6f;
-            bool glove = ShouldShowPointer(_model, Application.isMobilePlatform) && origin.y > 44f;
+            bool glove = allowGlove && ShouldShowPointer(_model, Application.isMobilePlatform) && origin.y > 44f;
             if (_pointer != null)
             {
                 UiKit.SetShown(_pointer, glove && _glove != null);
