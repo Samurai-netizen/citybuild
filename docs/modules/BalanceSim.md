@@ -75,8 +75,9 @@ Every step runs research, builds and upgrades, workers and logistics in order.
   upgrades, research); goods produced, used, delivered and moved; workers (average, idle share); producer time by state (running,
   upgrading, each stall reason of `04` §4); logistics; merchant orders (board orders and caravans fulfilled, coins from them); the city at
   the end; rejected actions (none expected).
-- Chapter start times come from the last required goal of the preceding chapter. The Charter time comes from the research
-  granting it. Order share divides board and caravan income by sales, orders and claimed goal coins combined.
+- Chapter start times come from the last required goal of the preceding chapter. The Charter time comes from the exact research
+  completion second, even when the last delivery also happened inside that step. Order share divides board and caravan income by
+  sales, orders and claimed goal coins combined.
 - **Nothing affordable** counts time when the purse cannot cover any unlocked building, eligible upgrade or available research.
   It measures coin pressure only. Goods can arrive later. Land and builder availability are outside this measure.
   **Check-ins without decisions** count visits without a successful build, upgrade, road, worker change, research, order,
@@ -119,7 +120,7 @@ CR-0024 keeps Trade Charter first for all strategies. The first-session scenario
 
 The logistics strategy plans resident-only manual dispatch and can assign routes to all available couriers.
 
-Last updated: CR-0042-T1
+Last updated: CR-0042-T2
 
 ## Tile discovery (CR-0035)
 

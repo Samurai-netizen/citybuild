@@ -13,6 +13,7 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ### Added
 
+- BalanceSim tracks exact research time before the Charter, including delivery and staffing waits (CR-0042-T2).
 - BalanceSim offers calm, standard and engaged first-week schedules with visit frequency and duration that change by day (CR-0042-T1).
 - The building inspector can apply eligible local stock to a waiting upgrade (CR-0039-T1).
 - A standalone Telegram bot lets allowlisted developers skip offline time in an isolated development city (CR-0036-T1).
