@@ -341,8 +341,8 @@ quantities, durations, milliseconds and labor ≤ 10¹²; grid size and worker c
 
 The **graph rules** (M0-70) run only when every rule above passed, so they never repeat an error already reported:
 
-14. **Goods are made and used:** every item with an amount above 0 in a recipe input or a cost is an output of some recipe (the currency
-    may come from a starting purse above 0 instead), and every good is a recipe input or in a cost. Reported once per item, naming its uses.
+14. **Goods are made and used:** every item consumed by a recipe, cost or upkeep must be produced by a recipe. The currency may come
+    from the starting purse. Every other good must have a recipe, cost or upkeep use. Reports name the uses of each affected item.
 15. **Levels never get worse:** with all max workers, a level's recipe makes each output of the level below at least as fast
     (`output × maxWorkers / labor`) and needs no more of any input for each such output; from level 3, an upgrade costs at least as much
     currency, and as many goods in all, as the upgrade below it (the build cost is not an upgrade).

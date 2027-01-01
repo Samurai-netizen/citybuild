@@ -6,7 +6,7 @@
 
 ## Resume point
 - **State:** IN PROGRESS
-- **CR-0042-T8:** Delivered city supplies and consumption · `task/CR-0042-T8-city-supplies`, stacked on #180 · `docs/build-log/2027/2027-01-01-10-CR-0042-T8.md`. Next: part A tests for the upkeep catalog and deliveries.
+- **CR-0042-T8:** Delivered city supplies and consumption · `task/CR-0042-T8-city-supplies`, stacked on #180 · `docs/build-log/2027/2027-01-01-10-CR-0042-T8.md`. Part A saved at `d14679c0`. Next: test exact upkeep consumption and depletion across settlement intervals.
 - **CR-0042-T7 in review:** Construction crews and exact progress (PR #180), stacked on #177 · `docs/build-log/2027/2027-01-01-09-CR-0042-T7.md`.
 - **Review pending:** CR-0038-T1 Scriptorium staffing · `docs/build-log/2026/2026-12-29-08-CR-0038-T1.md`. Handset smoke pending.
 - **Handset smoke pending:** CR-0039-T1 (PR #165), local stock for waiting upgrades · `docs/build-log/2026/2026-12-29-09-CR-0039-T1.md`.
