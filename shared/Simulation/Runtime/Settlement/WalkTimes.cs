@@ -35,6 +35,9 @@ namespace CityBuilder.Simulation.Settlement
         /// <summary>How many research nodes were complete when the map was loaded: a completion may open land (M1-03), so the map is read again.</summary>
         private int _loadedResearch;
 
+        /// <summary>How many surveyed tiles existed when the path costs were last loaded.</summary>
+        private int _loadedDiscoveries;
+
         /// <summary>Creates the table for one advance of the city.</summary>
         public WalkTimes(CityState city, GameContent content)
         {
@@ -58,7 +61,7 @@ namespace CityBuilder.Simulation.Settlement
                 _joined = new bool[count * count];
                 Reload();
             }
-            else if (_city.CompletedResearch.Count != _loadedResearch)
+            else if (_city.CompletedResearch.Count != _loadedResearch || _city.Survey.Discovered.Count != _loadedDiscoveries)
             {
                 // A research completed in this advance and may have opened land: every walk is searched again on the new map.
                 Reload();
@@ -93,6 +96,7 @@ namespace CityBuilder.Simulation.Settlement
             _paths!.Load(_city);
             Array.Clear(_known!, 0, _known!.Length);
             _loadedResearch = _city.CompletedResearch.Count;
+            _loadedDiscoveries = _city.Survey.Discovered.Count;
         }
     }
 }

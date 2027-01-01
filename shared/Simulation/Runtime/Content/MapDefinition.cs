@@ -18,10 +18,11 @@ namespace CityBuilder.Simulation.Content
         private readonly char[] _areas;
 
         /// <summary>Creates the map from rows the content rules have checked: the same size, known letters.</summary>
-        internal MapDefinition(string id, char startArea, long roughTileMillis, int width, int height, Terrain[] terrain, char[] areas)
+        internal MapDefinition(string id, char startArea, long roughTileMillis, int width, int height, Terrain[] terrain, char[] areas, SurveyDefinition? survey = null)
         {
             Id = id ?? throw new ArgumentNullException(nameof(id));
             StartArea = startArea;
+            Survey = survey;
             RoughTileMillis = roughTileMillis;
             Width = width;
             Height = height;
@@ -36,6 +37,9 @@ namespace CityBuilder.Simulation.Content
 
         /// <summary>The area every city starts with open.</summary>
         public char StartArea { get; }
+
+        /// <summary>Individual tile discovery rules, if this map uses them.</summary>
+        public SurveyDefinition? Survey { get; }
 
         /// <summary>How long a walker takes to cross one forest or rock tile, in milliseconds.</summary>
         public long RoughTileMillis { get; }

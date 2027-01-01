@@ -116,6 +116,15 @@ public sealed class ProjectFileTests
         }
     }
 
+    /// <summary>The standalone Relay monitoring service has no game project or package dependencies.</summary>
+    [Fact]
+    public void RelayProject_HasNoGameProjectOrPackageDependencies()
+    {
+        string path = Path.Combine(RepositoryPaths.Root, "server-monitoring/Relay/Relay.csproj");
+        Assert.Empty(ProjectReferences(path));
+        Assert.Empty(XDocument.Load(path).Descendants("PackageReference"));
+    }
+
     /// <summary>The project files of production code: <c>server/src</c>, the shared engine's build project and the tools (not their test projects), as paths relative to the root.</summary>
     private static IEnumerable<string> ProductionProjects(string root) =>
         _productionFolders

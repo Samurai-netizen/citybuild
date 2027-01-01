@@ -13,7 +13,7 @@ public static class ProjectMapPage
     public const string FileName = "project-map.md";
 
     /// <summary>Where the .NET projects are, relative to the repository root.</summary>
-    private static readonly string[] _projectFolders = ["server", "shared", "tools", "telegram-time-skip"];
+    private static readonly string[] _projectFolders = ["server", "shared", "tools", "telegram-time-skip", "server-monitoring"];
 
     /// <summary>Where the project's own Unity assemblies are; Unity's packages and the template's samples are not the project's.</summary>
     private static readonly string[] _assemblyFolders = ["client/CityBuilder/Assets/_Project", "shared/Simulation"];
@@ -25,7 +25,7 @@ public static class ProjectMapPage
     {
         IReadOnlyList<DotNetProject> projects = ReadProjects(root);
         IReadOnlyList<UnityAssembly> assemblies = ReadAssemblies(root);
-        var page = new MarkdownPage("Project map", "the `.csproj` files under `server/`, `shared/`, `tools/` and `telegram-time-skip/`, and the `.asmdef` files of the Unity project and `shared/Simulation/`");
+        var page = new MarkdownPage("Project map", "the `.csproj` files under `server/`, `shared/`, `tools/`, `telegram-time-skip/` and `server-monitoring/`, and the `.asmdef` files of the Unity project and `shared/Simulation/`");
 
         page.Heading(2, ".NET projects")
             .Paragraph("An arrow points from a project to a project it references. The server's solution is `server/CityBuilder.slnx`.")

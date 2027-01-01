@@ -130,6 +130,7 @@ internal static partial class EraOneLoop
         }),
         PauseAct pause => ("set-paused", new { requestId, buildingId = pause.BuildingId, paused = pause.Paused }),
         ReenergizeAct => ("reenergize-couriers", new { requestId }),
+        SurveyAct survey => ("set-survey", new { requestId, buildingId = survey.BuildingId, tiles = survey.Tiles.Select(tile => new { x = tile.X, y = tile.Y }) }),
         RoadAct road => ("place-roads", new { requestId, tiles = new[] { new { x = road.X, y = road.Y } } }),
         RenameAct rename => ("rename-city", new { requestId, name = rename.Name }),
         DismissAct dismiss => ("dismiss-order", new { requestId, slot = dismiss.Slot, orderNumber = dismiss.OrderNumber }),
@@ -194,6 +195,7 @@ internal static partial class EraOneLoop
         ]),
         PauseAct pause => CityRules.SetPaused(city, content, pause.BuildingId, pause.Paused),
         ReenergizeAct => CourierRules.ReenergizeCouriers(city, content),
+        SurveyAct survey => SurveyRules.SetQueue(city, content, survey.BuildingId, survey.Tiles),
         RoadAct road => RoadRules.PlaceRoads(city, content, [(road.X, road.Y)]),
         RenameAct rename => CityRules.NameTown(city, content, rename.Name),
         DismissAct dismiss => MerchantRules.DismissOrder(city, content, dismiss.Slot, dismiss.OrderNumber),
@@ -268,6 +270,11 @@ internal sealed record PauseAct(int BuildingId, bool Paused) : LoopAct;
 /// <param name="X">The tile's column.</param>
 /// <param name="Y">The tile's row.</param>
 internal sealed record RoadAct(int X, int Y) : LoopAct;
+
+/// <summary>Updates the discovery plan at the player's survey office.</summary>
+/// <param name="BuildingId">The survey office.</param>
+/// <param name="Tiles">The desired discovery order.</param>
+internal sealed record SurveyAct(int BuildingId, SurveyTile[] Tiles) : LoopAct;
 
 /// <summary>Names the town (M1-06).</summary>
 /// <param name="Name">The name.</param>

@@ -612,7 +612,8 @@ namespace CityBuilder.Client.Presentation.Roads
             {
                 GridCoordinate tile = _tiles[i];
                 bool water = _grid.Contains(tile) && _content.Bridge != null && _city != null
-                    && CityQueries.IsLandOpen(_city, _content, tile.X, tile.Y) && _content.TerrainAt(tile.X, tile.Y) == Terrain.Water;
+                    && (CityQueries.IsLandOpen(_city, _content, tile.X, tile.Y) || SurveyRules.CanReachBridgeTile(_city, _content, tile.X, tile.Y))
+                    && _content.TerrainAt(tile.X, tile.Y) == Terrain.Water;
                 total = checked(total + (water ? CoinsOf(_content.Bridge!.Cost) : road));
             }
 
@@ -643,7 +644,8 @@ namespace CityBuilder.Client.Presentation.Roads
             for (int i = 0; i < _tiles.Count; i++)
             {
                 GridCoordinate tile = _tiles[i];
-                if (!CityQueries.IsLandOpen(_city!, _content, tile.X, tile.Y))
+                if (!CityQueries.IsLandOpen(_city!, _content, tile.X, tile.Y)
+                    && !SurveyRules.CanReachBridgeTile(_city!, _content, tile.X, tile.Y))
                 {
                     return Loc.Format("roads.reason.at_tile", LandClosedReason, tile.ToString());
                 }

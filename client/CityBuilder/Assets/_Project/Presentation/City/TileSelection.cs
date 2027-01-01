@@ -23,6 +23,9 @@ namespace CityBuilder.Client.Presentation.City
         /// <summary>Raised after <see cref="Hovered"/> or <see cref="Selected"/> changed; never when a call changes nothing.</summary>
         public event Action? Changed;
 
+        /// <summary>Raised for a tap on a valid tile, even if it was already selected.</summary>
+        public event Action<GridCoordinate>? Tapped;
+
         /// <summary>The tile under the pointer, or null when it is over no tile (or there is no pointer, as on a touch screen between taps).</summary>
         public GridCoordinate? Hovered { get; private set; }
 
@@ -49,6 +52,11 @@ namespace CityBuilder.Client.Presentation.City
         public void Tap(GridCoordinate? tile)
         {
             GridCoordinate? value = Normalize(tile);
+            if (value.HasValue)
+            {
+                Tapped?.Invoke(value.Value);
+            }
+
             GridCoordinate? next = value.HasValue && value == Selected ? null : value;
             if (Selected == next)
             {

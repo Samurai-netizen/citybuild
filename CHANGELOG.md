@@ -5,9 +5,15 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ## Unreleased
 
+- Era I Survey Offices uncover queued tiles with staffed crews. Fertile soil is across the river and later research uses goods from the farming chain (CR-0035).
+
 ### Added
 
 - A standalone Telegram bot lets allowlisted developers skip offline time in an isolated development city (CR-0036-T1).
+- CR-0037-T5 — Relay menus, shared decks, live server profiles, metric comparisons and in-app alerts.
+- CR-0037-T4 — Relay game activity, UTC and rolling peaks, and retained 1h, 24h and 30d history.
+- CR-0037-T3 — Relay’s 8×10 deck editor with drag, resize, undo and versioned local layouts.
+- CR-0037-T1 — Relay Operations deck with live VPS CPU history over a private connection.
 
 - The illustrated loading screen groups «Погост», startup progress and localized reconnect in the upper-left safe area. The wordmark is centered over Reconnect, which stays in place while pressed. It shows the installed version in Nunito Bold and blocks new gameplay commands until server sync (CR-0030-T1).
 - Development players hide Unity’s on-screen Development Build watermark (CR-0030-T1).

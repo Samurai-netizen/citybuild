@@ -185,4 +185,8 @@ The `set-stockpile` command delegates the sale mode change to the shared engine.
 
 The trip command always uses the resident path in the shared engine. It still hashes the original request shape for existing receipts.
 
+## Tile discovery (CR-0035)
+
+SetSurveyCommand validates the office id and tile list, and uses the ordinary settlement, city lock and idempotent receipt.
+
 Last updated: CR-0036-T1

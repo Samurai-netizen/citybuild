@@ -55,6 +55,74 @@ public sealed class MigrationDatabaseTests(PostgresServer server) : PostgresTest
         Assert.Equal(_tables, tables.Order(StringComparer.Ordinal));
     }
 
+    /// <summary>A Trading Post and a held card survive the migration from the preceding schema in an isolated test database.</summary>
+    [Fact]
+    public async Task SetStockpile_PreviousSchema_GivesExistingPostImmediateSalesAndKeepsItsCard()
+    {
+        await using CityBuilderDbContext db = Database.CreateContext();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        Guid player = Guid.NewGuid();
+        Guid city = Guid.NewGuid();
+        IMigrator migrator = db.GetService<IMigrator>();
+        await migrator.MigrateAsync("20261222185336_CourierWalkOrigin", cancellationToken);
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO players (id, dev_name, created_at)
+            VALUES ({player}, 'stockpile_migration', now());
+            INSERT INTO cities (id, player_id, era, clock_seconds, last_settled_unix, next_building_id, purse, state_version,
+                content_version, created_at, updated_at, orders_open, next_order_number, next_caravan_at)
+            VALUES ({city}, {player}, 1, 0, 0, 2, 100, 1, 'era1-12', now(), now(), true, 5, 86400);
+            INSERT INTO city_buildings (city_id, building_id, type_id, x, y, level, assigned_workers, phase)
+            VALUES ({city}, 1, 'trading_post', 12, 12, 1, 0, 'Idle');
+            INSERT INTO city_stores (city_id, building_id, item_id, quantity)
+            VALUES ({city}, 1, 'planks', 20);
+            INSERT INTO city_orders (city_id, slot, order_number, merchant_id, price, created_at)
+            VALUES ({city}, 0, 4, 'woodmonger', 52, 0);
+            INSERT INTO city_order_goods (city_id, slot, item_id, quantity)
+            VALUES ({city}, 0, 'planks', 20);
+            """, cancellationToken);
+        await migrator.MigrateAsync(cancellationToken: cancellationToken);
+
+        var state = (await DatabaseCities.LoadAsync(Factory, player)).State;
+        Assert.False(state.Buildings[0].Stockpile);
+        Assert.Equal(4L, state.Orders.Slots[0].Order!.Number);
+        Assert.Equal(20L, state.Buildings[0].Store.Single(good => good.Key.Value == "planks").Value);
+    }
+
+    /// <summary>Existing coordinates and areas unlocked by research survive the survey migration.</summary>
+    [Fact]
+    public async Task Migrate_TileDiscovery_KeepsTheTownAndExposesPreviouslyUnlockedLand()
+    {
+        CancellationToken token = TestContext.Current.CancellationToken;
+        await using CityBuilderDbContext db = Database.CreateContext();
+        IMigrator migrator = db.GetService<IMigrator>();
+        await migrator.MigrateAsync("20261223022750_AddTradingPostStockpile", cancellationToken: token);
+        await db.Database.ExecuteSqlRawAsync("""
+            INSERT INTO players (id, dev_name, created_at)
+            VALUES ('91a7e400-0000-4000-8000-000000000003', 'survey', now());
+            INSERT INTO cities (id, player_id, era, clock_seconds, last_settled_unix, next_building_id, purse, state_version,
+                content_version, created_at, updated_at)
+            VALUES ('c17e0000-0000-4000-8000-000000000003', '91a7e400-0000-4000-8000-000000000003',
+                1, 100, 100, 1, 800, 1, 'era1-12', now(), now());
+            INSERT INTO city_research (city_id, research_id, completed_at)
+            VALUES ('c17e0000-0000-4000-8000-000000000003', 'open_fields', 100);
+            INSERT INTO city_roads (city_id, x, y, level, kind)
+            VALUES ('c17e0000-0000-4000-8000-000000000003', 12, 5, 1, 'bridge'),
+                   ('c17e0000-0000-4000-8000-000000000003', 13, 5, 1, 'road'),
+                   ('c17e0000-0000-4000-8000-000000000003', 20, 13, 1, 'road');
+            """, token);
+
+        await migrator.MigrateAsync(cancellationToken: token);
+
+        var roads = await db.CityRoads.OrderBy(road => road.X).ToListAsync(token);
+        Assert.Equal([(20, 13, "bridge"), (21, 13, "road"), (28, 21, "road")],
+            roads.Select(road => ((int)road.X, (int)road.Y, road.Kind)));
+        string json = Assert.IsType<string>(await db.Cities.Select(city => city.Survey).SingleAsync(token));
+        var survey = System.Text.Json.Nodes.JsonNode.Parse(json)!;
+        Assert.Equal(23 * 28, survey["discovered"]!.AsArray().Count);
+        Assert.Empty(survey["queue"]!.AsArray());
+        Assert.Contains(survey["discovered"]!.AsArray(), tile => (int)tile!["x"]! == 43 && (int)tile["y"]! == 35);
+    }
+
     /// <summary>
     /// A receipt stored under <c>InitialCreate</c> (<c>response_json</c> as <c>jsonb</c>) survives <c>ReceiptResponseAsJson</c>: the column
     /// becomes <c>json</c> and keeps the response's value (in the form <c>jsonb</c> had normalized it to).

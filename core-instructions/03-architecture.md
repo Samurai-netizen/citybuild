@@ -46,6 +46,7 @@ and every 2 minutes in the foreground. Every command response carries the full a
 | `tools/BalanceSim` (developer tool, never deployed) | Simulation, Infrastructure (its content loader only) | Api; nothing references it but its tests |
 | `telegram-time-skip/` (local developer tool) | Infrastructure and Application settlement | Game API, Unity and production deployments do not reference it |
 | `tools/MetricsReport` (developer tool, never deployed) | Infrastructure (the EF Core model, the content loader), Simulation | Api; nothing references it but its tests and the PostgreSQL tests of its loader |
+| `server-monitoring/Relay` | .NET 10 and ASP.NET Core | Game projects and game database |
 | Unity `CityBuilder.Client.*` | Simulation package; Newtonsoft (`Client.Net` only); Input System and `Unity.Notifications.Android` (`Client.Presentation` only); the test runner (test assemblies only). `Client.Editor` runs only in the Editor and references none of them. Per assembly: `09` | server projects |
 
 - **Simulation:** content definitions (items, buildings, recipes, research, eras), city state, the `Simulator`, and pure mutation rules.
@@ -87,6 +88,7 @@ CityBuilder/
 ├── tools/BalanceSim/            # headless economy simulator (M0-67); tools/BalanceSim.Tests
 ├── telegram-time-skip/         # offline development time skip through Telegram (CR-0036)
 ├── tools/MetricsReport/         # player metrics page from player_events, read-only (CR-0009-T2); tools/MetricsReport.Tests
+├── server-monitoring/          # standalone Relay operations service, desktop web client and checks
 ├── website/                     # the handbook: Docusaurus site over core-instructions/ and docs/ (CR-0002)
 ├── client/CityBuilder/          # Unity project: Assets/_Project/{Core,Net,Presentation,Editor,Art,Resources/UI,Tests}
 ├── docker-compose.yml · .env.example   # PostgreSQL for development; .env (gitignored) holds its credentials (M0-19)

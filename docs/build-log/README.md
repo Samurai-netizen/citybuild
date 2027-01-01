@@ -11,7 +11,14 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
-- [BL-20261229-01 · CR-0036-T1 · Telegram offline time skip](2026/2026-12-29-01-CR-0036-T1.md) — Done
+- [BL-20261229-07 · CR-0036-T1 · Telegram offline time skip](2026/2026-12-29-07-CR-0036-T1.md) — Done
+- [BL-20261229-06 · CR-0037-T6 · Relay synthetic pilot and desktop release preparation](2026/2026-12-29-06-CR-0037-T6.md) — Partial
+- [BL-20261229-05 · CR-0037-T5 · Relay menus and live integrations](2026/2026-12-29-05-CR-0037-T5.md) — Done
+- [BL-20261229-04 · CR-0037-T4 · Relay game activity and retained history](2026/2026-12-29-04-CR-0037-T4.md) — Done
+- [BL-20261229-03 · CR-0037-T3 · Relay magnetic deck editor](2026/2026-12-29-03-CR-0037-T3.md) — Done
+- [BL-20261229-02 · CR-0037-T2 · Relay metric registry and query-time fixture](2026/2026-12-29-02-CR-0037-T2.md) — Done
+- [BL-20261229-01 · CR-0037-T1 · Relay CPU monitoring slice](2026/2026-12-29-01-CR-0037-T1.md) — Partial
+- [BL-20261228-02 · CR-0035-T1 · Worker-led tile discovery](2026/2026-12-28-02-CR-0035-T1.md) — Done
 - [BL-20261228-01 · CR-0034-T1 · Second Android smoke test](2026/2026-12-28-01-CR-0034-T1.md) — Done
 - [BL-20261227-03 · CR-0033-T1 · Improve cast shadow definition](2026/2026-12-27-03-CR-0033-T1.md) — Done
 - [BL-20261227-02 · CR-0032-T1 · Reserve Trading Post capacity for every order](2026/2026-12-27-02-CR-0032-T1.md) — Done

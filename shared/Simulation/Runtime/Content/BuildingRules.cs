@@ -80,6 +80,11 @@ namespace CityBuilder.Simulation.Content
                     Forbid(level.Recipe is not null, ContentErrorCode.InvalidCourierStationLevel, path + ".recipe", "A courier station has no recipe.", errors);
                     Forbid(level.Storage.Count > 0, ContentErrorCode.InvalidCourierStationLevel, path + ".storage", "A courier station has no store; its couriers carry the goods.", errors);
                     break;
+                case BuildingKind.SurveyStation:
+                    Require(level.MaxWorkers >= 1, ContentErrorCode.InvalidCourierStationLevel, path + ".maxWorkers", "A survey station needs worker slots.", errors);
+                    Forbid(level.WorkersProvided != 0 || level.Recipe is not null, ContentErrorCode.InvalidCourierStationLevel, path, "A survey station has no recipe or housing.", errors);
+                    ForbidStoreAndCouriers(level, ContentErrorCode.InvalidCourierStationLevel, path, "A survey station", errors);
+                    break;
                 default:
                     ForbidWorkersAndRecipe(level, ContentErrorCode.InvalidScienceLevel, path, "The science building", errors);
                     ForbidStoreAndCouriers(level, ContentErrorCode.InvalidScienceLevel, path, "The science building", errors);
@@ -192,7 +197,7 @@ namespace CityBuilder.Simulation.Content
             Func<BuildingLevelDefinition, int> workers = building.Kind == BuildingKind.House
                 ? level => level.WorkersProvided
                 : level => level.MaxWorkers;
-            if (building.Kind != BuildingKind.House && building.Kind != BuildingKind.Producer && building.Kind != BuildingKind.CourierStation)
+            if (building.Kind != BuildingKind.House && building.Kind != BuildingKind.Producer && building.Kind != BuildingKind.CourierStation && building.Kind != BuildingKind.SurveyStation)
             {
                 return;
             }

@@ -381,6 +381,12 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
   by a zero-length advance) or a research completion (open land), both at a pass, so a blocked walker walks from the first second a path
   exists. A walk already under way keeps its times. An advance keeps cached walk costs until research changes the map or a construction completes on content with building road speed.
 
+### Worker-led tile discovery (CR-0035)
+
+The city stores its discovered tiles in coordinate order, the survey queue in player order and the worker-seconds spent on the first tile. The current head keeps its work when a queue edit leaves it first. Removing the office clears the queue. Restart also clears discovery.
+
+A tile must adjoin open land, an existing bridge or an earlier tile in the proposed queue. Settlement checks actual access at the head, so bridge removal pauses blocked work. The office counts each assigned worker toward its current tile only while the crew meets the configured minimum and the office is active. Completing a tile opens it at its settlement second, invalidates the path cache and makes the next tile eligible. The timer rounds up to whole seconds and does not carry extra labor into the next tile.
+
 ## 18. Deliveries and trips (CR-0008, amendment 1: D14–D21)
 - `StartTrip` (§8) counts `Q` = the amount (§19) of the source store's stock **at the send**, at most the stock. A free resident takes
   `min(Q, tripCarryLimit)` out of the store and walks to the target. The trip remembers `Remaining = Q − taken` and gets the next trip id.

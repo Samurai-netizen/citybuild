@@ -212,3 +212,8 @@ Never describe the system as "unhackable".
 The restart command requires explicit confirmation before the lock. The player id comes from authentication. The active-account
 and city locks serialize it against other commands and account deletion. Receipts make retries safe and the existing city ledger
 remains auditable. Restart changes only the acting town's progression. It preserves the account and credentials.
+
+
+## Survey office commands (CR-0035)
+
+The authenticated player's city is the only one consulted for the office id. The API binds only the request id, office id and queue coordinates. The server validates map bounds, ownership, frontier and queue size, settles work under the city lock, and applies the replacement through the normal receipt and retry path.

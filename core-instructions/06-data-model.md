@@ -121,6 +121,9 @@ trail never disappears with what it belongs to), and `cities.player_id` is `REST
 `fk_<table>_<principal>_<column>`, `ck_<table>_<column>`.
 
 The Telegram development tool (CR-0036) uses `command_receipts` with type `dev.telegram.offline-skip`. Its receipt and settlement ledger commit with the city in one transaction. Its setup script installs a partial unique index on the skip request id in the dedicated development database. The index prevents the same Telegram message from being applied to two cities if the allowlist changes before a replay.
+### Tile discovery (CR-0035)
+
+`cities.survey` is nullable `jsonb`. When set it contains `discovered`, `queue` and `workDone`. The same city row lock protects edits and settlements. Null is an empty discovery state. The migration shifts old Era I building, decoration and road coordinates by (+8, +8), then records cells unlocked by the old research. Southern rows outside the new discovery limit hold previously open legacy tiles. Existing buildings keep their relative coordinates and ids. Rolling back the map migration requires restoring a pre-migration backup.
 
 ## Write transaction pattern
 

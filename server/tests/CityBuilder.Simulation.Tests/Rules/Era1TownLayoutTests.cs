@@ -17,18 +17,18 @@ public sealed class Era1TownLayoutTests
     /// <summary>The server's Era I content, with the map.</summary>
     private static readonly GameContent _content = ContentAssert.Valid(ContentFile.ReadServer("era1-content.json"));
 
-    /// <summary>The research done by the end of chapter 5, which also opens areas B and C.</summary>
+    /// <summary>The research done by the end of chapter 5, including the bridge and survey office unlocks.</summary>
     private static readonly string[] _research =
         ["trade_charter", "stone_cutting", "sturdy_boots", "land_survey", "bridge_building", "open_fields", "timber_framing", "milling", "masonry"];
 
     /// <summary>The town in the Chronicle's order: type and tile (area A, the farms on the east bank's fertile soil).</summary>
     private static readonly (string Type, int X, int Y)[] _town =
     [
-        ("house", 5, 5), ("woodcutter", 7, 9), ("scriptorium", 4, 4), ("sawmill", 6, 6), ("trading_post", 8, 6),
-        ("courier_station", 5, 7), ("warehouse", 9, 7),
-        ("quarry", 8, 3), ("stonemason", 7, 4),
-        ("farm", 13, 3), ("farm", 14, 4), ("windmill", 10, 10),
-        ("bakery", 9, 10), ("town_hall", 3, 10),
+        ("house", 13, 13), ("woodcutter", 15, 17), ("scriptorium", 12, 12), ("sawmill", 14, 14), ("trading_post", 16, 14),
+        ("courier_station", 13, 15), ("warehouse", 17, 15),
+        ("quarry", 16, 11), ("stonemason", 15, 12),
+        ("farm", 21, 11), ("farm", 22, 12), ("windmill", 18, 18),
+        ("bakery", 17, 18), ("town_hall", 11, 18),
     ];
 
     /// <summary>The chains' links as indices into <see cref="_town"/>: logs, planks, stone, cut stone, grain, flour, bread.</summary>
@@ -41,7 +41,7 @@ public sealed class Era1TownLayoutTests
         for (int index = 0; index < _town.Length; index++)
         {
             (string type, int x, int y) = _town[index];
-            CityState city = City(purse: 100_000, completedResearch: _research, buildings: [.. Built(index)]);
+            CityState city = City(purse: 100_000, completedResearch: _research, buildings: [.. Built(index)], survey: FarBank());
 
             RulesAssert.Ok(CityRules.PlaceBuilding(city, _content, new BuildingTypeId(type), x, y));
         }
@@ -51,10 +51,10 @@ public sealed class Era1TownLayoutTests
     [Fact]
     public void PlaceRoads_EightTilesAndABridge_JoinEveryChain()
     {
-        CityState city = City(purse: 100_000, completedResearch: _research, buildings: [.. Built(_town.Length)]);
+        CityState city = City(purse: 100_000, completedResearch: _research, buildings: [.. Built(_town.Length)], survey: FarBank());
 
-        RulesAssert.Ok(RoadRules.PlaceRoads(city, _content, [(6, 8), (7, 8), (8, 8), (9, 8), (10, 8), (11, 8), (13, 8), (13, 9)]));
-        RulesAssert.Ok(RoadRules.PlaceRoads(city, _content, [(12, 8)]));
+        RulesAssert.Ok(RoadRules.PlaceRoads(city, _content, [(14, 16), (15, 16), (16, 16), (17, 16), (18, 16), (19, 16), (21, 16), (21, 17)]));
+        RulesAssert.Ok(RoadRules.PlaceRoads(city, _content, [(20, 16)]));
 
         var paths = new PathFinder(_content);
         paths.Load(city);
@@ -65,6 +65,12 @@ public sealed class Era1TownLayoutTests
             Assert.True(paths.TryMeasure(source.X, source.Y, target.X, target.Y, out _), $"{source.TypeId.Value} → {target.TypeId.Value}");
         });
     }
+
+    /// <summary>Discovered farm sites and the paths connecting them to the bridge landing.</summary>
+    private static SurveyState FarBank() => new(
+        from x in Enumerable.Range(21, 2)
+        from y in Enumerable.Range(11, 7)
+        select new SurveyTile(x, y));
 
     /// <summary>The first <paramref name="count"/> buildings of the town, built and idle, with ids from 1.</summary>
     private static IEnumerable<Building> Built(int count) =>
