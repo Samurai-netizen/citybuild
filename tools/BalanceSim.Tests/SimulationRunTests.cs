@@ -21,6 +21,36 @@ public sealed class SimulationRunTests
         Assert.Equal((0L, 3_600L), SimulationRun.Sessions(options with { RunSeconds = 3_600 })[0]);
     }
 
+    /// <summary>Decision opportunities start anew with each visit, regardless of sampling and settlement offsets.</summary>
+    [Fact]
+    public void Play_DecisionCadenceRestartsAtEachVisit_WithoutExtraSampleTurns()
+    {
+        RunOptions options = Options(StrategyKind.Balanced, "every 1min", hours: 1) with
+        {
+            RunSeconds = 78,
+            FirstSessionSeconds = 25,
+            SessionSeconds = 21,
+            SampleSeconds = 7,
+            DecisionSeconds = 17,
+        };
+
+        RunResult result = SimulationRun.Play(TestContent.Mvp, options);
+
+        // The second visit starts at 60, independently of the first visit's ticks at 0 and 17.
+        Assert.Equal(4, result.Recorder.DecisionSteps);
+        Assert.Equal(78, result.Recorder.MeasuredSeconds);
+        Assert.Equal([(0L, 25L), (60L, 78L)], result.Sessions);
+    }
+
+    /// <summary>A direct caller cannot set a zero-length decision interval.</summary>
+    [Fact]
+    public void Play_RejectsZeroDecisionInterval()
+    {
+        RunOptions options = Options(StrategyKind.Balanced, "every 1h", hours: 1) with { DecisionSeconds = 0 };
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => SimulationRun.Play(TestContent.Mvp, options));
+    }
+
     /// <summary>
     /// Each strategy, with each default check-in pattern, starts research and earns coins in the first check-in, and the engine rejects none of
     /// its actions: the strategies check what the rules check (docs/modules/BalanceSim.md → Strategies). 24 h keeps the test fast.

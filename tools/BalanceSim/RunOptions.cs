@@ -26,6 +26,9 @@ public sealed record RunOptions(
     /// <summary>Whether to reserve one scribe for a research order that is still waiting for goods.</summary>
     public bool ReserveWaitingScribe { get; init; }
 
+    /// <summary>The spacing of strategy decision opportunities within each visit, in seconds.</summary>
+    public long DecisionSeconds { get; init; } = PresentTickSeconds;
+
     /// <summary>The seconds between the strategy's decisions while the player is present.</summary>
     public const long PresentTickSeconds = 10;
 
