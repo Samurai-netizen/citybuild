@@ -6,6 +6,11 @@
 
 ## Resume point
 - **State:** IDLE
+- **Partial:** CR-0037-T6 (PR #161), synthetic pilot passed. Await VPS and Windows verification and production budgets.
+- **Review pending:** CR-0037-T5 (PR #161), Relay menus, live profiles and alerts. Synthetic pilot and Windows verification are next.
+- **Review pending:** CR-0037-T4 (PR #161), game activity and retained history. VPS query cost and deployment verification pending.
+- **Review pending:** CR-0037-T2/T3 (PR #161), metric registry and deck editor.
+- **Review pending:** CR-0037-T1 (PR #161), Relay CPU slice. macOS fixture smoke passed. VPS tunnel and Windows checks pending.
 - **Review pending:** CR-0035-T1 worker-led tile discovery · `docs/build-log/2026/2026-12-28-02-CR-0035-T1.md`. Survey Office models and handset check pending.
 - **Last completed:** CR-0034-T1 — second Android smoke fixes (PR #156), including roads on fertile soil · `docs/build-log/2026/2026-12-28-01-CR-0034-T1.md`. Review and handset checks pending.
 - **Review pending:** CR-0033-T1 (PR #155). Full-town visual and Pixel 5 frame-time checks pending.
