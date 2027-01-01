@@ -16,8 +16,10 @@
     justify-content: flex-start;
 }
 
-.tutorial-popup-top .tutorial-popup-slot {
-    margin-top: var(--hud-height);
+/* Read the live header height here, outside the template that imports the default tokens again. */
+.tutorial-popup-top .tutorial-header-space {
+    flex-shrink: 0;
+    height: var(--hud-height);
 }
 
 .tutorial-compact .tutorial-popup-slot {

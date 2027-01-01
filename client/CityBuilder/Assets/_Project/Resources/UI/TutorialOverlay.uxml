@@ -9,6 +9,7 @@
       <ui:VisualElement name="tutorial-pointer" class="tutorial-pointer" picking-mode="Ignore" />
       <ui:Label name="tutorial-pointer-fallback" class="t-title tutorial-pointer-fallback" text="@tutorial.pointer_fallback" picking-mode="Ignore" />
     </ui:VisualElement>
+    <ui:VisualElement class="tutorial-header-space" picking-mode="Ignore" />
     <ui:Instance template="CharacterPopup" class="tutorial-popup-slot" picking-mode="Ignore" />
   </ui:VisualElement>
 </ui:UXML>
