@@ -279,6 +279,10 @@ namespace CityBuilder.Simulation.Rules
             return MutationResult.Ok;
         }
 
+        /// <summary>Sets the final worker counts on several buildings as one mutation at the settled city clock.</summary>
+        public static MutationResult TransferWorkers(CityState city, GameContent content, IReadOnlyList<(int BuildingId, int Workers)> assignments) =>
+            throw new NotImplementedException();
+
         /// <summary>
         /// Pauses or resumes a producer or a courier station (<c>04</c> sections 4, 6, 8 and 19, CR-0008 D23 and D24). Only the flag changes: a
         /// running cycle finishes and a paused producer starts no new one; a paused station's couriers finish the stop they walk to and go home,
