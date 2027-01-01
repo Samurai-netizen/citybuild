@@ -7,7 +7,8 @@ namespace CityBuilder.BalanceSim.Strategies;
 /// Worker assignment, the same for every strategy (docs/modules/BalanceSim.md → Strategies): courier stations are filled first (each worker is
 /// a courier), then the producers get one worker at a time in chain order (raw first, then by id) until the workers or the slots run out.
 /// A supplied research gets a researcher before producers and extra workers from any remaining headroom. The first
-/// research takes priority over producers to open the economy. One resident stays free for hand deliveries.
+/// research takes priority over producers to open the economy. The staffing control can reserve one scribe before
+/// materials arrive. One resident stays free for hand deliveries.
 /// </summary>
 public static class Workforce
 {
@@ -29,9 +30,10 @@ public static class Workforce
         if (science is not null)
         {
             desired[science.Id] = 0;
-            if (city.ActiveResearch is { IsWaiting: false })
+            if (city.ActiveResearch is { } research && (!research.IsWaiting || turn.ReserveWaitingScribe))
             {
-                researchCapacity = Math.Min(researchLimit, turn.DefinitionOf(science).GetLevel(science.Level).MaxWorkers);
+                int limit = research.IsWaiting ? Math.Min(researchLimit, 1) : researchLimit;
+                researchCapacity = Math.Min(limit, turn.DefinitionOf(science).GetLevel(science.Level).MaxWorkers);
             }
         }
         foreach (Building building in city.Buildings)
