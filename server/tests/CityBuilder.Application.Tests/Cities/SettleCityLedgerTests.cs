@@ -52,15 +52,27 @@ public sealed class SettleCityLedgerTests
         GameContentData data = ContentData();
         data.Buildings!.Add(new BuildingData
         {
-            Id = "hall", Name = "Hall", Kind = "warehouse", Era = 1, AvailableAtStart = true, MaxPerCity = 1,
-            Demolishable = false, Cost = new(), BuildSeconds = 10,
+            Id = "hall",
+            Name = "Hall",
+            Kind = "warehouse",
+            Era = 1,
+            AvailableAtStart = true,
+            MaxPerCity = 1,
+            Demolishable = false,
+            Cost = new(),
+            BuildSeconds = 10,
             Levels = [new BuildingLevelData { Level = 1, Storage = new() { ["logs"] = 10 } }],
         });
         data.Founding = new FoundingData { Hall = "hall", Cottage = "cottage", Founders = 5, CottageLimits = [3] };
         data.Upkeep = new UpkeepData
         {
-            Timber = "logs", Bread = "planks", TimberResidentSeconds = 7_200, BreadResidentSeconds = 3_600,
-            CottageSelfFedResidents = 5, FoundingGraceSeconds = 0, HallCapacities = [10],
+            Timber = "logs",
+            Bread = "planks",
+            TimberResidentSeconds = 7_200,
+            BreadResidentSeconds = 3_600,
+            CottageSelfFedResidents = 5,
+            FoundingGraceSeconds = 0,
+            HallCapacities = [10],
         };
         GameContent content = Build(data);
         var hall = new Building(1, new BuildingTypeId("hall"), 0, 0, 1, 0, BuildingPhase.Idle, 0, null, 0, 0, 0, 0);
