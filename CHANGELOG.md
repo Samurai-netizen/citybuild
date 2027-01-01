@@ -13,6 +13,7 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ### Added
 
+- Opt-in Era I halls receive timber and bread into a separate pantry. Settlement tracks working-time upkeep and records pantry use in the ledger (CR-0042-T8).
 - Opt-in Era I construction and upgrades use per-project crews, start when workers and materials are ready, and preserve exact work when staffing changes (CR-0042-T7).
 - The simulation supports atomic workforce transfers across buildings and leaves new jobs unstaffed under the opt-in founding rules (CR-0042-T6).
 - The opt-in Era I opening requires a free founding hall, counts founders from city creation, and caps cottages by the hall's completed level (CR-0042-T5).
