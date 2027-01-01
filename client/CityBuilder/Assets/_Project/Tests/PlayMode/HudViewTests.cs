@@ -8,6 +8,7 @@ using CityBuilder.Client.Net;
 using CityBuilder.Client.Presentation.Build;
 using CityBuilder.Client.Presentation.Chronicle;
 using CityBuilder.Client.Presentation.Hud;
+using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Tutorial;
 using CityBuilder.Client.Presentation.Ui;
 using CityBuilder.Client.Presentation.Settings;
@@ -126,6 +127,91 @@ namespace CityBuilder.Client.Tests.PlayMode
             overlay.Present("tutorial.action.build_open", target);
             yield return null;
             Assert.That(outline.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+        }
+
+        /// <summary>The popup leaves room for the town, text, portrait and touch control at both phone widths.</summary>
+        [UnityTest]
+        public IEnumerator TutorialDialogue_FitsPhoneAndClearsPortrait()
+        {
+            TutorialOverlay overlay = TutorialOverlay.Create(_host.transform)!;
+            var chapter = new ChronicleSnapshot(1, System.Array.Empty<GoalProgress>());
+            VisualElement root = overlay.GetComponent<UIDocument>().rootVisualElement.Q(TutorialOverlay.RootName);
+            Language original = Loc.CurrentLanguage;
+            try
+            {
+                foreach (Language language in new[] { Language.En, Language.Ru })
+                {
+                    Loc.SetLanguage(language);
+                    overlay.Show(TutorialGuideModel.Create(_content, CityFactory.CreateStarterCity(_content), chapter, tutorialSkipped: false));
+                    foreach (int width in new[] { 889, 866, 400 })
+                    {
+                        root.style.width = width;
+                        root.style.height = width == 400 ? 866 : 400;
+                        yield return null;
+                        foreach (bool compact in new[] { false, true })
+                        {
+                            overlay.Present("tutorial.action.staff_unavailable", compact: compact,
+                                line: Loc.Get("tutorial.dialogue.delivery_source"), speaker: AdvisorId.Courier);
+                            yield return null;
+                            yield return null;
+
+                            VisualElement banner = root.Q(TutorialOverlay.BannerName);
+                            VisualElement portrait = root.Q(TutorialOverlay.PortraitName);
+                            VisualElement dismiss = root.Q(TutorialOverlay.DismissName);
+                            AssertInside(banner, root);
+                            AssertInside(portrait, banner);
+                            AssertInside(dismiss, banner);
+                            Assert.That(dismiss.worldBound.height, Is.GreaterThanOrEqualTo(32f));
+                            if (width > 400)
+                            {
+                                Assert.That(banner.worldBound.width, Is.LessThan(width * 0.62f));
+                                Assert.That(banner.worldBound.height, Is.LessThan(180f));
+                            }
+
+                            foreach (string name in new[] { TutorialOverlay.AdvisorNameElement, TutorialOverlay.LineName, TutorialOverlay.HintName })
+                            {
+                                VisualElement text = root.Q(name);
+                                AssertInside(text, banner);
+                                Assert.That(text.worldBound.xMin, Is.GreaterThanOrEqualTo(portrait.worldBound.xMax + 6f), name);
+                                Assert.That(text.worldBound.Overlaps(dismiss.worldBound), Is.False, name);
+                            }
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                Loc.SetLanguage(original);
+            }
+        }
+
+        /// <summary>Keep the active ledger column visible when the guide moves from the list to its detail action.</summary>
+        [UnityTest]
+        public IEnumerator TutorialDialogue_LeavesTheTargetColumnFree()
+        {
+            TutorialOverlay overlay = TutorialOverlay.Create(_host.transform)!;
+            var chapter = new ChronicleSnapshot(1, System.Array.Empty<GoalProgress>());
+            overlay.Show(TutorialGuideModel.Create(_content, CityFactory.CreateStarterCity(_content), chapter, tutorialSkipped: false));
+            VisualElement root = overlay.GetComponent<UIDocument>().rootVisualElement.Q(TutorialOverlay.RootName);
+            root.style.width = 866;
+            root.style.height = 400;
+            var target = new Button();
+            target.style.position = Position.Absolute;
+            target.style.top = 154;
+            target.style.width = 145;
+            target.style.height = 40;
+            _hud.Root!.Add(target);
+            foreach (int left in new[] { 20, 625 })
+            {
+                target.style.left = left;
+                yield return null;
+                yield return null;
+                overlay.Present("tutorial.action.build_pick", target, compact: true);
+                yield return null;
+                yield return null;
+                Rect popup = root.Q(TutorialOverlay.BannerName).worldBound;
+                Assert.That(left == 20 ? popup.xMin > target.worldBound.xMax : popup.xMax < target.worldBound.xMin, Is.True);
+            }
         }
 
         /// <summary>Only the backing reaches the edges. Tools share the research row even with asymmetric cutouts.</summary>
