@@ -6,7 +6,7 @@
 
 ## Resume point
 - **State:** IN PROGRESS · CR-0042-T5, founding camp and cottage limits · `task/CR-0042-T5-founding-camp` · stacked on #175.
-- **Build log:** `docs/build-log/2027/2027-01-01-07-CR-0042-T5.md`. **Next:** Part A, test free and unique camp placement.
+- **Build log:** `docs/build-log/2027/2027-01-01-07-CR-0042-T5.md`. **Done:** A (`f0091ce1`). **Next:** B, test founders and cottage caps through hall upgrades.
 - **Review pending:** CR-0038-T1 Scriptorium staffing · `docs/build-log/2026/2026-12-29-08-CR-0038-T1.md`. Handset smoke pending.
 - **Handset smoke pending:** CR-0039-T1 (PR #165), local stock for waiting upgrades · `docs/build-log/2026/2026-12-29-09-CR-0039-T1.md`.
 - **Live Telegram smoke pending:** CR-0036-T1 (PR #159), offline time skip · `docs/build-log/2026/2026-12-29-07-CR-0036-T1.md`.
