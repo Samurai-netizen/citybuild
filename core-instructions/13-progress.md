@@ -5,8 +5,8 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IN PROGRESS · CR-0042-T3 · `task/CR-0042-T3-balance-controls` · `docs/build-log/2027/2027-01-01-05-CR-0042-T3.md`
-- **Next step:** Parts A and B green through `f5053c50`. The control report is in place. Finish handbook and exact main baseline checks, then open the stack PR.
+- **State:** IDLE
+- **CR-0042-T3 in review:** Balance controls, stacked on #172 · `docs/build-log/2027/2027-01-01-05-CR-0042-T3.md`. Next after merge: CR-0042-T4.
 - **Review pending:** CR-0038-T1 Scriptorium staffing · `docs/build-log/2026/2026-12-29-08-CR-0038-T1.md`. Handset smoke pending.
 - **Handset smoke pending:** CR-0039-T1 (PR #165), local stock for waiting upgrades · `docs/build-log/2026/2026-12-29-09-CR-0039-T1.md`.
 - **Live Telegram smoke pending:** CR-0036-T1 (PR #159), offline time skip · `docs/build-log/2026/2026-12-29-07-CR-0036-T1.md`.

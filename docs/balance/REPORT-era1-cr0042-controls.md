@@ -19,7 +19,8 @@ research time categories reconciled exactly with each run's Charter timestamp.
 | E | One reserved when available | Same first-week presets | Preset lengths | 60 s |
 
 Each step changes one setting group. Pair each strategy's 3, 4 and 5 fixed daily visits with calm, standard and engaged, respectively.
-That schedule change includes both visit hours and lengths. Groups A and B repeat the [original controls](../changes/CR-0042/week.md#откуда-берутся-семь-дней).
+That schedule change includes both visit hours and lengths. All 18 Charter timestamps in groups A and B match a separate run
+on `main` at `37e0b9ed`. These groups repeat the [original controls](../changes/CR-0042/week.md#откуда-берутся-семь-дней).
 
 ## Charter times
 
