@@ -295,8 +295,8 @@ quantities, durations, milliseconds and labor ≤ 10¹²; grid size and worker c
      cottage is a house. There is one positive, nondecreasing cottage limit for each hall level in order; each limit fits the worker count
      bound. Catalogs without `founding` retain the original opening. T5 applies the definitions when a city starts and builds.
 
-13e. **Construction crews and shortages** (CR-0042-T4): optional `constructionCrews` defines a positive per-site base crew limit, a positive
-     work scale, a rational contribution multiplier in (0, 1], and the positive share of crew speed during a shortage in permille. A
+13e. **Construction crews and shortages** (CR-0042-T4). The optional `constructionCrews` object defines a positive per-site base crew limit, a positive
+     work scale, a rational contribution multiplier in (0, 1], and a crew shortage speed from 1 to 1000 permille. A
      `constructionCrewLimitBonus` adds a positive number of builders per site. It requires this capability. Crew catalogs use this effect
      for construction capacity. The base limit plus all bonuses fits the worker count bound. The scale must represent the largest supported
      construction duration in a signed 64-bit integer and give exact contributions and shortage rates at every crew size through the maximum.
