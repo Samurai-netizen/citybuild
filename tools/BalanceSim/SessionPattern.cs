@@ -77,7 +77,9 @@ public sealed class SessionPattern
 
         return lower switch
         {
+            "week1-calm" => FirstWeek(trimmed, lower, [8, 10, 13, 17, 20], [8, 12, 16, 20], [8, 13, 20]),
             "week1-standard" => FirstWeek(trimmed, lower, [8, 10, 12, 15, 18, 20], [8, 11, 14, 17, 20], [8, 12, 16, 20]),
+            "week1-engaged" => FirstWeek(trimmed, lower, [8, 10, 12, 14, 16, 18, 20], [8, 10, 12, 15, 18, 20], [8, 11, 14, 17, 20]),
             _ => throw new FormatException($"\"{trimmed}\" is not a check-in pattern. See --help for supported patterns."),
         };
     }

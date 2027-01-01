@@ -30,7 +30,7 @@ public static class CommandLine
           --strategy <list>             GreedyCoins, ResearchRush, Balanced, comma-separated, or all (default: all)
           --sessions <pattern>          a check-in pattern; repeat for several (default: the three below)
                                         "08:00,13:00,20:00 daily" | "every 4h" | "every 90min" | "once a day"
-                                        "week1-standard" (includes its own check-in lengths)
+                                        "week1-calm" | "week1-standard" | "week1-engaged" (fixed check-in lengths per preset)
           --hours <n>                   length of each run in hours (default: 72)
           --content <file>              content JSON (default: server/content/mvp-content.json)
           --out <folder>                where the runs are written (default: artifacts/balance-sim)
