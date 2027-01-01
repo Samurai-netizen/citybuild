@@ -2,59 +2,59 @@
 
 .character-popup {
     width: 100%;
-    max-width: 720px;
+    max-width: var(--guide-width);
     flex-shrink: 0;
-    padding-left: 46px;
-    padding-top: 20px;
+    padding-left: var(--town-inset);
+    padding-top: var(--folio-edge);
 }
 
 .character-paper {
     position: relative;
-    min-height: 94px;
-    padding: 22px 14px 6px 108px;
-    background-color: #fae9c3;
-    border-width: 3px;
-    border-color: #ad773d;
-    border-radius: 12px;
+    min-height: var(--guide-paper-min);
+    padding: var(--folio-side) var(--sp-4) var(--text-space-title) var(--guide-paper-gutter);
+    background-color: var(--c-card);
+    border-width: var(--text-space-wide);
+    border-color: var(--c-wood-light);
+    border-radius: var(--sp-3);
 }
 
 .character-name {
     position: absolute;
-    top: -18px;
-    left: 102px;
+    top: var(--guide-name-rise);
+    left: var(--guide-paper-gutter);
     max-width: 76%;
-    padding: 3px 14px;
-    color: #fff1c8;
-    background-color: #234532;
-    border-width: 2px;
-    border-color: #d7a353;
-    border-radius: 8px;
+    padding: var(--text-space-wide) var(--sp-4);
+    color: var(--c-cream);
+    background-color: var(--c-go-edge);
+    border-width: var(--text-space);
+    border-color: var(--c-gold);
+    border-radius: var(--sp-2);
     white-space: normal;
 }
 
 .character-line {
     white-space: normal;
-    color: #462912;
+    color: var(--c-ink);
 }
 
 .character-hint {
-    margin-top: 4px;
-    color: #284934;
+    margin-top: var(--sp-1);
+    color: var(--c-go-ink);
     white-space: normal;
 }
 
 .character-dismiss {
     align-self: flex-end;
-    margin-top: 2px;
-    color: #284934;
+    margin-top: var(--text-space);
+    color: var(--c-go-ink);
 }
 
 .character-cutout {
     position: absolute;
     bottom: 0;
     left: 0;
-    width: 154px;
-    height: 154px;
+    width: var(--guide-cutout);
+    height: var(--guide-cutout);
     align-items: center;
     justify-content: center;
 }
@@ -66,30 +66,30 @@
 }
 
 .character-initials {
-    padding: 9px;
-    background-color: #234532;
-    border-radius: 8px;
-    color: #fff1c8;
+    padding: var(--sp-2);
+    background-color: var(--c-go-edge);
+    border-radius: var(--sp-2);
+    color: var(--c-cream);
 }
 
 .portrait .character-popup,
 .tutorial-compact .character-popup {
-    max-width: 448px;
-    padding-left: 18px;
+    max-width: var(--dialog-width);
+    padding-left: var(--sp-4);
 }
 
 .portrait .character-paper,
 .tutorial-compact .character-paper {
-    padding-left: 63px;
+    padding-left: var(--guide-paper-gutter-small);
 }
 
 .portrait .character-name,
 .tutorial-compact .character-name {
-    left: 56px;
+    left: var(--guide-paper-gutter-small);
 }
 
 .portrait .character-cutout,
 .tutorial-compact .character-cutout {
-    width: 82px;
-    height: 82px;
+    width: var(--guide-cutout-small);
+    height: var(--guide-cutout-small);
 }

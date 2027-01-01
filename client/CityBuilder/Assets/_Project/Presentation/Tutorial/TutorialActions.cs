@@ -8,9 +8,15 @@ namespace CityBuilder.Client.Presentation.Tutorial
     public static class TutorialActions
     {
         /// <summary>Returns the placement instruction key for the current phase and confirmation validity.</summary>
-        public static string PlacementHint(PlacementPhase phase, bool canConfirm) => string.Empty;
+        public static string PlacementHint(PlacementPhase phase, bool canConfirm) => phase switch
+        {
+            PlacementPhase.Sending => "tutorial.action.sending",
+            PlacementPhase.Confirming when canConfirm => "tutorial.action.place",
+            _ => "tutorial.action.tile",
+        };
 
         /// <summary>Whether the trip is carrying the requested item to the exact workshop.</summary>
-        public static bool DeliversTo(Trip trip, int targetId, ItemId item) => false;
+        public static bool DeliversTo(Trip trip, int targetId, ItemId item) =>
+            trip.TargetId == targetId && trip.Item == item && trip.Leg == TripLeg.ToTarget;
     }
 }

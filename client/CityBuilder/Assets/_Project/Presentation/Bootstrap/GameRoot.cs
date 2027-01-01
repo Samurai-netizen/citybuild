@@ -53,7 +53,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
     /// Whenever the connection changes it tells the placement flow, the inspector and the research screen whether a command may be sent (<see cref="CommandAvailability"/>), so their buttons go off with the reason.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class GameRoot : MonoBehaviour
+    public sealed partial class GameRoot : MonoBehaviour
     {
         /// <summary>The API client settings asset, loaded by name from <c>Assets/_Project/Resources/Config</c>.</summary>
         private const string SettingsPath = "Config/ApiClientSettings";
@@ -637,6 +637,9 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             _momentBanner = null;
             _settingsScreen = null;
             _tutorialOverlay = null;
+            _tutorialSnapshot = null;
+            _tutorialCity = null;
+            _tutorialDeliveryArrival = null;
             _firstRunOverlay = null;
             _firstRunFlow = null;
             _townDialog = null;
@@ -1188,6 +1191,8 @@ namespace CityBuilder.Client.Presentation.Bootstrap
             {
                 _ordersScreen.SetDockHidden(hidden);
             }
+
+            PresentTutorial(hidden);
         }
 
         /// <summary>
@@ -1394,7 +1399,7 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 || (_connectionBanner != null && _connectionBanner.IsOverUi(screenPosition));
         }
 
-        /// <summary>Creates the Chapter 1 tutorial overlay (M1-10 part B) and subscribes to dismiss and settings changes.</summary>
+        /// <summary>Creates the Chapter 1 guide and subscribes to tutorial settings.</summary>
         private void CreateTutorial()
         {
             _tutorialOverlay = TutorialOverlay.Create(transform);
@@ -1456,14 +1461,14 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 return;
             }
 
+            UpdateTutorialSnapshot();
             bool skipped = _settings != null && _settings.TutorialSkipped;
             TutorialGuideModel model = TutorialGuideModel.Create(
                 _content,
-                city,
-                _cityStore?.Snapshot?.Chronicle,
+                _tutorialCity ?? city,
+                _tutorialSnapshot?.Chronicle,
                 skipped);
             _tutorialOverlay.Show(model);
-            _tutorialOverlay.Present(string.Empty, line: model.Line);
 
             if (_firstRunOverlay != null)
             {

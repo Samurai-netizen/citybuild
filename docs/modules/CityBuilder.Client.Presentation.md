@@ -230,6 +230,7 @@ Those two are **not** tests: both need a second scene asset that a test can load
 - Verify the banner crop, contrast and safe-area alignment in both landscape rotations and a portrait preview. The screen appears when the monitor detects the outage. While a command retries, its server-side receipt protects against duplicate application.
 - `FirstRunOverlayTests` checks the naming card across city refreshes in PlayMode. The draft belongs to the opening
   overlay until it closes. Display ticks no longer replace the validation model.
+- Character dialogue (CR-0041-T1): `Presentation/Characters/CharacterPopupView` binds `UI/CharacterPopup.uxml` from caller-supplied lines and named poses. `UI/Characters/<id>.json` stores localization and art mappings. `GameRoot.Tutorial` resolves the current goal's action from accepted snapshots and the visible screen. Its outline follows native controls or map targets without taking their input. See the [authoring guide](../how-to/add-character-guide.md).
 - Tutorial and first session (M1-10): `Presentation/Tutorial/` (`TutorialGuideModel`, `TutorialOverlay`, `FirstRunFlowModel`, `FirstRunOverlay`, `NotificationPromptModel` + `INotificationPermissionPrompt`), `Presentation/Inspector/StallExplainerModel`, `Presentation/Ui/EmptyStates`, `SettingsModel.TutorialSkipped`, and `WelcomeBackPanel`'s advisor header are covered by EditMode unit and layout tests; the 15-minute `[MANUAL]` playtest with three first-time players (`docs/testing/FIRST-SESSION-PLAYTEST.md`) remains for the owner.
 - Notifications (M1-11): planner, coordinator, payload routing, HUD "next" strip, and Settings layout are covered by EditMode tests; the `[MANUAL]` physical-phone check (Android 13 permission dialog, 2-minute scheduled delivery with `DevTimeScale`, quiet hours, and tap routing) remains for the owner.
 
@@ -256,7 +257,7 @@ The Trading Post inspector switches between immediate sales and stockpiling besi
 
 Android smoke fixes use the packaged city material for birds and river glints and draw placement corners and crosses above the terrain. The town dialogs use the shared fixed card height and scroll content. The receiver’s inspector lists outstanding incoming quantities.
 
-Last updated: CR-0033-T2, CR-0038-T1
+Last updated: CR-0041-T1
 
 ## Tile discovery (CR-0035)
 

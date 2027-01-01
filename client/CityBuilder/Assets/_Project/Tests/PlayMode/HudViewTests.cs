@@ -89,6 +89,45 @@ namespace CityBuilder.Client.Tests.PlayMode
             Assert.That(TutorialOverlay.ShouldShowPointer(model, mobile: true), Is.False);
         }
 
+        /// <summary>The tutorial moves its noninteractive outline when a real HUD control moves and hides it when disabled.</summary>
+        [UnityTest]
+        public IEnumerator TutorialOutline_FollowsTheControlAndLeavesItTappable()
+        {
+            TutorialOverlay overlay = TutorialOverlay.Create(_host.transform)!;
+            var chapter = new ChronicleSnapshot(1, System.Array.Empty<GoalProgress>());
+            overlay.Show(TutorialGuideModel.Create(_content, CityFactory.CreateStarterCity(_content), chapter, tutorialSkipped: false));
+            var target = new Button { name = "tutorial-test-target" };
+            target.style.position = Position.Absolute;
+            target.style.left = 80;
+            target.style.top = 120;
+            target.style.width = 124;
+            target.style.height = 36;
+            _hud.Root!.Add(target);
+            yield return null;
+            yield return null;
+
+            VisualElement root = overlay.GetComponent<UIDocument>().rootVisualElement;
+            VisualElement outline = root.Q(TutorialOverlay.PointerWrapName);
+            overlay.Present("tutorial.action.build_open", target);
+            yield return null;
+
+            float firstX = outline.worldBound.x;
+            Assert.That(outline.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(outline.pickingMode, Is.EqualTo(PickingMode.Ignore));
+            Assert.That(target.panel.Pick(target.worldBound.center), Is.SameAs(target));
+
+            target.style.left = 128;
+            yield return null;
+            overlay.Present("tutorial.action.build_open", target);
+            yield return null;
+
+            Assert.That(outline.worldBound.x - firstX, Is.EqualTo(48f).Within(1f));
+            target.SetEnabled(false);
+            overlay.Present("tutorial.action.build_open", target);
+            yield return null;
+            Assert.That(outline.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+        }
+
         /// <summary>Only the backing reaches the edges. Tools share the research row even with asymmetric cutouts.</summary>
         [UnityTest]
         public IEnumerator Header_FillsEdgesAndAlignsToolsInsideInsets()

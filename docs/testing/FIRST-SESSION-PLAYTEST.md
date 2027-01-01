@@ -28,6 +28,13 @@ This script guides the `[MANUAL]` acceptance check for M1-10: **three people who
 | 8 | Claim Chapter 1 reward, open Chapter 2, start a long research (> 15 min) | 8–15 min |
 | 9 | Kill and relaunch the app once mid-chapter to confirm tutorial recovers the right step | any step |
 
+## Character guide checks (CR-0041-T1)
+
+- In a fresh town, read or skip the premise and name the town. Open Build and confirm that the outline moves from the dock to the named card, a valid tile, then Place. Try a blocked tile and confirm you can pick another.
+- Check the crew and supply steps. For a workshop without inputs, open the supplier, start Send goods, pick the workshop and choose the item and amount. Check Wat's pose in transit and after delivery starts production.
+- Kill and relaunch during construction, a delivery, paused research and a ready claim. Complete a goal ahead of the guide. Check that the guide resumes at an actionable step and that the final claim still appears after Chapter 2 opens.
+- In English and Russian, check both landscape rotations on a phone and the portrait layout in preview. Pan a map target off-screen, scroll a target out of a sheet, open another sheet and dismiss a line. The outline must disappear when its target is hidden. Skip disables the Chapter 1 guide.
+
 ## Observation form
 
 | Player | Time to Ch 1 | Unassisted? (Y/N) | Hesitations / P0–P1 notes | App-kill recovery OK? |

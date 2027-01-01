@@ -83,10 +83,10 @@ namespace CityBuilder.Client.Presentation.Tutorial
         private Label? _pointerFallback;
 
         /// <summary>The cue that was last painted.</summary>
-        private (string Goal, string Hint, AdvisorId Speaker, string Pose, string Line)? _shown;
+        private (string Goal, string Hint, AdvisorId Speaker, string Pose, string Line, string? Argument)? _shown;
 
         /// <summary>The action acknowledged by the player during this visit.</summary>
-        private (string Goal, string Hint)? _dismissed;
+        private (string Goal, string Hint, AdvisorId Speaker, string? Argument)? _dismissed;
 
         /// <summary>Desktop glove artwork, loaded once.</summary>
         private Texture2D? _glove;
@@ -137,14 +137,15 @@ namespace CityBuilder.Client.Presentation.Tutorial
 
         /// <summary>Displays an action and tracks an optional control or bottom-left screen point.</summary>
         public void Present(string hintKey, VisualElement? control = null, Vector2? mapPoint = null,
-            AdvisorId? speaker = null, string? pose = null, bool compact = false, string? line = null)
+            AdvisorId? speaker = null, string? pose = null, bool compact = false, string? line = null, string? hintArgument = null)
         {
             if (_layer == null || _popup == null || _pointerWrap == null)
             {
                 return;
             }
 
-            var action = (_model.GoalId, hintKey);
+            AdvisorId advisor = speaker ?? _model.Advisor;
+            var action = (_model.GoalId, hintKey, advisor, hintArgument);
             if (!_model.ShowsBanner || _dismissed == action)
             {
                 Hide();
@@ -152,13 +153,12 @@ namespace CityBuilder.Client.Presentation.Tutorial
             }
 
             _dismissed = null;
-            AdvisorId advisor = speaker ?? _model.Advisor;
             string expression = pose ?? (_model.Mood == AdvisorMood.Glad ? "glad" : "directing");
-            var presentation = (_model.GoalId, hintKey, advisor, expression, line ?? _model.Line);
+            var presentation = (_model.GoalId, hintKey, advisor, expression, line ?? _model.Line, hintArgument);
             if (_shown != presentation)
             {
                 _shown = presentation;
-                string hint = hintKey.Length == 0 ? string.Empty : Loc.Get(hintKey);
+                string hint = hintKey.Length == 0 ? string.Empty : hintArgument == null ? Loc.Get(hintKey) : Loc.Format(hintKey, hintArgument);
                 _popup.Show(TutorialGuideModel.CharacterId(advisor), expression, presentation.Item5, hint);
             }
 
@@ -276,7 +276,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
             {
                 if (_shown.HasValue)
                 {
-                    _dismissed = (_shown.Value.Goal, _shown.Value.Hint);
+                    _dismissed = (_shown.Value.Goal, _shown.Value.Hint, _shown.Value.Speaker, _shown.Value.Argument);
                 }
 
                 Hide();

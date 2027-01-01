@@ -142,6 +142,9 @@ namespace CityBuilder.Client.Presentation.Tutorial
             return overlay;
         }
 
+        /// <summary>Whether the notification modal is covering the town.</summary>
+        public bool HasNotificationPrompt => _notifyPromptOpen;
+
         /// <summary>Returns whether a screen-space pointer lies over an open card or scrim of this overlay.</summary>
         public bool IsOverUi(Vector2 screenPosition) => UiRoot.IsOver(_document?.rootVisualElement, screenPosition);
 
