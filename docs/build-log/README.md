@@ -13,6 +13,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 <!-- entries: newest first -->
 - [BL-20261229-01 · CR-0033-T2 · Smooth directional shadows](2026/2026-12-29-01-CR-0033-T2.md) — Done
 - [BL-20261229-07 · CR-0036-T1 · Telegram offline time skip](2026/2026-12-29-07-CR-0036-T1.md) — Done
+- [BL-20261229-09 · CR-0039-T1 · Apply local stock to a waiting upgrade](2026/2026-12-29-09-CR-0039-T1.md) — Done
 - [BL-20261229-06 · CR-0037-T6 · Relay synthetic pilot and desktop release preparation](2026/2026-12-29-06-CR-0037-T6.md) — Partial
 - [BL-20261229-05 · CR-0037-T5 · Relay menus and live integrations](2026/2026-12-29-05-CR-0037-T5.md) — Done
 - [BL-20261229-04 · CR-0037-T4 · Relay game activity and retained history](2026/2026-12-29-04-CR-0037-T4.md) — Done

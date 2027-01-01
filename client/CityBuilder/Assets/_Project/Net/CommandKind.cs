@@ -74,5 +74,8 @@ namespace CityBuilder.Client.Net
 
         /// <summary><c>set-stockpile</c>: sets the Trading Post's ordinary sale mode (CR-0028).</summary>
         SetStockpile,
+
+        /// <summary>Applies the building's own eligible stock to its waiting upgrade.</summary>
+        SupplyUpgradeFromLocalStock,
     }
 }

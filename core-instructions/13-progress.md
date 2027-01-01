@@ -6,6 +6,7 @@
 
 ## Resume point
 - **State:** IDLE
+- **Review pending:** CR-0039-T1 (PR #165), local stock for waiting upgrades. Handset smoke pending. · `docs/build-log/2026/2026-12-29-09-CR-0039-T1.md`.
 - **Review pending:** CR-0036-T1 — Telegram offline time skip · `docs/build-log/2026/2026-12-29-07-CR-0036-T1.md`. Live Telegram smoke pending.
 - **Review pending:** CR-0033-T2 per-frame light rotation and the 4096 mobile shadow trial. Pixel 5 comparison pending.
 - **Partial:** CR-0037-T1–T6 (PR #161), Relay synthetic pilot and macOS smoke passed. VPS, Windows and production budgets pending.

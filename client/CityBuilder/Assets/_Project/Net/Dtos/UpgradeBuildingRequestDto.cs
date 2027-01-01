@@ -5,7 +5,7 @@ using Newtonsoft.Json;
 
 namespace CityBuilder.Client.Net
 {
-    /// <summary>Body of <c>POST /api/v1/commands/upgrade-building</c> (<c>05</c> Commands).</summary>
+    /// <summary>Body of the order and local stock commands for building upgrades (<c>05</c> Commands).</summary>
     [JsonObject(ItemRequired = Required.Always)]
     public sealed class UpgradeBuildingRequestDto
     {

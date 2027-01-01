@@ -33,6 +33,45 @@ public sealed class UpgradeBuildingDatabaseTests(PostgresServer server) : Postgr
     /// <summary>The request id most tests send.</summary>
     private static readonly Guid _requestId = new("1de9e700-0000-4000-8000-0000000003a1");
 
+    /// <summary>Local supply consumes matching stock once, leaves the shortfall, and replays its original response.</summary>
+    [Fact]
+    public async Task LocalStock_PartialSupply_RecordsLedgerAndReplays()
+    {
+        (Guid player, Guid city) = await StoreCityAsync(Factory, "local-stock", 1000, House(1), TradingPost(2, planks: 25));
+        Assert.Equal(HttpStatusCode.OK, (await UpgradeAsync(player, _requestId, 2)).Status);
+        Guid requestId = Guid.NewGuid();
+        const string path = "/api/v1/commands/supply-upgrade-from-local-stock";
+        string body = $$"""{"requestId":"{{requestId}}","buildingId":2}""";
+
+        ApiResponse first = await ApiClient.PostAsync(Factory, path, player, body);
+        Assert.Equal(HttpStatusCode.OK, first.Status);
+        Assert.Equal(15, (int)first.Json()["city"]!["buildings"]![1]!["needs"]!["planks"]!);
+        Assert.Equal(first.Body, (await ApiClient.PostAsync(Factory, path, player, body)).Body);
+        ApiResponse stale = await ApiClient.PostAsync(Factory, path, player, body.Replace(requestId.ToString(), Guid.NewGuid().ToString(), StringComparison.Ordinal));
+        Assert.Equal(HttpStatusCode.OK, stale.Status);
+        Assert.Equal(15, (int)stale.Json()["city"]!["buildings"]![1]!["needs"]!["planks"]!);
+
+        Assert.Equal(["planks -25 0 COST_UPGRADE command " + requestId],
+            (await LedgerAsync(Database, city)).Where(row => row.ItemId == "planks").Select(Line));
+    }
+
+    /// <summary>Building IDs resolve only inside the acting player's city.</summary>
+    [Fact]
+    public async Task Security_LocalStock_OtherPlayersBuildingIsNotFound()
+    {
+        (Guid owner, Guid city) = await StoreCityAsync(Factory, "stock-owner", 1000, House(1), TradingPost(2, planks: 25));
+        (Guid other, _) = await StoreCityAsync(Factory, "stock-other", 1000, House(1));
+        Assert.Equal(HttpStatusCode.OK, (await UpgradeAsync(owner, _requestId, 2)).Status);
+
+        const string path = "/api/v1/commands/supply-upgrade-from-local-stock";
+        ApiResponse invalid = await ApiClient.PostAsync(Factory, path, other, $$"""{"requestId":"{{Guid.NewGuid()}}","buildingId":0}""");
+        ApiResponse absent = await ApiClient.PostAsync(Factory, path, other, $$"""{"requestId":"{{Guid.NewGuid()}}","buildingId":2}""");
+
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.Status);
+        Assert.Equal(HttpStatusCode.NotFound, absent.Status);
+        Assert.Equal("coins 600, planks 25", await StockAsync(Database, city));
+    }
+
     /// <summary>
     /// An idle woodcutter without workers: the purse pays the level-2 coins (1000 → 850); the upgrade waits for its 20 planks: the building row
     /// stays <c>Idle</c> at level 1 with a need row of 20 planks, and its builder is busy; the ledger holds the one <c>COST_UPGRADE</c> row of the

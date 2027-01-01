@@ -74,6 +74,33 @@ public sealed class UpgradeBuildingContractTests(ApiFactory factory) : IClassFix
         Assert.Equal((long)snapshot["stateVersion"]!, (long)city["stateVersion"]!);
     }
 
+    /// <summary>The last local goods start the timer, enter the ledger, and are spent only once across a retry.</summary>
+    [Fact]
+    public async Task LocalStock_FinalContribution_StartsUpgradeAndReplays()
+    {
+        GameContent content = ContentOf(factory);
+        KeyValuePair<ItemId, long>[] stock = [new(new ItemId("planks"), 12)];
+        KeyValuePair<ItemId, long>[] needs = [new(new ItemId("planks"), 10)];
+        Building sawmill = new(1, new BuildingTypeId("sawmill"), 0, 0, 1, 0, BuildingPhase.Idle, 0, null, 0, 0, 0, 0, stock, needs);
+        var state = new CityState(0, era: 1, nextBuildingId: 2, purse: 0, [sawmill], [], activeResearch: null);
+        var city = new CityAggregate(Guid.NewGuid(), _playerId, state, [], _settledAt.ToUnixTimeSeconds(), 0, content.ContentVersion);
+        var store = new FakeCityStore();
+        store.Add(ChronicleOpened(city, content));
+        await using WebApplicationFactory<Program> server = store.Serve(factory, new FakeTimeProvider(_settledAt));
+        const string path = "/api/v1/commands/supply-upgrade-from-local-stock";
+
+        ApiResponse first = await ApiClient.PostAsync(server, path, _playerId, _upgradeHouse);
+        ApiResponse replay = await ApiClient.PostAsync(server, path, _playerId, _upgradeHouse);
+
+        Assert.Equal(HttpStatusCode.OK, first.Status);
+        Assert.Equal(first.Body, replay.Body);
+        JsonNode building = first.Json()["city"]!["buildings"]![0]!;
+        Assert.Equal(("Upgrading", 180L, 2L), ((string)building["phase"]!, (long)building["phaseEndsAt"]!, (long)building["store"]!["planks"]!));
+        Assert.Equal(1, store.SaveCount);
+        Assert.Equal([("planks", -10L, 2L, LedgerReason.CostUpgrade, _requestId)],
+            store.Ledger.Select(entry => (entry.Item.Value, entry.Delta, entry.BalanceAfter, entry.Reason, entry.RefId)));
+    }
+
     /// <summary>
     /// A retry with the same request id and body, a minute later, answers with the stored response byte for byte and runs nothing: no settle,
     /// no save, the cost is not paid twice.

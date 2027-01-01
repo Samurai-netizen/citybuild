@@ -189,4 +189,8 @@ The trip command always uses the resident path in the shared engine. It still ha
 
 SetSurveyCommand validates the office id and tile list, and uses the ordinary settlement, city lock and idempotent receipt.
 
-Last updated: CR-0036-T1
+## Local stock for upgrades (CR-0039)
+
+`SupplyUpgradeFromLocalStockCommand` uses the normal city command pipeline and upgrade ledger reasons.
+
+Last updated: CR-0039-T1

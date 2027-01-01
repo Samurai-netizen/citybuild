@@ -66,6 +66,12 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>What a construction site, a waiting upgrade or the science building with a waiting research still needs (such as <c>Still needs: 10 Logs</c>); empty otherwise (CR-0008).</summary>
         public string NeedsText { get; private set; } = string.Empty;
 
+        /// <summary>Whether the building can contribute its stock to a waiting upgrade.</summary>
+        public bool HasLocalUpgradeStock { get; private set; }
+
+        /// <summary>Whether the local stock action is available to send.</summary>
+        public bool CanSupplyUpgradeFromLocalStock { get; private set; }
+
         /// <summary>Running manual trips leaving from or arriving at this building with their countdowns; empty when none is running (CR-0008).</summary>
         public string TripsText { get; private set; } = string.Empty;
 
@@ -239,6 +245,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             int? pendingTarget = pending.Workers;
             bool upgradePending = pending.Upgrade;
             bool hasGoods = HasStoredGoods(building);
+            bool hasLocalUpgradeStock = CityQueries.CanSupplyUpgradeFromLocalStock(building);
             var model = new BuildingInspectorModel
             {
                 BuildingId = building.Id,
@@ -251,6 +258,8 @@ namespace CityBuilder.Client.Presentation.Inspector
                 RecipeText = RecipeTextFor(content, level),
                 StoreText = StoreTextFor(content, city, building),
                 NeedsText = NeedsTextFor(content, city, building, definition),
+                HasLocalUpgradeStock = hasLocalUpgradeStock,
+                CanSupplyUpgradeFromLocalStock = hasLocalUpgradeStock && availability.IsAllowed && !pending.LocalUpgradeStockPending,
                 TripsText = TripsTextFor(content, city, building.Id),
                 CouriersText = CouriersTextFor(content, city, building, level),
                 HasRouteEditor = definition.Kind == BuildingKind.CourierStation && building.IsBuilt
@@ -291,6 +300,8 @@ namespace CityBuilder.Client.Presentation.Inspector
                 && RatesText == other.RatesText
                 && StoreText == other.StoreText
                 && NeedsText == other.NeedsText
+                && HasLocalUpgradeStock == other.HasLocalUpgradeStock
+                && CanSupplyUpgradeFromLocalStock == other.CanSupplyUpgradeFromLocalStock
                 && TripsText == other.TripsText
                 && CouriersText == other.CouriersText
                 && HasRouteEditor == other.HasRouteEditor

@@ -38,6 +38,8 @@ public sealed class CommandEventDetailTests
         ["place-building not an id"] = (new PlaceBuildingCommand(_id, "Not An Id", 1, 1), null),
         ["upgrade-building known"] = (new UpgradeBuildingCommand(_id, 3), "sawmill"),
         ["upgrade-building unknown"] = (new UpgradeBuildingCommand(_id, 99), null),
+        ["supply-upgrade known"] = (new SupplyUpgradeFromLocalStockCommand(_id, 3), "sawmill"),
+        ["supply-upgrade unknown"] = (new SupplyUpgradeFromLocalStockCommand(_id, 99), null),
         ["assign-workers known"] = (new AssignWorkersCommand(_id, 2, 1), "woodcutter"),
         ["assign-workers unknown"] = (new AssignWorkersCommand(_id, 99, 1), null),
         ["set-paused known"] = (new SetPausedCommand(_id, 5, true), "sawmill"),

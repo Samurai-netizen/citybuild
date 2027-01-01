@@ -274,6 +274,7 @@ public sealed class RateLimitTests(ApiFactory factory, DefaultRateLimitsApiFacto
             ["/api/v1/content"] = RateLimitClass.Content,
             ["/api/v1/commands/place-building"] = RateLimitClass.Commands,
             ["/api/v1/commands/upgrade-building"] = RateLimitClass.Commands,
+            ["/api/v1/commands/supply-upgrade-from-local-stock"] = RateLimitClass.Commands,
             ["/api/v1/commands/assign-workers"] = RateLimitClass.Commands,
             ["/api/v1/commands/start-research"] = RateLimitClass.Commands,
             ["/api/v1/commands/place-roads"] = RateLimitClass.Commands,
