@@ -48,6 +48,7 @@ value fails it until this table changes.
 | `GET /city`, `GET /content` | nothing | The player from the token |
 | `POST /commands/place-building` | `requestId`, `buildingTypeId`, `x`, `y` | Intent: which type, which tile |
 | `POST /commands/upgrade-building` | `requestId`, `buildingId` | Intent: which of the caller's buildings |
+| `POST /commands/supply-upgrade-from-local-stock` | `requestId`, `buildingId` | Intent: which of the caller's waiting upgrades to supply. The server calculates the eligible stock and quantity. |
 | `POST /commands/assign-workers` | `requestId`, `buildingId`, `workers` | Intent: the target count for one building; the engine checks free workers and the level's limit |
 | `POST /commands/start-research` | `requestId`, `researchId` | Intent: which node |
 | `POST /commands/place-roads`, `upgrade-roads`, `remove-roads` (CR-0008-T1 part D) | `requestId`, `tiles` (`x`, `y`) | Intent: which tiles; 1 to 64, each once, coordinates ≥ 0 at the boundary; bounds, occupancy, levels and coins in the engine |

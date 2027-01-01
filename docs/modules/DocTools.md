@@ -22,7 +22,7 @@ Both commands accept `--root` and a folder (the repository root). By default the
 | `db-schema.md` | `DbSchemaPage` | the design-time EF Core model of `CityBuilderDbContext` (no connection) and its migrations |
 | `endpoints.md` | `EndpointsPage` | the OpenAPI document the API's build writes, `server/src/CityBuilder.Api/obj/openapi/CityBuilder.Api.json` (`OpenApi/BuildTimeDocument` in the API) |
 | `errors.md` | `ErrorsPage` | `ErrorCatalogue.All` |
-| `project-map.md` | `ProjectMapPage` | the `.csproj` files under `server/`, `shared/`, `tools/`; the project's `.asmdef` files |
+| `project-map.md` | `ProjectMapPage` | the `.csproj` files under `server/`, `shared/`, `tools/` and `server-monitoring/`; the project's `.asmdef` files |
 
 ## Key types
 | Type | Responsibility |
@@ -67,4 +67,4 @@ committed pages are current.
 - The browser tab of a generated page shows its file name: Docusaurus takes the tab title only from an H1 at the very top, and the
   notice comes first (build log M0-61, decision 5). The sidebar label is the H1.
 
-Last updated: M1-03
+Last updated: CR-0037-T1

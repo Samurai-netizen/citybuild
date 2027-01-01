@@ -116,6 +116,14 @@ TELEGRAM_BOT_TOKEN="<token>" TELEGRAM_CHAT_ID="<chat_id>" bash scripts/ops/uptim
 
 The script records the last state (`up` / `down`) and sends a Telegram message on transitions (**DOWN** and **RECOVERED**).
 
+## Relay host CPU monitoring
+
+Relay samples CPU on the VPS and serves the Operations deck through an SSH tunnel to a loopback listener. See the [Relay setup and verification guide](../../server-monitoring/README.md).
+
+Configure the optional activity collector with a read-only PostgreSQL login and private persistent storage. The [Relay activity setup](../../server-monitoring/README.md#enable-game-activity-and-history) gives the grants, retention and rollback procedure.
+
+Use the [Relay update and rollback procedure](../../server-monitoring/README.md#update-or-roll-back) to switch releases independently of the game service. Keep the activity and alert data outside the publish directory.
+
 ## Opening the funnel, retention, and stalls report
 
 The funnel and retention report runs **read-only** from your machine against an SSH tunnel to PostgreSQL (or against a local copy of a daily backup), never exposing an analytics endpoint on the internet:
