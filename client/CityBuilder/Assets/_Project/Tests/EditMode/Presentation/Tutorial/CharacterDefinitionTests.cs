@@ -2,6 +2,7 @@
 
 using CityBuilder.Client.Presentation.Characters;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace CityBuilder.Client.Tests.EditMode.Presentation.Tutorial
 {
@@ -32,6 +33,27 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Tutorial
             Assert.That(character.FindPortrait("directing", path => path.EndsWith("_calm", System.StringComparison.Ordinal)),
                 Is.EqualTo("UI/Portraits/example_calm"));
             Assert.That(character.FindPortrait("glad", _ => false), Is.Null);
+        }
+
+        /// <summary>Every shipped advisor can show all three new textures through its actual resource definition.</summary>
+        [TestCase("builder")]
+        [TestCase("merchant")]
+        [TestCase("scribe")]
+        [TestCase("courier")]
+        public void AdvisorDefinitionLoadsThreeNewPoses(string id)
+        {
+            TextAsset definition = Resources.Load<TextAsset>("UI/Characters/" + id);
+            Assert.That(definition, Is.Not.Null, id);
+            CharacterDefinition character = CharacterDefinition.FromJson(definition.text);
+
+            foreach (string pose in new[] { "calm", "directing", "glad" })
+            {
+                string? path = character.FindPortrait(pose, resource => Resources.Load<Texture2D>(resource) != null);
+                Assert.That(path, Is.EqualTo($"UI/Portraits/Guides/{id}_{pose}"), pose);
+                Texture2D texture = Resources.Load<Texture2D>(path);
+                Assert.That(texture.width, Is.EqualTo(512), pose);
+                Assert.That(texture.height, Is.EqualTo(512), pose);
+            }
         }
     }
 }

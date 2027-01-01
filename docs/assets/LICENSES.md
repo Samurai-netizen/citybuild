@@ -294,3 +294,22 @@ The runtime copies of `feature_graphic.png` and `logo_ru.png` are under `client/
 | `art/store/logo_ru.png` | AR-M1-17 | OpenAI Codex, rasterized with Pillow | 2026-11-24 | [OpenAI terms](https://openai.com/policies/), Nunito ExtraBold [SIL OFL 1.1](https://github.com/google/fonts/blob/main/ofl/nunito/OFL.txt) |
 | `art/store/logo_en.png` | AR-M1-17 | OpenAI Codex, rasterized with Pillow | 2026-11-24 | [OpenAI terms](https://openai.com/policies/), Nunito ExtraBold [SIL OFL 1.1](https://github.com/google/fonts/blob/main/ofl/nunito/OFL.txt) |
 | `art/store/shot_frame.png` | AR-M1-17 | OpenAI Codex, drawn with Pillow | 2026-11-24 | [OpenAI terms](https://openai.com/policies/) |
+
+## CR-0041 tutorial advisor portraits
+
+Paths are relative to `client/CityBuilder/Assets/_Project/`.
+
+| File | Request | Made by (tool, model) | Date | Terms |
+|---|---|---|---|---|
+| `Resources/UI/Portraits/Guides/builder_calm.png` | AR-CR-0041-T1 | OpenAI ImageGen via Codex | 2027-01-01 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Portraits/Guides/builder_directing.png` | AR-CR-0041-T1 | OpenAI ImageGen via Codex | 2027-01-01 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Portraits/Guides/builder_glad.png` | AR-CR-0041-T1 | OpenAI ImageGen via Codex | 2027-01-01 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Portraits/Guides/courier_calm.png` | AR-CR-0041-T1 | OpenAI ImageGen via Codex | 2027-01-01 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Portraits/Guides/courier_directing.png` | AR-CR-0041-T1 | OpenAI ImageGen via Codex | 2027-01-01 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Portraits/Guides/courier_glad.png` | AR-CR-0041-T1 | OpenAI ImageGen via Codex | 2027-01-01 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Portraits/Guides/merchant_calm.png` | AR-CR-0041-T1 | OpenAI ImageGen via Codex | 2027-01-01 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Portraits/Guides/merchant_directing.png` | AR-CR-0041-T1 | OpenAI ImageGen via Codex | 2027-01-01 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Portraits/Guides/merchant_glad.png` | AR-CR-0041-T1 | OpenAI ImageGen via Codex | 2027-01-01 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Portraits/Guides/scribe_calm.png` | AR-CR-0041-T1 | OpenAI ImageGen via Codex | 2027-01-01 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Portraits/Guides/scribe_directing.png` | AR-CR-0041-T1 | OpenAI ImageGen via Codex | 2027-01-01 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |
+| `Resources/UI/Portraits/Guides/scribe_glad.png` | AR-CR-0041-T1 | OpenAI ImageGen via Codex | 2027-01-01 | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) |

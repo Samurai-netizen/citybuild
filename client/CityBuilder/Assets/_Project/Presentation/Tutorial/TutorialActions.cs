@@ -1,3 +1,5 @@
+#nullable enable
+
 using CityBuilder.Client.Presentation.Build;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
@@ -9,7 +11,8 @@ namespace CityBuilder.Client.Presentation.Tutorial
     public static class TutorialActions
     {
         /// <summary>Gets the building type from the accepted goal definition for the Build menu row.</summary>
-        public static BuildingTypeId? ConstructionType(GameContent content, GoalId goalId) => null;
+        public static BuildingTypeId? ConstructionType(GameContent content, GoalId goalId) =>
+            content.TryGetGoal(goalId, out GoalDefinition? goal) ? goal.Condition.Building : null;
 
         /// <summary>Returns the placement instruction key for the current phase and confirmation validity.</summary>
         public static string PlacementHint(PlacementPhase phase, bool canConfirm) => phase switch

@@ -100,13 +100,18 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                     GuideClaim(sheetOpen);
                     break;
                 case TutorialStepId.BuildCottage:
-                    GuideConstruction("cottage", sheetOpen);
-                    break;
                 case TutorialStepId.BuildWoodcutter:
-                    GuideConstruction("woodcutter", sheetOpen);
-                    break;
                 case TutorialStepId.BuildScriptorium:
-                    GuideConstruction("scriptorium", sheetOpen);
+                    BuildingTypeId? construction = TutorialActions.ConstructionType(_content, new GoalId(overlay.Model.GoalId));
+                    if (construction.HasValue)
+                    {
+                        GuideConstruction(construction.Value.Value, sheetOpen);
+                    }
+                    else
+                    {
+                        overlay.Hide();
+                    }
+
                     break;
                 case TutorialStepId.ResearchTradeCharter:
                     GuideTradeCharter(sheetOpen);
