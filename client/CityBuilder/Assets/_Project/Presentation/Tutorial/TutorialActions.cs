@@ -1,5 +1,6 @@
 using CityBuilder.Client.Presentation.Build;
 using CityBuilder.Simulation;
+using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
 
 namespace CityBuilder.Client.Presentation.Tutorial
@@ -7,6 +8,9 @@ namespace CityBuilder.Client.Presentation.Tutorial
     /// <summary>Decisions about the next supported step within an existing city action.</summary>
     public static class TutorialActions
     {
+        /// <summary>Gets the building type from the accepted goal definition for the Build menu row.</summary>
+        public static BuildingTypeId? ConstructionType(GameContent content, GoalId goalId) => null;
+
         /// <summary>Returns the placement instruction key for the current phase and confirmation validity.</summary>
         public static string PlacementHint(PlacementPhase phase, bool canConfirm) => phase switch
         {

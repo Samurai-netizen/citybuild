@@ -3,12 +3,20 @@ using CityBuilder.Client.Presentation.Tutorial;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.State;
 using NUnit.Framework;
+using static CityBuilder.Client.Tests.EditMode.Presentation.Chronicle.ChronicleTestData;
 
 namespace CityBuilder.Client.Tests.EditMode.Presentation.Tutorial
 {
     /// <summary>Protects choices that keep placement and delivery instructions synchronized with their live state.</summary>
     public sealed class TutorialActionsTests
     {
+        /// <summary>The Build menu uses the type ID from the goal, including the Cottage's internal house ID.</summary>
+        [TestCase("c1_cottage", "house")]
+        [TestCase("c1_woodcutter", "woodcutter")]
+        [TestCase("c1_scriptorium", "scriptorium")]
+        public void ConstructionActionUsesTheContentBuildingId(string goal, string type) =>
+            Assert.That(TutorialActions.ConstructionType(Content(), new GoalId(goal)), Is.EqualTo(new BuildingTypeId(type)));
+
         /// <summary>The guide points to Place only with a valid tile, and waits while the request is pending.</summary>
         [TestCase(PlacementPhase.PickingTile, false, "tutorial.action.tile")]
         [TestCase(PlacementPhase.Confirming, false, "tutorial.action.tile")]
