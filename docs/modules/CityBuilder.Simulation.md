@@ -55,8 +55,9 @@ The JSON format is the shape of the `*Data` classes in camelCase; the worked exa
 
 The optional `founding` object names the founding warehouse and the cottage type. It specifies the initial residents and one
 cottage limit per hall level. The factory exposes them as `GameContent.Founding` after validation. The building, road and
-decoration placement rules open the map when the free, permanent hall completes. The shipped M0 and Era I catalogs omit
-this object and use their existing opening rules.
+decoration placement rules open the map when the free, permanent hall completes. `CityQueries.WorkersProvided` counts founders
+from the start and adds residents as cottages and upgrades complete. The current hall level limits cottages in all phases,
+including queued construction. The shipped M0 and Era I catalogs omit this object and use their existing opening rules.
 
 `GameContent.ConstructionCrews` is optional. Its base and researched crew limits fit the worker count bound. The factory uses the
 work scale, contribution ratio and shortage speed to build exact work-rate tables for every crew size. A typed

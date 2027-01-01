@@ -31,15 +31,15 @@ namespace CityBuilder.Simulation.State
         }
 
         /// <summary>
-        /// The workers the city's houses provide: the sum of their level's workers over every completed house. A house still constructing
-        /// or queued provides none; an upgrading house provides its current level's workers until the upgrade completes.
+        /// The catalog's founders and the workers provided by every completed house. A house still constructing or queued provides no workers.
+        /// An upgrading house provides its current level's workers until the upgrade completes.
         /// </summary>
         /// <param name="city">The city.</param>
         /// <param name="content">The game content.</param>
         /// <returns>The workers provided, at least 0.</returns>
         public static long WorkersProvided(CityState city, GameContent content)
         {
-            long provided = 0;
+            long provided = content.Founding?.Founders ?? 0;
             IReadOnlyList<Building> buildings = city.Buildings;
             for (int index = 0; index < buildings.Count; index++)
             {

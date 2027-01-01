@@ -41,7 +41,8 @@ full or its inputs run out (§6), and goods move only with walkers (§18, §19).
 - Why: it bounds how much one settlement has to simulate (§12), gives players a reason to check in, and never delays research.
 
 ## 3. Workers and labor
-- Completed Houses provide workers (per level; an upgrading house those of its current level until the upgrade completes).
+- With `founding`, the catalog's founders are present from city creation, including before the camp is placed. Completed houses add
+  workers for their current level. A house under construction or queued adds none. When a house upgrades, it adds any new workers at completion.
   `free = provided − Σ assigned − workers on trips` (§18). Couriers are assigned workers: a delivery by courier uses no free worker.
 - Every producer and courier station level has `MaxWorkers`. `0 ≤ assigned ≤ MaxWorkers`. Placing a building never needs workers. The
   workers of a courier station are its couriers, one per worker (§19); they do no labor.
@@ -140,7 +141,7 @@ once per advance and kept (§17).
 ## 8. Mutations (all happen at `city.Clock`, after settling)
 | Mutation | Checks (error code) | Effect |
 |---|---|---|
-| PlaceBuilding | type known (`UNKNOWN_BUILDING_TYPE`), of the city's era or earlier, unlocked and allowed by the founding rule (`BUILDING_LOCKED`), in bounds (`OUT_OF_BOUNDS`), on grass, or on fertile soil for farms (`TERRAIN_BLOCKED`), with the type's site met (`NEEDS_FOREST`, `NEEDS_ROCK`, `NEEDS_FERTILE_SOIL`; M1-03, §17), on open land (`LAND_CLOSED`), tile free of buildings and roads (`TILE_OCCUPIED`), below the type's `maxPerCity` (`BUILDING_LIMIT`), free builder or room in the builder queue (`NO_FREE_BUILDER`), the cost's coins (`INSUFFICIENT_RESOURCE`) | pay the coins, `Id = NextBuildingId++`, `Constructing`; its project needs the cost's goods (§16); with none, the timer runs from now for the build seconds. With no free builder: `Queued` with `QueuedOrder = NextQueuedOrder++` (CR-0013) |
+| PlaceBuilding | type known (`UNKNOWN_BUILDING_TYPE`), of the city's era or earlier, unlocked and allowed by the founding rule (`BUILDING_LOCKED`), in bounds (`OUT_OF_BOUNDS`), on grass, or on fertile soil for farms (`TERRAIN_BLOCKED`), with the type's site met (`NEEDS_FOREST`, `NEEDS_ROCK`, `NEEDS_FERTILE_SOIL`; M1-03, §17), on open land (`LAND_CLOSED`), tile free of buildings and roads (`TILE_OCCUPIED`), below the type's `maxPerCity` and any limit from the completed hall (`BUILDING_LIMIT`), free builder or room in the builder queue (`NO_FREE_BUILDER`), the cost's coins (`INSUFFICIENT_RESOURCE`) | pay the coins, `Id = NextBuildingId++`, `Constructing`; its project needs the cost's goods (§16); with none, the timer runs from now for the build seconds. With no free builder: `Queued` with `QueuedOrder = NextQueuedOrder++` (CR-0013) |
 | UpgradeBuilding | exists (`BUILDING_NOT_FOUND`), Idle/Producing without a waiting or queued upgrade (`BUILDING_BUSY`), level < the type's max level now (`MAX_LEVEL`; base max level + completed `MaxLevelBonus`, §5), free builder or room in the builder queue (`NO_FREE_BUILDER`), the next level's coins (`INSUFFICIENT_RESOURCE`) | pay the coins; with no goods in the upgrade cost the upgrade starts now (below); otherwise the building keeps working with an upgrade waiting for those goods (§16). With no free builder the upgrade is queued (`QueuedOrder = NextQueuedOrder++`, CR-0013) and the building keeps working |
 | AssignWorkers | exists (`BUILDING_NOT_FOUND`), a producer or courier station (`INVALID_ARGUMENT`), not Constructing or Queued (`BUILDING_BUSY`), `0 ≤ n ≤ MaxWorkers` of the current level, also while upgrading (`WORKER_LIMIT`), the increase `n − assigned` ≤ free (`INSUFFICIENT_WORKERS`); a station's removed couriers' combined loads fit back into their stores (`COURIER_BUSY`, M0-C-3) | set `n`; a producer gets the labor segment update (§3); a station gains couriers at its station or loses its highest slots (§19) |
 | StartResearch | known (`UNKNOWN_RESEARCH`), not done (`RESEARCH_COMPLETED`), slot free (`RESEARCH_IN_PROGRESS`), prerequisites + current era (`RESEARCH_LOCKED`), a completed science building (`NO_SCIENCE_BUILDING`), the coins (`INSUFFICIENT_RESOURCE`) | pay the coins, fill the slot; the goods are delivered to the science building, then the timer runs (§5) |
@@ -181,6 +182,8 @@ frozen cycle counts as running (its inputs are refunded). A worker assignment to
 building that can be placed until it completes. Its first construction uses the content timer and needs no coins or deliveries.
 Its site counts toward its one-per-city limit. The site and completed hall are permanent. The finished hall follows the
 ordinary move rule and retains its id. Roads, bridges and decorations can be placed once the hall completes.
+The hall's current completed level sets the cottage limit. Construction sites and queued cottages count immediately.
+A cottage upgrade uses its existing place, and demolition releases it.
 
 ## 9. Determinism rules (shared code)
 - Integers only (`long` quantities, seconds, milliseconds and labor; `int` building instance ids, trip ids, slots and permille). Content
@@ -298,7 +301,7 @@ quantities, durations, milliseconds and labor ≤ 10¹²; grid size and worker c
 13d. **Founding** (CR-0042-T4): optional. The founder count is positive and fits the worker count bound. In the starting era the
      designated hall must be available on any building tile, cost nothing to place, and be a unique, permanent warehouse. The designated
      cottage is a house. There is one positive, nondecreasing cottage limit for each hall level in order; each limit fits the worker count
-     bound. Catalogs without `founding` retain the original opening. T5 applies the definitions when a city starts and builds.
+     bound. The opening, cottages and founders use these definitions as described in §3 and §8. Catalogs without `founding` retain the original opening.
 
 13e. **Construction crews and shortages** (CR-0042-T4). The optional `constructionCrews` object defines a positive per-site base crew limit, a positive
      work scale, a rational contribution multiplier in (0, 1], and a crew shortage speed from 1 to 1000 permille. A
