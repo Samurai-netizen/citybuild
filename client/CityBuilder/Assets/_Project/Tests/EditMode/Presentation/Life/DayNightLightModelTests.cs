@@ -127,6 +127,38 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Life
             Assert.That(RenderSettings.ambientSkyColor, Is.EqualTo(previousSky));
         }
 
+        /// <summary>Each directional light follows elapsed time even inside the cloud mask sampling interval.</summary>
+        [TestCase(0d, true)]
+        [TestCase(1200d, false)]
+        public void Cycle_RotatesTheActiveLightBetweenCloudUpdates(double elapsed, bool isDaytime)
+        {
+            var root = new GameObject("Test city lighting");
+            Camera camera = root.AddComponent<Camera>();
+            Light sun = new GameObject("Sun").AddComponent<Light>();
+            Light moon = new GameObject("Moon").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            moon.type = LightType.Directional;
+            sun.transform.SetParent(root.transform);
+            moon.transform.SetParent(root.transform);
+            var cycle = new DayNightLightCycle(camera, sun, moon, 0d);
+            try
+            {
+                cycle.Tick(elapsed);
+                Light activeLight = isDaytime ? sun : moon;
+                Assert.That(RenderSettings.sun, Is.SameAs(activeLight));
+                Vector3 before = activeLight.transform.forward;
+
+                cycle.Tick(elapsed + 1d / 60d);
+
+                Assert.That(Vector3.Distance(activeLight.transform.forward, before), Is.GreaterThan(0.00001f));
+            }
+            finally
+            {
+                cycle.RestoreSceneLighting();
+                Object.DestroyImmediate(root);
+            }
+        }
+
         /// <summary>Day/night lighting evaluation is purely cosmetic and never alters engine state.</summary>
         [Test]
         public void Evaluate_DoesNotMutateCityState()

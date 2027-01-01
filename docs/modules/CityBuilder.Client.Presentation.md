@@ -244,9 +244,9 @@ The courier walk animation uses the pathfinder’s step weights, including compl
 
 ## Town lighting
 
-`CityWorld` starts the lighting at midday. The cycle continues through city refreshes and uses elapsed real time to pick up the current phase when the app returns. The sun is above the horizon for 28 minutes and the moon for 12. The active light uses the main shadow map, with fading shadow opacity at sunrise and sunset.
+`CityWorld` starts the lighting at midday. The cycle continues through city refreshes and uses elapsed real time to pick up the current phase when the app returns. Both directional lights rotate every frame. The cloud mask, light intensity, and ambient colors refresh every 80 ms. The sun is above the horizon for 28 minutes and the moon for 12. The active light uses the main shadow map, with fading shadow opacity at sunrise and sunset.
 
-Both URP profiles use the four-tap soft-shadow filter for a narrow edge on cast shadows. Mobile uses one 2048 × 2048 directional shadow map over 96 world units. Its depth and normal bias keep shadows closer to building footprints.
+Both URP profiles use the four-tap soft-shadow filter for a narrow edge on cast shadows. The CR-0033-T2 mobile trial uses one 4096 × 4096 directional shadow map over 96 world units. Its depth and normal bias keep shadows closer to building footprints.
 
 The desktop and mobile URP profiles shade lit materials with up to four additional lights per object. A future lantern or window can use a warm realtime point or spot light with a short range to light nearby ground and walls. An emissive window material gives the window its own glow. A local light spreads that color to other surfaces. Keep local light shadows off on the mobile profile.
 
@@ -256,7 +256,7 @@ The Trading Post inspector switches between immediate sales and stockpiling besi
 
 Android smoke fixes use the packaged city material for birds and river glints and draw placement corners and crosses above the terrain. The town dialogs use the shared fixed card height and scroll content. The receiver’s inspector lists outstanding incoming quantities.
 
-Last updated: CR-0038-T1
+Last updated: CR-0033-T2, CR-0038-T1
 
 ## Tile discovery (CR-0035)
 

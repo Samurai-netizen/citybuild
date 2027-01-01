@@ -8,8 +8,8 @@ namespace CityBuilder.Client.Presentation.Life
     /// <summary>Applies the cosmetic town light cycle to Unity's camera, lights and ambient environment.</summary>
     public sealed class DayNightLightCycle
     {
-        /// <summary>Sample interval in seconds. Neither light moves by a tenth of a degree between samples.</summary>
-        private const double SampleIntervalSeconds = 0.08d;
+        /// <summary>Sample interval in seconds for the cloud mask and other lighting properties.</summary>
+        private const double EnvironmentSampleIntervalSeconds = 0.08d;
 
         /// <summary>Camera that clears to the current sky color.</summary>
         private readonly Camera _camera;
@@ -26,8 +26,8 @@ namespace CityBuilder.Client.Presentation.Life
         /// <summary>Unity real time in seconds when the town view opened.</summary>
         private readonly double _startedAt;
 
-        /// <summary>Earliest Unity real time in seconds for the next update.</summary>
-        private double _nextSampleAt;
+        /// <summary>Earliest Unity real time in seconds for the next environment update.</summary>
+        private double _nextEnvironmentSampleAt;
 
         /// <summary>Mask renderer created when the town first shows a grid, if URP supports cookies.</summary>
         private CloudShadowView? _cloudShadows;
@@ -57,7 +57,7 @@ namespace CityBuilder.Client.Presentation.Life
             _sun = sun;
             _moon = moon;
             _startedAt = realTimeSeconds;
-            _nextSampleAt = realTimeSeconds;
+            _nextEnvironmentSampleAt = realTimeSeconds;
             _previousMainLight = RenderSettings.sun;
             _previousAmbientMode = RenderSettings.ambientMode;
             _previousAmbientSky = RenderSettings.ambientSkyColor;
@@ -72,21 +72,23 @@ namespace CityBuilder.Client.Presentation.Life
         {
             _cloudMapSize = mapSize;
             _cloudShadows ??= CloudShadowView.TryCreate(_sun);
-            _nextSampleAt = realTimeSeconds;
+            _nextEnvironmentSampleAt = realTimeSeconds;
             Tick(realTimeSeconds);
         }
 
-        /// <summary>Samples absolute elapsed time so slow frames cannot stretch the rotation.</summary>
+        /// <summary>Rotates both lights every frame and refreshes the rest of the environment at its sample interval.</summary>
         public void Tick(double realTimeSeconds)
         {
-            if (realTimeSeconds < _nextSampleAt)
+            double elapsed = realTimeSeconds - _startedAt;
+            DayNightLightState state = _model.Evaluate(elapsed + DayNightLightModel.MiddaySeconds);
+            _sun.transform.rotation = Quaternion.LookRotation(-state.Sun.DirectionToSource);
+            _moon.transform.rotation = Quaternion.LookRotation(-state.Moon.DirectionToSource);
+            if (realTimeSeconds < _nextEnvironmentSampleAt)
             {
                 return;
             }
 
-            _nextSampleAt = realTimeSeconds + SampleIntervalSeconds;
-            double elapsed = realTimeSeconds - _startedAt;
-            DayNightLightState state = _model.Evaluate(elapsed + DayNightLightModel.MiddaySeconds);
+            _nextEnvironmentSampleAt = realTimeSeconds + EnvironmentSampleIntervalSeconds;
             ApplyLight(_sun, state.Sun, state.IsDaytime);
             ApplyLight(_moon, state.Moon, !state.IsDaytime);
             _cloudShadows?.Tick(_cloudMapSize, state.IsDaytime ? state.Sun.DirectionToSource.y : 0f, elapsed);
@@ -114,10 +116,9 @@ namespace CityBuilder.Client.Presentation.Life
             RenderSettings.ambientMode = _previousAmbientMode;
         }
 
-        /// <summary>Rotates the source through its orbit and enables only the above-horizon light.</summary>
+        /// <summary>Applies the sampled light properties and enables only the above-horizon light.</summary>
         private static void ApplyLight(Light light, DirectionalLightState state, bool isAboveHorizon)
         {
-            light.transform.rotation = Quaternion.LookRotation(-state.DirectionToSource);
             light.color = state.Color;
             light.intensity = state.Intensity;
             light.shadowStrength = state.ShadowStrength;
