@@ -6,7 +6,8 @@
 
 ## Resume point
 - **State:** IDLE
-- **Review pending:** CR-0038-T1 Scriptorium staffing · `docs/build-log/2026/2026-12-29-01-CR-0038-T1.md`. Handset smoke pending.
+- **Review pending:** CR-0038-T1 Scriptorium staffing · `docs/build-log/2026/2026-12-29-08-CR-0038-T1.md`. Handset smoke pending.
+- **Partial:** CR-0037-T1–T6 (PR #161), Relay synthetic pilot and macOS smoke passed. VPS, Windows and production budgets pending.
 - **Review pending:** CR-0035-T1 worker-led tile discovery · `docs/build-log/2026/2026-12-28-02-CR-0035-T1.md`. Survey Office models and handset check pending.
 - **Last completed:** CR-0034-T1 — second Android smoke fixes (PR #156), including roads on fertile soil · `docs/build-log/2026/2026-12-28-01-CR-0034-T1.md`. Review and handset checks pending.
 - **Review pending:** CR-0033-T1 (PR #155). Full-town visual and Pixel 5 frame-time checks pending.
