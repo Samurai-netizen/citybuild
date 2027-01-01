@@ -1,0 +1,4 @@
+<Project>
+  <!-- Apply the same .NET build rules as the other developer tools. -->
+  <Import Project="../tools/Directory.Build.props" />
+</Project>

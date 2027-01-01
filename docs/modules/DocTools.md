@@ -67,4 +67,6 @@ committed pages are current.
 - The browser tab of a generated page shows its file name: Docusaurus takes the tab title only from an H1 at the very top, and the
   notice comes first (build log M0-61, decision 5). The sidebar label is the H1.
 
-Last updated: CR-0037-T1
+The project map includes the standalone developer projects and tests under `telegram-time-skip/` and `server-monitoring/`.
+
+Last updated: CR-0036-T1 and CR-0037-T1

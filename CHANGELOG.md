@@ -9,6 +9,7 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ### Added
 
+- A standalone Telegram bot lets allowlisted developers skip offline time in an isolated development city (CR-0036-T1).
 - CR-0037-T5 — Relay menus, shared decks, live server profiles, metric comparisons and in-app alerts.
 - CR-0037-T4 — Relay game activity, UTC and rolling peaks, and retained 1h, 24h and 30d history.
 - CR-0037-T3 — Relay’s 8×10 deck editor with drag, resize, undo and versioned local layouts.
