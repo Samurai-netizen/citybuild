@@ -126,7 +126,7 @@ namespace CityBuilder.Simulation.Settlement
 
             // Products of valid clocks, stock and coverage units can exceed long even though every value stored in the city fits.
             BigInteger toCover = (BigInteger)elapsed * demand - paid;
-            long units = toCover > 0 ? (long)BigInteger.Min(stock, (toCover + coveragePerUnit - 1) / coveragePerUnit) : 0;
+            long units = toCover > 0 ? (long)BigInteger.Min(stock, IntegerMath.CeilDivWide(toCover, coveragePerUnit)) : 0;
             long left = (long)BigInteger.Max(0, (BigInteger)units * coveragePerUnit - toCover);
             pantry.Consume(_rules, item, units, left);
             if (units > 0)
@@ -145,7 +145,7 @@ namespace CityBuilder.Simulation.Settlement
 
             SupplyState pantry = _city.Supplies;
             BigInteger coverage = (BigInteger)pantry.StockOf(_rules, item) * coveragePerUnit + pantry.CoverageOf(_rules, item);
-            return coverage > 0 ? EventAt((coverage + demand - 1) / demand) : null;
+            return coverage > 0 ? EventAt(IntegerMath.CeilDivWide(coverage, demand)) : null;
         }
 
         /// <summary>Converts a duration to an event when it fits in the city clock.</summary>
