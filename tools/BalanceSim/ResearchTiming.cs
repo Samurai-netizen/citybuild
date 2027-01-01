@@ -39,6 +39,13 @@ public sealed class ResearchTiming
     /// <summary>The intervals in city-clock order.</summary>
     public IReadOnlyList<Interval> Intervals => _intervals;
 
+    /// <summary>The time spent in a phase, in city-clock seconds.</summary>
+    /// <param name="phase">The reason to count.</param>
+    public long SecondsIn(Phase phase) => _intervals.Where(interval => interval.State == phase).Sum(interval => interval.End - interval.Start);
+
+    /// <summary>The worker-seconds spent doing research, using the actual staffing count in each working interval.</summary>
+    public long WorkerSeconds => _intervals.Sum(interval => checked((interval.End - interval.Start) * interval.Workers));
+
     /// <summary>Accounts for an advance using the settled state of the research that was active when the advance began.</summary>
     /// <param name="from">The starting city-clock second.</param>
     /// <param name="to">The final city-clock second to count, bounded by the Charter.</param>
