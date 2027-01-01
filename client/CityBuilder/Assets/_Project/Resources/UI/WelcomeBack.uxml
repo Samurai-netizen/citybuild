@@ -4,7 +4,7 @@
   <Style src="WelcomeBack.uss" />
   <ui:VisualElement name="welcome-root" class="layer" picking-mode="Ignore">
     <ui:VisualElement name="welcome-scrim" class="layer layer--center scrim hidden">
-      <ui:VisualElement name="welcome-card" class="dialog dialog--sized panel-parchment">
+      <ui:VisualElement name="welcome-card" class="dialog dialog--sized panel-parchment welcome-report">
         <ui:Label name="welcome-title" class="ribbon dialog__title" />
         <ui:VisualElement name="welcome-advisor" class="welcome-advisor box box--light" picking-mode="Ignore">
           <ui:VisualElement name="welcome-advisor-portrait" class="welcome-advisor-portrait" picking-mode="Ignore" />

@@ -59,7 +59,7 @@
       <ui:Label class="t-body" text="Body text that the player reads (t-body)." />
       <ui:Label class="t-small" text="Small text, a detail (t-small)." />
       <ui:Label class="t-note" text="A warning note (t-note)." />
-      <ui:VisualElement style="flex-direction: row; align-items: center; margin: 4px 0 8px 0;">
+      <ui:VisualElement style="flex-direction: row; flex-wrap: wrap; align-items: center; margin: 4px 0 8px 0;">
         <ui:Label class="ribbon" text="ERA I" style="margin-right: 8px;" />
         <ui:Label class="pill pill--go" text="Working" style="margin-right: 4px;" />
         <ui:Label class="pill pill--warn" text="Paused" style="margin-right: 4px;" />
@@ -221,7 +221,7 @@
       </ui:VisualElement>
 
       <ui:Label class="t-caps" text="TABS AND SEAL (AR-M1-07)" />
-      <ui:VisualElement style="flex-direction: row; align-items: center; margin: 4px 0 8px 0;">
+      <ui:VisualElement style="flex-direction: row; flex-wrap: wrap; align-items: center; margin: 4px 0 8px 0;">
         <ui:Button class="btn tab tab--active" text="Buildings" style="margin-right: 4px;" />
         <ui:Button class="btn tab" text="Decorations" style="margin-right: 12px;" />
         <ui:VisualElement class="seal" />
