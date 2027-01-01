@@ -30,6 +30,9 @@ namespace CityBuilder.Simulation.Content.Data
         /// <summary>Optional. False for a type that can never be demolished, such as the Town Hall (M1-06, G41); absent: true.</summary>
         public bool? Demolishable { get; set; }
 
+        /// <summary>Optional. The speed of active work during a shortage, in permille (0 pauses it, absent keeps full speed).</summary>
+        public int? ShortageSpeedPermille { get; set; }
+
         /// <summary>Required (may be empty). What placing the building costs, keyed by item id.</summary>
         public Dictionary<string, long?>? Cost { get; set; }
 

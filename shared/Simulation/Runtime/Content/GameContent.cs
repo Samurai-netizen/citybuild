@@ -115,6 +115,9 @@ namespace CityBuilder.Simulation.Content
         /// <summary>The founding and cottage limit rules, or null for a catalog with the original opening.</summary>
         public FoundingDefinition? Founding { get; }
 
+        /// <summary>The construction crew definition, or null when the catalog uses citywide builder slots.</summary>
+        public ConstructionCrewDefinition? ConstructionCrews { get; }
+
         /// <summary>The map (M1-03), or <see langword="null"/> for content without one: then every tile is grass and open.</summary>
         public MapDefinition? Map { get; }
 

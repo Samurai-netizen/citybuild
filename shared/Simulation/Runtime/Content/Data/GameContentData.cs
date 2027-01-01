@@ -20,6 +20,9 @@ namespace CityBuilder.Simulation.Content.Data
         /// <summary>Optional. Starting residents, the first building and its cottage limits.</summary>
         public FoundingData? Founding { get; set; }
 
+        /// <summary>Optional. Enables per-project crew limits and defines exact construction work rates.</summary>
+        public ConstructionCrewData? ConstructionCrews { get; set; }
+
         /// <summary>Required. What a new city starts with.</summary>
         public StartingCityData? StartingCity { get; set; }
 

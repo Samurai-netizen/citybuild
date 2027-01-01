@@ -44,6 +44,9 @@ namespace CityBuilder.Simulation.Content
         /// <summary>Where the type may stand on the map (M1-03): <see cref="BuildingSite.Any"/> for most types.</summary>
         public BuildingSite Site { get; }
 
+        /// <summary>The share of active work that runs during a shortage, in permille.</summary>
+        public int ShortageSpeedPermille { get; } = IntegerMath.PermilleScale;
+
         /// <summary>The building type's id.</summary>
         public BuildingTypeId Id { get; }
 
