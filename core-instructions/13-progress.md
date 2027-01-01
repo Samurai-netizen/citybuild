@@ -6,7 +6,7 @@
 
 ## Resume point
 - **State:** IN PROGRESS · CR-0042-T2 · `task/CR-0042-T2-charter-wait-times` · `docs/build-log/2027/2027-01-01-04-CR-0042-T2.md`
-- **Next step:** Part A, prove overlap counts only as delivery time. Part B reports totals, supply and worker time.
+- **Next step:** Part A green at `4d0a9089`. Part B starts with summary tests for interval totals, supply coverage and worker time.
 - **Review pending:** CR-0038-T1 Scriptorium staffing · `docs/build-log/2026/2026-12-29-08-CR-0038-T1.md`. Handset smoke pending.
 - **Handset smoke pending:** CR-0039-T1 (PR #165), local stock for waiting upgrades · `docs/build-log/2026/2026-12-29-09-CR-0039-T1.md`.
 - **Live Telegram smoke pending:** CR-0036-T1 (PR #159), offline time skip · `docs/build-log/2026/2026-12-29-07-CR-0036-T1.md`.
