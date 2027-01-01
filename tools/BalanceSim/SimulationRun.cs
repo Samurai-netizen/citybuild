@@ -63,7 +63,7 @@ public static class SimulationRun
                     actions.MadeDecision = false;
                 }
 
-                strategy.Act(new Turn(city, content, chain, actions, sessionStart));
+                strategy.Act(new Turn(city, content, chain, actions, sessionStart) { ReserveWaitingScribe = options.ReserveWaitingScribe });
             }
 
             long boundary = session >= sessions.Count ? options.RunSeconds : present ? sessions[session].End : sessions[session].Start;

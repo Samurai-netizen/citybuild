@@ -28,6 +28,7 @@ with links to each `summary.md`. The nine runs take a few seconds.
 | `--session-minutes <n>` | 5 | later check-ins for patterns without preset lengths |
 | `--sample-minutes <n>` | 15 | the spacing of the timeline rows |
 | `--grace-seconds <n>` | 300 | how long after a check-in the player counts as absent (the server's presence grace) |
+| `--reserve-waiting-scribe` | off | keep one available scribe assigned while an ordered research waits for goods |
 
 Relative paths start at the repository root. Exit codes: 0 done, 1 the content can't be loaded (the loader's message says why), 2 a
 bad command line (the usage is printed).
@@ -85,4 +86,4 @@ dotnet run --project tools/BalanceSim -- --strategy Balanced --sessions "every 4
 - **Rejected actions** should say "None". Anything else is a strategy bug, not a content finding.
 - `timeline.csv` opens in any spreadsheet. Its columns are described in [BalanceSim.md](../modules/BalanceSim.md) → Output.
 
-Last updated: CR-0042-T2
+Last updated: CR-0042-T3

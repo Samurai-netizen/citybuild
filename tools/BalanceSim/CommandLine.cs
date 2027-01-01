@@ -38,6 +38,7 @@ public static class CommandLine
           --session-minutes <n>         later check-ins for patterns without preset lengths (default: 5)
           --sample-minutes <n>          spacing of the timeline rows (default: 15)
           --grace-seconds <n>           seconds after a check-in until the player counts as absent (default: 300)
+          --reserve-waiting-scribe     reserve one scribe while research is waiting for goods
           --help                        this text
         Relative paths are resolved against the repository root (the first folder above the tool with global.json).
         """;
@@ -99,6 +100,7 @@ public static class CommandLine
         ArgumentNullException.ThrowIfNull(args);
         var strategies = Enum.GetValues<StrategyKind>().ToList();
         var patterns = new List<SessionPattern>();
+        bool reserveWaitingScribe = false;
         long hours = 72, firstSessionMinutes = 30, sessionMinutes = 5, sampleMinutes = 15, graceSeconds = 300;
         string content = "server/content/mvp-content.json";
         string outFolder = "artifacts/balance-sim";
@@ -108,6 +110,12 @@ public static class CommandLine
             if (option == "--help")
             {
                 return new Settings(true, string.Empty, string.Empty, []);
+            }
+
+            if (option == "--reserve-waiting-scribe")
+            {
+                reserveWaitingScribe = true;
+                continue;
             }
 
             string value = index + 1 < args.Count ? args[++index] : throw new FormatException($"{option} needs a value.");
@@ -152,7 +160,7 @@ public static class CommandLine
 
         RunOptions[] runs = [.. strategies.SelectMany(strategy => patterns.Select(pattern => new RunOptions(
             strategy, pattern, checked(hours * 3_600), checked(firstSessionMinutes * 60), checked(sessionMinutes * 60),
-            checked(sampleMinutes * 60), graceSeconds)))];
+            checked(sampleMinutes * 60), graceSeconds) { ReserveWaitingScribe = reserveWaitingScribe }))];
         return new Settings(false, Path.GetFullPath(content, root), Path.GetFullPath(outFolder, root), runs);
     }
 

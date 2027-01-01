@@ -5,6 +5,9 @@
 
 Era I towns staff supplied research. The first research takes priority over producers. Subsequent research gets one worker before production and can use spare workers afterward. The scripted first session adds housing early and staffs research at the baseline so production can keep running.
 
+For staffing comparisons, `--reserve-waiting-scribe` keeps one available scribe assigned while an ordered research awaits materials.
+Couriers and the resident reserved for manual delivery keep their usual precedence. Supplied research uses the ordinary staffing policy.
+
 ## Purpose
 BalanceSim plays the real content on the shared engine and reports the numbers `core-instructions/24-economy-design.md` asks for
 (→ "Metrics we track", "Balance simulator"). It uses simple, documented player strategies and check-in patterns, and needs no server,
@@ -124,7 +127,7 @@ CR-0024 keeps Trade Charter first for all strategies. The first-session scenario
 
 The logistics strategy plans resident-only manual dispatch and can assign routes to all available couriers.
 
-Last updated: CR-0042-T2
+Last updated: CR-0042-T3
 
 ## Tile discovery (CR-0035)
 
