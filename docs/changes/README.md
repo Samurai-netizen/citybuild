@@ -56,3 +56,4 @@ as a CR. That's how the owner keeps control over what gets built (`core-instruct
 | [CR-0038](CR-0038-scriptorium-staffing.md) | Scriptorium staffing and upgrades | Design change | In progress |
 | [CR-0039](CR-0039-upgrade-from-local-stock.md) | Supply a building upgrade from local stock | Feature | Approved |
 | [CR-0040](CR-0040-building-indicator-styles.md) | Building indicator styles | Feature | Proposed |
+| [CR-0042](CR-0042-era1-progression.md) | Era I progression from camp to free town · [AI plan](CR-0042/ai-plan.md) | Design change | Approved |

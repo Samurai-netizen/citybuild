@@ -19,6 +19,7 @@ in chapters, with every backticked path and spec number as a link (`website/READ
 | see how well the architecture holds up, and every package with why it exists | [ARCHITECTURE-FITNESS-REVIEW.md](ARCHITECTURE-FITNESS-REVIEW.md) (M0-66) |
 | understand the intended architecture and rules | `core-instructions/README.md` (index of all specs) |
 | know why something is the way it is | [build-log/](build-log/README.md) (every decision), [adr/](adr/README.md), `core-instructions/12-decisions.md` |
+| follow the approved Era I redesign | [Owner brief](changes/CR-0042-era1-progression.md), [first week](changes/CR-0042/week.md), [city rules](changes/CR-0042/systems.md), [balance](changes/CR-0042/balance.md), [AI implementation plan](changes/CR-0042/ai-plan.md) |
 | propose a new feature | [changes/](changes/README.md) (change requests) |
 | make a common change | `core-instructions/19-change-recipes.md`, [how-to/](how-to/README.md) |
 | check what a content change does to the economy | [Era I balance report](balance/REPORT-era1-1.md), [simulator guide](how-to/run-balance-simulator.md), [strategy rules](modules/BalanceSim.md) |
