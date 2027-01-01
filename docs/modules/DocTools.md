@@ -69,4 +69,6 @@ committed pages are current.
 
 The project map includes the standalone developer projects and tests under `telegram-time-skip/` and `server-monitoring/`.
 
-Last updated: CR-0036-T1 and CR-0037-T1
+The content reference renders a crew limit research bonus as an increase to each construction site's builder limit.
+
+Last updated: CR-0042-T4

@@ -24,9 +24,11 @@ namespace CityBuilder.Simulation.Content
             IReadOnlyList<BuildingLevelDefinition> levels,
             int baseMaxLevel,
             BuildingSite site = BuildingSite.Any,
-            bool demolishable = true)
+            bool demolishable = true,
+            int shortageSpeedPermille = IntegerMath.PermilleScale)
         {
             Demolishable = demolishable;
+            ShortageSpeedPermille = shortageSpeedPermille;
             Site = site;
             BaseMaxLevel = baseMaxLevel;
             Id = id;
@@ -45,7 +47,7 @@ namespace CityBuilder.Simulation.Content
         public BuildingSite Site { get; }
 
         /// <summary>The share of active work that runs during a shortage, in permille.</summary>
-        public int ShortageSpeedPermille { get; } = IntegerMath.PermilleScale;
+        public int ShortageSpeedPermille { get; }
 
         /// <summary>The building type's id.</summary>
         public BuildingTypeId Id { get; }

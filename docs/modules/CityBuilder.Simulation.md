@@ -57,6 +57,11 @@ The optional `founding` object names the founding warehouse and the cottage type
 cottage limit per hall level. The factory exposes them as `GameContent.Founding` after validation. The shipped M0 and Era I
 catalogs omit this object and use their existing opening rules.
 
+`GameContent.ConstructionCrews` is optional. Its base and researched crew limits fit the worker count bound. The factory uses the
+work scale, contribution ratio and shortage speed to build exact work-rate tables for every crew size. A typed
+`ConstructionCrewLimitBonusEffect` raises the allowable crew size once applied by the project rules. A building's
+`ShortageSpeedPermille` controls its active work during a shortage once the shortage rules apply, with full speed as the default.
+
 ## City state and mutations
 ```mermaid
 flowchart LR

@@ -45,6 +45,9 @@ namespace CityBuilder.Simulation.Content
         /// <summary>The JSON name of <see cref="BuilderSlotBonusEffect"/>.</summary>
         private const string _effectBuilderSlotBonus = "builderSlotBonus";
 
+        /// <summary>The JSON name of <see cref="ConstructionCrewLimitBonusEffect"/>.</summary>
+        private const string _effectConstructionCrewLimitBonus = "constructionCrewLimitBonus";
+
         /// <summary>The JSON name of <see cref="GrantCharterEffect"/>.</summary>
         private const string _effectGrantCharter = "grantCharter";
 
@@ -305,6 +308,9 @@ namespace CityBuilder.Simulation.Content
                 case _effectBuilderSlotBonus:
                     AllowOnlyEffectFields(data, path, building: false, item: false, permille: false, amount: true, mode: false);
                     return new BuilderSlotBonusEffect(_fields.RequireLong(data.Amount, path + ".amount"));
+                case _effectConstructionCrewLimitBonus:
+                    AllowOnlyEffectFields(data, path, building: false, item: false, permille: false, amount: true, mode: false);
+                    return new ConstructionCrewLimitBonusEffect(_fields.RequireLong(data.Amount, path + ".amount"));
                 case _effectGrantCharter:
                     AllowOnlyEffectFields(data, path, building: false, item: false, permille: false, amount: false, mode: false);
                     return new GrantCharterEffect();
@@ -320,7 +326,7 @@ namespace CityBuilder.Simulation.Content
                         path + ".type",
                         $"'{data.Type}' is not an effect type: use '{_effectUnlockBuilding}', '{_effectLaborReduction}', '{_effectStorageCapBonus}', "
                         + $"'{_effectUnlockAmountMode}', '{_effectWalkSpeedBonus}', '{_effectMaxLevelBonus}', '{_effectBuilderSlotBonus}', "
-                        + $"'{_effectGrantCharter}', '{_effectOpenLand}' or '{_effectUnlockBridge}'.");
+                        + $"'{_effectConstructionCrewLimitBonus}', '{_effectGrantCharter}', '{_effectOpenLand}' or '{_effectUnlockBridge}'.");
                     return null;
             }
         }
@@ -389,7 +395,7 @@ namespace CityBuilder.Simulation.Content
             BuildingSite site = _map.ReadSite(data.Site, path + ".site");
             return new BuildingDefinition(
                 id.Value, name, kind, era, cost, buildSeconds, availableAtStart, maxPerCity, unlockedBy, sortedLevels, baseMaxLevel, site,
-                data.Demolishable ?? true);
+                data.Demolishable ?? true, data.ShortageSpeedPermille ?? IntegerMath.PermilleScale);
         }
 
         /// <summary>Reads <c>kind</c>: <c>house</c> or <c>producer</c>. A missing or unknown value is reported, and the stand-in is <see cref="BuildingKind.House"/>.</summary>

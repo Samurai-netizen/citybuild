@@ -45,9 +45,11 @@ namespace CityBuilder.Simulation.Content
             IEnumerable<ChapterDefinition>? chapters = null,
             OrdersDefinition? orders = null,
             TownNameDefinition? townName = null,
-            FoundingDefinition? founding = null)
+            FoundingDefinition? founding = null,
+            ConstructionCrewDefinition? constructionCrews = null)
         {
             Founding = founding;
+            ConstructionCrews = constructionCrews;
             TownName = townName;
             Orders = orders;
             Decorations = ReadOnlyLists.Sorted(decorations ?? Array.Empty<DecorationDefinition>(), (left, right) => left.Id.CompareTo(right.Id));

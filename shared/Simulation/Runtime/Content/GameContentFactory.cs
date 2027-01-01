@@ -48,6 +48,7 @@ namespace CityBuilder.Simulation.Content
             WalkRules.Check(draft, errors);
             BuildingRules.Check(draft, errors);
             FoundingRules.Check(draft, errors);
+            ConstructionCrewDefinition? constructionCrews = ConstructionCrewRules.Check(data.ConstructionCrews, draft.Research, errors);
             ReferenceRules.Check(draft, errors);
             MapRules.Check(draft, errors);
             LevelCapRules.Check(draft, errors);
@@ -62,7 +63,7 @@ namespace CityBuilder.Simulation.Content
                 OrderRules.Check(draft, errors);
             }
 
-            return errors.Count == 0 ? GameContentResult.Valid(draft.ToContent()) : GameContentResult.Invalid(errors.ToReadOnlyList());
+            return errors.Count == 0 ? GameContentResult.Valid(draft.ToContent(constructionCrews)) : GameContentResult.Invalid(errors.ToReadOnlyList());
         }
     }
 }

@@ -161,6 +161,11 @@ namespace CityBuilder.Simulation.Content
         private static void CheckBuilding(BuildingDefinition building, ContentErrorList errors)
         {
             string path = ContentPaths.Building(building);
+            if (building.ShortageSpeedPermille < 0 || building.ShortageSpeedPermille > IntegerMath.PermilleScale)
+            {
+                errors.Add(ContentErrorCode.InvalidValue, path + ".shortageSpeedPermille", "A building's shortage speed must be from 0 to 1000 permille.");
+            }
+
             AtLeastZero(building.Cost, path + ".cost", errors);
             Positive(building.BuildSeconds, path + ".buildSeconds", errors);
             Positive(building.BaseMaxLevel, path + ".baseMaxLevel", errors);
