@@ -188,6 +188,9 @@ namespace CityBuilder.Simulation.State
             PlacedDecorations = _placed.AsReadOnly();
         }
 
+        /// <summary>Stock reserved in the hall pantry for the city's upkeep.</summary>
+        public SupplyState Supplies { get; private set; } = new SupplyState();
+
         /// <summary>The city's discovered tiles and survey queue.</summary>
         public SurveyState Survey { get; private set; }
 
