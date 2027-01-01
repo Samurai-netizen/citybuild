@@ -1,6 +1,6 @@
 # CR-0036 — Offline time skip through Telegram
 
-- **Status:** Approved
+- **Status:** In progress
 - **Type:** Feature
 - **Requested by:** owner · **Date:** 2026-12-29
 - **Milestone / era:** Development tooling / Era I
@@ -52,7 +52,7 @@ The bot runs against an isolated development database. The tool has a private se
 
 | ID | Title | Status |
 |---|---|---|
-| CR-0036-T1 | Implement Telegram offline time skip | Todo |
+| CR-0036-T1 | Implement Telegram offline time skip | In review |
 
 ### CR-0036-T1 — Implement Telegram offline time skip
 

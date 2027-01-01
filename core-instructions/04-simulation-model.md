@@ -24,6 +24,8 @@ runs authoritatively on the server, and runs on the client for display only.
   (`now = origin + (real now − origin) × scale`), so it continues across restarts; changing the scale moves it, so the dev database is
   reset after a change (`docs/getting-started.md` → Configuration).
 
+The standalone Telegram tool can advance an isolated development city (CR-0036). It settles the real window without recording a visit, then advances the simulation from the resulting city clock with absence starting immediately. The extra interval advances the city clock only. The next ordinary request still computes elapsed time from the real settlement timestamp.
+
 ## 2. Presence and courier stamina (the offline production cap is removed)
 The fixed offline production cap and its dormant tail are gone (CR-0008). Production stops on its own: a producer stops when its store is
 full or its inputs run out (§6), and goods move only with walkers (§18, §19). What bounds a long absence is the couriers' **stamina**.

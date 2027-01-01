@@ -51,7 +51,7 @@ as a CR. That's how the owner keeps control over what gets built (`core-instruct
 | [CR-0033](CR-0033-building-shadow-clarity.md) | Building shadow clarity | Bug | In progress |
 | [CR-0034](CR-0034-second-smoke-test.md) | Second Android smoke test | Bug / Design change | In progress |
 | [CR-0035](CR-0035-tile-discovery.md) | Worker-led tile discovery | Design change | In progress |
-| [CR-0036](CR-0036-telegram-offline-time-skip.md) | Offline time skip through Telegram | Feature | Approved |
+| [CR-0036](CR-0036-telegram-offline-time-skip.md) | Offline time skip through Telegram | Feature | In progress |
 | [CR-0037](CR-0037-relay-monitoring.md) | Relay server monitoring console | Feature | In progress |
 | [CR-0038](CR-0038-scriptorium-staffing.md) | Scriptorium staffing and upgrades | Design change | In progress |
 | [CR-0040](CR-0040-building-indicator-styles.md) | Building indicator styles | Feature | Proposed |

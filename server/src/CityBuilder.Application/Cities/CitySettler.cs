@@ -53,7 +53,9 @@ internal sealed class CitySettler
     /// <param name="content">The game content.</param>
     /// <param name="now">The server time, read under the lock.</param>
     /// <param name="presence">When the player counts as away.</param>
-    private CitySettler(CityAggregate city, GameContent content, DateTimeOffset now, PresencePolicy presence)
+    /// <param name="markSeen">Whether this settlement is a player visit.</param>
+    /// <param name="offlineSeconds">Extra city seconds in a separate offline settlement after real time is settled.</param>
+    private CitySettler(CityAggregate city, GameContent content, DateTimeOffset now, PresencePolicy presence, bool markSeen, int offlineSeconds)
     {
         _city = city;
         _content = content;
@@ -67,9 +69,14 @@ internal sealed class CitySettler
         // ToUnixTimeSeconds rounds down (it divides ticks since year 1, which are never negative): 29.7 s is second 29. Each window starts at
         // the second the last one ended, so the dropped fractions are never lost, only counted by a later settlement.
         _window = SettlementWindow.Compute(_settledBefore, now.ToUnixTimeSeconds());
-        _advance = city.Advance(content, _window.ElapsedSeconds, presence.AbsentFrom(city));
+        _advance = offlineSeconds > 0
+            ? city.Advance(content, offlineSeconds, city.State.Clock)
+            : city.Advance(content, _window.ElapsedSeconds, presence.AbsentFrom(city));
         city.MarkSettled(_window.NewLastSettledUnixSec, content.ContentVersion);
-        city.MarkSeen(now.ToUnixTimeSeconds());
+        if (markSeen)
+        {
+            city.MarkSeen(now.ToUnixTimeSeconds());
+        }
     }
 
     /// <summary>
@@ -99,14 +106,26 @@ internal sealed class CitySettler
     /// <param name="content">The game content.</param>
     /// <param name="now">The server time, read under the lock: a request that waited for the lock settles from where the one before it ended.</param>
     /// <param name="presence">When the player counts as away.</param>
+    /// <param name="markSeen">Whether this settlement records a player visit.</param>
     /// <returns>The settlement, advanced; record a command or close it next.</returns>
     /// <exception cref="ArgumentNullException">A reference is null.</exception>
-    public static CitySettler Begin(CityAggregate city, GameContent content, DateTimeOffset now, PresencePolicy presence)
+    public static CitySettler Begin(CityAggregate city, GameContent content, DateTimeOffset now, PresencePolicy presence, bool markSeen = true)
     {
         ArgumentNullException.ThrowIfNull(city);
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(presence);
-        return new CitySettler(city, content, now, presence);
+        return new CitySettler(city, content, now, presence, markSeen, offlineSeconds: 0);
+    }
+
+    /// <summary>Advances the already settled city while absent and leaves its real settlement and presence timestamps in place.</summary>
+    public static CitySettler BeginOfflineSkip(CityAggregate city, GameContent content, DateTimeOffset now, PresencePolicy presence, int seconds)
+    {
+        if (city.LastSettledUnixSec != now.ToUnixTimeSeconds())
+        {
+            throw new InvalidOperationException("Settle to the real server second before advancing offline.");
+        }
+
+        return new CitySettler(city, content, now, presence, markSeen: false, seconds);
     }
 
     /// <summary>
@@ -139,9 +158,10 @@ internal sealed class CitySettler
     /// Ends the settlement with the closing zero-length advance (<c>04</c> section 7): after a window longer than the cap it restarts
     /// production at once, and after a command it starts what the mutation made possible. Once.
     /// </summary>
+    /// <param name="id">A supplied audit reference for an offline skip, or null to create a settlement id.</param>
     /// <returns>The settlement: the advance and the closing advance as one.</returns>
     /// <exception cref="InvalidOperationException">The settlement is closed already.</exception>
-    public Settlement Close()
+    public Settlement Close(Guid? id = null)
     {
         if (_settlement is not null)
         {
@@ -150,7 +170,7 @@ internal sealed class CitySettler
 
         SettlementReport closing = _city.Advance(_content, 0);
         long clockBehindSeconds = _window.IsClockBehind ? checked(_settledBefore - _now.ToUnixTimeSeconds()) : 0;
-        _settlement = new Settlement(Guid.CreateVersion7(_now), _window, clockBehindSeconds, _advance, closing);
+        _settlement = new Settlement(id ?? Guid.CreateVersion7(_now), _window, clockBehindSeconds, _advance, closing);
         return _settlement;
     }
 

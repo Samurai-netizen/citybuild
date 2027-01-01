@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs tests of the bot's input and guard rails without live Telegram or PostgreSQL. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="xunit.v3.mtp-off" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="../CityBuilder.TelegramTimeSkip.csproj" />
+  </ItemGroup>
+</Project>
