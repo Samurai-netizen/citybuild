@@ -194,6 +194,45 @@ namespace CityBuilder.Client.Tests.PlayMode
             }
         }
 
+        /// <summary>A low target lifts the guide below the stacked town header in portrait.</summary>
+        [UnityTest]
+        public IEnumerator TutorialDialogue_ClearsPortraitInventory()
+        {
+            TutorialOverlay overlay = TutorialOverlay.Create(_host.transform)!;
+            var chapter = new ChronicleSnapshot(1, System.Array.Empty<GoalProgress>());
+            overlay.Show(TutorialGuideModel.Create(_content, CityFactory.CreateStarterCity(_content), chapter, tutorialSkipped: false));
+            VisualElement root = overlay.GetComponent<UIDocument>().rootVisualElement.Q(TutorialOverlay.RootName);
+            root.style.width = _hud.Root!.style.width = 400;
+            root.style.height = _hud.Root.style.height = 866;
+            var target = new Button();
+            target.style.position = Position.Absolute;
+            target.style.bottom = 8;
+            target.style.left = 8;
+            target.style.width = 120;
+            target.style.height = 40;
+            _hud.Root.Add(target);
+            PanelSettings settings = overlay.GetComponent<UIDocument>().panelSettings;
+            RenderTexture previous = settings.targetTexture;
+            RenderTexture phone = RenderTexture.GetTemporary(400, 866);
+            try
+            {
+                settings.targetTexture = phone;
+                yield return null;
+                yield return null;
+                overlay.Present("tutorial.action.build_open", target);
+                yield return null;
+                yield return null;
+                Rect popup = root.Q(TutorialOverlay.BannerName).worldBound;
+                Assert.That(popup.yMax, Is.LessThan(target.worldBound.yMin));
+                Assert.That(popup.yMin, Is.GreaterThanOrEqualTo(_hud.Root.Q("hud-panel").worldBound.yMax));
+            }
+            finally
+            {
+                settings.targetTexture = previous;
+                RenderTexture.ReleaseTemporary(phone);
+            }
+        }
+
         /// <summary>Keep the active ledger column visible when the guide moves from the list to its detail action.</summary>
         [UnityTest]
         public IEnumerator TutorialDialogue_LeavesTheTargetColumnFree()
