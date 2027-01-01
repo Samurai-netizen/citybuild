@@ -19,7 +19,7 @@ namespace CityBuilder.Simulation.Settlement
         /// when it is the science building, each at most what it still needs and used up at once (<c>delivered</c>); then into its store, at
         /// most its room (<c>moved</c>). A project whose needs become empty starts at <paramref name="time"/>: the construction timer runs for the
         /// build seconds, the upgrade starts (a running cycle ends and its inputs are refunded into the store), the research timer runs. Returns
-        /// what is left, which the walker keeps or brings back. Crew construction also needs assigned residents to start.
+        /// what is left, which the walker keeps or brings back. Crew projects also need assigned residents to start.
         /// </summary>
         public static long Deliver(
             CityState city, GameContent content, int buildingIndex, ItemId item, long quantity, long time, SettlementReportBuilder report, BuildingTimerQueue timers)
@@ -74,6 +74,7 @@ namespace CityBuilder.Simulation.Settlement
             {
                 if (building.ConstructionWorkRemaining > 0)
                 {
+                    // The project's work budget is set only when the catalog defines crew rules.
                     building.ScheduleConstruction(content.ConstructionCrews!, time);
                 }
                 else
@@ -83,7 +84,7 @@ namespace CityBuilder.Simulation.Settlement
             }
             else
             {
-                IReadOnlyList<ItemQuantity>? refunded = ProjectRules.StartUpgrade(city, content, building, time);
+                IReadOnlyList<ItemQuantity>? refunded = ProjectRules.TryStartUpgrade(city, content, building, time);
                 if (refunded is not null)
                 {
                     report.AddRefunded(refunded);

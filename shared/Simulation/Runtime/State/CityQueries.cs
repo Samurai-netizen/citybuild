@@ -127,7 +127,7 @@ namespace CityBuilder.Simulation.State
             return false;
         }
 
-        /// <summary>The builder slots in use: one per building that is constructing (a construction site too) or upgrading, or whose upgrade waits for goods (<c>04</c> section 8).</summary>
+        /// <summary>Legacy builder slots in use by construction, upgrades and upgrades waiting for goods (<c>04</c> section 8).</summary>
         /// <param name="city">The city.</param>
         /// <returns>The number of busy builders.</returns>
         public static int BuildersBusy(CityState city)
@@ -136,8 +136,9 @@ namespace CityBuilder.Simulation.State
             IReadOnlyList<Building> buildings = city.Buildings;
             for (int index = 0; index < buildings.Count; index++)
             {
-                BuildingPhase phase = buildings[index].Phase;
-                if (phase == BuildingPhase.Constructing || phase == BuildingPhase.Upgrading || buildings[index].HasUpgradeWaiting)
+                Building building = buildings[index];
+                if (building.ConstructionWorkRemaining == 0
+                    && (building.Phase == BuildingPhase.Constructing || building.Phase == BuildingPhase.Upgrading || building.HasUpgradeWaiting))
                 {
                     busy++;
                 }

@@ -119,7 +119,7 @@ namespace CityBuilder.Simulation.Rules
         /// building keeps working with an upgrade waiting for them, which starts the same way when the last one arrives (CR-0008 D12). The
         /// workers stay assigned and do nothing while it upgrades. With every builder busy and room in the builder queue (CR-0013) it pays the
         /// same coins and queues the upgrade instead: the building keeps working, and the upgrade starts (or waits for its goods) when a builder
-        /// frees up.
+        /// frees up. With crew rules the upgrade bypasses the builder queue and waits for both goods and crew before interrupting work.
         /// </summary>
         /// <param name="city">The city, settled to now.</param>
         /// <param name="content">The game content.</param>
@@ -148,7 +148,7 @@ namespace CityBuilder.Simulation.Rules
                 return MutationResult.Rejected(MutationErrorCode.MaxLevel);
             }
 
-            bool queue = !HasFreeBuilder(city, content);
+            bool queue = content.ConstructionCrews is null && !HasFreeBuilder(city, content);
             if (queue && !HasQueueRoom(city, content))
             {
                 return MutationResult.Rejected(MutationErrorCode.NoFreeBuilder);
@@ -164,13 +164,17 @@ namespace CityBuilder.Simulation.Rules
             city.PayFromPurse(coins);
             IReadOnlyList<ItemQuantity> goods = Costs.GoodsOf(content, nextLevel.UpgradeCost);
             IReadOnlyList<ItemQuantity>? refunded = null;
-            if (queue)
+            if (content.ConstructionCrews is ConstructionCrewDefinition crews)
+            {
+                building.WaitForUpgrade(goods, checked(nextLevel.UpgradeSeconds * crews.WorkUnitsPerWorkerSecond));
+            }
+            else if (queue)
             {
                 building.QueueUpgrade(city.TakeQueuedOrder());
             }
             else if (goods.Count == 0)
             {
-                refunded = ProjectRules.StartUpgrade(city, content, building, city.Clock);
+                refunded = ProjectRules.TryStartUpgrade(city, content, building, city.Clock);
             }
             else
             {
@@ -210,9 +214,7 @@ namespace CityBuilder.Simulation.Rules
                 building.FillNeed(contribution.Item, contribution.Quantity);
             }
 
-            IReadOnlyList<ItemQuantity>? refunded = building.HasUpgradeWaiting
-                ? null
-                : ProjectRules.StartUpgrade(city, content, building, city.Clock);
+            IReadOnlyList<ItemQuantity>? refunded = ProjectRules.TryStartUpgrade(city, content, building, city.Clock);
             return MutationResult.Applied(spent.AsReadOnly(), refunded);
         }
 

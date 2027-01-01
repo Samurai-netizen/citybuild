@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
@@ -46,7 +47,7 @@ namespace CityBuilder.Simulation.Rules
                 return MutationResult.Rejected(MutationErrorCode.InvalidArgument);
             }
 
-            var projects = crews.Count == 0 ? System.Array.Empty<Building>() : new Building[crews.Count];
+            var projects = crews.Count == 0 ? Array.Empty<Building>() : new Building[crews.Count];
             int limit = projects.Length == 0 ? 0 : CityQueries.ConstructionCrewLimit(city, content);
             seen = projects.Length > 1 ? new HashSet<int>() : null;
             for (int index = 0; index < projects.Length; index++)
@@ -95,12 +96,23 @@ namespace CityBuilder.Simulation.Rules
                 Apply(city, content, building, kind, level, workers);
             }
 
+            ItemTotals? refunded = null;
             for (int index = 0; index < projects.Length; index++)
             {
-                projects[index].AssignConstructionWorkers(crewRules!, crews[index].Workers, city.Clock);
+                Building project = projects[index];
+                // A prepared project requires crew rules, as checked before validating its headcount.
+                project.AssignConstructionWorkers(crewRules!, crews[index].Workers, city.Clock);
+                if (project.HasUpgradeWaiting && ProjectRules.TryStartUpgrade(city, content, project, city.Clock) is { } inputs)
+                {
+                    refunded ??= new ItemTotals();
+                    foreach (ItemQuantity input in inputs)
+                    {
+                        refunded.Set(input.Item, checked(refunded.Get(input.Item) + input.Quantity));
+                    }
+                }
             }
 
-            return MutationResult.Ok;
+            return refunded is null ? MutationResult.Ok : MutationResult.Applied(Array.Empty<ItemQuantity>(), refunded.ToQuantities());
         }
 
         /// <summary>Checks whether the building's current level and phase admit the requested headcount.</summary>

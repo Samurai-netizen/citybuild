@@ -38,6 +38,11 @@ public sealed class ConstructionCrewTests
         RulesAssert.Rejected(MutationErrorCode.WorkerLimit, city, c => CityRules.AssignConstructionWorkers(c, content, first.Id, 6));
         RulesAssert.Rejected(MutationErrorCode.WorkerLimit, city, c => CityRules.AssignConstructionWorkers(c, content, second.Id, 6));
         RulesAssert.Rejected(MutationErrorCode.InsufficientWorkers, city, c => CityRules.AssignConstructionWorkers(c, content, third.Id, 1));
+
+        SettlementReport completion = Simulator.Advance(city, content, 268);
+        Assert.Equal([first.Id, second.Id], completion.CompletedBuildings);
+        Assert.Equal(10, CityQueries.FreeWorkers(city, content));
+        Assert.False(third.IsBuilt);
     }
 
     /// <summary>Completed research adds slots per site and never adds residents to a crew.</summary>
