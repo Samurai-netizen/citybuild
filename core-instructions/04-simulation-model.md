@@ -335,6 +335,9 @@ quantities, durations, milliseconds and labor ≤ 10¹²; grid size and worker c
      construction duration in a signed 64-bit integer and give exact contributions and shortage rates at every crew size through the maximum.
      Each building type can specify `shortageSpeedPermille` from 0 to 1000, with the full rate by default. These definitions are read during
      content validation. T7 applies crew rules to projects and T9 applies shortage responses to work.
+13f. **City upkeep** (CR-0042-T8). Optional `upkeep` requires `founding` and two distinct, known noncurrency goods for timber and bread.
+     Each provides a positive number of resident-seconds. The cottage allowance and founding grace in active seconds are nonnegative.
+     Each hall level has a positive pantry capacity per good, with no decrease on upgrade. Upkeep goods count as uses in the content graph.
 
 The **graph rules** (M0-70) run only when every rule above passed, so they never repeat an error already reported:
 

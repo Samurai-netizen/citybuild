@@ -94,6 +94,9 @@ returns its interrupted cycle's inputs in the mutation result. Removing the crew
 `ConstructionWorkRemaining` measures exact work at `ConstructionSegmentStartedAt`. The timer rounds up only at completion.
 Both kinds of project use individual crew caps from `CityQueries.ConstructionCrewLimit` and release builders on completion.
 
+`GameContent.Upkeep` validates an opt-in hall pantry against the founding definition. Two distinct goods supply timber and bread
+coverage. The catalog defines resident-seconds per unit, the self-fed cottage allowance, founding grace and capacities by hall level.
+
 ## Settlement: `Simulator.Advance`
 ```mermaid
 flowchart LR
@@ -421,7 +424,7 @@ One-off couriers return excess cargo to its source, wait if full and walk home a
 
 `DeliveryDisplay` groups open resident trips, legacy courier lines and cargo due at the next route stop by destination, source and item. Unfinished construction can be demolished and manual merchant fulfilment accepts a paused Trading Post.
 
-Last updated: CR-0042-T7
+Last updated: CR-0042-T8
 
 ## Tile discovery (CR-0035)
 
