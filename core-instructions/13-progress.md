@@ -5,8 +5,9 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IDLE
-- **CR-0042-T8 in review:** Delivered city supplies and consumption (PR #182) · `task/CR-0042-T8-city-supplies`, stacked on #180 · `docs/build-log/2027/2027-01-01-10-CR-0042-T8.md`. Next after merge: CR-0042-T9, shortage pauses and slowdown.
+- **State:** IN PROGRESS
+- **CR-0042-T9:** Shortage pauses and slowdown · `task/CR-0042-T9-shortage-effects` · `docs/build-log/2027/2027-01-01-11-CR-0042-T9.md` · Parts A crews, B production/research/survey, C courier legs and recovery. Next: red tests for supply status and exact crew rates.
+- **CR-0042-T8 in review:** Delivered city supplies and consumption (PR #182) · `task/CR-0042-T8-city-supplies`, stacked on #180 · `docs/build-log/2027/2027-01-01-10-CR-0042-T8.md`. T9 is stacked on this PR with owner approval.
 - **CR-0042-T7 in review:** Construction crews and exact progress (PR #180), stacked on #177 · `docs/build-log/2027/2027-01-01-09-CR-0042-T7.md`.
 - **Review pending:** CR-0038-T1 Scriptorium staffing · `docs/build-log/2026/2026-12-29-08-CR-0038-T1.md`. Handset smoke pending.
 - **Handset smoke pending:** CR-0039-T1 (PR #165), local stock for waiting upgrades · `docs/build-log/2026/2026-12-29-09-CR-0039-T1.md`.
@@ -32,7 +33,6 @@
 - **Verify with:** in the loop `bash scripts/dev/test.sh <area> [filter]`, at a checkpoint `bash scripts/dev/test.sh changed`, at the finish
   `bash scripts/dev/quality.sh` (as CI; `08` → Test tiers) · `UNITY_EDITOR=/Applications/Unity/Hub/Editor/6000.3.25f1/Unity.app bash scripts/dev/test-unity.sh` (Editor closed)
 - **Also in review:** M1-08a, continuous town animation (PR #124). The device motion check is pending.
-
 ## Milestone
 **M0 — vertical slice of Era I** · board: `docs/plan/M0-PLAN.md` (remaining tasks grouped in `docs/plan/M1-PLAN.md` §3) · tasks done: 87 / 88 (M0-71 skipped) · next milestone: `docs/plan/M1-PLAN.md` (approved 2026-11-23, CR-0011)
 
