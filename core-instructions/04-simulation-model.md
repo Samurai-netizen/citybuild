@@ -290,6 +290,11 @@ quantities, durations, milliseconds and labor ≤ 10¹²; grid size and worker c
 13c. **The bridge** (M1-03): an `UnlockBridge` needs a `bridge` (`MissingValue`) and a `bridge` an `UnlockBridge` (`BuildingUnreachable`);
     its tile time is above 0 and below the ground time (`RoadNotFaster`); it costs the currency only (`InvalidCurrencyUse`), like a road.
 
+13d. **Founding** (CR-0042-T4): optional. The founder count is positive and fits the worker count bound. In the starting era the
+     designated hall must be available on any building tile, cost nothing to place, and be a unique, permanent warehouse. The designated
+     cottage is a house. There is one positive, nondecreasing cottage limit for each hall level in order; each limit fits the worker count
+     bound. Catalogs without `founding` retain the original opening. T5 applies the definitions when a city starts and builds.
+
 The **graph rules** (M0-70) run only when every rule above passed, so they never repeat an error already reported:
 
 14. **Goods are made and used:** every item with an amount above 0 in a recipe input or a cost is an output of some recipe (the currency

@@ -28,8 +28,10 @@ namespace CityBuilder.Simulation.Content
             List<DecorationDefinition>? decorations = null,
             List<ChapterDefinition>? chapters = null,
             OrdersDefinition? orders = null,
-            TownNameDefinition? townName = null)
+            TownNameDefinition? townName = null,
+            FoundingDefinition? founding = null)
         {
+            Founding = founding;
             TownName = townName;
             Orders = orders;
             Decorations = decorations ?? new List<DecorationDefinition>();
@@ -85,6 +87,9 @@ namespace CityBuilder.Simulation.Content
         /// <summary>The town-name rules, or null when no town can be named (M1-06).</summary>
         public TownNameDefinition? TownName { get; }
 
+        /// <summary>The founding and cottage limit rules, or null for a catalog with the original opening.</summary>
+        public FoundingDefinition? Founding { get; }
+
         /// <summary>The content's version label, such as <c>mvp-1</c>; not checked beyond being present.</summary>
         public string ContentVersion { get; }
 
@@ -135,6 +140,6 @@ namespace CityBuilder.Simulation.Content
 
         /// <summary>The validated content. Call it only when no rule reported an error.</summary>
         public GameContent ToContent() =>
-            new GameContent(ContentVersion, Rules, StartingCity, Eras, Items, Buildings, Research, RoadLevels, AmountPresets, Map, Bridge, Decorations, Chapters, Orders, TownName);
+            new GameContent(ContentVersion, Rules, StartingCity, Eras, Items, Buildings, Research, RoadLevels, AmountPresets, Map, Bridge, Decorations, Chapters, Orders, TownName, Founding);
     }
 }

@@ -6,12 +6,31 @@ namespace CityBuilder.Simulation.Tests.Content;
 /// <summary>Checks that optional founding rules describe a legal first building and a consistent housing limit.</summary>
 public sealed class FoundingContentTests
 {
+    /// <summary>The opt-in catalog exposes its starting residents and limits by hall level.</summary>
+    [Fact]
+    public void Create_ValidFoundingContent_ExposesDefinition()
+    {
+        FoundingDefinition founding = Assert.IsType<FoundingDefinition>(ContentAssert.Valid(WithFounding()).Founding);
+
+        Assert.Equal(5, founding.Founders);
+        Assert.Equal(new BuildingTypeId("depot"), founding.Hall);
+        Assert.Equal(new BuildingTypeId("hut"), founding.Cottage);
+        Assert.Equal([3, 4], founding.CottageLimits);
+    }
+
+    /// <summary>The shipped catalogs continue to load with the original opening.</summary>
+    [Theory]
+    [InlineData("mvp-content.json")]
+    [InlineData("era1-content.json")]
+    public void Create_ShippedCatalog_OmitsFoundingRules(string fileName) =>
+        Assert.Null(ContentAssert.Valid(ContentFile.ReadServer(fileName)).Founding);
+
     /// <summary>A two-level hall cannot have fewer cottage places at its second level.</summary>
     [Fact]
     public void Create_CottageLimitDecreases_RejectsDefinition()
     {
         GameContentData data = WithFounding();
-        data.Founding!.CottageLimits = [4, 3];
+        Assert.IsType<FoundingData>(data.Founding).CottageLimits = [4, 3];
 
         ContentAssert.SingleError(data, ContentErrorCode.InvalidValue, "founding.cottageLimits[1]");
     }
@@ -21,7 +40,7 @@ public sealed class FoundingContentTests
     public void Create_CottageLimitMissingForHallLevel_RejectsDefinition()
     {
         GameContentData data = WithFounding();
-        data.Founding!.CottageLimits = [3];
+        Assert.IsType<FoundingData>(data.Founding).CottageLimits = [3];
 
         ContentAssert.SingleError(data, ContentErrorCode.InvalidValue, "founding.cottageLimits");
     }
@@ -33,7 +52,7 @@ public sealed class FoundingContentTests
     public void Create_FounderCountOutOfRange_RejectsDefinition(int founders)
     {
         GameContentData data = WithFounding();
-        data.Founding!.Founders = founders;
+        Assert.IsType<FoundingData>(data.Founding).Founders = founders;
 
         ContentAssert.SingleError(data, ContentErrorCode.InvalidValue, "founding.founders");
     }
@@ -45,7 +64,8 @@ public sealed class FoundingContentTests
     public void Create_HallIsRepeatableOrCostsGoods_RejectsDefinition(int maxPerCity, long wood)
     {
         GameContentData data = WithFounding();
-        BuildingData hall = data.Buildings!.OfType<BuildingData>().Single(building => building.Id == "depot");
+        Assert.NotNull(data.Buildings);
+        BuildingData hall = data.Buildings.OfType<BuildingData>().Single(building => building.Id == "depot");
         hall.MaxPerCity = maxPerCity;
         hall.Cost = new() { ["wood"] = wood };
 
@@ -57,7 +77,7 @@ public sealed class FoundingContentTests
     public void Create_CottageIsNotAHouse_RejectsDefinition()
     {
         GameContentData data = WithFounding();
-        data.Founding!.Cottage = "lumber_camp";
+        Assert.IsType<FoundingData>(data.Founding).Cottage = "lumber_camp";
 
         ContentAssert.SingleError(data, ContentErrorCode.InvalidValue, "founding.cottage");
     }
@@ -67,7 +87,7 @@ public sealed class FoundingContentTests
     public void Create_HallDoesNotExist_RejectsDefinition()
     {
         GameContentData data = WithFounding();
-        data.Founding!.Hall = "missing";
+        Assert.IsType<FoundingData>(data.Founding).Hall = "missing";
 
         ContentAssert.SingleError(data, ContentErrorCode.UnknownReference, "founding.hall");
     }
@@ -76,7 +96,8 @@ public sealed class FoundingContentTests
     private static GameContentData WithFounding()
     {
         GameContentData data = ContentFixture.Valid();
-        BuildingData hall = data.Buildings!.OfType<BuildingData>().Single(building => building.Id == "depot");
+        Assert.NotNull(data.Buildings);
+        BuildingData hall = data.Buildings.OfType<BuildingData>().Single(building => building.Id == "depot");
         hall.MaxPerCity = 1;
         hall.Demolishable = false;
         hall.Cost = new();

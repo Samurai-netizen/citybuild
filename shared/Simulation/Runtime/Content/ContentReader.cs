@@ -109,13 +109,37 @@ namespace CityBuilder.Simulation.Content
             List<ChapterDefinition> chapters = _chronicle.ReadChapters(data.Chapters);
             OrdersDefinition? orders = _orders.Read(data.Orders);
             TownNameDefinition? townName = data.TownName is null ? null : ReadTownName(data.TownName, "townName");
+            FoundingDefinition? founding = data.Founding is null ? null : ReadFounding(data.Founding);
             if (_errors.Count > 0 || rules is null || startingCity is null)
             {
                 return null;
             }
 
             return new ContentDraft(
-                version, rules, startingCity, eras, items, buildings, research, roadLevels, amountPresets, map, bridge, decorations, chapters, orders, townName);
+                version, rules, startingCity, eras, items, buildings, research, roadLevels, amountPresets, map, bridge, decorations, chapters, orders, townName, founding);
+        }
+
+        /// <summary>Reads the founding building references, starting residents and limits by hall level.</summary>
+        private FoundingDefinition? ReadFounding(FoundingData data)
+        {
+            int founders = _fields.RequireInt(data.Founders, "founding.founders");
+            BuildingTypeId? hall = _fields.RequireId(data.Hall, "founding.hall", value => new BuildingTypeId(value));
+            BuildingTypeId? cottage = _fields.RequireId(data.Cottage, "founding.cottage", value => new BuildingTypeId(value));
+            var cottageLimits = new List<int>();
+            if (data.CottageLimits is null)
+            {
+                _fields.Missing("founding.cottageLimits");
+            }
+            else
+            {
+                for (int index = 0; index < data.CottageLimits.Count; index++)
+                {
+                    string path = "founding.cottageLimits[" + index.ToString(CultureInfo.InvariantCulture) + "]";
+                    cottageLimits.Add(_fields.RequireInt(data.CottageLimits[index], path));
+                }
+            }
+
+            return hall.HasValue && cottage.HasValue ? new FoundingDefinition(founders, hall.Value, cottage.Value, cottageLimits) : null;
         }
 
         /// <summary>Reads the town-name rules (M1-06): both lengths, the deny list and the default name are required; a missing or empty word is reported.</summary>

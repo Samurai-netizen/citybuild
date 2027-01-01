@@ -47,6 +47,7 @@ namespace CityBuilder.Simulation.Content
             ValueRules.Check(draft, errors);
             WalkRules.Check(draft, errors);
             BuildingRules.Check(draft, errors);
+            FoundingRules.Check(draft, errors);
             ReferenceRules.Check(draft, errors);
             MapRules.Check(draft, errors);
             LevelCapRules.Check(draft, errors);

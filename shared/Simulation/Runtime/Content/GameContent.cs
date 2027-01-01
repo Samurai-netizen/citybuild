@@ -44,8 +44,10 @@ namespace CityBuilder.Simulation.Content
             IEnumerable<DecorationDefinition>? decorations = null,
             IEnumerable<ChapterDefinition>? chapters = null,
             OrdersDefinition? orders = null,
-            TownNameDefinition? townName = null)
+            TownNameDefinition? townName = null,
+            FoundingDefinition? founding = null)
         {
+            Founding = founding;
             TownName = townName;
             Orders = orders;
             Decorations = ReadOnlyLists.Sorted(decorations ?? Array.Empty<DecorationDefinition>(), (left, right) => left.Id.CompareTo(right.Id));
@@ -109,6 +111,9 @@ namespace CityBuilder.Simulation.Content
 
         /// <summary>The rules a town's name must pass (M1-06), or null for content in which no town can be named.</summary>
         public TownNameDefinition? TownName { get; }
+
+        /// <summary>The founding and cottage limit rules, or null for a catalog with the original opening.</summary>
+        public FoundingDefinition? Founding { get; }
 
         /// <summary>The map (M1-03), or <see langword="null"/> for content without one: then every tile is grass and open.</summary>
         public MapDefinition? Map { get; }
