@@ -17,6 +17,9 @@ namespace CityBuilder.Simulation.Content.Data
         /// <summary>Required. The global rules.</summary>
         public GameRulesData? Rules { get; set; }
 
+        /// <summary>Optional. Starting residents, the first building and its cottage limits.</summary>
+        public FoundingData? Founding { get; set; }
+
         /// <summary>Required. What a new city starts with.</summary>
         public StartingCityData? StartingCity { get; set; }
 
