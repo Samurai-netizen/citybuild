@@ -247,6 +247,15 @@ namespace CityBuilder.Simulation.Rules
             return WorkforceRules.Transfer(city, content, assignments);
         }
 
+        /// <summary>Sets the final crew size of one construction project at the settled clock.</summary>
+        public static MutationResult AssignConstructionWorkers(CityState city, GameContent content, int buildingId, int workers) =>
+            throw new NotImplementedException();
+
+        /// <summary>Transfers building staff and construction crews together from the shared workforce.</summary>
+        public static MutationResult TransferWorkers(CityState city, GameContent content,
+            IReadOnlyList<(int BuildingId, int Workers)> assignments, IReadOnlyList<(int BuildingId, int Workers)> crews) =>
+            throw new NotImplementedException();
+
         /// <summary>
         /// Pauses or resumes a producer or a courier station (<c>04</c> sections 4, 6, 8 and 19, CR-0008 D23 and D24). Only the flag changes: a
         /// running cycle finishes and a paused producer starts no new one; a paused station's couriers finish the stop they walk to and go home,

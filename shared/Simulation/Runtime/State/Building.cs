@@ -135,6 +135,12 @@ namespace CityBuilder.Simulation.State
         /// </summary>
         public int AssignedWorkers { get; private set; }
 
+        /// <summary>Residents assigned to the building's construction or upgrade.</summary>
+        public int ConstructionWorkers { get; private set; }
+
+        /// <summary>Exact work units remaining when the current crew segment began.</summary>
+        public long ConstructionWorkRemaining { get; private set; }
+
         /// <summary>What the building is doing.</summary>
         public BuildingPhase Phase { get; private set; }
 
