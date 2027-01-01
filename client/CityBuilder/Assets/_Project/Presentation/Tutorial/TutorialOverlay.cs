@@ -1,7 +1,7 @@
 #nullable enable
 
-using System;
 using CityBuilder.Client.Core;
+using CityBuilder.Client.Presentation.Characters;
 using CityBuilder.Client.Presentation.Localization;
 using CityBuilder.Client.Presentation.Ui;
 using UnityEngine;
@@ -9,11 +9,7 @@ using UnityEngine.UIElements;
 
 namespace CityBuilder.Client.Presentation.Tutorial
 {
-    /// <summary>
-    /// Thin UI Toolkit component for the Chapter 1 advisor guide banner and spotlight pointer (M1-10 part B).
-    /// Renders <see cref="TutorialGuideModel"/> with portraits from <c>Resources/UI/Portraits/</c> (falling back to initials on a square)
-    /// and the pointer icon from <c>Resources/UI/Icons/tutorial_pointer</c> (falling back to an arrow label). Never blocks unrelated taps.
-    /// </summary>
+    /// <summary>Hosts a reusable character popup and a pass-through highlight over live tutorial targets.</summary>
     public sealed class TutorialOverlay : MonoBehaviour
     {
         /// <summary>Whether the current guide step needs a pointer on this platform.</summary>
@@ -68,38 +64,32 @@ namespace CityBuilder.Client.Presentation.Tutorial
         /// <summary>Last rendered model.</summary>
         private TutorialGuideModel _model = TutorialGuideModel.Inactive;
 
-        /// <summary>Banner container.</summary>
-        private VisualElement? _banner;
+        /// <summary>Safe-area container for the guide.</summary>
+        private VisualElement? _layer;
 
-        /// <summary>Portrait image element.</summary>
-        private VisualElement? _portrait;
+        /// <summary>The reusable dialogue presenter.</summary>
+        private CharacterPopupView? _popup;
 
-        /// <summary>Portrait placeholder initials label.</summary>
-        private Label? _initials;
+        /// <summary>Actual popup slot, used to keep the highlighted target clear of the dialogue.</summary>
+        private VisualElement? _slot;
 
-        /// <summary>Advisor name label.</summary>
-        private Label? _advisorName;
-
-        /// <summary>Guidance sentence label.</summary>
-        private Label? _line;
-
-        /// <summary>Short action hint label.</summary>
-        private Label? _hint;
-
-        /// <summary>Dismiss button.</summary>
-        private Button? _dismiss;
-
-        /// <summary>Pointer wrapper.</summary>
+        /// <summary>The outside, noninteractive target marker.</summary>
         private VisualElement? _pointerWrap;
 
-        /// <summary>Pointer image element.</summary>
+        /// <summary>The optional desktop glove image.</summary>
         private VisualElement? _pointer;
 
-        /// <summary>Pointer fallback arrow label.</summary>
+        /// <summary>Arrow used when the glove art is unavailable.</summary>
         private Label? _pointerFallback;
 
-        /// <summary>Raised when the player dismisses the current step's advisor line.</summary>
-        public event Action<TutorialStepId>? Dismissed;
+        /// <summary>The cue that was last painted.</summary>
+        private (string Goal, string Hint, AdvisorId Speaker, string Pose, string Line)? _shown;
+
+        /// <summary>The action acknowledged by the player during this visit.</summary>
+        private (string Goal, string Hint)? _dismissed;
+
+        /// <summary>Desktop glove artwork, loaded once.</summary>
+        private Texture2D? _glove;
 
         /// <summary>The current guide model.</summary>
         public TutorialGuideModel Model => _model;
@@ -133,120 +123,165 @@ namespace CityBuilder.Client.Presentation.Tutorial
         /// <summary>Returns whether a screen-space pointer lies over an interactive part of this overlay.</summary>
         public bool IsOverUi(Vector2 screenPosition) => UiRoot.IsOver(_document?.rootVisualElement, screenPosition);
 
-        /// <summary>Applies a new snapshot-derived <see cref="TutorialGuideModel"/>.</summary>
+        /// <summary>Applies a new snapshot-derived model; the caller separately supplies the live action.</summary>
         public void Show(TutorialGuideModel model)
         {
-            _model = model ?? TutorialGuideModel.Inactive;
-            Refresh();
-        }
-
-        /// <summary>Simulates tapping the dismiss button (for tests and keyboard shortcuts).</summary>
-        public void PressDismiss()
-        {
-            if (_model.IsActive)
+            _model = model;
+            if (!_model.IsActive)
             {
-                Dismissed?.Invoke(_model.Step);
+                _shown = null;
+                _dismissed = null;
+                Hide();
             }
         }
 
-        /// <summary>Wires the UI elements once the document tree is ready.</summary>
-        private void Start()
+        /// <summary>Displays an action and tracks an optional control or bottom-left screen point.</summary>
+        public void Present(string hintKey, VisualElement? control = null, Vector2? mapPoint = null,
+            AdvisorId? speaker = null, string? pose = null, bool compact = false, string? line = null)
         {
-            if (_document == null || _document.rootVisualElement == null)
+            if (_layer == null || _popup == null || _pointerWrap == null)
             {
                 return;
             }
 
-            VisualElement root = _document.rootVisualElement;
-            VisualElement? layer = root.Q<VisualElement>(RootName);
-            if (layer != null)
+            var action = (_model.GoalId, hintKey);
+            if (!_model.ShowsBanner || _dismissed == action)
             {
-                UiRoot.BindAndPadBySafeArea(layer, 8f);
+                Hide();
+                return;
             }
 
-            UxmlLocalizer.Apply(root);
+            _dismissed = null;
+            AdvisorId advisor = speaker ?? _model.Advisor;
+            string expression = pose ?? (_model.Mood == AdvisorMood.Glad ? "glad" : "directing");
+            var presentation = (_model.GoalId, hintKey, advisor, expression, line ?? _model.Line);
+            if (_shown != presentation)
+            {
+                _shown = presentation;
+                string hint = hintKey.Length == 0 ? string.Empty : Loc.Get(hintKey);
+                _popup.Show(TutorialGuideModel.CharacterId(advisor), expression, presentation.Item5, hint);
+            }
 
-            _banner = root.Q<VisualElement>(BannerName);
-            _portrait = root.Q<VisualElement>(PortraitName);
-            _initials = root.Q<Label>(InitialsName);
-            _advisorName = root.Q<Label>(AdvisorNameElement);
-            _line = root.Q<Label>(LineName);
-            _hint = root.Q<Label>(HintName);
-            _dismiss = root.Q<Button>(DismissName);
+            _layer.EnableInClassList("tutorial-compact", compact);
+            Rect? bounds = ControlBounds(control);
+            if (bounds == null && mapPoint.HasValue && _layer.panel != null)
+            {
+                Vector2 center = RuntimePanelUtils.ScreenToPanel(_layer.panel, ScreenPoint.ToTopLeft(mapPoint.Value, Screen.height));
+                if (_layer.worldBound.Contains(center))
+                {
+                    bounds = new Rect(center - new Vector2(17f, 17f), new Vector2(34f, 34f));
+                }
+            }
+
+            TrackTarget(bounds);
+        }
+
+        /// <summary>Hides the guide behind a modal or until the next action.</summary>
+        public void Hide()
+        {
+            _shown = null;
+            _popup?.Hide();
+            if (_pointerWrap != null)
+            {
+                UiKit.SetShown(_pointerWrap, false);
+            }
+        }
+
+        /// <summary>Returns the visible bounds of a tappable target, excluding hidden or clipped controls.</summary>
+        public static Rect? ControlBounds(VisualElement? control)
+        {
+            if (control?.panel == null || !control.enabledInHierarchy || !control.visible)
+            {
+                return null;
+            }
+
+            Rect rect = control.worldBound;
+            for (VisualElement? element = control; element != null; element = element.parent)
+            {
+                if (element.resolvedStyle.display == DisplayStyle.None)
+                {
+                    return null;
+                }
+
+                if (element is ScrollView scroll)
+                {
+                    Rect clip = scroll.contentViewport.worldBound;
+                    rect = Rect.MinMaxRect(Mathf.Max(rect.xMin, clip.xMin), Mathf.Max(rect.yMin, clip.yMin),
+                        Mathf.Min(rect.xMax, clip.xMax), Mathf.Min(rect.yMax, clip.yMax));
+                }
+            }
+
+            return rect.width >= 6f && rect.height >= 6f && control.panel.visualTree.worldBound.Overlaps(rect) ? rect : null;
+        }
+
+        /// <summary>Places the highlight without intercepting interaction and moves the popup away from low targets.</summary>
+        private void TrackTarget(Rect? bounds)
+        {
+            if (_layer == null || _pointerWrap == null)
+            {
+                return;
+            }
+
+            float slotHeight = _slot?.resolvedStyle.height ?? 0f;
+            float bottomStart = _layer.worldBound.yMax - Mathf.Max(slotHeight, 140f) - 12f;
+            _layer.EnableInClassList("tutorial-popup-top", bounds.HasValue && bounds.Value.yMax >= bottomStart);
+            UiKit.SetShown(_pointerWrap, bounds.HasValue);
+            if (!bounds.HasValue)
+            {
+                return;
+            }
+
+            Rect rect = bounds.Value;
+            Vector2 origin = _layer.WorldToLocal(rect.min);
+            _pointerWrap.style.left = origin.x - 3f;
+            _pointerWrap.style.top = origin.y - 3f;
+            _pointerWrap.style.width = rect.width + 6f;
+            _pointerWrap.style.height = rect.height + 6f;
+            bool glove = ShouldShowPointer(_model, Application.isMobilePlatform) && origin.y > 44f;
+            if (_pointer != null)
+            {
+                UiKit.SetShown(_pointer, glove && _glove != null);
+            }
+
+            if (_pointerFallback != null)
+            {
+                UiKit.SetShown(_pointerFallback, glove && _glove == null);
+            }
+        }
+
+        /// <summary>Binds the popup and the pass-through highlight after the document is attached.</summary>
+        private void Start()
+        {
+            VisualElement? root = _document?.rootVisualElement;
+            _layer = root?.Q<VisualElement>(RootName);
+            VisualElement? banner = root?.Q<VisualElement>(BannerName);
+            if (_layer == null || banner == null)
+            {
+                ClientLog.Error("TutorialOverlay: missing guide layer or character popup.");
+                return;
+            }
+
+            _slot = root!.Q<VisualElement>(className: "tutorial-popup-slot");
             _pointerWrap = root.Q<VisualElement>(PointerWrapName);
             _pointer = root.Q<VisualElement>(PointerName);
             _pointerFallback = root.Q<Label>(PointerFallbackName);
-
-            if (_dismiss != null)
+            _glove = Resources.Load<Texture2D>(TutorialGuideModel.PointerResourcePath);
+            if (_pointer != null && _glove != null)
             {
-                _dismiss.clicked += PressDismiss;
+                _pointer.style.backgroundImage = new StyleBackground(_glove);
             }
 
-            Refresh();
-        }
-
-        /// <summary>Writes the current model into the UI elements.</summary>
-        private void Refresh()
-        {
-            if (_banner == null)
+            _popup = new CharacterPopupView(banner);
+            _popup.Dismissed += () =>
             {
-                return;
-            }
-
-            UiKit.SetShown(_banner, _model.ShowsBanner);
-            if (_model.ShowsBanner)
-            {
-                if (_advisorName != null)
+                if (_shown.HasValue)
                 {
-                    _advisorName.text = _model.AdvisorName;
+                    _dismissed = (_shown.Value.Goal, _shown.Value.Hint);
                 }
 
-                if (_line != null)
-                {
-                    _line.text = _model.Line;
-                }
-
-                if (_hint != null)
-                {
-                    _hint.text = _model.ActionHint;
-                    UiKit.SetShown(_hint, _model.ActionHint.Length > 0);
-                }
-
-                Texture2D? portraitTex = string.IsNullOrEmpty(_model.PortraitResourcePath)
-                    ? null
-                    : Resources.Load<Texture2D>(_model.PortraitResourcePath);
-                if (_portrait != null)
-                {
-                    UiKit.SetShown(_portrait, portraitTex != null);
-                    _portrait.style.backgroundImage = portraitTex != null ? new StyleBackground(portraitTex) : StyleKeyword.None;
-                }
-
-                if (_initials != null)
-                {
-                    _initials.text = _model.PlaceholderInitials;
-                    UiKit.SetShown(_initials, portraitTex == null);
-                }
-            }
-
-            bool showPointer = ShouldShowPointer(_model, Application.isMobilePlatform);
-            if (_pointerWrap != null)
-            {
-                UiKit.SetShown(_pointerWrap, showPointer);
-                if (showPointer)
-                {
-                    Texture2D? pointerTex = Resources.Load<Texture2D>(TutorialGuideModel.PointerResourcePath);
-                    if (_pointer != null)
-                    {
-                        UiKit.SetShown(_pointer, pointerTex != null);
-                        _pointer.style.backgroundImage = pointerTex != null ? new StyleBackground(pointerTex) : StyleKeyword.None;
-                    }
-
-                    if (_pointerFallback != null)
-                    {
-                        UiKit.SetShown(_pointerFallback, pointerTex == null);
-                    }
-                }
-            }
+                Hide();
+            };
+            UiRoot.BindAndPadBySafeArea(_layer, 8f);
         }
     }
 }

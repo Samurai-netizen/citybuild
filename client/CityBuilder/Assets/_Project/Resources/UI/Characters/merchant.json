@@ -1,0 +1,20 @@
+{
+  "nameKey": "advisor.merchant",
+  "initialsKey": "advisor.initial.merchant",
+  "poses": [
+    {
+      "id": "calm",
+      "resource": "UI/Portraits/Guides/merchant_calm",
+      "alternate": "UI/Portraits/adv_merchant_calm"
+    },
+    {
+      "id": "directing",
+      "resource": "UI/Portraits/Guides/merchant_directing"
+    },
+    {
+      "id": "glad",
+      "resource": "UI/Portraits/Guides/merchant_glad",
+      "alternate": "UI/Portraits/adv_merchant_glad"
+    }
+  ]
+}

@@ -1,72 +1,62 @@
-/* Layout and placement for the Chapter 1 advisor guide banner and pointer (M1-10 part B). */
+/* Positions character dialogue and pass-through target outlines over the active town or sheet. */
 
 .tutorial-root {
     justify-content: flex-end;
     align-items: center;
-    padding-top: var(--hud-height);
-    padding-bottom: var(--sp-3);
-    padding-left: var(--sp-2);
-    padding-right: var(--sp-2);
 }
 
-.tutorial-banner {
-    flex-direction: row;
+.tutorial-popup-slot {
+    width: 100%;
     align-items: center;
-    max-width: 100%;
-    padding: var(--sp-2);
-}
-
-.tutorial-portrait-box {
-    align-items: center;
-    justify-content: center;
     flex-shrink: 0;
-    margin-right: var(--sp-2);
-    padding: var(--sp-1);
-    min-width: var(--touch);
-    min-height: var(--touch);
+    margin-bottom: 4px;
 }
 
-.tutorial-portrait {
-    width: var(--touch);
-    height: var(--touch);
-    -unity-background-scale-mode: scale-to-fit;
+.tutorial-popup-top {
+    justify-content: flex-start;
 }
 
-.tutorial-initials {
-    -unity-text-align: middle-center;
+.tutorial-popup-top .tutorial-popup-slot {
+    margin-top: 40px;
 }
 
-.tutorial-copy {
-    flex-grow: 1;
-    flex-shrink: 1;
-    margin-right: var(--sp-2);
+.tutorial-compact {
+    align-items: flex-start;
 }
 
-.tutorial-line {
-    white-space: normal;
-}
-
-.tutorial-hint {
-    margin-top: var(--text-space);
-    white-space: normal;
-}
-
-.tutorial-dismiss {
-    flex-shrink: 0;
+.tutorial-compact .tutorial-popup-slot {
+    align-items: flex-start;
 }
 
 .tutorial-pointer-wrap {
+    position: absolute;
     align-items: center;
-    justify-content: center;
-    margin-top: var(--sp-1);
+    justify-content: flex-start;
 }
 
-.tutorial-pointer {
-    width: var(--touch);
-    height: var(--touch);
+.tutorial-focus {
+    width: 100%;
+    height: 100%;
+    border-width: 3px;
+    border-color: #ffe487;
+    border-radius: 9px;
+}
+
+.tutorial-pointer,
+.tutorial-pointer-fallback {
+    position: absolute;
+    top: -38px;
+    width: 32px;
+    height: 37px;
     -unity-background-scale-mode: scale-to-fit;
 }
 
+.tutorial-pointer {
+    rotate: 180deg;
+}
+
 .tutorial-pointer-fallback {
+    rotate: 180deg;
+    color: #ffe487;
     -unity-text-align: middle-center;
 }

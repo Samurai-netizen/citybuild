@@ -1,0 +1,20 @@
+{
+  "nameKey": "advisor.courier",
+  "initialsKey": "advisor.initial.courier",
+  "poses": [
+    {
+      "id": "calm",
+      "resource": "UI/Portraits/Guides/courier_calm",
+      "alternate": "UI/Portraits/adv_courier_calm"
+    },
+    {
+      "id": "directing",
+      "resource": "UI/Portraits/Guides/courier_directing"
+    },
+    {
+      "id": "glad",
+      "resource": "UI/Portraits/Guides/courier_glad",
+      "alternate": "UI/Portraits/adv_courier_glad"
+    }
+  ]
+}

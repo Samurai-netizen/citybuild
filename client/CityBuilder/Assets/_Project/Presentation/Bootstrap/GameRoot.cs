@@ -127,9 +127,6 @@ namespace CityBuilder.Client.Presentation.Bootstrap
         /// <summary>Coordinates notification planning, pause/resume scheduling, and tap routing (M1-11 part B).</summary>
         private NotificationCoordinator? _notifications;
 
-        /// <summary>Transient tutorial step whose advisor banner the player dismissed in this session (M1-10 part B).</summary>
-        private TutorialStepId _dismissedTutorialStep = TutorialStepId.None;
-
         /// <summary>Polls the city and tracks the connection state; null until the start has connected.</summary>
         private ConnectionMonitor? _monitor;
 
@@ -1406,15 +1403,6 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 return;
             }
 
-            _tutorialOverlay.Dismissed += step =>
-            {
-                _dismissedTutorialStep = step;
-                if (_displayCity?.Current != null)
-                {
-                    RefreshTutorial(_displayCity.Current);
-                }
-            };
-
             if (_settings != null)
             {
                 _settings.Changed += () =>
@@ -1473,9 +1461,9 @@ namespace CityBuilder.Client.Presentation.Bootstrap
                 _content,
                 city,
                 _cityStore?.Snapshot?.Chronicle,
-                skipped,
-                _dismissedTutorialStep);
+                skipped);
             _tutorialOverlay.Show(model);
+            _tutorialOverlay.Present(string.Empty, line: model.Line);
 
             if (_firstRunOverlay != null)
             {

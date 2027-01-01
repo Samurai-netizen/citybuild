@@ -1,0 +1,20 @@
+{
+  "nameKey": "advisor.builder",
+  "initialsKey": "advisor.initial.builder",
+  "poses": [
+    {
+      "id": "calm",
+      "resource": "UI/Portraits/Guides/builder_calm",
+      "alternate": "UI/Portraits/adv_builder_calm"
+    },
+    {
+      "id": "directing",
+      "resource": "UI/Portraits/Guides/builder_directing"
+    },
+    {
+      "id": "glad",
+      "resource": "UI/Portraits/Guides/builder_glad",
+      "alternate": "UI/Portraits/adv_builder_glad"
+    }
+  ]
+}
