@@ -1,0 +1,20 @@
+{
+  "nameKey": "advisor.scribe",
+  "initialsKey": "advisor.initial.scribe",
+  "poses": [
+    {
+      "id": "calm",
+      "resource": "UI/Portraits/Guides/scribe_calm",
+      "alternate": "UI/Portraits/adv_scribe_calm"
+    },
+    {
+      "id": "directing",
+      "resource": "UI/Portraits/Guides/scribe_directing"
+    },
+    {
+      "id": "glad",
+      "resource": "UI/Portraits/Guides/scribe_glad",
+      "alternate": "UI/Portraits/adv_scribe_glad"
+    }
+  ]
+}

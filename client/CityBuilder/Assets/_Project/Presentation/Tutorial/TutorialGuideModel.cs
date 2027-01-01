@@ -94,7 +94,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
     /// <summary>
     /// Snapshot-driven tutorial guide view-model (M1-10 part B): derived solely from <see cref="GameContent"/>, <see cref="CityState"/>,
     /// <see cref="ChronicleSnapshot"/>, and the player's <c>tutorialSkipped</c> setting. Stores no step counter of its own, so killing the
-    /// app at any step and returning always shows the exact right step. Ends permanently once Chapter 1 is claimed (<c>OpenChapter != 1</c>).
+    /// app at any step and returning always shows the exact right step. Ends permanently once Chapter 1 is claimed.
     /// Pure C#; no Unity objects.
     /// </summary>
     public sealed class TutorialGuideModel : IEquatable<TutorialGuideModel>
@@ -108,6 +108,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
             TutorialStepId.None,
             AdvisorId.Scribe,
             AdvisorMood.Calm,
+            string.Empty,
             string.Empty,
             string.Empty,
             string.Empty,
@@ -127,6 +128,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
             string placeholderInitials,
             string line,
             string actionHint,
+            string goalId,
             TutorialSpotlightTarget spotlight,
             bool isLineDismissed)
         {
@@ -139,6 +141,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
             PlaceholderInitials = placeholderInitials;
             Line = line;
             ActionHint = actionHint;
+            GoalId = goalId;
             Spotlight = spotlight;
             IsLineDismissed = isLineDismissed;
         }
@@ -169,6 +172,9 @@ namespace CityBuilder.Client.Presentation.Tutorial
 
         /// <summary>Localized short action hint.</summary>
         public string ActionHint { get; }
+
+        /// <summary>The stable Chronicle goal id, used to identify an exact reward or distinguish consecutive claims.</summary>
+        public string GoalId { get; }
 
         /// <summary>Which UI control to highlight with the spotlight and pointer.</summary>
         public TutorialSpotlightTarget Spotlight { get; }
@@ -205,7 +211,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
                 throw new ArgumentNullException(nameof(city));
             }
 
-            if (tutorialSkipped || content.Chapters.Count == 0 || chronicle == null || chronicle.OpenChapter != 1)
+            if (tutorialSkipped || content.Chapters.Count == 0 || chronicle == null || chronicle.OpenChapter == 0)
             {
                 return Inactive;
             }
@@ -229,9 +235,16 @@ namespace CityBuilder.Client.Presentation.Tutorial
                         AdvisorMood.Glad,
                         Loc.Get("tutorial.step.claim_reward"),
                         Loc.Get("tutorial.hint.claim_reward"),
+                        goal.Id.Value,
                         TutorialSpotlightTarget.ChronicleButton,
                         dismissedStep);
                 }
+            }
+
+            // The server opens Chapter 2 on completion. Keep pending Chapter 1 claims actionable, then retire the guide.
+            if (chronicle.OpenChapter != 1)
+            {
+                return Inactive;
             }
 
             // 2. Otherwise find the first incomplete Chapter 1 goal in content order.
@@ -263,6 +276,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
                         AdvisorMood.Calm,
                         Loc.Get("tutorial.step.name_town"),
                         Loc.Get("tutorial.hint.name_town"),
+                        goal.Id.Value,
                         TutorialSpotlightTarget.TownName,
                         dismissedStep);
 
@@ -273,6 +287,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
                         AdvisorMood.Calm,
                         Loc.Get("tutorial.step.build_cottage"),
                         Loc.Get("tutorial.hint.build_cottage"),
+                        goal.Id.Value,
                         TutorialSpotlightTarget.BuildButton,
                         dismissedStep);
 
@@ -283,6 +298,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
                         AdvisorMood.Calm,
                         Loc.Get("tutorial.step.build_woodcutter"),
                         Loc.Get("tutorial.hint.build_woodcutter"),
+                        goal.Id.Value,
                         TutorialSpotlightTarget.BuildButton,
                         dismissedStep);
 
@@ -295,6 +311,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
                         AdvisorMood.Calm,
                         Loc.Get(woodcutterNeedsWorkers ? "tutorial.step.produce_logs" : "tutorial.step.produce_logs_running"),
                         Loc.Get(woodcutterNeedsWorkers ? "tutorial.hint.produce_logs" : "tutorial.hint.produce_logs_running"),
+                        goal.Id.Value,
                         woodcutterNeedsWorkers ? TutorialSpotlightTarget.BuildingInspector : TutorialSpotlightTarget.None,
                         dismissedStep);
                 }
@@ -306,6 +323,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
                         AdvisorMood.Calm,
                         Loc.Get("tutorial.step.build_scriptorium"),
                         Loc.Get("tutorial.hint.build_scriptorium"),
+                        goal.Id.Value,
                         TutorialSpotlightTarget.BuildButton,
                         dismissedStep);
 
@@ -320,6 +338,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
                             AdvisorMood.Calm,
                             Loc.Get("tutorial.step.staff_scriptorium"),
                             Loc.Get("tutorial.hint.staff_scriptorium"),
+                            goal.Id.Value,
                             TutorialSpotlightTarget.BuildingInspector,
                             dismissedStep);
                     }
@@ -330,6 +349,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
                         AdvisorMood.Calm,
                         Loc.Get(researching ? "tutorial.step.research_trade_charter_running" : "tutorial.step.research_trade_charter"),
                         Loc.Get(researching ? "tutorial.hint.research_trade_charter_running" : "tutorial.hint.research_trade_charter"),
+                        goal.Id.Value,
                         researching ? TutorialSpotlightTarget.None : TutorialSpotlightTarget.ResearchButton,
                         dismissedStep);
                 }
@@ -343,6 +363,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
                         AdvisorMood.Calm,
                         Loc.Get(hasSawmill ? "tutorial.step.produce_planks" : "tutorial.step.produce_planks_build"),
                         Loc.Get(hasSawmill ? "tutorial.hint.produce_planks" : "tutorial.hint.produce_planks_build"),
+                        goal.Id.Value,
                         hasSawmill ? TutorialSpotlightTarget.BuildingInspector : TutorialSpotlightTarget.BuildButton,
                         dismissedStep);
                 }
@@ -356,6 +377,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
                         AdvisorMood.Calm,
                         Loc.Get(hasTradingPost ? "tutorial.step.produce_coins" : "tutorial.step.produce_coins_build"),
                         Loc.Get(hasTradingPost ? "tutorial.hint.produce_coins" : "tutorial.hint.produce_coins_build"),
+                        goal.Id.Value,
                         hasTradingPost ? TutorialSpotlightTarget.BuildingInspector : TutorialSpotlightTarget.BuildButton,
                         dismissedStep);
                 }
@@ -372,6 +394,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
             AdvisorMood mood,
             string line,
             string actionHint,
+            string goalId,
             TutorialSpotlightTarget spotlight,
             TutorialStepId dismissedStep)
         {
@@ -385,23 +408,25 @@ namespace CityBuilder.Client.Presentation.Tutorial
                 AdvisorInitials(advisor),
                 line,
                 actionHint,
+                goalId,
                 spotlight,
                 dismissedStep == step);
         }
 
-        /// <summary>Returns the portrait Resources path for an advisor and mood.</summary>
+        /// <summary>Returns the registered character identity for a Chapter 1 speaker.</summary>
+        public static string CharacterId(AdvisorId advisor) => advisor switch
+        {
+            AdvisorId.Builder => "builder",
+            AdvisorId.Merchant => "merchant",
+            AdvisorId.Courier => "courier",
+            _ => "scribe",
+        };
+
+        /// <summary>Returns the original AR-M1-10 portrait path for callers that show a flat portrait.</summary>
         public static string PortraitPath(AdvisorId advisor, AdvisorMood mood)
         {
-            string role = advisor switch
-            {
-                AdvisorId.Builder => "builder",
-                AdvisorId.Merchant => "merchant",
-                AdvisorId.Scribe => "scribe",
-                AdvisorId.Courier => "courier",
-                _ => "scribe",
-            };
             string moodKey = mood == AdvisorMood.Glad ? "glad" : "calm";
-            return "UI/Portraits/adv_" + role + "_" + moodKey;
+            return "UI/Portraits/adv_" + CharacterId(advisor) + "_" + moodKey;
         }
 
         /// <summary>Returns the localized advisor name.</summary>
@@ -429,7 +454,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
         {
             "builder" => AdvisorId.Builder,
             "merchant" => AdvisorId.Merchant,
-            "courier" => AdvisorId.Courier,
+            "courier" or "courier_master" => AdvisorId.Courier,
             _ => AdvisorId.Scribe,
         };
 
@@ -491,6 +516,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
                 && PlaceholderInitials == other.PlaceholderInitials
                 && Line == other.Line
                 && ActionHint == other.ActionHint
+                && GoalId == other.GoalId
                 && Spotlight == other.Spotlight
                 && IsLineDismissed == other.IsLineDismissed;
         }
