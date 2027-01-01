@@ -52,7 +52,28 @@ public sealed class CommandLineTests
 
         Assert.Equal(Enum.GetValues<StrategyKind>().Length * CommandLine.DefaultPatterns.Count, settings.Runs.Count);
         Assert.All(settings.Runs, run => Assert.Equal(72 * 3_600, run.RunSeconds));
+        Assert.Equal(["08:00,13:00,20:00 daily", "every 4h", "once a day"], settings.Runs.Select(run => run.Sessions.Text).Distinct());
+        Assert.All(settings.Runs, run => Assert.Equal((30 * 60L, 5 * 60L), (run.FirstSessionSeconds, run.SessionSeconds)));
         Assert.Equal(Path.Combine(TestContent.Root, "server", "content", "mvp-content.json"), settings.ContentPath);
+    }
+
+    /// <summary>A mixed run uses changing preset lengths and still applies explicit lengths to the legacy pattern.</summary>
+    [Fact]
+    public void Run_MixesWeekPresetAndExplicitLegacyLengths()
+    {
+        using var folder = new TemporaryFolder();
+        string[] args = ["--strategy", "balanced", "--hours", "26", "--sessions", " Week1-CALM ", "--sessions", "every 12h",
+            "--first-session-minutes", "22", "--session-minutes", "7", "--out", folder.Path];
+        IReadOnlyList<RunOptions> runs = CommandLine.Parse(args, TestContent.Root).Runs;
+
+        Assert.Equal([40 * 60L, 15 * 60L, 15 * 60L, 15 * 60L, 15 * 60L, 12 * 60L],
+            SimulationRun.Sessions(runs[0]).Select(visit => visit.End - visit.Start));
+        Assert.Equal([22 * 60L, 7 * 60L, 7 * 60L], SimulationRun.Sessions(runs[1]).Select(visit => visit.End - visit.Start));
+        Assert.Equal(CommandLine.Success, CommandLine.Run(args, TextWriter.Null, TextWriter.Null));
+        Assert.Contains("Set by the first-week preset", File.ReadAllText(Path.Combine(folder.Path, "Balanced-week1-calm", "summary.md")),
+            StringComparison.Ordinal);
+        Assert.Contains("22 min / 7 min", File.ReadAllText(Path.Combine(folder.Path, "Balanced-every-12h", "summary.md")),
+            StringComparison.Ordinal);
     }
 
     /// <summary>An unknown option, a missing value, a bad number or an unknown strategy is a usage error (exit 2).</summary>

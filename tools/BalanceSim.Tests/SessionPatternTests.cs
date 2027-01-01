@@ -59,6 +59,24 @@ public sealed class SessionPatternTests
         Assert.Equal((secondVisit, secondVisit + 1), SimulationRun.Sessions(StandardWeek(secondVisit + 1))[^1]);
     }
 
+    /// <summary>The other presets use their own visit hours, with the third day's hours repeated throughout the rest of the week.</summary>
+    /// <param name="preset">The canonical preset name.</param>
+    /// <param name="first">The first day's hours, measured from the first check-in.</param>
+    /// <param name="second">The second day's hours, measured from that day's first check-in.</param>
+    /// <param name="later">The later days' hours, measured from each day's first check-in.</param>
+    [Theory]
+    [InlineData("week1-calm", new[] { 0, 2, 5, 9, 12 }, new[] { 0, 4, 8, 12 }, new[] { 0, 5, 12 })]
+    [InlineData("week1-engaged", new[] { 0, 2, 4, 6, 8, 10, 12 }, new[] { 0, 2, 4, 7, 10, 12 }, new[] { 0, 3, 6, 9, 12 })]
+    public void FirstWeekPresets_MatchTheirVisitHours(string preset, int[] first, int[] second, int[] later)
+    {
+        SessionPattern pattern = SessionPattern.Parse(preset);
+        int[][] dayHours = [first, second, later, later, later, later, later];
+
+        Assert.Equal(dayHours.SelectMany((hours, day) => hours.Select(hour => ((24 * day) + hour) * 3_600L)),
+            pattern.Starts(168 * 3_600));
+        Assert.Equal(preset, pattern.Slug);
+    }
+
     /// <summary>Creates a standard-week run using the legacy default lengths for the other patterns.</summary>
     /// <param name="seconds">The horizon on the city clock.</param>
     private static RunOptions StandardWeek(long seconds) =>
