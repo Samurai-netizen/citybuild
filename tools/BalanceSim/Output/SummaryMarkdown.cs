@@ -34,7 +34,8 @@ public static class SummaryMarkdown
             ["First check-in / later check-ins", options.Sessions.UsesPresetLengths ? "Set by the first-week preset" :
                 $"{options.FirstSessionSeconds / 60} min / {options.SessionSeconds / 60} min"],
             ["Absent from", $"{options.GraceSeconds} s after a check-in ends"],
-            ["Decision step / absent step / timeline rows", $"{RunOptions.PresentTickSeconds} s / {RunOptions.AbsentTickSeconds} s / every {options.SampleSeconds / 60} min"],
+            ["Decision step / absent step / timeline rows", $"{options.DecisionSeconds} s / {RunOptions.AbsentTickSeconds} s / every {options.SampleSeconds / 60} min"],
+            ["Decision opportunities", Format.Number(recorder.DecisionSteps)],
         ]);
 
         Line(text);

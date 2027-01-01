@@ -29,7 +29,7 @@ public sealed record RunOptions(
     /// <summary>The spacing of strategy decision opportunities within each visit, in seconds.</summary>
     public long DecisionSeconds { get; init; } = PresentTickSeconds;
 
-    /// <summary>The seconds between the strategy's decisions while the player is present.</summary>
+    /// <summary>The longest settlement step while the player is present and the default decision spacing.</summary>
     public const long PresentTickSeconds = 10;
 
     /// <summary>The longest step of the run while the player is away; stall and idle-worker shares are measured at this resolution.</summary>

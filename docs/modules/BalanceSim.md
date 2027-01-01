@@ -19,8 +19,9 @@ content or code, it is never deployed, and its strategies are heuristics, not a 
 1. A new city from `CityFactory.CreateStarterCity` (the content's starting city). City clock 0 is the first check-in.
 2. **Check-ins** come from the pattern (`SessionPattern`). For recurring daily and interval patterns, the first lasts
    `--first-session-minutes` (30) and later ones use `--session-minutes` (5). The three first-week presets set their own hours and
-   visit lengths, and repeat day seven for longer runs. While checked in, the strategy acts every 10 s (`RunOptions.PresentTickSeconds`)
-   and the player is present.
+   visit lengths, and repeat day seven for longer runs. The strategy can act at the start of each check-in and every `--decision-seconds`
+   (10) thereafter. The player stays present for the whole check-in. Settlement steps remain at most 10 s while present, with additional
+   boundaries at decisions and timeline samples.
 3. **Between check-ins** the city advances in steps of at most 60 s (`RunOptions.AbsentTickSeconds`). The player counts as absent from
    the check-in's end plus `--grace-seconds` (300, the server's `Simulation:PresenceGraceSeconds`), so couriers spend stamina (`04` §2).
 4. Every action goes through the engine's rules (`CityActions`), and each one that applies ends with a zero-length advance, as a server

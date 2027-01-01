@@ -54,6 +54,9 @@ public sealed class RunRecorder
     /// <summary>The number of times a strategy had the opportunity to act during a visit.</summary>
     public long DecisionSteps { get; private set; }
 
+    /// <summary>Counts one scheduled opportunity for the strategy to act.</summary>
+    internal void DecisionStep() => DecisionSteps++;
+
     /// <summary>Visits that ended without a decision, in run order.</summary>
     private readonly List<long> _emptyVisits = [];
 
