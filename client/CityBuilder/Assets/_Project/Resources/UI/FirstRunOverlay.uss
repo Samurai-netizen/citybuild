@@ -25,6 +25,12 @@
     margin-bottom: var(--sp-1);
 }
 
+.btn.firstrun-guide-target,
+.firstrun-guide-target .unity-text-field__input {
+    border-width: var(--text-space);
+    border-color: var(--c-gold-edge);
+}
+
 .firstrun-error {
     white-space: normal;
     margin-bottom: var(--text-space);

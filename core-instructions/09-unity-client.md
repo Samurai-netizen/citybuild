@@ -231,6 +231,7 @@ decorations stand on the map as the AR-M1-06 models. All texts come from view-mo
 
 ## Tutorial and the first session (M1-10)
 
+The first-run card highlights Next, then the name field until a valid new name enables confirmation.
 The first-run name field owns one draft per session. A city refresh keeps the current text and validation,
 including a deliberately cleared field. Only a valid, changed name can be submitted from the naming card.
 - **Guide (M1-10, CR-0041-T1):** `TutorialGuideModel` selects the goal from the accepted city and Chronicle snapshot and `SettingsModel.TutorialSkipped`. There is no separate saved step. The final claim remains available after Chapter 2 opens, until all ready Chapter 1 rewards are claimed. `GameRoot.Tutorial` pairs the goal with existing controls or a visible map tile. `TutorialOverlay` shows a pass-through outline on phone and desktop and the existing glove on desktop when space permits. Waits, covered controls and targets outside the viewport use text. The popup dismisses the current instruction and uses the [character authoring workflow](../docs/how-to/add-character-guide.md).
