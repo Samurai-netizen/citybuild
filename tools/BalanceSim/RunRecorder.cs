@@ -39,6 +39,9 @@ public sealed class RunRecorder
     /// <summary>Time of the research effect that grants the Charter, if reached.</summary>
     public long? CharterAt { get; private set; }
 
+    /// <summary>The exact research intervals up to the Charter or the end of the run.</summary>
+    public ResearchTiming ResearchTime { get; } = new();
+
     /// <summary>One-time coins claimed from goals.</summary>
     public long CoinsFromGoals { get; private set; }
 
