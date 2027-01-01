@@ -97,10 +97,15 @@ namespace CityBuilder.Simulation.Settlement
                     sources[index].CompleteDue(city, content, time, report);
                 }
 
-                StartEligible(city, content, time, report, timers);
+                bool buildingsChanged = report.BuildingChanges != built;
+                if (buildingsChanged)
+                {
+                    upkeep?.RefreshDemand();
+                }
+
+                StartEligible(city, content, time, report, timers, upkeep?.HasShortage == true);
                 trips.StartBlocked(city, content, time);
                 couriers.StartWalks(city, content, time);
-                bool buildingsChanged = report.BuildingChanges != built;
                 triggers |= (report.ProducedChanges != produced ? ChronicleTriggers.Produced : ChronicleTriggers.None)
                     | (buildingsChanged ? ChronicleTriggers.Buildings : ChronicleTriggers.None)
                     | (report.ResearchChanges != researched ? ChronicleTriggers.Research : ChronicleTriggers.None);
@@ -115,7 +120,7 @@ namespace CityBuilder.Simulation.Settlement
                 if (upkeep is not null)
                 {
                     bool working = timers.Count > 0 || city.ActiveResearch?.EndsAt is not null || survey?.NextDueAt(city) is not null;
-                    upkeep.StartInterval(working, buildingsChanged);
+                    upkeep.StartInterval(working);
                     long? depletion = upkeep.NextDueAt();
                     if (depletion.HasValue && (!next.HasValue || depletion < next))
                     {
@@ -146,7 +151,8 @@ namespace CityBuilder.Simulation.Settlement
         /// (CR-0001's repeated passes were for the city-wide stock; decision 34 of CR-0008-T1). Every cycle it starts joins the advance's
         /// timer queue.
         /// </summary>
-        private static void StartEligible(CityState city, GameContent content, long time, SettlementReportBuilder report, BuildingTimerQueue timers)
+        private static void StartEligible(
+            CityState city, GameContent content, long time, SettlementReportBuilder report, BuildingTimerQueue timers, bool underShortage)
         {
             // Queued orders first: a builder freed by a completion or a research at this second takes the next order at once (CR-0013).
             StartQueuedOrders(city, content, time, report, timers);
@@ -157,6 +163,15 @@ namespace CityBuilder.Simulation.Settlement
             for (int index = 0; index < buildings.Count; index++)
             {
                 Building building = buildings[index];
+                if (building.PhaseEndsAt.HasValue && building.ConstructionWorkRemaining > 0
+                    && (building.Phase == BuildingPhase.Constructing || building.Phase == BuildingPhase.Upgrading)
+                    && building.ConstructionUnderShortage != underShortage && content.ConstructionCrews is { } crewRules)
+                {
+                    building.ChangeConstructionSupply(crewRules, time, underShortage);
+                    // The project's crew and goods are in place and the validated shortage rate is positive.
+                    timers.Set(index, building.PhaseEndsAt!.Value);
+                }
+
                 if (building.Phase != BuildingPhase.Idle || building.Paused || building.AssignedWorkers < 1)
                 {
                     continue;

@@ -63,6 +63,7 @@ namespace CityBuilder.Simulation.State
         /// <param name="constructionWorkers">The residents assigned to a crew project, including while it waits for goods.</param>
         /// <param name="constructionWorkRemaining">The exact work units remaining when the current crew segment began, or 0 without a crew project.</param>
         /// <param name="constructionSegmentStartedAt">The clock at the start of the active crew segment, or 0 without one.</param>
+        /// <param name="constructionUnderShortage">Whether the active crew segment uses its shortage rate.</param>
         /// <exception cref="ArgumentException">The values don't form a valid building; the message says which rule they break.</exception>
         public Building(
             int id,
@@ -85,7 +86,8 @@ namespace CityBuilder.Simulation.State
             bool stockpile = false,
             int constructionWorkers = 0,
             long constructionWorkRemaining = 0,
-            long constructionSegmentStartedAt = 0)
+            long constructionSegmentStartedAt = 0,
+            bool constructionUnderShortage = false)
         {
             Id = id;
             TypeId = typeId;
@@ -96,6 +98,7 @@ namespace CityBuilder.Simulation.State
             ConstructionWorkers = constructionWorkers;
             ConstructionWorkRemaining = constructionWorkRemaining;
             ConstructionSegmentStartedAt = constructionSegmentStartedAt;
+            ConstructionUnderShortage = constructionUnderShortage;
             Phase = phase;
             PhaseStartedAt = phaseStartedAt;
             PhaseEndsAt = phaseEndsAt;
@@ -152,6 +155,9 @@ namespace CityBuilder.Simulation.State
 
         /// <summary>The clock when the current construction segment began, or zero when no crew is working.</summary>
         public long ConstructionSegmentStartedAt { get; private set; }
+
+        /// <summary>Whether the current crew segment runs at its shortage rate.</summary>
+        public bool ConstructionUnderShortage { get; private set; }
 
         /// <summary>What the building is doing.</summary>
         public BuildingPhase Phase { get; private set; }
@@ -256,30 +262,39 @@ namespace CityBuilder.Simulation.State
                 needs: ToPairs(needs), constructionWorkRemaining: work);
 
         /// <summary>Credits the active crew segment before assigning its replacement at the settled clock.</summary>
-        internal void AssignConstructionWorkers(ConstructionCrewDefinition rules, int workers, long time)
+        internal void AssignConstructionWorkers(ConstructionCrewDefinition rules, int workers, long time) =>
+            ChangeConstructionSegment(rules, workers, time, ConstructionUnderShortage);
+
+        /// <summary>Credits work at the previous rate and reschedules an active project if city coverage changed.</summary>
+        internal void ChangeConstructionSupply(ConstructionCrewDefinition rules, long time, bool underShortage) =>
+            ChangeConstructionSegment(rules, ConstructionWorkers, time, underShortage);
+
+        /// <summary>Changes the crew or its rate after earning work through the current settlement second.</summary>
+        private void ChangeConstructionSegment(ConstructionCrewDefinition rules, int workers, long time, bool underShortage)
         {
             bool started = Phase == BuildingPhase.Constructing || Phase == BuildingPhase.Upgrading;
             if (started && PhaseEndsAt.HasValue)
             {
                 // A settled project with an end is still before its last second, so the exact product fits in its remaining work.
-                long rate = rules.WorkUnitsPerSecond(ConstructionWorkers, underShortage: false);
+                long rate = rules.WorkUnitsPerSecond(ConstructionWorkers, ConstructionUnderShortage);
                 ConstructionWorkRemaining = checked(ConstructionWorkRemaining - (time - ConstructionSegmentStartedAt) * rate);
             }
 
             ConstructionWorkers = workers;
             if (started)
             {
-                ScheduleConstruction(rules, time);
+                ScheduleConstruction(rules, time, underShortage);
             }
         }
 
-        /// <summary>Projects the crew's finish after the final good arrives or the crew is reassigned.</summary>
-        internal void ScheduleConstruction(ConstructionCrewDefinition rules, long time)
+        /// <summary>Projects the crew's finish after the final good arrives, the crew is reassigned or supply coverage changes.</summary>
+        internal void ScheduleConstruction(ConstructionCrewDefinition rules, long time, bool underShortage = false)
         {
             bool working = ConstructionWorkers > 0 && _needs.Count == 0;
             ConstructionSegmentStartedAt = working ? time : 0;
+            ConstructionUnderShortage = working && underShortage;
             PhaseEndsAt = working
-                ? checked(time + IntegerMath.CeilDiv(ConstructionWorkRemaining, rules.WorkUnitsPerSecond(ConstructionWorkers, underShortage: false)))
+                ? checked(time + IntegerMath.CeilDiv(ConstructionWorkRemaining, rules.WorkUnitsPerSecond(ConstructionWorkers, ConstructionUnderShortage)))
                 : (long?)null;
         }
 
@@ -541,6 +556,7 @@ namespace CityBuilder.Simulation.State
             ConstructionWorkers = 0;
             ConstructionWorkRemaining = 0;
             ConstructionSegmentStartedAt = 0;
+            ConstructionUnderShortage = false;
         }
 
         /// <summary>Checks that a crew construction's timer exists exactly when materials and residents are available.</summary>
@@ -564,6 +580,7 @@ namespace CityBuilder.Simulation.State
 
             if (ConstructionWorkRemaining < 0 || ConstructionWorkers < 0 || ConstructionSegmentStartedAt < 0
                 || (ConstructionWorkRemaining == 0 && (ConstructionWorkers != 0 || ConstructionSegmentStartedAt != 0))
+                || (ConstructionUnderShortage && (!PhaseEndsAt.HasValue || ConstructionWorkers == 0))
                 || (ConstructionWorkRemaining > 0 && Phase != BuildingPhase.Constructing && Phase != BuildingPhase.Upgrading && !HasUpgradeWaiting))
             {
                 return "construction crew fields must describe a construction or upgrade project.";

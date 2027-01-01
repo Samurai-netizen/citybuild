@@ -156,6 +156,12 @@ walk ends ≥ 1 s after it starts, but a restored city may). An event due before
 changes anything. Within one advance the map does not change (only mutations change it), so a walk's time between two buildings is computed
 once per advance and kept (§17).
 
+With city upkeep, elapsed work and consumption through an event second use the preceding interval's rates. Completions and deliveries
+then apply before recalculating coverage for the next interval. Founding grace covers both goods. Afterwards, a good causes a shortage
+when it has positive resident demand and both its paid coverage and pantry stock are zero. Either missing good activates the same
+crew shortage rate. A crew retains its exact earned work when that rate changes, and its finish rounds up from the remaining work.
+
+
 ## 8. Mutations (all happen at `city.Clock`, after settling)
 | Mutation | Checks (error code) | Effect |
 |---|---|---|

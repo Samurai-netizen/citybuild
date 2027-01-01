@@ -93,6 +93,7 @@ without a crew. Until it has both, a waiting upgrade keeps the building's existi
 returns its interrupted cycle's inputs in the mutation result. Removing the crew afterward pauses work in the upgrading phase.
 `ConstructionWorkRemaining` measures exact work at `ConstructionSegmentStartedAt`. The timer rounds up only at completion.
 Both kinds of project use individual crew caps from `CityQueries.ConstructionCrewLimit` and release builders on completion.
+`ConstructionUnderShortage` records the rate of the current segment so that staffing and coverage changes preserve exact work.
 
 `GameContent.Upkeep` validates an opt-in hall pantry against the founding definition. Two distinct goods supply timber and bread
 coverage. The catalog defines resident-seconds per unit, the self-fed cottage allowance, founding grace and capacities by hall level.
@@ -428,7 +429,7 @@ One-off couriers return excess cargo to its source, wait if full and walk home a
 
 `DeliveryDisplay` groups open resident trips, legacy courier lines and cargo due at the next route stop by destination, source and item. Unfinished construction can be demolished and manual merchant fulfilment accepts a paused Trading Post.
 
-Last updated: CR-0042-T8
+Last updated: CR-0042-T9
 
 ## Tile discovery (CR-0035)
 
