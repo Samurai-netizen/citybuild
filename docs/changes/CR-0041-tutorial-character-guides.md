@@ -80,7 +80,7 @@ Add one Markdown how-to for developers and AI coders. Document how to register a
 
 | ID | Title | Model | Status |
 |---|---|---|---|
-| CR-0041-T1 | Shared character presentation and Chapter 1 action guidance | O | In progress |
+| CR-0041-T1 | Shared character presentation and Chapter 1 action guidance | O | In review |
 
 Parts: A. Character catalog, popup and pose fallback. B. Snapshot-driven action cues and live target resolution.
 C. Four advisor pose sets, authoring how-to and affected verification.
