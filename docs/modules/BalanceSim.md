@@ -75,8 +75,13 @@ Every step runs research, builds and upgrades, workers and logistics in order.
   upgrades, research); goods produced, used, delivered and moved; workers (average, idle share); producer time by state (running,
   upgrading, each stall reason of `04` §4); logistics; merchant orders (board orders and caravans fulfilled, coins from them); the city at
   the end; rejected actions (none expected).
-- Chapter start times come from the last required goal of the preceding chapter. The Charter time comes from the research
-  granting it. Order share divides board and caravan income by sales, orders and claimed goal coins combined.
+- Chapter start times come from the last required goal of the preceding chapter. The Charter time comes from the exact research
+  completion second, even when the last delivery also happened inside that step. Order share divides board and caravan income by
+  sales, orders and claimed goal coins combined.
+- **Research time** attributes each second through the Charter, or through the run end if it is still ahead. The five rows cover time
+  before the first order, between orders, awaiting delivery, awaiting scribes and working. A missing delivery takes priority over
+  missing scribes. Supply coverage divides the time an active order had all its goods by its total ordered time. Actual scribe time
+  sums assigned workers multiplied by working seconds. A fixed timer contributes elapsed working time and zero scribe time.
 - **Nothing affordable** counts time when the purse cannot cover any unlocked building, eligible upgrade or available research.
   It measures coin pressure only. Goods can arrive later. Land and builder availability are outside this measure.
   **Check-ins without decisions** count visits without a successful build, upgrade, road, worker change, research, order,
@@ -109,8 +114,8 @@ output for the same arguments, and the scripted first-session scenario (`FirstSe
 
 ## Known limitations
 - A bottleneck can come from strategy choices such as route lengths. Each run uses the starter city's fixed order seed.
-- First coins and other report-based times are at the step resolution (10 s while checked in, 60 s away). Research and building times
-  are exact (their timers' end).
+- First coins are measured at the step resolution (10 s while checked in, 60 s away). Research uses exact event seconds. Building
+  completions use the timer known at the start of the step, or the end of the step if the timer started during it.
 - The Era I plan uses specific building and research ids. It stops expanding after its target upgrades. Later surplus and
   idle workers reflect that choice. It does not model discretionary decorations, alternate layouts or the value of a visit to a player.
 - `RepositoryRoot` repeats DocTools' ten lines: the tools share no project.
@@ -119,7 +124,7 @@ CR-0024 keeps Trade Charter first for all strategies. The first-session scenario
 
 The logistics strategy plans resident-only manual dispatch and can assign routes to all available couriers.
 
-Last updated: CR-0042-T1
+Last updated: CR-0042-T2
 
 ## Tile discovery (CR-0035)
 

@@ -46,6 +46,8 @@ public static class SummaryMarkdown
         Line(text, "Check-ins without decisions: " + (recorder.EmptyVisits.Count == 0
             ? "None" : string.Join(", ", recorder.EmptyVisits.Select(Format.Clock))));
 
+        WriteResearchTime(text, recorder);
+
         Line(text);
         Line(text, "## Coins");
         Line(text);
@@ -232,6 +234,37 @@ public static class SummaryMarkdown
         ResearchId[] nodes = [.. result.Content.Research.Where(node => node.Era == result.City.Era).Select(node => node.Id)];
         long?[] done = [.. nodes.Select(id => result.Recorder.ResearchDone.Where(end => end.Research == id).Select(end => (long?)end.At).FirstOrDefault())];
         return nodes.Length > 0 && done.All(at => at.HasValue) ? done.Max() : null;
+    }
+
+    /// <summary>Writes the exclusive research time breakdown, supply coverage and actual scribe time.</summary>
+    /// <param name="text">The run summary being written.</param>
+    /// <param name="recorder">The run measurements.</param>
+    private static void WriteResearchTime(StringBuilder text, RunRecorder recorder)
+    {
+        ResearchTiming timing = recorder.ResearchTime;
+        long beforeFirst = timing.SecondsIn(ResearchTiming.Phase.BeforeFirstOrder);
+        long betweenOrders = timing.SecondsIn(ResearchTiming.Phase.BetweenOrders);
+        long delivery = timing.SecondsIn(ResearchTiming.Phase.WaitingForDelivery);
+        long staffing = timing.SecondsIn(ResearchTiming.Phase.WaitingForScribes);
+        long working = timing.SecondsIn(ResearchTiming.Phase.Working);
+        long supplied = staffing + working;
+        long ordered = delivery + supplied;
+
+        Line(text);
+        Line(text, "## Research time");
+        Line(text);
+        Table(text, ["Research time", "Value"],
+        [
+            ["Measured through", recorder.CharterAt.HasValue ? "Town Charter" : "Run end"],
+            ["Before first order", Format.Clock(beforeFirst)],
+            ["Between orders", Format.Clock(betweenOrders)],
+            ["Waiting for delivery", Format.Clock(delivery)],
+            ["Waiting for scribes", Format.Clock(staffing)],
+            ["Working", Format.Clock(working)],
+            ["Total measured time", Format.Clock(beforeFirst + betweenOrders + ordered)],
+            ["Research supplied (% of ordered time)", Format.Percent(supplied, ordered)],
+            ["Scribe time (worker H:MM:SS)", Format.Clock(timing.WorkerSeconds)],
+        ]);
     }
 
     /// <summary>The producer-state table: one row per producer type, one column per state seen, plus an "all producers" row.</summary>

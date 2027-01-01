@@ -11,6 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
+- [BL-20270101-04 · CR-0042-T2 · BalanceSim Charter wait times](2027/2027-01-01-04-CR-0042-T2.md) — Done
 - [BL-20270101-03 · CR-0042-T1 · BalanceSim first-week schedules](2027/2027-01-01-03-CR-0042-T1.md) — Done
 - [BL-20270101-01 · CR-0041-T1 · Tutorial character guides](2027/2027-01-01-01-CR-0041-T1.md) — Done
 - [BL-20270101-02 · CR-0042 · Era I progression proposal](2027/2027-01-01-02-CR-0042.md) — Done

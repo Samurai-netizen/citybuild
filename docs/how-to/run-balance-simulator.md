@@ -77,9 +77,12 @@ dotnet run --project tools/BalanceSim -- --strategy Balanced --sessions "every 4
 
 ## Read the results
 - **Milestones:** "—" means it never happened in the run. Times are city-clock `H:MM:SS` from the first check-in.
+- **Research time** shows how much time went to each kind of wait and to active research through the Charter or run end. The five
+  duration rows sum to the measured time. Compare supply coverage with the staffing wait to distinguish missing goods from missing
+  scribes. Scribe time uses worker `H:MM:SS` and can exceed elapsed working time when several scribes work together.
 - **Producer time by state:** `MissingInput:<good>` points at deliveries (routes, couriers, a missing producer), `StorageFull:<good>` at
   goods nobody collects, `NoWorkers` at houses.
 - **Rejected actions** should say "None". Anything else is a strategy bug, not a content finding.
 - `timeline.csv` opens in any spreadsheet. Its columns are described in [BalanceSim.md](../modules/BalanceSim.md) → Output.
 
-Last updated: CR-0042-T1
+Last updated: CR-0042-T2
