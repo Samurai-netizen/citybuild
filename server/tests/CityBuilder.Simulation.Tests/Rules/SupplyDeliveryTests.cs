@@ -93,7 +93,7 @@ public sealed class SupplyDeliveryTests
         Building hall = Idle(1, "depot", 0, 0);
         Building source = Idle(2, "workshop", 1, 0);
         Building post = Idle(3, "post", 2, 0, workers: 1);
-        Courier courier = Walking(post.Id, 1, 1, 0, 4, load: ("boards", source.Id, 5));
+        Courier courier = Walking(post.Id, 1, 2, 0, 4, load: ("boards", source.Id, 5));
         CityState city = City(clock: 0, buildings: [hall, source, post], couriers: [courier],
             routes: [RouteOf(post.Id, 1, (source.Id, [(true, "boards", "all")]), (hall.Id, [(false, "boards", "all")]))]);
         ItemId bread = new("boards");

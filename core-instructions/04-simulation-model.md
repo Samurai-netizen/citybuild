@@ -404,6 +404,10 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
   A science building that also has a project of its own (a construction site, an upgrade waiting for goods) fills that project first,
   then the waiting research, then its store: one fixed order keeps the engine deterministic (CR-0008-T1 decision 37; M0's science
   building has one level and costs only coins, so the case needs later content).
+- **Hall pantry (CR-0042-T8).** A completed founding hall in an upkeep catalog accepts its two supply goods independently of its
+  ordinary store. A walker fills project needs first and puts any surplus of an upkeep good in the pantry, up to the capacity of the
+  hall's current completed level. Storage research affects only ordinary stores. Excess supplies follow the usual retained-load and
+  return rules. Pantry goods count in city item totals, while trips, orders and local upgrade funding use ordinary stock only.
 - A new city has coins only (CR-0008 D2); the science building is one per city (§14 rule 10).
 
 ## 17. The map: tiles, roads and walks (CR-0008)

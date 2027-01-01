@@ -364,9 +364,23 @@ namespace CityBuilder.Simulation.State
                 ? Math.Max(0, checked(limit - building.GetStock(item) - Reserved(content, building, item)))
                 : 0;
 
+        /// <summary>Whether this completed hall accepts the good for upkeep, with the separate capacity of its current level.</summary>
+        public static bool TryGetSupplyLimit(GameContent content, Building building, ItemId item, out long limit)
+        {
+            if (content.Upkeep is UpkeepDefinition upkeep && content.Founding?.Hall == building.TypeId && building.IsBuilt
+                && (item == upkeep.Timber || item == upkeep.Bread))
+            {
+                limit = upkeep.HallCapacities[building.Level - 1];
+                return true;
+            }
+
+            limit = 0;
+            return false;
+        }
+
         /// <summary>
         /// The city's total of an item (<c>04</c> section 16): for the currency the purse; for a good the sum of every building's store and of
-        /// every walker's load (trips and couriers).
+        /// every walker's load (trips and couriers), plus any stock in the hall pantry.
         /// </summary>
         /// <param name="city">The city.</param>
         /// <param name="content">The game content.</param>
@@ -379,7 +393,7 @@ namespace CityBuilder.Simulation.State
                 return city.Purse;
             }
 
-            long total = 0;
+            long total = content.Upkeep is UpkeepDefinition upkeep ? city.Supplies.StockOf(upkeep, item) : 0;
             IReadOnlyList<Building> buildings = city.Buildings;
             for (int index = 0; index < buildings.Count; index++)
             {
@@ -481,7 +495,7 @@ namespace CityBuilder.Simulation.State
 
         /// <summary>
         /// Whether a building takes a good that walkers bring (<c>04</c> section 8, <c>ITEM_NOT_ACCEPTED</c>): its waiting project needs it (a
-        /// construction site, an upgrade waiting for goods, or, at the science building, the research waiting there), or its store holds it.
+        /// construction site, an upgrade waiting for goods, or, at the science building, the research waiting there), its ordinary store holds it, or its pantry accepts it.
         /// </summary>
         /// <param name="city">The city.</param>
         /// <param name="content">The game content.</param>
@@ -489,7 +503,8 @@ namespace CityBuilder.Simulation.State
         /// <param name="item">The good.</param>
         /// <returns>True when a trip may carry the good there.</returns>
         public static bool Accepts(CityState city, GameContent content, Building building, ItemId item) =>
-            building.GetNeed(item) > 0 || ResearchNeedAt(city, content, building, item) > 0 || TryGetEffectiveLimit(city, content, building, item, out _);
+            building.GetNeed(item) > 0 || ResearchNeedAt(city, content, building, item) > 0
+            || TryGetEffectiveLimit(city, content, building, item, out _) || TryGetSupplyLimit(content, building, item, out _);
 
         /// <summary>
         /// How much of a good the research waiting at this building still needs: the research's need when the building is the completed science

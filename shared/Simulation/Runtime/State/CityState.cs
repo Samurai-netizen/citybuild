@@ -228,6 +228,7 @@ namespace CityBuilder.Simulation.State
             _ownedDecorations.Clear();
             _placed.Clear();
             Survey = new SurveyState();
+            Supplies = new SupplyState();
             TownName = null;
             ActiveResearch = null;
             Clock = 0;
