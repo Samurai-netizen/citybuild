@@ -30,11 +30,12 @@ public static class CommandLine
           --strategy <list>             GreedyCoins, ResearchRush, Balanced, comma-separated, or all (default: all)
           --sessions <pattern>          a check-in pattern; repeat for several (default: the three below)
                                         "08:00,13:00,20:00 daily" | "every 4h" | "every 90min" | "once a day"
+                                        "week1-standard" (includes its own check-in lengths)
           --hours <n>                   length of each run in hours (default: 72)
           --content <file>              content JSON (default: server/content/mvp-content.json)
           --out <folder>                where the runs are written (default: artifacts/balance-sim)
-          --first-session-minutes <n>   length of the first check-in (default: 30)
-          --session-minutes <n>         length of every later check-in (default: 5)
+          --first-session-minutes <n>   first check-in for patterns without preset lengths (default: 30)
+          --session-minutes <n>         later check-ins for patterns without preset lengths (default: 5)
           --sample-minutes <n>          spacing of the timeline rows (default: 15)
           --grace-seconds <n>           seconds after a check-in until the player counts as absent (default: 300)
           --help                        this text

@@ -7,8 +7,8 @@ namespace CityBuilder.BalanceSim;
 /// <param name="Strategy">The strategy that plays.</param>
 /// <param name="Sessions">When the player checks in.</param>
 /// <param name="RunSeconds">The length of the run on the city clock, above 0.</param>
-/// <param name="FirstSessionSeconds">How long the first check-in lasts (the first play session), above 0.</param>
-/// <param name="SessionSeconds">How long every later check-in lasts, above 0.</param>
+/// <param name="FirstSessionSeconds">The first check-in length, above 0, for patterns without preset lengths.</param>
+/// <param name="SessionSeconds">The later check-in length, above 0, for patterns without preset lengths.</param>
 /// <param name="SampleSeconds">The spacing of the timeline rows, above 0; a row is also written at every check-in and at the end.</param>
 /// <param name="GraceSeconds">
 /// The seconds after a check-in ends until the player counts as absent: the server's <c>Simulation:PresenceGraceSeconds</c> (300) at

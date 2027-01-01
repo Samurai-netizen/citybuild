@@ -11,6 +11,7 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ### Added
 
+- BalanceSim can run a first-week schedule with visit frequency and duration that change by day (CR-0042-T1).
 - The building inspector can apply eligible local stock to a waiting upgrade (CR-0039-T1).
 - A standalone Telegram bot lets allowlisted developers skip offline time in an isolated development city (CR-0036-T1).
 - CR-0037-T5 — Relay menus, shared decks, live server profiles, metric comparisons and in-app alerts.

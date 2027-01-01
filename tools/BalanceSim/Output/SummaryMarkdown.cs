@@ -30,7 +30,8 @@ public static class SummaryMarkdown
             ["Strategy", options.Strategy.ToString()],
             ["Check-ins", $"\"{options.Sessions.Text}\": {result.Sessions.Count} in the run"],
             ["Run length", Format.Clock(options.RunSeconds)],
-            ["First check-in / later check-ins", $"{options.FirstSessionSeconds / 60} min / {options.SessionSeconds / 60} min"],
+            ["First check-in / later check-ins", options.Sessions.UsesPresetLengths ? "Set by the first-week preset" :
+                $"{options.FirstSessionSeconds / 60} min / {options.SessionSeconds / 60} min"],
             ["Absent from", $"{options.GraceSeconds} s after a check-in ends"],
             ["Decision step / absent step / timeline rows", $"{RunOptions.PresentTickSeconds} s / {RunOptions.AbsentTickSeconds} s / every {options.SampleSeconds / 60} min"],
         ]);

@@ -24,8 +24,8 @@ with links to each `summary.md`. The nine runs take a few seconds.
 | `--hours <n>` | 72 | the length of every run |
 | `--content <file>` | `server/content/mvp-content.json` | the content to play |
 | `--out <folder>` | `artifacts/balance-sim` | where the runs go (existing files with the same names are replaced) |
-| `--first-session-minutes <n>` | 30 | the first check-in (the first play session) |
-| `--session-minutes <n>` | 5 | every later check-in |
+| `--first-session-minutes <n>` | 30 | the first check-in for patterns without preset lengths |
+| `--session-minutes <n>` | 5 | later check-ins for patterns without preset lengths |
 | `--sample-minutes <n>` | 15 | the spacing of the timeline rows |
 | `--grace-seconds <n>` | 300 | how long after a check-in the player counts as absent (the server's presence grace) |
 
@@ -36,6 +36,8 @@ bad command line (the usage is printed).
 - `08:00,13:00,20:00 daily`: times of day. The run starts at the first one.
 - `every 4h`, `every 90min`: a fixed interval from the start.
 - `once a day`: the same as `08:00 daily`.
+- `week1-standard`: 6 visits on day one, 5 on day two and 4 per day from day three onward. The first visit is 40 minutes.
+  Later visits last 15 minutes on day one, 12 on day two, 10 on days three through five and 8 from day six onward.
 
 ## Run ten days of Era I
 
@@ -75,4 +77,4 @@ dotnet run --project tools/BalanceSim -- --strategy Balanced --sessions "every 4
 - **Rejected actions** should say "None". Anything else is a strategy bug, not a content finding.
 - `timeline.csv` opens in any spreadsheet. Its columns are described in [BalanceSim.md](../modules/BalanceSim.md) → Output.
 
-Last updated: M1-15
+Last updated: CR-0042-T1
