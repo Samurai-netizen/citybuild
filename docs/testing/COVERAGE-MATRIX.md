@@ -43,6 +43,7 @@ The focused tests below also cover rules that apply only to particular content.
 | 26 | Per-site construction crews conserve workers and work | Covered by focused split advance cases | `Rules/ConstructionCrewTests` (limits, research, founding, delivery and local stock, pause and resume, simultaneous completions and demolition) |
 | 27 | Upkeep uses validated supply goods and keeps its stock separate | Content and delivery rules | `Content/UpkeepContentTests`, `Rules/SupplyDeliveryTests` |
 | 28 | Upkeep conserves stock and paid coverage across working intervals | Eight-hour split and event boundaries | `Rules/SupplySettlementTests` |
+| 29 | Pantry consumption reduces the city total and writes a separate debit | Settlement reconciliation and ledger reason mapping | `Cities/SettleCityLedgerTests`, `Persistence/PlayerAndLedgerPersistenceTests` |
 
 ## Error codes (`05` → Errors)
 Every code is held to the table and its shape by `Contracts/ErrorCatalogueTests`, every engine code to its API code and status by

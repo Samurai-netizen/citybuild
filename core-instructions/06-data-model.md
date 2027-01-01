@@ -54,6 +54,8 @@ equals its total. A command's rows go between its settlement's, in the order thi
 advance's rows, then the command's (`REFUND_*`, then `COST_*`, each per item in ordinal order, `ref_type` = `command`, `ref_id` = the
 `requestId`), then the closing zero-length advance's `SETTLEMENT_*` rows, with the settlement's reference. The closing advance can consume
 what an upgrade refunded, so its rows never come first.
+CR-0042-T8 adds `SETTLEMENT_UPKEEP_CONSUMED`. Each row debits whole supply goods opened from the hall pantry for the
+settled interval. It uses the same settlement reference as recipe consumption and project deliveries.
 
 Derived on load, never stored: reserved outputs, stall reasons, workers provided/on trips/free, builders busy, effective store limits and
 labor, city totals, a building's project.

@@ -75,7 +75,7 @@ public sealed class SettleCityLedgerTests
 
         LedgerEntry row = Assert.Single(repository.LastLedger!);
         Assert.Equal((Logs, -1L, 1L), (row.Item, row.Delta, row.BalanceAfter));
-        Assert.Equal("SettlementUpkeepConsumed", row.Reason.ToString());
+        Assert.Equal(LedgerReason.SettlementUpkeepConsumed, row.Reason);
         Assert.False(result.Settlement.IsEmpty);
         Assert.Empty(result.Settlement.Consumed);
         Assert.Equal(1, CityQueries.Total(result.City.State, content, Logs));

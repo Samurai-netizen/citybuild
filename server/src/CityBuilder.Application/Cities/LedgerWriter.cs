@@ -47,7 +47,7 @@ internal sealed class LedgerWriter
     /// <summary>
     /// Writes what an advance did to the city's totals (<c>06</c>, ledger, CR-0008): per item in ordinal order, <c>SETTLEMENT_PRODUCED</c>
     /// with the item's output, <c>SETTLEMENT_REFUNDED</c> with the inputs that upgrades started by a delivery gave back, then
-    /// <c>SETTLEMENT_CONSUMED</c> and <c>SETTLEMENT_DELIVERED</c> as negative deltas. What came in comes first: an item can be consumed or
+    /// recipe inputs, project deliveries and upkeep as negative deltas. What came in comes first: an item can be consumed or
     /// delivered after it was produced in the same window, and a balance is never below 0 that way. Goods moved between stores and loads
     /// change no total and write no row.
     /// </summary>
@@ -56,12 +56,14 @@ internal sealed class LedgerWriter
     /// <param name="refId">The <c>ref_id</c> of the rows.</param>
     public void AddSettlement(SettlementTotals report, string refType, string refId)
     {
-        foreach (ItemId item in report.Produced.Keys.Union(report.Refunded.Keys).Union(report.Consumed.Keys).Union(report.Delivered.Keys).Order())
+        foreach (ItemId item in report.Produced.Keys.Union(report.Refunded.Keys).Union(report.Consumed.Keys).Union(report.Delivered.Keys)
+            .Union(report.UpkeepConsumed.Keys).Order())
         {
             Add(item, report.Produced.GetValueOrDefault(item), LedgerReason.SettlementProduced, refType, refId);
             Add(item, report.Refunded.GetValueOrDefault(item), LedgerReason.SettlementRefunded, refType, refId);
             Add(item, -report.Consumed.GetValueOrDefault(item), LedgerReason.SettlementConsumed, refType, refId);
             Add(item, -report.Delivered.GetValueOrDefault(item), LedgerReason.SettlementDelivered, refType, refId);
+            Add(item, -report.UpkeepConsumed.GetValueOrDefault(item), LedgerReason.SettlementUpkeepConsumed, refType, refId);
         }
     }
 }
