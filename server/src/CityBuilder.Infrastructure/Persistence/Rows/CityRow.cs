@@ -78,8 +78,23 @@ public sealed class CityRow
     /// <summary><c>research_started_at</c>: the city clock second the active research started, or <see langword="null"/> (none, or it waits for goods).</summary>
     public long? ResearchStartedAt { get; set; }
 
-    /// <summary><c>research_ends_at</c>: the city clock second the active research completes, or <see langword="null"/> (none, or it waits for goods).</summary>
+    /// <summary><c>research_ends_at</c>: the projected city-clock completion second, or <see langword="null"/> when idle or waiting for goods or workers.</summary>
     public long? ResearchEndsAt { get; set; }
+
+    /// <summary>The clock at which the last research staffing change took effect.</summary>
+    public long? ResearchSegmentStartedAt { get; set; }
+
+    /// <summary>The staffed research's full work requirement in worker-seconds.</summary>
+    public long? ResearchTotalWork { get; set; }
+
+    /// <summary>Work still required at the most recent staffing change, in worker-seconds.</summary>
+    public long? ResearchRemainingWork { get; set; }
+
+    /// <summary>Workers contributing since the research segment began.</summary>
+    public int? ResearchWorkers { get; set; }
+
+    /// <summary>The cutoff in city seconds for a research that began under the fixed timer.</summary>
+    public long? ResearchLegacyUntil { get; set; }
 
     /// <summary><c>state_version</c>: raised by every write; the concurrency token, a second guard after the row lock (06).</summary>
     public long StateVersion { get; set; }

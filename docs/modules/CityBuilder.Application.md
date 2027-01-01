@@ -16,6 +16,8 @@
 
 For road placement, the shared content precheck rejects forest and rock. Roads on fertile soil follow the usual placement and removal rules. Building placement uses the shared site rule.
 
+Settlement handles the research staffing cutover in the same advance as deliveries and old timer completions. A staffing command uses the settled clock to change the rate.
+
 ## Purpose
 The use cases (`SettleCity`, `DevLogin`, `PlaceBuilding`, `UpgradeBuilding`, `AssignWorkers`, `StartResearch`, the three road commands, `StartTrip`, `SetRoute`, `ReenergizeCouriers`, `CancelDelivery`, `SetPaused`), the ports they
 need (`ICityRepository`, `IUnitOfWork`, `IContentProvider`, `ICommandReceiptRepository`) and the command pipeline, as described in
@@ -193,4 +195,4 @@ SetSurveyCommand validates the office id and tile list, and uses the ordinary se
 
 `SupplyUpgradeFromLocalStockCommand` uses the normal city command pipeline and upgrade ledger reasons.
 
-Last updated: CR-0039-T1
+Last updated: CR-0038-T1

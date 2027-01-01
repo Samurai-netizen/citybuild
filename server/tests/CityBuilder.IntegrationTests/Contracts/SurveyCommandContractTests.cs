@@ -16,6 +16,9 @@ public sealed class SurveyCommandContractTests(ApiFactory factory) : IClassFixtu
     /// <summary>The survey endpoint.</summary>
     private const string _path = "/api/v1/commands/set-survey";
 
+    /// <summary>The version of the same Era I content loaded by the fixture API.</summary>
+    private static readonly string _contentVersion = JsonNode.Parse(File.ReadAllText(ContentFiles.RealEra1ContentPath))!["contentVersion"]!.GetValue<string>();
+
     /// <summary>Accepts a chosen order, settles work after the command, and replays a retry without applying it again.</summary>
     [Fact]
     public async Task SetSurvey_UsesTheStoredCrewAndIsIdempotent()
@@ -88,6 +91,6 @@ public sealed class SurveyCommandContractTests(ApiFactory factory) : IClassFixtu
                 new Building(2, new BuildingTypeId("house"), 13, 13, 1, 0, BuildingPhase.Idle, 0, null, 0, 0, 0, 0)]
             : [];
         var state = new CityState(0, 1, buildings.Length + 1, 1000, buildings, [], null);
-        return new CityAggregate(Guid.NewGuid(), player, state, [], PostgresApiFactory.Start.ToUnixTimeSeconds(), 0, "era1-13");
+        return new CityAggregate(Guid.NewGuid(), player, state, [], PostgresApiFactory.Start.ToUnixTimeSeconds(), 0, _contentVersion);
     }
 }

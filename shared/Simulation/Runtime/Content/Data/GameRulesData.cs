@@ -61,5 +61,8 @@ namespace CityBuilder.Simulation.Content.Data
 
         /// <summary>Optional. The share of a research's coins that cancelling it gives back, 0 to 1000 permille (M1-06); absent: none.</summary>
         public int? CancelResearchRefundPermille { get; set; }
+
+        /// <summary>The optional crew size that matches the listed research duration.</summary>
+        public int? ResearchBaselineWorkers { get; set; }
     }
 }

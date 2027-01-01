@@ -102,7 +102,7 @@ namespace CityBuilder.Client.Core
             ActiveResearch? research = _city.ActiveResearch;
             ActiveResearch? researchCopy = research == null
                 ? null
-                : new ActiveResearch(research.Id, research.StartedAt, research.EndsAt, new List<KeyValuePair<ItemId, long>>(research.Needs));
+                : new ActiveResearch(research.Id, research.StartedAt, research.EndsAt, new List<KeyValuePair<ItemId, long>>(research.Needs), research.Work);
             var couriers = new List<Courier>(_city.Couriers.Count);
             foreach (Courier courier in _city.Couriers)
             {

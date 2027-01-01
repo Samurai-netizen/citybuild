@@ -4,6 +4,8 @@
 **References:** `CityBuilder.Simulation` (the local package `com.citybuilder.simulation`) ·
 **Referenced by:** `CityBuilder.Client.Net`, `CityBuilder.Client.Presentation`, `CityBuilder.Client.Tests.EditMode`, `CityBuilder.Client.Tests.PlayMode`
 
+A copy for local prediction retains the research labor segment, including paused work.
+
 ## Purpose
 The client's state that is not about pixels or HTTP: the last authoritative snapshot and when it was received, the display clock, and
 the display prediction that runs the shared engine on a **copy** of the snapshot (`core-instructions/09-unity-client.md` → Runtime
@@ -86,7 +88,7 @@ folder area follows the recipe "New project, assembly or folder area" in `core-i
 
 The displayed copy preserves each Trading Post’s sale mode. The predictor can request a fresh server snapshot when an open Chronicle goal reaches its threshold or an order slot is due. The server confirms both updates.
 
-Last updated: CR-0035-T1
+Last updated: CR-0038-T1
 
 ## Tile discovery (CR-0035)
 

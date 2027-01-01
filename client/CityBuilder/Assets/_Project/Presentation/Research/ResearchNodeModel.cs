@@ -104,13 +104,17 @@ namespace CityBuilder.Client.Presentation.Research
 
             string missing = MissingPrerequisites(content, city, node);
             ResearchStatus status = StatusOf(city, node, missing);
+            string duration = DurationText.Format(node.DurationSeconds);
+            int baselineWorkers = content.Rules.ResearchBaselineWorkers;
             var model = new ResearchNodeModel
             {
                 Id = node.Id.Value,
                 Name = Loc.ResearchName(content, node.Id),
                 EffectText = ResearchEffectText.Of(content, node),
                 CostText = node.Cost.Count == 0 ? Loc.Get("build.free") : Loc.Format("build.cost", ItemText.Quantities(content, node.Cost, ", ")),
-                TimeText = Loc.Format("research.takes", DurationText.Format(node.DurationSeconds)),
+                TimeText = baselineWorkers > 0
+                    ? Loc.Format("research.takes_at_staffing", duration, baselineWorkers)
+                    : Loc.Format("research.takes", duration),
                 Status = status,
                 Column = column,
             };
@@ -122,14 +126,20 @@ namespace CityBuilder.Client.Presentation.Research
                     break;
                 case ResearchStatus.InProgress:
                     ActiveResearch running = city.ActiveResearch!;
-                    if (running.EndsAt == null)
+                    model.ProgressPermille = ProgressDisplay.ResearchProgressPermille(city, city.Clock);
+                    if (running.IsWaiting)
                     {
                         model.StatusText = Loc.Format("research.status.waiting", ItemText.Needs(content, running.Needs, ", "));
-                        break;
+                    }
+                    else if (running.IsPaused)
+                    {
+                        model.StatusText = Loc.Get("research.waiting_for_workers");
+                    }
+                    else if (running.EndsAt is long end)
+                    {
+                        model.StatusText = Loc.Format("research.status.in_progress", DurationText.Format(Math.Max(0, end - city.Clock)));
                     }
 
-                    model.ProgressPermille = ProgressDisplay.ResearchProgressPermille(city, city.Clock);
-                    model.StatusText = Loc.Format("research.status.in_progress", DurationText.Format(Math.Max(0, running.EndsAt.Value - city.Clock)));
                     break;
                 case ResearchStatus.Locked:
                     model.StatusText = Loc.Format("build.requires", missing);

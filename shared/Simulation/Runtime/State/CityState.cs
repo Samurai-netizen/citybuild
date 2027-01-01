@@ -708,7 +708,18 @@ namespace CityBuilder.Simulation.State
         internal void RemoveRoad(int x, int y) => _roads.RemoveAt(RequireRoad(x, y));
 
         /// <summary>Fills the free research slot with a running timer from now. The caller checks that it is free.</summary>
-        internal void StartResearch(ResearchId id, long endsAt) => FillResearchSlot(new ActiveResearch(id, Clock, endsAt));
+        internal void StartResearch(ResearchId id, long duration, int baselineWorkers, int workers)
+        {
+            long end = checked(Clock + duration);
+            ResearchWork? work = null;
+            if (baselineWorkers > 0)
+            {
+                long total = checked(duration * baselineWorkers);
+                work = new ResearchWork(Clock, total, total, workers);
+            }
+
+            FillResearchSlot(new ActiveResearch(id, Clock, work is null ? end : work.EndsAt, null, work));
+        }
 
         /// <summary>Fills the free research slot with a research waiting for <paramref name="needs"/> at the science building.</summary>
         internal void StartResearchWaiting(ResearchId id, IReadOnlyList<ItemQuantity> needs) => FillResearchSlot(ActiveResearch.Waiting(id, needs));

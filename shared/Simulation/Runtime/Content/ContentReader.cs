@@ -173,7 +173,8 @@ namespace CityBuilder.Simulation.Content
                 data.BuilderQueueLength ?? 0,
                 data.DemolishRefundPermille ?? 0,
                 data.CancelResearchRefundPermille ?? 0,
-                data.BuildingTilesUseRoadSpeed ?? false);
+                data.BuildingTilesUseRoadSpeed ?? false,
+                data.ResearchBaselineWorkers ?? 0);
 
         /// <summary>Reads the starting city: its era number and stock (the map may be empty).</summary>
         private StartingCityDefinition ReadStartingCity(StartingCityData data, string path) =>

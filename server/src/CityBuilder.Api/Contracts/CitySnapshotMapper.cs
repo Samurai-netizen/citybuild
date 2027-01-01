@@ -202,7 +202,8 @@ public static class CitySnapshotMapper
             active?.StartedAt,
             active?.EndsAt,
             ToAmounts(active?.Needs ?? new Dictionary<ItemId, long>()),
-            state.CompletedResearch.Select(id => id.Value).Order(StringComparer.Ordinal).ToArray());
+            state.CompletedResearch.Select(id => id.Value).Order(StringComparer.Ordinal).ToArray(),
+            active?.Work is { } work ? new SnapshotResearchWork(work.SegmentStartedAt, work.Total, work.Remaining, work.Workers) : null);
     }
 
     /// <summary>Maps one building, with the values the engine derives for display.</summary>

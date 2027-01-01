@@ -43,8 +43,7 @@ Move, demolish, decorations, the town name and cancelling research are minor mec
   Total research time is roughly 60–70 % of the target; the rest is coin and material gating.
 - **Each era's tree has 3–4 branches** (e.g. Production, Construction, Trade, Civic) so the player chooses an order,
   even though everything is eventually required. Era I has four: Production, Construction, Trade, Logistics (`28`).
-- **Research needs no workers.** Workers are for production and carrying; research is paid for in coins and goods. It happens at the
-  **science building** (one per city): its coins are paid when it starts, and its goods are delivered there before its timer runs.
+- **Research uses assigned workers.** It happens at the **science building** (one per city). Pay the coins and deliver the required goods there. Each worker contributes at the same rate and research pauses at zero workers.
 - **Durations grow by era:** I 10 min–8 h (M1, `28`) · II 1–12 h · III 4–24 h · IV 8–48 h · V+ 1–3 days.
 - **Slots:** one research slot at the start; at most one more from research in a later era (minor mechanic).
 

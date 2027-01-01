@@ -50,7 +50,7 @@ workers it provides. Store = the limit per item at L1 / L2 / L3.
 | `trading_post` | producer | `trade_charter` | 200c · 75 s | 400c + 40 planks · 300 s | 700c + 50 planks + 30 cut_stone · 600 s (`masonry`) | 2 / 4 / 6 | every good 40 / 80 / 120 (orders are filled from it) |
 | `courier_station` | courierStation | start | 120c · 60 s | 250c + 30 planks · 180 s | 500c + 40 planks + 30 cut_stone · 420 s (`masonry`) | couriers 2 / 4 / 6 | carry 10 / 15 / 20 · stamina 4 h / 8 h / 12 h |
 | `warehouse` | warehouse | start | 100c + 20 logs · 60 s | 200c + 30 planks · 120 s | 450c + 40 planks + 30 cut_stone · 360 s (`masonry`) | — | every good 100 / 200 / 400 |
-| `scriptorium` | science | start | 100c · 30 s | — | — | — | research goods (as M0) |
+| `scriptorium` | science | start | 100c · 30 s | 500c + 30 logs + 40 planks + 30 stone + 20 cut_stone · 180 s | — | 6 / 10 | research goods |
 | `town_hall` (landmark) | house | `masonry` | 600c + 60 planks + 40 cut_stone · 600 s | 900c + 80 planks + 60 cut_stone + 40 bread · 900 s | 1500c + 100 planks + 100 cut_stone + 80 bread · 1800 s (none) | 4 / 8 / 12 | — |
 
 One per city: `scriptorium`, `town_hall`. The Town Hall can't be demolished (G41); it is built in stages by its three levels.
@@ -85,6 +85,8 @@ orders and the caravan; they are needed for level 3, the Town Hall and late rese
 | Bridge (`bridge_building`) | 1 500 ms | 60 coins | water only |
 
 ## Research (16 nodes, four branches, one slot, at the Scriptorium)
+
+Durations use three assigned workers. Each worker contributes equally at either level. At zero workers research keeps its progress and pauses.
 
 | Branch | id | Cost | Time | Requires | Effects |
 |---|---|---|---|---|---|

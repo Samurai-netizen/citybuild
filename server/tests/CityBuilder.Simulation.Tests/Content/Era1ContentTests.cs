@@ -48,7 +48,7 @@ public sealed class Era1ContentTests
     [Fact]
     public void Load_Era1Content_IsValidWithTheCountsOf28()
     {
-        Assert.Equal("era1-13", _content.ContentVersion);
+        Assert.Equal("era1-15", _content.ContentVersion);
         Assert.Single(_content.Eras);
         Assert.Equal(8, _content.Items.Count);
         Assert.Equal(14, _content.Buildings.Count);
@@ -112,7 +112,7 @@ public sealed class Era1ContentTests
     [InlineData("courier_station", 2, "masonry")]
     [InlineData("warehouse", 2, "masonry")]
     [InlineData("town_hall", 3, null)]
-    [InlineData("scriptorium", 1, null)]
+    [InlineData("scriptorium", 2, null)]
     public void Buildings_LevelCap_IsRaisedByTheNodeOf28(string type, int baseMaxLevel, string? raisedBy)
     {
         Assert.True(_content.TryGetBuilding(new BuildingTypeId(type), out BuildingDefinition? building));

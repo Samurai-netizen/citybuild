@@ -7,6 +7,8 @@
 > The composition root, its bootstrap, the startup flow and the status screens exist (M0-38), and so do the city's grid, ground and
 > camera (M0-43), the building views (M0-44), the build menu (M0-45), the placement flow (M0-46), the feedback for every result, messages and toasts (M0-47) the top HUD (M0-49), the inspector, research and welcome-back screens (M0-51 to M0-53), the connection states (M0-55), the safe area and touch targets (M0-59), and the roads, trips and routes of the logistics rework (CR-0008).
 
+The Scriptorium uses the building inspector's worker stepper and upgrade panel. Research views distinguish waiting for goods from zero staffing.
+
 ## Purpose
 Everything the player sees and touches: the composition root, scene objects created from code, UI Toolkit screens and input. It renders
 what `CityBuilder.Client.Core` holds and forwards player intent to `CityBuilder.Client.Net`. It is **not** responsible for game rules,
@@ -254,7 +256,7 @@ The Trading Post inspector switches between immediate sales and stockpiling besi
 
 Android smoke fixes use the packaged city material for birds and river glints and draw placement corners and crosses above the terrain. The town dialogs use the shared fixed card height and scroll content. The receiver’s inspector lists outstanding incoming quantities.
 
-Last updated: CR-0033-T2, CR-0039-T1
+Last updated: CR-0033-T2, CR-0038-T1
 
 ## Tile discovery (CR-0035)
 

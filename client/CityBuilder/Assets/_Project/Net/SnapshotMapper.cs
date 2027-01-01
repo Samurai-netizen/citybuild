@@ -440,7 +440,9 @@ namespace CityBuilder.Client.Net
                 return null;
             }
 
-            return new ActiveResearch(new ResearchId(research.ActiveId), research.StartedAt, research.EndsAt, ToQuantities(research.Needs));
+            SnapshotResearchWorkDto? segment = research.Work;
+            ResearchWork? work = segment == null ? null : new ResearchWork(segment.SegmentStartedAt, segment.Total, segment.Remaining, segment.Workers);
+            return new ActiveResearch(new ResearchId(research.ActiveId), research.StartedAt, research.EndsAt, ToQuantities(research.Needs), work);
         }
     }
 }

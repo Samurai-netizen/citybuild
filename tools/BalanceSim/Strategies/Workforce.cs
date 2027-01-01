@@ -6,7 +6,8 @@ namespace CityBuilder.BalanceSim.Strategies;
 /// <summary>
 /// Worker assignment, the same for every strategy (docs/modules/BalanceSim.md → Strategies): courier stations are filled first (each worker is
 /// a courier), then the producers get one worker at a time in chain order (raw first, then by id) until the workers or the slots run out.
-/// An upgrading building gets none (its workers would do nothing). One resident stays free for hand deliveries.
+/// A supplied research gets a researcher before producers and extra workers from any remaining headroom. The first
+/// research takes priority over producers to open the economy. One resident stays free for hand deliveries.
 /// </summary>
 public static class Workforce
 {
@@ -15,13 +16,24 @@ public static class Workforce
 
     /// <summary>Works out the assignment and applies it: decreases first, so every increase fits the free workers.</summary>
     /// <param name="turn">The turn.</param>
-    public static void Assign(Turn turn)
+    /// <param name="researchLimit">An optional staffing target for a scripted scenario.</param>
+    public static void Assign(Turn turn, int researchLimit = int.MaxValue)
     {
         CityState city = turn.City;
         long pool = CityQueries.WorkersProvided(city, turn.Content) - city.Trips.Count - HandDeliveryReserve;
         var desired = new SortedDictionary<int, int>();
         var producers = new List<(Building Building, int Max, int Order)>();
         Building? orderPost = EraTown.OrderPost(turn);
+        Building? science = CityQueries.ScienceBuilding(city, turn.Content);
+        int researchCapacity = 0;
+        if (science is not null)
+        {
+            desired[science.Id] = 0;
+            if (city.ActiveResearch is { IsWaiting: false })
+            {
+                researchCapacity = Math.Min(researchLimit, turn.DefinitionOf(science).GetLevel(science.Level).MaxWorkers);
+            }
+        }
         foreach (Building building in city.Buildings)
         {
             BuildingDefinition definition = turn.DefinitionOf(building);
@@ -44,6 +56,14 @@ public static class Workforce
             }
         }
 
+        if (science is not null && researchCapacity > 0)
+        {
+            int reserve = city.CompletedResearch.Count == 0 ? researchCapacity : 1;
+            int give = (int)Math.Clamp(pool, 0, reserve);
+            desired[science.Id] = give;
+            pool -= give;
+        }
+
         (Building Building, int Max, int Order)[] ordered = [.. producers.OrderBy(entry => entry.Order).ThenBy(entry => entry.Building.Id)];
         bool gave = true;
         while (pool > 0 && gave)
@@ -58,6 +78,11 @@ public static class Workforce
                     gave = true;
                 }
             }
+        }
+
+        if (science is not null && researchCapacity > 0)
+        {
+            desired[science.Id] += (int)Math.Clamp(pool, 0, researchCapacity - desired[science.Id]);
         }
 
         foreach (bool decreases in new[] { true, false })

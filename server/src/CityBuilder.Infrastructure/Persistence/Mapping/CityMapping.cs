@@ -88,6 +88,11 @@ public static class CityMapping
             ResearchId = active?.Id.Value,
             ResearchStartedAt = active?.StartedAt,
             ResearchEndsAt = active?.EndsAt,
+            ResearchSegmentStartedAt = active?.Work?.SegmentStartedAt,
+            ResearchTotalWork = active?.Work?.Total,
+            ResearchRemainingWork = active?.Work?.Remaining,
+            ResearchWorkers = active?.Work?.Workers,
+            ResearchLegacyUntil = active?.LegacyUntil,
             StateVersion = city.StateVersion,
             ContentVersion = city.ContentVersion,
             Survey = SurveyMapping.Write(state.Survey),
@@ -375,8 +380,7 @@ public static class CityMapping
     }
 
     /// <summary>
-    /// The running research of the <c>cities</c> row and its need rows: no id, times or needs (the slot is free); an id with a start and an
-    /// end and no needs (its timer runs); or an id without times and with needs (it waits for goods at the science building, CR-0008).
+    /// Restores an empty, delivery-waiting, fixed-timer or staffed research slot from the city and need rows.
     /// </summary>
     /// <param name="city">The row.</param>
     /// <param name="needs">The <c>city_research_needs</c> rows.</param>
@@ -384,23 +388,35 @@ public static class CityMapping
     /// <exception cref="ArgumentException">The columns and rows fit none of the three, or the engine rejects the values.</exception>
     private static ActiveResearch? ToActiveResearch(CityRow city, IReadOnlyList<CityResearchNeedRow> needs)
     {
-        if (city.ResearchId is null && city.ResearchStartedAt is null && city.ResearchEndsAt is null && needs.Count == 0)
+        bool hasLabor = city.ResearchSegmentStartedAt.HasValue || city.ResearchTotalWork.HasValue
+            || city.ResearchRemainingWork.HasValue || city.ResearchWorkers.HasValue;
+        if (city.ResearchId is null)
         {
+            if (city.ResearchStartedAt.HasValue || city.ResearchEndsAt.HasValue || hasLabor || city.ResearchLegacyUntil.HasValue || needs.Count > 0)
+            {
+                throw new ArgumentException("An empty research slot cannot have timing, labor or need rows.");
+            }
+
             return null;
         }
 
-        bool timed = city.ResearchStartedAt is not null && city.ResearchEndsAt is not null && needs.Count == 0;
-        bool waiting = city.ResearchStartedAt is null && city.ResearchEndsAt is null && needs.Count > 0;
-        if (city.ResearchId is null || !(timed || waiting))
+        ResearchWork? work = hasLabor ? new ResearchWork(
+            city.ResearchSegmentStartedAt ?? throw new ArgumentException("Research labor needs a segment start."),
+            city.ResearchTotalWork ?? throw new ArgumentException("Research labor needs a total."),
+            city.ResearchRemainingWork ?? throw new ArgumentException("Research labor needs a remaining balance."),
+            city.ResearchWorkers ?? throw new ArgumentException("Research labor needs a worker count.")) : null;
+        if (work?.SegmentStartedAt > city.ClockSeconds || city.ResearchLegacyUntil < city.ClockSeconds)
         {
-            throw new ArgumentException("The running research needs its id with a start and an end, or with need rows and no times.");
+            throw new ArgumentException("The city clock must be within the research segment or at most its pending cutover.");
         }
 
         return new ActiveResearch(
             new ResearchId(city.ResearchId),
             city.ResearchStartedAt,
             city.ResearchEndsAt,
-            needs.Select(need => new KeyValuePair<ItemId, long>(new ItemId(need.ItemId), need.Quantity)));
+            needs.Select(need => new KeyValuePair<ItemId, long>(new ItemId(need.ItemId), need.Quantity)),
+            work,
+            city.ResearchLegacyUntil);
     }
 
     /// <summary>The <c>phase</c> text of a phase.</summary>

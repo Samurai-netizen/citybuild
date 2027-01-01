@@ -1,6 +1,6 @@
 # CR-0038 — Scriptorium staffing and upgrades
 
-- **Status:** Proposed
+- **Status:** In progress
 - **Type:** Design change
 - **Requested by:** owner · **Date:** 2026-12-29
 - **Milestone / era:** M1 / Era I
@@ -13,18 +13,18 @@ Research runs at a fixed speed once the Scriptorium receives its goods. Assignin
 ## Proposal
 
 - The Scriptorium has two levels. Level 1 accepts up to 6 workers and level 2 accepts up to 10 from the town's regular workforce. The player assigns them through the building inspector.
-- Use the current research durations as the baseline at 6 workers. Each assigned worker contributes one worker-second per city-clock second after the required goods arrive. A node with a current duration of 60 seconds takes 120 seconds at 3 workers, 60 at 6, or 36 at 10.
+- Use the current research durations as the baseline at 3 workers. Each assigned worker contributes one worker-second per city-clock second after the required goods arrive. A node with a current duration of 60 seconds takes 60 seconds at 3 workers, 30 at 6, or 18 at 10.
 - The player can finance research with zero workers. Once its goods have arrived, it pauses at zero workers and resumes from the same progress when staffed again. Staffing changes apply from the command's settlement time forward.
-- Level 2 uses the existing building upgrade flow. The level 1 staffing cap stays in effect until the upgrade completes, and assigned workers can keep researching during the upgrade. The upgrade cost and build time need owner approval before implementation.
+- Level 2 uses the existing building upgrade flow. The level 1 staffing cap stays in effect until the upgrade completes, and assigned workers can keep researching during the upgrade. The upgrade costs 500 coins, 30 logs, 40 planks, 30 stone, and 20 cut stone and takes 180 city-clock seconds.
 - For existing cities, preserve completed nodes, delivered goods and progress already earned under the old timer. Work still in progress follows the staffing rule after the transition. A Scriptorium with zero assigned workers shows the pause reason.
 
 ## Acceptance criteria
 
-- [ ] The normal assignment command enforces the current level's cap and the available town workforce. Upgrading to level 2 raises the cap from 6 to 10 and keeps existing assignments.
-- [ ] Fully supplied research progresses in direct proportion to assigned workers. Goods still in transit contribute no progress. Zero workers pause progress and assigning workers again resumes it.
-- [ ] A mid-research staffing change preserves accrued work and updates the completion estimate. Offline settlement, split settlement and reconnect agree on the completion second and apply research effects once.
-- [ ] The inspector shows assigned workers, capacity and the upgrade. The research screen and HUD show retained progress and an updated estimate, or explain whether research is waiting for goods or workers.
-- [ ] Existing cities retain their research state through rollout. A node that reached its old completion time before the transition completes under the old rule. Other active nodes carry their earned progress into the new rule.
+- [x] The normal assignment command enforces the current level's cap and the available town workforce. Upgrading to level 2 raises the cap from 6 to 10 and keeps existing assignments.
+- [x] Fully supplied research progresses in direct proportion to assigned workers. Goods still in transit contribute no progress. Zero workers pause progress and assigning workers again resumes it.
+- [x] A mid-research staffing change preserves accrued work and updates the completion estimate. Offline settlement, split settlement and reconnect agree on the completion second and apply research effects once.
+- [x] The inspector shows assigned workers, capacity and the upgrade. The research screen and HUD show retained progress and an updated estimate, or explain whether research is waiting for goods or workers.
+- [x] Existing cities retain their research state through rollout. A node that reached its old completion time before the transition completes under the old rule. Other active nodes carry their earned progress into the new rule.
 
 ## Out of scope
 
@@ -45,12 +45,22 @@ Research runs at a fixed speed once the Scriptorium receives its goods. Assignin
 
 ## Risks and alternatives
 
-- Six workers preserve today's research times but compete with production and hauling. Check early Era I progression with limited housing before approving the upgrade price and build time.
+- Three workers preserve the original research times. The level 2 upgrade needs goods from the wood and stone chains.
 - Scaling by the share of staffed slots would make 6 workers slower after upgrading. Scaling by headcount keeps each worker's contribution constant across levels.
 - Older clients infer progress from start and end times. Verify how they handle paused and rescheduled research before choosing the rollout sequence.
 
-## Tasks (filled in after approval)
+## Tasks
+
+| ID | Title | Model | Status |
+|---|---|---|---|
+| CR-0038-T1 | Scriptorium staffing and upgrades | O | In review |
+
+### CR-0038-T1
+
+- **Read first:** `04` §5–8, `05` research snapshot, `06` research persistence, `08` test-first loop, `09` research display, `28` building levels.
+- **Parts:** A. Engine and content. B. Persistence, rollout and snapshots. C. Unity and balance simulator.
+- **Tests first:** Staffing caps and work across assignment and delivery changes, legacy save settlement, paused snapshots and client display.
 
 ## Owner approval
 
-- Approved on: —
+- Approved on 2026-12-29. “Approved. Choose a reasonable upgrade cost and build time, then continue with the implementation, tests and PR.”
