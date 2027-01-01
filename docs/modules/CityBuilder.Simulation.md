@@ -80,8 +80,8 @@ field (database, tests) and reject values that can't form one. Decisions: build 
 
 `CityRules.TransferWorkers` validates final building headcounts against the shared workforce and checks that all removed couriers'
 loads can return to their origin stores together. The existing `AssignWorkers` command uses the same rule with one target.
-The city's free count excludes residents on manual trips. Founding catalogs also enforce the Survey Office minimum on nonempty crews.
-These engine rules run at the settled city clock, so a transfer preserves production, research and survey work.
+The city's free count excludes residents on manual trips. Founding catalogs enforce the Survey Office minimum on nonempty crews and
+leave newly completed buildings unstaffed. Legacy catalogs fill new worker slots from the free pool. These engine rules run at the settled city clock, so a transfer preserves production, research and survey work.
 
 `CityRules.SetStockpile` sets the sale mode of a finished Trading Post. The settlement and production display share the same
 effective stock check for each sale cycle. Manual merchant fulfilment uses the held card and available stock. The board generator
