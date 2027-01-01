@@ -108,6 +108,38 @@ public sealed class WorkforceTransferTests
         Assert.Equal(45, city.Survey.WorkDone);
     }
 
+    /// <summary>The same finished job is staffed under legacy rules and remains empty under founding rules.</summary>
+    [Theory]
+    [InlineData("woodcutter", 2)]
+    [InlineData("courier_station", 2)]
+    [InlineData("survey_station", 4)]
+    [InlineData("scriptorium", 6)]
+    public void Advance_CompletedBuilding_OnlyLegacyCatalogsAutoStaff(string type, int capacity)
+    {
+        GameContent legacyContent = ContentAssert.Valid(ContentFile.ReadServer("era1-content.json"));
+        CityState legacy = CompletionTown(type);
+        Simulator.Advance(legacy, legacyContent, 10);
+        Assert.True(legacy.Buildings[2].IsBuilt);
+        Assert.Equal(capacity, legacy.Buildings[2].AssignedWorkers);
+
+        GameContent foundingContent = WithFounding();
+        CityState founded = CompletionTown(type);
+        Simulator.Advance(founded, foundingContent, 10);
+        Assert.True(founded.Buildings[2].IsBuilt);
+        Assert.Equal(0, founded.Buildings[2].AssignedWorkers);
+        Assert.Equal(11, CityQueries.FreeWorkers(founded, foundingContent));
+        Assert.Empty(founded.Couriers);
+
+        RulesAssert.Ok(CityRules.AssignWorkers(founded, foundingContent, 3, capacity));
+        Assert.Equal(capacity, founded.Buildings[2].AssignedWorkers);
+        Assert.Equal(type == "courier_station" ? capacity : 0, founded.Couriers.Count);
+    }
+
+    /// <summary>A hall, a six-resident cottage and a building ten seconds from completion.</summary>
+    private static CityState CompletionTown(string type) => City(buildings:
+        [Idle(1, "warehouse", 12, 12), Idle(2, "house", 13, 12, level: 2), Constructing(3, type, 14, 12, 990, 1010)],
+        completedResearch: ["land_survey"]);
+
     /// <summary>A synthetic town with all three residents on a running lumber cycle and an unstaffed second camp.</summary>
     private static CityState WorkingTown() => City(clock: 1020, buildings:
         [Idle(1, "hut", 0, 0), Producing(2, "lumber_camp", 1, 0, 2, 3, 1000, 180, 180, 1000, 1060),
