@@ -46,19 +46,25 @@ public sealed class ConstructionCrewTests
     }
 
     /// <summary>Completed research adds slots per site and never adds residents to a crew.</summary>
-    [Fact]
-    public void AssignConstructionWorkers_CompletedResearchRaisesOnlyTheCrewLimit()
+    [Theory]
+    [InlineData("guild", 6, 244)]
+    [InlineData("boots", 7, 228)]
+    public void AssignConstructionWorkers_CompletedResearchRaisesOnlyTheCrewLimit(string research, int cap, int duration)
     {
         GameContent content = WithCrews();
         CityState city = City(clock: 0, purse: 200, buildings: [Idle(1, "hut", 0, 0, level: 2), Idle(2, "hut", 1, 0, level: 2)],
-            completedResearch: ["carpentry", "tallying", "guild"]);
+            completedResearch: research == "guild" ? ["carpentry", "tallying"] : ["carpentry", "tallying", "guild"],
+            activeResearch: new ActiveResearch(new ResearchId(research), 0, 1));
         Building site = PlaceCamp(city, content, 2);
-        Assert.Equal(0, site.ConstructionWorkers);
+        RulesAssert.Rejected(MutationErrorCode.WorkerLimit, city, c => CityRules.AssignConstructionWorkers(c, content, site.Id, cap));
 
-        RulesAssert.Ok(CityRules.AssignConstructionWorkers(city, content, site.Id, 6));
-        Assert.Equal(244, site.PhaseEndsAt);
-        Assert.Equal(4, CityQueries.FreeWorkers(city, content));
-        RulesAssert.Rejected(MutationErrorCode.WorkerLimit, city, c => CityRules.AssignConstructionWorkers(c, content, site.Id, 7));
+        Simulator.Advance(city, content, 1);
+        Assert.Equal(0, site.ConstructionWorkers);
+        Assert.Null(site.PhaseEndsAt);
+        RulesAssert.Ok(CityRules.AssignConstructionWorkers(city, content, site.Id, cap));
+        Assert.Equal(1 + duration, site.PhaseEndsAt);
+        Assert.Equal(10 - cap, CityQueries.FreeWorkers(city, content));
+        RulesAssert.Rejected(MutationErrorCode.WorkerLimit, city, c => CityRules.AssignConstructionWorkers(c, content, site.Id, cap + 1));
     }
 
     /// <summary>The approved three-worker segment, pause and five-worker segment complete at second 336.</summary>
@@ -282,11 +288,7 @@ public sealed class ConstructionCrewTests
     [InlineData(7, 228)]
     public void AssignConstructionWorkers_TwoResearchBonuses_UseExactSiteRate(int workers, int? duration)
     {
-        GameContent content = WithCrews(data =>
-        {
-            ResearchData boots = data.Research!.OfType<ResearchData>().Single(research => research.Id == "boots");
-            boots.Effects = [.. boots.Effects!, new ResearchEffectData { Type = "constructionCrewLimitBonus", Amount = 1 }];
-        });
+        GameContent content = WithCrews();
         CityState city = City(clock: 0, purse: 100, buildings: [Idle(1, "hut", 0, 0, level: 2), Idle(2, "hut", 1, 0)],
             completedResearch: ["carpentry", "tallying", "guild", "boots"]);
         Building site = PlaceCamp(city, content, 2);
@@ -316,7 +318,7 @@ public sealed class ConstructionCrewTests
         return city.Buildings[^1];
     }
 
-    /// <summary>Enables the approved crew rates and a research bonus, with optional changes for the project under test.</summary>
+    /// <summary>Enables the approved crew rates and research bonuses, with optional changes for the project under test.</summary>
     private static GameContent WithCrews(Action<GameContentData>? change = null, bool withChronicle = false)
     {
         GameContentData data = withChronicle ? ContentFixture.ValidWithChronicle() : ContentFixture.Valid();
@@ -326,6 +328,8 @@ public sealed class ConstructionCrewTests
         workshop.Cost!["wood"] = 1;
         ResearchData guild = data.Research!.OfType<ResearchData>().Single(research => research.Id == "guild");
         guild.Effects![1] = new ResearchEffectData { Type = "constructionCrewLimitBonus", Amount = 1 };
+        ResearchData boots = data.Research!.OfType<ResearchData>().Single(research => research.Id == "boots");
+        boots.Effects = [.. boots.Effects!, new ResearchEffectData { Type = "constructionCrewLimitBonus", Amount = 1 }];
         data.ConstructionCrews = new ConstructionCrewData
         {
             BaseLimit = 5,
