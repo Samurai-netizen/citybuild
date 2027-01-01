@@ -11,6 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
+- [BL-20270101-10 · CR-0042-T8 · Delivered city supplies and consumption](2027/2027-01-01-10-CR-0042-T8.md) — In progress
 - [BL-20270101-09 · CR-0042-T7 · Construction crews and exact progress](2027/2027-01-01-09-CR-0042-T7.md) — Done
 - [BL-20270101-08 · CR-0042-T6 · Shared workforce and atomic transfers](2027/2027-01-01-08-CR-0042-T6.md) — Done
 - [BL-20270101-07 · CR-0042-T5 · Founding camp and cottage limits](2027/2027-01-01-07-CR-0042-T5.md) — Done
