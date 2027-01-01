@@ -43,14 +43,15 @@ public sealed class ApplicationDependencyTests
     }
 
     /// <summary>
-    /// Only <see cref="SettleCity"/> and <see cref="CommandPipeline"/> hold an <see cref="ICityTransactionRunner"/>: a command reaches a city
-    /// only through the pipeline (it implements <see cref="ICityCommand"/> and never sees the transaction), so no command can write without
-    /// the receipt check, the settle and the receipt (ADR-0004).
+    /// Only the ordinary settlement, command pipeline and isolated offline skip use the transaction runner. Player commands reach a city
+    /// through the pipeline, which checks receipts and settles before writing (ADR-0004). The offline skip is a development use case
+    /// with its own receipt check and settlement inside the same city lock.
     /// </summary>
     [Fact]
-    public void Types_OfApplication_OnlyTheSettleAndThePipelineDependOnTheRunner()
+    public void Types_OfApplication_OnlySettlementPipelineAndOfflineSkipDependOnTheRunner()
     {
-        Assert.Empty(HoldersOf(typeof(ICityTransactionRunner), typeof(SettleCity), typeof(CommandPipeline)));
+        Assert.Empty(HoldersOf(typeof(ICityTransactionRunner), typeof(SettleCity), typeof(CommandPipeline), typeof(OfflineTimeSkip)));
+        Assert.False(typeof(ICityCommand).IsAssignableFrom(typeof(OfflineTimeSkip)));
     }
 
     /// <summary>

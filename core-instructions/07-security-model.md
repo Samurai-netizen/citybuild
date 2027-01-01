@@ -146,6 +146,10 @@ On the client the same list is pinned by `RequestDtoTests` (each body's members)
 | Market bots and order spam | Order limits, listing fee, rate limits, time-priority matching |
 | Account theft | Real accounts with platform sign-in (M1), session revocation |
 
+## Telegram development tool (CR-0036)
+
+The standalone tool only polls Telegram and connects to the dedicated development database over loopback. A private message must come from the numeric Telegram sender in the operator’s local allowlist. That entry identifies one eligible development player. A different target cannot be supplied in the message. There is no public player endpoint, shared market access or game-client control for the tool. Keep the bot token and allowlist out of version control.
+
 ## Logging policy
 Log: player id, request id, trace id, command type, result code, duration, settlement size.
 Never log: tokens, signing keys, full request bodies in production, personal data.
