@@ -20,6 +20,14 @@ internal static class CityDump
     {
         var text = new StringBuilder();
         text.Append(CultureInfo.InvariantCulture, $"clock={city.Clock} era={city.Era} next={city.NextBuildingId} purse={city.Purse}\n");
+        SupplyState supplies = city.Supplies;
+        if (supplies.TimberStock != 0 || supplies.BreadStock != 0 || supplies.TimberCoverage != 0 || supplies.BreadCoverage != 0
+            || supplies.GraceSecondsUsed != 0)
+        {
+            text.Append(CultureInfo.InvariantCulture,
+                $"supplies: {supplies.TimberStock}/{supplies.TimberCoverage} {supplies.BreadStock}/{supplies.BreadCoverage} grace={supplies.GraceSecondsUsed}\n");
+        }
+
         foreach (Building building in city.Buildings)
         {
             text.Append(CultureInfo.InvariantCulture, $"building {building.Id} {building.TypeId} ({building.X},{building.Y}) L{building.Level} ");

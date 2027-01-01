@@ -41,6 +41,27 @@ namespace CityBuilder.Simulation.State
         public long StockOf(UpkeepDefinition rules, ItemId item) =>
             item == rules.Timber ? TimberStock : item == rules.Bread ? BreadStock : 0;
 
+        /// <summary>Returns the paid coverage remaining for the specified supply good, in resident-seconds.</summary>
+        internal long CoverageOf(UpkeepDefinition rules, ItemId item) => item == rules.Timber ? TimberCoverage : BreadCoverage;
+
+        /// <summary>Records active seconds used from the one-time founding allowance.</summary>
+        internal void UseGrace(long seconds) => GraceSecondsUsed = checked(GraceSecondsUsed + seconds);
+
+        /// <summary>Opens whole units to pay for work and stores the resulting paid coverage.</summary>
+        internal void Consume(UpkeepDefinition rules, ItemId item, long units, long coverage)
+        {
+            if (item == rules.Timber)
+            {
+                TimberStock = checked(TimberStock - units);
+                TimberCoverage = coverage;
+            }
+            else
+            {
+                BreadStock = checked(BreadStock - units);
+                BreadCoverage = coverage;
+            }
+        }
+
         /// <summary>Receives a known supply good up to the current hall capacity. The caller keeps goods that do not fit.</summary>
         internal long Receive(UpkeepDefinition rules, ItemId item, long capacity, long offered)
         {

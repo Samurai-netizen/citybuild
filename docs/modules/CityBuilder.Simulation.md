@@ -97,7 +97,9 @@ Both kinds of project use individual crew caps from `CityQueries.ConstructionCre
 `GameContent.Upkeep` validates an opt-in hall pantry against the founding definition. Two distinct goods supply timber and bread
 coverage. The catalog defines resident-seconds per unit, the self-fed cottage allowance, founding grace and capacities by hall level.
 Resident trips and courier puts fill the hall's outstanding project needs first. Surplus of either upkeep good moves to
-`CityState.Supplies`, and the walker keeps any excess. The pantry is audited in city totals and remains separate from ordinary stock.
+`CityState.Supplies`, and the walker keeps any excess. The pantry is audited in city totals and remains separate from ordinary stock. `UpkeepSettlement` charges elapsed working
+seconds against founding grace and then against paid coverage and pantry stock. It stops accounting at the grace and depletion
+events, credits the old interval before other events at that second, and reports whole opened units in `UpkeepConsumed`.
 
 ## Settlement: `Simulator.Advance`
 ```mermaid

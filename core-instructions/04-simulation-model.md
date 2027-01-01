@@ -219,8 +219,8 @@ A cottage upgrade uses its existing place, and demolition releases it.
 1. Same input → structurally identical output and report.
 2. **Split invariance:** for one `absentFrom`, advancing `a` then `b` equals advancing `a + b`, for any lengths.
 3. **Timer invariance:** construction, upgrade and research completion times don't depend on how time is split, for any lengths.
-4. Conservation per item: `final total = initial + produced − consumed − delivered + refunded − spent`, where a total counts every store,
-   every load on a walker and, for the currency, the purse (§16).
+4. Conservation per item: `final total = initial + produced − consumed − upkeep consumed − delivered + refunded − spent`, where a total counts every store,
+   the hall pantry, every load on a walker and, for the currency, the purse (§16).
 5. No negative quantity in a store, a load, a project's needs or the purse.
 6. Nothing pushes a store's `stock + reserved` above its effective limit: production, deliveries, refunds and returned loads all stop there
    (M0-C-3); goods that don't fit stay with their walker (§18, §19).
@@ -261,7 +261,7 @@ Which tests hold each invariant, error code and threat: `docs/testing/COVERAGE-M
 
 ## 11. Settlement report
 Returned with every settled snapshot: `elapsedSeconds` (the simulated seconds, ≥ 0); `produced{item:qty}` (outputs of completed cycles, the
-currency included); `consumed{item:qty}` (inputs of started cycles); `delivered{item:qty}` (goods walkers handed to projects, used up);
+currency included); `consumed{item:qty}` (inputs of started cycles); the engine also reports `UpkeepConsumed` (pantry units opened for upkeep). The report includes `delivered{item:qty}` (goods walkers handed to projects, used up);
 `moved{item:qty}` (goods walkers put into stores); `refunded{item:qty}` (inputs of cycles an upgrade ended, when its last good arrived during
 the advance); `courierSeconds` (the most stamina one courier spent, 0 when none did); `tiredCouriers[{stationId, slot, at}]` (couriers
 whose stamina ran out, at the second it did); `completedBuildings[id]` (constructions and upgrades), `completedResearch[id]`,
@@ -408,6 +408,12 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
   ordinary store. A walker fills project needs first and puts any surplus of an upkeep good in the pantry, up to the capacity of the
   hall's current completed level. Storage research affects only ordinary stores. Excess supplies follow the usual retained-load and
   return rules. Pantry goods count in city item totals, while trips, orders and local upgrade funding use ordinary stock only.
+- **Upkeep clock.** A second counts once while any production, construction, upgrade, research or survey is working. Working
+  seconds use the one-time founding allowance first. Then timber demand is the resident count and bread demand is the sum of
+  residents above the household allowance in each completed cottage. Each pantry unit pays for the configured resident-seconds.
+  The engine credits elapsed seconds before completions and deliveries at that boundary, retains paid coverage, and floors
+  uncovered demand at zero. It schedules grace expiration and depletion as events, including the final partial second, so it
+  can apply the next interval's population and stock without charging either twice. Shortage effects are specified separately.
 - A new city has coins only (CR-0008 D2); the science building is one per city (§14 rule 10).
 
 ## 17. The map: tiles, roads and walks (CR-0008)

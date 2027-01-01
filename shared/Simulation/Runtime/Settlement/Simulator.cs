@@ -77,6 +77,7 @@ namespace CityBuilder.Simulation.Settlement
             }
 
             var report = new SettlementReportBuilder();
+            UpkeepSettlement? upkeep = content.Upkeep is UpkeepDefinition rules ? new UpkeepSettlement(city, content, rules) : null;
             long time = start;
 
             // The Chronicle (04 section 20) checks everything in the first pass and afterwards only what a pass changed (ChronicleTriggers).
@@ -90,6 +91,7 @@ namespace CityBuilder.Simulation.Settlement
             // later (durations and labor are at least 1, content rule 1), so each pass moves on in time and the loop ends.
             while (true)
             {
+                upkeep?.Accrue(time, report);
                 for (int index = 0; index < sources.Length; index++)
                 {
                     sources[index].CompleteDue(city, content, time, report);
@@ -98,8 +100,9 @@ namespace CityBuilder.Simulation.Settlement
                 StartEligible(city, content, time, report, timers);
                 trips.StartBlocked(city, content, time);
                 couriers.StartWalks(city, content, time);
+                bool buildingsChanged = report.BuildingChanges != built;
                 triggers |= (report.ProducedChanges != produced ? ChronicleTriggers.Produced : ChronicleTriggers.None)
-                    | (report.BuildingChanges != built ? ChronicleTriggers.Buildings : ChronicleTriggers.None)
+                    | (buildingsChanged ? ChronicleTriggers.Buildings : ChronicleTriggers.None)
                     | (report.ResearchChanges != researched ? ChronicleTriggers.Research : ChronicleTriggers.None);
                 if (triggers != ChronicleTriggers.None)
                 {
@@ -109,6 +112,17 @@ namespace CityBuilder.Simulation.Settlement
                 }
 
                 long? next = NextDueAt(sources, city);
+                if (upkeep is not null)
+                {
+                    bool working = timers.Count > 0 || city.ActiveResearch?.EndsAt is not null || survey?.NextDueAt(city) is not null;
+                    upkeep.StartInterval(working, buildingsChanged);
+                    long? depletion = upkeep.NextDueAt();
+                    if (depletion.HasValue && (!next.HasValue || depletion < next))
+                    {
+                        next = depletion;
+                    }
+                }
+
                 if (!next.HasValue || next.Value > target)
                 {
                     break;
@@ -117,6 +131,7 @@ namespace CityBuilder.Simulation.Settlement
                 time = next.Value;
             }
 
+            upkeep?.Accrue(target, report);
             survey?.Accrue(city, target);
             city.AdvanceClockTo(target);
             return report.Build(elapsed);
