@@ -1,8 +1,15 @@
 # Era I founding economy trial
 
 The trials play `era1-founding-1` from an empty field for ten simulated days. BalanceSim was built at `4b2ad161`.
-All strategies fund the opening from the starter purse and sales. They also leave Chronicle rewards unclaimed after the first sale.
+The standalone first-session probe and carrier-reserve control use `72ef2e70`. All strategies fund the opening from the starter purse and sales. They also leave Chronicle rewards unclaimed after the first sale.
 Setup and acceptance targets are in the [first-week plan](../changes/CR-0042/week.md#как-принимать-ритм-недели).
+
+## First session
+
+The 40-minute `FirstSessionScenario.Run` probe records the first sale at **9:43** and the first Courier Station at **10:44**.
+The purse reaches zero during the visit. The first sale requires no reward. The longest gap between recorded completions in the
+first ten minutes is **3:03**, from the Scriptorium to Trade Charter. It exceeds the 90-second target. This measurement counts
+building and research completions and the first sale. It omits visible partial progress, which needs a handset check.
 
 ## Main matrix
 
@@ -56,6 +63,18 @@ and the Hall pantry capacities by 25%, rounding down. The base catalog's values 
 | 25% larger starting purse | 87:55:32 | −9:58:34 |
 | 25% larger stores and pantry | 103:55:57 | +6:01:51 |
 
+Each variant was also paired with all nine baseline runs. All 27 trial runs reached the Charter without rejected actions.
+
+| Variant | Pairs finishing sooner | Median paired change |
+|---|---:|---:|
+| Two more founders | 7 of 9 | −2:05:15 |
+| 25% larger starting purse | 5 of 9 | −0:00:17 |
+| 25% larger stores and pantry | 2 of 9 | +0:00:27 |
+
+The extra founders finished sooner than the purse in five pairs and sooner than capacity in eight. They beat both alternatives
+in four of nine pairs. The prototype therefore falls short of showing a clear labor advantage over both alternatives in a majority
+of pairs. Extra workers, storage, and money change the order in which the strategy can buy and supply projects.
+
 ## Reproduce the runs
 
 From the repository root, build the tool in Release and use a separate output directory for each case.
@@ -78,6 +97,40 @@ sim=(dotnet tools/BalanceSim/bin/Release/net10.0/BalanceSim.dll
   --out artifacts/balance-founding-no-reserve
 "${sim[@]}" --strategy Balanced --sessions 'every 1h' --first-session-minutes 60 --session-minutes 60 \
   --out artifacts/balance-founding-continuous
+```
+
+For the sensitivity matrix, derive the throwaway catalogs from the same input and use the three main schedules with each file:
+
+```bash
+mkdir -p artifacts/balance-founding-sensitivity
+python3 - <<'PYTHON'
+import json
+from pathlib import Path
+
+source = Path("server/content/era1-founding-content.json")
+output = Path("artifacts/balance-founding-sensitivity")
+for variant in ("labor", "purse", "capacity"):
+    catalog = json.loads(source.read_text())
+    if variant == "labor":
+        catalog["founding"]["founders"] += 2
+    elif variant == "purse":
+        catalog["startingCity"]["purse"] = catalog["startingCity"]["purse"] * 5 // 4
+    else:
+        upkeep = catalog["upkeep"]
+        upkeep["hallCapacities"] = [capacity * 5 // 4 for capacity in upkeep["hallCapacities"]]
+        for building in catalog["buildings"]:
+            for level in building["levels"]:
+                storage = level.get("storage", {})
+                for item, capacity in storage.items():
+                    storage[item] = capacity * 5 // 4
+    (output / (variant + ".json")).write_text(json.dumps(catalog))
+PYTHON
+for variant in labor purse capacity; do
+  dotnet tools/BalanceSim/bin/Release/net10.0/BalanceSim.dll --hours 240 \
+    --content "artifacts/balance-founding-sensitivity/${variant}.json" \
+    --sessions week1-calm --sessions week1-standard --sessions week1-engaged \
+    --out "artifacts/balance-founding-sensitivity/${variant}-matrix"
+done
 ```
 
 The continuous case merges the touching visits. The strategy can act every ten seconds in all cases. First sales are recorded at
