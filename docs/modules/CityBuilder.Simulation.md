@@ -14,6 +14,9 @@
 
 Era I research uses worker-seconds once supplied. The research slot keeps a labor segment and a projected finish second.
 
+The opt-in founding catalog is validated by the same graph as the published catalogs. Its Hall uses the upkeep pantry as its only
+store. `FoundingEra1ContentTests` checks the prototype's 70 levels with Charter research removed.
+
 ## Purpose
 The deterministic simulation engine: integer-only game rules and the helpers they share (`core-instructions/04-simulation-model.md`).
 The server runs it as the authority; the Unity client runs the same code for display only and snaps to every server snapshot
@@ -447,7 +450,7 @@ One-off couriers return excess cargo to its source, wait if full and walk home a
 
 `DeliveryDisplay` groups open resident trips, legacy courier lines and cargo due at the next route stop by destination, source and item. Unfinished construction can be demolished and manual merchant fulfilment accepts a paused Trading Post.
 
-Last updated: CR-0042-T11
+Last updated: CR-0042-T12
 
 ## Tile discovery (CR-0035)
 

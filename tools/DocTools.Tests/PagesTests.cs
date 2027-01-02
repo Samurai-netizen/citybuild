@@ -47,6 +47,34 @@ public sealed class PagesTests
         Assert.Contains("| `town_hall` | Town Hall | `House` | 1 | research `masonry` | 1 | 600 `coins`, 40 `cut_stone`, 60 `planks` | 600 s (10 min) | 3 | 3 |", text, StringComparison.Ordinal);
     }
 
+    /// <summary>The founding catalog exposes its starting limits, pantry, shortage rates and construction labor.</summary>
+    [Fact]
+    public void ContentPage_FoundingContent_ShowsItsOptionalRules()
+    {
+        string text = ContentPage.Generate(TestRepository.Root).Text;
+
+        Assert.Contains("| Founders | 5 |", text, StringComparison.Ordinal);
+        Assert.Contains("| Cottage limits by Hall level | 3, 4, 4, 5, 6 |", text, StringComparison.Ordinal);
+        Assert.Contains("| Crew limit | 5 at founding, 7 with research |", text, StringComparison.Ordinal);
+        Assert.Contains("| Pantry capacity per good by Hall level | 90, 150, 210, 270, 330 |", text, StringComparison.Ordinal);
+        Assert.Contains("| Survey queue by station level | 5, 7, 9, 12, 16 |", text, StringComparison.Ordinal);
+        Assert.Contains("| `town_hall` | Town Hall | `Warehouse` | 1 | first building | 1 | — | 60 worker-s |", text, StringComparison.Ordinal);
+        Assert.Contains("Speed during a supply shortage is 50 %.", text, StringComparison.Ordinal);
+    }
+
+    /// <summary>The Chronicle reference records the Charter opening and all conditions on its combined milestones.</summary>
+    [Fact]
+    public void ContentPage_CharterChronicle_ShowsOpeningConditionsAndRewards()
+    {
+        string text = ContentPage.Generate(TestRepository.Root).Text;
+
+        Assert.Contains("#### 6. A Free Town", text, StringComparison.Ordinal);
+        Assert.Contains("Opens when the Town Charter is completed.", text, StringComparison.Ordinal);
+        Assert.Contains("| `c6_bread_convoy_finish` | 1 `warehouse` at level 4 or higher, and 120 `bread` consumed by upkeep since the Charter | — | `commons_table` |",
+            text, StringComparison.Ordinal);
+        Assert.Contains("16 surveyed tiles in area C since the Charter", text, StringComparison.Ordinal);
+    }
+
     /// <summary>The errors page has one row per catalogue code, with its HTTP status.</summary>
     [Fact]
     public void ErrorsPage_EveryCatalogueCode_HasARowWithItsStatus()

@@ -1,0 +1,3049 @@
+{
+  "contentVersion": "era1-founding-1",
+  "rules": {
+    "gridWidth": 50,
+    "gridHeight": 36,
+    "builderSlots": 2,
+    "builderQueueLength": 2,
+    "researchSlots": 1,
+    "researchBaselineWorkers": 3,
+    "minCycleSeconds": 10,
+    "maxLaborReductionPermille": 500,
+    "groundTileMillis": 5000,
+    "crossingSpeedPermille": 200,
+    "buildingTilesUseRoadSpeed": true,
+    "minWalkSeconds": 2,
+    "maxWalkBonusPermille": 500,
+    "tripCarryLimit": 10,
+    "maxRouteStops": 8,
+    "maxStopActions": 4,
+    "maxDeliveryLines": 20,
+    "routeBuilding": "scriptorium",
+    "demolishRefundPermille": 500,
+    "cancelResearchRefundPermille": 500,
+    "allowPreparedResearch": true
+  },
+  "founding": {
+    "founders": 5,
+    "hall": "town_hall",
+    "cottage": "house",
+    "cottageLimits": [
+      3,
+      4,
+      4,
+      5,
+      6
+    ]
+  },
+  "constructionCrews": {
+    "baseLimit": 5,
+    "workUnitsPerWorkerSecond": 31250,
+    "contributionNumerator": 4,
+    "contributionDenominator": 5,
+    "shortageSpeedPermille": 500
+  },
+  "upkeep": {
+    "timber": "logs",
+    "bread": "bread",
+    "timberResidentSeconds": 7200,
+    "breadResidentSeconds": 3600,
+    "cottageSelfFedResidents": 5,
+    "foundingGraceSeconds": 3600,
+    "hallCapacities": [
+      90,
+      150,
+      210,
+      270,
+      330
+    ]
+  },
+  "townName": {
+    "minLength": 3,
+    "maxLength": 24,
+    "deny": [
+      "admin",
+      "moderator",
+      "official",
+      "fuck",
+      "shit",
+      "хуй",
+      "пизд",
+      "ебат",
+      "бляд"
+    ],
+    "defaultName": "Newford"
+  },
+  "startingCity": {
+    "era": 1,
+    "purse": 1000
+  },
+  "eras": [
+    {
+      "number": 1,
+      "id": "early_medieval",
+      "name": "Early Middle Ages"
+    }
+  ],
+  "items": [
+    {
+      "id": "coins",
+      "name": "Coins",
+      "era": 1,
+      "currency": true,
+      "tradable": false
+    },
+    {
+      "id": "logs",
+      "name": "Logs",
+      "era": 1,
+      "currency": false,
+      "tradable": true
+    },
+    {
+      "id": "planks",
+      "name": "Planks",
+      "era": 1,
+      "currency": false,
+      "tradable": true
+    },
+    {
+      "id": "stone",
+      "name": "Stone",
+      "era": 1,
+      "currency": false,
+      "tradable": true
+    },
+    {
+      "id": "cut_stone",
+      "name": "Cut Stone",
+      "era": 1,
+      "currency": false,
+      "tradable": true
+    },
+    {
+      "id": "grain",
+      "name": "Grain",
+      "era": 1,
+      "currency": false,
+      "tradable": true
+    },
+    {
+      "id": "flour",
+      "name": "Flour",
+      "era": 1,
+      "currency": false,
+      "tradable": true
+    },
+    {
+      "id": "bread",
+      "name": "Bread",
+      "era": 1,
+      "currency": false,
+      "tradable": true
+    }
+  ],
+  "roads": [
+    {
+      "level": 1,
+      "name": "Dirt Path",
+      "tileMillis": 2500,
+      "cost": {
+        "coins": 5
+      }
+    },
+    {
+      "level": 2,
+      "name": "Log Road",
+      "tileMillis": 1500,
+      "cost": {
+        "coins": 15
+      }
+    }
+  ],
+  "map": {
+    "id": "crossing",
+    "startArea": "A",
+    "roughTileMillis": 10000,
+    "tiles": [
+      "...FF...FFFFF.......W..SSS........................",
+      "...FFF..FFFFF.......W..SSS........................",
+      "....FF..FFFFF.......W..SSS........................",
+      "........FFFFF.......W..SSS........................",
+      "..RR....FFFFF.......W..SSS........................",
+      "..RR....FFFFF.......W..SSS........................",
+      "........FFFFF.......W..SSS........................",
+      "........FFFFF.......W..SSS........................",
+      "...FF...FFFFFF..RRRRW..SSS.FFFFFFF....RRRRRR..SS..",
+      "...FFF..FF....FF..RRW.SSSS.FFFFFFF..RRRRRRRR..SS..",
+      "....FF..FFFF......RRW.SSSS.FFFFFFF..RRRRRRRR..SS..",
+      "........FFFF.....RRRWSSSS...FFFFFF..FFRRRRRR..SS..",
+      "..RR....F.FF........WSSSS....F....FFFFFRRRRR..SS..",
+      "..RR....FFFF........WSS.FF.......FFFFFFRRRRR..SS..",
+      "........F...........WSS.FF.......FFFFFFRRRRR..SS..",
+      "........FF..........WSSSS..SSS....FFFFFR..R...SS..",
+      "...FF...F...........W.SSSSSSSSS...FFFFF.......SS..",
+      "...FFF..FF......F...W.SSSS.SSS.FF..FF......F..SS..",
+      "....FF..F......FF...W..SS...S.FFFFF.....FFFF..SS..",
+      "........FF..........W........FFFFFF.....FFFF..SS..",
+      "..RR......RR....FF..WRRR......FFFFF.....FFFF..SS..",
+      "..RR.....RRRR..FFF..WRRR.........F...S..FFFF..SS..",
+      ".................RRRW.S..........SSSSSSS.FFF..SS..",
+      "..........F..FF..RRRWSSSSS...RR..SSSSSSS.FF...SS..",
+      "...FF....FFFFFFF.RRRWSSSSSSRRRRR.SSSSSSFFFFF..SS..",
+      "...FFF..FFFFFFFFF.R.WSSSSSSRRRRR...S...FFFFF..SS..",
+      "....FF..FFFFFFFFF...WSSSSS.RRRRRR......FFFFF..SS..",
+      "...........FF.......WSSSSS.RRRRRR......FFFFF..SS..",
+      "..RR................W...S..RRRRR.......FFFFF..SS..",
+      "..RR....RR..........W...FF..RR.........FFFFF..SS..",
+      "........RRR.........W...FFF......FF....FFFFF......",
+      "........RRRRR.......W.FFFFFF.FFFFFFF.F.FFFFF......",
+      "...FF...RRRRR.......W.FFFFFF.FFFFFFFFFF.FFF.......",
+      "...FFF..RRRRR.......W.FFFFFFFFFFFFFFFFFR..F.......",
+      "....FF..RRRRR.......W..FFFFFFFFFFFFFFFRRRRR.......",
+      "........RRRRR.......W...F..FFFFFFFFFFFRRRRRR......"
+    ],
+    "areas": [
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBAAAAAAAAAAACCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "BBBBBBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+    ],
+    "survey": {
+      "minimumWorkers": 3,
+      "tileWork": 600,
+      "queueLimits": [
+        5,
+        7,
+        9,
+        12,
+        16
+      ],
+      "surveyableRows": 30
+    }
+  },
+  "bridge": {
+    "name": "Bridge",
+    "tileMillis": 1500,
+    "cost": {
+      "coins": 60
+    }
+  },
+  "amountPresets": [
+    {
+      "id": "all",
+      "name": "All",
+      "percent": 100
+    },
+    {
+      "id": "half",
+      "name": "Half",
+      "percent": 50
+    },
+    {
+      "id": "quarter",
+      "name": "Quarter",
+      "percent": 25
+    }
+  ],
+  "buildings": [
+    {
+      "id": "house",
+      "name": "Cottage",
+      "kind": "house",
+      "era": 1,
+      "availableAtStart": true,
+      "baseMaxLevel": 2,
+      "cost": {
+        "coins": 50
+      },
+      "buildSeconds": 90,
+      "levels": [
+        {
+          "level": 1,
+          "workersProvided": 3
+        },
+        {
+          "level": 2,
+          "workersProvided": 5,
+          "upgradeCost": {
+            "coins": 100,
+            "logs": 12
+          },
+          "upgradeSeconds": 360
+        },
+        {
+          "level": 3,
+          "workersProvided": 7,
+          "upgradeCost": {
+            "coins": 220,
+            "planks": 16,
+            "cut_stone": 6,
+            "bread": 4
+          },
+          "upgradeSeconds": 1440
+        },
+        {
+          "level": 4,
+          "workersProvided": 8,
+          "upgradeCost": {
+            "coins": 420,
+            "planks": 32,
+            "cut_stone": 14,
+            "bread": 12
+          },
+          "upgradeSeconds": 3600
+        },
+        {
+          "level": 5,
+          "workersProvided": 9,
+          "upgradeCost": {
+            "coins": 780,
+            "planks": 50,
+            "cut_stone": 30,
+            "bread": 24
+          },
+          "upgradeSeconds": 9000
+        }
+      ]
+    },
+    {
+      "id": "woodcutter",
+      "name": "Woodcutter's Hut",
+      "site": "nearForest",
+      "kind": "producer",
+      "era": 1,
+      "availableAtStart": true,
+      "baseMaxLevel": 2,
+      "cost": {
+        "coins": 80
+      },
+      "buildSeconds": 120,
+      "levels": [
+        {
+          "level": 1,
+          "maxWorkers": 2,
+          "recipe": {
+            "outputs": {
+              "logs": 1
+            },
+            "labor": 60
+          },
+          "storage": {
+            "logs": 40
+          }
+        },
+        {
+          "level": 2,
+          "maxWorkers": 3,
+          "recipe": {
+            "outputs": {
+              "logs": 1
+            },
+            "labor": 60
+          },
+          "storage": {
+            "logs": 60
+          },
+          "upgradeCost": {
+            "coins": 120,
+            "planks": 10
+          },
+          "upgradeSeconds": 480
+        },
+        {
+          "level": 3,
+          "maxWorkers": 4,
+          "recipe": {
+            "outputs": {
+              "logs": 1
+            },
+            "labor": 60
+          },
+          "storage": {
+            "logs": 90
+          },
+          "upgradeCost": {
+            "coins": 260,
+            "planks": 20,
+            "cut_stone": 8
+          },
+          "upgradeSeconds": 1800
+        },
+        {
+          "level": 4,
+          "maxWorkers": 5,
+          "recipe": {
+            "outputs": {
+              "logs": 1
+            },
+            "labor": 60
+          },
+          "storage": {
+            "logs": 130
+          },
+          "upgradeCost": {
+            "coins": 480,
+            "planks": 35,
+            "cut_stone": 20
+          },
+          "upgradeSeconds": 4500
+        },
+        {
+          "level": 5,
+          "maxWorkers": 6,
+          "recipe": {
+            "outputs": {
+              "logs": 2
+            },
+            "labor": 120
+          },
+          "storage": {
+            "logs": 180
+          },
+          "upgradeCost": {
+            "coins": 900,
+            "planks": 60,
+            "cut_stone": 35,
+            "bread": 12
+          },
+          "upgradeSeconds": 10800
+        }
+      ],
+      "shortageSpeedPermille": 500
+    },
+    {
+      "id": "sawmill",
+      "name": "Sawmill",
+      "kind": "producer",
+      "era": 1,
+      "availableAtStart": true,
+      "baseMaxLevel": 2,
+      "cost": {
+        "coins": 150,
+        "logs": 2
+      },
+      "buildSeconds": 180,
+      "levels": [
+        {
+          "level": 1,
+          "maxWorkers": 3,
+          "recipe": {
+            "inputs": {
+              "logs": 2
+            },
+            "outputs": {
+              "planks": 1
+            },
+            "labor": 180
+          },
+          "storage": {
+            "logs": 40,
+            "planks": 20
+          }
+        },
+        {
+          "level": 2,
+          "maxWorkers": 4,
+          "recipe": {
+            "inputs": {
+              "logs": 2
+            },
+            "outputs": {
+              "planks": 1
+            },
+            "labor": 180
+          },
+          "storage": {
+            "logs": 60,
+            "planks": 35
+          },
+          "upgradeCost": {
+            "coins": 180,
+            "planks": 14
+          },
+          "upgradeSeconds": 720
+        },
+        {
+          "level": 3,
+          "maxWorkers": 6,
+          "recipe": {
+            "inputs": {
+              "logs": 2
+            },
+            "outputs": {
+              "planks": 1
+            },
+            "labor": 180
+          },
+          "storage": {
+            "logs": 90,
+            "planks": 55
+          },
+          "upgradeCost": {
+            "coins": 340,
+            "planks": 24,
+            "cut_stone": 12
+          },
+          "upgradeSeconds": 2400
+        },
+        {
+          "level": 4,
+          "maxWorkers": 8,
+          "recipe": {
+            "inputs": {
+              "logs": 2
+            },
+            "outputs": {
+              "planks": 1
+            },
+            "labor": 180
+          },
+          "storage": {
+            "logs": 130,
+            "planks": 80
+          },
+          "upgradeCost": {
+            "coins": 620,
+            "planks": 45,
+            "cut_stone": 24,
+            "bread": 8
+          },
+          "upgradeSeconds": 6000
+        },
+        {
+          "level": 5,
+          "maxWorkers": 9,
+          "recipe": {
+            "inputs": {
+              "logs": 2
+            },
+            "outputs": {
+              "planks": 1
+            },
+            "labor": 180
+          },
+          "storage": {
+            "logs": 180,
+            "planks": 120
+          },
+          "upgradeCost": {
+            "coins": 1100,
+            "planks": 70,
+            "cut_stone": 45,
+            "bread": 20
+          },
+          "upgradeSeconds": 14400
+        }
+      ],
+      "shortageSpeedPermille": 500
+    },
+    {
+      "id": "quarry",
+      "name": "Quarry",
+      "site": "nearRock",
+      "kind": "producer",
+      "era": 1,
+      "availableAtStart": false,
+      "baseMaxLevel": 2,
+      "cost": {
+        "coins": 120,
+        "planks": 10
+      },
+      "buildSeconds": 270,
+      "levels": [
+        {
+          "level": 1,
+          "maxWorkers": 2,
+          "recipe": {
+            "outputs": {
+              "stone": 1
+            },
+            "labor": 90
+          },
+          "storage": {
+            "stone": 40
+          }
+        },
+        {
+          "level": 2,
+          "maxWorkers": 3,
+          "recipe": {
+            "outputs": {
+              "stone": 1
+            },
+            "labor": 90
+          },
+          "storage": {
+            "stone": 60
+          },
+          "upgradeCost": {
+            "coins": 120,
+            "planks": 10
+          },
+          "upgradeSeconds": 480
+        },
+        {
+          "level": 3,
+          "maxWorkers": 4,
+          "recipe": {
+            "outputs": {
+              "stone": 1
+            },
+            "labor": 90
+          },
+          "storage": {
+            "stone": 90
+          },
+          "upgradeCost": {
+            "coins": 260,
+            "planks": 20,
+            "cut_stone": 8
+          },
+          "upgradeSeconds": 1800
+        },
+        {
+          "level": 4,
+          "maxWorkers": 5,
+          "recipe": {
+            "outputs": {
+              "stone": 1
+            },
+            "labor": 90
+          },
+          "storage": {
+            "stone": 130
+          },
+          "upgradeCost": {
+            "coins": 480,
+            "planks": 35,
+            "cut_stone": 20
+          },
+          "upgradeSeconds": 4500
+        },
+        {
+          "level": 5,
+          "maxWorkers": 6,
+          "recipe": {
+            "outputs": {
+              "stone": 1
+            },
+            "labor": 90
+          },
+          "storage": {
+            "stone": 180
+          },
+          "upgradeCost": {
+            "coins": 900,
+            "planks": 60,
+            "cut_stone": 35,
+            "bread": 12
+          },
+          "upgradeSeconds": 10800
+        }
+      ],
+      "shortageSpeedPermille": 500
+    },
+    {
+      "id": "stonemason",
+      "name": "Stonemason's Yard",
+      "kind": "producer",
+      "era": 1,
+      "availableAtStart": false,
+      "baseMaxLevel": 2,
+      "cost": {
+        "coins": 200,
+        "planks": 12,
+        "stone": 10
+      },
+      "buildSeconds": 450,
+      "levels": [
+        {
+          "level": 1,
+          "maxWorkers": 3,
+          "recipe": {
+            "inputs": {
+              "stone": 2
+            },
+            "outputs": {
+              "cut_stone": 1
+            },
+            "labor": 270
+          },
+          "storage": {
+            "stone": 40,
+            "cut_stone": 20
+          }
+        },
+        {
+          "level": 2,
+          "maxWorkers": 4,
+          "recipe": {
+            "inputs": {
+              "stone": 2
+            },
+            "outputs": {
+              "cut_stone": 1
+            },
+            "labor": 270
+          },
+          "storage": {
+            "stone": 60,
+            "cut_stone": 35
+          },
+          "upgradeCost": {
+            "coins": 180,
+            "planks": 14
+          },
+          "upgradeSeconds": 720
+        },
+        {
+          "level": 3,
+          "maxWorkers": 6,
+          "recipe": {
+            "inputs": {
+              "stone": 2
+            },
+            "outputs": {
+              "cut_stone": 1
+            },
+            "labor": 270
+          },
+          "storage": {
+            "stone": 90,
+            "cut_stone": 55
+          },
+          "upgradeCost": {
+            "coins": 340,
+            "planks": 24,
+            "cut_stone": 12
+          },
+          "upgradeSeconds": 2400
+        },
+        {
+          "level": 4,
+          "maxWorkers": 8,
+          "recipe": {
+            "inputs": {
+              "stone": 2
+            },
+            "outputs": {
+              "cut_stone": 1
+            },
+            "labor": 270
+          },
+          "storage": {
+            "stone": 130,
+            "cut_stone": 80
+          },
+          "upgradeCost": {
+            "coins": 620,
+            "planks": 45,
+            "cut_stone": 24,
+            "bread": 8
+          },
+          "upgradeSeconds": 6000
+        },
+        {
+          "level": 5,
+          "maxWorkers": 9,
+          "recipe": {
+            "inputs": {
+              "stone": 2
+            },
+            "outputs": {
+              "cut_stone": 1
+            },
+            "labor": 270
+          },
+          "storage": {
+            "stone": 180,
+            "cut_stone": 120
+          },
+          "upgradeCost": {
+            "coins": 1100,
+            "planks": 70,
+            "cut_stone": 45,
+            "bread": 20
+          },
+          "upgradeSeconds": 14400
+        }
+      ],
+      "shortageSpeedPermille": 500
+    },
+    {
+      "id": "farm",
+      "name": "Farm",
+      "site": "fertileSoil",
+      "kind": "producer",
+      "era": 1,
+      "availableAtStart": false,
+      "baseMaxLevel": 2,
+      "cost": {
+        "coins": 150,
+        "planks": 12
+      },
+      "buildSeconds": 270,
+      "levels": [
+        {
+          "level": 1,
+          "maxWorkers": 2,
+          "recipe": {
+            "outputs": {
+              "grain": 1
+            },
+            "labor": 60
+          },
+          "storage": {
+            "grain": 40
+          }
+        },
+        {
+          "level": 2,
+          "maxWorkers": 3,
+          "recipe": {
+            "outputs": {
+              "grain": 1
+            },
+            "labor": 60
+          },
+          "storage": {
+            "grain": 60
+          },
+          "upgradeCost": {
+            "coins": 120,
+            "planks": 10
+          },
+          "upgradeSeconds": 480
+        },
+        {
+          "level": 3,
+          "maxWorkers": 4,
+          "recipe": {
+            "outputs": {
+              "grain": 1
+            },
+            "labor": 60
+          },
+          "storage": {
+            "grain": 90
+          },
+          "upgradeCost": {
+            "coins": 260,
+            "planks": 20,
+            "cut_stone": 8
+          },
+          "upgradeSeconds": 1800
+        },
+        {
+          "level": 4,
+          "maxWorkers": 5,
+          "recipe": {
+            "outputs": {
+              "grain": 1
+            },
+            "labor": 60
+          },
+          "storage": {
+            "grain": 130
+          },
+          "upgradeCost": {
+            "coins": 480,
+            "planks": 35,
+            "cut_stone": 20
+          },
+          "upgradeSeconds": 4500
+        },
+        {
+          "level": 5,
+          "maxWorkers": 6,
+          "recipe": {
+            "outputs": {
+              "grain": 1
+            },
+            "labor": 60
+          },
+          "storage": {
+            "grain": 180
+          },
+          "upgradeCost": {
+            "coins": 900,
+            "planks": 60,
+            "cut_stone": 35,
+            "bread": 12
+          },
+          "upgradeSeconds": 10800
+        }
+      ],
+      "shortageSpeedPermille": 500
+    },
+    {
+      "id": "windmill",
+      "name": "Windmill",
+      "kind": "producer",
+      "era": 1,
+      "availableAtStart": false,
+      "baseMaxLevel": 2,
+      "cost": {
+        "coins": 260,
+        "planks": 18,
+        "cut_stone": 10
+      },
+      "buildSeconds": 720,
+      "levels": [
+        {
+          "level": 1,
+          "maxWorkers": 3,
+          "recipe": {
+            "inputs": {
+              "grain": 2
+            },
+            "outputs": {
+              "flour": 1
+            },
+            "labor": 180
+          },
+          "storage": {
+            "grain": 40,
+            "flour": 20
+          }
+        },
+        {
+          "level": 2,
+          "maxWorkers": 4,
+          "recipe": {
+            "inputs": {
+              "grain": 2
+            },
+            "outputs": {
+              "flour": 1
+            },
+            "labor": 180
+          },
+          "storage": {
+            "grain": 60,
+            "flour": 35
+          },
+          "upgradeCost": {
+            "coins": 180,
+            "planks": 14
+          },
+          "upgradeSeconds": 720
+        },
+        {
+          "level": 3,
+          "maxWorkers": 6,
+          "recipe": {
+            "inputs": {
+              "grain": 2
+            },
+            "outputs": {
+              "flour": 1
+            },
+            "labor": 180
+          },
+          "storage": {
+            "grain": 90,
+            "flour": 55
+          },
+          "upgradeCost": {
+            "coins": 340,
+            "planks": 24,
+            "cut_stone": 12
+          },
+          "upgradeSeconds": 2400
+        },
+        {
+          "level": 4,
+          "maxWorkers": 8,
+          "recipe": {
+            "inputs": {
+              "grain": 2
+            },
+            "outputs": {
+              "flour": 1
+            },
+            "labor": 180
+          },
+          "storage": {
+            "grain": 130,
+            "flour": 80
+          },
+          "upgradeCost": {
+            "coins": 620,
+            "planks": 45,
+            "cut_stone": 24,
+            "bread": 8
+          },
+          "upgradeSeconds": 6000
+        },
+        {
+          "level": 5,
+          "maxWorkers": 9,
+          "recipe": {
+            "inputs": {
+              "grain": 2
+            },
+            "outputs": {
+              "flour": 1
+            },
+            "labor": 180
+          },
+          "storage": {
+            "grain": 180,
+            "flour": 120
+          },
+          "upgradeCost": {
+            "coins": 1100,
+            "planks": 70,
+            "cut_stone": 45,
+            "bread": 20
+          },
+          "upgradeSeconds": 14400
+        }
+      ],
+      "shortageSpeedPermille": 500
+    },
+    {
+      "id": "bakery",
+      "name": "Bakery",
+      "kind": "producer",
+      "era": 1,
+      "availableAtStart": false,
+      "baseMaxLevel": 2,
+      "cost": {
+        "coins": 220,
+        "planks": 14,
+        "cut_stone": 10
+      },
+      "buildSeconds": 540,
+      "levels": [
+        {
+          "level": 1,
+          "maxWorkers": 2,
+          "recipe": {
+            "inputs": {
+              "flour": 1
+            },
+            "outputs": {
+              "bread": 1
+            },
+            "labor": 120
+          },
+          "storage": {
+            "flour": 40,
+            "bread": 20
+          }
+        },
+        {
+          "level": 2,
+          "maxWorkers": 3,
+          "recipe": {
+            "inputs": {
+              "flour": 1
+            },
+            "outputs": {
+              "bread": 1
+            },
+            "labor": 120
+          },
+          "storage": {
+            "flour": 60,
+            "bread": 35
+          },
+          "upgradeCost": {
+            "coins": 180,
+            "planks": 14
+          },
+          "upgradeSeconds": 720
+        },
+        {
+          "level": 3,
+          "maxWorkers": 4,
+          "recipe": {
+            "inputs": {
+              "flour": 1
+            },
+            "outputs": {
+              "bread": 1
+            },
+            "labor": 120
+          },
+          "storage": {
+            "flour": 90,
+            "bread": 55
+          },
+          "upgradeCost": {
+            "coins": 340,
+            "planks": 24,
+            "cut_stone": 12
+          },
+          "upgradeSeconds": 2400
+        },
+        {
+          "level": 4,
+          "maxWorkers": 5,
+          "recipe": {
+            "inputs": {
+              "flour": 1
+            },
+            "outputs": {
+              "bread": 1
+            },
+            "labor": 120
+          },
+          "storage": {
+            "flour": 130,
+            "bread": 80
+          },
+          "upgradeCost": {
+            "coins": 620,
+            "planks": 45,
+            "cut_stone": 24,
+            "bread": 8
+          },
+          "upgradeSeconds": 6000
+        },
+        {
+          "level": 5,
+          "maxWorkers": 6,
+          "recipe": {
+            "inputs": {
+              "flour": 1
+            },
+            "outputs": {
+              "bread": 1
+            },
+            "labor": 120
+          },
+          "storage": {
+            "flour": 180,
+            "bread": 120
+          },
+          "upgradeCost": {
+            "coins": 1100,
+            "planks": 70,
+            "cut_stone": 45,
+            "bread": 20
+          },
+          "upgradeSeconds": 14400
+        }
+      ],
+      "shortageSpeedPermille": 500
+    },
+    {
+      "id": "trading_post",
+      "name": "Trading Post",
+      "kind": "producer",
+      "era": 1,
+      "availableAtStart": false,
+      "baseMaxLevel": 2,
+      "cost": {
+        "coins": 200
+      },
+      "buildSeconds": 180,
+      "levels": [
+        {
+          "level": 1,
+          "maxWorkers": 2,
+          "recipe": {
+            "inputs": {
+              "planks": 2
+            },
+            "outputs": {
+              "coins": 10
+            },
+            "labor": 120
+          },
+          "storage": {
+            "logs": 40,
+            "planks": 40,
+            "stone": 40,
+            "cut_stone": 40,
+            "grain": 40,
+            "flour": 40,
+            "bread": 40
+          }
+        },
+        {
+          "level": 2,
+          "maxWorkers": 3,
+          "recipe": {
+            "inputs": {
+              "planks": 2
+            },
+            "outputs": {
+              "coins": 10
+            },
+            "labor": 120
+          },
+          "storage": {
+            "logs": 60,
+            "planks": 60,
+            "stone": 60,
+            "cut_stone": 60,
+            "grain": 60,
+            "flour": 60,
+            "bread": 60
+          },
+          "upgradeCost": {
+            "coins": 180,
+            "planks": 14
+          },
+          "upgradeSeconds": 720
+        },
+        {
+          "level": 3,
+          "maxWorkers": 4,
+          "recipe": {
+            "inputs": {
+              "planks": 2
+            },
+            "outputs": {
+              "coins": 10
+            },
+            "labor": 120
+          },
+          "storage": {
+            "logs": 90,
+            "planks": 90,
+            "stone": 90,
+            "cut_stone": 90,
+            "grain": 90,
+            "flour": 90,
+            "bread": 90
+          },
+          "upgradeCost": {
+            "coins": 340,
+            "planks": 24,
+            "cut_stone": 12
+          },
+          "upgradeSeconds": 2400
+        },
+        {
+          "level": 4,
+          "maxWorkers": 5,
+          "recipe": {
+            "inputs": {
+              "planks": 2
+            },
+            "outputs": {
+              "coins": 10
+            },
+            "labor": 120
+          },
+          "storage": {
+            "logs": 130,
+            "planks": 130,
+            "stone": 130,
+            "cut_stone": 130,
+            "grain": 130,
+            "flour": 130,
+            "bread": 130
+          },
+          "upgradeCost": {
+            "coins": 620,
+            "planks": 45,
+            "cut_stone": 24,
+            "bread": 8
+          },
+          "upgradeSeconds": 6000
+        },
+        {
+          "level": 5,
+          "maxWorkers": 6,
+          "recipe": {
+            "inputs": {
+              "planks": 2
+            },
+            "outputs": {
+              "coins": 10
+            },
+            "labor": 120
+          },
+          "storage": {
+            "logs": 180,
+            "planks": 180,
+            "stone": 180,
+            "cut_stone": 180,
+            "grain": 180,
+            "flour": 180,
+            "bread": 180
+          },
+          "upgradeCost": {
+            "coins": 1100,
+            "planks": 70,
+            "cut_stone": 45,
+            "bread": 20
+          },
+          "upgradeSeconds": 14400
+        }
+      ],
+      "shortageSpeedPermille": 500
+    },
+    {
+      "id": "scriptorium",
+      "name": "Scriptorium",
+      "kind": "science",
+      "era": 1,
+      "availableAtStart": true,
+      "maxPerCity": 1,
+      "cost": {
+        "coins": 100
+      },
+      "buildSeconds": 90,
+      "levels": [
+        {
+          "level": 1,
+          "maxWorkers": 3
+        },
+        {
+          "level": 2,
+          "maxWorkers": 4,
+          "upgradeCost": {
+            "coins": 240,
+            "planks": 20
+          },
+          "upgradeSeconds": 1200
+        },
+        {
+          "level": 3,
+          "maxWorkers": 5,
+          "upgradeCost": {
+            "coins": 500,
+            "planks": 35,
+            "cut_stone": 20
+          },
+          "upgradeSeconds": 3600
+        },
+        {
+          "level": 4,
+          "maxWorkers": 6,
+          "upgradeCost": {
+            "coins": 900,
+            "planks": 60,
+            "cut_stone": 40,
+            "bread": 20
+          },
+          "upgradeSeconds": 9000
+        },
+        {
+          "level": 5,
+          "maxWorkers": 7,
+          "upgradeCost": {
+            "coins": 1600,
+            "planks": 90,
+            "cut_stone": 65,
+            "bread": 40
+          },
+          "upgradeSeconds": 21600
+        }
+      ],
+      "baseMaxLevel": 2,
+      "shortageSpeedPermille": 0
+    },
+    {
+      "id": "courier_station",
+      "name": "Courier Station",
+      "kind": "courierStation",
+      "era": 1,
+      "availableAtStart": true,
+      "baseMaxLevel": 2,
+      "cost": {
+        "coins": 120
+      },
+      "buildSeconds": 180,
+      "levels": [
+        {
+          "level": 1,
+          "maxWorkers": 2,
+          "carryLimit": 10,
+          "staminaSeconds": 14400
+        },
+        {
+          "level": 2,
+          "maxWorkers": 3,
+          "carryLimit": 15,
+          "staminaSeconds": 21600,
+          "upgradeCost": {
+            "coins": 180,
+            "planks": 14
+          },
+          "upgradeSeconds": 720
+        },
+        {
+          "level": 3,
+          "maxWorkers": 4,
+          "carryLimit": 20,
+          "staminaSeconds": 28800,
+          "upgradeCost": {
+            "coins": 340,
+            "planks": 24,
+            "cut_stone": 12
+          },
+          "upgradeSeconds": 2400
+        },
+        {
+          "level": 4,
+          "maxWorkers": 5,
+          "carryLimit": 25,
+          "staminaSeconds": 36000,
+          "upgradeCost": {
+            "coins": 620,
+            "planks": 45,
+            "cut_stone": 24,
+            "bread": 8
+          },
+          "upgradeSeconds": 6000
+        },
+        {
+          "level": 5,
+          "maxWorkers": 6,
+          "carryLimit": 30,
+          "staminaSeconds": 43200,
+          "upgradeCost": {
+            "coins": 1100,
+            "planks": 70,
+            "cut_stone": 45,
+            "bread": 20
+          },
+          "upgradeSeconds": 14400
+        }
+      ],
+      "shortageSpeedPermille": 500
+    },
+    {
+      "id": "survey_station",
+      "name": "Survey Office",
+      "kind": "surveyStation",
+      "era": 1,
+      "availableAtStart": false,
+      "maxPerCity": 1,
+      "baseMaxLevel": 2,
+      "cost": {
+        "coins": 240,
+        "planks": 15,
+        "stone": 10
+      },
+      "buildSeconds": 360,
+      "levels": [
+        {
+          "level": 1,
+          "maxWorkers": 4
+        },
+        {
+          "level": 2,
+          "maxWorkers": 5,
+          "upgradeCost": {
+            "coins": 180,
+            "planks": 14
+          },
+          "upgradeSeconds": 720
+        },
+        {
+          "level": 3,
+          "maxWorkers": 6,
+          "upgradeCost": {
+            "coins": 340,
+            "planks": 24,
+            "cut_stone": 12
+          },
+          "upgradeSeconds": 2400
+        },
+        {
+          "level": 4,
+          "maxWorkers": 7,
+          "upgradeCost": {
+            "coins": 620,
+            "planks": 45,
+            "cut_stone": 24,
+            "bread": 8
+          },
+          "upgradeSeconds": 6000
+        },
+        {
+          "level": 5,
+          "maxWorkers": 8,
+          "upgradeCost": {
+            "coins": 1100,
+            "planks": 70,
+            "cut_stone": 45,
+            "bread": 20
+          },
+          "upgradeSeconds": 14400
+        }
+      ],
+      "shortageSpeedPermille": 0
+    },
+    {
+      "id": "warehouse",
+      "name": "Warehouse",
+      "kind": "warehouse",
+      "era": 1,
+      "availableAtStart": true,
+      "baseMaxLevel": 2,
+      "cost": {
+        "coins": 100,
+        "logs": 12
+      },
+      "buildSeconds": 180,
+      "levels": [
+        {
+          "level": 1,
+          "storage": {
+            "logs": 100,
+            "planks": 100,
+            "stone": 100,
+            "cut_stone": 100,
+            "grain": 100,
+            "flour": 100,
+            "bread": 100
+          }
+        },
+        {
+          "level": 2,
+          "storage": {
+            "logs": 175,
+            "planks": 175,
+            "stone": 175,
+            "cut_stone": 175,
+            "grain": 175,
+            "flour": 175,
+            "bread": 175
+          },
+          "upgradeCost": {
+            "coins": 120,
+            "planks": 10
+          },
+          "upgradeSeconds": 480
+        },
+        {
+          "level": 3,
+          "storage": {
+            "logs": 275,
+            "planks": 275,
+            "stone": 275,
+            "cut_stone": 275,
+            "grain": 275,
+            "flour": 275,
+            "bread": 275
+          },
+          "upgradeCost": {
+            "coins": 260,
+            "planks": 20,
+            "cut_stone": 8
+          },
+          "upgradeSeconds": 1800
+        },
+        {
+          "level": 4,
+          "storage": {
+            "logs": 400,
+            "planks": 400,
+            "stone": 400,
+            "cut_stone": 400,
+            "grain": 400,
+            "flour": 400,
+            "bread": 400
+          },
+          "upgradeCost": {
+            "coins": 480,
+            "planks": 35,
+            "cut_stone": 20
+          },
+          "upgradeSeconds": 4500
+        },
+        {
+          "level": 5,
+          "storage": {
+            "logs": 560,
+            "planks": 560,
+            "stone": 560,
+            "cut_stone": 560,
+            "grain": 560,
+            "flour": 560,
+            "bread": 560
+          },
+          "upgradeCost": {
+            "coins": 900,
+            "planks": 60,
+            "cut_stone": 35,
+            "bread": 12
+          },
+          "upgradeSeconds": 10800
+        }
+      ]
+    },
+    {
+      "id": "town_hall",
+      "name": "Town Hall",
+      "kind": "warehouse",
+      "era": 1,
+      "availableAtStart": true,
+      "demolishable": false,
+      "maxPerCity": 1,
+      "cost": {},
+      "buildSeconds": 60,
+      "levels": [
+        {
+          "level": 1
+        },
+        {
+          "level": 2,
+          "upgradeCost": {
+            "coins": 240,
+            "planks": 20
+          },
+          "upgradeSeconds": 1200
+        },
+        {
+          "level": 3,
+          "upgradeCost": {
+            "coins": 500,
+            "planks": 35,
+            "cut_stone": 20
+          },
+          "upgradeSeconds": 3600
+        },
+        {
+          "level": 4,
+          "upgradeCost": {
+            "coins": 900,
+            "planks": 60,
+            "cut_stone": 40,
+            "bread": 20
+          },
+          "upgradeSeconds": 9000
+        },
+        {
+          "level": 5,
+          "upgradeCost": {
+            "coins": 1600,
+            "planks": 90,
+            "cut_stone": 65,
+            "bread": 40
+          },
+          "upgradeSeconds": 21600
+        }
+      ],
+      "baseMaxLevel": 2
+    }
+  ],
+  "research": [
+    {
+      "id": "trade_charter",
+      "name": "Trade Charter",
+      "era": 1,
+      "cost": {
+        "coins": 150
+      },
+      "durationSeconds": 180,
+      "effects": [
+        {
+          "type": "unlockBuilding",
+          "building": "trading_post"
+        }
+      ]
+    },
+    {
+      "id": "tally_sticks",
+      "name": "Tally Sticks",
+      "era": 1,
+      "cost": {
+        "coins": 75
+      },
+      "durationSeconds": 300,
+      "prerequisites": [
+        "trade_charter"
+      ],
+      "effects": [
+        {
+          "type": "unlockAmountMode",
+          "mode": "percent"
+        }
+      ]
+    },
+    {
+      "id": "sharp_axes",
+      "name": "Sharpened Axes",
+      "era": 1,
+      "cost": {
+        "coins": 100
+      },
+      "durationSeconds": 480,
+      "effects": [
+        {
+          "type": "laborReduction",
+          "building": "woodcutter",
+          "permille": 200
+        }
+      ]
+    },
+    {
+      "id": "stone_cutting",
+      "name": "Stone Cutting",
+      "era": 1,
+      "cost": {
+        "coins": 180,
+        "planks": 6
+      },
+      "durationSeconds": 1080,
+      "prerequisites": [
+        "trade_charter"
+      ],
+      "effects": [
+        {
+          "type": "unlockBuilding",
+          "building": "quarry"
+        },
+        {
+          "type": "unlockBuilding",
+          "building": "stonemason"
+        }
+      ]
+    },
+    {
+      "id": "sturdy_boots",
+      "name": "Sturdy Boots",
+      "era": 1,
+      "cost": {
+        "coins": 120,
+        "logs": 8
+      },
+      "durationSeconds": 1800,
+      "effects": [
+        {
+          "type": "walkSpeedBonus",
+          "permille": 200
+        }
+      ]
+    },
+    {
+      "id": "frame_saw",
+      "name": "Frame Saw",
+      "era": 1,
+      "cost": {
+        "coins": 280,
+        "planks": 16
+      },
+      "durationSeconds": 10800,
+      "prerequisites": [
+        "sharp_axes"
+      ],
+      "effects": [
+        {
+          "type": "laborReduction",
+          "building": "sawmill",
+          "permille": 200
+        }
+      ]
+    },
+    {
+      "id": "storehouses",
+      "name": "Storehouses",
+      "era": 1,
+      "cost": {
+        "coins": 300,
+        "logs": 25
+      },
+      "durationSeconds": 14400,
+      "prerequisites": [
+        "trade_charter"
+      ],
+      "effects": [
+        {
+          "type": "storageCapBonus",
+          "item": "logs",
+          "amount": 40
+        },
+        {
+          "type": "storageCapBonus",
+          "item": "planks",
+          "amount": 40
+        },
+        {
+          "type": "storageCapBonus",
+          "item": "stone",
+          "amount": 40
+        },
+        {
+          "type": "storageCapBonus",
+          "item": "cut_stone",
+          "amount": 40
+        },
+        {
+          "type": "storageCapBonus",
+          "item": "grain",
+          "amount": 40
+        },
+        {
+          "type": "storageCapBonus",
+          "item": "flour",
+          "amount": 40
+        },
+        {
+          "type": "storageCapBonus",
+          "item": "bread",
+          "amount": 40
+        }
+      ]
+    },
+    {
+      "id": "land_survey",
+      "name": "Land Survey",
+      "era": 1,
+      "cost": {
+        "coins": 400,
+        "planks": 16,
+        "stone": 12
+      },
+      "durationSeconds": 24000,
+      "prerequisites": [
+        "stone_cutting",
+        "sturdy_boots"
+      ],
+      "effects": [
+        {
+          "type": "unlockBuilding",
+          "building": "survey_station"
+        }
+      ]
+    },
+    {
+      "id": "bridge_building",
+      "name": "Bridge Building",
+      "era": 1,
+      "cost": {
+        "coins": 450,
+        "planks": 24,
+        "cut_stone": 15
+      },
+      "durationSeconds": 19200,
+      "prerequisites": [
+        "stone_cutting"
+      ],
+      "effects": [
+        {
+          "type": "unlockBridge"
+        }
+      ]
+    },
+    {
+      "id": "open_fields",
+      "name": "Open Fields",
+      "era": 1,
+      "cost": {
+        "coins": 500,
+        "planks": 26,
+        "cut_stone": 15
+      },
+      "durationSeconds": 24000,
+      "prerequisites": [
+        "land_survey",
+        "bridge_building"
+      ],
+      "effects": [
+        {
+          "type": "unlockBuilding",
+          "building": "farm"
+        }
+      ]
+    },
+    {
+      "id": "milling",
+      "name": "Milling",
+      "era": 1,
+      "cost": {
+        "coins": 700,
+        "planks": 30,
+        "cut_stone": 20,
+        "grain": 24
+      },
+      "durationSeconds": 24000,
+      "prerequisites": [
+        "open_fields"
+      ],
+      "effects": [
+        {
+          "type": "unlockBuilding",
+          "building": "windmill"
+        },
+        {
+          "type": "unlockBuilding",
+          "building": "bakery"
+        }
+      ]
+    },
+    {
+      "id": "timber_framing",
+      "name": "Timber Framing",
+      "era": 1,
+      "cost": {
+        "coins": 600,
+        "planks": 32,
+        "cut_stone": 15
+      },
+      "durationSeconds": 24000,
+      "prerequisites": [
+        "stone_cutting",
+        "frame_saw"
+      ],
+      "effects": [
+        {
+          "type": "maxLevelBonus",
+          "building": "house",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "woodcutter",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "sawmill",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "quarry",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "stonemason",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "farm",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "windmill",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "bakery",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "trading_post",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "scriptorium",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "courier_station",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "survey_station",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "warehouse",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "town_hall",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "honest_scales",
+      "name": "Honest Scales",
+      "era": 1,
+      "cost": {
+        "coins": 500,
+        "planks": 32
+      },
+      "durationSeconds": 24000,
+      "prerequisites": [
+        "trade_charter"
+      ],
+      "effects": [
+        {
+          "type": "laborReduction",
+          "building": "trading_post",
+          "permille": 200
+        }
+      ]
+    },
+    {
+      "id": "masonry",
+      "name": "Masonry",
+      "era": 1,
+      "cost": {
+        "coins": 950,
+        "planks": 46,
+        "cut_stone": 36,
+        "flour": 12
+      },
+      "durationSeconds": 42000,
+      "prerequisites": [
+        "milling",
+        "timber_framing"
+      ],
+      "effects": [
+        {
+          "type": "maxLevelBonus",
+          "building": "house",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "woodcutter",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "sawmill",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "quarry",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "stonemason",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "farm",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "windmill",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "bakery",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "trading_post",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "scriptorium",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "courier_station",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "survey_station",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "warehouse",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "town_hall",
+          "amount": 1
+        },
+        {
+          "type": "constructionCrewLimitBonus",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "guild_of_masons",
+      "name": "Guild of Masons",
+      "era": 1,
+      "cost": {
+        "coins": 1200,
+        "cut_stone": 50,
+        "bread": 30
+      },
+      "durationSeconds": 48000,
+      "prerequisites": [
+        "masonry"
+      ],
+      "effects": [
+        {
+          "type": "maxLevelBonus",
+          "building": "house",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "woodcutter",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "sawmill",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "quarry",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "stonemason",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "farm",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "windmill",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "bakery",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "trading_post",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "scriptorium",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "courier_station",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "survey_station",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "warehouse",
+          "amount": 1
+        },
+        {
+          "type": "maxLevelBonus",
+          "building": "town_hall",
+          "amount": 1
+        },
+        {
+          "type": "constructionCrewLimitBonus",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "town_charter",
+      "name": "Town Charter",
+      "era": 1,
+      "cost": {
+        "coins": 4500,
+        "planks": 80,
+        "cut_stone": 70,
+        "bread": 80
+      },
+      "durationSeconds": 48000,
+      "prerequisites": [
+        "trade_charter",
+        "tally_sticks",
+        "sharp_axes",
+        "stone_cutting",
+        "sturdy_boots",
+        "frame_saw",
+        "storehouses",
+        "land_survey",
+        "bridge_building",
+        "open_fields",
+        "milling",
+        "timber_framing",
+        "honest_scales",
+        "masonry",
+        "guild_of_masons"
+      ],
+      "effects": [
+        {
+          "type": "grantCharter"
+        }
+      ]
+    }
+  ],
+  "decorations": [
+    {
+      "id": "well",
+      "name": "Well"
+    },
+    {
+      "id": "signpost",
+      "name": "Signpost"
+    },
+    {
+      "id": "banner",
+      "name": "Banner"
+    },
+    {
+      "id": "market_cross",
+      "name": "Market Cross"
+    },
+    {
+      "id": "flower_bed",
+      "name": "Flower Bed"
+    },
+    {
+      "id": "bench",
+      "name": "Bench"
+    },
+    {
+      "id": "hay_cart",
+      "name": "Hay Cart"
+    },
+    {
+      "id": "fountain",
+      "name": "Fountain"
+    },
+    {
+      "id": "duke_statue",
+      "name": "Duke's Statue"
+    },
+    {
+      "id": "commons_table",
+      "name": "Common Table"
+    },
+    {
+      "id": "merchant_pennant",
+      "name": "Merchant's Pennant"
+    },
+    {
+      "id": "boundary_marker",
+      "name": "Boundary Marker"
+    }
+  ],
+  "orders": {
+    "building": "trading_post",
+    "slots": 3,
+    "daySeconds": 86400,
+    "dayStartSecond": 18000,
+    "shapeBudget": 600,
+    "smallOrderSharePermille": 700,
+    "storageReserve": 10,
+    "prices": {
+      "logs": 2,
+      "planks": 5,
+      "stone": 3,
+      "cut_stone": 9,
+      "grain": 2,
+      "flour": 5,
+      "bread": 8
+    },
+    "merchants": [
+      {
+        "id": "woodmonger",
+        "name": "Hob the Woodmonger",
+        "items": [
+          "logs",
+          "planks"
+        ]
+      },
+      {
+        "id": "stone_dealer",
+        "name": "Granby the Stone Dealer",
+        "items": [
+          "stone",
+          "cut_stone"
+        ]
+      },
+      {
+        "id": "miller_buyer",
+        "name": "Maud the Miller",
+        "items": [
+          "grain",
+          "flour"
+        ]
+      },
+      {
+        "id": "baker_buyer",
+        "name": "Bess of the Inn",
+        "items": [
+          "bread"
+        ]
+      },
+      {
+        "id": "quartermaster",
+        "name": "Hale, the Duke's Quartermaster"
+      },
+      {
+        "id": "river_trader",
+        "name": "Sadko the River Trader"
+      }
+    ],
+    "mixer": "quartermaster",
+    "tiers": [
+      {
+        "fromChapter": 1,
+        "merchants": [
+          "woodmonger"
+        ],
+        "kinds": {
+          "min": 1,
+          "max": 1
+        },
+        "amounts": {
+          "logs": {
+            "min": 10,
+            "max": 30
+          },
+          "planks": {
+            "min": 10,
+            "max": 30
+          }
+        },
+        "markupPermille": {
+          "min": 1300,
+          "max": 1500
+        },
+        "refillSeconds": 1200
+      },
+      {
+        "fromChapter": 3,
+        "merchants": [
+          "woodmonger",
+          "stone_dealer"
+        ],
+        "kinds": {
+          "min": 1,
+          "max": 2
+        },
+        "amounts": {
+          "logs": {
+            "min": 10,
+            "max": 30
+          },
+          "planks": {
+            "min": 10,
+            "max": 30
+          },
+          "stone": {
+            "min": 10,
+            "max": 30
+          },
+          "cut_stone": {
+            "min": 5,
+            "max": 15
+          }
+        },
+        "markupPermille": {
+          "min": 1300,
+          "max": 1500
+        },
+        "refillSeconds": 1200
+      },
+      {
+        "fromChapter": 4,
+        "merchants": [
+          "woodmonger",
+          "stone_dealer",
+          "miller_buyer"
+        ],
+        "kinds": {
+          "min": 1,
+          "max": 3
+        },
+        "amounts": {
+          "logs": {
+            "min": 15,
+            "max": 30
+          },
+          "planks": {
+            "min": 15,
+            "max": 40
+          },
+          "stone": {
+            "min": 15,
+            "max": 40
+          },
+          "cut_stone": {
+            "min": 5,
+            "max": 15
+          },
+          "grain": {
+            "min": 15,
+            "max": 40
+          },
+          "flour": {
+            "min": 10,
+            "max": 20
+          }
+        },
+        "markupPermille": {
+          "min": 1400,
+          "max": 1600
+        },
+        "refillSeconds": 1200
+      },
+      {
+        "fromChapter": 5,
+        "merchants": [
+          "woodmonger",
+          "stone_dealer",
+          "miller_buyer",
+          "baker_buyer"
+        ],
+        "kinds": {
+          "min": 1,
+          "max": 3
+        },
+        "amounts": {
+          "logs": {
+            "min": 20,
+            "max": 30
+          },
+          "planks": {
+            "min": 20,
+            "max": 40
+          },
+          "stone": {
+            "min": 20,
+            "max": 40
+          },
+          "cut_stone": {
+            "min": 5,
+            "max": 15
+          },
+          "grain": {
+            "min": 20,
+            "max": 40
+          },
+          "flour": {
+            "min": 10,
+            "max": 20
+          },
+          "bread": {
+            "min": 10,
+            "max": 30
+          }
+        },
+        "markupPermille": {
+          "min": 1400,
+          "max": 1600
+        },
+        "refillSeconds": 1200
+      }
+    ],
+    "caravan": {
+      "merchant": "river_trader",
+      "kinds": {
+        "min": 2,
+        "max": 3
+      },
+      "amountFactor": 3,
+      "markupPermille": 2000,
+      "decorationEvery": 3,
+      "decorations": [
+        "bench",
+        "flower_bed",
+        "hay_cart"
+      ]
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "name": "The Crossing",
+      "goals": [
+        {
+          "id": "c1_found_camp",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "town_hall",
+            "count": 1
+          },
+          "coins": 50
+        },
+        {
+          "id": "c1_name_town",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "townNamed"
+          },
+          "coins": 50
+        },
+        {
+          "id": "c1_cottage",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "house",
+            "count": 1
+          },
+          "coins": 50
+        },
+        {
+          "id": "c1_woodcutter",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "woodcutter",
+            "count": 1
+          },
+          "coins": 50
+        },
+        {
+          "id": "c1_scriptorium",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "scriptorium",
+            "count": 1
+          },
+          "coins": 50
+        },
+        {
+          "id": "c1_trade_charter",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "researchDone",
+            "research": "trade_charter"
+          },
+          "coins": 100
+        },
+        {
+          "id": "c1_planks",
+          "advisor": "builder",
+          "condition": {
+            "kind": "produced",
+            "item": "planks",
+            "count": 2
+          },
+          "coins": 100
+        },
+        {
+          "id": "c1_first_coins",
+          "advisor": "merchant",
+          "condition": {
+            "kind": "produced",
+            "item": "coins",
+            "count": 10
+          },
+          "decoration": "well"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "name": "Roads and Carriers",
+      "goals": [
+        {
+          "id": "c2_courier_station",
+          "advisor": "courier_master",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "courier_station",
+            "count": 1
+          },
+          "coins": 75
+        },
+        {
+          "id": "c2_route",
+          "advisor": "courier_master",
+          "condition": {
+            "kind": "routesSet",
+            "count": 1
+          },
+          "coins": 75
+        },
+        {
+          "id": "c2_roads",
+          "advisor": "courier_master",
+          "condition": {
+            "kind": "roadTiles",
+            "road": "road",
+            "count": 8
+          },
+          "coins": 75
+        },
+        {
+          "id": "c2_woodcutter_l2",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "woodcutter",
+            "minLevel": 2,
+            "count": 1
+          },
+          "coins": 75
+        },
+        {
+          "id": "c2_warehouse",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "warehouse",
+            "count": 1
+          },
+          "coins": 75
+        },
+        {
+          "id": "c2_orders",
+          "advisor": "merchant",
+          "condition": {
+            "kind": "ordersFulfilled",
+            "count": 2
+          },
+          "decoration": "signpost"
+        },
+        {
+          "id": "c2_stone_cutting",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "researchDone",
+            "research": "stone_cutting"
+          },
+          "coins": 75
+        },
+        {
+          "id": "c2_pantry_logs",
+          "advisor": "builder",
+          "condition": {
+            "kind": "suppliesDelivered",
+            "item": "logs",
+            "count": 1
+          },
+          "coins": 150,
+          "decoration": "banner"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "name": "Stone and the River",
+      "goals": [
+        {
+          "id": "c3_quarry",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "quarry",
+            "count": 1
+          },
+          "coins": 80
+        },
+        {
+          "id": "c3_stonemason",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "stonemason",
+            "count": 1
+          },
+          "coins": 80
+        },
+        {
+          "id": "c3_cut_stone_city",
+          "advisor": "builder",
+          "condition": {
+            "kind": "produced",
+            "item": "cut_stone",
+            "count": 50,
+            "scope": "city"
+          },
+          "coins": 100
+        },
+        {
+          "id": "c3_sawmill_l2",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "sawmill",
+            "count": 1,
+            "minLevel": 2
+          },
+          "coins": 80
+        },
+        {
+          "id": "c3_land_survey",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "researchDone",
+            "research": "land_survey"
+          },
+          "coins": 80
+        },
+        {
+          "id": "c3_survey_station",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "survey_station",
+            "count": 1
+          },
+          "coins": 80
+        },
+        {
+          "id": "c3_bridge_building",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "researchDone",
+            "research": "bridge_building"
+          },
+          "coins": 80
+        },
+        {
+          "id": "c3_bridge",
+          "advisor": "builder",
+          "condition": {
+            "kind": "roadTiles",
+            "road": "bridge",
+            "count": 1
+          },
+          "coins": 150,
+          "decoration": "market_cross"
+        },
+        {
+          "id": "c3_east_bank",
+          "advisor": "courier_master",
+          "condition": {
+            "kind": "tilesDiscovered",
+            "area": "C",
+            "count": 1,
+            "scope": "city"
+          },
+          "coins": 70
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "name": "Bread for the Town",
+      "goals": [
+        {
+          "id": "c4_open_fields",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "researchDone",
+            "research": "open_fields"
+          },
+          "coins": 100
+        },
+        {
+          "id": "c4_first_farm",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "farm",
+            "count": 1
+          },
+          "coins": 100
+        },
+        {
+          "id": "c4_milling",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "researchDone",
+            "research": "milling"
+          },
+          "coins": 100
+        },
+        {
+          "id": "c4_windmill",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "windmill",
+            "count": 1
+          },
+          "coins": 100
+        },
+        {
+          "id": "c4_bakery",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "bakery",
+            "count": 1
+          },
+          "coins": 100
+        },
+        {
+          "id": "c4_first_bread",
+          "advisor": "builder",
+          "condition": {
+            "kind": "produced",
+            "item": "bread",
+            "count": 1,
+            "scope": "city"
+          },
+          "coins": 200
+        },
+        {
+          "id": "c4_timber_framing",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "researchDone",
+            "research": "timber_framing"
+          },
+          "coins": 200
+        },
+        {
+          "id": "c4_three_orders",
+          "advisor": "merchant",
+          "condition": {
+            "kind": "ordersFulfilled",
+            "count": 3
+          },
+          "coins": 100,
+          "decoration": "flower_bed"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "name": "The Charter",
+      "goals": [
+        {
+          "id": "c5_town_hall_l3",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "town_hall",
+            "count": 1,
+            "minLevel": 3
+          },
+          "coins": 250
+        },
+        {
+          "id": "c5_cottage_l3",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "house",
+            "count": 1,
+            "minLevel": 3
+          },
+          "coins": 250
+        },
+        {
+          "id": "c5_bread_upkeep",
+          "advisor": "builder",
+          "condition": {
+            "kind": "upkeepConsumed",
+            "item": "bread",
+            "count": 1,
+            "scope": "city"
+          },
+          "coins": 200,
+          "decoration": "fountain"
+        },
+        {
+          "id": "c5_masonry",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "researchDone",
+            "research": "masonry"
+          },
+          "coins": 250
+        },
+        {
+          "id": "c5_guild_of_masons",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "researchDone",
+            "research": "guild_of_masons"
+          },
+          "coins": 250
+        },
+        {
+          "id": "c5_town_charter",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "researchDone",
+            "research": "town_charter"
+          },
+          "decoration": "duke_statue"
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "name": "A Free Town",
+      "opensWithCharter": true,
+      "goals": [
+        {
+          "id": "c6_bread_convoy_start",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "bakery",
+            "count": 1,
+            "minLevel": 4
+          },
+          "additionalConditions": [
+            {
+              "kind": "upkeepConsumed",
+              "item": "bread",
+              "count": 60,
+              "scope": "charter"
+            }
+          ]
+        },
+        {
+          "id": "c6_bread_convoy_finish",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "warehouse",
+            "count": 1,
+            "minLevel": 4
+          },
+          "additionalConditions": [
+            {
+              "kind": "upkeepConsumed",
+              "item": "bread",
+              "count": 120,
+              "scope": "charter"
+            }
+          ],
+          "decoration": "commons_table"
+        },
+        {
+          "id": "c6_free_trade_start",
+          "advisor": "merchant",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "trading_post",
+            "count": 1,
+            "minLevel": 4
+          },
+          "additionalConditions": [
+            {
+              "kind": "ordersFulfilled",
+              "count": 8,
+              "scope": "charter"
+            }
+          ]
+        },
+        {
+          "id": "c6_free_trade_finish",
+          "advisor": "merchant",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "courier_station",
+            "count": 1,
+            "minLevel": 5
+          },
+          "additionalConditions": [
+            {
+              "kind": "ordersFulfilled",
+              "count": 15,
+              "scope": "charter"
+            }
+          ],
+          "decoration": "merchant_pennant"
+        },
+        {
+          "id": "c6_across_the_river_start",
+          "advisor": "courier_master",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "farm",
+            "count": 1
+          },
+          "additionalConditions": [
+            {
+              "kind": "tilesDiscovered",
+              "area": "C",
+              "count": 6,
+              "scope": "charter"
+            }
+          ]
+        },
+        {
+          "id": "c6_across_the_river_finish",
+          "advisor": "courier_master",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "survey_station",
+            "count": 1,
+            "minLevel": 4
+          },
+          "additionalConditions": [
+            {
+              "kind": "tilesDiscovered",
+              "area": "C",
+              "count": 16,
+              "scope": "charter"
+            },
+            {
+              "kind": "buildingCount",
+              "building": "farm",
+              "count": 1,
+              "minLevel": 5
+            }
+          ],
+          "decoration": "boundary_marker"
+        }
+      ]
+    }
+  ]
+}

@@ -46,7 +46,7 @@ namespace CityBuilder.Simulation.Content
 
             ValueRules.Check(draft, errors);
             WalkRules.Check(draft, errors);
-            BuildingRules.Check(draft, errors);
+            BuildingRules.Check(draft, data.Upkeep is not null, errors);
             FoundingRules.Check(draft, errors);
             ConstructionCrewDefinition? constructionCrews = ConstructionCrewRules.Check(data.ConstructionCrews, draft.Research, errors);
             UpkeepDefinition? upkeep = UpkeepRules.Check(data.Upkeep, draft, errors);

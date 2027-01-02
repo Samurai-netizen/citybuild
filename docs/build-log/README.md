@@ -11,6 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
+- [BL-20270102-04 · CR-0042-T12 · Separate Era I catalog and level V progression](2027/2027-01-02-04-CR-0042-T12.md) — Partial
 - [BL-20270102-03 · CR-0042-T11 · Chronicle and Town Hall transformation](2027/2027-01-02-03-CR-0042-T11.md) — Done
 - [BL-20270102-02 · repo-handbook-deps · Refresh handbook dependencies](2027/2027-01-02-02-repo-handbook-deps.md) — Done
 - [BL-20270102-01 · CR-0042-T10 · Preparing the next research project](2027/2027-01-02-01-CR-0042-T10.md) — Done

@@ -6,6 +6,7 @@
 
 ## Resume point
 - **State:** IDLE
+- **CR-0042-T12 partial:** The opt-in founding catalog, Chronicle and reference are in draft PR #186 on `task/CR-0042-T12-era1-catalog` · `docs/build-log/2027/2027-01-02-04-CR-0042-T12.md`. The parent includes the error-mapping fix. Confirm it in CI. Next in the plan: T13, the founding BalanceSim scenario and economy.
 - **CR-0042-T11 in review:** Charter, Hall form and Chronicle epilogue (PR #185) · `docs/build-log/2027/2027-01-02-03-CR-0042-T11.md` · based on merged PR #184. Next in this plan: CR-0042-T12, the new Era I catalog and the path to level V.
 - **CR-0042-T9 in review:** Shortage pauses and slowdown (PR #183) · `docs/build-log/2027/2027-01-01-11-CR-0042-T9.md` · stacked on #182.
 - **CR-0042-T8 in review:** Delivered city supplies and consumption (PR #182) · `task/CR-0042-T8-city-supplies`, stacked on #180 · `docs/build-log/2027/2027-01-01-10-CR-0042-T8.md`. T7 (PR #180) is stacked on #177 · `docs/build-log/2027/2027-01-01-09-CR-0042-T7.md`.
