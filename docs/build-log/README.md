@@ -11,7 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
-- [BL-20270101-07 · CR-0043-T1 · Redesign the town UI](2027/2027-01-01-07-CR-0043-T1.md) — Done
+- [BL-20270101-12 · CR-0043-T1 · Redesign the town UI](2027/2027-01-01-12-CR-0043-T1.md) — Done
 - [BL-20270101-06 · CR-0042-T4 · Validated Era I rule definitions](2027/2027-01-01-06-CR-0042-T4.md) — Done
 - [BL-20270101-05 · CR-0042-T3 · BalanceSim Era I control runs](2027/2027-01-01-05-CR-0042-T3.md) — Done
 - [BL-20270101-04 · CR-0042-T2 · BalanceSim Charter wait times](2027/2027-01-01-04-CR-0042-T2.md) — Done

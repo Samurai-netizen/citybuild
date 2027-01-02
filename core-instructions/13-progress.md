@@ -6,7 +6,7 @@
 
 ## Resume point
 - **State:** IDLE
-- **CR-0043-T1 in review:** shared town UI · docs/build-log/2027/2027-01-01-07-CR-0043-T1.md · phone smoke pending. CR-0042-T4 merged in #175. Next in that plan is T5.
+- **CR-0042-T4 in review:** Era I rule definitions, stacked on #173 · `docs/build-log/2027/2027-01-01-06-CR-0042-T4.md`. Next after merge: CR-0042-T5, founding camp and cottage limits.
 - **Review pending:** CR-0038-T1 Scriptorium staffing · `docs/build-log/2026/2026-12-29-08-CR-0038-T1.md`. Handset smoke pending.
 - **Handset smoke pending:** CR-0039-T1 (PR #165), local stock for waiting upgrades · `docs/build-log/2026/2026-12-29-09-CR-0039-T1.md`.
 - **Live Telegram smoke pending:** CR-0036-T1 (PR #159), offline time skip · `docs/build-log/2026/2026-12-29-07-CR-0036-T1.md`.
@@ -16,7 +16,7 @@
 - **Last completed:** CR-0034-T1 — second Android smoke fixes (PR #156), including roads on fertile soil · `docs/build-log/2026/2026-12-28-01-CR-0034-T1.md`. Review and handset checks pending.
 - **Review pending:** CR-0033-T1 (PR #155). Full-town visual and Pixel 5 frame-time checks pending.
 - **Handset smoke pending:** CR-0031-T1 (merged in PR #153).
-- **Other review pending:** CR-0030-T1 steady reconnect panel (PR pending), plus handset cutout and reconnect checks from PR #151. CR-0029-T1 HUD phone layout (PR #148) and Pixel 5 checks for PR #142 and PR #146 remain pending.
+- **UI review pending:** CR-0043-T1 (PR #181), handset smoke · `docs/build-log/2027/2027-01-01-12-CR-0043-T1.md`. Also pending are CR-0030-T1 steady reconnect panel (PR pending), plus handset cutout and reconnect checks from PR #151. CR-0029-T1 HUD phone layout (PR #148) and Pixel 5 checks for PR #142 and PR #146 remain pending.
 - **Previous task:** CR-0033-T1 — building shadow clarity · `docs/build-log/2026/2026-12-27-03-CR-0033-T1.md`.
 - **Previous reconnect task:** CR-0030-T1 — steady reconnect panel · `docs/build-log/2026/2026-12-23-09-CR-0030-T1-stable-reconnect.md`.
 - **Previous task:** CR-0029-T1 — HUD and Chronicle layout (PR #148).
