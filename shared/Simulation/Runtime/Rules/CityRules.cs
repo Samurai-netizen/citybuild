@@ -521,7 +521,8 @@ namespace CityBuilder.Simulation.Rules
         /// <param name="researchId">The research the player means to cancel.</param>
         /// <returns>Ok, or <see cref="MutationErrorCode.ResearchNotRunning"/> (the slot is empty or holds another research).</returns>
         /// <exception cref="ArgumentNullException"><paramref name="city"/> or <paramref name="content"/> is null.</exception>
-        public static MutationResult CancelResearch(CityState city, GameContent content, ResearchId researchId)
+        /// <param name="alsoCancelPrepared">The dependent prepared node to cancel along with the active one, when confirmed.</param>
+        public static MutationResult CancelResearch(CityState city, GameContent content, ResearchId researchId, ResearchId? alsoCancelPrepared = null)
         {
             RequireArguments(city, content);
             if (city.ActiveResearch is null || city.ActiveResearch.Id != researchId || !content.TryGetResearch(researchId, out ResearchDefinition? node))

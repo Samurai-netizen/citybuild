@@ -52,6 +52,11 @@ internal static class CityDump
         text.Append(active is null
             ? "active: none"
             : string.Create(CultureInfo.InvariantCulture, $"active: {active.Id} {Time(active.StartedAt)}..{Time(active.EndsAt)} needs:{Amounts(active.Needs)}"));
+        if (city.PreparedResearch is { } prepared)
+        {
+            text.Append(CultureInfo.InvariantCulture, $"\nprepared: {prepared.Id} needs:{Amounts(prepared.Needs)}");
+        }
+
         foreach (RoadTile road in city.Roads)
         {
             text.Append(CultureInfo.InvariantCulture, $"\nroad ({road.X},{road.Y}) L{road.Level}");
