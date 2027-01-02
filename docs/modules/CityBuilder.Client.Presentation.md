@@ -257,7 +257,9 @@ The Trading Post inspector switches between immediate sales and stockpiling besi
 
 Android smoke fixes use the packaged city material for birds and river glints and draw placement corners and crosses above the terrain. The town dialogs use the shared fixed card height and scroll content. The receiver’s inspector lists outstanding incoming quantities.
 
-Last updated: CR-0041-T1
+Town controls reverse their highlights on press. BookSurface binds timber headers and paper insets. StatusArt carries the same palette to the map.
+
+Last updated: CR-0043-T1
 
 ## Tile discovery (CR-0035)
 
