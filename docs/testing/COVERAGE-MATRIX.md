@@ -23,7 +23,7 @@ The focused tests below also cover rules that apply only to particular content.
 | 6 | Stores within their limit | `Observe_EveryStep_ProductionKeepsStockPlusReservedWithinTheCap` | `EngineRules/StoreLimitRuleTests` (M0-C-3) |
 | 7 | Clock never decreases | `Observe_EveryStep_MovesTheClockByTheRequestedTimeOnly` | `Settlement/*` |
 | 8 | No production while building | `Observe_EveryStep_ProducesNothingBeforeConstructionOrDuringAnUpgrade` | `Rules/UpgradeBuildingTests` |
-| 9 | Worker limits, one courier per worker | `Observe_EveryStep_AssignsNoMoreWorkersThanProvidedOrAllowed` | `Rules/AssignWorkersTests`, `Rules/FoundingCampTests`, `EngineRules/WorkerRuleTests`; HTTP `Security/WorkerLaborDatabaseTests` |
+| 9 | Worker limits, one courier per worker | `Observe_EveryStep_AssignsNoMoreWorkersThanProvidedOrAllowed` | `Rules/AssignWorkersTests`, `Rules/WorkforceTransferTests`, `Rules/FoundingCampTests`, `EngineRules/WorkerRuleTests`; HTTP `Security/WorkerLaborDatabaseTests` |
 | 10 | Builder slots, one research | `Observe_EveryStep_KeepsBuildersWithinTheSlotsAndOneResearch` | `Rules/StartResearchTests`, `EngineRules/LevelCapAndBuilderSlotRuleTests` (the slots of `builderSlotBonus`, M1-02); HTTP race `Security_TwoStartsAtOnce_StartExactlyOneResearch` |
 | 11 | Labor accounting | `Observe_EveryStep_CompletesEachCycleWhenItsWorkerSecondsReachItsLabor` | `ApplyPermilleReductionTests`; HTTP `Security_MovingWorkersBetweenBuildings_NeverMakesMoreThanTheLaborAllows` |
 | 12 | Walks cross buildings only when they must | none (a map property, not a city step) | `Map/PathFinderTests` (never crosses with a way around, crosses once when walled in), `Map/PathFinderBruteForceTests` (random maps against brute force) |
@@ -39,6 +39,7 @@ The focused tests below also cover rules that apply only to particular content.
 | 22 | Orders inside the content: unlocked goods, tier ranges, store cap, band; no repeated card within the space (M1-05) | none (focused) | `Rules/OrderGeneratorTests`, `Content/Era1OrdersTests` (a day at the fastest pace per tier), `Content/ContentOrderTests` (rule 18) |
 | 23 | No orphaned references or decoration overlap | `Observe_EveryStep_OrphansNothing`, `TownManagementPropertyTests` | `MoveBuildingTests`, `DemolishBuildingTests`, `DecorationTests`, `EraOneRaceTests` |
 | 24 | Founding hall first and unique, cottage sites within the hall limit | Focused tests across all five hall levels | `Rules/FoundingCampTests` |
+| 25 | Atomic workforce transfers | Covered by focused rules | `Rules/WorkforceTransferTests` (rollback, full employment, trips, shared courier return room and retained labor) |
 
 ## Error codes (`05` → Errors)
 Every code is held to the table and its shape by `Contracts/ErrorCatalogueTests`, every engine code to its API code and status by

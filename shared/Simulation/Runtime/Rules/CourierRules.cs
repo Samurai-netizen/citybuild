@@ -109,13 +109,20 @@ namespace CityBuilder.Simulation.Rules
             return MutationResult.Ok;
         }
 
-        /// <summary>
-        /// Whether the loads of the couriers that staffing <paramref name="station"/> with <paramref name="workers"/> removes (the slots above
-        /// it) all fit back into the stores they came from (<c>04</c> section 8, AssignWorkers; M0-C-3). Changes nothing.
-        /// </summary>
+        /// <summary>Checks load returns for a single station, such as when it is demolished.</summary>
         internal static bool RemovedLoadsFitBack(CityState city, GameContent content, Building station, int workers)
         {
             Dictionary<(int FromId, ItemId Item), long>? roomLeft = null;
+            return RemovedLoadsFitBack(city, content, station, workers, ref roomLeft);
+        }
+
+        /// <summary>
+        /// Whether the loads of the couriers that staffing <paramref name="station"/> with <paramref name="workers"/> removes (the slots above
+        /// it) all fit back into their origin stores (<c>04</c> section 8, M0-C-3). Updates only the dry-run room shared across stations.
+        /// </summary>
+        internal static bool RemovedLoadsFitBack(CityState city, GameContent content, Building station, int workers,
+            ref Dictionary<(int FromId, ItemId Item), long>? roomLeft)
+        {
             for (int slot = station.AssignedWorkers; slot > workers; slot--)
             {
                 int index = city.FindCourier(station.Id, slot);
