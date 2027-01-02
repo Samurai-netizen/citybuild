@@ -74,6 +74,7 @@ namespace CityBuilder.Simulation.State
         /// <param name="supplies">The hall pantry stock and coverage, or null for a new pantry.</param>
         /// <param name="charteredAt">The Charter completion second for a founding city, at or before the clock, or null until earned.</param>
         /// <param name="townHallTransformed">Whether the chartered city chose its permanent Town Hall form.</param>
+        /// <param name="preparedResearch">The paid project waiting for the active research slot, if any.</param>
         /// <exception cref="ArgumentNullException">A list or a building is null.</exception>
         /// <exception cref="ArgumentException">The values don't form a valid city; the message says which rule they break.</exception>
         public CityState(
@@ -100,7 +101,8 @@ namespace CityBuilder.Simulation.State
             SurveyState? survey = null,
             SupplyState? supplies = null,
             long? charteredAt = null,
-            bool townHallTransformed = false)
+            bool townHallTransformed = false,
+            PreparedResearch? preparedResearch = null)
         {
             TownName = townName;
             Survey = survey ?? new SurveyState();
@@ -132,6 +134,13 @@ namespace CityBuilder.Simulation.State
             NextQueuedOrder = nextQueuedOrder;
             RequireQueuedOrders(_buildings, nextQueuedOrder);
             _completedResearch = SortedResearch(completedResearch, activeResearch);
+            if (preparedResearch is not null && (activeResearch is null || activeResearch.Id == preparedResearch.Id
+                || HasCompletedResearch(preparedResearch.Id)))
+            {
+                throw new ArgumentException("Prepared research must wait behind a different active node and must not be completed.", nameof(preparedResearch));
+            }
+
+            PreparedResearch = preparedResearch;
             _roads = SortedRoads(roads ?? Array.Empty<RoadTile>(), _buildings);
             _placed = SortedPlaced(placedDecorations ?? Array.Empty<PlacedDecoration>(), _buildings, _roads);
             NextTripId = nextTripId;

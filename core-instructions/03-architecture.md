@@ -22,7 +22,7 @@ and every 2 minutes in the foreground. Every command response carries the full a
 4. Commands only: look up `(PlayerId, requestId)`. If found with the same payload hash, return the stored
    response and roll back. If found with a different hash → `IDEMPOTENCY_CONFLICT`. Steps 2 and 4 to 8 of a command are
    `CommandPipeline` (M0-26), the only thing that runs a command.
-5. **Settle:** `Simulator.Advance(city, nowSec − LastSettledUnixSec)` → settlement report.
+5. **Settle:** Select the catalog for the locked city's stored version. Advance the city to the current server second with that catalog.
    (Later: mailbox deliveries are passed in as timed events, see `04` §13.) Since CR-0008 the advance also gets the absence start the
    server derives from the city's last-seen second (`PresencePolicy`), and the request's own second becomes the new last-seen one (`04` §2).
 6. Commands only: apply the mutation via engine rules. On a rule failure, return the error code;

@@ -34,7 +34,7 @@ namespace CityBuilder.Simulation.Settlement
             if (research.EndsAt == time)
             {
                 ResearchId completed = city.CompleteResearch();
-                report.AddCompletedResearch(completed);
+                report.AddCompletedResearch(completed, time);
                 if (content.Founding is not null && !city.CharteredAt.HasValue && CityQueries.GrantsCharter(content, completed))
                 {
                     city.RecordCharter(time);

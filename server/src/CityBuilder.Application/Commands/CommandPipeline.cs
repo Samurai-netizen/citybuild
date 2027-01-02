@@ -12,7 +12,7 @@ namespace CityBuilder.Application.Commands;
 
 /// <summary>
 /// The one way a command changes a city (<c>core-instructions/03-architecture.md</c>, request lifecycle; <c>05</c>, idempotency rules;
-/// <c>06</c>, write transaction pattern; ADR-0004). In order: the shape check and the check against the content (both before the database, OD-13); the city's transaction with its row
+/// <c>06</c>, write transaction pattern; ADR-0004). In order: the shape check and the check against the configured catalogs (both before the database, OD-13); the city's transaction with its row
 /// lock (<see cref="ICityTransactionRunner"/>); the receipt of <c>(playerId, requestId)</c>: the same payload hash returns the stored response
 /// and another hash <c>IDEMPOTENCY_CONFLICT</c>, both before the settle and writing nothing; the settle; the mutation (<see cref="ICityCommand.Apply"/>);
 /// <c>session.start</c> when the command starts a session, the settlement's completions and then the command's player event (CR-0009), on a rule error and on success, in the same transaction; on a rule error the closing advance and
@@ -35,7 +35,7 @@ public sealed class CommandPipeline(
     private readonly ICityTransactionRunner _transactions = transactions ?? throw new ArgumentNullException(nameof(transactions));
     /// <summary>Finds the receipt of a retried command.</summary>
     private readonly ICommandReceiptRepository _receipts = receipts ?? throw new ArgumentNullException(nameof(receipts));
-    /// <summary>The game content every command runs the engine with.</summary>
+    /// <summary>The catalogs used to validate commands and settle saved cities.</summary>
     private readonly IContentProvider _content = content ?? throw new ArgumentNullException(nameof(content));
     /// <summary>The server clock, read once per command, under the lock.</summary>
     private readonly TimeProvider _timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
@@ -69,7 +69,8 @@ public sealed class CommandPipeline(
             return CommandResult.InvalidArgument(shapeError);
         }
 
-        if (command.ValidateOnContent(_content.Content) is { } contentError)
+        if (command.ValidateOnContent(_content.Content) is { } contentError
+            && !_content.Catalogs.Any(catalog => catalog != _content.Content && command.ValidateOnContent(catalog) is null))
         {
             return CommandResult.InvalidArgument(contentError);
         }
@@ -117,7 +118,12 @@ public sealed class CommandPipeline(
         }
 
         CityAggregate city = transaction.City;
-        GameContent content = _content.Content;
+        GameContent content = _content.ForCity(city.ContentVersion);
+        if (_content.Catalogs.Count > 1 && command.ValidateOnContent(content) is { } contentError)
+        {
+            return CommandResult.InvalidArgument(contentError);
+        }
+
         DateTimeOffset now = _timeProvider.GetUtcNow();
         // Read before Begin, which marks the city seen at now; the session's start is recorded first, once the settle is closed.
         long lastSeen = city.LastSeenUnixSec;

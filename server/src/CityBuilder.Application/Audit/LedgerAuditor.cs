@@ -33,7 +33,7 @@ public sealed class LedgerAuditor(ILedgerAuditSource source, IContentProvider co
         foreach (Guid cityId in cityIds)
         {
             AuditedCity city = await _source.LoadAsync(cityId, cancellationToken);
-            mismatches.AddRange(Audit(city, _content.Content));
+            mismatches.AddRange(Audit(city, _content.ForCity(city.City.ContentVersion)));
         }
 
         return new LedgerAuditReport(cityIds.Count, mismatches);
@@ -47,7 +47,7 @@ public sealed class LedgerAuditor(ILedgerAuditSource source, IContentProvider co
     public async Task<LedgerAuditReport> AuditCityAsync(Guid cityId, CancellationToken cancellationToken)
     {
         AuditedCity city = await _source.LoadAsync(cityId, cancellationToken);
-        return new LedgerAuditReport(1, Audit(city, _content.Content));
+        return new LedgerAuditReport(1, Audit(city, _content.ForCity(city.City.ContentVersion)));
     }
 
     /// <summary>

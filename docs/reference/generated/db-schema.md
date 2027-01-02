@@ -8,8 +8,8 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 
 | Table | Columns | Primary key | References |
 |---|---|---|---|
-| `cities` | 35 | `id` | `players` |
-| `city_buildings` | 17 | `city_id`, `building_id` | `cities` |
+| `cities` | 38 | `id` | `players` |
+| `city_buildings` | 23 | `city_id`, `building_id` | `cities` |
 | `city_chronicle_counters` | 4 | `city_id`, `item_id` | `cities` |
 | `city_courier_loads` | 6 | `city_id`, `station_id`, `slot`, `item_id`, `from_building_id` | `city_couriers` |
 | `city_couriers` | 10 | `city_id`, `station_id`, `slot` | `city_buildings` |
@@ -46,6 +46,7 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | `content_version` | `text` | no | — |
 | `created_at` | `timestamp with time zone` | no | — |
 | `era` | `smallint` | no | — |
+| `founding_state` | `jsonb` | yes | — |
 | `last_seen_unix` | `bigint` | no | — |
 | `last_settled_unix` | `bigint` | no | — |
 | `next_building_id` | `integer` | no | — |
@@ -62,8 +63,10 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | `research_ends_at` | `bigint` | yes | — |
 | `research_id` | `text` | yes | — |
 | `research_legacy_until` | `bigint` | yes | — |
+| `research_remaining_fraction` | `integer` | no | `0` |
 | `research_remaining_work` | `bigint` | yes | — |
 | `research_segment_started_at` | `bigint` | yes | — |
+| `research_speed_permille` | `integer` | no | `1000` |
 | `research_started_at` | `bigint` | yes | — |
 | `research_total_work` | `bigint` | yes | — |
 | `research_workers` | `integer` | yes | — |
@@ -82,6 +85,7 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | `ck_cities_caravans_fulfilled` | check | `caravans_fulfilled >= 0` |
 | `ck_cities_chronicle_chapter` | check | `chronicle_chapter >= 0` |
 | `ck_cities_era` | check | `era >= 1` |
+| `ck_cities_founding_state` | check | `jsonb_typeof(founding_state) = 'object'` |
 | `ck_cities_next_line_id` | check | `next_line_id >= 1` |
 | `ck_cities_next_order_number` | check | `next_order_number >= 1` |
 | `ck_cities_next_queued_order` | check | `next_queued_order >= 1` |
@@ -89,6 +93,8 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | `ck_cities_orders_fulfilled` | check | `orders_fulfilled >= 0` |
 | `ck_cities_orders_open` | check | `(orders_open and next_caravan_at >= 0) or (not orders_open and next_order_number = 1 and caravans_arrived = 0 and next_caravan_at is null)` |
 | `ck_cities_purse` | check | `purse >= 0` |
+| `ck_cities_research_fraction` | check | `research_remaining_fraction BETWEEN 0 AND 999` |
+| `ck_cities_research_speed` | check | `research_speed_permille BETWEEN 0 AND 1000` |
 
 ## city_buildings
 
@@ -97,8 +103,14 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | `city_id` | `uuid` | no | — |
 | `building_id` | `integer` | no | — |
 | `assigned_workers` | `smallint` | no | — |
+| `construction_segment_started_at` | `bigint` | no | `0` |
+| `construction_under_shortage` | `boolean` | no | `False` |
+| `construction_work_remaining` | `bigint` | no | `0` |
+| `construction_workers` | `integer` | no | `0` |
 | `cycle_labor` | `bigint` | yes | — |
+| `cycle_speed_permille` | `integer` | no | `1000` |
 | `labor_remaining` | `bigint` | yes | — |
+| `labor_remaining_fraction` | `integer` | no | `0` |
 | `level` | `smallint` | no | — |
 | `paused` | `boolean` | no | — |
 | `phase` | `text` | no | — |
@@ -118,6 +130,9 @@ Tables in alphabetical order. Each table's mapping is in `Persistence/Configurat
 | `fk_city_buildings_cities_city_id` | foreign key | `city_id` → `cities` (`id`), on delete `Cascade` |
 | `ux_city_buildings_city_id_x_y` | unique index | `city_id`, `x`, `y` |
 | `ck_city_buildings_assigned_workers` | check | `assigned_workers >= 0` |
+| `ck_city_buildings_construction_work` | check | `construction_workers >= 0 AND construction_work_remaining >= 0 AND construction_segment_started_at >= 0` |
+| `ck_city_buildings_cycle_speed` | check | `cycle_speed_permille BETWEEN 0 AND 1000` |
+| `ck_city_buildings_labor_fraction` | check | `labor_remaining_fraction BETWEEN 0 AND 999` |
 | `ck_city_buildings_labor_remaining` | check | `labor_remaining >= 0` |
 | `ck_city_buildings_level` | check | `level >= 1` |
 | `ck_city_buildings_paused` | check | `NOT paused OR phase NOT IN ('Constructing', 'Queued')` |
@@ -553,3 +568,4 @@ In the order they apply (`server/src/CityBuilder.Infrastructure/Persistence/Migr
 | 21 | `20261223022750_AddTradingPostStockpile` |
 | 22 | `20261228232416_TileDiscovery` |
 | 23 | `20261229093352_StaffedResearch` |
+| 24 | `20270102152758_FoundingCityState` |

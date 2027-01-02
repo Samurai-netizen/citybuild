@@ -99,6 +99,15 @@ public sealed class CityRow
     /// <summary><c>state_version</c>: raised by every write; the concurrency token, a second guard after the row lock (06).</summary>
     public long StateVersion { get; set; }
 
+    /// <summary><c>research_speed_permille</c>: the active research work rate relative to normal.</summary>
+    public int ResearchSpeedPermille { get; set; } = 1000;
+
+    /// <summary><c>research_remaining_fraction</c>: the fractional worker-second outstanding at the segment start.</summary>
+    public int ResearchRemainingFraction { get; set; }
+
+    /// <summary><c>founding_state</c>: the pantry, prepared research, Charter and founding Chronicle counters.</summary>
+    public string? FoundingState { get; set; }
+
     /// <summary><c>content_version</c>: the content version the city was last settled with.</summary>
     public string ContentVersion { get; set; } = string.Empty;
 

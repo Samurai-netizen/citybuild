@@ -93,6 +93,9 @@ public static class CityMapping
             ResearchRemainingWork = active?.Work?.Remaining,
             ResearchWorkers = active?.Work?.Workers,
             ResearchLegacyUntil = active?.LegacyUntil,
+            ResearchSpeedPermille = active?.Work?.SpeedPermille ?? IntegerMath.PermilleScale,
+            ResearchRemainingFraction = active?.Work?.RemainingFraction ?? 0,
+            FoundingState = FoundingStateMapping.Write(state),
             StateVersion = city.StateVersion,
             ContentVersion = city.ContentVersion,
             Survey = SurveyMapping.Write(state.Survey),
@@ -257,6 +260,7 @@ public static class CityMapping
             ILookup<int, CityStoreRow> stores = rows.Stores.ToLookup(row => row.BuildingId);
             ILookup<int, CityProjectNeedRow> needs = rows.ProjectNeeds.ToLookup(row => row.BuildingId);
             RequireKnownBuildings(rows);
+            FoundingStateMapping.Data? founding = FoundingStateMapping.Read(city.FoundingState);
             var state = new CityState(
                 city.ClockSeconds,
                 city.Era,
@@ -275,12 +279,16 @@ public static class CityMapping
                     row.LineId, row.StationId, row.Slot, row.SourceId, row.TargetId, new ItemId(row.ItemId), row.Quantity)),
                 city.NextLineId,
                 city.NextQueuedOrder,
-                ToChronicle(rows),
+                ToChronicle(rows, founding),
                 rows.Decorations.Select(row => new KeyValuePair<DecorationId, long>(new DecorationId(row.DecorationId), row.Count)),
                 ToOrderBoard(rows),
                 rows.PlacedDecorations.Select(row => new PlacedDecoration(new DecorationId(row.DecorationId), row.X, row.Y)),
                 city.TownName,
-                SurveyMapping.Read(city.Survey));
+                SurveyMapping.Read(city.Survey),
+                founding?.Supplies?.ToSupplyState(),
+                founding?.CharteredAt,
+                founding?.TownHallTransformed ?? false,
+                founding?.Prepared?.ToPreparedResearch());
             IEnumerable<KeyValuePair<ResearchId, long>> completedAt =
                 rows.Research.Select(row => new KeyValuePair<ResearchId, long>(new ResearchId(row.ResearchId), row.CompletedAt));
 
@@ -317,12 +325,19 @@ public static class CityMapping
             Level = checked((short)building.Level),
             AssignedWorkers = checked((short)building.AssignedWorkers),
             Phase = PhaseText(phase),
-            PhaseStartedAt = phase is BuildingPhase.Idle or BuildingPhase.Queued || building.IsConstructionSite ? null : building.PhaseStartedAt,
+            PhaseStartedAt = phase is BuildingPhase.Idle or BuildingPhase.Queued
+                || (building.IsConstructionSite && building.ConstructionWorkRemaining == 0) ? null : building.PhaseStartedAt,
             PhaseEndsAt = building.PhaseEndsAt,
             TargetLevel = phase == BuildingPhase.Upgrading ? checked((short)building.TargetLevel) : null,
             CycleLabor = producing ? building.CycleLabor : null,
             LaborRemaining = producing ? building.LaborRemaining : null,
             SegmentStartedAt = producing ? building.SegmentStartedAt : null,
+            ConstructionWorkers = building.ConstructionWorkers,
+            ConstructionWorkRemaining = building.ConstructionWorkRemaining,
+            ConstructionSegmentStartedAt = building.ConstructionSegmentStartedAt,
+            ConstructionUnderShortage = building.ConstructionUnderShortage,
+            CycleSpeedPermille = building.CycleSpeedPermille,
+            LaborRemainingFraction = building.LaborRemainingFraction,
             Paused = building.Paused,
             Stockpile = building.Stockpile,
             QueuedOrder = building.QueuedOrder > 0 ? building.QueuedOrder : null,
@@ -344,7 +359,8 @@ public static class CityMapping
         BuildingPhase phase = ParsePhase(row);
         bool producing = phase == BuildingPhase.Producing;
         bool site = phase == BuildingPhase.Constructing && !row.PhaseStartedAt.HasValue && !row.PhaseEndsAt.HasValue;
-        bool endRequired = (phase is BuildingPhase.Constructing or BuildingPhase.Upgrading) && !site;
+        bool endRequired = (phase is BuildingPhase.Constructing or BuildingPhase.Upgrading)
+            && !site && row.ConstructionWorkRemaining == 0;
         bool columnsMatchPhase =
             row.PhaseStartedAt.HasValue == (phase is not (BuildingPhase.Idle or BuildingPhase.Queued) && !site)
             && (row.PhaseEndsAt.HasValue || !endRequired)
@@ -376,7 +392,13 @@ public static class CityMapping
             needs.Select(need => new KeyValuePair<ItemId, long>(new ItemId(need.ItemId), need.Quantity)),
             row.Paused,
             row.QueuedOrder ?? 0,
-            row.Stockpile);
+            row.Stockpile,
+            row.ConstructionWorkers,
+            row.ConstructionWorkRemaining,
+            row.ConstructionSegmentStartedAt,
+            row.ConstructionUnderShortage,
+            row.CycleSpeedPermille,
+            row.LaborRemainingFraction);
     }
 
     /// <summary>
@@ -404,7 +426,9 @@ public static class CityMapping
             city.ResearchSegmentStartedAt ?? throw new ArgumentException("Research labor needs a segment start."),
             city.ResearchTotalWork ?? throw new ArgumentException("Research labor needs a total."),
             city.ResearchRemainingWork ?? throw new ArgumentException("Research labor needs a remaining balance."),
-            city.ResearchWorkers ?? throw new ArgumentException("Research labor needs a worker count.")) : null;
+            city.ResearchWorkers ?? throw new ArgumentException("Research labor needs a worker count."),
+            city.ResearchSpeedPermille,
+            city.ResearchRemainingFraction) : null;
         if (work?.SegmentStartedAt > city.ClockSeconds || city.ResearchLegacyUntil < city.ClockSeconds)
         {
             throw new ArgumentException("The city clock must be within the research segment or at most its pending cutover.");
@@ -575,8 +599,9 @@ public static class CityMapping
     /// keeps only quantities above 0.
     /// </summary>
     /// <param name="rows">The city's rows.</param>
+    /// <param name="founding">Founding-specific Chronicle data, if saved.</param>
     /// <returns>The Chronicle.</returns>
-    private static ChronicleState ToChronicle(CityRows rows) =>
+    private static ChronicleState ToChronicle(CityRows rows, FoundingStateMapping.Data? founding) =>
         new(
             rows.City.ChronicleChapter,
             rows.Goals.Select(row => new GoalRecord(new GoalId(row.GoalId), row.CompletedAt, row.ClaimedAt)),
@@ -584,7 +609,10 @@ public static class CityMapping
             rows.ChronicleCounters.Where(row => row.Baseline > 0).Select(row => new KeyValuePair<ItemId, long>(new ItemId(row.ItemId), row.Baseline)),
             rows.City.OrdersFulfilled,
             rows.City.CaravansFulfilled,
-            rows.City.TownNamed);
+            rows.City.TownNamed,
+            FoundingStateMapping.Amounts(founding?.SuppliesDelivered),
+            FoundingStateMapping.Amounts(founding?.UpkeepConsumed),
+            founding?.CharterBaseline?.ToCharterBaseline());
 
     /// <summary>
     /// The order board's rows (M1-05): one <c>city_orders</c> row for the caravan in town (slot −1), then one per slot in slot order, an order

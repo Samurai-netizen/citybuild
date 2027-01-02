@@ -53,7 +53,7 @@ public sealed class SettleCity(ICityTransactionRunner transactions, IContentProv
         DateTimeOffset now = _timeProvider.GetUtcNow();
         // Read before Begin, which marks the city seen at now.
         long lastSeen = transaction.City.LastSeenUnixSec;
-        CitySettler settler = CitySettler.Begin(transaction.City, _content.Content, now, _presence);
+        CitySettler settler = CitySettler.Begin(transaction.City, _content.ForCity(transaction.City.ContentVersion), now, _presence);
         Settlement settlement = settler.Close();
         if (SessionEvents.StartOf(transaction.City, lastSeen, _sessions, now) is { } sessionStart)
         {

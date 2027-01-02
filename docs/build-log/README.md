@@ -11,6 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
+- [BL-20270102-06 · CR-0042-T14 · Persist city state and select its rules version](2027/2027-01-02-06-CR-0042-T14.md) — Done
 - [BL-20270102-05 · CR-0042-T13 · Founding BalanceSim scenario and trial economy](2027/2027-01-02-05-CR-0042-T13.md) — Done
 - [BL-20270102-04 · CR-0042-T12 · Separate Era I catalog and level V progression](2027/2027-01-02-04-CR-0042-T12.md) — Partial
 - [BL-20270102-03 · CR-0042-T11 · Chronicle and Town Hall transformation](2027/2027-01-02-03-CR-0042-T11.md) — Done

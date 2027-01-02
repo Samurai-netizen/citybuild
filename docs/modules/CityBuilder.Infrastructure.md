@@ -29,7 +29,7 @@ ASP.NET Core endpoint types.
 |---|---|
 | `Content/ContentFileLoader` | `Load(path)`: reads a content file with System.Text.Json into the engine's `GameContentData`, runs `GameContentFactory.Create` and returns the `GameContent`. Strict reader: camelCase, case-sensitive names; an unknown field, a repeated key or a number written as text is an error |
 | `Content/ContentLoadException` | Every way a load fails: `FilePath`, `Errors` (one line each) and a message that lists them. A read or JSON problem is one error (with its JSON path and line); content that breaks rules gives every rule error (`ContentError.ToString()`: code, path, message) |
-| `Content/ContentProvider` | `IContentProvider` over content loaded once; the Api registers it as a singleton |
+| `Content/ContentProvider` | `IContentProvider` over the creation catalog and any additional versions loaded at startup. The Api registers it as a singleton. `ICityContentVersionReader` reads only the stored version of an active player’s city |
 | `Persistence/CityBuilderDbContext` | The EF Core context: one `DbSet` per table of `06` (`Players`, `Cities`, `CityBuildings`, `CityStores`, `CityProjectNeeds`, `CityResearch`, `CityResearchNeeds`, `CityRoads`, `CityTrips`, `CityCouriers`, `CityCourierLoads`, `CityRouteActions` (CR-0008), `CityDeliveryLines` (CR-0008-T3), `CommandReceipts`, `LedgerEntries`, `PlayerEvents` (CR-0009)); applies each configuration by name |
 | `Persistence/Rows/*Row` | One persistence model per table (`PlayerRow`, `CityRow`, …): plain properties, one per column, documented with the column name. Not Simulation types; `CityMapping` maps them |
 | `Persistence/Mapping/CityMapping`, `CityRows` | `ToRows(city)` and `ToAggregate(rows)`: a `CityAggregate` ↔ its `cities` row (with the purse and the next trip id) and its building, store, project need, research, research need, road, trip, courier, courier load and route action rows (a road row's tile and level; a courier's state by name, ; the builder queue (CR-0013): the phase `Queued` without times, `queued_order` null without an order, `next_queued_order` on the city row |
@@ -160,4 +160,11 @@ The `city_buildings.stockpile` flag persists a Trading Post's sale mode. The mig
 
 The tile discovery migration shifts the old Era I layout and records previously unlocked tiles. SurveyMapping persists the queue and work in the city row.
 
-Last updated: CR-0042-T8
+## Founding city state (CR-0042-T14)
+
+`FoundingCityState` adds exact construction, production and research segment fields. `FoundingStateMapping` round-trips the pantry,
+prepared research, Charter, Hall form and founding Chronicle counters as an optional object in the city row. `SurveyMapping`
+reads missing fractional work as zero. The migration preserves legacy content versions and gives existing rows their original work rates.
+The PostgreSQL repository test reloads a founding city between events and compares continued settlement with the city kept in memory.
+
+Last updated: CR-0042-T14

@@ -112,7 +112,7 @@ public sealed class CharterHttpTests(PostgresServer server) : PostgresTest(serve
                 last["city"]!["decorations"]!.AsObject().OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => $"{pair.Key}={(long)pair.Value!}"));
             Assert.Equal("Ashby on Lea", (string?)last["city"]!["townName"]);
 
-            await using AsyncServiceScope scope = Factory.Services.CreateAsyncScope();
+            await using AsyncServiceScope scope = live.Services.CreateAsyncScope();
             LedgerAuditReport report = await scope.ServiceProvider.GetRequiredService<LedgerAuditor>().AuditAllAsync(TestContext.Current.CancellationToken);
             Assert.Equal(1, report.CitiesAudited);
             Assert.True(report.IsClean, string.Join(Environment.NewLine, report.Mismatches));

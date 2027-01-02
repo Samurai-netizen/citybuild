@@ -5,6 +5,7 @@ using CityBuilder.Application.Commands;
 using CityBuilder.Application.Content;
 using CityBuilder.Domain.Commands;
 using CityBuilder.Domain.Ledger;
+using CityBuilder.Simulation.Content;
 
 namespace CityBuilder.Application.Cities;
 
@@ -57,10 +58,11 @@ public sealed class OfflineTimeSkip(ICityTransactionRunner transactions, IComman
         }
 
         DateTimeOffset now = timeProvider.GetUtcNow();
-        CitySettler normal = CitySettler.Begin(city, content.Content, now, presence, markSeen: false);
+        GameContent catalog = content.ForCity(city.ContentVersion);
+        CitySettler normal = CitySettler.Begin(city, catalog, now, presence, markSeen: false);
         normal.Close();
         IReadOnlyList<LedgerEntry> realLedger = normal.LedgerEntries();
-        CitySettler offline = CitySettler.BeginOfflineSkip(city, content.Content, now, presence, seconds);
+        CitySettler offline = CitySettler.BeginOfflineSkip(city, catalog, now, presence, seconds);
         offline.Close(requestId);
         long clock = city.State.Clock;
         var receipt = new CommandReceipt(requestId, _commandType, hash, clock.ToString(CultureInfo.InvariantCulture));

@@ -22,6 +22,9 @@ public sealed class CityConfiguration : IEntityTypeConfiguration<CityRow>
             table.HasCheckConstraint("ck_cities_caravans_fulfilled", "caravans_fulfilled >= 0");
             table.HasCheckConstraint("ck_cities_next_order_number", "next_order_number >= 1");
             table.HasCheckConstraint("ck_cities_caravans_arrived", "caravans_arrived >= 0");
+            table.HasCheckConstraint("ck_cities_research_speed", "research_speed_permille BETWEEN 0 AND 1000");
+            table.HasCheckConstraint("ck_cities_research_fraction", "research_remaining_fraction BETWEEN 0 AND 999");
+            table.HasCheckConstraint("ck_cities_founding_state", "jsonb_typeof(founding_state) = 'object'");
             // An open board knows its next caravan; a closed one has its counters at their start (M1-05, OrderBoard).
             table.HasCheckConstraint(
                 "ck_cities_orders_open",
@@ -59,6 +62,9 @@ public sealed class CityConfiguration : IEntityTypeConfiguration<CityRow>
         builder.Property(c => c.ResearchRemainingWork).HasColumnName("research_remaining_work");
         builder.Property(c => c.ResearchWorkers).HasColumnName("research_workers");
         builder.Property(c => c.ResearchLegacyUntil).HasColumnName("research_legacy_until");
+        builder.Property(c => c.ResearchSpeedPermille).HasColumnName("research_speed_permille").HasDefaultValue(1000).ValueGeneratedNever();
+        builder.Property(c => c.ResearchRemainingFraction).HasColumnName("research_remaining_fraction").HasDefaultValue(0).ValueGeneratedNever();
+        builder.Property(c => c.FoundingState).HasColumnName("founding_state").HasColumnType("jsonb");
         builder.Property(c => c.StateVersion).HasColumnName("state_version").IsConcurrencyToken();
         builder.Property(c => c.ContentVersion).HasColumnName("content_version");
         builder.Property(c => c.Survey).HasColumnName("survey").HasColumnType("jsonb");

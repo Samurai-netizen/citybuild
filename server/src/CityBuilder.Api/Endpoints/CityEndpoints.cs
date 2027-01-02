@@ -40,6 +40,6 @@ public static class CityEndpoints
             result.Settlement,
             RequestDuration.MillisecondsSince(startedAt));
         return TypedResults.Ok(CitySnapshotMapper.ToSnapshot(
-            requestId: null, result.City, result.Settlement, result.StateVersion, result.ServerTime, content.Content));
+            requestId: null, result.City, result.Settlement, result.StateVersion, result.ServerTime, content.ForCity(result.City.ContentVersion)));
     }
 }

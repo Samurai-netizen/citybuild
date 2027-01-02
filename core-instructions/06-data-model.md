@@ -205,6 +205,21 @@ Effects for other players go to `mailbox_deliveries` and are applied by their ow
 `accounts` (M1), `market_orders`, `market_trades`, `mailbox_deliveries`, `item_price_history`, `guilds`,
 `guild_members`, `guild_projects` (M2). See `26-open-market.md`.
 
+## Founding city persistence (CR-0042-T14)
+
+`FoundingCityState` is additive. It keeps existing `cities.content_version` values.
+
+| Table | Added columns | Constraints and defaults |
+|---|---|---|
+| `city_buildings` | `construction_workers int`, `construction_work_remaining bigint`, `construction_segment_started_at bigint`, `construction_under_shortage boolean` | Nonnegative crew count, work and segment start. Defaults are 0 and false. A crew project retains its phase start while it waits on goods or workers and can have no end. |
+| `city_buildings` | `cycle_speed_permille int`, `labor_remaining_fraction int` | Production segment speed 0–1000 (default 1000). Fractional worker-seconds in thousandths, 0–999 (default 0). |
+| `cities` | `research_speed_permille int`, `research_remaining_fraction int` | Staffed research speed 0–1000 (default 1000) and fractional worker-seconds in thousandths, 0–999 (default 0). |
+| `cities` | `founding_state jsonb null` | An object containing pantry stock, coverage and grace spent, the paid prepared research and outstanding goods, Charter completion and Hall form, supply counters and epilogue baseline. Null restores the legacy defaults. |
+
+The existing `survey` object also stores fractional work. Older objects without that field restore zero. Derived worker totals, current
+shortage reasons and effective rates are computed from the loaded city and content. The segment speed stored with active work accounts
+for time already spent at that rate.
+
 ## EF Core conventions
 - Mappings live in `Infrastructure` (`IEntityTypeConfiguration<T>`); there are no attributes on domain types.
 - Persistence models are separate from Simulation types. Mapping is explicit and round-trip tested.

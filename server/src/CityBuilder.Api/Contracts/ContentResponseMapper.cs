@@ -92,15 +92,30 @@ public static class ContentResponseMapper
     {
         GoalConditionKind.TownNamed => new("townNamed", null, null, null, null, null, null),
         GoalConditionKind.BuildingCount => new("buildingCount", condition.Building?.Value, condition.MinLevel, condition.Count, null, null, null),
-        GoalConditionKind.Produced => new("produced", null, null, condition.Count, condition.Item!.Value.Value, null, null),
+        GoalConditionKind.Produced => new("produced", null, null, condition.Count, condition.Item!.Value.Value, null, null, Scope: ScopeText(condition.Scope, GoalCounterScope.Chapter)),
         GoalConditionKind.ResearchDone => new("researchDone", null, null, null, null, condition.Research!.Value.Value, null),
         GoalConditionKind.RoadTiles => new("roadTiles", null, null, condition.Count, null, null, condition.Bridges ? "bridge" : "road"),
         GoalConditionKind.RoutesSet => new("routesSet", null, null, condition.Count, null, null, null),
-        GoalConditionKind.OrdersFulfilled => new("ordersFulfilled", null, null, condition.Count, null, null, null),
+        GoalConditionKind.OrdersFulfilled => new("ordersFulfilled", null, null, condition.Count, null, null, null, Scope: ScopeText(condition.Scope)),
         GoalConditionKind.CaravansFulfilled => new("caravansFulfilled", null, null, condition.Count, null, null, null),
         GoalConditionKind.EveryTypeAtLevel => new("everyTypeAtLevel", null, condition.MinLevel, null, null, null, null),
+        GoalConditionKind.SuppliesDelivered => new("suppliesDelivered", null, null, condition.Count, condition.Item!.Value.Value, null, null),
+        GoalConditionKind.UpkeepConsumed => new("upkeepConsumed", null, null, condition.Count, condition.Item!.Value.Value, null, null,
+            Scope: ScopeText(condition.Scope)),
+        GoalConditionKind.TilesDiscovered => new("tilesDiscovered", null, null, condition.Count, null, null, null,
+            Area: condition.Area?.ToString(), Scope: ScopeText(condition.Scope)),
         _ => throw new InvalidOperationException($"Goal condition kind {condition.Kind} has no wire shape; add it to the contract."),
     };
+
+    /// <summary>Writes the wire name for a non-default counter window.</summary>
+    private static string? ScopeText(GoalCounterScope scope, GoalCounterScope defaultScope = GoalCounterScope.City) =>
+        scope == defaultScope ? null : scope switch
+        {
+            GoalCounterScope.Chapter => "chapter",
+            GoalCounterScope.City => "city",
+            GoalCounterScope.Charter => "charter",
+            _ => throw new InvalidOperationException($"Unknown goal counter scope {scope}."),
+        };
 
     /// <summary>Maps the rules, adding the server's time scale.</summary>
     /// <param name="rules">The content's rules.</param>
@@ -252,6 +267,7 @@ public static class ContentResponseMapper
         WalkSpeedBonusEffect walk => new ContentResearchEffect("walkSpeedBonus", null, null, walk.Permille, null, null, null),
         MaxLevelBonusEffect levels => new ContentResearchEffect("maxLevelBonus", levels.Building.Value, null, null, levels.Amount, null, null),
         BuilderSlotBonusEffect slots => new ContentResearchEffect("builderSlotBonus", null, null, null, slots.Amount, null, null),
+        ConstructionCrewLimitBonusEffect crews => new ContentResearchEffect("constructionCrewLimitBonus", null, null, null, crews.Amount, null, null),
         GrantCharterEffect => new ContentResearchEffect("grantCharter", null, null, null, null, null, null),
         OpenLandEffect land => new ContentResearchEffect("openLand", null, null, null, null, null, land.Area.ToString()),
         UnlockBridgeEffect => new ContentResearchEffect("unlockBridge", null, null, null, null, null, null),

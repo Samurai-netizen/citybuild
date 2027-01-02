@@ -27,6 +27,24 @@ public sealed class CityBuildingRow
     /// <summary><c>assigned_workers</c>: the workers the player assigned, 0 or more (0 freezes a running cycle).</summary>
     public short AssignedWorkers { get; set; }
 
+    /// <summary><c>construction_workers</c>: the assigned crew, independent of production workers.</summary>
+    public int ConstructionWorkers { get; set; }
+
+    /// <summary><c>construction_work_remaining</c>: exact construction units at the crew segment start.</summary>
+    public long ConstructionWorkRemaining { get; set; }
+
+    /// <summary><c>construction_segment_started_at</c>: the city second when the crew rate last changed.</summary>
+    public long ConstructionSegmentStartedAt { get; set; }
+
+    /// <summary><c>construction_under_shortage</c>: whether the crew segment uses its reduced rate.</summary>
+    public bool ConstructionUnderShortage { get; set; }
+
+    /// <summary><c>cycle_speed_permille</c>: the current production segment's speed relative to normal.</summary>
+    public int CycleSpeedPermille { get; set; } = 1000;
+
+    /// <summary><c>labor_remaining_fraction</c>: the fractional worker-second left in the production cycle.</summary>
+    public int LaborRemainingFraction { get; set; }
+
     /// <summary><c>phase</c>: the building's phase (the engine's <c>BuildingPhase</c>) as text.</summary>
     public string Phase { get; set; } = string.Empty;
 

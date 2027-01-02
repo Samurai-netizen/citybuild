@@ -29,7 +29,7 @@ From Era II this matters even more: one duplication bug floods the shared market
 | Request body | No | Shape-validated, then only *intent* is read (type id, x, y, building id, worker count, research id, a list of road tiles) |
 | Client clock | Never used | Not accepted in any request |
 | Presence (CR-0008, built in part H) | Server only | The server records the second of every request that settles the city (`cities.last_seen_unix`) and derives the absence start from it (`04` §2); no request carries a time, a "present" flag or a stamina value |
-| Content numbers | Server only | Costs, recipes, labor, research times and effects come from server content |
+| Content numbers and version | Server only | Costs, recipes, labor, research times and effects come from the server catalog selected by the authenticated city’s stored version, never a request parameter |
 | Snapshot on the client | Display only | Client prediction is never sent back |
 
 ## What the client sends (M0-60)

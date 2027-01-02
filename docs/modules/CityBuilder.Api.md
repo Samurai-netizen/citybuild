@@ -85,16 +85,16 @@ migrations at startup.
 | POST | `/api/v1/commands/start-research` | all (token required) | `200` `application/json`: the snapshot with the research running and its cost paid (`05` → Commands, Snapshot); a replay gets the stored snapshot. Problem Details for a refusal: `400` `INVALID_ARGUMENT` (an id that can't be a content id), `422` `UNKNOWN_RESEARCH`, `RESEARCH_LOCKED` or `INSUFFICIENT_RESOURCE`, `409` `RESEARCH_IN_PROGRESS`, `RESEARCH_COMPLETED` or `IDEMPOTENCY_CONFLICT`; a body that doesn't bind gets the framework's `400` |
 | POST | `/api/v1/commands/place-roads`, `upgrade-roads`, `remove-roads` | all (token required) | `200` `application/json`: the snapshot with the roads placed, raised or removed and their coins paid (`05` → Commands, Snapshot; CR-0008-T1 part D); a replay gets the stored snapshot. Problem Details for a refusal: `400` `INVALID_ARGUMENT` (a tile list no city could take, before the lock), `409` `TILE_OCCUPIED`, `422` `OUT_OF_BOUNDS`, `MAX_LEVEL`, `INSUFFICIENT_RESOURCE`, `404` `ROAD_NOT_FOUND`, `409` `IDEMPOTENCY_CONFLICT`, `401` without a token |
 | POST | `/api/v1/commands/start-trip`, `set-route`, `reenergize-couriers`, `cancel-delivery`, `set-paused` | all (token required) | `200` `application/json`: the snapshot after the command (`05` → Commands, Snapshot; CR-0008-T1 parts E, G, H and CR-0008-T3); a replay gets the stored snapshot. Problem Details for a refusal with the codes `05` → Commands names for each, `409` `IDEMPOTENCY_CONFLICT`, `401` without a token |
-| GET | `/api/v1/content` | all (token required) | `200` `application/json`: the game content (`05` → Content): `contentVersion`, `rules` (with `timeScale`), `eras`, `items`, `buildings`, `research`, sorted, the same text on every call |
+| GET | `/api/v1/content` | all (token required) | `200` `application/json`: the game content (`05` → Content): `contentVersion`, `rules` (with `timeScale`), `eras`, `items`, `buildings`, `research`, sorted, the same text for a given catalog and time scale |
 
 The contract is `core-instructions/05-api-contract.md`. Every other `/api/v1/…` endpoint requires `Authorization: Bearer <accessToken>` (the
 group's `RequireAuthorization()`); without a valid token the answer is 401. The game endpoints are `GET /content` and `GET /city` (M0-28) and the commands under `/commands` (place-building from M0-29, upgrade-building from M0-31, assign-workers from M0-32, start-research from M0-33, the three road commands from CR-0008-T1 part D, start-trip from part E, set-route from part G, reenergize-couriers from part H, cancel-delivery and set-paused from CR-0008-T3).
 
 ## Startup
 The content is loaded once, right after the host is built and before any endpoint is mapped or a request accepted: `Program.cs` resolves
-`IContentProvider`, whose factory runs `ContentFileLoader.Load` on `Content:FilePath`. A blank key (`OptionsValidationException`) or a file
-that can't be loaded (`ContentLoadException`, every error listed) is unhandled there: the process stops with a non-zero exit code, and the
-runtime prints the message to stderr. On success the log has one line with the content version and the full file path.
+`IContentProvider`, whose factory loads `Content:FilePath` and every `Content:AdditionalFilePaths` entry. Invalid files or duplicate
+versions stop startup. The log records the creation catalog's version and full path. In mixed-catalog mode, `GET /content` reads the
+signed-in player's saved version and selects its document. City and command snapshots use the version that settled the city (CR-0042-T14).
 
 Then `Program.cs` reads `DatabaseOptions`: a missing or blank `ConnectionStrings:CityBuilder`, `Database:ApplyMigrationsAtStartup=true`
 outside Development, or a `Database:LockTimeoutMilliseconds` outside 1 to 60 000, fails the validation and stops the start the same way.
@@ -266,7 +266,7 @@ The stockpile command accepts the Trading Post id and requested mode through the
 
 The existing demolition endpoint accepts unfinished sites. Manual merchant fulfilment works while the Trading Post is paused. The trip endpoint accepts the legacy preference field and reserves a resident.
 
-Last updated: CR-0038-T1
+Last updated: CR-0042-T14
 
 ## Tile discovery (CR-0035)
 

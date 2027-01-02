@@ -12,6 +12,13 @@ public sealed class ContentOptions
     /// </summary>
     public string FilePath { get; set; } = string.Empty;
 
+    /// <summary><c>Content:AdditionalFilePaths</c> names other catalogs this server can settle and serve by version.</summary>
+    public string[] AdditionalFilePaths { get; set; } = [];
+
+    /// <summary>Loads the additional catalogs relative to the app directory, like the default.</summary>
+    public IEnumerable<string> GetAdditionalFullFilePaths() =>
+        AdditionalFilePaths.Select(path => Path.GetFullPath(path, AppContext.BaseDirectory));
+
     /// <summary>The full path of <see cref="FilePath"/>.</summary>
     /// <returns>The path, resolved against the app's base directory when it is relative.</returns>
     public string GetFullFilePath() => Path.GetFullPath(FilePath, AppContext.BaseDirectory);

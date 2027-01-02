@@ -21,6 +21,23 @@ namespace CityBuilder.Simulation.State
             }
         }
 
+        /// <summary>Restores a paid project with its undelivered goods.</summary>
+        /// <param name="id">The paid node.</param>
+        /// <param name="needs">Outstanding goods, with one positive quantity per item.</param>
+        public PreparedResearch(ResearchId id, IEnumerable<KeyValuePair<ItemId, long>> needs)
+        {
+            Id = id;
+            foreach (KeyValuePair<ItemId, long> need in needs)
+            {
+                if (need.Value <= 0 || _needs.Get(need.Key) > 0)
+                {
+                    throw new ArgumentException("Prepared research needs must be positive and unique.", nameof(needs));
+                }
+
+                _needs.Set(need.Key, need.Value);
+            }
+        }
+
         /// <summary>The node whose coins have been paid.</summary>
         public ResearchId Id { get; }
 

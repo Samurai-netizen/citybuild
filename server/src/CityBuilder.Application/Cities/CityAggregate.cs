@@ -130,21 +130,12 @@ public sealed class CityAggregate
     /// <param name="absentFrom">The city-clock second from which the player counts as away (<see cref="PresencePolicy"/>); null: present the
     /// whole window, as in a zero-length advance.</param>
     /// <returns>The engine's report of the advance.</returns>
-    /// <exception cref="InvalidOperationException">The engine completed a research that wasn't running (an engine bug).</exception>
     public SettlementReport Advance(GameContent content, long elapsedSeconds, long? absentFrom = null)
     {
-        ActiveResearch? running = State.ActiveResearch;
         SettlementReport report = Simulator.Advance(State, content, elapsedSeconds, absentFrom);
         foreach (ResearchId completed in report.CompletedResearch)
         {
-            // One research slot, and only commands start research, so at most the one running at the start completes; it completes at its
-            // timer's end, which a delivery may have set during the advance (04 section 5).
-            if (running is null || completed != running.Id || running.EndsAt is not long endsAt)
-            {
-                throw new InvalidOperationException($"Research {completed} completed, but it was not the one running.");
-            }
-
-            _researchCompletedAt.Add(completed, endsAt);
+            _researchCompletedAt.Add(completed, report.ResearchCompletedAt[completed]);
         }
 
         return report;
