@@ -86,14 +86,16 @@ public sealed class FoundingRunTests
         Assert.Empty(run.Recorder.Rejections);
     }
 
-    /// <summary>On the standard week the town carries staff and grain into the bread chain without failed labor transfers.</summary>
+    /// <summary>On standard and calm weeks the town carries staff and grain into the bread chain without failed labor transfers.</summary>
     [Theory]
-    [InlineData(StrategyKind.Balanced)]
-    [InlineData(StrategyKind.ResearchRush)]
-    [InlineData(StrategyKind.GreedyCoins)]
-    public void Play_StandardWeek_ProducesBreadAndKeepsTrading(StrategyKind kind)
+    [InlineData(StrategyKind.Balanced, "week1-standard")]
+    [InlineData(StrategyKind.ResearchRush, "week1-standard")]
+    [InlineData(StrategyKind.ResearchRush, "week1-calm")]
+    [InlineData(StrategyKind.GreedyCoins, "week1-standard")]
+    [InlineData(StrategyKind.GreedyCoins, "week1-calm")]
+    public void Play_FirstWeek_ProducesBreadAndKeepsTrading(StrategyKind kind, string schedule)
     {
-        RunResult run = SimulationRun.Play(_content, SimulationRunTests.Options(kind, "week1-standard", 168));
+        RunResult run = SimulationRun.Play(_content, SimulationRunTests.Options(kind, schedule, 168));
         Assert.True(run.Recorder.Produced.GetValueOrDefault("bread") > 0);
         Assert.True(run.Recorder.CoinsPerDay.GetValueOrDefault(6) > 0);
         Assert.Empty(run.Recorder.Rejections);
