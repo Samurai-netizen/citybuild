@@ -272,6 +272,12 @@ namespace CityBuilder.Simulation.State
         /// <summary>The completed research nodes, in ordinal id order.</summary>
         public IReadOnlyList<ResearchId> CompletedResearch { get; }
 
+        /// <summary>The city-clock second when the founding city earned its Charter, if earned.</summary>
+        public long? CharteredAt { get; }
+
+        /// <summary>Whether the player chose the permanent form of the founding Town Hall.</summary>
+        public bool TownHallTransformed { get; }
+
         /// <summary>The research in the city's one research slot, or null when the slot is free.</summary>
         public ActiveResearch? ActiveResearch { get; private set; }
 

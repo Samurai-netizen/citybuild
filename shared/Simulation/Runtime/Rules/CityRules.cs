@@ -15,6 +15,10 @@ namespace CityBuilder.Simulation.Rules
     /// </summary>
     public static class CityRules
     {
+        /// <summary>Changes the chartered city's founding building to its permanent form without changing its identity.</summary>
+        public static MutationResult TransformTownHall(CityState city, GameContent content) =>
+            MutationResult.Rejected(MutationErrorCode.TownHallTransformationUnavailable);
+
         /// <summary>
         /// Places a building: pays the coins of the type's cost and starts construction on the tile: from the clock for the type's build
         /// seconds when the cost has no goods, otherwise as a construction site that waits for them (<c>04</c> section 16). The building gets
