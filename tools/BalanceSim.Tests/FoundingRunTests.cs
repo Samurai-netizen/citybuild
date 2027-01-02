@@ -85,4 +85,17 @@ public sealed class FoundingRunTests
                 && run.Recorder.ResearchStarts.Any(active => active.Research == done.Research && active.At <= order.At)));
         Assert.Empty(run.Recorder.Rejections);
     }
+
+    /// <summary>On the standard week the town carries staff and grain into the bread chain without failed labor transfers.</summary>
+    [Theory]
+    [InlineData(StrategyKind.Balanced)]
+    [InlineData(StrategyKind.ResearchRush)]
+    [InlineData(StrategyKind.GreedyCoins)]
+    public void Play_StandardWeek_ProducesBreadAndKeepsTrading(StrategyKind kind)
+    {
+        RunResult run = SimulationRun.Play(_content, SimulationRunTests.Options(kind, "week1-standard", 168));
+        Assert.True(run.Recorder.Produced.GetValueOrDefault("bread") > 0);
+        Assert.True(run.Recorder.CoinsPerDay.GetValueOrDefault(6) > 0);
+        Assert.Empty(run.Recorder.Rejections);
+    }
 }
