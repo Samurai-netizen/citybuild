@@ -5,7 +5,9 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IDLE
+- **State:** IN PROGRESS
+- **Current task:** CR-0042-T11 — Chronicle and Town Hall transformation · `task/CR-0042-T11-charter-chronicle` · `docs/build-log/2027/2027-01-02-02-CR-0042-T11.md`.
+- **Next step:** Part A, write the failing Charter and transformation tests. Part B covers Chronicle conditions and the epilogue.
 - **CR-0042-T10 in review:** Prepared research (PR #184) · `docs/build-log/2027/2027-01-02-01-CR-0042-T10.md` · stacked on #183. Next in this plan: CR-0042-T11, Chronicle and Town Hall transformation.
 - **CR-0042-T9 in review:** Shortage pauses and slowdown (PR #183) · `docs/build-log/2027/2027-01-01-11-CR-0042-T9.md` · stacked on #182.
 - **CR-0042-T8 in review:** Delivered city supplies and consumption (PR #182) · `task/CR-0042-T8-city-supplies`, stacked on #180 · `docs/build-log/2027/2027-01-01-10-CR-0042-T8.md`. T7 (PR #180) is stacked on #177 · `docs/build-log/2027/2027-01-01-09-CR-0042-T7.md`.
@@ -19,9 +21,7 @@
 - **Review pending:** CR-0033-T1 (PR #155). Full-town visual and Pixel 5 frame-time checks pending.
 - **Handset smoke pending:** CR-0031-T1 (merged in PR #153).
 - **Other review pending:** CR-0030-T1 steady reconnect panel (PR pending), plus handset cutout and reconnect checks from PR #151. CR-0029-T1 HUD phone layout (PR #148) and Pixel 5 checks for PR #142 and PR #146 remain pending.
-- **Previous task:** CR-0033-T1 — building shadow clarity · `docs/build-log/2026/2026-12-27-03-CR-0033-T1.md`.
 - **Previous reconnect task:** CR-0030-T1 — steady reconnect panel · `docs/build-log/2026/2026-12-23-09-CR-0030-T1-stable-reconnect.md`.
-- **Previous task:** CR-0029-T1 — HUD and Chronicle layout (PR #148).
 - **Next step:** M1-17 — RuStore listing and closed alpha. AR-M1-17 has five delivered graphics. M1-14 three-phone smoke including CR-0023 and CR-0024 phone checks (items 12–15, 17) pending owner run.
 - **Security review:** Owner review of `docs/SECURITY-REPORT-M1.md`, including the deletion fix and dependency alerts.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md` and hosting provider (M1-13).

@@ -11,6 +11,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
+- [BL-20270102-02 · CR-0042-T11 · Chronicle and Town Hall transformation](2027/2027-01-02-02-CR-0042-T11.md) — In progress
 - [BL-20270102-01 · CR-0042-T10 · Preparing the next research project](2027/2027-01-02-01-CR-0042-T10.md) — Done
 - [BL-20270101-11 · CR-0042-T9 · Shortage pauses and slowdown](2027/2027-01-01-11-CR-0042-T9.md) — Done
 - [BL-20270101-10 · CR-0042-T8 · Delivered city supplies and consumption](2027/2027-01-01-10-CR-0042-T8.md) — Done
