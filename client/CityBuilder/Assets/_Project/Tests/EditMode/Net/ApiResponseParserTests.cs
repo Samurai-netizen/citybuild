@@ -102,13 +102,14 @@ namespace CityBuilder.Client.Tests.EditMode.Net
         /// <c>NEEDS_FERTILE_SOIL</c>, <c>BRIDGE_LOCKED</c> and <c>NO_PATH</c>; M1-04 the Chronicle's <c>UNKNOWN_GOAL</c>,
         /// <c>GOAL_NOT_COMPLETED</c> and <c>GOAL_ALREADY_CLAIMED</c>; M1-05 the merchants' <c>ORDER_NOT_FOUND</c>, <c>ORDER_GOODS_SHORT</c>,
         /// <c>ORDER_BUILDING_PAUSED</c> and <c>ORDER_BUILDING_MISSING</c>; M1-06 the town's <c>NOT_DEMOLISHABLE</c>, <c>GOODS_INSIDE</c>,
-        /// <c>UNKNOWN_DECORATION</c>, <c>DECORATION_NOT_OWNED</c>, <c>DECORATION_NOT_FOUND</c> and <c>RESEARCH_NOT_RUNNING</c>, 58 in all); a code
+        /// <c>UNKNOWN_DECORATION</c>, <c>DECORATION_NOT_OWNED</c>, <c>DECORATION_NOT_FOUND</c> and <c>RESEARCH_NOT_RUNNING</c>;
+        /// CR-0042-T11 adds two Town Hall transformation codes, 60 in all); a code
         /// added there is added to <see cref="ApiErrorCodes"/> in the same change.
         /// </summary>
         [Test]
-        public void TheServerCatalogue_HasFiftyEightCodes()
+        public void TheServerCatalogue_HasSixtyCodes()
         {
-            Assert.That(ServerCodes(), Has.Length.EqualTo(58));
+            Assert.That(ServerCodes(), Has.Length.EqualTo(60));
         }
 
         /// <summary>A 2xx answer becomes its DTO.</summary>

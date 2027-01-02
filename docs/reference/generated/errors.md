@@ -58,6 +58,8 @@ Every error is Problem Details with the code in its `code` extension (`core-inst
 | `DECORATION_NOT_OWNED` | 422 | Decoration not owned | Every decoration of this kind you own is already placed. | `urn:citybuilder:error:decoration-not-owned` |
 | `DECORATION_NOT_FOUND` | 404 | Decoration not found | No decoration stands on this tile. | `urn:citybuilder:error:decoration-not-found` |
 | `RESEARCH_NOT_RUNNING` | 409 | Research not running | This research is not running. | `urn:citybuilder:error:research-not-running` |
+| `TOWN_HALL_TRANSFORMATION_UNAVAILABLE` | 409 | Town Hall transformation unavailable | Complete the founding hall and obtain the Town Charter before transforming it. | `urn:citybuilder:error:town-hall-transformation-unavailable` |
+| `TOWN_HALL_ALREADY_TRANSFORMED` | 409 | Town Hall already transformed | The Town Hall already has its permanent form. | `urn:citybuilder:error:town-hall-already-transformed` |
 | `IDEMPOTENCY_CONFLICT` | 409 | Request id already used | This requestId was used before with another command or payload; a new command needs a new requestId. | `urn:citybuilder:error:idempotency-conflict` |
 | `RATE_LIMITED` | 429 | Too many requests | Too many requests; wait for the number of seconds in the Retry-After header and try again. | `urn:citybuilder:error:rate-limited` |
 | `CONCURRENCY_CONFLICT` | 409 | Request conflict | Another request got in the way of this one and nothing was committed; send it again with the same requestId. | `urn:citybuilder:error:concurrency-conflict` |

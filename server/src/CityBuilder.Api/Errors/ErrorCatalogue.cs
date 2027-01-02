@@ -230,6 +230,16 @@ public static class ErrorCatalogue
     public static readonly ApiError ResearchNotRunning = new(
         "RESEARCH_NOT_RUNNING", StatusCodes.Status409Conflict, "Research not running", "This research is not running.");
 
+    /// <summary>The city has no completed, chartered founding hall to transform (CR-0042-T11).</summary>
+    public static readonly ApiError TownHallTransformationUnavailable = new(
+        "TOWN_HALL_TRANSFORMATION_UNAVAILABLE", StatusCodes.Status409Conflict, "Town Hall transformation unavailable",
+        "Complete the founding hall and obtain the Town Charter before transforming it.");
+
+    /// <summary>The city has already chosen the founding hall's permanent form (CR-0042-T11).</summary>
+    public static readonly ApiError TownHallAlreadyTransformed = new(
+        "TOWN_HALL_ALREADY_TRANSFORMED", StatusCodes.Status409Conflict, "Town Hall already transformed",
+        "The Town Hall already has its permanent form.");
+
     /// <summary>A request id that was used before with another command or payload.</summary>
     public static readonly ApiError IdempotencyConflict = new(
         "IDEMPOTENCY_CONFLICT", StatusCodes.Status409Conflict, "Request id already used",
@@ -279,7 +289,8 @@ public static class ErrorCatalogue
         InsufficientWorkers, WorkerLimit, NoFreeBuilder, BuildingNotFound, BuildingBusy, MaxLevel, UnknownResearch, ResearchLocked,
         ResearchInProgress, ResearchCompleted, RoadNotFound, BuildingLimit, NoScienceBuilding, UnknownItem, AmountModeLocked, ItemNotAccepted,
         NothingToCarry, InvalidRoute, NoFreeCourier, DeliveryQueueFull, RoutesLocked, CourierBusy, DeliveryNotFound, TerrainBlocked, LandClosed, NeedsForest, NeedsRock, NeedsFertileSoil, BridgeLocked, NoPath, UnknownGoal, GoalNotCompleted, GoalAlreadyClaimed, OrderNotFound, OrderGoodsShort, OrderBuildingPaused, OrderBuildingMissing,
-        NotDemolishable, GoodsInside, UnknownDecoration, DecorationNotOwned, DecorationNotFound, ResearchNotRunning, IdempotencyConflict, RateLimited, ConcurrencyConflict, InternalError, NotFound, MethodNotAllowed, UnsupportedMediaType,
+        NotDemolishable, GoodsInside, UnknownDecoration, DecorationNotOwned, DecorationNotFound, ResearchNotRunning,
+        TownHallTransformationUnavailable, TownHallAlreadyTransformed, IdempotencyConflict, RateLimited, ConcurrencyConflict, InternalError, NotFound, MethodNotAllowed, UnsupportedMediaType,
         UnsupportedClientVersion,
     ];
 
@@ -339,6 +350,8 @@ public static class ErrorCatalogue
         MutationErrorCode.DecorationNotOwned => DecorationNotOwned,
         MutationErrorCode.DecorationNotFound => DecorationNotFound,
         MutationErrorCode.ResearchNotRunning => ResearchNotRunning,
+        MutationErrorCode.TownHallTransformationUnavailable => TownHallTransformationUnavailable,
+        MutationErrorCode.TownHallAlreadyTransformed => TownHallAlreadyTransformed,
         _ => throw new InvalidOperationException($"No API error for the engine code {code}."),
     };
 }

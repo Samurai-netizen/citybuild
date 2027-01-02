@@ -9,9 +9,8 @@
 - **CR-0042-T15 in review:** Synthetic migration and restore (draft PR #189) · `docs/build-log/2027/2027-01-02-07-CR-0042-T15.md` · stacked on #188. Next: CR-0042-T16, founding HTTP commands and snapshots.
 - **CR-0042-T14 in review:** Founding state and saved catalog versions (draft PR #188) · `docs/build-log/2027/2027-01-02-06-CR-0042-T14.md` · stacked on #187. Next: CR-0042-T15, migration and rollback rehearsal.
 - **CR-0042-T13 in review:** Founding BalanceSim scenario and trial economy (draft PR #187, stacked on #186) · `docs/build-log/2027/2027-01-02-05-CR-0042-T13.md`. Nine Charter finishes, eight within 72–120 h. Next: CR-0042-T14, persistence and city rules version.
-- **CR-0042-T12 partial:** The opt-in founding catalog, Chronicle and reference are in draft PR #186 on `task/CR-0042-T12-era1-catalog` · `docs/build-log/2027/2027-01-02-04-CR-0042-T12.md`. Parent PR #185 has failing API error-mapping checks. Next in the plan: T13, the founding BalanceSim scenario and economy.
-- **CR-0042-T11 in review:** Charter, Hall form and Chronicle epilogue (PR #185) · `docs/build-log/2027/2027-01-02-03-CR-0042-T11.md` · stacked on #184. Next in this plan: CR-0042-T12, the new Era I catalog and the path to level V.
-- **CR-0042-T10 in review:** Prepared research (PR #184) · `docs/build-log/2027/2027-01-02-01-CR-0042-T10.md` · stacked on #183.
+- **CR-0042-T12 partial:** The opt-in founding catalog, Chronicle and reference are in draft PR #186 on `task/CR-0042-T12-era1-catalog` · `docs/build-log/2027/2027-01-02-04-CR-0042-T12.md`. The parent includes the error-mapping fix. Confirm it in CI. Next in the plan: T13, the founding BalanceSim scenario and economy.
+- **CR-0042-T11 in review:** Charter, Hall form and Chronicle epilogue (PR #185) · `docs/build-log/2027/2027-01-02-03-CR-0042-T11.md` · based on merged PR #184. Next in this plan: CR-0042-T12, the new Era I catalog and the path to level V.
 - **CR-0042-T9 in review:** Shortage pauses and slowdown (PR #183) · `docs/build-log/2027/2027-01-01-11-CR-0042-T9.md` · stacked on #182.
 - **CR-0042-T8 in review:** Delivered city supplies and consumption (PR #182) · `task/CR-0042-T8-city-supplies`, stacked on #180 · `docs/build-log/2027/2027-01-01-10-CR-0042-T8.md`. T7 (PR #180) is stacked on #177 · `docs/build-log/2027/2027-01-01-09-CR-0042-T7.md`.
 - **Review pending:** CR-0038-T1 Scriptorium staffing · `docs/build-log/2026/2026-12-29-08-CR-0038-T1.md`. Handset smoke pending.
@@ -23,7 +22,7 @@
 - **Last completed:** CR-0034-T1 — second Android smoke fixes (PR #156), including roads on fertile soil · `docs/build-log/2026/2026-12-28-01-CR-0034-T1.md`. Review and handset checks pending.
 - **Review pending:** CR-0033-T1 (PR #155). Full-town visual and Pixel 5 frame-time checks pending.
 - **Handset smoke pending:** CR-0031-T1 (merged in PR #153).
-- **Other review pending:** CR-0030-T1 steady reconnect panel (PR pending), plus handset cutout and reconnect checks from PR #151. CR-0029-T1 HUD phone layout (PR #148) and Pixel 5 checks for PR #142 and PR #146 remain pending.
+- **UI review pending:** CR-0043-T1 (merged in PR #181), handset smoke · `docs/build-log/2027/2027-01-01-12-CR-0043-T1.md`. Also pending are CR-0030-T1 steady reconnect panel (PR pending), plus handset cutout and reconnect checks from PR #151. CR-0029-T1 HUD phone layout (PR #148) and Pixel 5 checks for PR #142 and PR #146 remain pending.
 - **Next step:** M1-17 — RuStore listing and closed alpha. AR-M1-17 has five delivered graphics. M1-14 three-phone smoke including CR-0023 and CR-0024 phone checks (items 12–15, 17) pending owner run.
 - **Security review:** Owner review of `docs/SECURITY-REPORT-M1.md`, including the deletion fix and dependency alerts. Handbook dependency updates are in review in PR #168 · `docs/build-log/2027/2027-01-02-02-repo-handbook-deps.md`.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md` and hosting provider (M1-13).
