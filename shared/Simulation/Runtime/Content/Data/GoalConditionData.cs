@@ -29,6 +29,12 @@ namespace CityBuilder.Simulation.Content.Data
         /// <summary>The research node of <c>researchDone</c>.</summary>
         public string? Research { get; set; }
 
+        /// <summary>The counter's starting point where supported: chapter opening, city founding, or Charter.</summary>
+        public string? Scope { get; set; }
+
+        /// <summary>The map area letter for a discovery goal.</summary>
+        public string? Area { get; set; }
+
         /// <summary>The road kind of <c>roadTiles</c>: <c>road</c> or <c>bridge</c>.</summary>
         public string? Road { get; set; }
     }
