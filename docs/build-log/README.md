@@ -12,6 +12,7 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 ## Entries
 <!-- entries: newest first -->
 - [BL-20270102-02 · repo-handbook-deps · Refresh handbook dependencies](2027/2027-01-02-02-repo-handbook-deps.md) — Done
+- [BL-20270101-11 · CR-0042-T9 · Shortage pauses and slowdown](2027/2027-01-01-11-CR-0042-T9.md) — Done
 - [BL-20270101-10 · CR-0042-T8 · Delivered city supplies and consumption](2027/2027-01-01-10-CR-0042-T8.md) — Done
 - [BL-20270101-09 · CR-0042-T7 · Construction crews and exact progress](2027/2027-01-01-09-CR-0042-T7.md) — Done
 - [BL-20270101-08 · CR-0042-T6 · Shared workforce and atomic transfers](2027/2027-01-01-08-CR-0042-T6.md) — Done

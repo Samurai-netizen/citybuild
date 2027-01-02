@@ -60,15 +60,13 @@ namespace CityBuilder.Simulation.Settlement
             }
         }
 
-        /// <summary>Records the next interval's work after completions, deliveries and new starts.</summary>
-        internal void StartInterval(bool working, bool buildingsChanged)
-        {
-            _working = working;
-            if (buildingsChanged)
-            {
-                RefreshDemand();
-            }
-        }
+        /// <summary>Whether any good with positive demand has neither paid coverage nor unopened stock after grace.</summary>
+        internal bool HasShortage => GraceRemaining == 0
+            && ((_timberDemand > 0 && _city.Supplies.TimberStock == 0 && _city.Supplies.TimberCoverage == 0)
+                || (_breadDemand > 0 && _city.Supplies.BreadStock == 0 && _city.Supplies.BreadCoverage == 0));
+
+        /// <summary>Records whether eligible work will run over the next interval.</summary>
+        internal void StartInterval(bool working) => _working = working;
 
         /// <summary>The next city-clock second when grace or a covered supply runs out, if any work is running.</summary>
         internal long? NextDueAt()
@@ -93,7 +91,7 @@ namespace CityBuilder.Simulation.Settlement
         private long GraceRemaining => Math.Max(0, _rules.FoundingGraceSeconds - _city.Supplies.GraceSecondsUsed);
 
         /// <summary>Reads demand after a building completion. Idle or working changes alone do not change population.</summary>
-        private void RefreshDemand()
+        internal void RefreshDemand()
         {
             _timberDemand = CityQueries.WorkersProvided(_city, _content);
             _breadDemand = 0;

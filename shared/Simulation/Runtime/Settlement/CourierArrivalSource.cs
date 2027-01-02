@@ -43,11 +43,25 @@ namespace CityBuilder.Simulation.Settlement
         /// <summary>The load parts a put took off a courier, reused from put to put.</summary>
         private readonly List<CourierLoad> _putParts = new List<CourierLoad>();
 
+        /// <summary>Next legs chosen by arrivals before the current second's deliveries establish supply coverage.</summary>
+        private readonly List<(Courier Courier, int FromIndex, int ToId, int ToStop)>? _pendingWalks;
+
+        /// <summary>Whether walk choices must wait for the other arrivals at this second.</summary>
+        private bool _collectingDepartures;
+
+        /// <summary>The city's supply condition for departures in the current pass.</summary>
+        private bool _underShortage;
+
+        /// <summary>The catalog's departure speed by courier station type.</summary>
+        private readonly GameContent _content;
+
         /// <summary>Creates the source for one advance of the city.</summary>
         public CourierArrivalSource(CityState city, GameContent content, BuildingTimerQueue timers, WalkTimes walks, long? absentFrom)
         {
             _timers = timers;
             _walks = walks;
+            _content = content;
+            _pendingWalks = content.Upkeep is null ? null : new List<(Courier, int, int, int)>();
             _absentFrom = absentFrom;
             _slots = MostSlots(content);
             IReadOnlyList<Courier> couriers = city.Couriers;
@@ -79,12 +93,36 @@ namespace CityBuilder.Simulation.Settlement
         public void CompleteDue(CityState city, GameContent content, long time, SettlementReportBuilder report)
         {
             // A courier's next walk ends at least 1 s later, so this loop ends; arrivals at one second come in ascending courier index.
+            _collectingDepartures = _pendingWalks is not null;
             while (NextDueAt(city) == time)
             {
                 int key = _arrivals.Pop();
                 // NextDueAt dropped every stale entry in front, so the courier of this key exists and arrives now.
                 Arrive(city, content, CourierAt(city, key)!, time, report);
             }
+
+            _collectingDepartures = false;
+        }
+
+        /// <summary>Starts the chosen continuation legs using coverage after every same-second arrival.</summary>
+        public void ContinueWalks(CityState city, long time, bool underShortage)
+        {
+            _underShortage = underShortage;
+            if (_pendingWalks is null)
+            {
+                return;
+            }
+
+            foreach (var (courier, fromIndex, toId, toStop) in _pendingWalks)
+            {
+                // A later arrival can deliver the materials for this courier's station upgrade and stop its work.
+                if (courier.State == CourierState.Walking && courier.ArrivesAt == time)
+                {
+                    WalkTo(city, courier, fromIndex, toId, toStop, time);
+                }
+            }
+
+            _pendingWalks.Clear();
         }
 
         /// <summary>
@@ -357,33 +395,43 @@ namespace CityBuilder.Simulation.Settlement
         /// Sends a courier from the building at <paramref name="fromIndex"/> home to its station, from now; with no walk there (M1-03 decision 4)
         /// it waits where it is to walk home later.
         /// </summary>
-        private void WalkHome(CityState city, Courier courier, int fromIndex, long time)
+        private void WalkHome(CityState city, Courier courier, int fromIndex, long time) =>
+            WalkTo(city, courier, fromIndex, courier.StationId, 0, time);
+
+        /// <summary>Starts a courier leg to a stop or home (stop zero). A courier waits when coverage or the path blocks departure.</summary>
+        private void WalkTo(CityState city, Courier courier, int fromIndex, int toId, int toStop, long time)
         {
-            if (!_walks.TrySeconds(fromIndex, city.IndexOfBuilding(courier.StationId), out long seconds))
+            if (_collectingDepartures)
             {
-                Block(city, courier, fromIndex, 0);
+                // Collection is enabled only for a catalog with a pending walk list.
+                _pendingWalks!.Add((courier, fromIndex, toId, toStop));
                 return;
             }
 
-            long home = checked(time + seconds);
-            courier.ReturnHome(city.Buildings[fromIndex].Id, time, home);
-            _arrivals.Set(Key(city, courier), home);
-        }
-
-        /// <summary>
-        /// Sends a courier from the building at <paramref name="fromIndex"/> to building <paramref name="toId"/> as stop <paramref name="toStop"/>
-        /// of its line, from now; with no walk there it waits where it is.
-        /// </summary>
-        private void WalkTo(CityState city, Courier courier, int fromIndex, int toId, int toStop, long time)
-        {
-            if (!_walks.TrySeconds(fromIndex, city.IndexOfBuilding(toId), out long seconds))
+            int speedPermille = _underShortage
+                ? CityQueries.DefinitionOf(_content, city.Buildings[city.IndexOfBuilding(courier.StationId)].TypeId).ShortageSpeedPermille
+                : IntegerMath.PermilleScale;
+            if (speedPermille == 0 || !_walks.TrySeconds(fromIndex, city.IndexOfBuilding(toId), out long seconds, speedPermille))
             {
-                Block(city, courier, fromIndex, toStop);
+                if (speedPermille != 0 || courier.State != CourierState.AtStation)
+                {
+                    Block(city, courier, fromIndex, toStop);
+                }
+
                 return;
             }
 
             long arrivesAt = checked(time + seconds);
-            courier.WalkTo(toStop, city.Buildings[fromIndex].Id, time, arrivesAt);
+            int fromId = city.Buildings[fromIndex].Id;
+            if (toStop == 0)
+            {
+                courier.ReturnHome(fromId, time, arrivesAt);
+            }
+            else
+            {
+                courier.WalkTo(toStop, fromId, time, arrivesAt);
+            }
+
             _arrivals.Set(Key(city, courier), arrivesAt);
         }
 

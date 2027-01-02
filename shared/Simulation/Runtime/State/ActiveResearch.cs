@@ -73,7 +73,7 @@ namespace CityBuilder.Simulation.State
         /// <summary>When its timer started, in city-clock seconds; null while it waits for goods.</summary>
         public long? StartedAt { get; private set; }
 
-        /// <summary>Projected completion in city-clock seconds, or null while waiting for goods or workers.</summary>
+        /// <summary>Projected completion in city-clock seconds, or null while waiting for goods, staffing or working supplies.</summary>
         public long? EndsAt { get; private set; }
 
         /// <summary>The labor segment, or null for fixed timers and research awaiting goods.</summary>
@@ -145,12 +145,29 @@ namespace CityBuilder.Simulation.State
             }
         }
 
-        /// <summary>Preserves all earned labor and changes the rate from this second onward.</summary>
+        /// <summary>Changes the number of assigned workers while preserving the supply speed and earned labor.</summary>
         internal void AssignWorkers(long time, int workers)
         {
             if (Work is { } work && work.Workers != workers)
             {
-                SetWork(new ResearchWork(time, work.Total, work.RemainingAt(time), workers));
+                SetWork(work.WithRate(time, workers, work.SpeedPermille));
+            }
+        }
+
+        /// <summary>Changes the supply speed after completions and deliveries at this second.</summary>
+        internal void ChangeSpeed(long time, int speedPermille)
+        {
+            if (Work is { } work)
+            {
+                if (work.SpeedPermille != speedPermille)
+                {
+                    SetWork(work.WithRate(time, work.Workers, speedPermille));
+                }
+            }
+            else if (speedPermille != IntegerMath.PermilleScale && !LegacyUntil.HasValue && StartedAt is long start && EndsAt is long end)
+            {
+                // A fixed timer earns one worker-second per second; retain that base rate when it resumes.
+                SetWork(new ResearchWork(time, end - start, end - time, 1, speedPermille));
             }
         }
 
@@ -162,14 +179,23 @@ namespace CityBuilder.Simulation.State
         }
     }
 
-    /// <summary>The work remaining at a staffing change and the rate until the next change, in worker-seconds.</summary>
+    /// <summary>The work remaining at a rate change, which can include a fraction of a worker-second.</summary>
     public sealed class ResearchWork
     {
         /// <summary>Restores a labor segment from a snapshot or save.</summary>
-        public ResearchWork(long segmentStartedAt, long total, long remaining, int workers)
+        /// <param name="segmentStartedAt">City-clock second when the rate took effect.</param>
+        /// <param name="total">Total work required in worker-seconds.</param>
+        /// <param name="remaining">Whole worker-seconds outstanding when the segment started.</param>
+        /// <param name="workers">Staff assigned to the research, or one for a converted fixed timer.</param>
+        /// <param name="speedPermille">Share of normal work speed, from 0 to 1000.</param>
+        /// <param name="remainingFraction">Fractional worker-second still outstanding, in thousandths.</param>
+        public ResearchWork(long segmentStartedAt, long total, long remaining, int workers,
+            int speedPermille = IntegerMath.PermilleScale, int remainingFraction = 0)
         {
             if (segmentStartedAt < 0 || total < 1 || total > long.MaxValue / IntegerMath.PermilleScale
-                || remaining < 1 || remaining > total || workers < 0)
+                || remaining < 0 || remaining > total || workers < 0 || speedPermille < 0 || speedPermille > IntegerMath.PermilleScale
+                || remainingFraction < 0 || remainingFraction >= IntegerMath.PermilleScale
+                || (remainingFraction == 0 && remaining == 0) || (remainingFraction > 0 && remaining == total))
             {
                 throw new ArgumentOutOfRangeException(nameof(remaining), "Invalid research labor segment.");
             }
@@ -177,25 +203,53 @@ namespace CityBuilder.Simulation.State
             SegmentStartedAt = segmentStartedAt;
             Total = total;
             Remaining = remaining;
+            RemainingFraction = remainingFraction;
             Workers = workers;
+            SpeedPermille = speedPermille;
         }
 
-        /// <summary>The city-clock second at which this staffing rate took effect.</summary>
+        /// <summary>The city-clock second at which the current work rate took effect.</summary>
         public long SegmentStartedAt { get; }
 
-        /// <summary>The node's full work requirement.</summary>
+        /// <summary>The node's full work requirement in worker-seconds.</summary>
         public long Total { get; }
 
-        /// <summary>Work still required at the segment's start.</summary>
+        /// <summary>The whole worker-seconds still required at the segment's start.</summary>
         public long Remaining { get; }
 
-        /// <summary>Assigned workers contributing one unit of work each per second.</summary>
+        /// <summary>The additional fraction of a worker-second still required at the segment's start, in thousandths.</summary>
+        public int RemainingFraction { get; }
+
+        /// <summary>Assigned workers before applying the supply speed.</summary>
         public int Workers { get; }
 
-        /// <summary>The first second at which there is enough work to complete, or null at zero workers.</summary>
-        public long? EndsAt => Workers == 0 ? (long?)null : checked(SegmentStartedAt + IntegerMath.CeilDiv(Remaining, Workers));
+        /// <summary>The rate from this segment's start, in permille of the normal rate.</summary>
+        public int SpeedPermille { get; }
 
-        /// <summary>The work outstanding at the given clock, bounded by the segment's starting balance.</summary>
-        public long RemainingAt(long time) => EndsAt <= time ? 0 : checked(Remaining - Math.Max(0, time - SegmentStartedAt) * Workers);
+        /// <summary>Work outstanding at the segment's start, in thousandths of a worker-second.</summary>
+        private long RemainingMilli => checked(Remaining * IntegerMath.PermilleScale + RemainingFraction);
+
+        /// <summary>Work earned each second, in thousandths of a worker-second.</summary>
+        private long Rate => (long)Workers * SpeedPermille;
+
+        /// <summary>The first second at which work reaches its requirement, or null when the work rate is zero.</summary>
+        public long? EndsAt => Rate == 0 ? (long?)null : checked(SegmentStartedAt + IntegerMath.CeilDiv(RemainingMilli, Rate));
+
+        /// <summary>The work outstanding at the given clock, rounded up to whole worker-seconds.</summary>
+        public long RemainingAt(long time) => IntegerMath.CeilDiv(RemainingMilliAt(time), IntegerMath.PermilleScale);
+
+        /// <summary>The exact work outstanding at the given clock, in thousandths of a worker-second.</summary>
+        internal long RemainingMilliAt(long time)
+        {
+            long elapsed = time > SegmentStartedAt ? time - SegmentStartedAt : 0;
+            return EndsAt <= time ? 0 : checked(RemainingMilli - elapsed * Rate);
+        }
+
+        /// <summary>Starts a segment at the new rate after crediting all work that has already elapsed.</summary>
+        internal ResearchWork WithRate(long time, int workers, int speedPermille)
+        {
+            long remaining = IntegerMath.SplitPermille(RemainingMilliAt(time), out int fraction);
+            return new ResearchWork(time, Total, remaining, workers, speedPermille, fraction);
+        }
     }
 }

@@ -24,6 +24,15 @@ namespace CityBuilder.Simulation.Map
         public static long Seconds(long doubleMillis, int bonusPermille) =>
             Math.Max(1, IntegerMath.CeilDiv(IntegerMath.ApplyPermilleReduction(doubleMillis, bonusPermille), DoubleMillisPerSecond));
 
+        /// <summary>Applies a positive departure speed in permille before rounding up to the arrival second.</summary>
+        internal static long SecondsAtSpeed(long doubleMillis, int bonusPermille, int speedPermille)
+        {
+            // A second is exactly twice the permille scale in double milliseconds, so the scaled divisor is integral.
+            const long doubleMillisPerPermille = DoubleMillisPerSecond / IntegerMath.PermilleScale;
+            long doubleMillisPerSecond = doubleMillisPerPermille * speedPermille;
+            return Math.Max(1, IntegerMath.CeilDiv(IntegerMath.ApplyPermilleReduction(doubleMillis, bonusPermille), doubleMillisPerSecond));
+        }
+
         /// <summary>
         /// The seconds of the shortest walk there can be: one step between two adjacent buildings, both counting as ground (content rule 12
         /// holds it to <see cref="Content.GameRules.MinWalkSeconds"/>).

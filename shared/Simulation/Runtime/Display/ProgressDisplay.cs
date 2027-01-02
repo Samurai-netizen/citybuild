@@ -12,11 +12,8 @@ namespace CityBuilder.Simulation.Display
     public static class ProgressDisplay
     {
         /// <summary>
-        /// How far a building's current job has come at <paramref name="clock"/>, in permille. A running cycle counts the worker-seconds done:
-        /// the labor still open at the last worker change, <see cref="Building.LaborRemaining"/>, less the seconds since
-        /// <see cref="Building.SegmentStartedAt"/> times the assigned workers, out of <see cref="Building.CycleLabor"/>; so a frozen cycle
-        /// (no workers) stays where it is, and more workers make the bar move faster. Construction and upgrade count the seconds of the
-        /// phase out of its length.
+        /// How far a building's current job has come at <paramref name="clock"/>, in permille. A cycle counts labor at its current
+        /// staffing and supply speed against <see cref="Building.CycleLabor"/>. Construction and upgrade count the seconds of the phase.
         /// </summary>
         /// <param name="building">The building.</param>
         /// <param name="clock">The city-clock second to show; a value before the job started shows 0.</param>
@@ -50,7 +47,7 @@ namespace CityBuilder.Simulation.Display
         /// <param name="clock">The city-clock second to count from.</param>
         /// <returns>
         /// The seconds, at least 0 (0 when the end has passed and the next snapshot hasn't arrived yet); null when nothing is scheduled: an
-        /// idle building or a frozen cycle (no workers).
+        /// idle building or a frozen cycle.
         /// </returns>
         /// <exception cref="ArgumentNullException">The building is null.</exception>
         public static long? SecondsUntilNextEvent(Building building, long clock)
@@ -78,7 +75,7 @@ namespace CityBuilder.Simulation.Display
             ActiveResearch? research = city.ActiveResearch;
             if (research?.Work is { } work)
             {
-                return PermilleOf(work.Total - work.RemainingAt(clock), work.Total);
+                return (int)IntegerMath.FloorDiv(checked(work.Total * IntegerMath.PermilleScale - work.RemainingMilliAt(clock)), work.Total);
             }
 
             return research?.StartedAt is null ? 0 : TimePermille(research.StartedAt.Value, research.EndsAt, clock);
@@ -86,7 +83,7 @@ namespace CityBuilder.Simulation.Display
 
         /// <summary>
         /// How far a running cycle is, in permille of its labor: the labor done before the current segment plus what its workers did since, out of
-        /// <see cref="Building.CycleLabor"/>. A frozen cycle keeps its value because 0 workers add nothing.
+        /// <see cref="Building.CycleLabor"/>. A frozen cycle keeps its value.
         /// </summary>
         private static int CyclePermille(Building building, long clock)
         {
@@ -94,6 +91,12 @@ namespace CityBuilder.Simulation.Display
             if (building.PhaseEndsAt.HasValue && clock >= building.PhaseEndsAt.Value)
             {
                 return IntegerMath.PermilleScale;
+            }
+
+            if (building.CycleSpeedPermille != IntegerMath.PermilleScale || building.LaborRemainingFraction > 0)
+            {
+                long done = checked(building.CycleLabor * IntegerMath.PermilleScale - building.CycleRemainingMilliAt(clock));
+                return (int)IntegerMath.FloorDiv(done, building.CycleLabor);
             }
 
             long worked = checked(Math.Max(0, clock - building.SegmentStartedAt) * building.AssignedWorkers);
