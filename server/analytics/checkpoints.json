@@ -9,6 +9,8 @@
     {"id": "placed_warehouse", "title": "Placed a Warehouse", "event": "command.place-building", "detail": "warehouse", "outcome": "accepted"},
     {"id": "first_upgrade", "title": "Upgraded a building", "event": "command.upgrade-building", "outcome": "accepted"},
     {"id": "started_research", "title": "Started a research", "event": "command.start-research", "outcome": "accepted"},
+    {"id": "transferred_workforce", "title": "Moved workers between jobs", "event": "command.transfer-workers", "outcome": "accepted"},
+    {"id": "transformed_town_hall", "title": "Chose the permanent Town Hall", "event": "command.transform-town-hall", "outcome": "accepted"},
     {"id": "researched_trade_charter", "title": "Completed the research Trade Charter", "event": "research.completed", "detail": "trade_charter"},
     {"id": "researched_sharp_axes", "title": "Completed the research Sharpened Axes", "event": "research.completed", "detail": "sharp_axes"},
     {"id": "researched_frame_saw", "title": "Completed the research Frame Saw", "event": "research.completed", "detail": "frame_saw"},

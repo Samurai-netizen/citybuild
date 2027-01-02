@@ -74,3 +74,6 @@ and a command is recorded by itself (its `EventDetail` is the only line it needs
 - A row under the minimum sample (`--min-sample`, default 5 players) is marked `*`.
 - Players created on a Development server with a fast clock move the report's "now" ahead; leave them out with `--exclude`
   (`server-panel/README.md`).
+
+The founding checkpoints `transferred_workforce` and `transformed_town_hall` match accepted command events.
+Both leave `detail` empty. A request replay returns its existing receipt without recording another event.
