@@ -289,9 +289,10 @@ namespace CityBuilder.Simulation.State
         /// <summary>Whether this node's content effects include the Charter milestone.</summary>
         internal static bool GrantsCharter(GameContent content, ResearchId id)
         {
-            foreach (ResearchEffect effect in ResearchOf(content, id).Effects)
+            IReadOnlyList<ResearchEffect> effects = ResearchOf(content, id).Effects;
+            for (int index = 0; index < effects.Count; index++)
             {
-                if (effect is GrantCharterEffect)
+                if (effects[index] is GrantCharterEffect)
                 {
                     return true;
                 }
