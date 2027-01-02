@@ -15,7 +15,7 @@ namespace CityBuilder.Simulation.Content
     internal static class ChronicleRules
     {
         /// <summary>Reports every rule 17 error of the draft.</summary>
-        public static void Check(ContentDraft draft, ContentErrorList errors)
+        public static void Check(ContentDraft draft, UpkeepDefinition? upkeep, ContentErrorList errors)
         {
             CheckDecorations(draft, errors);
             CheckNumbering(draft, errors);
@@ -39,7 +39,12 @@ namespace CityBuilder.Simulation.Content
                     }
 
                     CheckReward(draft, goal, path, errors);
-                    CheckCondition(draft, goal.Condition, path + ".condition", errors);
+                    for (int index = 0; index < goal.Conditions.Count; index++)
+                    {
+                        string conditionPath = index == 0 ? path + ".condition"
+                            : path + ".additionalConditions[#" + (index - 1).ToString(CultureInfo.InvariantCulture) + "]";
+                        CheckCondition(draft, upkeep, chapter, goal.Conditions[index], conditionPath, errors);
+                    }
                 }
             }
         }
@@ -135,8 +140,15 @@ namespace CityBuilder.Simulation.Content
         }
 
         /// <summary>A condition's numbers are in range, its references exist, and the content can satisfy it.</summary>
-        private static void CheckCondition(ContentDraft draft, GoalCondition condition, string path, ContentErrorList errors)
+        private static void CheckCondition(ContentDraft draft, UpkeepDefinition? upkeep, ChapterDefinition chapter,
+            GoalCondition condition, string path, ContentErrorList errors)
         {
+            if ((condition.Scope == GoalCounterScope.Charter && !chapter.OpensWithCharter)
+                || (condition.Scope == GoalCounterScope.Chapter && chapter.OpensWithCharter))
+            {
+                errors.Add(ContentErrorCode.InvalidValue, path + ".scope", "A Charter counter needs the Charter chapter, and a chapter counter needs a regular chapter.");
+            }
+
             if (condition.Count < 1)
             {
                 errors.Add(ContentErrorCode.NotPositive, path + ".count", FormattableString.Invariant($"Must be above 0, but is {condition.Count}."));
@@ -177,6 +189,27 @@ namespace CityBuilder.Simulation.Content
                     else if (!IsRecipeOutput(draft, item))
                     {
                         errors.Add(ContentErrorCode.GoalUnreachable, path + ".item", $"No recipe makes '{item}'.");
+                    }
+
+                    break;
+                case GoalConditionKind.SuppliesDelivered:
+                case GoalConditionKind.UpkeepConsumed:
+                    if (upkeep is null || (condition.Item != upkeep.Timber && condition.Item != upkeep.Bread))
+                    {
+                        errors.Add(ContentErrorCode.GoalUnreachable, path + ".item", "The item must be one of the catalog's pantry supply goods.");
+                    }
+
+                    break;
+                case GoalConditionKind.TilesDiscovered:
+                    // The shape pass supplies an area for every discovery condition.
+                    int surveyable = draft.Map?.SurveyableTilesIn(condition.Area!.Value) ?? 0;
+                    if (surveyable == 0)
+                    {
+                        errors.Add(ContentErrorCode.GoalUnreachable, path + ".area", "The area must contain surveyable land outside the starting area.");
+                    }
+                    else if (condition.Scope == GoalCounterScope.City && condition.Count > surveyable)
+                    {
+                        errors.Add(ContentErrorCode.GoalUnreachable, path + ".count", "The area has fewer surveyable tiles than the condition asks for.");
                     }
 
                     break;

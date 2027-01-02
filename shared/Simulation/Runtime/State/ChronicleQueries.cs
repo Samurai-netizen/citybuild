@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using CityBuilder.Simulation.Content;
 
@@ -16,14 +17,57 @@ namespace CityBuilder.Simulation.State
             chapter > 0 && chapter <= content.Chapters.Count
             && (content.Chapters[chapter - 1].OpensWithCharter ? city.CharteredAt.HasValue : city.Chronicle.OpenChapter >= chapter);
 
-        /// <summary>
-        /// How far the city is towards the goal now: buildings, items made since the open chapter opened (0 for a goal of another chapter),
-        /// road tiles, routes, orders, caravans or types at the level; 1 or 0 for a name or a research node.
-        /// </summary>
+        /// <summary>The counter for a single condition, or how many conditions are met for a combined goal.</summary>
         public static long Current(CityState city, GameContent content, GoalDefinition goal)
         {
-            GoalCondition condition = goal.Condition;
+            if (goal.Conditions.Count == 1)
+            {
+                return CurrentOf(city, content, goal.Chapter, goal.Condition);
+            }
+
+            return CountMet(city, content, goal);
+        }
+
+        /// <summary>The required counter for a single condition, or the number of conditions in a combined goal.</summary>
+        public static long Target(CityState city, GameContent content, GoalDefinition goal) =>
+            goal.Conditions.Count == 1 ? TargetOf(city, content, goal.Condition) : goal.Conditions.Count;
+
+        /// <summary>Whether the city meets every condition of the goal at the same time.</summary>
+        public static bool IsMet(CityState city, GameContent content, GoalDefinition goal) =>
+            CountMet(city, content, goal) == goal.Conditions.Count;
+
+        /// <summary>Counts the conditions met now, allowing a zero survey target when there was no land left at the Charter.</summary>
+        private static int CountMet(CityState city, GameContent content, GoalDefinition goal)
+        {
+            int met = 0;
+            for (int index = 0; index < goal.Conditions.Count; index++)
+            {
+                GoalCondition condition = goal.Conditions[index];
+                if (condition.Scope == GoalCounterScope.Charter && city.Chronicle.CharterBaseline is null)
+                {
+                    continue;
+                }
+
+                long target = TargetOf(city, content, condition);
+                if ((target > 0 || condition.Kind == GoalConditionKind.TilesDiscovered)
+                    && CurrentOf(city, content, goal.Chapter, condition) >= target)
+                {
+                    met++;
+                }
+            }
+
+            return met;
+        }
+
+        /// <summary>Reads the current value for one condition using its declared counting window.</summary>
+        private static long CurrentOf(CityState city, GameContent content, int chapter, GoalCondition condition)
+        {
             ChronicleState chronicle = city.Chronicle;
+            if (condition.Scope == GoalCounterScope.Charter && chronicle.CharterBaseline is null)
+            {
+                return 0;
+            }
+
             switch (condition.Kind)
             {
                 case GoalConditionKind.TownNamed:
@@ -31,7 +75,14 @@ namespace CityBuilder.Simulation.State
                 case GoalConditionKind.BuildingCount:
                     return CountBuilt(city, condition.Building, condition.MinLevel);
                 case GoalConditionKind.Produced:
-                    return goal.Chapter == chronicle.OpenChapter ? chronicle.ProducedInChapter(condition.Item!.Value) : 0;
+                    // The content reader requires an item for every production or supply condition.
+                    ItemId item = condition.Item!.Value;
+                    if (condition.Scope == GoalCounterScope.City)
+                    {
+                        return chronicle.ProducedOf(item);
+                    }
+
+                    return chapter == chronicle.OpenChapter ? chronicle.ProducedInChapter(item) : 0;
                 case GoalConditionKind.ResearchDone:
                     return city.HasCompletedResearch(condition.Research!.Value) ? 1 : 0;
                 case GoalConditionKind.RoadTiles:
@@ -39,28 +90,57 @@ namespace CityBuilder.Simulation.State
                 case GoalConditionKind.RoutesSet:
                     return city.Routes.Count;
                 case GoalConditionKind.OrdersFulfilled:
-                    return chronicle.OrdersFulfilled;
+                    return condition.Scope == GoalCounterScope.Charter
+                        ? chronicle.OrdersFulfilled - chronicle.CharterBaseline!.OrdersFulfilled : chronicle.OrdersFulfilled;
                 case GoalConditionKind.CaravansFulfilled:
                     return chronicle.CaravansFulfilled;
+                case GoalConditionKind.SuppliesDelivered:
+                    return chronicle.SupplyDeliveredOf(condition.Item!.Value);
+                case GoalConditionKind.UpkeepConsumed:
+                    return chronicle.UpkeepConsumedOf(condition.Item!.Value, condition.Scope);
+                case GoalConditionKind.TilesDiscovered:
+                    // Validation requires a survey map and an area with land for this condition.
+                    char area = condition.Area!.Value;
+                    int discovered = CountDiscovered(city.Survey, content.Map!, area);
+                    return condition.Scope == GoalCounterScope.Charter ? discovered - chronicle.CharterBaseline!.DiscoveriesIn(area) : discovered;
                 default:
                     return CountTypesAtLevel(city, content, condition.MinLevel, countMet: true);
             }
         }
 
-        /// <summary>
-        /// How far the city must get for the goal: the condition's count; for every type at a level, the number of building types of the
-        /// city's era or earlier that can reach it.
-        /// </summary>
-        public static long Target(CityState city, GameContent content, GoalDefinition goal) =>
-            goal.Condition.Kind == GoalConditionKind.EveryTypeAtLevel
-                ? CountTypesAtLevel(city, content, goal.Condition.MinLevel, countMet: false)
-                : goal.Condition.Count;
-
-        /// <summary>Whether the city meets the goal now (a goal with nothing to reach never is).</summary>
-        public static bool IsMet(CityState city, GameContent content, GoalDefinition goal)
+        /// <summary>Computes a condition's fixed or city-dependent target.</summary>
+        private static long TargetOf(CityState city, GameContent content, GoalCondition condition)
         {
-            long target = Target(city, content, goal);
-            return target > 0 && Current(city, content, goal) >= target;
+            if (condition.Kind == GoalConditionKind.EveryTypeAtLevel)
+            {
+                return CountTypesAtLevel(city, content, condition.MinLevel, countMet: false);
+            }
+
+            if (condition.Kind == GoalConditionKind.TilesDiscovered && condition.Scope == GoalCounterScope.Charter
+                && city.Chronicle.CharterBaseline is CharterGoalBaseline baseline)
+            {
+                // Both the area and the survey map were validated for the condition.
+                char area = condition.Area!.Value;
+                return Math.Min(condition.Count, content.Map!.SurveyableTilesIn(area) - baseline.DiscoveriesIn(area));
+            }
+
+            return condition.Count;
+        }
+
+        /// <summary>Counts surveyed tiles belonging to the requested area, excluding water and start land.</summary>
+        private static int CountDiscovered(SurveyState survey, MapDefinition map, char area)
+        {
+            int count = 0;
+            for (int index = 0; index < survey.Discovered.Count; index++)
+            {
+                SurveyTile tile = survey.Discovered[index];
+                if (map.IsSurveyableLand(tile.X, tile.Y) && map.AreaAt(tile.X, tile.Y) == area)
+                {
+                    count++;
+                }
+            }
+
+            return count;
         }
 
         /// <summary>The built buildings of the type (any type when null) at the level or above.</summary>

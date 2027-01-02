@@ -17,6 +17,9 @@ namespace CityBuilder.Simulation.Content
         /// <summary>The area letter of each tile, in the order of <see cref="_terrain"/>.</summary>
         private readonly char[] _areas;
 
+        /// <summary>The surveyable land per non-start area, excluding water and the rows outside the survey map.</summary>
+        private readonly Dictionary<char, int> _surveyableLand = new Dictionary<char, int>();
+
         /// <summary>Creates the map from rows the content rules have checked: the same size, known letters.</summary>
         internal MapDefinition(string id, char startArea, long roughTileMillis, int width, int height, Terrain[] terrain, char[] areas, SurveyDefinition? survey = null)
         {
@@ -30,6 +33,21 @@ namespace CityBuilder.Simulation.Content
             _areas = areas ?? throw new ArgumentNullException(nameof(areas));
             var letters = new SortedSet<char>(areas);
             AreaLetters = ReadOnlyLists.From(new List<char>(letters));
+            if (survey is not null)
+            {
+                int surveyRows = Math.Min(Height, survey.SurveyableRows);
+                for (int y = 0; y < surveyRows; y++)
+                {
+                    for (int x = 0; x < Width; x++)
+                    {
+                        char area = AreaAt(x, y);
+                        if (area != StartArea && TerrainAt(x, y) != Terrain.Water)
+                        {
+                            _surveyableLand[area] = SurveyableTilesIn(area) + 1;
+                        }
+                    }
+                }
+            }
         }
 
         /// <summary>The map's id, for example <c>crossing</c>.</summary>
@@ -58,6 +76,13 @@ namespace CityBuilder.Simulation.Content
 
         /// <summary>The area letter of the tile (<paramref name="x"/>, <paramref name="y"/>), which must be on the map.</summary>
         public char AreaAt(int x, int y) => _areas[IndexOf(x, y)];
+
+        /// <summary>Counts the land tiles in this area that can be individually surveyed.</summary>
+        internal int SurveyableTilesIn(char area) => _surveyableLand.TryGetValue(area, out int count) ? count : 0;
+
+        /// <summary>Whether this tile can count as a discovery rather than start land or a bridge.</summary>
+        internal bool IsSurveyableLand(int x, int y) => Survey is SurveyDefinition survey && x >= 0 && x < Width
+            && y >= 0 && y < Height && y < survey.SurveyableRows && AreaAt(x, y) != StartArea && TerrainAt(x, y) != Terrain.Water;
 
         /// <summary>The index of a tile in the arrays; throws for a tile off the map, which is a caller's bug.</summary>
         private int IndexOf(int x, int y)

@@ -46,7 +46,10 @@ internal static class CityCopy
         chronicle.Baseline.ToArray(),
         chronicle.OrdersFulfilled,
         chronicle.CaravansFulfilled,
-        chronicle.TownNamed);
+        chronicle.TownNamed,
+        chronicle.SuppliesDelivered,
+        chronicle.UpkeepConsumed,
+        chronicle.CharterBaseline);
 
     /// <summary>A copy of the trip: every stored value (a trip changes at the end of each leg).</summary>
     public static Trip Of(Trip trip) => new(

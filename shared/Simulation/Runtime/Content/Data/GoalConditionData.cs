@@ -10,7 +10,8 @@ namespace CityBuilder.Simulation.Content.Data
     {
         /// <summary>
         /// The condition kind: <c>townNamed</c>, <c>buildingCount</c>, <c>produced</c>, <c>researchDone</c>, <c>roadTiles</c>, <c>routesSet</c>,
-        /// <c>ordersFulfilled</c>, <c>caravansFulfilled</c> or <c>everyTypeAtLevel</c>.
+        /// <c>ordersFulfilled</c>, <c>caravansFulfilled</c>, <c>everyTypeAtLevel</c>, <c>suppliesDelivered</c>, <c>upkeepConsumed</c>
+        /// or <c>tilesDiscovered</c>.
         /// </summary>
         public string? Kind { get; set; }
 
@@ -20,16 +21,16 @@ namespace CityBuilder.Simulation.Content.Data
         /// <summary>The lowest level that counts, for <c>buildingCount</c> (1 when left out) and <c>everyTypeAtLevel</c> (required).</summary>
         public int? MinLevel { get; set; }
 
-        /// <summary>How many: buildings, items, road tiles, routes, orders or caravans; required by every kind that counts.</summary>
+        /// <summary>The goal's threshold, required by every kind that counts.</summary>
         public long? Count { get; set; }
 
-        /// <summary>The item of <c>produced</c>.</summary>
+        /// <summary>The good a production, delivery or consumption condition counts.</summary>
         public string? Item { get; set; }
 
         /// <summary>The research node of <c>researchDone</c>.</summary>
         public string? Research { get; set; }
 
-        /// <summary>The counter's starting point where supported: chapter opening, city founding, or Charter.</summary>
+        /// <summary>The optional counting window: <c>chapter</c>, <c>city</c> or <c>charter</c>, where supported.</summary>
         public string? Scope { get; set; }
 
         /// <summary>The map area letter for a discovery goal.</summary>

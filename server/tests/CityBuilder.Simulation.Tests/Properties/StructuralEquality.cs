@@ -100,6 +100,14 @@ internal static class StructuralEquality
         fields.AddRange(chronicle.Goals.Select(goal => ($"goal {goal.Id}", $"{Text(goal.CompletedAt)} claimed={Optional(goal.ClaimedAt)}")));
         fields.AddRange(chronicle.Produced.Select(item => ($"chronicle produced[{item.Key}]", Text(item.Value))));
         fields.AddRange(chronicle.Baseline.Select(item => ($"chronicle baseline[{item.Key}]", Text(item.Value))));
+        fields.AddRange(chronicle.SuppliesDelivered.Select(item => ($"chronicle delivered[{item.Key}]", Text(item.Value))));
+        fields.AddRange(chronicle.UpkeepConsumed.Select(item => ($"chronicle upkeep[{item.Key}]", Text(item.Value))));
+        if (chronicle.CharterBaseline is CharterGoalBaseline charter)
+        {
+            fields.Add(("chronicle charter orders", Text(charter.OrdersFulfilled)));
+            fields.AddRange(charter.UpkeepConsumed.Select(item => ($"chronicle charter upkeep[{item.Key}]", Text(item.Value))));
+            fields.AddRange(charter.TilesDiscovered.Select(area => ($"chronicle charter discoveries[{area.Key}]", Text(area.Value))));
+        }
         fields.AddRange(city.OwnedDecorations.Select(decoration => ($"decoration {decoration.Key}", Text(decoration.Value))));
         fields.AddRange(city.PlacedDecorations.Select(placed => ($"placed ({Text(placed.X)},{Text(placed.Y)})", placed.Id.ToString())));
         fields.Add(("town name", city.TownName ?? "(none)"));

@@ -88,6 +88,8 @@ namespace CityBuilder.Simulation.Settlement
             int produced = 0;
             int built = 0;
             int researched = 0;
+            int pantryChanges = 0;
+            int discoveries = city.Survey.Discovered.Count;
 
             // Each pass completes what is due, then starts, so the order of 04 section 6 holds at the clock too: a canonical city has nothing
             // due there, but a restored one may. Every event a source completes is gone afterwards, and every new timer ends at least 1 second
@@ -118,11 +120,14 @@ namespace CityBuilder.Simulation.Settlement
                 couriers.StartWalks(city, content, time);
                 triggers |= (report.ProducedChanges != produced ? ChronicleTriggers.Produced : ChronicleTriggers.None)
                     | (buildingsChanged ? ChronicleTriggers.Buildings : ChronicleTriggers.None)
-                    | (report.ResearchChanges != researched ? ChronicleTriggers.Research : ChronicleTriggers.None);
+                    | (report.ResearchChanges != researched ? ChronicleTriggers.Research : ChronicleTriggers.None)
+                    | (report.PantryChanges != pantryChanges ? ChronicleTriggers.Pantry : ChronicleTriggers.None)
+                    | (city.Survey.Discovered.Count != discoveries ? ChronicleTriggers.Survey : ChronicleTriggers.None);
                 if (triggers != ChronicleTriggers.None)
                 {
                     ChronicleProgress.Update(city, content, time, report, triggers);
                     (produced, built, researched) = (report.ProducedChanges, report.BuildingChanges, report.ResearchChanges);
+                    (pantryChanges, discoveries) = (report.PantryChanges, city.Survey.Discovered.Count);
                     triggers = ChronicleTriggers.None;
                 }
 
@@ -131,10 +136,10 @@ namespace CityBuilder.Simulation.Settlement
                 {
                     bool working = timers.Count > 0 || city.ActiveResearch?.EndsAt is not null || survey?.NextDueAt(city) is not null;
                     upkeep.StartInterval(working);
-                    long? depletion = upkeep.NextDueAt();
-                    if (depletion.HasValue && (!next.HasValue || depletion < next))
+                    long? pantryEvent = upkeep.NextDueAt();
+                    if (pantryEvent.HasValue && (!next.HasValue || pantryEvent < next))
                     {
-                        next = depletion;
+                        next = pantryEvent;
                     }
                 }
 

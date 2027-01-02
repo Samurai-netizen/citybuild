@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
 
@@ -65,7 +66,7 @@ namespace CityBuilder.Simulation.Settlement
                     continue;
                 }
 
-                if ((triggers & TriggersOf(goal.Condition.Kind)) != 0 && ChronicleQueries.IsMet(city, content, goal))
+                if (ReadsChange(goal, triggers) && ChronicleQueries.IsMet(city, content, goal))
                 {
                     city.Chronicle.Complete(goal.Id, time);
                     report.AddCompletedGoal(goal.Id);
@@ -79,7 +80,68 @@ namespace CityBuilder.Simulation.Settlement
             return done;
         }
 
-        /// <summary>The changes that can meet a condition kind; the rest (roads, routes, a name, the counters) change only by mutations.</summary>
+        /// <summary>Finds the next positive consumption threshold among accessible, incomplete goals for this supply.</summary>
+        public static long? NextUpkeepThreshold(CityState city, GameContent content, ItemId item)
+        {
+            int chapter = city.Chronicle.OpenChapter;
+            long? next = chapter > 0 && chapter <= content.Chapters.Count
+                ? UpkeepThresholdIn(city.Chronicle, content.Chapters[chapter - 1], item) : null;
+            if (city.CharteredAt.HasValue && content.CharterChapter is ChapterDefinition epilogue)
+            {
+                long? afterCharter = UpkeepThresholdIn(city.Chronicle, epilogue, item);
+                if (afterCharter.HasValue)
+                {
+                    next = Math.Min(next ?? afterCharter.Value, afterCharter.Value);
+                }
+            }
+
+            return next;
+        }
+
+        /// <summary>Finds the smallest number of additional units that can satisfy a condition in this chapter.</summary>
+        private static long? UpkeepThresholdIn(ChronicleState chronicle, ChapterDefinition chapter, ItemId item)
+        {
+            long? next = null;
+            for (int index = 0; index < chapter.Goals.Count; index++)
+            {
+                GoalDefinition goal = chapter.Goals[index];
+                if (chronicle.TryGetGoal(goal.Id, out _))
+                {
+                    continue;
+                }
+
+                for (int conditionIndex = 0; conditionIndex < goal.Conditions.Count; conditionIndex++)
+                {
+                    GoalCondition condition = goal.Conditions[conditionIndex];
+                    if (condition.Kind == GoalConditionKind.UpkeepConsumed && condition.Item == item)
+                    {
+                        long remaining = condition.Count - chronicle.UpkeepConsumedOf(item, condition.Scope);
+                        if (remaining > 0 && (!next.HasValue || remaining < next))
+                        {
+                            next = remaining;
+                        }
+                    }
+                }
+            }
+
+            return next;
+        }
+
+        /// <summary>Whether a change in this pass can meet any condition of the goal.</summary>
+        private static bool ReadsChange(GoalDefinition goal, ChronicleTriggers triggers)
+        {
+            for (int index = 0; index < goal.Conditions.Count; index++)
+            {
+                if ((triggers & TriggersOf(goal.Conditions[index].Kind)) != 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>The changes that can meet a condition kind.</summary>
         private static ChronicleTriggers TriggersOf(GoalConditionKind kind)
         {
             switch (kind)
@@ -91,8 +153,13 @@ namespace CityBuilder.Simulation.Settlement
                 case GoalConditionKind.BuildingCount:
                 case GoalConditionKind.EveryTypeAtLevel:
                     return ChronicleTriggers.Buildings | ChronicleTriggers.Research;
+                case GoalConditionKind.SuppliesDelivered:
+                case GoalConditionKind.UpkeepConsumed:
+                    return ChronicleTriggers.Pantry;
+                case GoalConditionKind.TilesDiscovered:
+                    return ChronicleTriggers.Survey;
                 default:
-                    return ChronicleTriggers.All & ~(ChronicleTriggers.Produced | ChronicleTriggers.Buildings | ChronicleTriggers.Research);
+                    return ChronicleTriggers.Mutation;
             }
         }
     }

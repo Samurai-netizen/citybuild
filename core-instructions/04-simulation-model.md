@@ -569,7 +569,19 @@ are the city's, not the Chronicle's: M1-05's caravans and the shop also give the
 
 A founding catalog can set `opensWithCharter` on its final chapter. That chapter starts evaluating at the recorded Charter second,
 even while an earlier chapter has uncompleted goals or unclaimed rewards. The current regular chapter number stays available and
-keeps advancing its own goals.
+keeps advancing its own goals. A goal with `additionalConditions` completes when its primary condition and all the additional
+conditions are met together. Its current and target values report how many conditions are met and how many it requires.
+
+Production defaults to `scope: chapter`; `scope: city` credits goods made before opening. Orders count from founding by default.
+`suppliesDelivered(item, count)` counts only accepted pantry deposits. `upkeepConsumed(item, count)` counts only whole supply units
+opened for upkeep. `tilesDiscovered(area, count)` counts land surveyed in a map area outside the start. In the Charter chapter,
+`ordersFulfilled`, `upkeepConsumed` and `tilesDiscovered` can set `scope: charter`. The engine captures their baselines at the
+Charter, after accruing upkeep and survey work for the interval that ends there. A Charter survey target is the smaller of the
+configured count and the land still undiscovered at the Charter. It is met immediately when none remained.
+
+Supply goals add settlement boundaries at the first whole second when enough units will have been opened at the current demand.
+This keeps completion seconds stable when the same absence is settled in pieces. Pantry receipts and finished survey tiles also
+trigger goal checks at their settlement seconds.
 
 ## 21. Merchant orders and the caravan (M1-05)
 Content (`29` → Merchant orders and the caravan, rule 18): the order building (`trading_post`), the board's slots, the caravan's day

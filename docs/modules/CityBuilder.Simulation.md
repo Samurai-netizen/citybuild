@@ -234,6 +234,9 @@ table. Decisions: build log `docs/build-log/2026/2026-10-19-06-M0-16.md`, decisi
 
 A final chapter with `opensWithCharter` progresses independently from `ChronicleState.OpenChapter`, which remains the current
 regular chapter. `ChronicleQueries.IsChapterOpen` includes the Charter epilogue once the city has the Charter.
+`ChronicleState` tracks accepted pantry deliveries and actual upkeep consumption. `CharterGoalBaseline` preserves the order,
+consumption and regional discovery counters at the Charter so later activity can be counted separately. Content can add conditions
+to a goal and use city-wide production for chapters that credit earlier work.
 
 ### Merchant orders and the caravan (M1-05)
 - **Content:** `OrdersDefinition` (`Building`, `Slots`, `DaySeconds`, `DayStartSecond`, `Prices`, `Merchants` of `MerchantDefinition`,

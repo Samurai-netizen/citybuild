@@ -13,7 +13,7 @@ namespace CityBuilder.Simulation.Content
         /// <summary>At least <c>Count</c> built buildings (not constructing or queued) of a type, or of any type, at <c>MinLevel</c> or above.</summary>
         BuildingCount,
 
-        /// <summary>At least <c>Count</c> of an item produced by recipes since the goal's chapter opened (the currency: only a recipe's coins).</summary>
+        /// <summary>At least <c>Count</c> of an item produced by recipes within the configured counting window (the currency: only a recipe's coins).</summary>
         Produced,
 
         /// <summary>A research node is completed.</summary>
@@ -25,7 +25,7 @@ namespace CityBuilder.Simulation.Content
         /// <summary>At least <c>Count</c> courier slots with a route now.</summary>
         RoutesSet,
 
-        /// <summary>At least <c>Count</c> merchant orders fulfilled since the city began (the counter is M1-05's).</summary>
+        /// <summary>At least <c>Count</c> merchant orders fulfilled in the configured counting window (the counter is M1-05's).</summary>
         OrdersFulfilled,
 
         /// <summary>At least <c>Count</c> caravans fulfilled since the city began (the counter is M1-05's).</summary>
@@ -36,5 +36,14 @@ namespace CityBuilder.Simulation.Content
         /// (owner, M1-04 decision 8: chapter 6).
         /// </summary>
         EveryTypeAtLevel,
+
+        /// <summary>At least <c>Count</c> units of a supply good received into the town pantry.</summary>
+        SuppliesDelivered,
+
+        /// <summary>At least <c>Count</c> units of a supply good actually opened for upkeep in the configured counting window.</summary>
+        UpkeepConsumed,
+
+        /// <summary>At least <c>Count</c> newly surveyed land tiles in the given area and counting window.</summary>
+        TilesDiscovered,
     }
 }

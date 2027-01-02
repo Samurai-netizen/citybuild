@@ -16,8 +16,12 @@ public sealed class CharterGoalCounterTests
     [Fact]
     public void Advance_CityProductionGoal_CreditsGoodsMadeBeforeTheChapter()
     {
-        GameContent content = ContentAssert.Valid(WithEpilogue(
-            data => Chapter(data, 2).OpensWithCharter = false, lifetimeProduction: true));
+        GameContent content = ContentAssert.Valid(WithEpilogue(data =>
+        {
+            ChapterData chapter = Chapter(data, 2);
+            chapter.OpensWithCharter = false;
+            chapter.Goals = [Goal("g_first_wood", "builder", new() { Kind = "produced", Scope = "city", Item = "wood", Count = 1 })];
+        }));
         var chronicle = new ChronicleState(1, null, [KeyValuePair.Create(new ItemId("wood"), 4L)], null, 0, 0, false);
         CityState city = City(clock: 0, buildings: [Idle(1, "depot", 0, 0, level: 2)], chronicle: chronicle);
 
@@ -144,7 +148,7 @@ public sealed class CharterGoalCounterTests
     }
 
     /// <summary>Creates a founding catalog whose regular hall goal needs level 2, followed by its independent epilogue.</summary>
-    private static GameContentData WithEpilogue(Action<GameContentData> change, bool lifetimeProduction = false) => UpkeepContentTests.WithUpkeep(data =>
+    private static GameContentData WithEpilogue(Action<GameContentData> change) => UpkeepContentTests.WithUpkeep(data =>
     {
         data.Chapters =
         [
@@ -159,11 +163,6 @@ public sealed class CharterGoalCounterTests
                 Goals = [Goal("g_charter", "builder", new() { Kind = "researchDone", Research = "charter" })],
             },
         ];
-        if (lifetimeProduction)
-        {
-            data.Chapters[1]!.Goals = [Goal("g_first_wood", "builder", new() { Kind = "produced", Scope = "city", Item = "wood", Count = 1 })];
-        }
-
         change(data);
     });
 

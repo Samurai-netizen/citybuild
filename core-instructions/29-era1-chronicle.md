@@ -35,7 +35,8 @@ in `server/content/era1-content.json`.
 1 000 starting coins pay for everything chapter 1 asks (M1-15 checks it; M1-04's scripted player walks it).
 
 Founding catalogs can define a Charter epilogue that opens at Charter research, alongside the current regular chapter. The
-voluntary Town Hall transformation and reward claims are separate actions. The chapter table above describes the current
+voluntary Town Hall transformation and reward claims are separate actions. The epilogue's goals can combine existing building
+levels with orders fulfilled, pantry supplies consumed, or bank tiles surveyed after the Charter. The chapter table above describes the current
 `era1-15` catalog. The approved [first-week plan](../docs/changes/CR-0042/week.md#что-заменить-в-главах) defines its successor.
 
 ## Merchant orders and the caravan
