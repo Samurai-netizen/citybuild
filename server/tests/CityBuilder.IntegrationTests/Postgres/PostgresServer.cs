@@ -77,6 +77,12 @@ public sealed class PostgresServer : IAsyncDisposable
         return new PsqlResult(result.Stdout.Trim(), result.Stderr.Trim(), result.ExitCode ?? -1);
     }
 
+    /// <summary>Creates a custom PostgreSQL archive of one disposable database.</summary>
+    public Task<string> DumpAsync(TestDatabase database) => throw new NotImplementedException("Test database backup is not available.");
+
+    /// <summary>Restores an archive into a fresh disposable database.</summary>
+    public Task RestoreAsync(string archive, TestDatabase database) => throw new NotImplementedException("Test database restore is not available.");
+
     /// <summary>Drops a test's database, ending any connection still open to it.</summary>
     /// <param name="name">The database's name.</param>
     internal async Task DropDatabaseAsync(string name)
