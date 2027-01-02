@@ -12,6 +12,7 @@ using CityBuilder.Application.Commands.SetStockpile;
 using CityBuilder.Application.Commands.StartResearch;
 using CityBuilder.Application.Commands.StartTrip;
 using CityBuilder.Application.Commands.TownManagement;
+using CityBuilder.Application.Commands.TransferWorkers;
 using CityBuilder.Application.Commands.UpgradeBuilding;
 using CityBuilder.Application.Tests.Cities;
 using CityBuilder.Simulation.State;
@@ -42,6 +43,7 @@ public sealed class CommandEventDetailTests
         ["supply-upgrade unknown"] = (new SupplyUpgradeFromLocalStockCommand(_id, 99), null),
         ["assign-workers known"] = (new AssignWorkersCommand(_id, 2, 1), "woodcutter"),
         ["assign-workers unknown"] = (new AssignWorkersCommand(_id, 99, 1), null),
+        ["transfer-workers multiple targets"] = (new TransferWorkersCommand(_id, 0, [new(2, 1)], [new(3, 1)]), null),
         ["set-paused known"] = (new SetPausedCommand(_id, 5, true), "sawmill"),
         ["set-paused unknown"] = (new SetPausedCommand(_id, 99, true), null),
         ["set-stockpile known"] = (new SetStockpileCommand(_id, 5, true), "sawmill"),
