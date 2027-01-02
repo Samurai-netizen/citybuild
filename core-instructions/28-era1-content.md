@@ -116,6 +116,16 @@ Land Survey unlocks the two-level Survey Office. It costs 300 coins, 30 planks a
 purse 1000 coins · era 1 · area A of the map · no buildings, no goods, no research · the Chronicle at chapter 1 · default town name
 (`32`) · city clock 0.
 
+## Founding catalog (CR-0042-T12)
+
+The opt-in `era1-founding-1` catalog is in `server/content/era1-founding-content.json`. Its building levels, costs and research follow the
+[approved prototype balance tables](../docs/changes/CR-0042/balance.md). The default server catalog is `era1-15`.
+
+The founding city starts with an empty field and five residents. Its first building is the free Town Hall. The Hall has separate
+timber and bread pantry capacities and no ordinary storage. Timber Framing, Masonry and Guild of Masons each raise the cap of every
+type by one, from level II to level V. The content graph checks all 70 levels with the Charter removed. The 16-node tree requires the
+other 15 nodes for the Charter.
+
 ## Golden scenario #3 — the bread chain with couriers (hand-checked; re-check whenever content changes)
 Content `content-golden-v3.json` (`era1-1`, frozen). It starts from a built city at t=0, since bread needs hours of research: done
 `trade_charter`, `stone_cutting`, `bridge_building`, `open_fields`, `milling`; purse 1000; idle level-1 buildings without workers: Cottages

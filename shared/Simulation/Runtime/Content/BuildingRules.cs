@@ -18,14 +18,14 @@ namespace CityBuilder.Simulation.Content
         /// Checks every building type, duplicates included: its level numbers, each level against its kind, that workers, carry limits and
         /// stamina never drop, and that its stores never shrink.
         /// </summary>
-        public static void Check(ContentDraft draft, ContentErrorList errors)
+        public static void Check(ContentDraft draft, bool hasUpkeep, ContentErrorList errors)
         {
             foreach (BuildingDefinition building in draft.Buildings)
             {
                 CheckLevelNumbers(building, errors);
                 foreach (BuildingLevelDefinition level in building.Levels)
                 {
-                    CheckLevel(draft, building, level, errors);
+                    CheckLevel(draft, building, level, hasUpkeep, errors);
                 }
 
                 CheckWorkersNeverDrop(building, errors);
@@ -53,7 +53,7 @@ namespace CityBuilder.Simulation.Content
         }
 
         /// <summary>Checks one level against its kind (rule 3); a producer's store against its recipe and every store against the currency (rules 4, 9).</summary>
-        private static void CheckLevel(ContentDraft draft, BuildingDefinition building, BuildingLevelDefinition level, ContentErrorList errors)
+        private static void CheckLevel(ContentDraft draft, BuildingDefinition building, BuildingLevelDefinition level, bool hasUpkeep, ContentErrorList errors)
         {
             string path = ContentPaths.Level(building, level);
             switch (building.Kind)
@@ -68,7 +68,8 @@ namespace CityBuilder.Simulation.Content
                     CheckProducerLevel(draft, level, path, errors);
                     break;
                 case BuildingKind.Warehouse:
-                    Require(level.Storage.Count > 0, ContentErrorCode.InvalidWarehouseLevel, path + ".storage", "A warehouse level has a store: list its goods and limits.", errors);
+                    Require(level.Storage.Count > 0 || (hasUpkeep && draft.Founding?.Hall == building.Id),
+                        ContentErrorCode.InvalidWarehouseLevel, path + ".storage", "A warehouse level has a store: list its goods and limits.", errors);
                     ForbidWorkersAndRecipe(level, ContentErrorCode.InvalidWarehouseLevel, path, "A warehouse", errors);
                     ForbidCouriers(level, ContentErrorCode.InvalidWarehouseLevel, path, "A warehouse", errors);
                     break;

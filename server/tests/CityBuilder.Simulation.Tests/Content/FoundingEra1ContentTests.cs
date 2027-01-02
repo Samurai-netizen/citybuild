@@ -16,6 +16,11 @@ public sealed class FoundingEra1ContentTests
         GameContent content = ContentAssert.Valid(ContentFile.ReadServer(CatalogFile));
 
         Assert.NotEqual(ContentAssert.Valid(ContentFile.ReadServer("era1-content.json")).ContentVersion, content.ContentVersion);
+        FoundingDefinition founding = Assert.IsType<FoundingDefinition>(content.Founding);
+        Assert.Equal(5, founding.Founders);
+        Assert.Equal([3, 4, 4, 5, 6], founding.CottageLimits);
+        BuildingDefinition hall = Assert.Single(content.Buildings, building => building.Id == founding.Hall);
+        Assert.All(hall.Levels, level => Assert.Empty(level.Storage));
         Assert.Equal(14, content.Buildings.Count);
         Assert.All(content.Buildings, building => Assert.Equal(5, building.MaxLevel));
         Assert.Equal(16, content.Research.Count);
