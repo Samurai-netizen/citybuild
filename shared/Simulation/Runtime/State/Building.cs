@@ -37,11 +37,11 @@ namespace CityBuilder.Simulation.State
         /// <param name="phaseStartedAt">When the phase (or, while producing, the cycle) started; 0 when idle.</param>
         /// <param name="phaseEndsAt">
         /// When the phase ends: set for timed construction, upgrades and production; null when idle or waiting, including a paused crew
-        /// project or a producing building with 0 workers. Never before the start. While producing it is exactly <c>segmentStartedAt + CeilDiv(laborRemaining, assignedWorkers)</c>.
+        /// project or a frozen cycle. Never before the start. While producing it is the first second when the current rate can finish the remaining labor.
         /// </param>
         /// <param name="targetLevel">The level an upgrade reaches, <paramref name="level"/> + 1, while upgrading; otherwise 0.</param>
         /// <param name="cycleLabor">The running cycle's labor, at least 1, while producing; otherwise 0.</param>
-        /// <param name="laborRemaining">The labor left at <paramref name="segmentStartedAt"/>, 0 to <paramref name="cycleLabor"/>, while producing; otherwise 0.</param>
+        /// <param name="laborRemaining">Whole worker-seconds left at <paramref name="segmentStartedAt"/>, up to <paramref name="cycleLabor"/> while producing.</param>
         /// <param name="segmentStartedAt">When the worker count last changed in the running cycle, while producing; otherwise 0.</param>
         /// <param name="store">
         /// The goods in the store, each at most once, none below 0 (0 is left out); null for none. Whether the level's store holds each good is
@@ -64,6 +64,8 @@ namespace CityBuilder.Simulation.State
         /// <param name="constructionWorkRemaining">The exact work units remaining when the current crew segment began, or 0 without a crew project.</param>
         /// <param name="constructionSegmentStartedAt">The clock at the start of the active crew segment, or 0 without one.</param>
         /// <param name="constructionUnderShortage">Whether the active crew segment uses its shortage rate.</param>
+        /// <param name="cycleSpeedPermille">The current cycle's share of normal work speed, from 0 to 1000.</param>
+        /// <param name="laborRemainingFraction">The fractional labor remaining at the segment's start, in thousandths of a worker-second.</param>
         /// <exception cref="ArgumentException">The values don't form a valid building; the message says which rule they break.</exception>
         public Building(
             int id,
@@ -87,7 +89,9 @@ namespace CityBuilder.Simulation.State
             int constructionWorkers = 0,
             long constructionWorkRemaining = 0,
             long constructionSegmentStartedAt = 0,
-            bool constructionUnderShortage = false)
+            bool constructionUnderShortage = false,
+            int cycleSpeedPermille = IntegerMath.PermilleScale,
+            int laborRemainingFraction = 0)
         {
             Id = id;
             TypeId = typeId;
@@ -105,6 +109,8 @@ namespace CityBuilder.Simulation.State
             TargetLevel = targetLevel;
             CycleLabor = cycleLabor;
             LaborRemaining = laborRemaining;
+            LaborRemainingFraction = laborRemainingFraction;
+            CycleSpeedPermille = cycleSpeedPermille;
             SegmentStartedAt = segmentStartedAt;
             Paused = paused;
             Stockpile = stockpile;
@@ -175,12 +181,18 @@ namespace CityBuilder.Simulation.State
         public long CycleLabor { get; private set; }
 
         /// <summary>
-        /// The running cycle's labor still to do at <see cref="SegmentStartedAt"/>, in worker-seconds; 0 unless producing. The labor still to do
-        /// at clock <c>t</c> is <c>LaborRemaining − (t − SegmentStartedAt) × AssignedWorkers</c>.
+        /// The whole worker-seconds remaining at <see cref="SegmentStartedAt"/>, in addition to <see cref="LaborRemainingFraction"/>.
+        /// Zero outside a cycle.
         /// </summary>
         public long LaborRemaining { get; private set; }
 
-        /// <summary>When the running cycle's current labor segment (a stretch with one worker count) started; 0 unless producing.</summary>
+        /// <summary>The outstanding fraction of a worker-second at the current segment's start, measured in thousandths.</summary>
+        public int LaborRemainingFraction { get; private set; }
+
+        /// <summary>The current production work speed in permille of the assigned workers' normal rate.</summary>
+        public int CycleSpeedPermille { get; private set; }
+
+        /// <summary>When the running cycle's current labor segment (one staffing and supply rate) started; 0 unless producing.</summary>
         public long SegmentStartedAt { get; private set; }
 
         /// <summary>
@@ -438,12 +450,14 @@ namespace CityBuilder.Simulation.State
             TargetLevel = targetLevel;
         }
 
-        /// <summary>
-        /// Sets the worker count at clock <paramref name="now"/>. A running cycle keeps its progress: the labor done since
-        /// <see cref="SegmentStartedAt"/> with the old count is taken off, a new segment starts, and the cycle ends after
-        /// <c>CeilDiv(LaborRemaining, workers)</c> seconds, or never (frozen) with 0 workers (<c>04</c> section 3).
-        /// </summary>
-        internal void AssignWorkers(int workers, long now)
+        /// <summary>Sets the worker count at the settled clock while keeping all work earned at the previous rate.</summary>
+        internal void AssignWorkers(int workers, long now) => ChangeCycleSegment(workers, CycleSpeedPermille, now);
+
+        /// <summary>Applies the city's supply speed to the current cycle without releasing its goods or workers.</summary>
+        internal void ChangeCycleSpeed(int speedPermille, long now) => ChangeCycleSegment(AssignedWorkers, speedPermille, now);
+
+        /// <summary>Earns work up to the change, then projects the finish with the new staffing and speed.</summary>
+        private void ChangeCycleSegment(int workers, int speedPermille, long now)
         {
             if (Phase == BuildingPhase.Producing)
             {
@@ -452,34 +466,62 @@ namespace CityBuilder.Simulation.State
                     throw new InvalidOperationException(FormattableString.Invariant($"Building {Id}: the clock is before the start of the labor segment."));
                 }
 
-                long laborDone = checked((now - SegmentStartedAt) * AssignedWorkers);
-                LaborRemaining = Math.Max(0, checked(LaborRemaining - laborDone));
+                if (CycleSpeedPermille == IntegerMath.PermilleScale && LaborRemainingFraction == 0)
+                {
+                    LaborRemaining = PhaseEndsAt <= now ? 0 : checked(LaborRemaining - (now - SegmentStartedAt) * AssignedWorkers);
+                }
+                else
+                {
+                    LaborRemaining = Math.DivRem(CycleRemainingMilliAt(now), IntegerMath.PermilleScale, out long fraction);
+                    LaborRemainingFraction = (int)fraction;
+                }
+
+                CycleSpeedPermille = speedPermille;
                 SegmentStartedAt = now;
-                PhaseEndsAt = workers == 0 ? (long?)null : checked(now + IntegerMath.CeilDiv(LaborRemaining, workers));
+                PhaseEndsAt = workers == 0 || speedPermille == 0 ? (long?)null : checked(now + CycleSecondsRemaining(workers));
             }
 
             AssignedWorkers = workers;
         }
 
-        /// <summary>
-        /// Starts a production cycle at <paramref name="startedAt"/> with the assigned workers (at least 1): <paramref name="labor"/> worker-seconds
-        /// to do, ending after <c>CeilDiv(labor, workers)</c> seconds (<c>04</c> section 6). The caller takes the inputs and checks the start rule.
-        /// </summary>
-        internal void StartCycle(long startedAt, long labor)
+        /// <summary>Remaining production work in thousandths of a worker-second for a cycle using fractional work.</summary>
+        internal long CycleRemainingMilliAt(long clock)
+        {
+            if (PhaseEndsAt <= clock)
+            {
+                return 0;
+            }
+
+            long remaining = checked(LaborRemaining * IntegerMath.PermilleScale + LaborRemainingFraction);
+            long rate = (long)AssignedWorkers * CycleSpeedPermille;
+            long elapsed = clock > SegmentStartedAt ? clock - SegmentStartedAt : 0;
+            return checked(remaining - elapsed * rate);
+        }
+
+        /// <summary>Starts a cycle with its original labor cost and the current speed. The caller takes the inputs and checks the start rule.</summary>
+        internal void StartCycle(long startedAt, long labor, int speedPermille)
         {
             RequirePhase(BuildingPhase.Idle);
-            if (AssignedWorkers < 1 || labor < 1)
+            if (AssignedWorkers < 1 || labor < 1 || speedPermille < 1)
             {
-                throw new InvalidOperationException(FormattableString.Invariant($"Building {Id}: a cycle needs at least 1 worker and 1 labor."));
+                throw new InvalidOperationException(FormattableString.Invariant($"Building {Id}: a cycle needs workers, labor and a positive speed."));
             }
 
             Phase = BuildingPhase.Producing;
             PhaseStartedAt = startedAt;
             CycleLabor = labor;
             LaborRemaining = labor;
+            CycleSpeedPermille = speedPermille;
             SegmentStartedAt = startedAt;
-            PhaseEndsAt = checked(startedAt + IntegerMath.CeilDiv(labor, AssignedWorkers));
+            PhaseEndsAt = checked(startedAt + CycleSecondsRemaining(AssignedWorkers));
         }
+
+        /// <summary>Rounds production time up once from the remaining work and a positive rate.</summary>
+        private long CycleSecondsRemaining(int workers) =>
+            CycleSpeedPermille == IntegerMath.PermilleScale && LaborRemainingFraction == 0
+                ? IntegerMath.CeilDiv(LaborRemaining, workers)
+                : IntegerMath.CeilDiv(checked(LaborRemaining * IntegerMath.PermilleScale + LaborRemainingFraction),
+                    (long)workers * CycleSpeedPermille);
 
         /// <summary>Pauses or resumes the building (<c>04</c> section 8, <c>SetPaused</c>). The caller checks that it is not constructing.</summary>
         internal void SetPaused(bool paused)
@@ -547,6 +589,8 @@ namespace CityBuilder.Simulation.State
             TargetLevel = 0;
             CycleLabor = 0;
             LaborRemaining = 0;
+            LaborRemainingFraction = 0;
+            CycleSpeedPermille = IntegerMath.PermilleScale;
             SegmentStartedAt = 0;
         }
 
@@ -628,10 +672,16 @@ namespace CityBuilder.Simulation.State
                         : "a queued construction has a queued order, level 1, no workers, timer, target level, cycle, needs or store, and is not paused.";
                 case BuildingPhase.Producing:
                     return TargetLevel == 0 && CycleLabor >= 1 && LaborRemaining >= 0 && LaborRemaining <= CycleLabor
-                        && SegmentStartedAt >= PhaseStartedAt && (PhaseEndsAt == null) == (AssignedWorkers == 0) && EndsWhenTheLaborIsDone()
+                        && CycleSpeedPermille >= 0 && CycleSpeedPermille <= IntegerMath.PermilleScale
+                        && LaborRemainingFraction >= 0 && LaborRemainingFraction < IntegerMath.PermilleScale
+                        && (LaborRemaining < CycleLabor || LaborRemainingFraction == 0)
+                        && ((CycleSpeedPermille == IntegerMath.PermilleScale && LaborRemainingFraction == 0)
+                            || CycleLabor <= long.MaxValue / IntegerMath.PermilleScale)
+                        && SegmentStartedAt >= PhaseStartedAt && (PhaseEndsAt is null) == (AssignedWorkers == 0 || CycleSpeedPermille == 0)
+                        && EndsWhenTheLaborIsDone()
                         ? null
                         : "a producing building has labor of at least 1, the remaining labor within it, a segment not before the cycle's start, "
-                          + "an end exactly when it has workers (no end means frozen), the end its labor and workers give, and no target level.";
+                          + "an end exactly when it has a positive work rate, the end its labor and rate give, and no target level.";
                 default:
                     return "the phase is not one of the defined phases.";
             }
@@ -684,17 +734,12 @@ namespace CityBuilder.Simulation.State
         }
 
         /// <summary>Whether no cycle field is set: required in every phase except producing.</summary>
-        private bool HasNoCycle() => CycleLabor == 0 && LaborRemaining == 0 && SegmentStartedAt == 0;
+        private bool HasNoCycle() => CycleLabor == 0 && LaborRemaining == 0 && LaborRemainingFraction == 0
+            && CycleSpeedPermille == IntegerMath.PermilleScale && SegmentStartedAt == 0;
 
-        /// <summary>
-        /// Whether a producing building's end is exactly <c>SegmentStartedAt + CeilDiv(LaborRemaining, AssignedWorkers)</c> (<c>04</c> section 3),
-        /// the only value <see cref="StartCycle"/> and <see cref="AssignWorkers"/> give it; a restored building with another end would finish its
-        /// labor early or late. A frozen cycle has no end. The difference is compared, so huge values can't overflow, and the remaining labor is
-        /// checked first, so <see cref="IntegerMath.CeilDiv"/> gets no negative dividend.
-        /// </summary>
+        /// <summary>Whether the restored end matches the work and rate, comparing the duration without overflowing the clock.</summary>
         private bool EndsWhenTheLaborIsDone() =>
-            PhaseEndsAt == null
-            || (LaborRemaining >= 0 && PhaseEndsAt >= SegmentStartedAt
-                && PhaseEndsAt.Value - SegmentStartedAt == IntegerMath.CeilDiv(LaborRemaining, AssignedWorkers));
+            PhaseEndsAt is null
+            || (PhaseEndsAt >= SegmentStartedAt && PhaseEndsAt.Value - SegmentStartedAt == CycleSecondsRemaining(AssignedWorkers));
     }
 }

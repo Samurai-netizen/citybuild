@@ -78,6 +78,9 @@ namespace CityBuilder.Simulation.Settlement
 
             var report = new SettlementReportBuilder();
             UpkeepSettlement? upkeep = content.Upkeep is UpkeepDefinition rules ? new UpkeepSettlement(city, content, rules) : null;
+            Building? science = upkeep is not null && city.ActiveResearch is not null ? CityQueries.ScienceBuilding(city, content) : null;
+            int researchShortageSpeed = science is null ? IntegerMath.PermilleScale
+                : CityQueries.DefinitionOf(content, science.TypeId).ShortageSpeedPermille;
             long time = start;
 
             // The Chronicle (04 section 20) checks everything in the first pass and afterwards only what a pass changed (ChronicleTriggers).
@@ -103,7 +106,13 @@ namespace CityBuilder.Simulation.Settlement
                     upkeep?.RefreshDemand();
                 }
 
-                StartEligible(city, content, time, report, timers, upkeep?.HasShortage == true);
+                bool underShortage = upkeep?.HasShortage == true;
+                if (upkeep is not null)
+                {
+                    city.ActiveResearch?.ChangeSpeed(time, underShortage ? researchShortageSpeed : IntegerMath.PermilleScale);
+                    survey?.SetShortage(underShortage);
+                }
+                StartEligible(city, content, time, report, timers, underShortage);
                 trips.StartBlocked(city, content, time);
                 couriers.StartWalks(city, content, time);
                 triggers |= (report.ProducedChanges != produced ? ChronicleTriggers.Produced : ChronicleTriggers.None)
@@ -148,8 +157,8 @@ namespace CityBuilder.Simulation.Settlement
         /// store and room there for every output that is not the currency (<c>stock + quantity ≤</c> the effective limit; an idle building
         /// reserves nothing) takes its inputs from its store and starts a cycle with the labor of now (research reductions included). A start
         /// touches only its own store, so a start never helps or hinders another building, and one pass starts everything that can start
-        /// (CR-0001's repeated passes were for the city-wide stock; decision 34 of CR-0008-T1). Every cycle it starts joins the advance's
-        /// timer queue.
+        /// (CR-0001's repeated passes were for the city-wide stock; decision 34 of CR-0008-T1). The pass also applies the next
+        /// interval's supply rates to active projects and cycles. Any cycle with a positive rate has an entry in the timer queue.
         /// </summary>
         private static void StartEligible(
             CityState city, GameContent content, long time, SettlementReportBuilder report, BuildingTimerQueue timers, bool underShortage)
@@ -173,13 +182,38 @@ namespace CityBuilder.Simulation.Settlement
                     timers.Set(index, building.PhaseEndsAt!.Value);
                 }
 
+                if (building.Phase == BuildingPhase.Producing)
+                {
+                    if (underShortage || building.CycleSpeedPermille != IntegerMath.PermilleScale)
+                    {
+                        int speed = underShortage ? CityQueries.DefinitionOf(content, building.TypeId).ShortageSpeedPermille
+                            : IntegerMath.PermilleScale;
+                        if (speed != building.CycleSpeedPermille)
+                        {
+                            building.ChangeCycleSpeed(speed, time);
+                            if (building.PhaseEndsAt is long end)
+                            {
+                                timers.Set(index, end);
+                            }
+                            else
+                            {
+                                timers.Remove(index);
+                            }
+                        }
+                    }
+
+                    continue;
+                }
+
                 if (building.Phase != BuildingPhase.Idle || building.Paused || building.AssignedWorkers < 1)
                 {
                     continue;
                 }
 
-                RecipeDefinition? recipe = CityQueries.DefinitionOf(content, building.TypeId).GetLevel(building.Level).Recipe;
-                if (recipe is null
+                BuildingDefinition definition = CityQueries.DefinitionOf(content, building.TypeId);
+                int startSpeed = underShortage ? definition.ShortageSpeedPermille : IntegerMath.PermilleScale;
+                RecipeDefinition? recipe = definition.GetLevel(building.Level).Recipe;
+                if (startSpeed == 0 || recipe is null
                     || CityQueries.TryFindStockpilingInput(city, content, building, recipe, out _)
                     || CityQueries.TryFindMissingInput(building, recipe, out _)
                     || CityQueries.TryFindFullOutput(city, content, building, recipe, out _))
@@ -190,8 +224,8 @@ namespace CityBuilder.Simulation.Settlement
                 // The outputs are reserved by the Producing phase itself: reservations are derived, never stored.
                 building.TakeFromStore(recipe.Inputs);
                 report.AddConsumed(recipe.Inputs);
-                building.StartCycle(time, CityQueries.EffectiveLabor(city, content, building.TypeId, building.Level));
-                // StartCycle with at least 1 worker (checked above) always sets an end, so PhaseEndsAt has a value here.
+                building.StartCycle(time, CityQueries.EffectiveLabor(city, content, building.TypeId, building.Level), startSpeed);
+                // The start rule requires workers and positive speed, so the new cycle has an end.
                 timers.Add(index, building.PhaseEndsAt!.Value);
             }
         }

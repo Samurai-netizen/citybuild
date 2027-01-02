@@ -37,8 +37,9 @@ full or its inputs run out (§6), and goods move only with walkers (§18, §19).
   `max(0, a − max(d, absentFrom))`, counted when it arrives. While the game is open, couriers never tire.
 - A courier whose stamina reaches 0 at an arrival does that stop's actions, then walks home and **rests** with its load (§19). Only
   `ReenergizeCouriers` (§8) refills stamina.
-- Timers (constructions, upgrades, research) run for the whole window, as before; a project's timer starts when its goods are in (§16).
-- Why: it bounds how much one settlement has to simulate (§12), gives players a reason to check in, and never delays research.
+- Constructions, upgrades and research can work throughout the window at their current rates (§7). A project starts when its goods
+  and any required workers are ready (§16).
+- Courier stamina bounds delivery work during an absence (§12).
 
 ## 3. Workers and labor
 - With `founding`, the catalog's founders are present from city creation, including before the camp is placed. Completed houses add
@@ -49,10 +50,14 @@ full or its inputs run out (§6), and goods move only with walkers (§18, §19).
 - A recipe costs **labor** in worker-seconds per cycle. Effective labor =
   `ceil(Labor × (1000 − Σ reductions‰) / 1000)`, summing the `LaborReduction`s of the building's type in completed research.
 - With `w` workers, a cycle takes `ceil(remainingLabor / w)` seconds. More workers → faster. `w = 0` → frozen.
-- **Changing workers keeps progress:** at time `t`, `done = (t − SegmentStartedAt) × wOld`,
+- **Changing workers keeps progress:** at full speed with whole worker-seconds remaining, at time `t`, `done = (t − SegmentStartedAt) × wOld`,
   `LaborRemaining = max(0, LaborRemaining − done)`, `SegmentStartedAt = t`,
   `PhaseEndsAt = t + ceil(LaborRemaining / wNew)`, or `null` (frozen) if `wNew = 0`. This runs on every assignment to a producing
   building: the same count again starts a new segment but never moves the end.
+- **Supply speed (CR-0042-T9):** where `upkeep` is enabled, a working producer earns `w × speedPermille` thousandths of a
+  worker-second per second. Its remaining work includes any fraction of a worker-second. Staffing and speed changes credit the
+  previous segment before setting the next rate. Zero speed holds the active batch and its reservations and prevents new batches.
+  The input and output quantities of each batch stay the same.
 - **Atomic transfers (CR-0042-T6):** `CityRules.TransferWorkers` takes distinct building ids and their final worker counts at the
   settled clock. `AssignWorkers` uses the same checks for one building. The net increase must fit the shared free count, regardless
   of the order of the entries. A resident on a manual trip remains occupied. Courier load returns share each origin store's room
@@ -159,8 +164,10 @@ once per advance and kept (§17).
 With city upkeep, elapsed work and consumption through an event second use the preceding interval's rates. Completions and deliveries
 then apply before recalculating coverage for the next interval. Founding grace covers both goods. Afterwards, a good causes a shortage
 when it has positive resident demand and both its paid coverage and pantry stock are zero. Either missing good activates the same
-crew shortage rate. A crew retains its exact earned work when that rate changes, and its finish rounds up from the remaining work.
-
+shortage rates. Construction uses the crew's shortage rate. Production, research and survey use the working building type's
+`shortageSpeedPermille`. Their finish seconds round up once from exact remaining work. A zero rate preserves work, assigned staff,
+and queued survey tiles. A refill that covers the last missing good resumes eligible work at the delivery second, even when
+the upkeep clock was idle. A manual pause and a missing crew still apply.
 
 ## 8. Mutations (all happen at `city.Clock`, after settling)
 | Mutation | Checks (error code) | Effect |
@@ -455,7 +462,11 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
 
 The city stores its discovered tiles in coordinate order, the survey queue in player order and the worker-seconds spent on the first tile. The current head keeps its work when a queue edit leaves it first. Removing the office clears the queue. Restart also clears discovery.
 
-A tile must adjoin open land, an existing bridge or an earlier tile in the proposed queue. Settlement checks actual access at the head, so bridge removal pauses blocked work. The office counts each assigned worker toward its current tile only while the crew meets the configured minimum and the office is active. Completing a tile opens it at its settlement second, invalidates the path cache and makes the next tile eligible. The timer rounds up to whole seconds and does not carry extra labor into the next tile.
+A tile must adjoin open land, an existing bridge or an earlier tile in the proposed queue. Settlement checks actual access at the
+head, so bridge removal pauses blocked work. The office counts its workers while the crew meets the configured minimum and the
+office is active. With upkeep, the office's supply speed applies to each interval and fractional work stays with the current tile.
+Completing a tile opens it at its settlement second, invalidates the path cache and makes the next tile eligible. The timer rounds
+up to whole seconds and excess labor ends with the tile.
 
 ## 18. Deliveries and trips (CR-0008, amendment 1: D14–D21)
 - `StartTrip` (§8) counts `Q` = the amount (§19) of the source store's stock **at the send**, at most the stock. A free resident takes
