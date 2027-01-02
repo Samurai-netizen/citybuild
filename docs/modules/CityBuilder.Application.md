@@ -195,4 +195,6 @@ SetSurveyCommand validates the office id and tile list, and uses the ordinary se
 
 `SupplyUpgradeFromLocalStockCommand` uses the normal city command pipeline and upgrade ledger reasons.
 
-Last updated: CR-0038-T1
+Settlement writes pantry consumption separately from recipe inputs and project deliveries. The stock reconciliation includes the pantry debit.
+
+Last updated: CR-0042-T8

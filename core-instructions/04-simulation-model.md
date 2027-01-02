@@ -219,8 +219,8 @@ A cottage upgrade uses its existing place, and demolition releases it.
 1. Same input → structurally identical output and report.
 2. **Split invariance:** for one `absentFrom`, advancing `a` then `b` equals advancing `a + b`, for any lengths.
 3. **Timer invariance:** construction, upgrade and research completion times don't depend on how time is split, for any lengths.
-4. Conservation per item: `final total = initial + produced − consumed − delivered + refunded − spent`, where a total counts every store,
-   every load on a walker and, for the currency, the purse (§16).
+4. Conservation per item: `final total = initial + produced − consumed − upkeep consumed − delivered + refunded − spent`, where a total counts every store,
+   the hall pantry, every load on a walker and, for the currency, the purse (§16).
 5. No negative quantity in a store, a load, a project's needs or the purse.
 6. Nothing pushes a store's `stock + reserved` above its effective limit: production, deliveries, refunds and returned loads all stop there
    (M0-C-3); goods that don't fit stay with their walker (§18, §19).
@@ -262,11 +262,12 @@ Which tests hold each invariant, error code and threat: `docs/testing/COVERAGE-M
 ## 11. Settlement report
 Returned with every settled snapshot: `elapsedSeconds` (the simulated seconds, ≥ 0); `produced{item:qty}` (outputs of completed cycles, the
 currency included); `consumed{item:qty}` (inputs of started cycles); `delivered{item:qty}` (goods walkers handed to projects, used up);
-`moved{item:qty}` (goods walkers put into stores); `refunded{item:qty}` (inputs of cycles an upgrade ended, when its last good arrived during
+`moved{item:qty}` (goods walkers put into stores or a pantry); `refunded{item:qty}` (inputs of cycles an upgrade ended, when its last good arrived during
 the advance); `courierSeconds` (the most stamina one courier spent, 0 when none did); `tiredCouriers[{stationId, slot, at}]` (couriers
 whose stamina ran out, at the second it did); `completedBuildings[id]` (constructions and upgrades), `completedResearch[id]`,
 `completedGoals[id]` (Chronicle goals, M1-04; their seconds are in the city's Chronicle), `eraChanged` (false until the era transition, M2). Ids ascending, items in ordinal order.
-It is persisted as aggregated ledger entries (one per item and direction per settlement, `06`). On the server a settlement is the window's
+The engine also reports `UpkeepConsumed` for pantry units opened, with a separate debit in the ledger. Resource changes are
+persisted as aggregated ledger entries (`06`). On the server a settlement is the window's
 advance plus the request's closing zero-length advance (§7), so what a command's mutation made startable counts in its report and its
 ledger rows (`Settlement`, M0-23).
 
@@ -335,11 +336,14 @@ quantities, durations, milliseconds and labor ≤ 10¹²; grid size and worker c
      construction duration in a signed 64-bit integer and give exact contributions and shortage rates at every crew size through the maximum.
      Each building type can specify `shortageSpeedPermille` from 0 to 1000, with the full rate by default. These definitions are read during
      content validation. T7 applies crew rules to projects and T9 applies shortage responses to work.
+13f. **City upkeep** (CR-0042-T8). Optional `upkeep` requires `founding` and two distinct, known noncurrency goods for timber and bread.
+     Each provides a positive number of resident-seconds. The cottage allowance and founding grace in active seconds are nonnegative.
+     Each hall level has a positive pantry capacity per good, with no decrease on upgrade. Upkeep goods count as uses in the content graph.
 
 The **graph rules** (M0-70) run only when every rule above passed, so they never repeat an error already reported:
 
-14. **Goods are made and used:** every item with an amount above 0 in a recipe input or a cost is an output of some recipe (the currency
-    may come from a starting purse above 0 instead), and every good is a recipe input or in a cost. Reported once per item, naming its uses.
+14. **Goods are made and used:** every item consumed by a recipe, cost or upkeep must be produced by a recipe. The currency may come
+    from the starting purse. Every other good must have a recipe, cost or upkeep use. Reports name the uses of each affected item.
 15. **Levels never get worse:** with all max workers, a level's recipe makes each output of the level below at least as fast
     (`output × maxWorkers / labor`) and needs no more of any input for each such output; from level 3, an upgrade costs at least as much
     currency, and as many goods in all, as the upgrade below it (the build cost is not an upgrade).
@@ -401,6 +405,16 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
   A science building that also has a project of its own (a construction site, an upgrade waiting for goods) fills that project first,
   then the waiting research, then its store: one fixed order keeps the engine deterministic (CR-0008-T1 decision 37; M0's science
   building has one level and costs only coins, so the case needs later content).
+- **Hall pantry (CR-0042-T8).** A completed founding hall in an upkeep catalog accepts its two supply goods independently of its
+  ordinary store. A walker fills project needs first and puts any surplus of an upkeep good in the pantry, up to the capacity of the
+  hall's current completed level. Storage research affects only ordinary stores. Excess supplies follow the usual retained-load and
+  return rules. Pantry goods count in city item totals, while trips, orders and local upgrade funding use ordinary stock only.
+- **Upkeep clock.** A second counts once while any production, construction, upgrade, research or survey is working. Working
+  seconds use the one-time founding allowance first. Then timber demand is the resident count and bread demand is the sum of
+  residents above the household allowance in each completed cottage. Each pantry unit pays for the configured resident-seconds.
+  The engine credits elapsed seconds before completions and deliveries at that boundary, retains paid coverage, and floors
+  uncovered demand at zero. It schedules grace expiration and depletion as events, including the final partial second, so it
+  can apply the next interval's population and stock without charging either twice. Shortage effects are specified separately.
 - A new city has coins only (CR-0008 D2); the science building is one per city (§14 rule 10).
 
 ## 17. The map: tiles, roads and walks (CR-0008)

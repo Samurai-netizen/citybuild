@@ -16,8 +16,8 @@ namespace CityBuilder.Simulation.Settlement
         /// <summary>
         /// Delivers up to <paramref name="quantity"/> of a good to the building at <paramref name="buildingIndex"/> at <paramref name="time"/>:
         /// first to the building's own waiting project (a construction site, an upgrade waiting for goods), then to the research waiting there
-        /// when it is the science building, each at most what it still needs and used up at once (<c>delivered</c>); then into its store, at
-        /// most its room (<c>moved</c>). A project whose needs become empty starts at <paramref name="time"/>: the construction timer runs for the
+        /// when it is the science building, each at most what it still needs and used up at once (<c>delivered</c>); the rest moves into
+        /// the hall pantry for upkeep goods or the ordinary store for other goods, up to its room (<c>moved</c>). A project whose needs become empty starts at <paramref name="time"/>: the construction timer runs for the
         /// build seconds, the upgrade starts (a running cycle ends and its inputs are refunded into the store), the research timer runs. Returns
         /// what is left, which the walker keeps or brings back. Crew projects also need assigned residents to start.
         /// </summary>
@@ -52,10 +52,22 @@ namespace CityBuilder.Simulation.Settlement
                 }
             }
 
-            long moved = Math.Min(left, CityQueries.Room(city, content, building, item));
+            long moved;
+            if (left > 0 && content.Upkeep is UpkeepDefinition upkeep && CityQueries.TryGetSupplyLimit(content, building, item, out long capacity))
+            {
+                moved = city.Supplies.Receive(upkeep, item, capacity, left);
+            }
+            else
+            {
+                moved = Math.Min(left, CityQueries.Room(city, content, building, item));
+                if (moved > 0)
+                {
+                    building.AddToStore(item, moved);
+                }
+            }
+
             if (moved > 0)
             {
-                building.AddToStore(item, moved);
                 report.AddMoved(item, moved);
                 left = checked(left - moved);
             }

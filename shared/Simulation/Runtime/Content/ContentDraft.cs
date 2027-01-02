@@ -139,7 +139,7 @@ namespace CityBuilder.Simulation.Content
         public bool IsFirst(ResearchDefinition node) => ReferenceEquals(ResearchById[node.Id], node);
 
         /// <summary>The validated content. Call it only when no rule reported an error.</summary>
-        public GameContent ToContent(ConstructionCrewDefinition? constructionCrews) =>
-            new GameContent(ContentVersion, Rules, StartingCity, Eras, Items, Buildings, Research, RoadLevels, AmountPresets, Map, Bridge, Decorations, Chapters, Orders, TownName, Founding, constructionCrews);
+        public GameContent ToContent(ConstructionCrewDefinition? constructionCrews, UpkeepDefinition? upkeep) =>
+            new GameContent(ContentVersion, Rules, StartingCity, Eras, Items, Buildings, Research, RoadLevels, AmountPresets, Map, Bridge, Decorations, Chapters, Orders, TownName, Founding, constructionCrews, upkeep);
     }
 }

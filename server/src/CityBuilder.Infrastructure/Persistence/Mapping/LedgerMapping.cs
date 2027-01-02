@@ -74,6 +74,7 @@ public static class LedgerMapping
         LedgerReason.RestartGrant => "RESTART_GRANT",
         LedgerReason.SettlementProduced => "SETTLEMENT_PRODUCED",
         LedgerReason.SettlementConsumed => "SETTLEMENT_CONSUMED",
+        LedgerReason.SettlementUpkeepConsumed => "SETTLEMENT_UPKEEP_CONSUMED",
         LedgerReason.CostPlace => "COST_PLACE",
         LedgerReason.CostUpgrade => "COST_UPGRADE",
         LedgerReason.RefundUpgrade => "REFUND_UPGRADE",

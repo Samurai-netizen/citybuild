@@ -14,10 +14,10 @@ namespace CityBuilder.Simulation.Content
     internal static class GraphRules
     {
         /// <summary>Runs the static graph checks and, when they find nothing, the reachability check.</summary>
-        public static void Check(ContentDraft draft, ContentErrorList errors)
+        public static void Check(ContentDraft draft, UpkeepDefinition? upkeep, ContentErrorList errors)
         {
             int before = errors.Count;
-            CheckItems(draft, errors);
+            CheckItems(draft, upkeep, errors);
             // Exactly one currency exists: the currency rule passed.
             ItemId currency = draft.Items.Single(item => item.IsCurrency).Id;
             foreach (BuildingDefinition building in draft.Buildings)
@@ -34,12 +34,18 @@ namespace CityBuilder.Simulation.Content
         /// <summary>
         /// Rule 14: reports each used good that no recipe makes (<see cref="ContentErrorCode.ItemNeverProduced"/>; the currency only when the
         /// starting purse is 0 too) and each good that nothing uses (<see cref="ContentErrorCode.ItemNeverUsed"/>), at the item, in content order.
-        /// A use is a recipe input or an amount in a cost (building, upgrade, research, road).
+        /// A use is a recipe input, a cost (building, upgrade, research, road) or a good consumed as supplies.
         /// </summary>
-        private static void CheckItems(ContentDraft draft, ContentErrorList errors)
+        private static void CheckItems(ContentDraft draft, UpkeepDefinition? upkeep, ContentErrorList errors)
         {
             var uses = new Dictionary<ItemId, List<string>>();
             var produced = new HashSet<ItemId>();
+            if (upkeep is not null)
+            {
+                AddUse(uses, upkeep.Timber, "upkeep.timber");
+                AddUse(uses, upkeep.Bread, "upkeep.bread");
+            }
+
             foreach (BuildingDefinition building in draft.Buildings)
             {
                 AddUses(uses, building.Cost, ContentPaths.Building(building) + ".cost");
@@ -90,7 +96,7 @@ namespace CityBuilder.Simulation.Content
                 errors.Add(
                     ContentErrorCode.ItemNeverUsed,
                     ContentPaths.Item(item),
-                    item.Id.Value + " is no recipe input and in no cost; use it somewhere or remove it.");
+                    item.Id.Value + " has no recipe, cost or supply use; use it somewhere or remove it.");
             }
         }
 
@@ -100,14 +106,20 @@ namespace CityBuilder.Simulation.Content
             // A zero amount (allowed in costs, rule 1) asks for nothing, so it is no use.
             foreach (ItemQuantity amount in amounts.Where(amount => amount.Quantity > 0))
             {
-                if (!uses.TryGetValue(amount.Item, out List<string>? paths))
-                {
-                    paths = new List<string>();
-                    uses.Add(amount.Item, paths);
-                }
-
-                paths.Add(path);
+                AddUse(uses, amount.Item, path);
             }
+        }
+
+        /// <summary>Records a content path where a good can be consumed.</summary>
+        private static void AddUse(Dictionary<ItemId, List<string>> uses, ItemId item, string path)
+        {
+            if (!uses.TryGetValue(item, out List<string>? paths))
+            {
+                paths = new List<string>();
+                uses.Add(item, paths);
+            }
+
+            paths.Add(path);
         }
 
         /// <summary>

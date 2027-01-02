@@ -59,4 +59,7 @@ public enum LedgerReason
 
     /// <summary>The net grant restoring the starting purse when a player restarts the town.</summary>
     RestartGrant,
+
+    /// <summary><c>SETTLEMENT_UPKEEP_CONSUMED</c>: whole goods opened to pay for city upkeep.</summary>
+    SettlementUpkeepConsumed,
 }

@@ -34,6 +34,7 @@ public sealed class Settlement
             .OrderBy(tired => tired.StationId).ThenBy(tired => tired.Slot).ThenBy(tired => tired.At).ToArray();
         Produced = Sum(advance.Produced, closing.Produced);
         Consumed = Sum(advance.Consumed, closing.Consumed);
+        UpkeepConsumed = advance.UpkeepConsumed; // The closing advance elapses no seconds.
         Delivered = Sum(advance.Delivered, closing.Delivered);
         Moved = Sum(advance.Moved, closing.Moved);
         Refunded = Sum(advance.Refunded, closing.Refunded);
@@ -79,6 +80,9 @@ public sealed class Settlement
     /// <summary>The inputs of the cycles that started, the restarts of the closing advance included, per item in ordinal order; only items above 0.</summary>
     public IReadOnlyDictionary<ItemId, long> Consumed { get; }
 
+    /// <summary>The pantry units opened for city upkeep over the elapsed interval, per item in ordinal order.</summary>
+    public IReadOnlyDictionary<ItemId, long> UpkeepConsumed { get; }
+
     /// <summary>The goods walkers handed to projects, used up there, per item in ordinal order; only items above 0 (CR-0008).</summary>
     public IReadOnlyDictionary<ItemId, long> Delivered { get; }
 
@@ -105,13 +109,12 @@ public sealed class Settlement
     /// still have moved, a trip may have brought all its load back, and a courier may have spent stamina without tiring).
     /// </summary>
     public bool IsEmpty =>
-        Produced.Count == 0 && Consumed.Count == 0 && Delivered.Count == 0 && Moved.Count == 0 && Refunded.Count == 0
+        Produced.Count == 0 && Consumed.Count == 0 && UpkeepConsumed.Count == 0 && Delivered.Count == 0 && Moved.Count == 0 && Refunded.Count == 0
         && CompletedBuildings.Count == 0 && CompletedResearch.Count == 0 && CompletedGoals.Count == 0 && !EraChanged && TiredCouriers.Count == 0;
 
     /// <summary>
     /// The settlement's ledger rows (<c>06</c>, <c>ledger_entries</c>; <see cref="LedgerWriter.AddSettlement"/>): per item in ordinal order,
-    /// <c>SETTLEMENT_PRODUCED</c>, <c>SETTLEMENT_REFUNDED</c>, then <c>SETTLEMENT_CONSUMED</c> and <c>SETTLEMENT_DELIVERED</c> as negative
-    /// deltas. Each balance runs on from the city total before the settlement, so the last one of an item is its total after.
+    /// <c>SETTLEMENT_PRODUCED</c>, <c>SETTLEMENT_REFUNDED</c>, then recipe inputs, project deliveries and upkeep as negative deltas. Each balance runs on from the city total before the settlement, so the last one of an item is its total after.
     /// </summary>
     /// <param name="quantitiesBefore">The city's total of each item before the settlement; an item that is missing had 0.</param>
     /// <returns>The rows, in order; empty when no total changed.</returns>
@@ -121,7 +124,7 @@ public sealed class Settlement
         ArgumentNullException.ThrowIfNull(quantitiesBefore);
 
         var writer = new LedgerWriter(quantitiesBefore);
-        writer.AddSettlement(new SettlementTotals(Produced, Consumed, Delivered, Refunded), LedgerRefType, Id.ToString());
+        writer.AddSettlement(new SettlementTotals(Produced, Consumed, UpkeepConsumed, Delivered, Refunded), LedgerRefType, Id.ToString());
         return writer.Entries;
     }
 

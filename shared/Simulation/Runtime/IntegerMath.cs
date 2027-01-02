@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Numerics;
 
 namespace CityBuilder.Simulation
 {
@@ -40,6 +41,10 @@ namespace CityBuilder.Simulation
             // Adding one cannot overflow: a remainder means the divisor is at least 2, so the quotient is at most half of long.MaxValue.
             return dividend % divisor == 0 ? quotient : checked(quotient + 1);
         }
+
+        /// <summary>Rounds up an exact nonnegative intermediate that may exceed the city clock. The divisor is positive.</summary>
+        internal static BigInteger CeilDivWide(BigInteger dividend, long divisor) =>
+            (dividend + divisor - 1) / divisor;
 
         /// <summary>
         /// Divides and rounds down: the largest whole number <c>q</c> with <c>q × divisor ≤ dividend</c>. Only display helpers use it

@@ -46,10 +46,12 @@ namespace CityBuilder.Simulation.Content
             OrdersDefinition? orders = null,
             TownNameDefinition? townName = null,
             FoundingDefinition? founding = null,
-            ConstructionCrewDefinition? constructionCrews = null)
+            ConstructionCrewDefinition? constructionCrews = null,
+            UpkeepDefinition? upkeep = null)
         {
             Founding = founding;
             ConstructionCrews = constructionCrews;
+            Upkeep = upkeep;
             TownName = townName;
             Orders = orders;
             Decorations = ReadOnlyLists.Sorted(decorations ?? Array.Empty<DecorationDefinition>(), (left, right) => left.Id.CompareTo(right.Id));
@@ -119,6 +121,9 @@ namespace CityBuilder.Simulation.Content
 
         /// <summary>The construction crew definition, or null when the catalog uses citywide builder slots.</summary>
         public ConstructionCrewDefinition? ConstructionCrews { get; }
+
+        /// <summary>The founding hall pantry and consumption settings when the catalog enables upkeep.</summary>
+        public UpkeepDefinition? Upkeep { get; }
 
         /// <summary>The map (M1-03), or <see langword="null"/> for content without one: then every tile is grass and open.</summary>
         public MapDefinition? Map { get; }

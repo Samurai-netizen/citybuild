@@ -154,8 +154,10 @@ Courier rows persist an optional walk origin. A reset updates the existing city 
 
 The `city_buildings.stockpile` flag persists a Trading Post's sale mode. The migration defaults existing rows to immediate selling and leaves stored orders in place. The application supplies the mode on writes.
 
-Last updated: CR-0038-T1
+`LedgerMapping` reads and writes `SETTLEMENT_UPKEEP_CONSUMED` through the existing ledger reason column.
 
 ## Tile discovery (CR-0035)
 
 The tile discovery migration shifts the old Era I layout and records previously unlocked tiles. SurveyMapping persists the queue and work in the city row.
+
+Last updated: CR-0042-T8

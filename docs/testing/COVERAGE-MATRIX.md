@@ -41,6 +41,9 @@ The focused tests below also cover rules that apply only to particular content.
 | 24 | Founding hall first and unique, cottage sites within the hall limit | Focused tests across all five hall levels | `Rules/FoundingCampTests` |
 | 25 | Atomic workforce transfers | Covered by focused rules | `Rules/WorkforceTransferTests` (rollback, full employment, trips, shared courier return room and retained labor) |
 | 26 | Per-site construction crews conserve workers and work | Covered by focused split advance cases | `Rules/ConstructionCrewTests` (limits, research, founding, delivery and local stock, pause and resume, simultaneous completions and demolition) |
+| 27 | Upkeep uses validated supply goods and keeps its stock separate | Content and delivery rules | `Content/UpkeepContentTests`, `Rules/SupplyDeliveryTests` |
+| 28 | Upkeep conserves stock and paid coverage across working intervals | Eight-hour split and event boundaries | `Rules/SupplySettlementTests` |
+| 29 | Pantry consumption reduces the city total and writes a separate debit | Settlement reconciliation and ledger reason mapping | `Cities/SettleCityLedgerTests`, `Persistence/PlayerAndLedgerPersistenceTests` |
 
 ## Error codes (`05` → Errors)
 Every code is held to the table and its shape by `Contracts/ErrorCatalogueTests`, every engine code to its API code and status by
