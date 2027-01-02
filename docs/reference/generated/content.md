@@ -36,6 +36,13 @@ Content version `era1-15`. The starting city is in era 1 with 1000 `coins` and n
 | `maxDeliveryLines` | `20` |
 | `routeBuilding` | `scriptorium` |
 
+| City rule | Value |
+|---|---|
+| Survey minimum workers | 3 |
+| Work per surveyed tile | 600 worker-s |
+| Survey queue by station level | 5, 8 |
+| Surveyable rows | 30 |
+
 ### Eras
 
 | Number | Id | Name |
@@ -269,6 +276,80 @@ flowchart LR
 | `town_charter` | Town Charter | 1 | 150 `bread`, 10000 `coins`, 150 `cut_stone`, 100 `planks` | 28800 s (8 h) | `bridge_building`, `frame_saw`, `guild_of_masons`, `honest_scales`, `land_survey`, `masonry`, `milling`, `open_fields`, `sharp_axes`, `stone_cutting`, `storehouses`, `sturdy_boots`, `tally_sticks`, `timber_framing`, `trade_charter` | grants the town charter (the era's last node) |
 | `trade_charter` | Trade Charter | 1 | 150 `coins` | 180 s (3 min) | — | unlocks `trading_post` |
 
+### Chronicle
+
+#### 1. The Crossing
+
+| Goal | Conditions | Coins | Decoration |
+|---|---|---|---|
+| `c1_name_town` | town named | 50 | — |
+| `c1_cottage` | 1 `house` at level 1 or higher | 50 | — |
+| `c1_woodcutter` | 1 `woodcutter` at level 1 or higher | 50 | — |
+| `c1_logs` | 4 `logs` produced since the chapter opened | 50 | — |
+| `c1_scriptorium` | 1 `scriptorium` at level 1 or higher | 50 | — |
+| `c1_trade_charter` | `trade_charter` researched | 100 | — |
+| `c1_planks` | 2 `planks` produced since the chapter opened | 100 | — |
+| `c1_first_coins` | 10 `coins` produced since the chapter opened | — | `well` |
+
+#### 2. Roads and Carriers
+
+| Goal | Conditions | Coins | Decoration |
+|---|---|---|---|
+| `c2_courier_station` | 1 `courier_station` at level 1 or higher | 100 | — |
+| `c2_route` | 1 courier routes set | 100 | — |
+| `c2_roads` | 8 road tiles | 100 | — |
+| `c2_woodcutter_l2` | 1 `woodcutter` at level 2 or higher | 150 | — |
+| `c2_warehouse` | 1 `warehouse` at level 1 or higher | 100 | — |
+| `c2_orders` | 2 merchant orders fulfilled since founding | — | `signpost` |
+| `c2_stone_cutting` | `stone_cutting` researched | 150 | — |
+| `c2_caravan` | 1 caravans fulfilled since founding | 200 | `banner` |
+
+#### 3. Stone and the River
+
+| Goal | Conditions | Coins | Decoration |
+|---|---|---|---|
+| `c3_quarry` | 1 `quarry` at level 1 or higher | 150 | — |
+| `c3_stonemason` | 1 `stonemason` at level 1 or higher | 150 | — |
+| `c3_cut_stone` | 50 `cut_stone` produced since the chapter opened | 200 | — |
+| `c3_sawmill_l2` | 1 `sawmill` at level 2 or higher | 150 | — |
+| `c3_land_survey` | `land_survey` researched | 200 | — |
+| `c3_bridge_building` | `bridge_building` researched | 200 | — |
+| `c3_bridge` | 1 bridge tiles | 300 | `market_cross` |
+
+#### 4. Bread for the Town
+
+| Goal | Conditions | Coins | Decoration |
+|---|---|---|---|
+| `c4_open_fields` | `open_fields` researched | 250 | — |
+| `c4_farms` | 2 `farm` at level 1 or higher | 200 | — |
+| `c4_grain` | 100 `grain` produced since the chapter opened | 200 | — |
+| `c4_timber_framing` | `timber_framing` researched | 250 | — |
+| `c4_level_3` | 1 buildings at level 3 or higher | 300 | — |
+| `c4_orders` | 10 merchant orders fulfilled since founding | — | `flower_bed` |
+| `c4_milling` | `milling` researched | 300 | — |
+| `c4_windmill` | 1 `windmill` at level 1 or higher | 400 | — |
+
+#### 5. The Charter
+
+| Goal | Conditions | Coins | Decoration |
+|---|---|---|---|
+| `c5_bakery` | 1 `bakery` at level 1 or higher | 300 | — |
+| `c5_bread` | 100 `bread` produced since the chapter opened | 300 | — |
+| `c5_masonry` | `masonry` researched | 400 | — |
+| `c5_town_hall` | 1 `town_hall` at level 1 or higher | 400 | — |
+| `c5_town_hall_l3` | 1 `town_hall` at level 3 or higher | 600 | — |
+| `c5_caravans` | 3 caravans fulfilled since founding | — | `fountain` |
+| `c5_guild_of_masons` | `guild_of_masons` researched | 500 | — |
+| `c5_town_charter` | `town_charter` researched | — | `duke_statue` |
+
+#### 6. A Free Town
+
+| Goal | Conditions | Coins | Decoration |
+|---|---|---|---|
+| `c6_orders` | 25 merchant orders fulfilled since founding | 500 | — |
+| `c6_caravans` | 7 caravans fulfilled since founding | 500 | — |
+| `c6_every_type_l3` | each building type at level 3 or higher | — | `bench` |
+
 ## era1-founding-content.json
 
 Content version `era1-founding-1`. The starting city is in era 1 with 1000 `coins` and no buildings.
@@ -299,6 +380,26 @@ Content version `era1-founding-1`. The starting city is in era 1 with 1000 `coin
 | `maxDeliveryLines` | `20` |
 | `routeBuilding` | `scriptorium` |
 
+| City rule | Value |
+|---|---|
+| Founders | 5 |
+| First building | `town_hall` |
+| Cottage type | `house` |
+| Cottage limits by Hall level | 3, 4, 4, 5, 6 |
+| Crew limit | 5 at founding, 7 with research |
+| Work units per worker-second | 31250 |
+| Full crew rates by size | 31250, 56250, 76250, 92250, 105050, 115290, 123482 |
+| Shortage crew rates by size | 15625, 28125, 38125, 46125, 52525, 57645, 61741 |
+| Timber coverage | 7200 resident-s per `logs` |
+| Bread coverage | 3600 resident-s per `bread` |
+| Self-fed residents per Cottage | 5 |
+| Founding grace | 3600 s (1 h) |
+| Pantry capacity per good by Hall level | 90, 150, 210, 270, 330 |
+| Survey minimum workers | 3 |
+| Work per surveyed tile | 600 worker-s |
+| Survey queue by station level | 5, 7, 9, 12, 16 |
+| Surveyable rows | 30 |
+
 ### Eras
 
 | Number | Id | Name |
@@ -322,160 +423,182 @@ Content version `era1-founding-1`. The starting city is in era 1 with 1000 `coin
 
 | Id | Name | Kind | Era | Available | Max per city | Cost | Build time | Levels | Max level without research |
 |---|---|---|---|---|---|---|---|---|---|
-| `bakery` | Bakery | `Producer` | 1 | research `milling` | — | 220 `coins`, 10 `cut_stone`, 14 `planks` | 540 s (9 min) | 5 | 2 |
-| `courier_station` | Courier Station | `CourierStation` | 1 | at start | — | 120 `coins` | 180 s (3 min) | 5 | 2 |
-| `farm` | Farm | `Producer` | 1 | research `open_fields` | — | 150 `coins`, 12 `planks` | 270 s (4 min 30 s) | 5 | 2 |
-| `house` | Cottage | `House` | 1 | at start | — | 50 `coins` | 90 s (1 min 30 s) | 5 | 2 |
-| `quarry` | Quarry | `Producer` | 1 | research `stone_cutting` | — | 120 `coins`, 10 `planks` | 270 s (4 min 30 s) | 5 | 2 |
-| `sawmill` | Sawmill | `Producer` | 1 | at start | — | 150 `coins`, 2 `logs` | 180 s (3 min) | 5 | 2 |
-| `scriptorium` | Scriptorium | `Science` | 1 | at start | 1 | 100 `coins` | 90 s (1 min 30 s) | 5 | 2 |
-| `stonemason` | Stonemason's Yard | `Producer` | 1 | research `stone_cutting` | — | 200 `coins`, 12 `planks`, 10 `stone` | 450 s (7 min 30 s) | 5 | 2 |
-| `survey_station` | Survey Office | `SurveyStation` | 1 | research `land_survey` | 1 | 240 `coins`, 15 `planks`, 10 `stone` | 360 s (6 min) | 5 | 2 |
-| `town_hall` | Town Hall | `Warehouse` | 1 | at start | 1 | — | 60 s (1 min) | 5 | 2 |
-| `trading_post` | Trading Post | `Producer` | 1 | research `trade_charter` | — | 200 `coins` | 180 s (3 min) | 5 | 2 |
-| `warehouse` | Warehouse | `Warehouse` | 1 | at start | — | 100 `coins`, 12 `logs` | 180 s (3 min) | 5 | 2 |
-| `windmill` | Windmill | `Producer` | 1 | research `milling` | — | 260 `coins`, 10 `cut_stone`, 18 `planks` | 720 s (12 min) | 5 | 2 |
-| `woodcutter` | Woodcutter's Hut | `Producer` | 1 | at start | — | 80 `coins` | 120 s (2 min) | 5 | 2 |
+| `bakery` | Bakery | `Producer` | 1 | research `milling` | — | 220 `coins`, 10 `cut_stone`, 14 `planks` | 540 worker-s | 5 | 2 |
+| `courier_station` | Courier Station | `CourierStation` | 1 | after founding | — | 120 `coins` | 180 worker-s | 5 | 2 |
+| `farm` | Farm | `Producer` | 1 | research `open_fields` | — | 150 `coins`, 12 `planks` | 270 worker-s | 5 | 2 |
+| `house` | Cottage | `House` | 1 | after founding | — | 50 `coins` | 90 worker-s | 5 | 2 |
+| `quarry` | Quarry | `Producer` | 1 | research `stone_cutting` | — | 120 `coins`, 10 `planks` | 270 worker-s | 5 | 2 |
+| `sawmill` | Sawmill | `Producer` | 1 | after founding | — | 150 `coins`, 2 `logs` | 180 worker-s | 5 | 2 |
+| `scriptorium` | Scriptorium | `Science` | 1 | after founding | 1 | 100 `coins` | 90 worker-s | 5 | 2 |
+| `stonemason` | Stonemason's Yard | `Producer` | 1 | research `stone_cutting` | — | 200 `coins`, 12 `planks`, 10 `stone` | 450 worker-s | 5 | 2 |
+| `survey_station` | Survey Office | `SurveyStation` | 1 | research `land_survey` | 1 | 240 `coins`, 15 `planks`, 10 `stone` | 360 worker-s | 5 | 2 |
+| `town_hall` | Town Hall | `Warehouse` | 1 | first building | 1 | — | 60 worker-s | 5 | 2 |
+| `trading_post` | Trading Post | `Producer` | 1 | research `trade_charter` | — | 200 `coins` | 180 worker-s | 5 | 2 |
+| `warehouse` | Warehouse | `Warehouse` | 1 | after founding | — | 100 `coins`, 12 `logs` | 180 worker-s | 5 | 2 |
+| `windmill` | Windmill | `Producer` | 1 | research `milling` | — | 260 `coins`, 10 `cut_stone`, 18 `planks` | 720 worker-s | 5 | 2 |
+| `woodcutter` | Woodcutter's Hut | `Producer` | 1 | after founding | — | 80 `coins` | 120 worker-s | 5 | 2 |
 
 #### Bakery (bakery)
+
+Speed during a supply shortage is 50 %.
 
 | Level | Max workers | Recipe per cycle | Labor | Per hour at full staffing | Storage | Other | Upgrade cost | Upgrade time |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 2 | 1 `flour` → 1 `bread` | 120 worker-s | 60 `flour` → 60 `bread` | 20 `bread`, 40 `flour` | — | — | — |
-| 2 | 3 | 1 `flour` → 1 `bread` | 120 worker-s | 90 `flour` → 90 `bread` | 35 `bread`, 60 `flour` | — | 180 `coins`, 14 `planks` | 720 s (12 min) |
-| 3 | 4 | 1 `flour` → 1 `bread` | 120 worker-s | 120 `flour` → 120 `bread` | 55 `bread`, 90 `flour` | — | 340 `coins`, 12 `cut_stone`, 24 `planks` | 2400 s (40 min) |
-| 4 | 5 | 1 `flour` → 1 `bread` | 120 worker-s | 150 `flour` → 150 `bread` | 80 `bread`, 130 `flour` | — | 8 `bread`, 620 `coins`, 24 `cut_stone`, 45 `planks` | 6000 s (1 h 40 min) |
-| 5 | 6 | 1 `flour` → 1 `bread` | 120 worker-s | 180 `flour` → 180 `bread` | 120 `bread`, 180 `flour` | — | 20 `bread`, 1100 `coins`, 45 `cut_stone`, 70 `planks` | 14400 s (4 h) |
+| 2 | 3 | 1 `flour` → 1 `bread` | 120 worker-s | 90 `flour` → 90 `bread` | 35 `bread`, 60 `flour` | — | 180 `coins`, 14 `planks` | 720 worker-s |
+| 3 | 4 | 1 `flour` → 1 `bread` | 120 worker-s | 120 `flour` → 120 `bread` | 55 `bread`, 90 `flour` | — | 340 `coins`, 12 `cut_stone`, 24 `planks` | 2400 worker-s |
+| 4 | 5 | 1 `flour` → 1 `bread` | 120 worker-s | 150 `flour` → 150 `bread` | 80 `bread`, 130 `flour` | — | 8 `bread`, 620 `coins`, 24 `cut_stone`, 45 `planks` | 6000 worker-s |
+| 5 | 6 | 1 `flour` → 1 `bread` | 120 worker-s | 180 `flour` → 180 `bread` | 120 `bread`, 180 `flour` | — | 20 `bread`, 1100 `coins`, 45 `cut_stone`, 70 `planks` | 14400 worker-s |
 
 #### Courier Station (courier_station)
+
+Speed during a supply shortage is 50 %.
 
 | Level | Max workers | Recipe per cycle | Labor | Per hour at full staffing | Storage | Other | Upgrade cost | Upgrade time |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 2 | — | — | — | — | carries 10, stamina 14400 s (4 h) | — | — |
-| 2 | 3 | — | — | — | — | carries 15, stamina 21600 s (6 h) | 180 `coins`, 14 `planks` | 720 s (12 min) |
-| 3 | 4 | — | — | — | — | carries 20, stamina 28800 s (8 h) | 340 `coins`, 12 `cut_stone`, 24 `planks` | 2400 s (40 min) |
-| 4 | 5 | — | — | — | — | carries 25, stamina 36000 s (10 h) | 8 `bread`, 620 `coins`, 24 `cut_stone`, 45 `planks` | 6000 s (1 h 40 min) |
-| 5 | 6 | — | — | — | — | carries 30, stamina 43200 s (12 h) | 20 `bread`, 1100 `coins`, 45 `cut_stone`, 70 `planks` | 14400 s (4 h) |
+| 2 | 3 | — | — | — | — | carries 15, stamina 21600 s (6 h) | 180 `coins`, 14 `planks` | 720 worker-s |
+| 3 | 4 | — | — | — | — | carries 20, stamina 28800 s (8 h) | 340 `coins`, 12 `cut_stone`, 24 `planks` | 2400 worker-s |
+| 4 | 5 | — | — | — | — | carries 25, stamina 36000 s (10 h) | 8 `bread`, 620 `coins`, 24 `cut_stone`, 45 `planks` | 6000 worker-s |
+| 5 | 6 | — | — | — | — | carries 30, stamina 43200 s (12 h) | 20 `bread`, 1100 `coins`, 45 `cut_stone`, 70 `planks` | 14400 worker-s |
 
 #### Farm (farm)
+
+Speed during a supply shortage is 50 %.
 
 | Level | Max workers | Recipe per cycle | Labor | Per hour at full staffing | Storage | Other | Upgrade cost | Upgrade time |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 2 | nothing → 1 `grain` | 60 worker-s | nothing → 120 `grain` | 40 `grain` | — | — | — |
-| 2 | 3 | nothing → 1 `grain` | 60 worker-s | nothing → 180 `grain` | 60 `grain` | — | 120 `coins`, 10 `planks` | 480 s (8 min) |
-| 3 | 4 | nothing → 1 `grain` | 60 worker-s | nothing → 240 `grain` | 90 `grain` | — | 260 `coins`, 8 `cut_stone`, 20 `planks` | 1800 s (30 min) |
-| 4 | 5 | nothing → 1 `grain` | 60 worker-s | nothing → 300 `grain` | 130 `grain` | — | 480 `coins`, 20 `cut_stone`, 35 `planks` | 4500 s (1 h 15 min) |
-| 5 | 6 | nothing → 1 `grain` | 60 worker-s | nothing → 360 `grain` | 180 `grain` | — | 12 `bread`, 900 `coins`, 35 `cut_stone`, 60 `planks` | 10800 s (3 h) |
+| 2 | 3 | nothing → 1 `grain` | 60 worker-s | nothing → 180 `grain` | 60 `grain` | — | 120 `coins`, 10 `planks` | 480 worker-s |
+| 3 | 4 | nothing → 1 `grain` | 60 worker-s | nothing → 240 `grain` | 90 `grain` | — | 260 `coins`, 8 `cut_stone`, 20 `planks` | 1800 worker-s |
+| 4 | 5 | nothing → 1 `grain` | 60 worker-s | nothing → 300 `grain` | 130 `grain` | — | 480 `coins`, 20 `cut_stone`, 35 `planks` | 4500 worker-s |
+| 5 | 6 | nothing → 1 `grain` | 60 worker-s | nothing → 360 `grain` | 180 `grain` | — | 12 `bread`, 900 `coins`, 35 `cut_stone`, 60 `planks` | 10800 worker-s |
 
 #### Cottage (house)
 
 | Level | Max workers | Recipe per cycle | Labor | Per hour at full staffing | Storage | Other | Upgrade cost | Upgrade time |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 0 | — | — | — | — | provides 3 workers | — | — |
-| 2 | 0 | — | — | — | — | provides 5 workers | 100 `coins`, 12 `logs` | 360 s (6 min) |
-| 3 | 0 | — | — | — | — | provides 7 workers | 4 `bread`, 220 `coins`, 6 `cut_stone`, 16 `planks` | 1440 s (24 min) |
-| 4 | 0 | — | — | — | — | provides 8 workers | 12 `bread`, 420 `coins`, 14 `cut_stone`, 32 `planks` | 3600 s (1 h) |
-| 5 | 0 | — | — | — | — | provides 9 workers | 24 `bread`, 780 `coins`, 30 `cut_stone`, 50 `planks` | 9000 s (2 h 30 min) |
+| 2 | 0 | — | — | — | — | provides 5 workers | 100 `coins`, 12 `logs` | 360 worker-s |
+| 3 | 0 | — | — | — | — | provides 7 workers | 4 `bread`, 220 `coins`, 6 `cut_stone`, 16 `planks` | 1440 worker-s |
+| 4 | 0 | — | — | — | — | provides 8 workers | 12 `bread`, 420 `coins`, 14 `cut_stone`, 32 `planks` | 3600 worker-s |
+| 5 | 0 | — | — | — | — | provides 9 workers | 24 `bread`, 780 `coins`, 30 `cut_stone`, 50 `planks` | 9000 worker-s |
 
 #### Quarry (quarry)
+
+Speed during a supply shortage is 50 %.
 
 | Level | Max workers | Recipe per cycle | Labor | Per hour at full staffing | Storage | Other | Upgrade cost | Upgrade time |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 2 | nothing → 1 `stone` | 90 worker-s | nothing → 80 `stone` | 40 `stone` | — | — | — |
-| 2 | 3 | nothing → 1 `stone` | 90 worker-s | nothing → 120 `stone` | 60 `stone` | — | 120 `coins`, 10 `planks` | 480 s (8 min) |
-| 3 | 4 | nothing → 1 `stone` | 90 worker-s | nothing → 156.521 `stone` | 90 `stone` | — | 260 `coins`, 8 `cut_stone`, 20 `planks` | 1800 s (30 min) |
-| 4 | 5 | nothing → 1 `stone` | 90 worker-s | nothing → 200 `stone` | 130 `stone` | — | 480 `coins`, 20 `cut_stone`, 35 `planks` | 4500 s (1 h 15 min) |
-| 5 | 6 | nothing → 1 `stone` | 90 worker-s | nothing → 240 `stone` | 180 `stone` | — | 12 `bread`, 900 `coins`, 35 `cut_stone`, 60 `planks` | 10800 s (3 h) |
+| 2 | 3 | nothing → 1 `stone` | 90 worker-s | nothing → 120 `stone` | 60 `stone` | — | 120 `coins`, 10 `planks` | 480 worker-s |
+| 3 | 4 | nothing → 1 `stone` | 90 worker-s | nothing → 156.521 `stone` | 90 `stone` | — | 260 `coins`, 8 `cut_stone`, 20 `planks` | 1800 worker-s |
+| 4 | 5 | nothing → 1 `stone` | 90 worker-s | nothing → 200 `stone` | 130 `stone` | — | 480 `coins`, 20 `cut_stone`, 35 `planks` | 4500 worker-s |
+| 5 | 6 | nothing → 1 `stone` | 90 worker-s | nothing → 240 `stone` | 180 `stone` | — | 12 `bread`, 900 `coins`, 35 `cut_stone`, 60 `planks` | 10800 worker-s |
 
 #### Sawmill (sawmill)
+
+Speed during a supply shortage is 50 %.
 
 | Level | Max workers | Recipe per cycle | Labor | Per hour at full staffing | Storage | Other | Upgrade cost | Upgrade time |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 3 | 2 `logs` → 1 `planks` | 180 worker-s | 120 `logs` → 60 `planks` | 40 `logs`, 20 `planks` | — | — | — |
-| 2 | 4 | 2 `logs` → 1 `planks` | 180 worker-s | 160 `logs` → 80 `planks` | 60 `logs`, 35 `planks` | — | 180 `coins`, 14 `planks` | 720 s (12 min) |
-| 3 | 6 | 2 `logs` → 1 `planks` | 180 worker-s | 240 `logs` → 120 `planks` | 90 `logs`, 55 `planks` | — | 340 `coins`, 12 `cut_stone`, 24 `planks` | 2400 s (40 min) |
-| 4 | 8 | 2 `logs` → 1 `planks` | 180 worker-s | 313.043 `logs` → 156.521 `planks` | 130 `logs`, 80 `planks` | — | 8 `bread`, 620 `coins`, 24 `cut_stone`, 45 `planks` | 6000 s (1 h 40 min) |
-| 5 | 9 | 2 `logs` → 1 `planks` | 180 worker-s | 360 `logs` → 180 `planks` | 180 `logs`, 120 `planks` | — | 20 `bread`, 1100 `coins`, 45 `cut_stone`, 70 `planks` | 14400 s (4 h) |
+| 2 | 4 | 2 `logs` → 1 `planks` | 180 worker-s | 160 `logs` → 80 `planks` | 60 `logs`, 35 `planks` | — | 180 `coins`, 14 `planks` | 720 worker-s |
+| 3 | 6 | 2 `logs` → 1 `planks` | 180 worker-s | 240 `logs` → 120 `planks` | 90 `logs`, 55 `planks` | — | 340 `coins`, 12 `cut_stone`, 24 `planks` | 2400 worker-s |
+| 4 | 8 | 2 `logs` → 1 `planks` | 180 worker-s | 313.043 `logs` → 156.521 `planks` | 130 `logs`, 80 `planks` | — | 8 `bread`, 620 `coins`, 24 `cut_stone`, 45 `planks` | 6000 worker-s |
+| 5 | 9 | 2 `logs` → 1 `planks` | 180 worker-s | 360 `logs` → 180 `planks` | 180 `logs`, 120 `planks` | — | 20 `bread`, 1100 `coins`, 45 `cut_stone`, 70 `planks` | 14400 worker-s |
 
 #### Scriptorium (scriptorium)
+
+Speed during a supply shortage is 0 %.
 
 | Level | Max workers | Recipe per cycle | Labor | Per hour at full staffing | Storage | Other | Upgrade cost | Upgrade time |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 3 | — | — | — | — | — | — | — |
-| 2 | 4 | — | — | — | — | — | 240 `coins`, 20 `planks` | 1200 s (20 min) |
-| 3 | 5 | — | — | — | — | — | 500 `coins`, 20 `cut_stone`, 35 `planks` | 3600 s (1 h) |
-| 4 | 6 | — | — | — | — | — | 20 `bread`, 900 `coins`, 40 `cut_stone`, 60 `planks` | 9000 s (2 h 30 min) |
-| 5 | 7 | — | — | — | — | — | 40 `bread`, 1600 `coins`, 65 `cut_stone`, 90 `planks` | 21600 s (6 h) |
+| 2 | 4 | — | — | — | — | — | 240 `coins`, 20 `planks` | 1200 worker-s |
+| 3 | 5 | — | — | — | — | — | 500 `coins`, 20 `cut_stone`, 35 `planks` | 3600 worker-s |
+| 4 | 6 | — | — | — | — | — | 20 `bread`, 900 `coins`, 40 `cut_stone`, 60 `planks` | 9000 worker-s |
+| 5 | 7 | — | — | — | — | — | 40 `bread`, 1600 `coins`, 65 `cut_stone`, 90 `planks` | 21600 worker-s |
 
 #### Stonemason's Yard (stonemason)
+
+Speed during a supply shortage is 50 %.
 
 | Level | Max workers | Recipe per cycle | Labor | Per hour at full staffing | Storage | Other | Upgrade cost | Upgrade time |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 3 | 2 `stone` → 1 `cut_stone` | 270 worker-s | 80 `stone` → 40 `cut_stone` | 20 `cut_stone`, 40 `stone` | — | — | — |
-| 2 | 4 | 2 `stone` → 1 `cut_stone` | 270 worker-s | 105.882 `stone` → 52.941 `cut_stone` | 35 `cut_stone`, 60 `stone` | — | 180 `coins`, 14 `planks` | 720 s (12 min) |
-| 3 | 6 | 2 `stone` → 1 `cut_stone` | 270 worker-s | 160 `stone` → 80 `cut_stone` | 55 `cut_stone`, 90 `stone` | — | 340 `coins`, 12 `cut_stone`, 24 `planks` | 2400 s (40 min) |
-| 4 | 8 | 2 `stone` → 1 `cut_stone` | 270 worker-s | 211.764 `stone` → 105.882 `cut_stone` | 80 `cut_stone`, 130 `stone` | — | 8 `bread`, 620 `coins`, 24 `cut_stone`, 45 `planks` | 6000 s (1 h 40 min) |
-| 5 | 9 | 2 `stone` → 1 `cut_stone` | 270 worker-s | 240 `stone` → 120 `cut_stone` | 120 `cut_stone`, 180 `stone` | — | 20 `bread`, 1100 `coins`, 45 `cut_stone`, 70 `planks` | 14400 s (4 h) |
+| 2 | 4 | 2 `stone` → 1 `cut_stone` | 270 worker-s | 105.882 `stone` → 52.941 `cut_stone` | 35 `cut_stone`, 60 `stone` | — | 180 `coins`, 14 `planks` | 720 worker-s |
+| 3 | 6 | 2 `stone` → 1 `cut_stone` | 270 worker-s | 160 `stone` → 80 `cut_stone` | 55 `cut_stone`, 90 `stone` | — | 340 `coins`, 12 `cut_stone`, 24 `planks` | 2400 worker-s |
+| 4 | 8 | 2 `stone` → 1 `cut_stone` | 270 worker-s | 211.764 `stone` → 105.882 `cut_stone` | 80 `cut_stone`, 130 `stone` | — | 8 `bread`, 620 `coins`, 24 `cut_stone`, 45 `planks` | 6000 worker-s |
+| 5 | 9 | 2 `stone` → 1 `cut_stone` | 270 worker-s | 240 `stone` → 120 `cut_stone` | 120 `cut_stone`, 180 `stone` | — | 20 `bread`, 1100 `coins`, 45 `cut_stone`, 70 `planks` | 14400 worker-s |
 
 #### Survey Office (survey_station)
+
+Speed during a supply shortage is 0 %.
 
 | Level | Max workers | Recipe per cycle | Labor | Per hour at full staffing | Storage | Other | Upgrade cost | Upgrade time |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 4 | — | — | — | — | — | — | — |
-| 2 | 5 | — | — | — | — | — | 180 `coins`, 14 `planks` | 720 s (12 min) |
-| 3 | 6 | — | — | — | — | — | 340 `coins`, 12 `cut_stone`, 24 `planks` | 2400 s (40 min) |
-| 4 | 7 | — | — | — | — | — | 8 `bread`, 620 `coins`, 24 `cut_stone`, 45 `planks` | 6000 s (1 h 40 min) |
-| 5 | 8 | — | — | — | — | — | 20 `bread`, 1100 `coins`, 45 `cut_stone`, 70 `planks` | 14400 s (4 h) |
+| 2 | 5 | — | — | — | — | — | 180 `coins`, 14 `planks` | 720 worker-s |
+| 3 | 6 | — | — | — | — | — | 340 `coins`, 12 `cut_stone`, 24 `planks` | 2400 worker-s |
+| 4 | 7 | — | — | — | — | — | 8 `bread`, 620 `coins`, 24 `cut_stone`, 45 `planks` | 6000 worker-s |
+| 5 | 8 | — | — | — | — | — | 20 `bread`, 1100 `coins`, 45 `cut_stone`, 70 `planks` | 14400 worker-s |
 
 #### Town Hall (town_hall)
 
 | Level | Max workers | Recipe per cycle | Labor | Per hour at full staffing | Storage | Other | Upgrade cost | Upgrade time |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 0 | — | — | — | — | — | — | — |
-| 2 | 0 | — | — | — | — | — | 240 `coins`, 20 `planks` | 1200 s (20 min) |
-| 3 | 0 | — | — | — | — | — | 500 `coins`, 20 `cut_stone`, 35 `planks` | 3600 s (1 h) |
-| 4 | 0 | — | — | — | — | — | 20 `bread`, 900 `coins`, 40 `cut_stone`, 60 `planks` | 9000 s (2 h 30 min) |
-| 5 | 0 | — | — | — | — | — | 40 `bread`, 1600 `coins`, 65 `cut_stone`, 90 `planks` | 21600 s (6 h) |
+| 2 | 0 | — | — | — | — | — | 240 `coins`, 20 `planks` | 1200 worker-s |
+| 3 | 0 | — | — | — | — | — | 500 `coins`, 20 `cut_stone`, 35 `planks` | 3600 worker-s |
+| 4 | 0 | — | — | — | — | — | 20 `bread`, 900 `coins`, 40 `cut_stone`, 60 `planks` | 9000 worker-s |
+| 5 | 0 | — | — | — | — | — | 40 `bread`, 1600 `coins`, 65 `cut_stone`, 90 `planks` | 21600 worker-s |
 
 #### Trading Post (trading_post)
+
+Speed during a supply shortage is 50 %.
 
 | Level | Max workers | Recipe per cycle | Labor | Per hour at full staffing | Storage | Other | Upgrade cost | Upgrade time |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 2 | 2 `planks` → 10 `coins` | 120 worker-s | 120 `planks` → 600 `coins` | 40 `bread`, 40 `cut_stone`, 40 `flour`, 40 `grain`, 40 `logs`, 40 `planks`, 40 `stone` | — | — | — |
-| 2 | 3 | 2 `planks` → 10 `coins` | 120 worker-s | 180 `planks` → 900 `coins` | 60 `bread`, 60 `cut_stone`, 60 `flour`, 60 `grain`, 60 `logs`, 60 `planks`, 60 `stone` | — | 180 `coins`, 14 `planks` | 720 s (12 min) |
-| 3 | 4 | 2 `planks` → 10 `coins` | 120 worker-s | 240 `planks` → 1200 `coins` | 90 `bread`, 90 `cut_stone`, 90 `flour`, 90 `grain`, 90 `logs`, 90 `planks`, 90 `stone` | — | 340 `coins`, 12 `cut_stone`, 24 `planks` | 2400 s (40 min) |
-| 4 | 5 | 2 `planks` → 10 `coins` | 120 worker-s | 300 `planks` → 1500 `coins` | 130 `bread`, 130 `cut_stone`, 130 `flour`, 130 `grain`, 130 `logs`, 130 `planks`, 130 `stone` | — | 8 `bread`, 620 `coins`, 24 `cut_stone`, 45 `planks` | 6000 s (1 h 40 min) |
-| 5 | 6 | 2 `planks` → 10 `coins` | 120 worker-s | 360 `planks` → 1800 `coins` | 180 `bread`, 180 `cut_stone`, 180 `flour`, 180 `grain`, 180 `logs`, 180 `planks`, 180 `stone` | — | 20 `bread`, 1100 `coins`, 45 `cut_stone`, 70 `planks` | 14400 s (4 h) |
+| 2 | 3 | 2 `planks` → 10 `coins` | 120 worker-s | 180 `planks` → 900 `coins` | 60 `bread`, 60 `cut_stone`, 60 `flour`, 60 `grain`, 60 `logs`, 60 `planks`, 60 `stone` | — | 180 `coins`, 14 `planks` | 720 worker-s |
+| 3 | 4 | 2 `planks` → 10 `coins` | 120 worker-s | 240 `planks` → 1200 `coins` | 90 `bread`, 90 `cut_stone`, 90 `flour`, 90 `grain`, 90 `logs`, 90 `planks`, 90 `stone` | — | 340 `coins`, 12 `cut_stone`, 24 `planks` | 2400 worker-s |
+| 4 | 5 | 2 `planks` → 10 `coins` | 120 worker-s | 300 `planks` → 1500 `coins` | 130 `bread`, 130 `cut_stone`, 130 `flour`, 130 `grain`, 130 `logs`, 130 `planks`, 130 `stone` | — | 8 `bread`, 620 `coins`, 24 `cut_stone`, 45 `planks` | 6000 worker-s |
+| 5 | 6 | 2 `planks` → 10 `coins` | 120 worker-s | 360 `planks` → 1800 `coins` | 180 `bread`, 180 `cut_stone`, 180 `flour`, 180 `grain`, 180 `logs`, 180 `planks`, 180 `stone` | — | 20 `bread`, 1100 `coins`, 45 `cut_stone`, 70 `planks` | 14400 worker-s |
 
 #### Warehouse (warehouse)
 
 | Level | Max workers | Recipe per cycle | Labor | Per hour at full staffing | Storage | Other | Upgrade cost | Upgrade time |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 0 | — | — | — | 100 `bread`, 100 `cut_stone`, 100 `flour`, 100 `grain`, 100 `logs`, 100 `planks`, 100 `stone` | — | — | — |
-| 2 | 0 | — | — | — | 175 `bread`, 175 `cut_stone`, 175 `flour`, 175 `grain`, 175 `logs`, 175 `planks`, 175 `stone` | — | 120 `coins`, 10 `planks` | 480 s (8 min) |
-| 3 | 0 | — | — | — | 275 `bread`, 275 `cut_stone`, 275 `flour`, 275 `grain`, 275 `logs`, 275 `planks`, 275 `stone` | — | 260 `coins`, 8 `cut_stone`, 20 `planks` | 1800 s (30 min) |
-| 4 | 0 | — | — | — | 400 `bread`, 400 `cut_stone`, 400 `flour`, 400 `grain`, 400 `logs`, 400 `planks`, 400 `stone` | — | 480 `coins`, 20 `cut_stone`, 35 `planks` | 4500 s (1 h 15 min) |
-| 5 | 0 | — | — | — | 560 `bread`, 560 `cut_stone`, 560 `flour`, 560 `grain`, 560 `logs`, 560 `planks`, 560 `stone` | — | 12 `bread`, 900 `coins`, 35 `cut_stone`, 60 `planks` | 10800 s (3 h) |
+| 2 | 0 | — | — | — | 175 `bread`, 175 `cut_stone`, 175 `flour`, 175 `grain`, 175 `logs`, 175 `planks`, 175 `stone` | — | 120 `coins`, 10 `planks` | 480 worker-s |
+| 3 | 0 | — | — | — | 275 `bread`, 275 `cut_stone`, 275 `flour`, 275 `grain`, 275 `logs`, 275 `planks`, 275 `stone` | — | 260 `coins`, 8 `cut_stone`, 20 `planks` | 1800 worker-s |
+| 4 | 0 | — | — | — | 400 `bread`, 400 `cut_stone`, 400 `flour`, 400 `grain`, 400 `logs`, 400 `planks`, 400 `stone` | — | 480 `coins`, 20 `cut_stone`, 35 `planks` | 4500 worker-s |
+| 5 | 0 | — | — | — | 560 `bread`, 560 `cut_stone`, 560 `flour`, 560 `grain`, 560 `logs`, 560 `planks`, 560 `stone` | — | 12 `bread`, 900 `coins`, 35 `cut_stone`, 60 `planks` | 10800 worker-s |
 
 #### Windmill (windmill)
+
+Speed during a supply shortage is 50 %.
 
 | Level | Max workers | Recipe per cycle | Labor | Per hour at full staffing | Storage | Other | Upgrade cost | Upgrade time |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 3 | 2 `grain` → 1 `flour` | 180 worker-s | 120 `grain` → 60 `flour` | 20 `flour`, 40 `grain` | — | — | — |
-| 2 | 4 | 2 `grain` → 1 `flour` | 180 worker-s | 160 `grain` → 80 `flour` | 35 `flour`, 60 `grain` | — | 180 `coins`, 14 `planks` | 720 s (12 min) |
-| 3 | 6 | 2 `grain` → 1 `flour` | 180 worker-s | 240 `grain` → 120 `flour` | 55 `flour`, 90 `grain` | — | 340 `coins`, 12 `cut_stone`, 24 `planks` | 2400 s (40 min) |
-| 4 | 8 | 2 `grain` → 1 `flour` | 180 worker-s | 313.043 `grain` → 156.521 `flour` | 80 `flour`, 130 `grain` | — | 8 `bread`, 620 `coins`, 24 `cut_stone`, 45 `planks` | 6000 s (1 h 40 min) |
-| 5 | 9 | 2 `grain` → 1 `flour` | 180 worker-s | 360 `grain` → 180 `flour` | 120 `flour`, 180 `grain` | — | 20 `bread`, 1100 `coins`, 45 `cut_stone`, 70 `planks` | 14400 s (4 h) |
+| 2 | 4 | 2 `grain` → 1 `flour` | 180 worker-s | 160 `grain` → 80 `flour` | 35 `flour`, 60 `grain` | — | 180 `coins`, 14 `planks` | 720 worker-s |
+| 3 | 6 | 2 `grain` → 1 `flour` | 180 worker-s | 240 `grain` → 120 `flour` | 55 `flour`, 90 `grain` | — | 340 `coins`, 12 `cut_stone`, 24 `planks` | 2400 worker-s |
+| 4 | 8 | 2 `grain` → 1 `flour` | 180 worker-s | 313.043 `grain` → 156.521 `flour` | 80 `flour`, 130 `grain` | — | 8 `bread`, 620 `coins`, 24 `cut_stone`, 45 `planks` | 6000 worker-s |
+| 5 | 9 | 2 `grain` → 1 `flour` | 180 worker-s | 360 `grain` → 180 `flour` | 120 `flour`, 180 `grain` | — | 20 `bread`, 1100 `coins`, 45 `cut_stone`, 70 `planks` | 14400 worker-s |
 
 #### Woodcutter's Hut (woodcutter)
+
+Speed during a supply shortage is 50 %.
 
 | Level | Max workers | Recipe per cycle | Labor | Per hour at full staffing | Storage | Other | Upgrade cost | Upgrade time |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 2 | nothing → 1 `logs` | 60 worker-s | nothing → 120 `logs` | 40 `logs` | — | — | — |
-| 2 | 3 | nothing → 1 `logs` | 60 worker-s | nothing → 180 `logs` | 60 `logs` | — | 120 `coins`, 10 `planks` | 480 s (8 min) |
-| 3 | 4 | nothing → 1 `logs` | 60 worker-s | nothing → 240 `logs` | 90 `logs` | — | 260 `coins`, 8 `cut_stone`, 20 `planks` | 1800 s (30 min) |
-| 4 | 5 | nothing → 1 `logs` | 60 worker-s | nothing → 300 `logs` | 130 `logs` | — | 480 `coins`, 20 `cut_stone`, 35 `planks` | 4500 s (1 h 15 min) |
-| 5 | 6 | nothing → 2 `logs` | 120 worker-s | nothing → 360 `logs` | 180 `logs` | — | 12 `bread`, 900 `coins`, 35 `cut_stone`, 60 `planks` | 10800 s (3 h) |
+| 2 | 3 | nothing → 1 `logs` | 60 worker-s | nothing → 180 `logs` | 60 `logs` | — | 120 `coins`, 10 `planks` | 480 worker-s |
+| 3 | 4 | nothing → 1 `logs` | 60 worker-s | nothing → 240 `logs` | 90 `logs` | — | 260 `coins`, 8 `cut_stone`, 20 `planks` | 1800 worker-s |
+| 4 | 5 | nothing → 1 `logs` | 60 worker-s | nothing → 300 `logs` | 130 `logs` | — | 480 `coins`, 20 `cut_stone`, 35 `planks` | 4500 worker-s |
+| 5 | 6 | nothing → 2 `logs` | 120 worker-s | nothing → 360 `logs` | 180 `logs` | — | 12 `bread`, 900 `coins`, 35 `cut_stone`, 60 `planks` | 10800 worker-s |
 
 ### Roads
 
@@ -565,6 +688,85 @@ flowchart LR
 | `timber_framing` | Timber Framing | 1 | 600 `coins`, 15 `cut_stone`, 32 `planks` | 24000 s (6 h 40 min) | `frame_saw`, `stone_cutting` | +1 max level for `house`; +1 max level for `woodcutter`; +1 max level for `sawmill`; +1 max level for `quarry`; +1 max level for `stonemason`; +1 max level for `farm`; +1 max level for `windmill`; +1 max level for `bakery`; +1 max level for `trading_post`; +1 max level for `scriptorium`; +1 max level for `courier_station`; +1 max level for `survey_station`; +1 max level for `warehouse`; +1 max level for `town_hall` |
 | `town_charter` | Town Charter | 1 | 80 `bread`, 4500 `coins`, 70 `cut_stone`, 80 `planks` | 48000 s (13 h 20 min) | `bridge_building`, `frame_saw`, `guild_of_masons`, `honest_scales`, `land_survey`, `masonry`, `milling`, `open_fields`, `sharp_axes`, `stone_cutting`, `storehouses`, `sturdy_boots`, `tally_sticks`, `timber_framing`, `trade_charter` | grants the town charter (the era's last node) |
 | `trade_charter` | Trade Charter | 1 | 150 `coins` | 180 s (3 min) | — | unlocks `trading_post` |
+
+### Chronicle
+
+#### 1. The Crossing
+
+| Goal | Conditions | Coins | Decoration |
+|---|---|---|---|
+| `c1_found_camp` | 1 `town_hall` at level 1 or higher | 50 | — |
+| `c1_name_town` | town named | 50 | — |
+| `c1_cottage` | 1 `house` at level 1 or higher | 50 | — |
+| `c1_woodcutter` | 1 `woodcutter` at level 1 or higher | 50 | — |
+| `c1_scriptorium` | 1 `scriptorium` at level 1 or higher | 50 | — |
+| `c1_trade_charter` | `trade_charter` researched | 100 | — |
+| `c1_planks` | 2 `planks` produced since the chapter opened | 100 | — |
+| `c1_first_coins` | 10 `coins` produced since the chapter opened | — | `well` |
+
+#### 2. Roads and Carriers
+
+| Goal | Conditions | Coins | Decoration |
+|---|---|---|---|
+| `c2_courier_station` | 1 `courier_station` at level 1 or higher | 75 | — |
+| `c2_route` | 1 courier routes set | 75 | — |
+| `c2_roads` | 8 road tiles | 75 | — |
+| `c2_woodcutter_l2` | 1 `woodcutter` at level 2 or higher | 75 | — |
+| `c2_warehouse` | 1 `warehouse` at level 1 or higher | 75 | — |
+| `c2_orders` | 2 merchant orders fulfilled since founding | — | `signpost` |
+| `c2_stone_cutting` | `stone_cutting` researched | 75 | — |
+| `c2_pantry_logs` | 1 `logs` delivered to the pantry | 150 | `banner` |
+
+#### 3. Stone and the River
+
+| Goal | Conditions | Coins | Decoration |
+|---|---|---|---|
+| `c3_quarry` | 1 `quarry` at level 1 or higher | 80 | — |
+| `c3_stonemason` | 1 `stonemason` at level 1 or higher | 80 | — |
+| `c3_cut_stone_city` | 50 `cut_stone` produced since founding | 100 | — |
+| `c3_sawmill_l2` | 1 `sawmill` at level 2 or higher | 80 | — |
+| `c3_land_survey` | `land_survey` researched | 80 | — |
+| `c3_survey_station` | 1 `survey_station` at level 1 or higher | 80 | — |
+| `c3_bridge_building` | `bridge_building` researched | 80 | — |
+| `c3_bridge` | 1 bridge tiles | 150 | `market_cross` |
+| `c3_east_bank` | 1 surveyed tiles in area C since founding | 70 | — |
+
+#### 4. Bread for the Town
+
+| Goal | Conditions | Coins | Decoration |
+|---|---|---|---|
+| `c4_open_fields` | `open_fields` researched | 100 | — |
+| `c4_first_farm` | 1 `farm` at level 1 or higher | 100 | — |
+| `c4_milling` | `milling` researched | 100 | — |
+| `c4_windmill` | 1 `windmill` at level 1 or higher | 100 | — |
+| `c4_bakery` | 1 `bakery` at level 1 or higher | 100 | — |
+| `c4_first_bread` | 1 `bread` produced since founding | 200 | — |
+| `c4_timber_framing` | `timber_framing` researched | 200 | — |
+| `c4_three_orders` | 3 merchant orders fulfilled since founding | 100 | `flower_bed` |
+
+#### 5. The Charter
+
+| Goal | Conditions | Coins | Decoration |
+|---|---|---|---|
+| `c5_town_hall_l3` | 1 `town_hall` at level 3 or higher | 250 | — |
+| `c5_cottage_l3` | 1 `house` at level 3 or higher | 250 | — |
+| `c5_bread_upkeep` | 1 `bread` consumed by upkeep since founding | 200 | `fountain` |
+| `c5_masonry` | `masonry` researched | 250 | — |
+| `c5_guild_of_masons` | `guild_of_masons` researched | 250 | — |
+| `c5_town_charter` | `town_charter` researched | — | `duke_statue` |
+
+#### 6. A Free Town
+
+Opens when the Town Charter is completed.
+
+| Goal | Conditions | Coins | Decoration |
+|---|---|---|---|
+| `c6_bread_convoy_start` | 1 `bakery` at level 4 or higher, and 60 `bread` consumed by upkeep since the Charter | — | — |
+| `c6_bread_convoy_finish` | 1 `warehouse` at level 4 or higher, and 120 `bread` consumed by upkeep since the Charter | — | `commons_table` |
+| `c6_free_trade_start` | 1 `trading_post` at level 4 or higher, and 8 merchant orders fulfilled since the Charter | — | — |
+| `c6_free_trade_finish` | 1 `courier_station` at level 5 or higher, and 15 merchant orders fulfilled since the Charter | — | `merchant_pennant` |
+| `c6_across_the_river_start` | 1 `farm` at level 1 or higher, and 6 surveyed tiles in area C since the Charter | — | — |
+| `c6_across_the_river_finish` | 1 `survey_station` at level 4 or higher, and 16 surveyed tiles in area C since the Charter, and 1 `farm` at level 5 or higher | — | `boundary_marker` |
 
 ## mvp-content.json
 

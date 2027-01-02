@@ -10,7 +10,7 @@ namespace CityBuilder.DocTools.Pages;
 /// <summary>
 /// <c>content.md</c>: every content file in <c>server/content/</c> as the server loads it (<see cref="ContentFileLoader"/>, so only valid
 /// content generates): the rules, eras, items, buildings with their levels, workers, recipes and per-hour rates at full staffing, roads,
-/// amount presets and the research tree. The design copies and the golden tables stay in <c>core-instructions/23-mvp-content.md</c> (M0)
+/// amount presets, the research tree and Chronicle. The design copies and the golden tables stay in <c>core-instructions/23-mvp-content.md</c> (M0)
 /// and <c>28-era1-content.md</c> (Era I).
 /// </summary>
 public static class ContentPage
@@ -50,6 +50,8 @@ public static class ContentPage
         page.Heading(3, "Rules")
             .Table(["Rule", "Value"], RuleValues(content.Rules).Select(rule => (IReadOnlyList<string>)[MarkdownPage.Code(rule.Key), rule.Value]));
 
+        WriteOptionalRules(page, content);
+
         page.Heading(3, "Eras")
             .Table(["Number", "Id", "Name"], content.Eras.Select(era => (IReadOnlyList<string>)
                 [PageFormat.Number(era.Number), MarkdownPage.Code(era.Id.Value), MarkdownPage.Text(era.Name)]));
@@ -69,6 +71,52 @@ public static class ContentPage
                 [MarkdownPage.Code(preset.Id.Value), MarkdownPage.Text(preset.Name), PageFormat.Number(preset.Percent) + " %"]));
 
         WriteResearch(page, content);
+        WriteChronicle(page, content);
+    }
+
+    /// <summary>Shows the founding, construction, pantry and survey settings when the catalog defines them.</summary>
+    private static void WriteOptionalRules(MarkdownPage page, GameContent content)
+    {
+        var settings = new List<IReadOnlyList<string>>();
+        if (content.Founding is { } founding)
+        {
+            settings.Add(["Founders", PageFormat.Number(founding.Founders)]);
+            settings.Add(["First building", MarkdownPage.Code(founding.Hall.Value)]);
+            settings.Add(["Cottage type", MarkdownPage.Code(founding.Cottage.Value)]);
+            settings.Add(["Cottage limits by Hall level", string.Join(", ", founding.CottageLimits.Select(limit => PageFormat.Number(limit)))]);
+        }
+
+        if (content.ConstructionCrews is { } crews)
+        {
+            settings.Add(["Crew limit", $"{PageFormat.Number(crews.BaseLimit)} at founding, {PageFormat.Number(crews.MaxLimit)} with research"]);
+            settings.Add(["Work units per worker-second", PageFormat.Number(crews.WorkUnitsPerWorkerSecond)]);
+            settings.Add(["Full crew rates by size", string.Join(", ", Enumerable.Range(1, crews.MaxLimit)
+                .Select(workers => PageFormat.Number(crews.WorkUnitsPerSecond(workers, underShortage: false))))]);
+            settings.Add(["Shortage crew rates by size", string.Join(", ", Enumerable.Range(1, crews.MaxLimit)
+                .Select(workers => PageFormat.Number(crews.WorkUnitsPerSecond(workers, underShortage: true))))]);
+        }
+
+        if (content.Upkeep is { } upkeep)
+        {
+            settings.Add(["Timber coverage", $"{PageFormat.Number(upkeep.TimberResidentSeconds)} resident-s per {MarkdownPage.Code(upkeep.Timber.Value)}"]);
+            settings.Add(["Bread coverage", $"{PageFormat.Number(upkeep.BreadResidentSeconds)} resident-s per {MarkdownPage.Code(upkeep.Bread.Value)}"]);
+            settings.Add(["Self-fed residents per Cottage", PageFormat.Number(upkeep.CottageSelfFedResidents)]);
+            settings.Add(["Founding grace", PageFormat.Duration(upkeep.FoundingGraceSeconds)]);
+            settings.Add(["Pantry capacity per good by Hall level", string.Join(", ", upkeep.HallCapacities.Select(PageFormat.Number))]);
+        }
+
+        if (content.Map?.Survey is { } survey)
+        {
+            settings.Add(["Survey minimum workers", PageFormat.Number(survey.MinimumWorkers)]);
+            settings.Add(["Work per surveyed tile", PageFormat.Number(survey.TileWork) + " worker-s"]);
+            settings.Add(["Survey queue by station level", string.Join(", ", survey.QueueLimits.Select(limit => PageFormat.Number(limit)))]);
+            settings.Add(["Surveyable rows", PageFormat.Number(survey.SurveyableRows)]);
+        }
+
+        if (settings.Count > 0)
+        {
+            page.Table(["City rule", "Value"], settings);
+        }
     }
 
     /// <summary>The buildings: one overview table (with the max level before research, M1-02), then one table of levels per building type.</summary>
@@ -82,28 +130,52 @@ public static class ContentPage
                 [
                     MarkdownPage.Code(building.Id.Value), MarkdownPage.Text(building.Name), MarkdownPage.Code(building.Kind.ToString()),
                     PageFormat.Number(building.Era),
-                    building.IsAvailableAtStart ? "at start"
-                        : building.UnlockedByResearch is { } research ? "research " + MarkdownPage.Code(research.Value) : "—",
+                    Availability(content, building),
                     building.MaxPerCity is { } max ? PageFormat.Number(max) : "—",
-                    PageFormat.Goods(building.Cost), PageFormat.Duration(building.BuildSeconds), PageFormat.Number(building.Levels.Count),
+                    PageFormat.Goods(building.Cost), ConstructionTime(content, building.BuildSeconds), PageFormat.Number(building.Levels.Count),
                     PageFormat.Number(building.BaseMaxLevel),
                 ]));
 
         CityState city = CityFactory.CreateStarterCity(content);
         foreach (BuildingDefinition building in content.Buildings)
         {
-            page.Heading(4, $"{building.Name} ({building.Id.Value})")
-                .Table(["Level", "Max workers", "Recipe per cycle", "Labor", "Per hour at full staffing", "Storage", "Other", "Upgrade cost", "Upgrade time"],
+            page.Heading(4, $"{building.Name} ({building.Id.Value})");
+            if (building.ShortageSpeedPermille != 1000)
+            {
+                page.Paragraph($"Speed during a supply shortage is {Permille(building.ShortageSpeedPermille)}.");
+            }
+
+            page.Table(["Level", "Max workers", "Recipe per cycle", "Labor", "Per hour at full staffing", "Storage", "Other", "Upgrade cost", "Upgrade time"],
                     building.Levels.Select(level => (IReadOnlyList<string>)
                     [
                         PageFormat.Number(level.Level), PageFormat.Number(level.MaxWorkers), Recipe(level.Recipe),
                         level.Recipe is null ? "—" : PageFormat.Number(level.Recipe.Labor) + " worker-s",
                         PerHour(city, content, building, level), PageFormat.Goods(level.Storage), Other(level),
                         level.Level == 1 ? "—" : PageFormat.Goods(level.UpgradeCost),
-                        level.Level == 1 ? "—" : PageFormat.Duration(level.UpgradeSeconds),
+                        level.Level == 1 ? "—" : ConstructionTime(content, level.UpgradeSeconds),
                     ]));
         }
     }
+
+    /// <summary>Describes how the building type becomes available to a city.</summary>
+    private static string Availability(GameContent content, BuildingDefinition building)
+    {
+        if (building.UnlockedByResearch is { } research)
+        {
+            return "research " + MarkdownPage.Code(research.Value);
+        }
+
+        if (!building.IsAvailableAtStart)
+        {
+            return "—";
+        }
+
+        return content.Founding is { } founding ? (building.Id == founding.Hall ? "first building" : "after founding") : "at start";
+    }
+
+    /// <summary>Shows labor for per-site crews or the elapsed time for a legacy builder slot.</summary>
+    private static string ConstructionTime(GameContent content, long duration) =>
+        content.ConstructionCrews is null ? PageFormat.Duration(duration) : PageFormat.Number(duration) + " worker-s";
 
     /// <summary>A recipe as <c>inputs → outputs</c>, or a dash for a level without one.</summary>
     /// <param name="recipe">The recipe, or null.</param>
@@ -184,6 +256,63 @@ public static class ContentPage
                 PageFormat.Duration(node.DurationSeconds), PageFormat.Codes(node.Prerequisites.Select(prerequisite => prerequisite.Value)),
                 node.Effects.Count == 0 ? "—" : string.Join("; ", node.Effects.Select(Effect)),
             ]));
+    }
+
+    /// <summary>Writes Chronicle chapters and their goal requirements and rewards.</summary>
+    private static void WriteChronicle(MarkdownPage page, GameContent content)
+    {
+        if (content.Chapters.Count == 0)
+        {
+            return;
+        }
+
+        page.Heading(3, "Chronicle");
+        foreach (ChapterDefinition chapter in content.Chapters)
+        {
+            page.Heading(4, $"{PageFormat.Number(chapter.Number)}. {chapter.Name}");
+            if (chapter.OpensWithCharter)
+            {
+                page.Paragraph("Opens when the Town Charter is completed.");
+            }
+
+            page.Table(["Goal", "Conditions", "Coins", "Decoration"], chapter.Goals.Select(goal => (IReadOnlyList<string>)
+            [
+                MarkdownPage.Code(goal.Id.Value), string.Join(", and ", goal.Conditions.Select(Condition)),
+                goal.Coins == 0 ? "—" : PageFormat.Number(goal.Coins),
+                goal.Decoration is { } decoration ? MarkdownPage.Code(decoration.Value) : "—",
+            ]));
+        }
+    }
+
+    /// <summary>Formats a Chronicle requirement using its threshold and counting window.</summary>
+    private static string Condition(GoalCondition condition)
+    {
+        string count = PageFormat.Number(condition.Count);
+        string level = PageFormat.Number(condition.MinLevel);
+        string item = condition.Item is { } id ? MarkdownPage.Code(id.Value) : string.Empty;
+        string scope = condition.Scope switch
+        {
+            GoalCounterScope.Chapter => "since the chapter opened",
+            GoalCounterScope.Charter => "since the Charter",
+            _ => "since founding",
+        };
+
+        return condition.Kind switch
+        {
+            GoalConditionKind.TownNamed => "town named",
+            GoalConditionKind.BuildingCount => $"{count} {(condition.Building is { } building ? MarkdownPage.Code(building.Value) : "buildings")} at level {level} or higher",
+            GoalConditionKind.Produced => $"{count} {item} produced {scope}",
+            GoalConditionKind.ResearchDone => MarkdownPage.Code(condition.Research!.Value.Value) + " researched",
+            GoalConditionKind.RoadTiles => $"{count} {(condition.Bridges ? "bridge" : "road")} tiles",
+            GoalConditionKind.RoutesSet => $"{count} courier routes set",
+            GoalConditionKind.OrdersFulfilled => $"{count} merchant orders fulfilled {scope}",
+            GoalConditionKind.CaravansFulfilled => $"{count} caravans fulfilled {scope}",
+            GoalConditionKind.EveryTypeAtLevel => $"each building type at level {level} or higher",
+            GoalConditionKind.SuppliesDelivered => $"{count} {item} delivered to the pantry",
+            GoalConditionKind.UpkeepConsumed => $"{count} {item} consumed by upkeep {scope}",
+            GoalConditionKind.TilesDiscovered => $"{count} surveyed tiles in area {condition.Area} {scope}",
+            _ => throw new InvalidOperationException($"DocTools has no text for the Chronicle condition {condition.Kind}."),
+        };
     }
 
     /// <summary>One research effect in words. A new effect type needs a line here (recipe "New engine rule or effect type" in <c>19</c>).</summary>
