@@ -168,7 +168,7 @@ namespace CityBuilder.Simulation.Settlement
         /// <summary>
         /// Starts queued orders while a builder is free, lowest queued order first (the order they were made in, CR-0013). A construction
         /// becomes a construction site when its cost has goods, otherwise it constructs from <paramref name="time"/>; an upgrade waits for the
-        /// goods of its cost, or starts (a running cycle ends and its inputs are refunded, as in <see cref="ProjectRules.StartUpgrade"/>). The
+        /// goods of its cost, or starts (a running cycle ends and its inputs are refunded, as in <see cref="ProjectRules.TryStartUpgrade"/>). The
         /// coins were paid when the order was queued. A started timer joins the advance's queue, in place of a running cycle's.
         /// </summary>
         private static void StartQueuedOrders(CityState city, GameContent content, long time, SettlementReportBuilder report, BuildingTimerQueue timers)
@@ -200,7 +200,7 @@ namespace CityBuilder.Simulation.Settlement
                     }
                     else
                     {
-                        IReadOnlyList<ItemQuantity>? refunded = ProjectRules.StartUpgrade(city, content, building, time);
+                        IReadOnlyList<ItemQuantity>? refunded = ProjectRules.TryStartUpgrade(city, content, building, time);
                         if (refunded is not null)
                         {
                             report.AddRefunded(refunded);
