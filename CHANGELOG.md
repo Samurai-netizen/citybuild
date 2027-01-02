@@ -74,6 +74,7 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ### Changed
 
+- Updated nine transitive dependency families in the handbook lockfile (repo, PR #168).
 - New merchant orders and caravans leave 10 units of capacity free per good in a finished Trading Post, so the largest requests can be stocked without pausing it in Stockpile mode (CR-0032-T1).
 - CR-0027-T1 adds soft, drifting cloud shadows across the town. They shade sunlit ground and rooftops and fade as the sun drops.
 - CR-0026-T1 gives the town a 20-minute lighting cycle with bright days, cool readable nights and moving building shadows.

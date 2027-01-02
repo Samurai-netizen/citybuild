@@ -6,7 +6,7 @@
 
 ## Resume point
 - **State:** IN PROGRESS
-- **Current task:** CR-0042-T11 — Chronicle and Town Hall transformation · `task/CR-0042-T11-charter-chronicle` · `docs/build-log/2027/2027-01-02-02-CR-0042-T11.md`.
+- **Current task:** CR-0042-T11 — Chronicle and Town Hall transformation · `task/CR-0042-T11-charter-chronicle` · `docs/build-log/2027/2027-01-02-03-CR-0042-T11.md`.
 - **Part A complete:** exact Charter time and voluntary Hall transformation. Last green `937ab547`.
 - **Next step:** Part B, test Charter-gated epilogue goals alongside an unfinished regular chapter.
 - **CR-0042-T10 in review:** Prepared research (PR #184) · `docs/build-log/2027/2027-01-02-01-CR-0042-T10.md` · stacked on #183. Next in this plan: CR-0042-T11, Chronicle and Town Hall transformation.
@@ -23,7 +23,7 @@
 - **Handset smoke pending:** CR-0031-T1 (merged in PR #153).
 - **Other review pending:** CR-0030-T1 steady reconnect panel (PR pending), plus handset cutout and reconnect checks from PR #151. CR-0029-T1 HUD phone layout (PR #148) and Pixel 5 checks for PR #142 and PR #146 remain pending.
 - **Next step:** M1-17 — RuStore listing and closed alpha. AR-M1-17 has five delivered graphics. M1-14 three-phone smoke including CR-0023 and CR-0024 phone checks (items 12–15, 17) pending owner run.
-- **Security review:** Owner review of `docs/SECURITY-REPORT-M1.md`, including the deletion fix and dependency alerts.
+- **Security review:** Owner review of `docs/SECURITY-REPORT-M1.md`, including the deletion fix and dependency alerts. Handbook dependency updates are in review in PR #168 · `docs/build-log/2027/2027-01-02-02-repo-handbook-deps.md`.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md` and hosting provider (M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
