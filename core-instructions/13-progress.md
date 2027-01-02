@@ -5,7 +5,9 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IDLE
+- **State:** IN PROGRESS
+- **Active:** CR-0042-T14 — persist city state and select its rules version · `task/CR-0042-T14-city-persistence` · `docs/build-log/2027/2027-01-02-06-CR-0042-T14.md`, stacked on #187.
+- **Parts:** A. PostgreSQL state and migration (next: failing save/reload test between events). B. Select the catalog from the saved city version.
 - **CR-0042-T13 in review:** Founding BalanceSim scenario and trial economy (draft PR #187, stacked on #186) · `docs/build-log/2027/2027-01-02-05-CR-0042-T13.md`. Nine Charter finishes, eight within 72–120 h. Next: CR-0042-T14, persistence and city rules version.
 - **CR-0042-T12 partial:** The opt-in founding catalog, Chronicle and reference are in draft PR #186 on `task/CR-0042-T12-era1-catalog` · `docs/build-log/2027/2027-01-02-04-CR-0042-T12.md`. Parent PR #185 has failing API error-mapping checks. Next in the plan: T13, the founding BalanceSim scenario and economy.
 - **CR-0042-T11 in review:** Charter, Hall form and Chronicle epilogue (PR #185) · `docs/build-log/2027/2027-01-02-03-CR-0042-T11.md` · stacked on #184. Next in this plan: CR-0042-T12, the new Era I catalog and the path to level V.
@@ -60,7 +62,6 @@
 
 Per-task detail (what each PR added): `docs/plan/M0-PLAN.md`, `docs/build-log/`, `git log`.
 
-
 ## Commands
 Tests: `bash scripts/dev/test.sh` (CR-0010). The command list is in `AGENTS.md` → Commands (marks `[Mx-NN]` = not real yet); the "since" task for each is in `docs/getting-started.md` → Run.
 
@@ -70,7 +71,6 @@ Tests: `bash scripts/dev/test.sh` (CR-0010). The command list is in `AGENTS.md` 
 - M0-C-5 P2 send to a resting courier said "Sent", nothing moved: fixed, a popup asks to re-energize (decision 3), owner-checked.
 - Audit item A18 (Unity 6.6 installed, the stack pins 6.3) is closed: the project is 6000.3.25f1 (M0-04).
 - Other kit wording items with their owner tasks: M0-01 build log → Follow-ups.
-
 ## Deviations from the plan
 - M0-07 is split into M0-07a (engine) and M0-07b (JSON file, server loading), one PR each: the owner's choice in the plan approval
   (build log BL-20261014-05, decision 1). Split plan tasks carry a letter; the commit id pattern allows it (`18`).
