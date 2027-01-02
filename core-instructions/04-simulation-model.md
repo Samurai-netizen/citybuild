@@ -272,8 +272,9 @@ A cottage upgrade uses its existing place, and demolition releases it.
     water; no walk steps onto water without a bridge or onto land under mist (M1-03).
 19. **Chronicle timing** (M1-04): a goal completes at the first second at which its chapter is open and the city meets it, the same for
     one advance or many; it completes once, and its second never changes.
-20. **Chapters in order:** chapter N+1 opens at the second N's last goal completes; no goal of an unopened chapter completes; the
-    produced counters never decrease.
+20. **Chapters in order:** the next regular chapter opens at the second the preceding chapter's last goal completes. An optional
+    Charter chapter opens on Charter research independently. No goal of an unopened chapter completes, and produced counters never
+    decrease.
 21. **Order timing** (M1-05, §21): the board opens at the second the first order building is finished, an empty slot refills at exactly
     its second and a caravan arrives at exactly each day start, the same for one advance or many; an order is the generator's function of
     the seed, its number and the city at its second.
@@ -565,6 +566,10 @@ the same second (its baseline taken then) and its goals are checked at once; the
 not for claims (owner, M1-04). Claiming a reward is a mutation (§8): the claim second is kept with the goal, a reward is paid once, and
 a reward's coins are no production (they count toward no `produced` goal). **Owned decorations** (`CityState.OwnedDecorations`, id → count)
 are the city's, not the Chronicle's: M1-05's caravans and the shop also give them, and M1-06 places them.
+
+A founding catalog can set `opensWithCharter` on its final chapter. That chapter starts evaluating at the recorded Charter second,
+even while an earlier chapter has uncompleted goals or unclaimed rewards. The current regular chapter number stays available and
+keeps advancing its own goals.
 
 ## 21. Merchant orders and the caravan (M1-05)
 Content (`29` → Merchant orders and the caravan, rule 18): the order building (`trading_post`), the board's slots, the caravan's day

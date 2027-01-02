@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace CityBuilder.Simulation.Content
 {
@@ -22,6 +23,7 @@ namespace CityBuilder.Simulation.Content
             foreach (ChapterDefinition chapter in draft.Chapters)
             {
                 string chapterPath = ChapterPath(chapter.Number);
+                CheckCharterChapter(draft, chapter, chapterPath, errors);
                 if (chapter.Goals.Count == 0)
                 {
                     errors.Add(ContentErrorCode.ValueTooSmall, chapterPath + ".goals", "A chapter needs at least one goal.");
@@ -39,6 +41,25 @@ namespace CityBuilder.Simulation.Content
                     CheckReward(draft, goal, path, errors);
                     CheckCondition(draft, goal.Condition, path + ".condition", errors);
                 }
+            }
+        }
+
+        /// <summary>Only the final chapter can opt into a Charter milestone reachable in a founding city.</summary>
+        private static void CheckCharterChapter(ContentDraft draft, ChapterDefinition chapter, string path, ContentErrorList errors)
+        {
+            if (!chapter.OpensWithCharter)
+            {
+                return;
+            }
+
+            if (chapter.Number < 2 || chapter.Number != draft.Chapters.Count)
+            {
+                errors.Add(ContentErrorCode.InvalidValue, path + ".opensWithCharter", "The Charter chapter must follow all regular chapters.");
+            }
+            else if (draft.Founding is null || !draft.Research.Any(node =>
+                node.Era == draft.StartingCity.Era && node.Effects.Any(effect => effect is GrantCharterEffect)))
+            {
+                errors.Add(ContentErrorCode.GoalUnreachable, path + ".opensWithCharter", "The Charter chapter needs founding rules and a Charter in the starting era.");
             }
         }
 

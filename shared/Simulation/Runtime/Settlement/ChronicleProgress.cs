@@ -7,8 +7,8 @@ namespace CityBuilder.Simulation.Settlement
     /// <summary>
     /// Completes Chronicle goals and opens chapters inside <see cref="Simulator.Advance"/> (<c>04</c> section 20, M1-04). It runs after every
     /// pass (the completions and starts of one second) in which something a goal reads changed, so a goal completes at the exact second the
-    /// city meets it, and splitting the time changes nothing. Only the open chapter's goals complete, in the chapter's order; when its last
-    /// goal completes, the next chapter opens in the same second and its goals are checked at once.
+    /// city meets it, and splitting the time changes nothing. Regular chapters advance in order. The Charter chapter
+    /// opens independently when the Charter is earned, so it can progress alongside an unfinished regular chapter.
     /// </summary>
     internal static class ChronicleProgress
     {
@@ -35,34 +35,48 @@ namespace CityBuilder.Simulation.Settlement
             while (true)
             {
                 ChapterDefinition chapter = content.Chapters[chronicle.OpenChapter - 1];
-                bool done = true;
-                for (int index = 0; index < chapter.Goals.Count; index++)
+                if (!CompleteGoals(city, content, chapter, time, report, triggers)
+                    || chronicle.OpenChapter >= content.Chapters.Count
+                    || content.Chapters[chronicle.OpenChapter].OpensWithCharter)
                 {
-                    GoalDefinition goal = chapter.Goals[index];
-                    if (chronicle.TryGetGoal(goal.Id, out _))
-                    {
-                        continue;
-                    }
-
-                    if ((triggers & TriggersOf(goal.Condition.Kind)) != 0 && ChronicleQueries.IsMet(city, content, goal))
-                    {
-                        chronicle.Complete(goal.Id, time);
-                        report.AddCompletedGoal(goal.Id);
-                    }
-                    else
-                    {
-                        done = false;
-                    }
-                }
-
-                if (!done || chronicle.OpenChapter >= content.Chapters.Count)
-                {
-                    return;
+                    break;
                 }
 
                 chronicle.OpenChapterNumber(chronicle.OpenChapter + 1);
                 triggers = ChronicleTriggers.All;
             }
+
+            if (content.CharterChapter is ChapterDefinition epilogue && city.CharteredAt is long charteredAt)
+            {
+                CompleteGoals(city, content, epilogue, time, report, charteredAt == time ? ChronicleTriggers.All : triggers);
+            }
+        }
+
+        /// <summary>Records newly met goals in chapter order and reports whether all its goals are complete.</summary>
+        private static bool CompleteGoals(CityState city, GameContent content, ChapterDefinition chapter, long time,
+            SettlementReportBuilder report, ChronicleTriggers triggers)
+        {
+            bool done = true;
+            for (int index = 0; index < chapter.Goals.Count; index++)
+            {
+                GoalDefinition goal = chapter.Goals[index];
+                if (city.Chronicle.TryGetGoal(goal.Id, out _))
+                {
+                    continue;
+                }
+
+                if ((triggers & TriggersOf(goal.Condition.Kind)) != 0 && ChronicleQueries.IsMet(city, content, goal))
+                {
+                    city.Chronicle.Complete(goal.Id, time);
+                    report.AddCompletedGoal(goal.Id);
+                }
+                else
+                {
+                    done = false;
+                }
+            }
+
+            return done;
         }
 
         /// <summary>The changes that can meet a condition kind; the rest (roads, routes, a name, the counters) change only by mutations.</summary>

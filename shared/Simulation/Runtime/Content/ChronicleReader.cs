@@ -59,7 +59,7 @@ namespace CityBuilder.Simulation.Content
             int number = _fields.RequireInt(data.Number, path + ".number");
             string name = _fields.RequireText(data.Name, path + ".name");
             List<GoalDefinition> goals = _fields.ReadList(data.Goals, path + ".goals", true, goal => goal.Id, (goal, goalPath) => ReadGoal(goal, goalPath, number));
-            return new ChapterDefinition(number, name, ReadOnlyLists.From(goals));
+            return new ChapterDefinition(number, name, ReadOnlyLists.From(goals), data.OpensWithCharter);
         }
 
         /// <summary>Reads one goal; null when its id, advisor or condition can't be read (reported).</summary>

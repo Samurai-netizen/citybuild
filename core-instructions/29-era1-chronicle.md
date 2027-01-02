@@ -34,6 +34,10 @@ in `server/content/era1-content.json`.
 39 goals in chapters 1–5; their coins add up to 7 100 over the era, a one-time faucet (G40). Chapter 1's 450 coins and the
 1 000 starting coins pay for everything chapter 1 asks (M1-15 checks it; M1-04's scripted player walks it).
 
+Founding catalogs can define a Charter epilogue that opens at Charter research, alongside the current regular chapter. The
+voluntary Town Hall transformation and reward claims are separate actions. The chapter table above describes the current
+`era1-15` catalog. The approved [first-week plan](../docs/changes/CR-0042/week.md#что-заменить-в-главах) defines its successor.
+
 ## Merchant orders and the caravan
 - **Merchants** (one per kind of goods; names in `32`): `woodmonger` (logs, planks) · `stone_dealer` (stone, cut_stone) ·
   `miller_buyer` (grain, flour) · `baker_buyer` (bread) · `quartermaster` (the Duke's man: two kinds in chapter 3, two or three from

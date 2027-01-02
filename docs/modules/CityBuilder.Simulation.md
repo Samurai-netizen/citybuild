@@ -232,6 +232,9 @@ table. Decisions: build log `docs/build-log/2026/2026-10-19-06-M0-16.md`, decisi
   it claims the goal at the clock, puts its coins into the purse (named as `Refunded` currency, so the server's ledger writes `REWARD_GOAL`)
   and its decoration into `CityState.OwnedDecorations` (id → count, the city's, M1-06 places them).
 
+A final chapter with `opensWithCharter` progresses independently from `ChronicleState.OpenChapter`, which remains the current
+regular chapter. `ChronicleQueries.IsChapterOpen` includes the Charter epilogue once the city has the Charter.
+
 ### Merchant orders and the caravan (M1-05)
 - **Content:** `OrdersDefinition` (`Building`, `Slots`, `DaySeconds`, `DayStartSecond`, `Prices`, `Merchants` of `MerchantDefinition`,
   `Mixer`, `Tiers` of `OrderTierDefinition` with `OrderAmount`s and `ValueRange`s, `Caravan: CaravanDefinition`, `ShapeBudget`; `TierFor`,

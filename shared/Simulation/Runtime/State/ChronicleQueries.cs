@@ -11,6 +11,11 @@ namespace CityBuilder.Simulation.State
     /// </summary>
     public static class ChronicleQueries
     {
+        /// <summary>Whether the chapter is accessible to the player, including the Charter epilogue and past regular chapters.</summary>
+        public static bool IsChapterOpen(CityState city, GameContent content, int chapter) =>
+            chapter > 0 && chapter <= content.Chapters.Count
+            && (content.Chapters[chapter - 1].OpensWithCharter ? city.CharteredAt.HasValue : city.Chronicle.OpenChapter >= chapter);
+
         /// <summary>
         /// How far the city is towards the goal now: buildings, items made since the open chapter opened (0 for a goal of another chapter),
         /// road tiles, routes, orders, caravans or types at the level; 1 or 0 for a name or a research node.

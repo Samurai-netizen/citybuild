@@ -26,6 +26,8 @@ public sealed class CharterChronicleTests
 
         SettlementReport report = Simulator.Advance(city, content, 71);
         Assert.Equal(1, city.Chronicle.OpenChapter);
+        Assert.True(ChronicleQueries.IsChapterOpen(city, content, 1));
+        Assert.True(ChronicleQueries.IsChapterOpen(city, content, 2));
         Assert.True(city.Chronicle.TryGetGoal(epilogueGoal, out GoalRecord? completed));
         Assert.Equal(1030, completed.CompletedAt);
         Assert.Contains(epilogueGoal, report.CompletedGoals);
@@ -53,6 +55,7 @@ public sealed class CharterChronicleTests
         Simulator.Advance(city, content, 100);
 
         Assert.Equal(1, city.Chronicle.OpenChapter);
+        Assert.False(ChronicleQueries.IsChapterOpen(city, content, 2));
         Assert.False(city.Chronicle.TryGetGoal(new GoalId("g_free_hall"), out _));
     }
 
