@@ -263,6 +263,120 @@ public sealed class SupplyShortageTests
         Assert.Equal(0, city.Survey.WorkDone);
     }
 
+    /// <summary>Depletion keeps an in-flight leg intact and makes the next leg slower with a single rounding at arrival.</summary>
+    [Fact]
+    public void Advance_CourierLeavesAfterDepletion_UsesNewSpeedOnNextLeg()
+    {
+        GameContent content = WithSupplies(data =>
+        {
+            data.Rules!.GroundTileMillis = 4_250;
+            ContentFixture.Building(data, "post").ShortageSpeedPermille = 500;
+        });
+        Building source = Idle(2, "lumber_camp", 1, 0, workers: 1, store: [("wood", 1)]);
+        Courier courier = AtStation(3, 1);
+        CityState city = City(clock: 0, buildings: [Idle(1, "depot", 0, 0), source, Idle(3, "post", 2, 0, workers: 1)],
+            couriers: [courier], supplies: new SupplyState(timberCoverage: 5),
+            routes: [RouteOf(3, 1, (2, [(true, "wood", "all")]), (1, [(false, "wood", "all")]))]);
+
+        Simulator.Advance(city, content, 2);
+        Assert.Equal(5, courier.ArrivesAt);
+        Simulator.Advance(city, content, 3);
+
+        Assert.Equal(1, courier.Carried);
+        Assert.Equal(14, courier.ArrivesAt);
+        Assert.Empty(Simulator.Advance(city, content, 8).Moved);
+        Assert.Equal(1, Simulator.Advance(city, content, 1).Moved[new ItemId("wood")]);
+        Assert.Equal(19, courier.ArrivesAt);
+    }
+
+    /// <summary>All arrivals at the same second apply before any courier picks the speed of its next leg.</summary>
+    [Fact]
+    public void Advance_SameSecondCouriers_UseRefillFromLaterSlotAndRetainSurplus()
+    {
+        GameContent content = WithSupplies(data =>
+        {
+            ContentFixture.Building(data, "post").ShortageSpeedPermille = 500;
+            data.Upkeep!.HallCapacities = [4, 10];
+        });
+        Courier taking = Walking(4, 1, 1, 0, 4);
+        Courier supplying = Walking(4, 2, 2, 0, 4, load: ("wood", 2, 5));
+        CityState city = City(clock: 0, buildings: [Idle(1, "depot", 0, 0), Idle(2, "lumber_camp", 1, 0, store: [("wood", 1)]),
+                Idle(3, "hut", 0, 1), Idle(4, "post", 2, 0, workers: 2)],
+            couriers: [taking, supplying],
+            routes: [RouteOf(4, 1, (2, [(true, "wood", "all")]), (1, [(false, "wood", "all")])),
+                RouteOf(4, 2, (2, [(true, "wood", "all")]), (1, [(false, "wood", "all")]))]);
+
+        Assert.Equal(4, Simulator.Advance(city, content, 4).Moved[new ItemId("wood")]);
+        Assert.Equal(8, taking.ArrivesAt);
+        Assert.Equal(8, supplying.ArrivesAt);
+        Assert.Equal(1, taking.Carried);
+        Assert.Equal(1, supplying.Carried);
+    }
+
+    /// <summary>A station configured for zero shortage speed holds its courier and cargo until delivery restores coverage.</summary>
+    [Fact]
+    public void Advance_CourierWithZeroSpeed_KeepsLoadUntilRefill()
+    {
+        GameContent content = WithSupplies(data => ContentFixture.Building(data, "post").ShortageSpeedPermille = 0);
+        Courier courier = Walking(3, 1, 1, 0, 4);
+        CityState city = City(clock: 0, buildings: [Idle(1, "depot", 0, 0),
+                Idle(2, "lumber_camp", 1, 0, store: [("wood", 1)]), Idle(3, "post", 2, 0, workers: 1)],
+            couriers: [courier], trips: [Trip(1, 2, 1, "wood", 1, 0, 8)],
+            routes: [RouteOf(3, 1, (2, [(true, "wood", "all")]), (1, [(false, "wood", "all")]))]);
+
+        Assert.Empty(Simulator.Advance(city, content, 7).Moved);
+        Assert.Null(courier.ArrivesAt);
+        Assert.Equal(1, courier.Carried);
+        Assert.Equal(1, Simulator.Advance(city, content, 1).Moved[new ItemId("wood")]);
+        Assert.Equal(12, courier.ArrivesAt);
+        Assert.Equal(1, courier.Carried);
+    }
+
+    /// <summary>After 48 hours without supplies, residents can deliver both goods and resume paid research without a courier station.</summary>
+    [Fact]
+    public void Advance_TwoDayShortage_ResidentTripsRestoreResearchAtRegularWalkSpeed()
+    {
+        GameContent content = WithSupplies(data =>
+        {
+            data.Rules!.ResearchBaselineWorkers = 1;
+            ContentFixture.Building(data, "school").ShortageSpeedPermille = 0;
+            ContentFixture.Level(data, "school", 1).MaxWorkers = 1;
+            ContentFixture.Research(data, "carpentry").DurationSeconds = 6;
+        });
+        var wood = new ItemId("wood");
+        var boards = new ItemId("boards");
+        var research = new ResearchId("carpentry");
+        Building hall = Idle(1, "depot", 0, 0, store: [("wood", 3)]);
+        Building camp = Idle(3, "lumber_camp", 1, 0, store: [("wood", 2)]);
+        Building workshop = Idle(4, "workshop", 0, 1, store: [("boards", 2)]);
+        CityState city = City(clock: 0, purse: 100,
+            buildings: [hall, Idle(2, "hut", 3, 0, level: 3), camp, workshop, Idle(5, "school", 2, 0, workers: 1)],
+            supplies: new SupplyState(timberCoverage: 12, breadCoverage: 2));
+        RulesAssert.Ok(CityRules.StartResearch(city, content, research));
+
+        SettlementReport absent = Simulator.Advance(city, content, 172_800, absentFrom: 0);
+        Assert.Empty(absent.CompletedResearch);
+        Assert.Empty(absent.UpkeepConsumed);
+        Assert.Equal(5, city.ActiveResearch?.Work?.Remaining);
+        Assert.Equal(12, CityQueries.WorkersProvided(city, content));
+        Assert.Equal(50, city.Purse);
+        Assert.Equal(3, hall.GetStock(wood));
+        Assert.Equal(2, camp.GetStock(wood));
+        Assert.Equal(2, workshop.GetStock(boards));
+        Assert.Empty(city.Couriers);
+        Assert.True(Amount.TryParse("all", out Amount? all));
+        RulesAssert.Ok(TripRules.StartTrip(city, content, camp.Id, hall.Id, wood, all!));
+        Assert.Equal(city.Clock + 4, Assert.Single(city.Trips).ArrivesAt);
+        Assert.Equal(2, Simulator.Advance(city, content, 4).Moved[wood]);
+        Assert.Null(city.ActiveResearch!.EndsAt);
+
+        RulesAssert.Ok(TripRules.StartTrip(city, content, workshop.Id, hall.Id, boards, all!));
+        Assert.Equal(city.Clock + 4, Assert.Single(city.Trips).ArrivesAt);
+        Assert.Equal(2, Simulator.Advance(city, content, 4).Moved[boards]);
+        Assert.Equal(city.Clock + 5, city.ActiveResearch!.EndsAt);
+        Assert.Equal(research, Assert.Single(Simulator.Advance(city, content, 5).CompletedResearch));
+    }
+
     /// <summary>Builds a synthetic upkeep catalog with approved crew rates and a project that exposes finish rounding.</summary>
     private static GameContent WithSupplies(Action<GameContentData>? change = null) =>
         ContentAssert.Valid(UpkeepContentTests.WithUpkeep(data =>
