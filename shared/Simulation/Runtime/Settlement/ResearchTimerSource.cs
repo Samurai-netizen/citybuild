@@ -33,7 +33,17 @@ namespace CityBuilder.Simulation.Settlement
 
             if (research.EndsAt == time)
             {
-                report.AddCompletedResearch(city.CompleteResearch());
+                ResearchId completed = city.CompleteResearch();
+                report.AddCompletedResearch(completed);
+                if (content.Founding is not null && !city.CharteredAt.HasValue && CityQueries.GrantsCharter(content, completed))
+                {
+                    city.RecordCharter(time);
+                    if (content.CharterChapter is not null)
+                    {
+                        city.Chronicle.RecordCharter(city.Survey, content.Map);
+                    }
+                }
+
                 city.PromotePreparedResearch(content, time);
             }
             else if (research.LegacyUntil == time)

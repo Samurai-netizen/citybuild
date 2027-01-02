@@ -22,6 +22,12 @@ namespace CityBuilder.Simulation.State
         /// <summary>The produced counters at the second the open chapter opened: a chapter's <c>Produced</c> goals count from there.</summary>
         private readonly ItemTotals _baseline = new ItemTotals();
 
+        /// <summary>Supply units received into the town pantry since founding, tallied by item.</summary>
+        private readonly ItemTotals _suppliesDelivered = new ItemTotals();
+
+        /// <summary>Whole supply units used for upkeep since founding, tallied by item.</summary>
+        private readonly ItemTotals _upkeepConsumed = new ItemTotals();
+
         /// <summary>A Chronicle no chapter of which has opened yet: what a new city starts with.</summary>
         public ChronicleState()
             : this(0, null, null, null, 0, 0, false)
@@ -36,6 +42,9 @@ namespace CityBuilder.Simulation.State
         /// <param name="ordersFulfilled">The merchant orders fulfilled since the city began, at least 0 (M1-05 raises it).</param>
         /// <param name="caravansFulfilled">The caravans fulfilled since the city began, at least 0 (M1-05 raises it).</param>
         /// <param name="townNamed">Whether the town has a name (M1-06 sets it).</param>
+        /// <param name="suppliesDelivered">Cumulative accepted pantry deliveries, or null before the first delivery.</param>
+        /// <param name="upkeepConsumed">Cumulative upkeep units used, or null before the first consumption.</param>
+        /// <param name="charterBaseline">The counters when a Charter epilogue opened, or null before opening.</param>
         /// <exception cref="ArgumentException">The values don't form a valid Chronicle; the message says which rule they break.</exception>
         public ChronicleState(
             int openChapter,
@@ -44,7 +53,10 @@ namespace CityBuilder.Simulation.State
             IEnumerable<KeyValuePair<ItemId, long>>? baseline,
             long ordersFulfilled,
             long caravansFulfilled,
-            bool townNamed)
+            bool townNamed,
+            IEnumerable<KeyValuePair<ItemId, long>>? suppliesDelivered = null,
+            IEnumerable<KeyValuePair<ItemId, long>>? upkeepConsumed = null,
+            CharterGoalBaseline? charterBaseline = null)
         {
             if (openChapter < 0 || ordersFulfilled < 0 || caravansFulfilled < 0)
             {
@@ -67,6 +79,25 @@ namespace CityBuilder.Simulation.State
 
             Fill(_produced, produced, nameof(produced));
             Fill(_baseline, baseline, nameof(baseline));
+            Fill(_suppliesDelivered, suppliesDelivered, nameof(suppliesDelivered));
+            Fill(_upkeepConsumed, upkeepConsumed, nameof(upkeepConsumed));
+            if (charterBaseline is not null)
+            {
+                if (charterBaseline.OrdersFulfilled > ordersFulfilled)
+                {
+                    throw new ArgumentException("The Charter baseline cannot exceed the fulfilled order counter.", nameof(charterBaseline));
+                }
+
+                foreach (KeyValuePair<ItemId, long> entry in charterBaseline.UpkeepConsumed)
+                {
+                    if (entry.Value > _upkeepConsumed.Get(entry.Key))
+                    {
+                        throw new ArgumentException("The Charter baseline cannot exceed an upkeep counter.", nameof(charterBaseline));
+                    }
+                }
+            }
+
+            CharterBaseline = charterBaseline;
             foreach (KeyValuePair<ItemId, long> pair in _baseline)
             {
                 if (pair.Value > _produced.Get(pair.Key))
@@ -95,6 +126,15 @@ namespace CityBuilder.Simulation.State
 
         /// <summary>The caravans fulfilled since the city began (M1-05 raises it).</summary>
         public long CaravansFulfilled { get; private set; }
+
+        /// <summary>Total supplies delivered into the town pantry, by item.</summary>
+        public IReadOnlyDictionary<ItemId, long> SuppliesDelivered => _suppliesDelivered;
+
+        /// <summary>Total whole supply units used for upkeep, by item.</summary>
+        public IReadOnlyDictionary<ItemId, long> UpkeepConsumed => _upkeepConsumed;
+
+        /// <summary>The epilogue's counting baseline, absent until the Charter is earned.</summary>
+        public CharterGoalBaseline? CharterBaseline { get; private set; }
 
         /// <summary>Whether the town has a name (M1-06 sets it).</summary>
         public bool TownNamed { get; private set; }
@@ -127,6 +167,44 @@ namespace CityBuilder.Simulation.State
                 ItemQuantity output = outputs[index];
                 _produced.Set(output.Item, checked(_produced.Get(output.Item) + output.Quantity));
             }
+        }
+
+        /// <summary>Records goods that actually entered the town pantry.</summary>
+        internal void CountSupplyDelivery(ItemId item, long quantity) =>
+            _suppliesDelivered.Set(item, checked(_suppliesDelivered.Get(item) + quantity));
+
+        /// <summary>Records units opened for actual upkeep, without counting covered seconds twice.</summary>
+        internal void CountUpkeepConsumption(ItemId item, long quantity) =>
+            _upkeepConsumed.Set(item, checked(_upkeepConsumed.Get(item) + quantity));
+
+        /// <summary>The quantity actually delivered into the pantry since founding.</summary>
+        internal long SupplyDeliveredOf(ItemId item) => _suppliesDelivered.Get(item);
+
+        /// <summary>The quantity consumed by upkeep in the requested counting window.</summary>
+        internal long UpkeepConsumedOf(ItemId item, GoalCounterScope scope) =>
+            scope == GoalCounterScope.Charter
+                ? CharterBaseline is CharterGoalBaseline baseline ? _upkeepConsumed.Get(item) - baseline.UpkeepOf(item) : 0
+                : _upkeepConsumed.Get(item);
+
+        /// <summary>Copies the counters at the Charter before subsequent events can change them.</summary>
+        internal void RecordCharter(SurveyState survey, MapDefinition? map)
+        {
+            var explored = new SortedDictionary<char, int>();
+            if (map?.Survey is not null)
+            {
+                for (int index = 0; index < survey.Discovered.Count; index++)
+                {
+                    SurveyTile tile = survey.Discovered[index];
+                    if (map.IsSurveyableLand(tile.X, tile.Y))
+                    {
+                        char area = map.AreaAt(tile.X, tile.Y);
+                        explored.TryGetValue(area, out int count);
+                        explored[area] = count + 1;
+                    }
+                }
+            }
+
+            CharterBaseline = new CharterGoalBaseline(OrdersFulfilled, _upkeepConsumed, explored);
         }
 
         /// <summary>Counts one more board order fulfilled (<see cref="Rules.MerchantRules.FulfilOrder"/>); the counter never goes down.</summary>

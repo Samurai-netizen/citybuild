@@ -78,6 +78,10 @@ or returns the first failure and changes nothing; the caller then runs a zero-le
 cycle's progress (the labor model, [ADR-0008](../adr/ADR-0008-labor-model.md)). The public constructors restore a city or a building with every
 field (database, tests) and reject values that can't form one. Decisions: build log `docs/build-log/2026/2026-10-14-07-M0-08.md`, decisions 2–16.
 
+For founding catalogs, research settlement records the first Charter completion second on the city. `CityRules.TransformTownHall`
+uses it to allow a one-time permanent form choice when the completed Hall has no outstanding upgrade. The choice changes only
+`CityState.TownHallTransformed`, so routes, deliveries, stock and later upgrades keep using the same building.
+
 `CityRules.TransferWorkers` validates final building headcounts against the shared workforce and checks that all removed couriers'
 loads can return to their origin stores together. The existing `AssignWorkers` command uses the same rule with one target.
 The city's free count excludes residents on manual trips. Founding catalogs enforce the Survey Office minimum on nonempty crews and
@@ -227,6 +231,12 @@ table. Decisions: build log `docs/build-log/2026/2026-10-19-06-M0-16.md`, decisi
 - **Claim:** `Rules.GoalRules.ClaimGoalReward(city, content, goalId)` (`04` §8): `UnknownGoal`, `GoalNotCompleted`, `GoalAlreadyClaimed`;
   it claims the goal at the clock, puts its coins into the purse (named as `Refunded` currency, so the server's ledger writes `REWARD_GOAL`)
   and its decoration into `CityState.OwnedDecorations` (id → count, the city's, M1-06 places them).
+
+A final chapter with `opensWithCharter` progresses independently from `ChronicleState.OpenChapter`, which remains the current
+regular chapter. `ChronicleQueries.IsChapterOpen` includes the Charter epilogue once the city has the Charter.
+`ChronicleState` tracks accepted pantry deliveries and actual upkeep consumption. `CharterGoalBaseline` preserves the order,
+consumption and regional discovery counters at the Charter so later activity can be counted separately. Content can add conditions
+to a goal and use city-wide production for chapters that credit earlier work.
 
 ### Merchant orders and the caravan (M1-05)
 - **Content:** `OrdersDefinition` (`Building`, `Slots`, `DaySeconds`, `DayStartSecond`, `Prices`, `Merchants` of `MerchantDefinition`,
@@ -437,7 +447,7 @@ One-off couriers return excess cargo to its source, wait if full and walk home a
 
 `DeliveryDisplay` groups open resident trips, legacy courier lines and cargo due at the next route stop by destination, source and item. Unfinished construction can be demolished and manual merchant fulfilment accepts a paused Trading Post.
 
-Last updated: CR-0042-T10
+Last updated: CR-0042-T11
 
 ## Tile discovery (CR-0035)
 

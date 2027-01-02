@@ -94,11 +94,20 @@ internal static class StructuralEquality
             $"courier {Text(courier.StationId)}/{Text(courier.Slot)}",
             $"{courier.State} to={Text(courier.ToStop)} {Optional(courier.DepartedAt)}..{Optional(courier.ArrivesAt)} stamina={Text(courier.Stamina)} load="
                 + string.Join(",", courier.Loads.Select(part => $"{part.Item}@{Text(part.FromId)}={Text(part.Quantity)}")))));
+        fields.Add(("charter", $"earned={Optional(city.CharteredAt)} transformed={city.TownHallTransformed}"));
         ChronicleState chronicle = city.Chronicle;
         fields.Add(("chronicle", $"chapter={Text(chronicle.OpenChapter)} orders={Text(chronicle.OrdersFulfilled)} caravans={Text(chronicle.CaravansFulfilled)} named={chronicle.TownNamed}"));
         fields.AddRange(chronicle.Goals.Select(goal => ($"goal {goal.Id}", $"{Text(goal.CompletedAt)} claimed={Optional(goal.ClaimedAt)}")));
         fields.AddRange(chronicle.Produced.Select(item => ($"chronicle produced[{item.Key}]", Text(item.Value))));
         fields.AddRange(chronicle.Baseline.Select(item => ($"chronicle baseline[{item.Key}]", Text(item.Value))));
+        fields.AddRange(chronicle.SuppliesDelivered.Select(item => ($"chronicle delivered[{item.Key}]", Text(item.Value))));
+        fields.AddRange(chronicle.UpkeepConsumed.Select(item => ($"chronicle upkeep[{item.Key}]", Text(item.Value))));
+        if (chronicle.CharterBaseline is CharterGoalBaseline charter)
+        {
+            fields.Add(("chronicle charter orders", Text(charter.OrdersFulfilled)));
+            fields.AddRange(charter.UpkeepConsumed.Select(item => ($"chronicle charter upkeep[{item.Key}]", Text(item.Value))));
+            fields.AddRange(charter.TilesDiscovered.Select(area => ($"chronicle charter discoveries[{area.Key}]", Text(area.Value))));
+        }
         fields.AddRange(city.OwnedDecorations.Select(decoration => ($"decoration {decoration.Key}", Text(decoration.Value))));
         fields.AddRange(city.PlacedDecorations.Select(placed => ($"placed ({Text(placed.X)},{Text(placed.Y)})", placed.Id.ToString())));
         fields.Add(("town name", city.TownName ?? "(none)"));

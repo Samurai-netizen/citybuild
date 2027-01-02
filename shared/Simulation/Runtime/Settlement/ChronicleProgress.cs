@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
 
@@ -7,8 +8,8 @@ namespace CityBuilder.Simulation.Settlement
     /// <summary>
     /// Completes Chronicle goals and opens chapters inside <see cref="Simulator.Advance"/> (<c>04</c> section 20, M1-04). It runs after every
     /// pass (the completions and starts of one second) in which something a goal reads changed, so a goal completes at the exact second the
-    /// city meets it, and splitting the time changes nothing. Only the open chapter's goals complete, in the chapter's order; when its last
-    /// goal completes, the next chapter opens in the same second and its goals are checked at once.
+    /// city meets it, and splitting the time changes nothing. Regular chapters advance in order. The Charter chapter
+    /// opens independently when the Charter is earned, so it can progress alongside an unfinished regular chapter.
     /// </summary>
     internal static class ChronicleProgress
     {
@@ -35,37 +36,112 @@ namespace CityBuilder.Simulation.Settlement
             while (true)
             {
                 ChapterDefinition chapter = content.Chapters[chronicle.OpenChapter - 1];
-                bool done = true;
-                for (int index = 0; index < chapter.Goals.Count; index++)
+                if (!CompleteGoals(city, content, chapter, time, report, triggers)
+                    || chronicle.OpenChapter >= content.Chapters.Count
+                    || content.Chapters[chronicle.OpenChapter].OpensWithCharter)
                 {
-                    GoalDefinition goal = chapter.Goals[index];
-                    if (chronicle.TryGetGoal(goal.Id, out _))
-                    {
-                        continue;
-                    }
-
-                    if ((triggers & TriggersOf(goal.Condition.Kind)) != 0 && ChronicleQueries.IsMet(city, content, goal))
-                    {
-                        chronicle.Complete(goal.Id, time);
-                        report.AddCompletedGoal(goal.Id);
-                    }
-                    else
-                    {
-                        done = false;
-                    }
-                }
-
-                if (!done || chronicle.OpenChapter >= content.Chapters.Count)
-                {
-                    return;
+                    break;
                 }
 
                 chronicle.OpenChapterNumber(chronicle.OpenChapter + 1);
                 triggers = ChronicleTriggers.All;
             }
+
+            if (content.CharterChapter is ChapterDefinition epilogue && city.CharteredAt is long charteredAt)
+            {
+                CompleteGoals(city, content, epilogue, time, report, charteredAt == time ? ChronicleTriggers.All : triggers);
+            }
         }
 
-        /// <summary>The changes that can meet a condition kind; the rest (roads, routes, a name, the counters) change only by mutations.</summary>
+        /// <summary>Records newly met goals in chapter order and reports whether all its goals are complete.</summary>
+        private static bool CompleteGoals(CityState city, GameContent content, ChapterDefinition chapter, long time,
+            SettlementReportBuilder report, ChronicleTriggers triggers)
+        {
+            bool done = true;
+            for (int index = 0; index < chapter.Goals.Count; index++)
+            {
+                GoalDefinition goal = chapter.Goals[index];
+                if (city.Chronicle.TryGetGoal(goal.Id, out _))
+                {
+                    continue;
+                }
+
+                if (ReadsChange(goal, triggers) && ChronicleQueries.IsMet(city, content, goal))
+                {
+                    city.Chronicle.Complete(goal.Id, time);
+                    report.AddCompletedGoal(goal.Id);
+                }
+                else
+                {
+                    done = false;
+                }
+            }
+
+            return done;
+        }
+
+        /// <summary>Finds the next positive consumption threshold among accessible, incomplete goals for this supply.</summary>
+        public static long? NextUpkeepThreshold(CityState city, GameContent content, ItemId item)
+        {
+            int chapter = city.Chronicle.OpenChapter;
+            long? next = chapter > 0 && chapter <= content.Chapters.Count
+                ? UpkeepThresholdIn(city.Chronicle, content.Chapters[chapter - 1], item) : null;
+            if (city.CharteredAt.HasValue && content.CharterChapter is ChapterDefinition epilogue)
+            {
+                long? afterCharter = UpkeepThresholdIn(city.Chronicle, epilogue, item);
+                if (afterCharter.HasValue)
+                {
+                    next = Math.Min(next ?? afterCharter.Value, afterCharter.Value);
+                }
+            }
+
+            return next;
+        }
+
+        /// <summary>Finds the smallest number of additional units that can satisfy a condition in this chapter.</summary>
+        private static long? UpkeepThresholdIn(ChronicleState chronicle, ChapterDefinition chapter, ItemId item)
+        {
+            long? next = null;
+            for (int index = 0; index < chapter.Goals.Count; index++)
+            {
+                GoalDefinition goal = chapter.Goals[index];
+                if (chronicle.TryGetGoal(goal.Id, out _))
+                {
+                    continue;
+                }
+
+                for (int conditionIndex = 0; conditionIndex < goal.Conditions.Count; conditionIndex++)
+                {
+                    GoalCondition condition = goal.Conditions[conditionIndex];
+                    if (condition.Kind == GoalConditionKind.UpkeepConsumed && condition.Item == item)
+                    {
+                        long remaining = condition.Count - chronicle.UpkeepConsumedOf(item, condition.Scope);
+                        if (remaining > 0 && (!next.HasValue || remaining < next))
+                        {
+                            next = remaining;
+                        }
+                    }
+                }
+            }
+
+            return next;
+        }
+
+        /// <summary>Whether a change in this pass can meet any condition of the goal.</summary>
+        private static bool ReadsChange(GoalDefinition goal, ChronicleTriggers triggers)
+        {
+            for (int index = 0; index < goal.Conditions.Count; index++)
+            {
+                if ((triggers & TriggersOf(goal.Conditions[index].Kind)) != 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>The changes that can meet a condition kind.</summary>
         private static ChronicleTriggers TriggersOf(GoalConditionKind kind)
         {
             switch (kind)
@@ -77,8 +153,13 @@ namespace CityBuilder.Simulation.Settlement
                 case GoalConditionKind.BuildingCount:
                 case GoalConditionKind.EveryTypeAtLevel:
                     return ChronicleTriggers.Buildings | ChronicleTriggers.Research;
+                case GoalConditionKind.SuppliesDelivered:
+                case GoalConditionKind.UpkeepConsumed:
+                    return ChronicleTriggers.Pantry;
+                case GoalConditionKind.TilesDiscovered:
+                    return ChronicleTriggers.Survey;
                 default:
-                    return ChronicleTriggers.All & ~(ChronicleTriggers.Produced | ChronicleTriggers.Buildings | ChronicleTriggers.Research);
+                    return ChronicleTriggers.Mutation;
             }
         }
     }

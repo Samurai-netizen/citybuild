@@ -15,6 +15,8 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ### Added
 
+- Founding catalogs can open the Chronicle epilogue at the Charter and offer a one-time permanent form for the same Town Hall (CR-0042-T11).
+
 - Opt-in prepared research lets players fund and supply the next project. It takes the working slot when the active project finishes (CR-0042-T10).
 
 - Opt-in supply shortages slow or pause city work and upcoming courier legs. Deliveries restore normal work while preserving progress and cargo (CR-0042-T9).

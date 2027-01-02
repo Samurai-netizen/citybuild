@@ -277,13 +277,24 @@ namespace CityBuilder.Simulation.State
             IReadOnlyList<ResearchId> completed = city.CompletedResearch;
             for (int index = 0; index < completed.Count; index++)
             {
-                IReadOnlyList<ResearchEffect> effects = ResearchOf(content, completed[index]).Effects;
-                for (int effectIndex = 0; effectIndex < effects.Count; effectIndex++)
+                if (GrantsCharter(content, completed[index]))
                 {
-                    if (effects[effectIndex] is GrantCharterEffect)
-                    {
-                        return true;
-                    }
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Whether this node's content effects include the Charter milestone.</summary>
+        internal static bool GrantsCharter(GameContent content, ResearchId id)
+        {
+            IReadOnlyList<ResearchEffect> effects = ResearchOf(content, id).Effects;
+            for (int index = 0; index < effects.Count; index++)
+            {
+                if (effects[index] is GrantCharterEffect)
+                {
+                    return true;
                 }
             }
 

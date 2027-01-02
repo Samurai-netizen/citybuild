@@ -15,7 +15,7 @@ namespace CityBuilder.Simulation.Content
         private static readonly string[] _kindNames =
         {
             "townNamed", "buildingCount", "produced", "researchDone", "roadTiles", "routesSet", "ordersFulfilled", "caravansFulfilled",
-            "everyTypeAtLevel",
+            "everyTypeAtLevel", "suppliesDelivered", "upkeepConsumed", "tilesDiscovered",
         };
 
         /// <summary>The JSON name of a road kind of <c>roadTiles</c> that counts roads on land.</summary>
@@ -59,7 +59,7 @@ namespace CityBuilder.Simulation.Content
             int number = _fields.RequireInt(data.Number, path + ".number");
             string name = _fields.RequireText(data.Name, path + ".name");
             List<GoalDefinition> goals = _fields.ReadList(data.Goals, path + ".goals", true, goal => goal.Id, (goal, goalPath) => ReadGoal(goal, goalPath, number));
-            return new ChapterDefinition(number, name, ReadOnlyLists.From(goals));
+            return new ChapterDefinition(number, name, ReadOnlyLists.From(goals), data.OpensWithCharter);
         }
 
         /// <summary>Reads one goal; null when its id, advisor or condition can't be read (reported).</summary>
@@ -70,10 +70,15 @@ namespace CityBuilder.Simulation.Content
             GoalCondition? condition = data.Condition is null ? Missing(path + ".condition") : ReadCondition(data.Condition, path + ".condition");
             DecorationId? decoration = data.Decoration is null ? (DecorationId?)null
                 : _fields.RequireId(data.Decoration, path + ".decoration", text => new DecorationId(text));
-            long coins = data.Coins ?? 0;
-            return id.HasValue && advisor is not null && condition is not null
-                ? new GoalDefinition(id.Value, chapter, advisor, condition, coins, decoration)
-                : null;
+            List<GoalCondition> conditions = _fields.ReadList(data.AdditionalConditions, path + ".additionalConditions", false,
+                _ => null, ReadCondition);
+            if (!id.HasValue || advisor is null || condition is null)
+            {
+                return null;
+            }
+
+            conditions.Insert(0, condition);
+            return new GoalDefinition(id.Value, chapter, advisor, ReadOnlyLists.From(conditions), data.Coins ?? 0, decoration);
         }
 
         /// <summary>Reads an advisor id, which has the form of a content id; null when it is missing or malformed (reported).</summary>
@@ -121,6 +126,8 @@ namespace CityBuilder.Simulation.Content
             }
 
             var kind = (GoalConditionKind)kindIndex;
+            GoalCounterScope? scope = ReadScope(kind, data.Scope, path + ".scope");
+            bool hasItem = kind == GoalConditionKind.Produced || kind == GoalConditionKind.SuppliesDelivered || kind == GoalConditionKind.UpkeepConsumed;
             bool hasBuilding = kind == GoalConditionKind.BuildingCount;
             bool hasLevel = kind == GoalConditionKind.BuildingCount || kind == GoalConditionKind.EveryTypeAtLevel;
             bool hasCount = kind != GoalConditionKind.TownNamed && kind != GoalConditionKind.ResearchDone && kind != GoalConditionKind.EveryTypeAtLevel;
@@ -128,7 +135,8 @@ namespace CityBuilder.Simulation.Content
             _fields.Unexpected(!hasBuilding && data.Building is not null, path + ".building", reason);
             _fields.Unexpected(!hasLevel && data.MinLevel is not null, path + ".minLevel", reason);
             _fields.Unexpected(!hasCount && data.Count is not null, path + ".count", reason);
-            _fields.Unexpected(kind != GoalConditionKind.Produced && data.Item is not null, path + ".item", reason);
+            _fields.Unexpected(!hasItem && data.Item is not null, path + ".item", reason);
+            _fields.Unexpected(kind != GoalConditionKind.TilesDiscovered && data.Area is not null, path + ".area", reason);
             _fields.Unexpected(kind != GoalConditionKind.ResearchDone && data.Research is not null, path + ".research", reason);
             _fields.Unexpected(kind != GoalConditionKind.RoadTiles && data.Road is not null, path + ".road", reason);
 
@@ -141,9 +149,12 @@ namespace CityBuilder.Simulation.Content
             ItemId? item = null;
             ResearchId? research = null;
             bool bridges = false;
+            char? area = null;
             switch (kind)
             {
                 case GoalConditionKind.Produced:
+                case GoalConditionKind.SuppliesDelivered:
+                case GoalConditionKind.UpkeepConsumed:
                     item = _fields.RequireId(data.Item, path + ".item", text => new ItemId(text));
                     if (!item.HasValue)
                     {
@@ -174,6 +185,21 @@ namespace CityBuilder.Simulation.Content
 
                     bridges = data.Road == _roadKindBridge;
                     break;
+                case GoalConditionKind.TilesDiscovered:
+                    if (data.Area is null)
+                    {
+                        _fields.Missing(path + ".area");
+                        return null;
+                    }
+
+                    if (data.Area.Length != 1 || data.Area[0] < 'A' || data.Area[0] > 'Z')
+                    {
+                        _fields.InvalidValue(path + ".area", "The map area must be a single capital letter.");
+                        return null;
+                    }
+
+                    area = data.Area[0];
+                    break;
                 case GoalConditionKind.BuildingCount:
                     if (data.Building is not null && !building.HasValue)
                     {
@@ -183,7 +209,31 @@ namespace CityBuilder.Simulation.Content
                     break;
             }
 
-            return new GoalCondition(kind, building, minLevel, count, item, research, bridges);
+            return scope.HasValue ? new GoalCondition(kind, building, minLevel, count, item, research, bridges, scope.Value, area) : null;
+        }
+
+        /// <summary>Preserves the default scope and checks where an explicit counter scope can apply.</summary>
+        private GoalCounterScope? ReadScope(GoalConditionKind kind, string? text, string path)
+        {
+            if (text is null)
+            {
+                return kind == GoalConditionKind.Produced ? GoalCounterScope.Chapter : GoalCounterScope.City;
+            }
+
+            bool canCountAfterCharter = kind == GoalConditionKind.OrdersFulfilled || kind == GoalConditionKind.UpkeepConsumed
+                || kind == GoalConditionKind.TilesDiscovered;
+            switch (text)
+            {
+                case "chapter" when kind == GoalConditionKind.Produced:
+                    return GoalCounterScope.Chapter;
+                case "city" when canCountAfterCharter || kind == GoalConditionKind.Produced || kind == GoalConditionKind.SuppliesDelivered:
+                    return GoalCounterScope.City;
+                case "charter" when canCountAfterCharter:
+                    return GoalCounterScope.Charter;
+                default:
+                    _fields.InvalidValue(path, $"The counter scope '{text}' does not apply to this condition kind.");
+                    return null;
+            }
         }
     }
 }

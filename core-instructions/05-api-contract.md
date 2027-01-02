@@ -468,6 +468,8 @@ Maps that use an office include `map.survey` with `minimumWorkers`, `tileWork`, 
 | `DECORATION_NOT_OWNED` | 422 | Place decoration: every one of that decoration the city owns is already placed (M1-06) |
 | `DECORATION_NOT_FOUND` | 404 | Put away decoration: no decoration stands on that tile (M1-06) |
 | `RESEARCH_NOT_RUNNING` | 409 | Cancel research: that research is not the one in the research slot (M1-06) |
+| `TOWN_HALL_TRANSFORMATION_UNAVAILABLE` | 409 | The city has no completed, chartered founding hall to transform (CR-0042-T11) |
+| `TOWN_HALL_ALREADY_TRANSFORMED` | 409 | The Town Hall already has its permanent form (CR-0042-T11) |
 | `IDEMPOTENCY_CONFLICT` | 409 | Same `requestId`, different payload |
 | `RATE_LIMITED` | 429 | Too many requests |
 | `CONCURRENCY_CONFLICT` | 409 | Lock timeout or version mismatch; safe to retry |

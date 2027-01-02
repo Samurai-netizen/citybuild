@@ -1,4 +1,5 @@
 #nullable enable
+using System.Collections.Generic;
 
 namespace CityBuilder.Simulation.Content.Data
 {
@@ -16,6 +17,9 @@ namespace CityBuilder.Simulation.Content.Data
 
         /// <summary>What the city must reach.</summary>
         public GoalConditionData? Condition { get; set; }
+
+        /// <summary>Other conditions the city must meet together with the primary condition.</summary>
+        public List<GoalConditionData?>? AdditionalConditions { get; set; }
 
         /// <summary>The coins the claim pays; 0 or left out for none.</summary>
         public long? Coins { get; set; }

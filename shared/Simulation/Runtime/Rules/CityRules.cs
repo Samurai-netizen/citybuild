@@ -16,6 +16,37 @@ namespace CityBuilder.Simulation.Rules
     public static class CityRules
     {
         /// <summary>
+        /// Changes the founding Hall to its permanent form without spending goods, moving it or changing its level. The player can choose it
+        /// once after the Charter and after any outstanding Hall upgrade finishes.
+        /// </summary>
+        public static MutationResult TransformTownHall(CityState city, GameContent content)
+        {
+            if (city is null || content is null)
+            {
+                throw new ArgumentNullException(city is null ? nameof(city) : nameof(content));
+            }
+
+            if (content.Founding is not FoundingDefinition founding || !city.CharteredAt.HasValue
+                || CityQueries.CompletedFoundingHall(city, founding) is not Building hall)
+            {
+                return MutationResult.Rejected(MutationErrorCode.TownHallTransformationUnavailable);
+            }
+
+            if (city.TownHallTransformed)
+            {
+                return MutationResult.Rejected(MutationErrorCode.TownHallAlreadyTransformed);
+            }
+
+            if (hall.Phase == BuildingPhase.Upgrading || hall.HasUpgradeWaiting || hall.HasUpgradeQueued)
+            {
+                return MutationResult.Rejected(MutationErrorCode.BuildingBusy);
+            }
+
+            city.TransformTownHall();
+            return MutationResult.Ok;
+        }
+
+        /// <summary>
         /// Places a building: pays the coins of the type's cost and starts construction on the tile: from the clock for the type's build
         /// seconds when the cost has no goods, otherwise as a construction site that waits for them (<c>04</c> section 16). The building gets
         /// the next id, level 1, no workers and an empty store. Placing never needs workers. With every builder busy and room in the builder queue

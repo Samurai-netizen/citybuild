@@ -9,7 +9,8 @@ namespace CityBuilder.Simulation.Content
     {
         /// <summary>Creates a condition from values the shape phase has read; the content rules check them afterwards.</summary>
         internal GoalCondition(
-            GoalConditionKind kind, BuildingTypeId? building, int minLevel, long count, ItemId? item, ResearchId? research, bool bridges)
+            GoalConditionKind kind, BuildingTypeId? building, int minLevel, long count, ItemId? item, ResearchId? research,
+            bool bridges, GoalCounterScope scope, char? area)
         {
             Kind = kind;
             Building = building;
@@ -18,6 +19,8 @@ namespace CityBuilder.Simulation.Content
             Item = item;
             Research = research;
             Bridges = bridges;
+            Scope = scope;
+            Area = area;
         }
 
         /// <summary>What the condition checks.</summary>
@@ -32,11 +35,17 @@ namespace CityBuilder.Simulation.Content
         /// <summary>The number to reach for the kinds that count; 1 for the kinds that are true or false.</summary>
         public long Count { get; }
 
-        /// <summary>The item of <see cref="GoalConditionKind.Produced"/>, or null.</summary>
+        /// <summary>The item a production or pantry condition counts, or null.</summary>
         public ItemId? Item { get; }
 
         /// <summary>The research node of <see cref="GoalConditionKind.ResearchDone"/>, or null.</summary>
         public ResearchId? Research { get; }
+
+        /// <summary>The starting point for the counter this condition reads.</summary>
+        public GoalCounterScope Scope { get; }
+
+        /// <summary>The area letter whose surveyable land a discovery condition counts.</summary>
+        public char? Area { get; }
 
         /// <summary>For <see cref="GoalConditionKind.RoadTiles"/>: true counts bridges, false counts roads on land.</summary>
         public bool Bridges { get; }

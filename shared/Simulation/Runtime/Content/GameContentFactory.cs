@@ -60,7 +60,7 @@ namespace CityBuilder.Simulation.Content
             if (errors.Count == 0)
             {
                 GraphRules.Check(draft, upkeep, errors);
-                ChronicleRules.Check(draft, errors);
+                ChronicleRules.Check(draft, upkeep, errors);
                 OrderRules.Check(draft, errors);
             }
 

@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 
 namespace CityBuilder.Simulation.Content
 {
@@ -10,12 +11,12 @@ namespace CityBuilder.Simulation.Content
     public sealed class GoalDefinition
     {
         /// <summary>Creates a goal from values the shape phase has read; the content rules check them afterwards.</summary>
-        internal GoalDefinition(GoalId id, int chapter, string advisor, GoalCondition condition, long coins, DecorationId? decoration)
+        internal GoalDefinition(GoalId id, int chapter, string advisor, IReadOnlyList<GoalCondition> conditions, long coins, DecorationId? decoration)
         {
             Id = id;
             Chapter = chapter;
             Advisor = advisor ?? throw new ArgumentNullException(nameof(advisor));
-            Condition = condition ?? throw new ArgumentNullException(nameof(condition));
+            Conditions = conditions ?? throw new ArgumentNullException(nameof(conditions));
             Coins = coins;
             Decoration = decoration;
         }
@@ -29,8 +30,11 @@ namespace CityBuilder.Simulation.Content
         /// <summary>The id of the advisor who says the goal's line: a content id the client turns into a name and a portrait.</summary>
         public string Advisor { get; }
 
-        /// <summary>What the city must reach.</summary>
-        public GoalCondition Condition { get; }
+        /// <summary>The primary condition, also the only condition for existing single-condition goals.</summary>
+        public GoalCondition Condition => Conditions[0];
+
+        /// <summary>Every condition the city must meet together, ordered primary first.</summary>
+        public IReadOnlyList<GoalCondition> Conditions { get; }
 
         /// <summary>The coins the claim pays into the purse, at least 0.</summary>
         public long Coins { get; }

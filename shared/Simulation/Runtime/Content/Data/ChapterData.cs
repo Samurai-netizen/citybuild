@@ -15,6 +15,9 @@ namespace CityBuilder.Simulation.Content.Data
         /// <summary>The chapter's display name (the client shows the localized one).</summary>
         public string? Name { get; set; }
 
+        /// <summary>Whether the final chapter opens in parallel with regular chapters after the Charter.</summary>
+        public bool OpensWithCharter { get; set; }
+
         /// <summary>The chapter's goals, in the order shown; at least one.</summary>
         public List<GoalData?>? Goals { get; set; }
     }

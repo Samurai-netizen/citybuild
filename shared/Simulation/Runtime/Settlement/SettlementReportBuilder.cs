@@ -56,6 +56,12 @@ namespace CityBuilder.Simulation.Settlement
         /// <summary>Counts the inputs of a started cycle.</summary>
         public void AddConsumed(IReadOnlyList<ItemQuantity> inputs) => Add(_consumed, inputs);
 
+        /// <summary>How many pantry changes might have met a Chronicle condition.</summary>
+        public int PantryChanges { get; private set; }
+
+        /// <summary>Marks an accepted pantry delivery or an upkeep consumption.</summary>
+        public void NotePantryChange() => PantryChanges++;
+
         /// <summary>Counts whole supply units opened for upkeep, separately from recipe inputs and project materials.</summary>
         public void AddUpkeepConsumed(ItemId item, long quantity)
         {

@@ -176,5 +176,11 @@ namespace CityBuilder.Simulation.Rules
 
         /// <summary><c>RESEARCH_NOT_RUNNING</c>: the requested research cancellation no longer matches the funded projects (M1-06).</summary>
         ResearchNotRunning,
+
+        /// <summary>The city has no completed, chartered founding hall to transform.</summary>
+        TownHallTransformationUnavailable,
+
+        /// <summary>The city already chose the permanent form of its founding hall.</summary>
+        TownHallAlreadyTransformed,
     }
 }

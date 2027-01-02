@@ -81,8 +81,10 @@ The courier's stamina replaces a fixed offline production cap (`22`, `24`); late
 ## The end of Era I: the Town Charter (M1)
 - **Town Charter** is the last node of Era I's tree: it needs every other node. Its completion ends the Chronicle's last chapter and
   marks the city "chartered" (deterministic, inside `Advance`).
-- Until Era II exists, nothing else happens: the town keeps running, orders and the caravan go on, decorations and upgrades stay, and a
-  closing chapter says Era II is coming (G38). When Era II ships, a chartered city enters it by the transition below.
+- In a founding catalog, the engine records the Charter's completion second and the player can choose the permanent Town Hall form.
+  The same building stays in place. The choice is free and can wait through any upgrade already ordered.
+- Until Era II exists, the town keeps running, orders and the caravan go on, and decorations and upgrades stay. The legacy closing
+  chapter says Era II is coming (G38). When Era II ships, a chartered city enters it by the transition below.
 
 ## Era transition (built when Era II exists)
 - It triggers at the exact clock time the era's last research completes (inside `Advance`, so it is deterministic).

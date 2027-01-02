@@ -14,7 +14,8 @@ namespace CityBuilder.Simulation.Rules
         /// <summary>
         /// Claims a completed goal's reward at the clock: its coins into the purse and one of its decoration into the owned decorations
         /// (<c>04</c> sections 8 and 20). A goal of any chapter can be claimed once it is completed; chapters open on completion, not on claim
-        /// (M1-04 decision 3). The coins are named as refunded currency, so the ledger writes them as a gain (<c>REWARD_GOAL</c>); they are no
+        /// (M1-04 decision 3), and the epilogue opens at the Charter. The coins are named as refunded currency so the ledger writes them
+        /// as a gain (<c>REWARD_GOAL</c>); they are no
         /// production and count toward no goal.
         /// </summary>
         /// <param name="city">The city, settled to now.</param>

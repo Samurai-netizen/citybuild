@@ -88,6 +88,8 @@
   "error.decoration_not_owned": "Таких украшений больше не осталось",
   "error.decoration_not_found": "Здесь нет украшения",
   "error.research_not_running": "Это исследование уже не идёт",
+  "error.town_hall_transformation_unavailable": "Сначала достройте зал и получите Грамоту",
+  "error.town_hall_already_transformed": "Ратуша уже приняла постоянный облик",
   "error.idempotency_conflict": "Эта команда уже выполнена. Попробуйте снова",
   "error.rate_limited": "Слишком много запросов. Подождите немного",
   "error.concurrency_conflict": "Город был занят. Попробуйте снова",

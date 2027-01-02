@@ -23,7 +23,16 @@ namespace CityBuilder.Simulation.Settlement
         /// <summary>A research completed: research goals, and building goals (the era may have changed).</summary>
         Research = 4,
 
+        /// <summary>A player mutation may have changed roads, routes, the town name or fulfilled orders.</summary>
+        Mutation = 8,
+
+        /// <summary>A pantry received or used a supply good.</summary>
+        Pantry = 16,
+
+        /// <summary>A survey crew found a tile.</summary>
+        Survey = 32,
+
         /// <summary>Everything: the first pass of an advance.</summary>
-        All = Produced | Buildings | Research | 8,
+        All = Produced | Buildings | Research | Mutation | Pantry | Survey,
     }
 }

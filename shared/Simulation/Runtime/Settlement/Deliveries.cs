@@ -50,6 +50,11 @@ namespace CityBuilder.Simulation.Settlement
             if (left > 0 && content.Upkeep is UpkeepDefinition upkeep && CityQueries.TryGetSupplyLimit(content, building, item, out long capacity))
             {
                 moved = city.Supplies.Receive(upkeep, item, capacity, left);
+                if (moved > 0 && content.Chapters.Count > 0)
+                {
+                    city.Chronicle.CountSupplyDelivery(item, moved);
+                    report.NotePantryChange();
+                }
             }
             else
             {

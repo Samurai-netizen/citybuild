@@ -140,6 +140,10 @@ namespace CityBuilder.Simulation.Content
         /// </summary>
         public IReadOnlyList<ChapterDefinition> Chapters { get; }
 
+        /// <summary>The final chapter that opens with the Charter, if the catalog defines one.</summary>
+        internal ChapterDefinition? CharterChapter =>
+            Chapters.Count > 0 && Chapters[Chapters.Count - 1].OpensWithCharter ? Chapters[Chapters.Count - 1] : null;
+
         /// <summary>Looks up a Chronicle goal by its id.</summary>
         /// <param name="id">The goal id.</param>
         /// <param name="goal">The goal, when it exists.</param>

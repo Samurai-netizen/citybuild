@@ -68,7 +68,7 @@ namespace CityBuilder.Simulation.Settlement
         /// <summary>Records whether eligible work will run over the next interval.</summary>
         internal void StartInterval(bool working) => _working = working;
 
-        /// <summary>The next city-clock second when grace or a covered supply runs out, if any work is running.</summary>
+        /// <summary>The next second of grace expiry, supply depletion or an eligible consumption goal.</summary>
         internal long? NextDueAt()
         {
             if (!_working)
@@ -82,8 +82,8 @@ namespace CityBuilder.Simulation.Settlement
                 return EventAt(grace);
             }
 
-            long? timber = DepletionAt(_rules.Timber, _timberDemand, _rules.TimberResidentSeconds);
-            long? bread = DepletionAt(_rules.Bread, _breadDemand, _rules.BreadResidentSeconds);
+            long? timber = NextSupplyEventAt(_rules.Timber, _timberDemand, _rules.TimberResidentSeconds);
+            long? bread = NextSupplyEventAt(_rules.Bread, _breadDemand, _rules.BreadResidentSeconds);
             return timber.HasValue && (!bread.HasValue || timber <= bread) ? timber : bread;
         }
 
@@ -130,11 +130,16 @@ namespace CityBuilder.Simulation.Settlement
             if (units > 0)
             {
                 report.AddUpkeepConsumed(item, units);
+                if (_content.Chapters.Count > 0)
+                {
+                    _city.Chronicle.CountUpkeepConsumption(item, units);
+                    report.NotePantryChange();
+                }
             }
         }
 
-        /// <summary>Finds the first whole second that exhausts this good's paid and unopened coverage at the current demand.</summary>
-        private long? DepletionAt(ItemId item, long demand, long coveragePerUnit)
+        /// <summary>Finds the first threshold or depletion second for this good at its current demand.</summary>
+        private long? NextSupplyEventAt(ItemId item, long demand, long coveragePerUnit)
         {
             if (demand == 0)
             {
@@ -142,7 +147,15 @@ namespace CityBuilder.Simulation.Settlement
             }
 
             SupplyState pantry = _city.Supplies;
-            BigInteger coverage = (BigInteger)pantry.StockOf(_rules, item) * coveragePerUnit + pantry.CoverageOf(_rules, item);
+            long stock = pantry.StockOf(_rules, item);
+            long paid = pantry.CoverageOf(_rules, item);
+            BigInteger coverage = (BigInteger)stock * coveragePerUnit + paid;
+            if (stock > 0 && ChronicleProgress.NextUpkeepThreshold(_city, _content, item) is long units && units <= stock)
+            {
+                // The goal is met on opening its last unit, at the first whole second beyond the previous coverage.
+                coverage = (BigInteger)(units - 1) * coveragePerUnit + paid + 1;
+            }
+
             return coverage > 0 ? EventAt(IntegerMath.CeilDivWide(coverage, demand)) : null;
         }
 

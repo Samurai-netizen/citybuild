@@ -34,7 +34,9 @@ internal static class CityCopy
         Of(city.Chronicle),
         city.OwnedDecorations.ToArray(),
         placedDecorations: city.PlacedDecorations,
-        townName: city.TownName);
+        townName: city.TownName,
+        charteredAt: city.CharteredAt,
+        townHallTransformed: city.TownHallTransformed);
 
     /// <summary>A copy of the Chronicle (M1-04): every stored value, with new goal records (a claim changes one).</summary>
     public static ChronicleState Of(ChronicleState chronicle) => new(
@@ -44,7 +46,10 @@ internal static class CityCopy
         chronicle.Baseline.ToArray(),
         chronicle.OrdersFulfilled,
         chronicle.CaravansFulfilled,
-        chronicle.TownNamed);
+        chronicle.TownNamed,
+        chronicle.SuppliesDelivered,
+        chronicle.UpkeepConsumed,
+        chronicle.CharterBaseline);
 
     /// <summary>A copy of the trip: every stored value (a trip changes at the end of each leg).</summary>
     public static Trip Of(Trip trip) => new(
