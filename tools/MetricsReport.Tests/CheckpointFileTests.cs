@@ -132,6 +132,15 @@ public sealed class CheckpointFileTests
         Assert.Contains(file.Funnels, f => f.Name == "First session");
     }
 
+    /// <summary>The report recognizes accepted founding workforce and Hall commands as milestones without requiring player data.</summary>
+    [Fact]
+    public void CommittedFile_IncludesFoundingCommandMilestones()
+    {
+        CheckpointFile file = CheckpointFile.Load(Path.Combine(_root, "server", "analytics", "checkpoints.json"), _content);
+        Assert.Contains(file.Checkpoints, c => c is { Id: "transferred_workforce", Event: "command.transfer-workers", Detail: null, Outcome: "accepted" });
+        Assert.Contains(file.Checkpoints, c => c is { Id: "transformed_town_hall", Event: "command.transform-town-hall", Detail: null, Outcome: "accepted" });
+    }
+
     /// <summary>The known events are the commands' types, the settlement's and session's names, and the first production.</summary>
     [Fact]
     public void KnownEvents_HoldEveryCommandAndRecordedName()
