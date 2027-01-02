@@ -21,7 +21,7 @@
 - **Previous reconnect task:** CR-0030-T1 — steady reconnect panel · `docs/build-log/2026/2026-12-23-09-CR-0030-T1-stable-reconnect.md`.
 - **Previous task:** CR-0029-T1 — HUD and Chronicle layout (PR #148).
 - **Next step:** M1-17 — RuStore listing and closed alpha. AR-M1-17 has five delivered graphics. M1-14 three-phone smoke including CR-0023 and CR-0024 phone checks (items 12–15, 17) pending owner run.
-- **Security review:** Owner review of `docs/SECURITY-REPORT-M1.md`, including the deletion fix and dependency alerts.
+- **Security review:** Owner review of `docs/SECURITY-REPORT-M1.md`, including the deletion fix and dependency alerts. Handbook dependency updates are in review in PR #168 · `docs/build-log/2027/2027-01-02-01-repo-handbook-deps.md`.
 - **Open questions for the owner:** 14 rows in `docs/owner-queue.md` and hosting provider (M1-13).
 - **Known broken / do not touch:** The owner's local Unity edits (`client/CityBuilder/Assets/Settings/*.asset`, `ProjectSettings/ProjectSettings.asset`,
   `UnityConnectSettings.asset`): leave them uncommitted and don't report them (owner, 2026-11-18). They are hidden with
