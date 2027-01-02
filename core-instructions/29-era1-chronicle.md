@@ -39,6 +39,28 @@ voluntary Town Hall transformation and reward claims are separate actions. The e
 levels with orders fulfilled, pantry supplies consumed, or bank tiles surveyed after the Charter. The chapter table above describes the current
 `era1-15` catalog. The approved [first-week plan](../docs/changes/CR-0042/week.md#что-заменить-в-главах) defines its successor.
 
+### Founding catalog (CR-0042-T12)
+
+The regular chapters in `era1-founding-1` pay 4,050 coins in total. The first sale is ordinary Trading Post production. Early achievements
+such as cut stone, surveying and first bread count when the relevant chapter opens.
+
+| Chapter | New milestones | Coin budget |
+|---|---|---:|
+| The Crossing | Found the camp, name it, build the first Cottage, Woodcutter and Scriptorium, research Trade Charter, produce and sell two planks | 450 |
+| Roads and Carriers | Set up the first route and deliver the first log to the pantry | 600 |
+| Stone and the River | Build the stone chain, Survey Office and bridge, and survey the east bank | 800 |
+| Bread for the Town | Open the fields, bake the first bread, finish Timber Framing and fulfil three orders in total | 1,000 |
+| The Charter | Grow the Hall and first Cottage to level III, feed the town, and finish Masonry, Guild of Masons and the Charter | 1,200 |
+
+The Charter opens all six Free Town milestones immediately. Activities count from the Charter and built levels count from whenever
+they were completed. The east-bank goals use area C and credit all remaining surveyable tiles when fewer are available.
+
+| Specialization | First milestone | Second milestone and reward |
+|---|---|---|
+| Bread Convoy | Bakery IV and 60 bread consumed by upkeep | Warehouse IV and 120 bread consumed by upkeep. Common Table |
+| Free Trade | Trading Post IV and eight fulfilled orders | Courier Station V and 15 fulfilled orders. Merchant's Pennant |
+| Across the River | Farm and six new east-bank tiles | Survey Office IV, Farm V and 16 new east-bank tiles. Boundary Marker |
+
 ## Merchant orders and the caravan
 - **Merchants** (one per kind of goods; names in `32`): `woodmonger` (logs, planks) · `stone_dealer` (stone, cut_stone) ·
   `miller_buyer` (grain, flour) · `baker_buyer` (bread) · `quartermaster` (the Duke's man: two kinds in chapter 3, two or three from

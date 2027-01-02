@@ -2265,6 +2265,18 @@
     {
       "id": "duke_statue",
       "name": "Duke's Statue"
+    },
+    {
+      "id": "commons_table",
+      "name": "Common Table"
+    },
+    {
+      "id": "merchant_pennant",
+      "name": "Merchant's Pennant"
+    },
+    {
+      "id": "boundary_marker",
+      "name": "Boundary Marker"
     }
   ],
   "orders": {
@@ -2493,5 +2505,545 @@
         "hay_cart"
       ]
     }
-  }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "name": "The Crossing",
+      "goals": [
+        {
+          "id": "c1_found_camp",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "town_hall",
+            "count": 1
+          },
+          "coins": 50
+        },
+        {
+          "id": "c1_name_town",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "townNamed"
+          },
+          "coins": 50
+        },
+        {
+          "id": "c1_cottage",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "house",
+            "count": 1
+          },
+          "coins": 50
+        },
+        {
+          "id": "c1_woodcutter",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "woodcutter",
+            "count": 1
+          },
+          "coins": 50
+        },
+        {
+          "id": "c1_scriptorium",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "scriptorium",
+            "count": 1
+          },
+          "coins": 50
+        },
+        {
+          "id": "c1_trade_charter",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "researchDone",
+            "research": "trade_charter"
+          },
+          "coins": 100
+        },
+        {
+          "id": "c1_planks",
+          "advisor": "builder",
+          "condition": {
+            "kind": "produced",
+            "item": "planks",
+            "count": 2
+          },
+          "coins": 100
+        },
+        {
+          "id": "c1_first_coins",
+          "advisor": "merchant",
+          "condition": {
+            "kind": "produced",
+            "item": "coins",
+            "count": 10
+          },
+          "decoration": "well"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "name": "Roads and Carriers",
+      "goals": [
+        {
+          "id": "c2_courier_station",
+          "advisor": "courier_master",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "courier_station",
+            "count": 1
+          },
+          "coins": 75
+        },
+        {
+          "id": "c2_route",
+          "advisor": "courier_master",
+          "condition": {
+            "kind": "routesSet",
+            "count": 1
+          },
+          "coins": 75
+        },
+        {
+          "id": "c2_roads",
+          "advisor": "courier_master",
+          "condition": {
+            "kind": "roadTiles",
+            "road": "road",
+            "count": 8
+          },
+          "coins": 75
+        },
+        {
+          "id": "c2_woodcutter_l2",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "woodcutter",
+            "minLevel": 2,
+            "count": 1
+          },
+          "coins": 75
+        },
+        {
+          "id": "c2_warehouse",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "warehouse",
+            "count": 1
+          },
+          "coins": 75
+        },
+        {
+          "id": "c2_orders",
+          "advisor": "merchant",
+          "condition": {
+            "kind": "ordersFulfilled",
+            "count": 2
+          },
+          "decoration": "signpost"
+        },
+        {
+          "id": "c2_stone_cutting",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "researchDone",
+            "research": "stone_cutting"
+          },
+          "coins": 75
+        },
+        {
+          "id": "c2_pantry_logs",
+          "advisor": "builder",
+          "condition": {
+            "kind": "suppliesDelivered",
+            "item": "logs",
+            "count": 1
+          },
+          "coins": 150,
+          "decoration": "banner"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "name": "Stone and the River",
+      "goals": [
+        {
+          "id": "c3_quarry",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "quarry",
+            "count": 1
+          },
+          "coins": 80
+        },
+        {
+          "id": "c3_stonemason",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "stonemason",
+            "count": 1
+          },
+          "coins": 80
+        },
+        {
+          "id": "c3_cut_stone_city",
+          "advisor": "builder",
+          "condition": {
+            "kind": "produced",
+            "item": "cut_stone",
+            "count": 50,
+            "scope": "city"
+          },
+          "coins": 100
+        },
+        {
+          "id": "c3_sawmill_l2",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "sawmill",
+            "count": 1,
+            "minLevel": 2
+          },
+          "coins": 80
+        },
+        {
+          "id": "c3_land_survey",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "researchDone",
+            "research": "land_survey"
+          },
+          "coins": 80
+        },
+        {
+          "id": "c3_survey_station",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "survey_station",
+            "count": 1
+          },
+          "coins": 80
+        },
+        {
+          "id": "c3_bridge_building",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "researchDone",
+            "research": "bridge_building"
+          },
+          "coins": 80
+        },
+        {
+          "id": "c3_bridge",
+          "advisor": "builder",
+          "condition": {
+            "kind": "roadTiles",
+            "road": "bridge",
+            "count": 1
+          },
+          "coins": 150,
+          "decoration": "market_cross"
+        },
+        {
+          "id": "c3_east_bank",
+          "advisor": "courier_master",
+          "condition": {
+            "kind": "tilesDiscovered",
+            "area": "C",
+            "count": 1,
+            "scope": "city"
+          },
+          "coins": 70
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "name": "Bread for the Town",
+      "goals": [
+        {
+          "id": "c4_open_fields",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "researchDone",
+            "research": "open_fields"
+          },
+          "coins": 100
+        },
+        {
+          "id": "c4_first_farm",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "farm",
+            "count": 1
+          },
+          "coins": 100
+        },
+        {
+          "id": "c4_milling",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "researchDone",
+            "research": "milling"
+          },
+          "coins": 100
+        },
+        {
+          "id": "c4_windmill",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "windmill",
+            "count": 1
+          },
+          "coins": 100
+        },
+        {
+          "id": "c4_bakery",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "bakery",
+            "count": 1
+          },
+          "coins": 100
+        },
+        {
+          "id": "c4_first_bread",
+          "advisor": "builder",
+          "condition": {
+            "kind": "produced",
+            "item": "bread",
+            "count": 1,
+            "scope": "city"
+          },
+          "coins": 200
+        },
+        {
+          "id": "c4_timber_framing",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "researchDone",
+            "research": "timber_framing"
+          },
+          "coins": 200
+        },
+        {
+          "id": "c4_three_orders",
+          "advisor": "merchant",
+          "condition": {
+            "kind": "ordersFulfilled",
+            "count": 3
+          },
+          "coins": 100,
+          "decoration": "flower_bed"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "name": "The Charter",
+      "goals": [
+        {
+          "id": "c5_town_hall_l3",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "town_hall",
+            "count": 1,
+            "minLevel": 3
+          },
+          "coins": 250
+        },
+        {
+          "id": "c5_cottage_l3",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "house",
+            "count": 1,
+            "minLevel": 3
+          },
+          "coins": 250
+        },
+        {
+          "id": "c5_bread_upkeep",
+          "advisor": "builder",
+          "condition": {
+            "kind": "upkeepConsumed",
+            "item": "bread",
+            "count": 1,
+            "scope": "city"
+          },
+          "coins": 200,
+          "decoration": "fountain"
+        },
+        {
+          "id": "c5_masonry",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "researchDone",
+            "research": "masonry"
+          },
+          "coins": 250
+        },
+        {
+          "id": "c5_guild_of_masons",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "researchDone",
+            "research": "guild_of_masons"
+          },
+          "coins": 250
+        },
+        {
+          "id": "c5_town_charter",
+          "advisor": "scribe",
+          "condition": {
+            "kind": "researchDone",
+            "research": "town_charter"
+          },
+          "decoration": "duke_statue"
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "name": "A Free Town",
+      "opensWithCharter": true,
+      "goals": [
+        {
+          "id": "c6_bread_convoy_start",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "bakery",
+            "count": 1,
+            "minLevel": 4
+          },
+          "additionalConditions": [
+            {
+              "kind": "upkeepConsumed",
+              "item": "bread",
+              "count": 60,
+              "scope": "charter"
+            }
+          ]
+        },
+        {
+          "id": "c6_bread_convoy_finish",
+          "advisor": "builder",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "warehouse",
+            "count": 1,
+            "minLevel": 4
+          },
+          "additionalConditions": [
+            {
+              "kind": "upkeepConsumed",
+              "item": "bread",
+              "count": 120,
+              "scope": "charter"
+            }
+          ],
+          "decoration": "commons_table"
+        },
+        {
+          "id": "c6_free_trade_start",
+          "advisor": "merchant",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "trading_post",
+            "count": 1,
+            "minLevel": 4
+          },
+          "additionalConditions": [
+            {
+              "kind": "ordersFulfilled",
+              "count": 8,
+              "scope": "charter"
+            }
+          ]
+        },
+        {
+          "id": "c6_free_trade_finish",
+          "advisor": "merchant",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "courier_station",
+            "count": 1,
+            "minLevel": 5
+          },
+          "additionalConditions": [
+            {
+              "kind": "ordersFulfilled",
+              "count": 15,
+              "scope": "charter"
+            }
+          ],
+          "decoration": "merchant_pennant"
+        },
+        {
+          "id": "c6_across_the_river_start",
+          "advisor": "courier_master",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "farm",
+            "count": 1
+          },
+          "additionalConditions": [
+            {
+              "kind": "tilesDiscovered",
+              "area": "C",
+              "count": 6,
+              "scope": "charter"
+            }
+          ]
+        },
+        {
+          "id": "c6_across_the_river_finish",
+          "advisor": "courier_master",
+          "condition": {
+            "kind": "buildingCount",
+            "building": "survey_station",
+            "count": 1,
+            "minLevel": 4
+          },
+          "additionalConditions": [
+            {
+              "kind": "tilesDiscovered",
+              "area": "C",
+              "count": 16,
+              "scope": "charter"
+            },
+            {
+              "kind": "buildingCount",
+              "building": "farm",
+              "count": 1,
+              "minLevel": 5
+            }
+          ],
+          "decoration": "boundary_marker"
+        }
+      ]
+    }
+  ]
 }

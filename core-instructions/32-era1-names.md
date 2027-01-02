@@ -100,6 +100,8 @@ check: the pick is searched once more in both stores before the RuStore listing 
 | merchant order · order board · caravan | заказ · доска заказов · обоз | Merchant Order · Order Board · Caravan |
 | mist · terrain: grass, forest, rock, fertile soil, water | туман · луг, лес, скалы, пашня, вода | Mist · Grass, Forest, Rock, Fertile Soil, Water |
 | move · demolish · decoration | перенести · снести · украшение | Move · Demolish · Decoration |
+| Free Town specializations | Хлебный обоз · Вольный торг · За рекой | Bread Convoy · Free Trade · Across the River |
+| `commons_table` · `merchant_pennant` · `boundary_marker` | Общий стол · Купеческий вымпел · Межевой знак | Common Table · Merchant's Pennant · Boundary Marker |
 
 ## Lines
 The advisors' lines (one per goal, chapter openings and endings, the tutorial) are written with the strings in M1-07, in this file's
