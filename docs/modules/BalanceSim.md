@@ -46,6 +46,23 @@ At each decision, offers including the caravan compete on total payout. The play
 stock again for each remaining offer, and keeps slot order on ties with the caravan last. A single finished, unpaused post
 must hold the whole order. The lowest eligible building id wins. No offer is dismissed.
 
+### Era I founding preview
+
+With the opt-in founding catalog, the strategy starts on an empty field. It builds the Hall, a cottage, the wood line and the
+Scriptorium, researches Trade Charter and staffs the Trading Post. Construction crews, researchers and producers share the
+same workers, with one resident reserved for manual deliveries. The opening is funded from the starting purse and sales.
+The strategy skips Chronicle rewards so the opening measures the trade chain's ability to sustain itself.
+`FirstSessionScenario.Run` uses that same decision policy for founding content and records the first sale as a completion.
+The `--no-hand-delivery-reserve` control lets those workers take other jobs and measures how the opening responds. Timber and bread
+use additional route stops at the Hall. When a route does not serve the pantry, a free resident delivers what the pantry can
+take after dispatching project goods and recipe inputs. After the first sale the policy reserves the first courier station,
+then adds housing, a second wood line, and the stone and bread chains. It uses merchant orders and assigns scribes before
+filling producer slots. Balanced favors unlocks and transport among affordable projects, ResearchRush chooses the cheapest,
+and GreedyCoins favors coin output while opening stone to unblock construction. The strategy prepares one next research
+when it can pay for it and deliver its materials. A research delivery to the Scriptorium can fill either slot.
+Loaded couriers keep their posts, and new courier staffing leaves room for at least one resident per producer when the current
+crews and research permit. During visits a resident can deliver outstanding project goods and replenish a producer that lacks its next input batch even when a route serves it.
+
 ### M0 slice
 Every step runs research, builds and upgrades, workers and logistics in order.
 - **Content, not ids** (`ContentChain`): the coin chain is the producers whose recipe makes the currency, then the producers of their
@@ -128,7 +145,7 @@ CR-0024 keeps Trade Charter first for all strategies. The first-session scenario
 
 The logistics strategy plans resident-only manual dispatch and can assign routes to all available couriers.
 
-Last updated: CR-0042-T3
+Last updated: CR-0042-T13
 
 ## Tile discovery (CR-0035)
 

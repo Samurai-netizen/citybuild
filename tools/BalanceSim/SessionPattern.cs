@@ -80,6 +80,9 @@ public sealed class SessionPattern
             "week1-calm" => FirstWeek(trimmed, lower, [8, 10, 13, 17, 20], [8, 12, 16, 20], [8, 13, 20]),
             "week1-standard" => FirstWeek(trimmed, lower, [8, 10, 12, 15, 18, 20], [8, 11, 14, 17, 20], [8, 12, 16, 20]),
             "week1-engaged" => FirstWeek(trimmed, lower, [8, 10, 12, 14, 16, 18, 20], [8, 10, 12, 15, 18, 20], [8, 11, 14, 17, 20]),
+            "week1-evening" => FirstWeek(trimmed, lower, [20], [8, 11, 14, 17, 20], [8, 12, 16, 20]),
+            "week1-skip-day2" => FirstWeek(trimmed, lower, [8, 10, 12, 15, 18, 20], [], [8, 12, 16, 20]),
+            "week1-away-48h" => FirstWeek(trimmed, lower, [8], [], [9, 12, 16, 20], [8, 12, 16, 20]),
             _ => throw new FormatException($"\"{trimmed}\" is not a check-in pattern. See --help for supported patterns."),
         };
     }

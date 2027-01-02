@@ -28,7 +28,9 @@ public static class SummaryMarkdown
         [
             ["Content version", content.ContentVersion],
             ["Strategy", options.Strategy.ToString()],
-            ["Waiting research staffing", options.ReserveWaitingScribe ? "Reserve one scribe" : "Release scribes"],
+            ["Waiting research staffing", options.ReserveWaitingScribe || content.Founding is not null ? "Reserve one scribe" : "Release scribes"],
+            ["Prepared research", options.DisablePreparedResearch || !content.Rules.AllowPreparedResearch ? "Off" : "On"],
+            ["Hand delivery reserve", options.DisableHandDeliveryReserve ? "Off" : "One resident"],
             ["Check-ins", $"\"{options.Sessions.Text}\": {result.Sessions.Count} in the run"],
             ["Run length", Format.Clock(options.RunSeconds)],
             ["First check-in / later check-ins", options.Sessions.UsesPresetLengths ? "Set by the first-week preset" :

@@ -81,12 +81,7 @@ internal static class EraTown
         }
 
         var available = turn.AvailableResearch().Where(node => CanSupply(turn, node.Cost));
-        ResearchDefinition? next = strategy switch
-        {
-            StrategyKind.GreedyCoins => available.OrderByDescending(turn.Chain.HelpsCoins).FirstOrDefault(),
-            StrategyKind.Balanced => available.OrderBy(Priority).FirstOrDefault(),
-            _ => available.FirstOrDefault(),
-        };
+        ResearchDefinition? next = ChooseResearch(turn, available, strategy);
         if (next is null)
         {
             return;
@@ -99,6 +94,15 @@ internal static class EraTown
         }
     }
 
+    /// <summary>Ranks eligible Era I research according to the policy, with cheapest-first ties.</summary>
+    internal static ResearchDefinition? ChooseResearch(Turn turn, IEnumerable<ResearchDefinition> available, StrategyKind strategy) =>
+        strategy switch
+        {
+            StrategyKind.GreedyCoins => available.OrderByDescending(turn.Chain.HelpsCoins).FirstOrDefault(),
+            StrategyKind.Balanced => available.OrderBy(Priority).FirstOrDefault(),
+            _ => available.FirstOrDefault(),
+        };
+
     /// <summary>Unlisted nodes follow the main branches in cheapest-first order.</summary>
     private static int Priority(ResearchDefinition node)
     {
@@ -107,7 +111,7 @@ internal static class EraTown
     }
 
     /// <summary>Goods for a project must have a source in the town.</summary>
-    private static bool CanSupply(Turn turn, IReadOnlyList<ItemQuantity> cost) =>
+    internal static bool CanSupply(Turn turn, IReadOnlyList<ItemQuantity> cost) =>
         cost.All(part => part.Item == turn.Content.Currency || turn.City.Buildings.Any(building =>
             building.IsBuilt && ContentChain.Outputs(turn.DefinitionOf(building)).Contains(part.Item)));
 
@@ -206,7 +210,7 @@ internal static class EraTown
     }
 
     /// <summary>Opens a small approach and grows toward arable land from the existing bridge.</summary>
-    private static void Survey(Turn turn)
+    internal static void Survey(Turn turn)
     {
         if (turn.Content.Map?.Survey is not SurveyDefinition survey || turn.City.Survey.Queue.Count != 0
             || turn.City.Buildings.FirstOrDefault(building => building.IsBuilt && turn.DefinitionOf(building).Kind == BuildingKind.SurveyStation) is not { } office
@@ -251,7 +255,7 @@ internal static class EraTown
     }
 
     /// <summary>Choose empty tiles on open land in distance order, breaking ties by row and column.</summary>
-    private static IEnumerable<(int X, int Y)> RoadSites(Turn turn, bool bridge)
+    internal static IEnumerable<(int X, int Y)> RoadSites(Turn turn, bool bridge)
     {
         Building anchor = turn.City.Buildings[0];
         return from y in Enumerable.Range(0, turn.Content.Rules.GridHeight)

@@ -26,10 +26,11 @@ public static class Logistics
         }
 
         HashSet<(int Building, ItemId Item)> served = Routes.Set(turn);
+        bool foundingTrade = turn.Content.Founding is not null && turn.Actions.HasMadeSale;
         foreach ((Building target, ItemId item, long need) in ProjectNeeds(turn))
         {
             long missing = need - Pending(turn.City, target.Id, item);
-            if (!served.Contains((target.Id, item)) && missing > 0 && !TrySend(turn, target, item, missing))
+            if ((foundingTrade || !served.Contains((target.Id, item))) && missing > 0 && !TrySend(turn, target, item, missing))
             {
                 return;
             }
@@ -45,7 +46,8 @@ public static class Logistics
 
             foreach (ItemQuantity input in recipe.Inputs)
             {
-                if (!served.Contains((consumer.Id, input.Item)) && consumer.GetStock(input.Item) < input.Quantity * 2
+                bool urgent = foundingTrade && consumer.GetStock(input.Item) < input.Quantity;
+                if ((urgent || !served.Contains((consumer.Id, input.Item))) && consumer.GetStock(input.Item) < input.Quantity * 2
                     && Pending(turn.City, consumer.Id, input.Item) == 0)
                 {
                     long room = CityQueries.Room(turn.City, turn.Content, consumer, input.Item);
@@ -56,9 +58,38 @@ public static class Logistics
                 }
             }
         }
+
+        foreach ((Building hall, ItemId item, long room) in PantryNeeds(turn))
+        {
+            long missing = room - Pending(turn.City, hall.Id, item);
+            if (!served.Contains((hall.Id, item)) && missing > 0 && !TrySend(turn, hall, item, missing))
+            {
+                return;
+            }
+        }
     }
 
-    /// <summary>What every waiting project still needs: construction sites and waiting upgrades (by id), then the running research's goods at the science building.</summary>
+    /// <summary>Supply destinations and remaining capacity in the Hall's separate pantry.</summary>
+    internal static IEnumerable<(Building Hall, ItemId Item, long Room)> PantryNeeds(Turn turn)
+    {
+        if (turn.Content.Upkeep is not { } upkeep
+            || turn.City.Buildings.FirstOrDefault(building => building.IsBuilt && building.TypeId == turn.Content.Founding?.Hall) is not { } hall)
+        {
+            yield break;
+        }
+
+        if (CityQueries.TryGetSupplyLimit(turn.Content, hall, upkeep.Timber, out long timberLimit))
+        {
+            yield return (hall, upkeep.Timber, timberLimit - turn.City.Supplies.TimberStock);
+        }
+
+        if (CityQueries.TryGetSupplyLimit(turn.Content, hall, upkeep.Bread, out long breadLimit))
+        {
+            yield return (hall, upkeep.Bread, breadLimit - turn.City.Supplies.BreadStock);
+        }
+    }
+
+    /// <summary>What every waiting project still needs: construction sites and waiting upgrades (by id), then outstanding goods for both research orders at the science building.</summary>
     /// <param name="turn">The turn.</param>
     /// <returns>The target, the good and the quantity it still needs, in that order.</returns>
     internal static List<(Building Target, ItemId Item, long Need)> ProjectNeeds(Turn turn)
@@ -69,9 +100,17 @@ public static class Logistics
             needs.AddRange(building.Needs.OrderBy(need => need.Key.Value, StringComparer.Ordinal).Select(need => (building, need.Key, need.Value)));
         }
 
-        if (turn.City.ActiveResearch is { IsWaiting: true } research && CityQueries.ScienceBuilding(turn.City, turn.Content) is { } science)
+        if (CityQueries.ScienceBuilding(turn.City, turn.Content) is { } science)
         {
-            needs.AddRange(research.Needs.OrderBy(need => need.Key.Value, StringComparer.Ordinal).Select(need => (science, need.Key, need.Value)));
+            IEnumerable<ItemId> items = turn.City.ActiveResearch?.Needs.Keys ?? Enumerable.Empty<ItemId>();
+            if (turn.City.PreparedResearch is { } prepared)
+            {
+                items = items.Union(prepared.Needs.Keys);
+            }
+
+            needs.AddRange(items.OrderBy(item => item.Value, StringComparer.Ordinal)
+                .Select(item => (science, item, CityQueries.ResearchNeedAt(turn.City, turn.Content, science, item)))
+                .Where(need => need.Item3 > 0));
         }
 
         return needs;

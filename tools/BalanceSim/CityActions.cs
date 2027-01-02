@@ -53,6 +53,11 @@ public sealed class CityActions
     public bool AssignWorkers(int buildingId, int workers) =>
         Apply("AssignWorkers", CityRules.AssignWorkers(_city, _content, buildingId, workers), null);
 
+    /// <summary>Applies staffing and crew changes together against the shared labor pool.</summary>
+    internal bool TransferWorkers(IReadOnlyList<(int BuildingId, int Workers)> staff,
+        IReadOnlyList<(int BuildingId, int Workers)> crews) =>
+        Apply("TransferWorkers", CityRules.TransferWorkers(_city, _content, staff, crews), null);
+
     /// <summary>Starts a research node (<see cref="CityRules.StartResearch"/>); the recorder notes the start time.</summary>
     /// <param name="research">The node.</param>
     /// <returns>Whether it applied.</returns>
@@ -148,6 +153,9 @@ public sealed class CityActions
     /// <summary>Queues the next tile the survey crew will discover.</summary>
     public bool Survey(int buildingId, SurveyTile tile) =>
         Apply("SetSurvey", SurveyRules.SetQueue(_city, _content, buildingId, [tile]), null);
+
+    /// <summary>Whether the town earned currency from a production sale in the current run.</summary>
+    internal bool HasMadeSale => _recorder.FirstCoinsAt.HasValue;
 
     /// <summary>Whether this visit changed the town beyond recurring courier upkeep.</summary>
     internal bool MadeDecision { get; set; }

@@ -29,6 +29,8 @@ with links to each `summary.md`. The nine runs take a few seconds.
 | `--sample-minutes <n>` | 15 | the spacing of the timeline rows |
 | `--grace-seconds <n>` | 300 | how long after a check-in the player counts as absent (the server's presence grace) |
 | `--reserve-waiting-scribe` | off | keep one available scribe assigned while an ordered research waits for goods |
+| `--no-prepared-research` | off | keep the prepared research slot empty in founding runs |
+| `--no-hand-delivery-reserve` | off | let the resident reserved for manual trips take other jobs |
 | `--decision-seconds <n>` | 10 | spacing between opportunities to act, starting with the first second of each check-in |
 
 Relative paths start at the repository root. Exit codes: 0 done, 1 the content can't be loaded (the loader's message says why), 2 a
@@ -41,6 +43,10 @@ bad command line (the usage is printed).
 - `week1-calm`: 5 visits on day one, 4 on day two and 3 per day from day three onward.
 - `week1-standard`: 6 visits on day one, 5 on day two and 4 per day from day three onward.
 - `week1-engaged`: 7 visits on day one, 6 on day two and 5 per day from day three onward.
+
+- `week1-evening` starts with a single visit at 20:00. The first return is at 08:00 the next morning.
+- `week1-skip-day2` uses the ordinary schedule and skips day two.
+- `week1-away-48h` starts with one visit, skips day two and returns at 09:00 on day three. The interval after the opening visit is 48 hours and 20 minutes.
 
 For all first-week presets, the first visit is 40 minutes. Later visits last 15 minutes on day one, 12 on day two, 10 on days three
 through five and 8 from day six onward. After day seven, the last day's hours and lengths repeat. Duration flags apply to daily and
@@ -60,6 +66,16 @@ dotnet run -c Release --project tools/BalanceSim -- --hours 240 --content server
 In each summary, read **Town Charter** separately from the opening of chapter 6, which also requires the other chapter 5 goals.
 Check the first 72 hours for visits without decisions and compare the order share with the target. **Nothing affordable**
 measures coin shortages across the run, including time away. The [module guide](../modules/BalanceSim.md) defines both measures.
+
+## Check the founding opening
+
+```bash
+dotnet run --project tools/BalanceSim -- --hours 1 --content server/content/era1-founding-content.json \
+  --strategy Balanced --sessions week1-standard --out artifacts/balance-founding-opening
+```
+
+Check the first sale in the summary and the goal income in the trade breakdown. This run measures the opening from an empty
+field without Chronicle rewards. The [founding economy trial](../balance/REPORT-era1-founding.md) gives the ten-day matrix and its stress commands.
 
 ## Compare a content change
 1. Run it on `main`'s content and keep the folder:
@@ -88,4 +104,4 @@ dotnet run --project tools/BalanceSim -- --strategy Balanced --sessions "every 4
 - **Rejected actions** should say "None". Anything else is a strategy bug, not a content finding.
 - `timeline.csv` opens in any spreadsheet. Its columns are described in [BalanceSim.md](../modules/BalanceSim.md) → Output.
 
-Last updated: CR-0042-T3
+Last updated: CR-0042-T13
