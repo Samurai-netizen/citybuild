@@ -67,4 +67,21 @@ public sealed class FoundingRunTests
         Assert.True(city.HasCompletedResearch(research));
         Assert.Empty(recorder.Rejections);
     }
+
+    /// <summary>Each first-week policy uses preparation and grows past the opening sale through the stone chain.</summary>
+    [Theory]
+    [InlineData(StrategyKind.Balanced, "stone_cutting")]
+    [InlineData(StrategyKind.ResearchRush, "tally_sticks")]
+    [InlineData(StrategyKind.GreedyCoins, "sharp_axes")]
+    public void Play_RegularCheckIns_PreparesResearchAndOpensStone(StrategyKind kind, string firstAfterTrade)
+    {
+        RunResult run = SimulationRun.Play(_content, SimulationRunTests.Options(kind, "week1-standard", 24));
+        Assert.Contains(new ResearchId("stone_cutting"), run.City.CompletedResearch);
+        Assert.True(run.Recorder.BuildingMilestones.ContainsKey("quarry"));
+        Assert.Equal(firstAfterTrade, run.Recorder.ResearchStarts[1].Research.Value);
+        Assert.Contains(run.Recorder.ResearchStarts, order =>
+            run.Recorder.ResearchDone.Any(done => done.Research != order.Research && done.At > order.At
+                && run.Recorder.ResearchStarts.Any(active => active.Research == done.Research && active.At <= order.At)));
+        Assert.Empty(run.Recorder.Rejections);
+    }
 }
