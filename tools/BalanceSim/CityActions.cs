@@ -154,6 +154,9 @@ public sealed class CityActions
     public bool Survey(int buildingId, SurveyTile tile) =>
         Apply("SetSurvey", SurveyRules.SetQueue(_city, _content, buildingId, [tile]), null);
 
+    /// <summary>Whether the town earned currency from a production sale in the current run.</summary>
+    internal bool HasMadeSale => _recorder.FirstCoinsAt.HasValue;
+
     /// <summary>Whether this visit changed the town beyond recurring courier upkeep.</summary>
     internal bool MadeDecision { get; set; }
 

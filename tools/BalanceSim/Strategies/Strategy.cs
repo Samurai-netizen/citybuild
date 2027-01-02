@@ -47,7 +47,7 @@ public abstract class Strategy
         ArgumentNullException.ThrowIfNull(turn);
         if (turn.Content.Founding is { } founding)
         {
-            FoundingTown.Act(turn, founding);
+            FoundingTown.Act(turn, founding, Kind);
             return;
         }
 

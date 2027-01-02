@@ -29,9 +29,10 @@ public sealed record Turn(CityState City, GameContent Content, ContentChain Chai
 
     /// <summary>The research nodes the city may start now (its era, not done, not running, prerequisites done), cheapest first.</summary>
     /// <returns>The nodes: by coins, then by goods in the cost, then by id (ordinal).</returns>
-    public IEnumerable<ResearchDefinition> AvailableResearch() => Content.Research
+    /// <param name="allowPreparation">Whether the active node may satisfy a prerequisite for the prepared slot.</param>
+    public IEnumerable<ResearchDefinition> AvailableResearch(bool allowPreparation = false) => Content.Research
         .Where(node => node.Era == City.Era && !City.HasCompletedResearch(node.Id) && City.ActiveResearch?.Id != node.Id
-            && node.Prerequisites.All(City.HasCompletedResearch))
+            && node.Prerequisites.All(parent => City.HasCompletedResearch(parent) || (allowPreparation && City.ActiveResearch?.Id == parent)))
         .OrderBy(CoinsOfResearch)
         .ThenBy(node => node.Cost.Where(part => part.Item != Content.Currency).Sum(part => part.Quantity))
         .ThenBy(node => node.Id.Value, StringComparer.Ordinal);

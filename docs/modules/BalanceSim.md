@@ -53,7 +53,11 @@ Scriptorium, researches Trade Charter and staffs the Trading Post. Construction 
 same workers, with one resident reserved for manual deliveries. The opening is funded from the starting purse and sales.
 The strategy skips Chronicle rewards so the opening measures the trade chain's ability to sustain itself. Timber and bread
 use additional route stops at the Hall. When a route does not serve the pantry, a free resident delivers what the pantry can
-take after dispatching project goods and recipe inputs.
+take after dispatching project goods and recipe inputs. After the first sale the policy reserves the first courier station,
+then adds housing, a second wood line, and the stone and bread chains. It uses merchant orders and assigns scribes before
+filling producer slots. Balanced favors unlocks and transport among affordable projects, ResearchRush chooses the cheapest,
+and GreedyCoins favors coin output while opening stone to unblock construction. The strategy prepares one next research
+when it can pay for it and deliver its materials. A research delivery to the Scriptorium can fill either slot.
 
 ### M0 slice
 Every step runs research, builds and upgrades, workers and logistics in order.

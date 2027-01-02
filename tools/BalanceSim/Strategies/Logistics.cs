@@ -87,7 +87,7 @@ public static class Logistics
         }
     }
 
-    /// <summary>What every waiting project still needs: construction sites and waiting upgrades (by id), then the running research's goods at the science building.</summary>
+    /// <summary>What every waiting project still needs: construction sites and waiting upgrades (by id), then outstanding goods for both research orders at the science building.</summary>
     /// <param name="turn">The turn.</param>
     /// <returns>The target, the good and the quantity it still needs, in that order.</returns>
     internal static List<(Building Target, ItemId Item, long Need)> ProjectNeeds(Turn turn)
@@ -98,9 +98,17 @@ public static class Logistics
             needs.AddRange(building.Needs.OrderBy(need => need.Key.Value, StringComparer.Ordinal).Select(need => (building, need.Key, need.Value)));
         }
 
-        if (turn.City.ActiveResearch is { IsWaiting: true } research && CityQueries.ScienceBuilding(turn.City, turn.Content) is { } science)
+        if (CityQueries.ScienceBuilding(turn.City, turn.Content) is { } science)
         {
-            needs.AddRange(research.Needs.OrderBy(need => need.Key.Value, StringComparer.Ordinal).Select(need => (science, need.Key, need.Value)));
+            IEnumerable<ItemId> items = turn.City.ActiveResearch?.Needs.Keys ?? Enumerable.Empty<ItemId>();
+            if (turn.City.PreparedResearch is { } prepared)
+            {
+                items = items.Union(prepared.Needs.Keys);
+            }
+
+            needs.AddRange(items.OrderBy(item => item.Value, StringComparer.Ordinal)
+                .Select(item => (science, item, CityQueries.ResearchNeedAt(turn.City, turn.Content, science, item)))
+                .Where(need => need.Item3 > 0));
         }
 
         return needs;

@@ -1,5 +1,4 @@
 using CityBuilder.Simulation;
-
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
 
@@ -9,8 +8,14 @@ namespace CityBuilder.BalanceSim.Strategies;
 internal static class FoundingTown
 {
     /// <summary>Opens the wood chain and trade, then maintains staffing and deliveries.</summary>
-    internal static void Act(Turn turn, FoundingDefinition founding)
+    internal static void Act(Turn turn, FoundingDefinition founding, StrategyKind strategy)
     {
+        if (turn.Actions.HasMadeSale)
+        {
+            FoundingEconomy.Act(turn, founding, strategy);
+            return;
+        }
+
         if (CityQueries.ScienceBuilding(turn.City, turn.Content) is not null && turn.City.ActiveResearch is null
             && turn.AvailableResearch().FirstOrDefault(node => node.Id.Value == "trade_charter") is { } trade
             && turn.City.Purse >= turn.CoinsOfResearch(trade))

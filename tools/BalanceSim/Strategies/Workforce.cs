@@ -25,6 +25,8 @@ public static class Workforce
         var crews = new List<(int BuildingId, int Workers)>();
         if (turn.Content.ConstructionCrews is not null)
         {
+            pool -= city.Buildings.Where(building => turn.DefinitionOf(building).Kind == BuildingKind.SurveyStation)
+                .Sum(building => building.AssignedWorkers);
             int limit = CityQueries.ConstructionCrewLimit(city, turn.Content);
             foreach (Building project in city.Buildings.Where(building => building.ConstructionWorkRemaining > 0))
             {
@@ -75,7 +77,7 @@ public static class Workforce
 
         if (science is not null && researchCapacity > 0)
         {
-            int reserve = city.CompletedResearch.Count == 0 ? researchCapacity : 1;
+            int reserve = city.CompletedResearch.Count == 0 || turn.Content.Founding is not null ? researchCapacity : 1;
             int give = (int)Math.Clamp(pool, 0, reserve);
             desired[science.Id] = give;
             pool -= give;

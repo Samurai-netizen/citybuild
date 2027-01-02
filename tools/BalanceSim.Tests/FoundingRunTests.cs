@@ -33,8 +33,9 @@ public sealed class FoundingRunTests
     [Fact]
     public void Play_AfterTwoDaysAway_RefillsPantryAndResumesWork()
     {
-        RunOptions options = SimulationRunTests.Options(StrategyKind.Balanced, "week1-standard", 1) with { RunSeconds = 40 * 60 };
-        CityState opening = SimulationRun.Play(_content, options).City;
+        RunOptions options = SimulationRunTests.Options(StrategyKind.Balanced, "week1-standard", 1);
+        long firstSale = Assert.IsType<long>(SimulationRun.Play(_content, options).Recorder.FirstCoinsAt);
+        CityState opening = SimulationRun.Play(_content, options with { RunSeconds = firstSale }).City;
         var city = new CityState(opening.Clock, opening.Era, opening.NextBuildingId, opening.Purse, opening.Buildings,
             opening.CompletedResearch, activeResearch: null, trips: opening.Trips, nextTripId: opening.NextTripId,
             supplies: new SupplyState(graceSecondsUsed: _content.Upkeep!.FoundingGraceSeconds));
@@ -70,7 +71,7 @@ public sealed class FoundingRunTests
 
     /// <summary>Each first-week policy uses preparation and grows past the opening sale through the stone chain.</summary>
     [Theory]
-    [InlineData(StrategyKind.Balanced, "stone_cutting")]
+    [InlineData(StrategyKind.Balanced, "sturdy_boots")]
     [InlineData(StrategyKind.ResearchRush, "tally_sticks")]
     [InlineData(StrategyKind.GreedyCoins, "sharp_axes")]
     public void Play_RegularCheckIns_PreparesResearchAndOpensStone(StrategyKind kind, string firstAfterTrade)
