@@ -18,12 +18,14 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <param name="upgrade">Whether an upgrade is on its way.</param>
         /// <param name="pause">The pause (true) or resume (false) on its way, or null when none is.</param>
         /// <param name="saleModePending">Whether a sale mode update is pending.</param>
-        public InspectorPending(int? workers, bool upgrade, bool? pause = null, bool saleModePending = false)
+        /// <param name="localUpgradeStockPending">Whether a local stock contribution is on its way.</param>
+        public InspectorPending(int? workers, bool upgrade, bool? pause = null, bool saleModePending = false, bool localUpgradeStockPending = false)
         {
             Workers = workers;
             Upgrade = upgrade;
             Pause = pause;
             SaleModePending = saleModePending;
+            LocalUpgradeStockPending = localUpgradeStockPending;
         }
 
         /// <summary>The worker target on its way, or null when none is.</summary>
@@ -37,6 +39,9 @@ namespace CityBuilder.Client.Presentation.Inspector
 
         /// <summary>Whether this Trading Post has a sale mode request on its way.</summary>
         public bool SaleModePending { get; }
+
+        /// <summary>Whether a local stock contribution for the building is on its way.</summary>
+        public bool LocalUpgradeStockPending { get; }
 
         /// <summary>
         /// Reads the pending state of one building from the sender's list. A worker target on its way is listed before the one waiting after
@@ -56,6 +61,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             bool upgrade = false;
             bool? pause = null;
             bool saleModePending = false;
+            bool localUpgradeStockPending = false;
             for (int index = 0; index < pending.Count; index++)
             {
                 CommandIntent intent = pending[index].Intent;
@@ -72,6 +78,10 @@ namespace CityBuilder.Client.Presentation.Inspector
                 {
                     upgrade = true;
                 }
+                else if (intent.Kind == CommandKind.SupplyUpgradeFromLocalStock)
+                {
+                    localUpgradeStockPending = true;
+                }
                 else if (intent.Kind == CommandKind.SetPaused)
                 {
                     pause = intent.Paused;
@@ -82,7 +92,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                 }
             }
 
-            return new InspectorPending(workers, upgrade, pause, saleModePending);
+            return new InspectorPending(workers, upgrade, pause, saleModePending, localUpgradeStockPending);
         }
     }
 }

@@ -84,6 +84,9 @@ namespace CityBuilder.Client.Presentation.Tutorial
         /// <summary>Notification pre-prompt allow button name.</summary>
         public const string NotifyAllowName = "firstrun-notify-allow";
 
+        /// <summary>Marks the next control in the opening story and town naming flow.</summary>
+        private const string GuideTargetClass = "firstrun-guide-target";
+
         /// <summary>UIDocument owning this overlay's tree.</summary>
         private UIDocument? _document;
 
@@ -141,6 +144,9 @@ namespace CityBuilder.Client.Presentation.Tutorial
             host.SetActive(true);
             return overlay;
         }
+
+        /// <summary>Whether the notification modal is covering the town.</summary>
+        public bool HasNotificationPrompt => _notifyPromptOpen;
 
         /// <summary>Returns whether a screen-space pointer lies over an open card or scrim of this overlay.</summary>
         public bool IsOverUi(Vector2 screenPosition) => UiRoot.IsOver(_document?.rootVisualElement, screenPosition);
@@ -215,6 +221,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
 
             if (_premiseNext != null)
             {
+                _premiseNext.AddToClassList(GuideTargetClass);
                 _premiseNext.clicked += () => _flow?.Next();
             }
 
@@ -366,7 +373,7 @@ namespace CityBuilder.Client.Presentation.Tutorial
             }
         }
 
-        /// <summary>Updates the town-name error label and confirm button enabled state.</summary>
+        /// <summary>Shows validation and moves the guide from the name field to the enabled confirmation.</summary>
         private void RefreshNameValidation()
         {
             if (_nameError != null)
@@ -374,10 +381,10 @@ namespace CityBuilder.Client.Presentation.Tutorial
                 _nameError.text = _nameField?.MessageText ?? string.Empty;
             }
 
-            if (_nameConfirm != null)
-            {
-                _nameConfirm.SetEnabled(_nameField != null && _nameField.CanSave);
-            }
+            bool canSave = _nameField?.CanSave == true;
+            _nameInput?.EnableInClassList(GuideTargetClass, !canSave);
+            _nameConfirm?.EnableInClassList(GuideTargetClass, canSave);
+            _nameConfirm?.SetEnabled(canSave);
         }
     }
 }

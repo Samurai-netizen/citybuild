@@ -7,8 +7,8 @@ namespace CityBuilder.BalanceSim;
 /// <param name="Strategy">The strategy that plays.</param>
 /// <param name="Sessions">When the player checks in.</param>
 /// <param name="RunSeconds">The length of the run on the city clock, above 0.</param>
-/// <param name="FirstSessionSeconds">How long the first check-in lasts (the first play session), above 0.</param>
-/// <param name="SessionSeconds">How long every later check-in lasts, above 0.</param>
+/// <param name="FirstSessionSeconds">The first check-in length, above 0, for patterns without preset lengths.</param>
+/// <param name="SessionSeconds">The later check-in length, above 0, for patterns without preset lengths.</param>
 /// <param name="SampleSeconds">The spacing of the timeline rows, above 0; a row is also written at every check-in and at the end.</param>
 /// <param name="GraceSeconds">
 /// The seconds after a check-in ends until the player counts as absent: the server's <c>Simulation:PresenceGraceSeconds</c> (300) at
@@ -23,7 +23,13 @@ public sealed record RunOptions(
     long SampleSeconds,
     long GraceSeconds)
 {
-    /// <summary>The seconds between the strategy's decisions while the player is present.</summary>
+    /// <summary>Whether to reserve one scribe for a research order that is still waiting for goods.</summary>
+    public bool ReserveWaitingScribe { get; init; }
+
+    /// <summary>The spacing of strategy decision opportunities within each visit, in seconds.</summary>
+    public long DecisionSeconds { get; init; } = PresentTickSeconds;
+
+    /// <summary>The longest settlement step while the player is present and the default decision spacing.</summary>
     public const long PresentTickSeconds = 10;
 
     /// <summary>The longest step of the run while the player is away; stall and idle-worker shares are measured at this resolution.</summary>

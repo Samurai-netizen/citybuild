@@ -39,6 +39,9 @@ public sealed class RunRecorder
     /// <summary>Time of the research effect that grants the Charter, if reached.</summary>
     public long? CharterAt { get; private set; }
 
+    /// <summary>The exact research intervals up to the Charter or the end of the run.</summary>
+    public ResearchTiming ResearchTime { get; } = new();
+
     /// <summary>One-time coins claimed from goals.</summary>
     public long CoinsFromGoals { get; private set; }
 
@@ -47,6 +50,12 @@ public sealed class RunRecorder
 
     /// <summary>Start times of visits with no productive decision.</summary>
     public IReadOnlyList<long> EmptyVisits => _emptyVisits;
+
+    /// <summary>The number of times a strategy had the opportunity to act during a visit.</summary>
+    public long DecisionSteps { get; private set; }
+
+    /// <summary>Counts one scheduled opportunity for the strategy to act.</summary>
+    internal void DecisionStep() => DecisionSteps++;
 
     /// <summary>Visits that ended without a decision, in run order.</summary>
     private readonly List<long> _emptyVisits = [];
@@ -227,16 +236,16 @@ public sealed class RunRecorder
     public void ResearchStarted(ResearchId research, long at) => _researchStarts.Add((research, at));
 
     /// <summary>
-    /// Advances the city and records what happened: the report's sums, the first coins, and each completed research and building at the second
-    /// its timer ended (known before the advance; a project whose goods arrived inside the window counts at the window's end).
+    /// Advances the city and records the settlement sums, first coins, and the exact research milestones and intervals. Building completions
+    /// use their existing timer when known, or the end of the advance for a building timer started during the step.
     /// </summary>
     /// <param name="city">The city.</param>
     /// <param name="elapsedSeconds">The seconds to advance, at least 0.</param>
     /// <param name="absentFrom">The second the player is absent from, or null when present (04 §2).</param>
     public void Advance(CityState city, long elapsedSeconds, long? absentFrom = null)
     {
-        ResearchId? running = city.ActiveResearch?.Id;
-        long? researchEnds = city.ActiveResearch?.EndsAt;
+        long start = city.Clock;
+        ActiveResearch? research = city.ActiveResearch;
         var buildingEnds = new Dictionary<int, long>();
         foreach (Building building in city.Buildings)
         {
@@ -265,13 +274,16 @@ public sealed class RunRecorder
 
         foreach (ResearchId done in report.CompletedResearch)
         {
-            long at = done == running && researchEnds.HasValue ? researchEnds.Value : city.Clock;
+            // The engine updates this instance on deliveries and keeps the timer when removing it from the slot.
+            long at = research is not null && research.Id == done && research.EndsAt is long endsAt ? endsAt : city.Clock;
             _researchDone.Add((done, at));
             if (_content.TryGetResearch(done, out ResearchDefinition? node) && node.Effects.OfType<GrantCharterEffect>().Any())
             {
-                CharterAt = at;
+                CharterAt ??= at;
             }
         }
+
+        ResearchTime.RecordAdvance(start, CharterAt ?? city.Clock, research, _researchStarts.Count > 0 || city.CompletedResearch.Count > 0);
 
         foreach (int id in report.CompletedBuildings)
         {

@@ -43,8 +43,7 @@ Move, demolish, decorations, the town name and cancelling research are minor mec
   Total research time is roughly 60–70 % of the target; the rest is coin and material gating.
 - **Each era's tree has 3–4 branches** (e.g. Production, Construction, Trade, Civic) so the player chooses an order,
   even though everything is eventually required. Era I has four: Production, Construction, Trade, Logistics (`28`).
-- **Research needs no workers.** Workers are for production and carrying; research is paid for in coins and goods. It happens at the
-  **science building** (one per city): its coins are paid when it starts, and its goods are delivered there before its timer runs.
+- **Research uses assigned workers.** It happens at the **science building** (one per city). Pay the coins and deliver the required goods there. Each worker contributes at the same rate and research pauses at zero workers.
 - **Durations grow by era:** I 10 min–8 h (M1, `28`) · II 1–12 h · III 4–24 h · IV 8–48 h · V+ 1–3 days.
 - **Slots:** one research slot at the start; at most one more from research in a later era (minor mechanic).
 
@@ -59,6 +58,7 @@ Move, demolish, decorations, the town name and cancelling research are minor mec
 | `MaxLevelBonus(type, +n)` | Timber Framing → Cottage max level 3 | M1 (built in M1-02; JSON `maxLevelBonus`, a type's `baseMaxLevel`) |
 | `OpenLand(area)` | Legacy area-based maps open a whole area. Era I uses `UnlockBuilding(survey_station)` for worker-led discovery. | M1 (M1-03, CR-0035) |
 | `BuilderSlots(+n)` | Guild of Masons → +1 builder | M1 (built in M1-02; JSON `builderSlotBonus`) |
+| `ConstructionCrewLimitBonus(+n)` | Guild of Masons → one more builder per construction site when the catalog enables crews | M1 (defined in CR-0042-T4; applied in T7) |
 | `ResearchSlots(+n)` | a later era only (Slots rule above) | later |
 | `UnlockRoadKind(kind)` | Bridge Building → bridges over water | M1 (M1-03) |
 | `GrantCharter` | Town Charter → Era I is complete | M1 (built in M1-02; JSON `grantCharter`, the snapshot's `chartered`) |

@@ -4,6 +4,8 @@
 **References:** `CityBuilder.Client.Core`, `CityBuilder.Simulation` (the engine package, for `GameContent`), the precompiled `Newtonsoft.Json.dll` of the package `com.unity.nuget.newtonsoft-json` 3.2.2, and the engine module `UnityWebRequest` (`com.unity.modules.unitywebrequest`, named in the manifest) ·
 **Referenced by:** `CityBuilder.Client.Presentation`, `CityBuilder.Client.Tests.EditMode`, `CityBuilder.Client.Tests.PlayMode`
 
+The content mapper keeps the research baseline, and the snapshot mapper reads the optional staffed research segment. Snapshots from older content can still use fixed timers.
+
 ## Purpose
 All talking to the server: the HTTP client, the DTOs that mirror `core-instructions/05-api-contract.md`, and the translation of
 Problem Details responses into an `ApiError`. It is **not** responsible for gameplay logic, for what a response means to the city
@@ -160,8 +162,10 @@ The stockpile intent sends only the Trading Post id, request id and selected mod
 
 The trip request retains the optional carrier preference for older clients and command receipts. The server now always requires a free resident for one-off dispatch.
 
-Last updated: CR-0035-T1
+Last updated: CR-0038-T1
 
 ## Tile discovery (CR-0035)
 
 The client sends the office id and ordered tiles through SetSurvey and restores survey limits and state from the server.
+
+`SupplyUpgradeFromLocalStock` sends the building ID and request ID through the standard command sender.

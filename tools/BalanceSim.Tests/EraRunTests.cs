@@ -20,6 +20,7 @@ public sealed class EraRunTests
         RunRecorder recorder = run.Recorder;
         Assert.Empty(recorder.Rejections);
         Assert.NotNull(recorder.CharterAt);
+        Assert.Equal(recorder.CharterAt, recorder.ResearchTime.Intervals.Sum(interval => interval.End - interval.Start));
         Assert.Equal(6, run.City.Chronicle.OpenChapter);
         Assert.Equal(Enumerable.Range(1, 6), recorder.ChapterStarts.Keys);
         Assert.Equal(run.City.Chronicle.Goals.Where(g => g.ClaimedAt.HasValue)
@@ -41,7 +42,9 @@ public sealed class EraRunTests
         string summary = SummaryMarkdown.Write(first);
         Assert.Contains("Town Charter", summary);
         Assert.Contains("Nothing affordable", summary);
-        Assert.Equal(summary, SummaryMarkdown.Write(SimulationRun.Play(TestContent.Era1, options)));
+        RunResult repeat = SimulationRun.Play(TestContent.Era1, options);
+        Assert.Equal(summary, SummaryMarkdown.Write(repeat));
+        Assert.Equal(first.Recorder.ResearchTime.Intervals.ToArray(), repeat.Recorder.ResearchTime.Intervals.ToArray());
     }
 
     /// <summary>Separate a single goal reward from sales and use the exact end time across a long step.</summary>

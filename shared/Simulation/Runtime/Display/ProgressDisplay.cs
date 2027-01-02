@@ -76,6 +76,11 @@ namespace CityBuilder.Simulation.Display
             }
 
             ActiveResearch? research = city.ActiveResearch;
+            if (research?.Work is { } work)
+            {
+                return PermilleOf(work.Total - work.RemainingAt(clock), work.Total);
+            }
+
             return research?.StartedAt is null ? 0 : TimePermille(research.StartedAt.Value, research.EndsAt, clock);
         }
 

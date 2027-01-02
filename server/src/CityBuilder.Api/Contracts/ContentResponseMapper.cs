@@ -126,7 +126,8 @@ public static class ContentResponseMapper
         rules.DemolishRefundPermille,
         rules.CancelResearchRefundPermille,
         timeScale,
-        rules.BuildingTilesUseRoadSpeed);
+        rules.BuildingTilesUseRoadSpeed,
+        rules.ResearchBaselineWorkers);
 
     /// <summary>Maps a building type with its levels.</summary>
     /// <param name="building">The building type.</param>

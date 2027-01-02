@@ -11,6 +11,9 @@ namespace CityBuilder.BalanceSim.Strategies;
 /// <param name="IsSessionStart">Whether this is the first step of a check-in.</param>
 public sealed record Turn(CityState City, GameContent Content, ContentChain Chain, CityActions Actions, bool IsSessionStart)
 {
+    /// <summary>Whether the workforce control can reserve one scribe during the delivery wait.</summary>
+    public bool ReserveWaitingScribe { get; init; }
+
     /// <summary>A building's type definition (the city and the content belong together, so it always exists).</summary>
     /// <param name="building">The building.</param>
     /// <returns>Its definition.</returns>

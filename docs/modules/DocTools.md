@@ -42,6 +42,10 @@ Both commands accept `--root` and a folder (the repository root). By default the
 ### The map (M1-03)
 `ContentPage` words the effects `openLand` ("opens land: area X") and `unlockBridge`.
 
+### Construction crew research (CR-0042-T4)
+
+The content reference renders a crew limit research bonus as an increase to each construction site's builder limit.
+
 ## Rules and invariants
 - **Deterministic:** the same repository gives the same bytes on every machine. Lines end in `\n`, files are UTF-8 without a BOM,
   everything is sorted ordinally or kept in its source order, and pages hold no timestamps and no absolute paths.
@@ -69,4 +73,4 @@ committed pages are current.
 
 The project map includes the standalone developer projects and tests under `telegram-time-skip/` and `server-monitoring/`.
 
-Last updated: CR-0036-T1 and CR-0037-T1
+Last updated: CR-0042-T4

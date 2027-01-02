@@ -13,6 +13,23 @@ namespace CityBuilder.Simulation.State
     /// </summary>
     public static class CityQueries
     {
+        /// <summary>Whether stored goods can contribute to the building's waiting upgrade.</summary>
+        public static bool CanSupplyUpgradeFromLocalStock(Building building)
+        {
+            if (building.HasUpgradeWaiting)
+            {
+                foreach (KeyValuePair<ItemId, long> need in building.Needs)
+                {
+                    if (building.GetStock(need.Key) > 0)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>
         /// The workers the city's houses provide: the sum of their level's workers over every completed house. A house still constructing
         /// or queued provides none; an upgrading house provides its current level's workers until the upgrade completes.

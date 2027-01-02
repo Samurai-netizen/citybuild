@@ -83,6 +83,9 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>The name of the project needs label (CR-0008).</summary>
         public const string NeedsName = "inspector-needs";
 
+        /// <summary>The button for using local stock on the waiting upgrade.</summary>
+        public const string LocalUpgradeStockName = "inspector-local-upgrade-stock";
+
         /// <summary>The name of the running trips label (CR-0008).</summary>
         public const string TripsName = "inspector-trips";
 
@@ -215,6 +218,9 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>Raised when the player presses Upgrade (only while the model allows it).</summary>
         public event Action? UpgradeRequested;
 
+        /// <summary>Raised when the player presses Use local stock.</summary>
+        public event Action? LocalUpgradeStockRequested;
+
         /// <summary>Raised when the player presses Send trip (only while the model allows it; CR-0008).</summary>
         public event Action? SendTripRequested;
 
@@ -256,6 +262,9 @@ namespace CityBuilder.Client.Presentation.Inspector
 
         /// <summary>The root of the inspector's element tree; null when the layout was not loaded.</summary>
         public VisualElement? Root => _document == null ? null : _document.rootVisualElement;
+
+        /// <summary>The native sell action the tutorial can highlight while stockpiling.</summary>
+        public Button? SellImmediatelyButton => Root?.Q<Button>(SellImmediatelyName);
 
         /// <summary>What the screen shows now; null while the panel is hidden.</summary>
         public BuildingInspectorModel? Model => _model;
@@ -326,6 +335,15 @@ namespace CityBuilder.Client.Presentation.Inspector
             if (_model != null && _model.PlusEnabled)
             {
                 PlusRequested?.Invoke();
+            }
+        }
+
+        /// <summary>Requests a local stock contribution while the inspector permits it.</summary>
+        private void PressLocalUpgradeStock()
+        {
+            if (_model?.CanSupplyUpgradeFromLocalStock == true)
+            {
+                LocalUpgradeStockRequested?.Invoke();
             }
         }
 
@@ -519,6 +537,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             elements.Minus.clicked += PressMinus;
             elements.Plus.clicked += PressPlus;
             elements.Upgrade.clicked += PressUpgrade;
+            elements.LocalUpgradeStock.clicked += PressLocalUpgradeStock;
             elements.SendTrip.clicked += PressSendTrip;
             elements.OrderBoard.clicked += PressOrderBoard;
             elements.EditRoutes.clicked += PressEditRoutes;
@@ -584,6 +603,8 @@ namespace CityBuilder.Client.Presentation.Inspector
             SetLine(e.Rates, model.RatesText);
             SetLine(e.Store, model.StoreText);
             SetLine(e.Needs, model.NeedsText);
+            UiKit.SetShown(e.LocalUpgradeStock, model.HasLocalUpgradeStock);
+            e.LocalUpgradeStock.SetEnabled(model.CanSupplyUpgradeFromLocalStock);
             SetLine(e.Trips, model.TripsText);
             SetLine(e.Couriers, model.CouriersText);
             bool station = model.CouriersText.Length > 0 || model.HasRouteEditor || model.HasReenergize || model.Queues.Count > 0;
@@ -719,6 +740,9 @@ namespace CityBuilder.Client.Presentation.Inspector
                 Trips = null!, Couriers = null!, RoutesNote = null!, Workers = null!, Preview = null!, StepperNote = null!, UpgradeTitle = null!, UpgradeCost = null!, UpgradeTime = null!,
                 UpgradeGain = null!, UpgradeNote = null!, PauseNote = null!;
 
+            /// <summary>The button that contributes eligible stock to the waiting upgrade.</summary>
+            public Button LocalUpgradeStock = null!;
+
             /// <summary>The buttons.</summary>
             public Button Minus = null!, Plus = null!, Upgrade = null!, SendTrip = null!, OrderBoard = null!, EditRoutes = null!, Reenergize = null!, Pause = null!, StallFix = null!, Close = null!, Move = null!, Demolish = null!;
 
@@ -756,6 +780,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                     Rates = root.Q<Label>(RatesName),
                     Store = root.Q<Label>(StoreName),
                     Needs = root.Q<Label>(NeedsName),
+                    LocalUpgradeStock = root.Q<Button>(LocalUpgradeStockName),
                     Trips = root.Q<Label>(TripsName),
                     Couriers = root.Q<Label>(CouriersName),
                     Workers = root.Q<Label>(WorkersName),
@@ -789,7 +814,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                 };
                 bool complete = found.Panel != null && found.Icon != null && found.Stepper != null && found.Name != null && found.Level != null
                     && found.Status != null && found.Time != null && found.Timer != null && found.Progress != null && found.Recipe != null && found.Rates != null && found.Store != null
-                    && found.Needs != null && found.Trips != null && found.Couriers != null && found.Workers != null && found.Preview != null && found.StepperNote != null
+                    && found.Needs != null && found.LocalUpgradeStock != null && found.Trips != null && found.Couriers != null && found.Workers != null && found.Preview != null && found.StepperNote != null
                     && found.UpgradeTitle != null && found.UpgradeCost != null && found.UpgradeTime != null && found.UpgradeGain != null
                     && found.UpgradeNote != null && found.Minus != null && found.Plus != null && found.Upgrade != null
                     && found.SaleMode != null && found.SellImmediately != null && found.Stockpile != null && found.SaleStock != null && found.SaleHelp != null

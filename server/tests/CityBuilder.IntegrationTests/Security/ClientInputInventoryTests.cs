@@ -40,6 +40,7 @@ public sealed class ClientInputInventoryTests(ApiFactory factory) : IClassFixtur
             ["GET /api/v1/content"] = [],
             ["POST /api/v1/commands/place-building"] = ["Body:requestId", "Body:buildingTypeId", "Body:x", "Body:y"],
             ["POST /api/v1/commands/upgrade-building"] = ["Body:requestId", "Body:buildingId"],
+            ["POST /api/v1/commands/supply-upgrade-from-local-stock"] = ["Body:requestId", "Body:buildingId"],
             ["POST /api/v1/commands/assign-workers"] = ["Body:requestId", "Body:buildingId", "Body:workers"],
             ["POST /api/v1/commands/start-research"] = ["Body:requestId", "Body:researchId"],
             ["POST /api/v1/commands/place-roads"] = ["Body:requestId", "Body:tiles"],
@@ -94,7 +95,7 @@ public sealed class ClientInputInventoryTests(ApiFactory factory) : IClassFixtur
             .Where(path => path.StartsWith("/api/v1/", StringComparison.Ordinal))
             .Order(StringComparer.Ordinal)];
 
-        Assert.Equal(33, routed.Length);
+        Assert.Equal(34, routed.Length);
         Assert.Equal(routed, described);
     }
 

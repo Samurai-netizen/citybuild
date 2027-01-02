@@ -3,6 +3,11 @@
 **Path:** `tools/BalanceSim/` · **Kind:** .NET project (console, net10.0) · **References:** `CityBuilder.Simulation`,
 `CityBuilder.Infrastructure` (its content loader only) · **Referenced by:** `BalanceSim.Tests`
 
+Era I towns staff supplied research. The first research takes priority over producers. Subsequent research gets one worker before production and can use spare workers afterward. The scripted first session adds housing early and staffs research at the baseline so production can keep running.
+
+For staffing comparisons, `--reserve-waiting-scribe` keeps one available scribe assigned while an ordered research awaits materials.
+Couriers and the resident reserved for manual delivery keep their usual precedence. Supplied research uses the ordinary staffing policy.
+
 ## Purpose
 BalanceSim plays the real content on the shared engine and reports the numbers `core-instructions/24-economy-design.md` asks for
 (→ "Metrics we track", "Balance simulator"). It uses simple, documented player strategies and check-in patterns, and needs no server,
@@ -12,8 +17,11 @@ content or code, it is never deployed, and its strategies are heuristics, not a 
 
 ## How a run works
 1. A new city from `CityFactory.CreateStarterCity` (the content's starting city). City clock 0 is the first check-in.
-2. **Check-ins** come from the pattern (`SessionPattern`). The first lasts `--first-session-minutes` (30), later ones
-   `--session-minutes` (5). While checked in, the strategy acts every 10 s (`RunOptions.PresentTickSeconds`) and the player is present.
+2. **Check-ins** come from the pattern (`SessionPattern`). For recurring daily and interval patterns, the first lasts
+   `--first-session-minutes` (30) and later ones use `--session-minutes` (5). The three first-week presets set their own hours and
+   visit lengths, and repeat day seven for longer runs. The strategy can act at the start of each check-in and every `--decision-seconds`
+   (10) thereafter. The player stays present for the whole check-in. Settlement steps remain at most 10 s while present, with additional
+   boundaries at decisions and timeline samples.
 3. **Between check-ins** the city advances in steps of at most 60 s (`RunOptions.AbsentTickSeconds`). The player counts as absent from
    the check-in's end plus `--grace-seconds` (300, the server's `Simulation:PresenceGraceSeconds`), so couriers spend stamina (`04` §2).
 4. Every action goes through the engine's rules (`CityActions`), and each one that applies ends with a zero-length advance, as a server
@@ -71,8 +79,13 @@ Every step runs research, builds and upgrades, workers and logistics in order.
   upgrades, research); goods produced, used, delivered and moved; workers (average, idle share); producer time by state (running,
   upgrading, each stall reason of `04` §4); logistics; merchant orders (board orders and caravans fulfilled, coins from them); the city at
   the end; rejected actions (none expected).
-- Chapter start times come from the last required goal of the preceding chapter. The Charter time comes from the research
-  granting it. Order share divides board and caravan income by sales, orders and claimed goal coins combined.
+- Chapter start times come from the last required goal of the preceding chapter. The Charter time comes from the exact research
+  completion second, even when the last delivery also happened inside that step. Order share divides board and caravan income by
+  sales, orders and claimed goal coins combined.
+- **Research time** attributes each second through the Charter, or through the run end if it is still ahead. The five rows cover time
+  before the first order, between orders, awaiting delivery, awaiting scribes and working. A missing delivery takes priority over
+  missing scribes. Supply coverage divides the time an active order had all its goods by its total ordered time. Actual scribe time
+  sums assigned workers multiplied by working seconds. A fixed timer contributes elapsed working time and zero scribe time.
 - **Nothing affordable** counts time when the purse cannot cover any unlocked building, eligible upgrade or available research.
   It measures coin pressure only. Goods can arrive later. Land and builder availability are outside this measure.
   **Check-ins without decisions** count visits without a successful build, upgrade, road, worker change, research, order,
@@ -105,8 +118,8 @@ output for the same arguments, and the scripted first-session scenario (`FirstSe
 
 ## Known limitations
 - A bottleneck can come from strategy choices such as route lengths. Each run uses the starter city's fixed order seed.
-- First coins and other report-based times are at the step resolution (10 s while checked in, 60 s away). Research and building times
-  are exact (their timers' end).
+- First coins are measured at the step resolution (10 s while checked in, 60 s away). Research uses exact event seconds. Building
+  completions use the timer known at the start of the step, or the end of the step if the timer started during it.
 - The Era I plan uses specific building and research ids. It stops expanding after its target upgrades. Later surplus and
   idle workers reflect that choice. It does not model discretionary decorations, alternate layouts or the value of a visit to a player.
 - `RepositoryRoot` repeats DocTools' ten lines: the tools share no project.
@@ -115,7 +128,7 @@ CR-0024 keeps Trade Charter first for all strategies. The first-session scenario
 
 The logistics strategy plans resident-only manual dispatch and can assign routes to all available couriers.
 
-Last updated: CR-0035-T1
+Last updated: CR-0042-T3
 
 ## Tile discovery (CR-0035)
 

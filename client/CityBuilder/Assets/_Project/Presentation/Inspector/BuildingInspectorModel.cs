@@ -66,6 +66,12 @@ namespace CityBuilder.Client.Presentation.Inspector
         /// <summary>What a construction site, a waiting upgrade or the science building with a waiting research still needs (such as <c>Still needs: 10 Logs</c>); empty otherwise (CR-0008).</summary>
         public string NeedsText { get; private set; } = string.Empty;
 
+        /// <summary>Whether the building can contribute its stock to a waiting upgrade.</summary>
+        public bool HasLocalUpgradeStock { get; private set; }
+
+        /// <summary>Whether the local stock action is available to send.</summary>
+        public bool CanSupplyUpgradeFromLocalStock { get; private set; }
+
         /// <summary>Running manual trips leaving from or arriving at this building with their countdowns; empty when none is running (CR-0008).</summary>
         public string TripsText { get; private set; } = string.Empty;
 
@@ -239,6 +245,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             int? pendingTarget = pending.Workers;
             bool upgradePending = pending.Upgrade;
             bool hasGoods = HasStoredGoods(building);
+            bool hasLocalUpgradeStock = CityQueries.CanSupplyUpgradeFromLocalStock(building);
             var model = new BuildingInspectorModel
             {
                 BuildingId = building.Id,
@@ -251,6 +258,8 @@ namespace CityBuilder.Client.Presentation.Inspector
                 RecipeText = RecipeTextFor(content, level),
                 StoreText = StoreTextFor(content, city, building),
                 NeedsText = NeedsTextFor(content, city, building, definition),
+                HasLocalUpgradeStock = hasLocalUpgradeStock,
+                CanSupplyUpgradeFromLocalStock = hasLocalUpgradeStock && availability.IsAllowed && !pending.LocalUpgradeStockPending,
                 TripsText = TripsTextFor(content, city, building.Id),
                 CouriersText = CouriersTextFor(content, city, building, level),
                 HasRouteEditor = definition.Kind == BuildingKind.CourierStation && building.IsBuilt
@@ -291,6 +300,8 @@ namespace CityBuilder.Client.Presentation.Inspector
                 && RatesText == other.RatesText
                 && StoreText == other.StoreText
                 && NeedsText == other.NeedsText
+                && HasLocalUpgradeStock == other.HasLocalUpgradeStock
+                && CanSupplyUpgradeFromLocalStock == other.CanSupplyUpgradeFromLocalStock
                 && TripsText == other.TripsText
                 && CouriersText == other.CouriersText
                 && HasRouteEditor == other.HasRouteEditor
@@ -401,7 +412,7 @@ namespace CityBuilder.Client.Presentation.Inspector
         }
 
         /// <summary>
-        /// Sets the stepper's members. A producer or a courier station that is built has a stepper; a producer's rates are shown at the assigned workers, and, when a
+        /// Sets the stepper's members. A finished building with worker slots has a stepper; a producer's rates are shown at the assigned workers, and, when a
         /// target is on its way, at that target too. While commands are not allowed both buttons are off and the note is the reason; the shown
         /// value, the pending target included, stays, because the sender is still on its way with it.
         /// </summary>
@@ -414,7 +425,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             CommandAvailability availability)
         {
             bool station = content.TryGetBuilding(building.TypeId, out BuildingDefinition? definition) && definition!.Kind == BuildingKind.CourierStation;
-            HasStepper = (level.Recipe != null || ((station || definition?.Kind == BuildingKind.SurveyStation) && level.MaxWorkers > 0)) && building.IsBuilt;
+            HasStepper = level.MaxWorkers > 0 && building.IsBuilt;
             if (!HasStepper)
             {
                 return;
@@ -498,7 +509,7 @@ namespace CityBuilder.Client.Presentation.Inspector
         private static string UpgradeGainTextFor(
             GameContent content, BuildingDefinition definition, BuildingLevelDefinition current, BuildingLevelDefinition next)
         {
-            if (current.Recipe != null || definition.Kind == BuildingKind.SurveyStation)
+            if (current.Recipe != null || definition.Kind == BuildingKind.SurveyStation || definition.Kind == BuildingKind.Science)
             {
                 return Loc.Format("inspector.gain_workers", Number(current.MaxWorkers), Number(next.MaxWorkers));
             }

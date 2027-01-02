@@ -48,7 +48,7 @@ namespace CityBuilder.Simulation.Settlement
                 if (!research.IsWaiting)
                 {
                     content.TryGetResearch(research.Id, out ResearchDefinition? node);
-                    research.StartTimer(time, checked(time + node!.DurationSeconds));
+                    research.Begin(time, node!.DurationSeconds, content.Rules.ResearchBaselineWorkers, building.AssignedWorkers);
                 }
             }
 

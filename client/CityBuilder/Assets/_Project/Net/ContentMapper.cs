@@ -200,6 +200,7 @@ namespace CityBuilder.Client.Net
                 RouteBuilding = rules.RouteBuilding,
                 DemolishRefundPermille = rules.DemolishRefundPermille,
                 CancelResearchRefundPermille = rules.CancelResearchRefundPermille,
+                ResearchBaselineWorkers = rules.ResearchBaselineWorkers,
             };
         }
 

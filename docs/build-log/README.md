@@ -11,8 +11,16 @@ Rules: `core-instructions/17-documentation-system.md` §4.
 
 ## Entries
 <!-- entries: newest first -->
+- [BL-20270101-06 · CR-0042-T4 · Validated Era I rule definitions](2027/2027-01-01-06-CR-0042-T4.md) — Done
+- [BL-20270101-05 · CR-0042-T3 · BalanceSim Era I control runs](2027/2027-01-01-05-CR-0042-T3.md) — Done
+- [BL-20270101-04 · CR-0042-T2 · BalanceSim Charter wait times](2027/2027-01-01-04-CR-0042-T2.md) — Done
+- [BL-20270101-03 · CR-0042-T1 · BalanceSim first-week schedules](2027/2027-01-01-03-CR-0042-T1.md) — Done
+- [BL-20270101-01 · CR-0041-T1 · Tutorial character guides](2027/2027-01-01-01-CR-0041-T1.md) — Done
+- [BL-20270101-02 · CR-0042 · Era I progression proposal](2027/2027-01-01-02-CR-0042.md) — Done
 - [BL-20261229-01 · CR-0033-T2 · Smooth directional shadows](2026/2026-12-29-01-CR-0033-T2.md) — Done
 - [BL-20261229-07 · CR-0036-T1 · Telegram offline time skip](2026/2026-12-29-07-CR-0036-T1.md) — Done
+- [BL-20261229-09 · CR-0039-T1 · Apply local stock to a waiting upgrade](2026/2026-12-29-09-CR-0039-T1.md) — Done
+- [BL-20261229-08 · CR-0038-T1 · Scriptorium staffing and upgrades](2026/2026-12-29-08-CR-0038-T1.md) — Done
 - [BL-20261229-06 · CR-0037-T6 · Relay synthetic pilot and desktop release preparation](2026/2026-12-29-06-CR-0037-T6.md) — Partial
 - [BL-20261229-05 · CR-0037-T5 · Relay menus and live integrations](2026/2026-12-29-05-CR-0037-T5.md) — Done
 - [BL-20261229-04 · CR-0037-T4 · Relay game activity and retained history](2026/2026-12-29-04-CR-0037-T4.md) — Done

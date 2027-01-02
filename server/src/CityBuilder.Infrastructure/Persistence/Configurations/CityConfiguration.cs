@@ -54,6 +54,11 @@ public sealed class CityConfiguration : IEntityTypeConfiguration<CityRow>
         builder.Property(c => c.ResearchId).HasColumnName("research_id");
         builder.Property(c => c.ResearchStartedAt).HasColumnName("research_started_at");
         builder.Property(c => c.ResearchEndsAt).HasColumnName("research_ends_at");
+        builder.Property(c => c.ResearchSegmentStartedAt).HasColumnName("research_segment_started_at");
+        builder.Property(c => c.ResearchTotalWork).HasColumnName("research_total_work");
+        builder.Property(c => c.ResearchRemainingWork).HasColumnName("research_remaining_work");
+        builder.Property(c => c.ResearchWorkers).HasColumnName("research_workers");
+        builder.Property(c => c.ResearchLegacyUntil).HasColumnName("research_legacy_until");
         builder.Property(c => c.StateVersion).HasColumnName("state_version").IsConcurrencyToken();
         builder.Property(c => c.ContentVersion).HasColumnName("content_version");
         builder.Property(c => c.Survey).HasColumnName("survey").HasColumnType("jsonb");

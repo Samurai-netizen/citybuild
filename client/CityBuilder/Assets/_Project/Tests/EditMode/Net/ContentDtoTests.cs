@@ -52,6 +52,16 @@ namespace CityBuilder.Client.Tests.EditMode.Net
             Assert.That(content.Items, Is.Not.Empty);
         }
 
+        /// <summary>The optional research baseline reaches the shared engine data from the content response.</summary>
+        [Test]
+        public void ResearchBaselineWorkers_IsMappedToEngineData()
+        {
+            string text = Fixtures.Read("content.json").Replace("\"researchSlots\":", "\"researchBaselineWorkers\":3,\"researchSlots\":");
+            ContentResponseDto content = _json.Deserialize<ContentResponseDto>(text);
+
+            Assert.That(ContentMapper.ToData(content).Rules!.ResearchBaselineWorkers, Is.EqualTo(3));
+        }
+
         /// <summary>
         /// Buildings: kinds read as enums, a house has no recipe or store, a producer has both, level 1 has no upgrade cost, a gated type names its
         /// research, the science building has its limit and a courier station its carry limit and stamina (CR-0008).

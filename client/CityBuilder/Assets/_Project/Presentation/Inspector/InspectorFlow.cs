@@ -153,6 +153,7 @@ namespace CityBuilder.Client.Presentation.Inspector
             _inspector.MinusRequested += OnMinus;
             _inspector.PlusRequested += OnPlus;
             _inspector.UpgradeRequested += OnUpgrade;
+            _inspector.LocalUpgradeStockRequested += OnLocalUpgradeStock;
             _inspector.ReenergizeRequested += OnReenergize;
             _inspector.PauseRequested += OnPause;
             _inspector.SaleModeRequested += OnSaleMode;
@@ -238,6 +239,7 @@ namespace CityBuilder.Client.Presentation.Inspector
                 _inspector.MinusRequested -= OnMinus;
                 _inspector.PlusRequested -= OnPlus;
                 _inspector.UpgradeRequested -= OnUpgrade;
+                _inspector.LocalUpgradeStockRequested -= OnLocalUpgradeStock;
                 _inspector.ReenergizeRequested -= OnReenergize;
                 _inspector.PauseRequested -= OnPause;
                 _inspector.SaleModeRequested -= OnSaleMode;
@@ -526,6 +528,16 @@ namespace CityBuilder.Client.Presentation.Inspector
             if (model != null && _availability.IsAllowed)
             {
                 Send(CommandIntent.UpgradeBuilding(model.BuildingId));
+            }
+        }
+
+        /// <summary>Sends the selected building's local stock contribution.</summary>
+        private void OnLocalUpgradeStock()
+        {
+            BuildingInspectorModel? model = _inspector.Model;
+            if (model != null && model.CanSupplyUpgradeFromLocalStock && _availability.IsAllowed)
+            {
+                Send(CommandIntent.SupplyUpgradeFromLocalStock(model.BuildingId));
             }
         }
 

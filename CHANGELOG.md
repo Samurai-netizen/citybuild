@@ -5,10 +5,19 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ## Unreleased
 
+- Chapter 1 advisors highlight the next control or map target and speak over the live town, with three portrait poses per advisor (CR-0041-T1).
+
+- Era I research progresses with assigned Scriptorium workers and pauses at zero staffing. Three workers match the original research duration. Level 1 holds six workers, and level 2 raises capacity to ten (CR-0038).
+
 - Era I Survey Offices uncover queued tiles with staffed crews. Fertile soil is across the river and later research uses goods from the farming chain (CR-0035).
 
 ### Added
 
+- The simulation validates opt-in Era I founding, housing, construction crew and shortage definitions (CR-0042-T4).
+- BalanceSim can reserve a scribe during delivery waits and vary decision cadence for Era I control runs (CR-0042-T3).
+- BalanceSim tracks exact research time before the Charter, including delivery and staffing waits (CR-0042-T2).
+- BalanceSim offers calm, standard and engaged first-week schedules with visit frequency and duration that change by day (CR-0042-T1).
+- The building inspector can apply eligible local stock to a waiting upgrade (CR-0039-T1).
 - A standalone Telegram bot lets allowlisted developers skip offline time in an isolated development city (CR-0036-T1).
 - CR-0037-T5 — Relay menus, shared decks, live server profiles, metric comparisons and in-app alerts.
 - CR-0037-T4 — Relay game activity, UTC and rolling peaks, and retained 1h, 24h and 30d history.

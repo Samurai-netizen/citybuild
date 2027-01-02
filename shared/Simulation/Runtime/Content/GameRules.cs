@@ -25,7 +25,8 @@ namespace CityBuilder.Simulation.Content
             int builderQueueLength,
             int demolishRefundPermille = 0,
             int cancelResearchRefundPermille = 0,
-            bool buildingTilesUseRoadSpeed = false)
+            bool buildingTilesUseRoadSpeed = false,
+            int researchBaselineWorkers = 0)
         {
             DemolishRefundPermille = demolishRefundPermille;
             CancelResearchRefundPermille = cancelResearchRefundPermille;
@@ -33,6 +34,7 @@ namespace CityBuilder.Simulation.Content
             GridHeight = gridHeight;
             BuilderSlots = builderSlots;
             ResearchSlots = researchSlots;
+            ResearchBaselineWorkers = researchBaselineWorkers;
             MinCycleSeconds = minCycleSeconds;
             MaxLaborReductionPermille = maxLaborReductionPermille;
             GroundTileMillis = groundTileMillis;
@@ -74,6 +76,9 @@ namespace CityBuilder.Simulation.Content
 
         /// <summary>How many research nodes may run at once: exactly 1 in M0.</summary>
         public int ResearchSlots { get; }
+
+        /// <summary>The crew size that matches a node's listed duration; zero uses fixed timers.</summary>
+        public int ResearchBaselineWorkers { get; }
 
         /// <summary>The shortest cycle content may allow, in seconds: with every labor reduction and all max workers, no cycle is shorter.</summary>
         public long MinCycleSeconds { get; }

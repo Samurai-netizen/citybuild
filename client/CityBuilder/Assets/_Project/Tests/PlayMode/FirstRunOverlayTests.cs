@@ -21,7 +21,7 @@ namespace CityBuilder.Client.Tests.PlayMode
     /// <summary>First-launch naming with the real UI tree and successive city updates (CR-0023).</summary>
     public sealed class FirstRunOverlayTests
     {
-        /// <summary>Typing, clearing and retyping across display ticks keeps validation tied to the visible draft.</summary>
+        /// <summary>The guide follows the next usable control as the name draft changes and submits once.</summary>
         [UnityTest]
         public IEnumerator NameTown_CityRefreshPreservesDraftAndSubmitsOnce()
         {
@@ -39,13 +39,20 @@ namespace CityBuilder.Client.Tests.PlayMode
                 overlay.SetTownContext(content, city);
                 var chapter = new ChronicleSnapshot(1, Array.Empty<GoalProgress>());
                 Assert.That(flow.TryStart(content, city, chapter, tutorialSkipped: false), Is.True);
-                flow.Skip();
                 yield return null;
 
                 VisualElement root = overlay.GetComponent<UIDocument>().rootVisualElement;
+                Button next = root.Q<Button>(FirstRunOverlay.PremiseNextName);
+                Assert.That(next.ClassListContains("firstrun-guide-target"), Is.True);
+                flow.Skip();
+                yield return null;
                 TextField input = root.Q<TextField>(FirstRunOverlay.NameInputName);
                 Button confirm = root.Q<Button>(FirstRunOverlay.NameConfirmName);
+                Assert.That(input.ClassListContains("firstrun-guide-target"), Is.True);
+                Assert.That(confirm.ClassListContains("firstrun-guide-target"), Is.False);
                 input.value = "Новый Город";
+                Assert.That(input.ClassListContains("firstrun-guide-target"), Is.False);
+                Assert.That(confirm.ClassListContains("firstrun-guide-target"), Is.True);
                 Assert.That(confirm.enabledSelf, Is.True);
                 overlay.SetTownContext(content, CityFactory.CreateStarterCity(content));
                 Assert.That(confirm.enabledSelf, Is.True);
@@ -53,6 +60,8 @@ namespace CityBuilder.Client.Tests.PlayMode
                 overlay.SetTownContext(content, city);
                 Assert.That(input.value, Is.Empty);
                 Assert.That(confirm.enabledSelf, Is.False);
+                Assert.That(input.ClassListContains("firstrun-guide-target"), Is.True);
+                Assert.That(confirm.ClassListContains("firstrun-guide-target"), Is.False);
                 input.value = "Иван-город";
                 overlay.SetTownContext(content, city);
                 using (var submit = NavigationSubmitEvent.GetPooled())

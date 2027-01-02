@@ -46,6 +46,20 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Hud
             Assert.That(ring.TimeLeftText, Is.EqualTo("22m 30s"));
         }
 
+        /// <summary>At zero workers the HUD keeps earned work and asks for staff.</summary>
+        [Test]
+        public void PausedResearch_KeepsProgressAndShowsWaitingForWorkers()
+        {
+            var active = new ActiveResearch(new Simulation.ResearchId("sharp_axes"), 1000, null, null, new ResearchWork(1450, 3600, 2700, 0));
+            CityState city = HudTestData.City(2000, 0, 0, 0, new Building[0], null, active);
+
+            ResearchRingModel ring = ResearchRingModel.Create(_content, city);
+
+            Assert.That(ring.IsActive, Is.True);
+            Assert.That(ring.Permille, Is.EqualTo(250));
+            Assert.That(ring.TimeLeftText, Is.EqualTo("Waiting for workers"));
+        }
+
         /// <summary>After the end and before the next snapshot the ring is full and the time left is 0s.</summary>
         [Test]
         public void PastTheEnd_IsFullWithNoTimeLeft()

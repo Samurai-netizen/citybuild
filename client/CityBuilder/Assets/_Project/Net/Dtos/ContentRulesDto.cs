@@ -11,7 +11,7 @@ namespace CityBuilder.Client.Net
     {
         /// <summary>Creates the DTO. Newtonsoft calls this constructor with the JSON members of the same names, so the object is never half filled.</summary>
         [JsonConstructor]
-        public ContentRulesDto(int gridWidth, int gridHeight, int builderSlots, int researchSlots, long minCycleSeconds, int maxLaborReductionPermille, long groundTileMillis, int crossingSpeedPermille, long minWalkSeconds, int maxWalkBonusPermille, long tripCarryLimit, int maxRouteStops, int maxStopActions, int maxDeliveryLines, string? routeBuilding, int timeScale, int builderQueueLength = 0, int demolishRefundPermille = 0, int cancelResearchRefundPermille = 0, bool buildingTilesUseRoadSpeed = false)
+        public ContentRulesDto(int gridWidth, int gridHeight, int builderSlots, int researchSlots, long minCycleSeconds, int maxLaborReductionPermille, long groundTileMillis, int crossingSpeedPermille, long minWalkSeconds, int maxWalkBonusPermille, long tripCarryLimit, int maxRouteStops, int maxStopActions, int maxDeliveryLines, string? routeBuilding, int timeScale, int builderQueueLength = 0, int demolishRefundPermille = 0, int cancelResearchRefundPermille = 0, bool buildingTilesUseRoadSpeed = false, int researchBaselineWorkers = 0)
         {
             GridWidth = gridWidth;
             GridHeight = gridHeight;
@@ -33,6 +33,7 @@ namespace CityBuilder.Client.Net
             BuilderQueueLength = builderQueueLength;
             DemolishRefundPermille = demolishRefundPermille;
             CancelResearchRefundPermille = cancelResearchRefundPermille;
+            ResearchBaselineWorkers = researchBaselineWorkers;
         }
 
         /// <summary>Tiles per row.</summary>
@@ -97,6 +98,10 @@ namespace CityBuilder.Client.Net
         /// <summary>The share of a research's coins that cancelling it gives back, in permille (M1-06); 0 and left out when the answer has none.</summary>
         [JsonProperty(Required = Required.Default, DefaultValueHandling = DefaultValueHandling.Ignore)]
         public int CancelResearchRefundPermille { get; }
+
+        /// <summary>The staffing at which research matches the listed duration, or zero for fixed timers.</summary>
+        [JsonProperty(Required = Required.Default, DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public int ResearchBaselineWorkers { get; }
 
         /// <summary>Server seconds per real second: 1 outside Development.</summary>
         public int TimeScale { get; }

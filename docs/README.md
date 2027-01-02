@@ -15,13 +15,15 @@ in chapters, with every backticked path and spec number as a link (`website/READ
 | make a development build of the client (desktop, Android, iOS) | [BUILD.md](BUILD.md) (M0-82) |
 | understand the architecture as built | [architecture/overview.md](architecture/overview.md), [modules/](modules/README.md) |
 | start M1: what M0 built, how to run it, its guarantees and known issues, the M1 backlog and M2 readiness | [HANDOFF-M0.md](HANDOFF-M0.md) (M0-84) |
+| add character dialogue, poses or a tutorial action | [Character guide](how-to/add-character-guide.md) |
 | see how each link of a player action is held, from a tap to the screen, and M0's Definition of Done with evidence | [MVP-AUDIT.md](MVP-AUDIT.md) (M0-83) |
 | see how well the architecture holds up, and every package with why it exists | [ARCHITECTURE-FITNESS-REVIEW.md](ARCHITECTURE-FITNESS-REVIEW.md) (M0-66) |
 | understand the intended architecture and rules | `core-instructions/README.md` (index of all specs) |
 | know why something is the way it is | [build-log/](build-log/README.md) (every decision), [adr/](adr/README.md), `core-instructions/12-decisions.md` |
+| follow the approved Era I redesign | [Owner brief](changes/CR-0042-era1-progression.md), [first week](changes/CR-0042/week.md), [city rules](changes/CR-0042/systems.md), [balance](changes/CR-0042/balance.md), [AI implementation plan](changes/CR-0042/ai-plan.md) |
 | propose a new feature | [changes/](changes/README.md) (change requests) |
 | make a common change | `core-instructions/19-change-recipes.md`, [how-to/](how-to/README.md) |
-| check what a content change does to the economy | [Era I balance report](balance/REPORT-era1-1.md), [simulator guide](how-to/run-balance-simulator.md), [strategy rules](modules/BalanceSim.md) |
+| check what affects the economy and progression | [Era I pacing controls](balance/REPORT-era1-cr0042-controls.md), [Era I balance report](balance/REPORT-era1-1.md), [simulator guide](how-to/run-balance-simulator.md), [strategy rules](modules/BalanceSim.md) |
 | see what players did and where the ones who left stop (player metrics) | [how-to/add-checkpoint.md](how-to/add-checkpoint.md), [modules/MetricsReport.md](modules/MetricsReport.md), `server-panel/README.md` |
 | look up API, errors, content, config, schema | [reference/](reference/README.md) |
 | find a request in the logs, or what a log line means | [api/](api/README.md) |

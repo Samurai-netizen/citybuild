@@ -28,6 +28,7 @@ namespace CityBuilder.Api.Contracts;
 /// <param name="TimeScale">How many city-clock seconds pass per server second, JSON <c>timeScale</c>; always 1 outside Development. The client's
 /// display clock is <c>city.clock + secondsSinceSnapshotReceived × timeScale</c> (<c>05</c>, snapshot).</param>
 /// <param name="BuildingTilesUseRoadSpeed">When enabled, completed building and isolated road tiles keep their speed through walk endpoints.</param>
+/// <param name="ResearchBaselineWorkers">The staffing at which research matches the content duration, or zero for fixed timers.</param>
 public sealed record ContentRules(
     int GridWidth,
     int GridHeight,
@@ -48,4 +49,5 @@ public sealed record ContentRules(
     int DemolishRefundPermille,
     int CancelResearchRefundPermille,
     int TimeScale,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool BuildingTilesUseRoadSpeed = false);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool BuildingTilesUseRoadSpeed = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int ResearchBaselineWorkers = 0);

@@ -17,6 +17,8 @@
 > `AddChronicle`), the order board (M1-05, migration `AddMerchantOrders`), and the town's name and placed decorations (M1-06, migration
 > `AddTownManagement`).
 
+Staffed research saves the current labor segment. The migration records a cutover for active legacy slots so the engine credits progress due before rollout.
+
 ## Purpose
 The implementations of the Application ports: loading content JSON, EF Core persistence on PostgreSQL, row locks and
 transactions (`core-instructions/03-architecture.md`, `06-data-model.md`). It must not reference the Api project or use
@@ -152,7 +154,7 @@ Courier rows persist an optional walk origin. A reset updates the existing city 
 
 The `city_buildings.stockpile` flag persists a Trading Post's sale mode. The migration defaults existing rows to immediate selling and leaves stored orders in place. The application supplies the mode on writes.
 
-Last updated: CR-0035-T1
+Last updated: CR-0038-T1
 
 ## Tile discovery (CR-0035)
 

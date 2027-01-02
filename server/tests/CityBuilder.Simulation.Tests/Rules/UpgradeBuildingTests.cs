@@ -19,6 +19,64 @@ public sealed class UpgradeBuildingTests
     /// <summary>The workshop's input.</summary>
     private static readonly ItemId _wood = new("wood");
 
+    /// <summary>Supply each matching need up to the available stock and leave other stores alone.</summary>
+    [Fact]
+    public void LocalStock_PartialSupply_CapsEveryGood()
+    {
+        CityState city = City(buildings:
+        [
+            Idle(1, "depot", 0, 0, store: [("wood", 8), ("boards", 1)], needs: [("wood", 5), ("boards", 3)]),
+            Idle(2, "depot", 1, 0, store: [("boards", 30)]),
+        ]);
+        Building building = city.Buildings[0];
+
+        Assert.True(CityQueries.CanSupplyUpgradeFromLocalStock(building));
+        RulesAssert.Moved(CityRules.SupplyUpgradeFromLocalStock(city, TestContent, 1), spent: "boards=1 wood=5", refunded: "");
+
+        Assert.Equal((3L, 0L, 2L), (building.GetStock(_wood), building.GetStock(_boards), building.GetNeed(_boards)));
+        Assert.Equal(30, city.Buildings[1].GetStock(_boards));
+        Assert.False(CityQueries.CanSupplyUpgradeFromLocalStock(building));
+        RulesAssert.Moved(CityRules.SupplyUpgradeFromLocalStock(city, TestContent, 1), spent: "", refunded: "");
+    }
+
+    /// <summary>The final contribution starts the normal upgrade and refunds a running cycle after applying stock.</summary>
+    [Fact]
+    public void LocalStock_FinalSupply_StartsUpgradeAndRefundsCycle()
+    {
+        CityState city = City(clock: 1000, buildings:
+        [
+            Producing(1, "workshop", 0, 0, 1, 2, 990, 90, 90, 990, 1035,
+                store: [("wood", 3), ("boards", 4)], needs: [("wood", 3)]),
+        ]);
+        Building building = city.Buildings[0];
+
+        RulesAssert.Moved(CityRules.SupplyUpgradeFromLocalStock(city, TestContent, 1), spent: "wood=3", refunded: "wood=2");
+
+        Assert.Equal((BuildingPhase.Upgrading, 1000L, (long?)1015, 2), (building.Phase, building.PhaseStartedAt, building.PhaseEndsAt, building.TargetLevel));
+        Assert.Equal((2L, 4L), (building.GetStock(_wood), building.GetStock(_boards)));
+        Assert.False(CityQueries.CanSupplyUpgradeFromLocalStock(building));
+        RulesAssert.Moved(CityRules.SupplyUpgradeFromLocalStock(city, TestContent, 1), spent: "", refunded: "");
+    }
+
+    /// <summary>A construction site and a building without a waiting upgrade do not spend stock.</summary>
+    [Fact]
+    public void LocalStock_WithoutWaitingUpgrade_LeavesStockAndNeedsAlone()
+    {
+        CityState city = City(buildings:
+        [
+            Site(1, "workshop", 0, 0, needs: [("wood", 5)]),
+            Idle(2, "workshop", 1, 0, store: [("wood", 10)], queuedOrder: 1),
+        ]);
+
+        Assert.All(city.Buildings, building =>
+        {
+            Assert.False(CityQueries.CanSupplyUpgradeFromLocalStock(building));
+            RulesAssert.Moved(CityRules.SupplyUpgradeFromLocalStock(city, TestContent, building.Id), spent: "", refunded: "");
+        });
+        Assert.Equal((5L, 10L), (city.Buildings[0].GetNeed(_wood), city.Buildings[1].GetStock(_wood)));
+        RulesAssert.Rejected(MutationErrorCode.BuildingNotFound, city, state => CityRules.SupplyUpgradeFromLocalStock(state, TestContent, 3));
+    }
+
     /// <summary>Upgrading an idle producer whose next level costs coins only pays them and starts the upgrade from the clock, keeping its workers.</summary>
     [Fact]
     public void UpgradeBuilding_IdleProducerCoinsOnly_PaysAndUpgradesKeepingItsWorkers()

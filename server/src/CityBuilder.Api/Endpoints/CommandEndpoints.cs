@@ -44,6 +44,7 @@ public static partial class CommandEndpoints
         RouteGroupBuilder commands = api.MapGroup("/commands").RequireRateLimit(RateLimitClass.Commands);
         commands.MapPost("/place-building", PlaceBuildingAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/upgrade-building", UpgradeBuildingAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
+        commands.MapPost("/supply-upgrade-from-local-stock", SupplyUpgradeFromLocalStockAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/assign-workers", AssignWorkersAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/set-survey", SetSurveyAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/start-research", StartResearchAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
@@ -120,6 +121,25 @@ public static partial class CommandEndpoints
         }
 
         var command = new UpgradeBuildingCommand(request.RequestId, request.BuildingId);
+        return await ExecuteAsync(command, player, pipeline, content, json, loggers, cancellationToken);
+    }
+
+    /// <summary>Applies eligible stock in the selected building to its waiting upgrade.</summary>
+    private static async Task<Results<ContentHttpResult, ProblemHttpResult>> SupplyUpgradeFromLocalStockAsync(
+        UpgradeBuildingRequest? request,
+        ICurrentPlayer player,
+        CommandPipeline pipeline,
+        IContentProvider content,
+        IOptions<HttpJsonOptions> json,
+        ILoggerFactory loggers,
+        CancellationToken cancellationToken)
+    {
+        if (request is null)
+        {
+            return ApiProblem.Of(ErrorCatalogue.InvalidArgument.WithDetail("The body must be a JSON object."));
+        }
+
+        var command = new SupplyUpgradeFromLocalStockCommand(request.RequestId, request.BuildingId);
         return await ExecuteAsync(command, player, pipeline, content, json, loggers, cancellationToken);
     }
 

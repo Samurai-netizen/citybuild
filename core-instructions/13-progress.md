@@ -6,7 +6,10 @@
 
 ## Resume point
 - **State:** IDLE
-- **Review pending:** CR-0036-T1 — Telegram offline time skip · `docs/build-log/2026/2026-12-29-07-CR-0036-T1.md`. Live Telegram smoke pending.
+- **CR-0042-T4 in review:** Era I rule definitions, stacked on #173 · `docs/build-log/2027/2027-01-01-06-CR-0042-T4.md`. Next after merge: CR-0042-T5, founding camp and cottage limits.
+- **Review pending:** CR-0038-T1 Scriptorium staffing · `docs/build-log/2026/2026-12-29-08-CR-0038-T1.md`. Handset smoke pending.
+- **Handset smoke pending:** CR-0039-T1 (PR #165), local stock for waiting upgrades · `docs/build-log/2026/2026-12-29-09-CR-0039-T1.md`.
+- **Live Telegram smoke pending:** CR-0036-T1 (PR #159), offline time skip · `docs/build-log/2026/2026-12-29-07-CR-0036-T1.md`.
 - **Review pending:** CR-0033-T2 per-frame light rotation and the 4096 mobile shadow trial. Pixel 5 comparison pending.
 - **Partial:** CR-0037-T1–T6 (PR #161), Relay synthetic pilot and macOS smoke passed. VPS, Windows and production budgets pending.
 - **Review pending:** CR-0035-T1 worker-led tile discovery · `docs/build-log/2026/2026-12-28-02-CR-0035-T1.md`. Survey Office models and handset check pending.
@@ -60,7 +63,6 @@ States: `not started` · `in progress` · `done` · `blocked (reason)`
 
 ## Commands
 Tests: `bash scripts/dev/test.sh` (CR-0010). The command list is in `AGENTS.md` → Commands (marks `[Mx-NN]` = not real yet); the "since" task for each is in `docs/getting-started.md` → Run.
-All commands exist.
 
 ## Open issues / tech debt
 - M0-C-1 P1 route editor unreadable: fixed (layout rework), owner-checked. M0-C-2 P3 EF history-table error lines on an empty database.

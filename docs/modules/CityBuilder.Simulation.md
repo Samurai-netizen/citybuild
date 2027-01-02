@@ -12,6 +12,8 @@
 > (M0-14, CR-0001); invariants 4–13 of `04` §10 hold over the same seeds (M0-15), and the worst case of `04` §12 settles 8 hours in about
 > 40 ms (M0-16, numbers under Tests). The display helpers for the client's screens (`Display/`, `04` §15) exist (M0-17).
 
+Era I research uses worker-seconds once supplied. The research slot keeps a labor segment and a projected finish second.
+
 ## Purpose
 The deterministic simulation engine: integer-only game rules and the helpers they share (`core-instructions/04-simulation-model.md`).
 The server runs it as the authority; the Unity client runs the same code for display only and snaps to every server snapshot
@@ -50,6 +52,15 @@ own names (`buildings[sawmill].levels[2].recipe.labor`) and a message. A broken 
 reported, and the graph phase (`GraphRules`, then `ReachabilityRules`, rules 14 to 16) runs only on content that passed every other rule.
 `ReachabilityRules` plays the content from the start era by era and reports what a city could never build, upgrade or research in its era.
 The JSON format is the shape of the `*Data` classes in camelCase; the worked example is `docs/how-to/add-building-or-item.md`. Design decisions: build log `docs/build-log/2026/2026-10-14-05-M0-07a.md`, decisions 2–8 and 11–31.
+
+The optional `founding` object names the founding warehouse and the cottage type. It specifies the initial residents and one
+cottage limit per hall level. The factory exposes them as `GameContent.Founding` after validation. The shipped M0 and Era I
+catalogs omit this object and use their existing opening rules.
+
+`GameContent.ConstructionCrews` is optional. Its base and researched crew limits fit the worker count bound. The factory uses the
+work scale, contribution ratio and shortage speed to build exact work-rate tables for every crew size. A typed
+`ConstructionCrewLimitBonusEffect` raises the allowable crew size once applied by the project rules. A building's
+`ShortageSpeedPermille` controls its active work during a shortage once the shortage rules apply, with full speed as the default.
 
 ## City state and mutations
 ```mermaid
@@ -396,8 +407,10 @@ One-off couriers return excess cargo to its source, wait if full and walk home a
 
 `DeliveryDisplay` groups open resident trips, legacy courier lines and cargo due at the next route stop by destination, source and item. Unfinished construction can be demolished and manual merchant fulfilment accepts a paused Trading Post.
 
-Last updated: CR-0035-T1
+Last updated: CR-0042-T4
 
 ## Tile discovery (CR-0035)
 
 SurveyRules checks the ordered frontier and the survey timer settles worker-seconds before reopening map paths.
+
+`CityRules.SupplyUpgradeFromLocalStock` applies eligible store stock to a waiting upgrade and uses the normal upgrade transition when the final need is filled.

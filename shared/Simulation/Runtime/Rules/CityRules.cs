@@ -173,11 +173,47 @@ namespace CityBuilder.Simulation.Rules
             return MutationResult.Applied(Costs.AsSpent(content, coins), refunded);
         }
 
+        /// <summary>Supplies a waiting upgrade with eligible goods from the building's own store.</summary>
+        public static MutationResult SupplyUpgradeFromLocalStock(CityState city, GameContent content, int buildingId)
+        {
+            RequireArguments(city, content);
+            if (!city.TryGetBuilding(buildingId, out Building? building))
+            {
+                return MutationResult.Rejected(MutationErrorCode.BuildingNotFound);
+            }
+
+            if (!CityQueries.CanSupplyUpgradeFromLocalStock(building))
+            {
+                return MutationResult.Ok;
+            }
+
+            var spent = new List<ItemQuantity>();
+            foreach (KeyValuePair<ItemId, long> need in building.Needs)
+            {
+                long quantity = Math.Min(need.Value, building.GetStock(need.Key));
+                if (quantity > 0)
+                {
+                    spent.Add(new ItemQuantity(need.Key, quantity));
+                }
+            }
+
+            foreach (ItemQuantity contribution in spent)
+            {
+                building.TakeFromStore(contribution.Item, contribution.Quantity);
+                building.FillNeed(contribution.Item, contribution.Quantity);
+            }
+
+            IReadOnlyList<ItemQuantity>? refunded = building.HasUpgradeWaiting
+                ? null
+                : ProjectRules.StartUpgrade(city, content, building, city.Clock);
+            return MutationResult.Applied(spent.AsReadOnly(), refunded);
+        }
+
         /// <summary>
-        /// Sets the number of workers on a producer or a courier station (an absolute count; 0 pauses it). On a running cycle the progress so far is kept: the labor
+        /// Sets a building's absolute worker count. On a running cycle or research, the progress so far is kept: the labor
         /// done with the old count is taken off, a new labor segment starts at the clock, and the cycle ends after
         /// <c>CeilDiv(laborRemaining, workers)</c> seconds, or is frozen (no end) with 0 workers (<c>04</c> section 3). On an idle or upgrading
-        /// building only the count changes. On a courier station each new worker is a courier at the station and each removed one the highest
+        /// producer only the count changes. On a courier station each new worker is a courier at the station and each removed one the highest
         /// slot's courier, whose load goes back (<c>04</c> section 19, <see cref="CourierRules"/>).
         /// </summary>
         /// <param name="city">The city, settled to now.</param>
@@ -186,7 +222,7 @@ namespace CityBuilder.Simulation.Rules
         /// <param name="workers">The new worker count.</param>
         /// <returns>
         /// Ok, or the first failed check: <see cref="MutationErrorCode.BuildingNotFound"/>, <see cref="MutationErrorCode.InvalidArgument"/> (neither
-        /// a producer nor a courier station: a house, a warehouse, the science building), <see cref="MutationErrorCode.BuildingBusy"/> (constructing or queued), <see cref="MutationErrorCode.WorkerLimit"/>
+        /// a building with worker slots), <see cref="MutationErrorCode.BuildingBusy"/> (constructing or queued), <see cref="MutationErrorCode.WorkerLimit"/>
         /// (negative or above the level's max), <see cref="MutationErrorCode.InsufficientWorkers"/> (the increase is more than the free workers).
         /// </returns>
         /// <exception cref="ArgumentNullException"><paramref name="city"/> or <paramref name="content"/> is null.</exception>
@@ -199,12 +235,11 @@ namespace CityBuilder.Simulation.Rules
             }
 
             BuildingDefinition definition = CityQueries.DefinitionOf(content, building.TypeId);
-            if (definition.Kind != BuildingKind.Producer && definition.Kind != BuildingKind.CourierStation && definition.Kind != BuildingKind.SurveyStation)
+            BuildingLevelDefinition level = definition.GetLevel(building.Level);
+            if (level.MaxWorkers == 0)
             {
                 return MutationResult.Rejected(MutationErrorCode.InvalidArgument);
             }
-
-            BuildingLevelDefinition level = definition.GetLevel(building.Level);
 
             if (!building.IsBuilt)
             {
@@ -233,6 +268,10 @@ namespace CityBuilder.Simulation.Rules
             if (definition.Kind == BuildingKind.CourierStation)
             {
                 CourierRules.StaffStation(city, content, level, building, before);
+            }
+            else if (definition.Kind == BuildingKind.Science)
+            {
+                city.ActiveResearch?.AssignWorkers(city.Clock, workers);
             }
 
             return MutationResult.Ok;
@@ -302,7 +341,7 @@ namespace CityBuilder.Simulation.Rules
         /// <summary>
         /// Starts a research node at the city's science building: pays the coins of its cost and fills the research slot. Without goods in the
         /// cost its timer runs from the clock for the node's duration; otherwise it waits until its goods are delivered to the science building,
-        /// and the timer runs from then (<c>04</c> sections 5 and 16). Research needs no workers; its effects apply when it completes.
+        /// and work begins then (<c>04</c> sections 5 and 16). Its effects apply when it completes.
         /// </summary>
         /// <param name="city">The city, settled to now.</param>
         /// <param name="content">The game content.</param>
@@ -338,7 +377,7 @@ namespace CityBuilder.Simulation.Rules
                 return MutationResult.Rejected(MutationErrorCode.ResearchLocked);
             }
 
-            if (CityQueries.ScienceBuilding(city, content) is null)
+            if (CityQueries.ScienceBuilding(city, content) is not { } science)
             {
                 return MutationResult.Rejected(MutationErrorCode.NoScienceBuilding);
             }
@@ -353,7 +392,7 @@ namespace CityBuilder.Simulation.Rules
             IReadOnlyList<ItemQuantity> goods = Costs.GoodsOf(content, node.Cost);
             if (goods.Count == 0)
             {
-                city.StartResearch(researchId, checked(city.Clock + node.DurationSeconds));
+                city.StartResearch(researchId, node.DurationSeconds, content.Rules.ResearchBaselineWorkers, science.AssignedWorkers);
             }
             else
             {

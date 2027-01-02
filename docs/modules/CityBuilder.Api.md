@@ -5,6 +5,8 @@
 
 Non-farm building placement on fertile soil returns `INVALID_ARGUMENT` through the existing content precheck. Roads on fertile soil use the standard land-road commands.
 
+Research snapshots carry the current work segment and project a completion second only when the supplied research has workers.
+
 ## Purpose
 The HTTP host and the composition root of the server (`core-instructions/03-architecture.md`): hosting, logging,
 service registration and endpoint mapping. It is the only project that wires Application to Infrastructure.
@@ -264,8 +266,10 @@ The stockpile command accepts the Trading Post id and requested mode through the
 
 The existing demolition endpoint accepts unfinished sites. Manual merchant fulfilment works while the Trading Post is paused. The trip endpoint accepts the legacy preference field and reserves a resident.
 
-Last updated: CR-0035-T1
+Last updated: CR-0038-T1
 
 ## Tile discovery (CR-0035)
 
 The survey command replaces an ordered selection. Content exposes survey limits and snapshots include authoritative discoveries and progress.
+
+`POST /api/v1/commands/supply-upgrade-from-local-stock` uses the upgrade request body and returns the standard city snapshot.

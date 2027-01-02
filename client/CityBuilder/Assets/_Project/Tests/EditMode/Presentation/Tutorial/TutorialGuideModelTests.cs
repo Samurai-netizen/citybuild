@@ -216,6 +216,26 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation.Tutorial
             Assert.That(model.Step, Is.EqualTo(TutorialStepId.None));
         }
 
+        /// <summary>The last Chapter 1 reward can wait after the engine has opened Chapter 2.</summary>
+        [Test]
+        public void Chapter2OpenWithOutstandingFirstSale_StillGuidesTheClaim()
+        {
+            CityState city = CityFactory.CreateStarterCity(_content);
+            ChronicleSnapshot chronicle = Snapshot(_content, 2, Goal("c1_first_coins", 1, 10, 10, completedAt: 10));
+
+            TutorialGuideModel model = TutorialGuideModel.Create(_content, city, chronicle, tutorialSkipped: false);
+
+            Assert.That(model.Step, Is.EqualTo(TutorialStepId.ClaimReward));
+            Assert.That(model.Advisor, Is.EqualTo(AdvisorId.Merchant));
+        }
+
+        /// <summary>Courier advice uses the adviser id written by Era I content.</summary>
+        [Test]
+        public void ParseAdvisor_RecognizesCourierMaster()
+        {
+            Assert.That(TutorialGuideModel.ParseAdvisor("courier_master"), Is.EqualTo(AdvisorId.Courier));
+        }
+
         /// <summary>Skipping the tutorial in Settings disables the guide immediately.</summary>
         [Test]
         public void TutorialSkipped_DisablesGuide()

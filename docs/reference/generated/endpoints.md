@@ -19,6 +19,7 @@ In the order the server maps them. "Bearer" means the request sends the access t
 | POST | `/api/v1/client-errors` | Bearer | [ClientErrorRequest](#clienterrorrequest) (application/json) | 202 |
 | POST | `/api/v1/commands/place-building` | Bearer | [PlaceBuildingRequest](#placebuildingrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/upgrade-building` | Bearer | [UpgradeBuildingRequest](#upgradebuildingrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
+| POST | `/api/v1/commands/supply-upgrade-from-local-stock` | Bearer | [UpgradeBuildingRequest](#upgradebuildingrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/assign-workers` | Bearer | [AssignWorkersRequest](#assignworkersrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/set-survey` | Bearer | [SetSurveyRequest](#setsurveyrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/start-research` | Bearer | [StartResearchRequest](#startresearchrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
@@ -352,6 +353,7 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `cancelResearchRefundPermille` | `int32` | yes | no |
 | `timeScale` | `int32` | yes | no |
 | `buildingTilesUseRoadSpeed` | `boolean` | no | no |
+| `researchBaselineWorkers` | `int32` | no | no |
 
 ### ContentStartingCity
 
@@ -726,6 +728,16 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `endsAt` | `int64` | yes | yes |
 | `needs` | map of `int64` | yes | no |
 | `completed` | `string`[] | yes | no |
+| `work` | [SnapshotResearchWork](#snapshotresearchwork) | no | yes |
+
+### SnapshotResearchWork
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `segmentStartedAt` | `int64` | yes | no |
+| `total` | `int64` | yes | no |
+| `remaining` | `int64` | yes | no |
+| `workers` | `int32` | yes | no |
 
 ### SnapshotRoad
 

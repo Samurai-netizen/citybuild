@@ -5,13 +5,20 @@ namespace CityBuilder.BalanceSim.Tests;
 /// <summary>The command line: options, errors, the files it writes, and that the same arguments write the same bytes.</summary>
 public sealed class CommandLineTests
 {
-    /// <summary>The same arguments write byte-identical files: the simulator is deterministic (the task's acceptance rule).</summary>
-    [Fact]
-    public void SameArguments_WriteTheSameFiles()
+    /// <summary>The same arguments write byte-identical files, including runs with both controls.</summary>
+    /// <param name="controls">Whether to use the staffing and cadence controls.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SameArguments_WriteTheSameFiles(bool controls)
     {
         using var first = new TemporaryFolder();
         using var second = new TemporaryFolder();
         string[] args = ["--hours", "24", "--sessions", "every 4h", "--sessions", "08:00,13:00,20:00 daily"];
+        if (controls)
+        {
+            args = [.. args, "--content", "server/content/era1-content.json", "--reserve-waiting-scribe", "--decision-seconds", "60"];
+        }
 
         Assert.Equal(CommandLine.Success, CommandLine.Run([.. args, "--out", first.Path], TextWriter.Null, TextWriter.Null));
         Assert.Equal(CommandLine.Success, CommandLine.Run([.. args, "--out", second.Path], TextWriter.Null, TextWriter.Null));
@@ -52,7 +59,48 @@ public sealed class CommandLineTests
 
         Assert.Equal(Enum.GetValues<StrategyKind>().Length * CommandLine.DefaultPatterns.Count, settings.Runs.Count);
         Assert.All(settings.Runs, run => Assert.Equal(72 * 3_600, run.RunSeconds));
+        Assert.Equal(["08:00,13:00,20:00 daily", "every 4h", "once a day"], settings.Runs.Select(run => run.Sessions.Text).Distinct());
+        Assert.All(settings.Runs, run => Assert.Equal((30 * 60L, 5 * 60L), (run.FirstSessionSeconds, run.SessionSeconds)));
+        Assert.All(settings.Runs, run => Assert.False(run.ReserveWaitingScribe));
+        Assert.All(settings.Runs, run => Assert.Equal(10, run.DecisionSeconds));
         Assert.Equal(Path.Combine(TestContent.Root, "server", "content", "mvp-content.json"), settings.ContentPath);
+    }
+
+    /// <summary>The staffing control applies to each requested run when explicitly enabled.</summary>
+    [Fact]
+    public void Parse_ReserveWaitingScribe_AppliesToEveryRequestedRun()
+    {
+        CommandLine.Settings settings = CommandLine.Parse(["--sessions", "once a day", "--reserve-waiting-scribe"], TestContent.Root);
+
+        Assert.All(settings.Runs, run => Assert.True(run.ReserveWaitingScribe));
+    }
+
+    /// <summary>Decision cadence is configurable independently of the schedule and sample spacing.</summary>
+    [Fact]
+    public void Parse_DecisionCadence_AppliesToEveryRequestedRun()
+    {
+        CommandLine.Settings settings = CommandLine.Parse(["--sessions", "once a day", "--decision-seconds", "60"], TestContent.Root);
+
+        Assert.All(settings.Runs, run => Assert.Equal((60L, 900L), (run.DecisionSeconds, run.SampleSeconds)));
+    }
+
+    /// <summary>A mixed run uses changing preset lengths and still applies explicit lengths to the legacy pattern.</summary>
+    [Fact]
+    public void Run_MixesWeekPresetAndExplicitLegacyLengths()
+    {
+        using var folder = new TemporaryFolder();
+        string[] args = ["--strategy", "balanced", "--hours", "26", "--sessions", " Week1-CALM ", "--sessions", "every 12h",
+            "--first-session-minutes", "22", "--session-minutes", "7", "--out", folder.Path];
+        IReadOnlyList<RunOptions> runs = CommandLine.Parse(args, TestContent.Root).Runs;
+
+        Assert.Equal([40 * 60L, 15 * 60L, 15 * 60L, 15 * 60L, 15 * 60L, 12 * 60L],
+            SimulationRun.Sessions(runs[0]).Select(visit => visit.End - visit.Start));
+        Assert.Equal([22 * 60L, 7 * 60L, 7 * 60L], SimulationRun.Sessions(runs[1]).Select(visit => visit.End - visit.Start));
+        Assert.Equal(CommandLine.Success, CommandLine.Run(args, TextWriter.Null, TextWriter.Null));
+        Assert.Contains("Set by the first-week preset", File.ReadAllText(Path.Combine(folder.Path, "Balanced-week1-calm", "summary.md")),
+            StringComparison.Ordinal);
+        Assert.Contains("22 min / 7 min", File.ReadAllText(Path.Combine(folder.Path, "Balanced-every-12h", "summary.md")),
+            StringComparison.Ordinal);
     }
 
     /// <summary>An unknown option, a missing value, a bad number or an unknown strategy is a usage error (exit 2).</summary>
@@ -64,6 +112,7 @@ public sealed class CommandLineTests
     [InlineData("--hours|x")]
     [InlineData("--strategy|Lazy")]
     [InlineData("--sessions|twice a day")]
+    [InlineData("--decision-seconds|0")]
     public void BadArguments_AreUsageErrors(string args)
     {
         using var error = new StringWriter();

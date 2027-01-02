@@ -223,6 +223,24 @@ namespace CityBuilder.Simulation.Content
                     ContentPaths.Building(building) + ".maxPerCity",
                     "Research happens at the one science building of a city, so its maxPerCity is 1.");
             }
+
+            int baseline = draft.Rules.ResearchBaselineWorkers;
+            int capacity = science.Length == 1 && science[0].Levels.Count > 0 ? science[0].Levels[0].MaxWorkers : 0;
+            if (baseline < 0 || baseline > capacity || (baseline == 0 && capacity > 0))
+            {
+                errors.Add(ContentErrorCode.InvalidScienceLevel, "rules.researchBaselineWorkers",
+                    "Science staffing needs a positive research baseline within level-one capacity. Fixed timers use zero.");
+            }
+
+            if (baseline > 0)
+            {
+                foreach (ResearchDefinition node in draft.Research.Where(node =>
+                    draft.IsFirst(node) && node.DurationSeconds > long.MaxValue / IntegerMath.PermilleScale / baseline))
+                {
+                    errors.Add(ContentErrorCode.InvalidScienceLevel, ContentPaths.Research(node) + ".durationSeconds",
+                        "The research duration is too long at the science building's baseline staffing.");
+                }
+            }
         }
 
         /// <summary>Whether the content defines the item and it is the currency.</summary>

@@ -8,7 +8,7 @@ Per-hour rates are at full staffing (the level's max workers) and without resear
 
 ## era1-content.json
 
-Content version `era1-13`. The starting city is in era 1 with 1000 `coins` and no buildings.
+Content version `era1-15`. The starting city is in era 1 with 1000 `coins` and no buildings.
 
 ### Rules
 
@@ -21,6 +21,7 @@ Content version `era1-13`. The starting city is in era 1 with 1000 `coins` and n
 | `gridHeight` | `36` |
 | `builderSlots` | `2` |
 | `researchSlots` | `1` |
+| `researchBaselineWorkers` | `3` |
 | `minCycleSeconds` | `10` |
 | `maxLaborReductionPermille` | `500` |
 | `groundTileMillis` | `5000` |
@@ -63,7 +64,7 @@ Content version `era1-13`. The starting city is in era 1 with 1000 `coins` and n
 | `house` | Cottage | `House` | 1 | at start | — | 50 `coins` | 30 s | 3 | 2 |
 | `quarry` | Quarry | `Producer` | 1 | research `stone_cutting` | — | 120 `coins`, 20 `planks` | 90 s (1 min 30 s) | 3 | 2 |
 | `sawmill` | Sawmill | `Producer` | 1 | at start | — | 150 `coins`, 2 `logs` | 60 s (1 min) | 3 | 2 |
-| `scriptorium` | Scriptorium | `Science` | 1 | at start | 1 | 100 `coins` | 30 s | 1 | 1 |
+| `scriptorium` | Scriptorium | `Science` | 1 | at start | 1 | 100 `coins` | 30 s | 2 | 2 |
 | `stonemason` | Stonemason's Yard | `Producer` | 1 | research `stone_cutting` | — | 200 `coins`, 20 `planks`, 20 `stone` | 150 s (2 min 30 s) | 3 | 2 |
 | `survey_station` | Survey Office | `SurveyStation` | 1 | research `land_survey` | 1 | 300 `coins`, 30 `planks`, 20 `stone` | 120 s (2 min) | 2 | 2 |
 | `town_hall` | Town Hall | `House` | 1 | research `masonry` | 1 | 600 `coins`, 40 `cut_stone`, 60 `planks` | 600 s (10 min) | 3 | 3 |
@@ -124,7 +125,8 @@ Content version `era1-13`. The starting city is in era 1 with 1000 `coins` and n
 
 | Level | Max workers | Recipe per cycle | Labor | Per hour at full staffing | Storage | Other | Upgrade cost | Upgrade time |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 0 | — | — | — | — | — | — | — |
+| 1 | 6 | — | — | — | — | — | — | — |
+| 2 | 10 | — | — | — | — | — | 500 `coins`, 20 `cut_stone`, 30 `logs`, 40 `planks`, 30 `stone` | 180 s (3 min) |
 
 #### Stonemason's Yard (stonemason)
 
@@ -281,6 +283,7 @@ Content version `mvp-3`. The starting city is in era 1 with 1000 `coins` and no 
 | `gridHeight` | `8` |
 | `builderSlots` | `2` |
 | `researchSlots` | `1` |
+| `researchBaselineWorkers` | `0` |
 | `minCycleSeconds` | `10` |
 | `maxLaborReductionPermille` | `500` |
 | `groundTileMillis` | `5000` |

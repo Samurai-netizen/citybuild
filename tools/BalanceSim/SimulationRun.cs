@@ -14,7 +14,7 @@ public sealed record RunResult(RunOptions Options, GameContent Content, CityStat
 
 /// <summary>
 /// Plays one run (docs/modules/BalanceSim.md → How a run works): a new starter city from the content, then, until the run's end, check-ins
-/// and absences. During a check-in the strategy acts every <see cref="RunOptions.PresentTickSeconds"/> and the player is present. Between
+/// and absences. During a check-in the strategy acts every <see cref="RunOptions.DecisionSeconds"/> and the player is present. Between
 /// check-ins the city advances in steps of at most <see cref="RunOptions.AbsentTickSeconds"/>, and the player counts as absent from the
 /// check-in's end plus the grace (core-instructions/04-simulation-model.md §2), so couriers spend stamina. The result depends only on the
 /// content and the options: no clock, no randomness, no dictionary order.
@@ -29,6 +29,7 @@ public static class SimulationRun
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(options);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(options.DecisionSeconds);
         CityState city = CityFactory.CreateStarterCity(content);
         var recorder = new RunRecorder(content);
         var actions = new CityActions(city, content, recorder);
@@ -38,6 +39,7 @@ public static class SimulationRun
         IReadOnlyList<(long Start, long End)> sessions = Sessions(options);
 
         int session = 0;
+        long nextDecision = 0;
         long nextSample = options.SampleSeconds;
         long lastRow = -1;
         while (city.Clock < options.RunSeconds)
@@ -56,19 +58,27 @@ public static class SimulationRun
                 lastRow = now;
             }
 
-            if (present)
+            if (sessionStart)
             {
-                if (sessionStart)
-                {
-                    actions.MadeDecision = false;
-                }
+                actions.MadeDecision = false;
+                nextDecision = now;
+            }
 
-                strategy.Act(new Turn(city, content, chain, actions, sessionStart));
+            if (present && now == nextDecision)
+            {
+                recorder.DecisionStep();
+                strategy.Act(new Turn(city, content, chain, actions, sessionStart) { ReserveWaitingScribe = options.ReserveWaitingScribe });
+                nextDecision = now + Math.Min(options.DecisionSeconds, options.RunSeconds - now);
             }
 
             long boundary = session >= sessions.Count ? options.RunSeconds : present ? sessions[session].End : sessions[session].Start;
             long step = present ? RunOptions.PresentTickSeconds : RunOptions.AbsentTickSeconds;
             long next = Math.Min(Math.Min(now + step, boundary), Math.Min(nextSample, options.RunSeconds));
+            if (present)
+            {
+                next = Math.Min(next, nextDecision);
+            }
+
             long? absentFrom = present ? null : AbsentFrom(sessions, session, options.GraceSeconds);
 
             recorder.Measure(city, next - now);
@@ -94,7 +104,7 @@ public static class SimulationRun
         return new RunResult(options, content, city, recorder, sessions);
     }
 
-    /// <summary>The run's check-ins: each start of the pattern with its length (the first is longer), cut at the run's end, overlaps merged.</summary>
+    /// <summary>The run's check-ins: each start with its configured or preset length, cut at the run's end, overlaps merged.</summary>
     /// <param name="options">The run's settings.</param>
     /// <returns>The check-ins, ascending.</returns>
     public static IReadOnlyList<(long Start, long End)> Sessions(RunOptions options)
@@ -104,7 +114,8 @@ public static class SimulationRun
         IReadOnlyList<long> starts = options.Sessions.Starts(options.RunSeconds);
         for (int index = 0; index < starts.Count; index++)
         {
-            long end = Math.Min(starts[index] + (index == 0 ? options.FirstSessionSeconds : options.SessionSeconds), options.RunSeconds);
+            long length = options.Sessions.VisitSeconds(starts[index], options.FirstSessionSeconds, options.SessionSeconds);
+            long end = Math.Min(starts[index] + length, options.RunSeconds);
             if (sessions.Count > 0 && starts[index] <= sessions[^1].End)
             {
                 sessions[^1] = (sessions[^1].Start, Math.Max(sessions[^1].End, end));

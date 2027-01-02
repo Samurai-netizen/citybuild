@@ -30,13 +30,16 @@ public static class CommandLine
           --strategy <list>             GreedyCoins, ResearchRush, Balanced, comma-separated, or all (default: all)
           --sessions <pattern>          a check-in pattern; repeat for several (default: the three below)
                                         "08:00,13:00,20:00 daily" | "every 4h" | "every 90min" | "once a day"
+                                        "week1-calm" | "week1-standard" | "week1-engaged" (fixed check-in lengths per preset)
           --hours <n>                   length of each run in hours (default: 72)
           --content <file>              content JSON (default: server/content/mvp-content.json)
           --out <folder>                where the runs are written (default: artifacts/balance-sim)
-          --first-session-minutes <n>   length of the first check-in (default: 30)
-          --session-minutes <n>         length of every later check-in (default: 5)
+          --first-session-minutes <n>   first check-in for patterns without preset lengths (default: 30)
+          --session-minutes <n>         later check-ins for patterns without preset lengths (default: 5)
           --sample-minutes <n>          spacing of the timeline rows (default: 15)
           --grace-seconds <n>           seconds after a check-in until the player counts as absent (default: 300)
+          --reserve-waiting-scribe     reserve one scribe while research is waiting for goods
+          --decision-seconds <n>        time between opportunities to act during a check-in (default: 10)
           --help                        this text
         Relative paths are resolved against the repository root (the first folder above the tool with global.json).
         """;
@@ -98,7 +101,9 @@ public static class CommandLine
         ArgumentNullException.ThrowIfNull(args);
         var strategies = Enum.GetValues<StrategyKind>().ToList();
         var patterns = new List<SessionPattern>();
+        bool reserveWaitingScribe = false;
         long hours = 72, firstSessionMinutes = 30, sessionMinutes = 5, sampleMinutes = 15, graceSeconds = 300;
+        long decisionSeconds = RunOptions.PresentTickSeconds;
         string content = "server/content/mvp-content.json";
         string outFolder = "artifacts/balance-sim";
         for (int index = 0; index < args.Count; index++)
@@ -107,6 +112,12 @@ public static class CommandLine
             if (option == "--help")
             {
                 return new Settings(true, string.Empty, string.Empty, []);
+            }
+
+            if (option == "--reserve-waiting-scribe")
+            {
+                reserveWaitingScribe = true;
+                continue;
             }
 
             string value = index + 1 < args.Count ? args[++index] : throw new FormatException($"{option} needs a value.");
@@ -139,6 +150,9 @@ public static class CommandLine
                 case "--grace-seconds":
                     graceSeconds = Positive(option, value, allowZero: true);
                     break;
+                case "--decision-seconds":
+                    decisionSeconds = Positive(option, value);
+                    break;
                 default:
                     throw new FormatException($"Unknown option {option}.");
             }
@@ -151,7 +165,11 @@ public static class CommandLine
 
         RunOptions[] runs = [.. strategies.SelectMany(strategy => patterns.Select(pattern => new RunOptions(
             strategy, pattern, checked(hours * 3_600), checked(firstSessionMinutes * 60), checked(sessionMinutes * 60),
-            checked(sampleMinutes * 60), graceSeconds)))];
+            checked(sampleMinutes * 60), graceSeconds)
+        {
+            ReserveWaitingScribe = reserveWaitingScribe,
+            DecisionSeconds = decisionSeconds,
+        }))];
         return new Settings(false, Path.GetFullPath(content, root), Path.GetFullPath(outFolder, root), runs);
     }
 

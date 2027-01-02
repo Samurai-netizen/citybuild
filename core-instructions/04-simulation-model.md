@@ -55,7 +55,7 @@ full or its inputs run out (§6), and goods move only with walkers (§18, §19).
 - **Auto-staffing:** when construction completes, a producer or courier station gets `min(free, MaxWorkers)` workers.
   Nothing else is assigned automatically. Assigning 0 workers freezes a cycle; **pausing** (`SetPaused`, §8, CR-0008 D23) lets a
   producer finish its cycle and start no new one, with its workers still assigned.
-- Houses, warehouses and the science building have no recipe and take no workers. During an upgrade, workers stay assigned but do nothing.
+- Houses and warehouses have no recipe and take no workers. The Scriptorium has no recipe and its assigned workers can continue research during an upgrade.
 
 ## 4. Building phases
 | Phase | Meaning | Timer fields |
@@ -84,8 +84,11 @@ previous run. A running sale keeps its worker and timer rules. Merchant order an
 
 ## 5. Research
 - One research slot in M0. Research happens at the **science building** (§16): `StartResearch` needs a completed one, pays the node's
-  coins, fills the slot, and waits for the node's goods to be delivered there. Its timer starts when nothing is missing:
-  `ActiveResearch.EndsAt = t + Duration` (at once when the node costs coins only). Research needs no workers.
+  coins, fills the slot, and waits for the node's goods to be delivered there. Once the goods are in, the Scriptorium requires
+  `DurationSeconds × rules.researchBaselineWorkers` worker-seconds. Each assigned worker contributes one unit per city-clock second.
+  At zero workers the slot keeps its progress and has no completion time. A staffing change credits the previous segment's work and
+  projects completion after `CeilDiv(remaining work, assigned workers)` seconds at the new rate. Upgrading keeps the assignments
+  and their rate. Older content with no science staffing cap uses the fixed research timer.
 - On completion, the node is added to `CompletedResearch` and its effects apply at that moment:
   `UnlockBuilding(type)`, `LaborReduction(type, ‰)`, `StorageCapBonus(item, +n)` (raises the limit of the item in every store that holds
   it, §16), `UnlockAmountMode(mode)` (§19), `WalkSpeedBonus(‰)` (§17) (M0 set); since M1-02 `MaxLevelBonus(type, +n)` (a type's max level
@@ -172,7 +175,7 @@ construction site, or with its timer from then when its cost has no goods; an up
 starts at the exact second a construction or upgrade completes or a research adds a slot. Cancelling a queued order is M1-06.
 Checks run in the listed order; the first failure is returned and changes nothing; a list of tiles or stops is applied all or nothing. An
 applied mutation names what it paid and refunded (the ledger rows of `06`). "Current era" means the node's era equals the city's, and a
-frozen cycle counts as running (its inputs are refunded). Workers on a house, a warehouse or the science building are `INVALID_ARGUMENT`.
+frozen cycle counts as running (its inputs are refunded). A worker assignment to a building without worker slots is `INVALID_ARGUMENT`.
 
 ## 9. Determinism rules (shared code)
 - Integers only (`long` quantities, seconds, milliseconds and labor; `int` building instance ids, trip ids, slots and permille). Content
@@ -259,7 +262,7 @@ quantities, durations, milliseconds and labor ≤ 10¹²; grid size and worker c
 2. Ids are unique per kind; era numbers are 1..n; every reference (era, item, building type, research node) exists.
 3. Levels are 1..max. A house level provides ≥ 1 worker and nothing else; a producer level has ≥ 1 worker slot, a recipe with an output and
    a store; a courier station level has ≥ 1 worker slot, a carry limit and stamina; a warehouse level has a store; a science building level
-   has none of these. Max workers, workers provided, carry limits and stamina never drop from one level to the next.
+   may have worker slots for research. Max workers, workers provided, carry limits and stamina never drop from one level to the next.
 4. Exactly one item is the **currency** (`currency: true`). It is never a recipe input, in a store or a storage bonus, and never carried;
    it may be a recipe output and in costs. A storage bonus targets a good, a labor reduction a producer.
 5. A building type that is not available at the start is unlocked by exactly one research node; one that is available, by none.
@@ -286,6 +289,19 @@ quantities, durations, milliseconds and labor ≤ 10¹²; grid size and worker c
     opens the start area (`InvalidEffectTarget`); `roughTileMillis` > 0; a `site` or an `OpenLand` needs a map (`MissingValue` at `map`).
 13c. **The bridge** (M1-03): an `UnlockBridge` needs a `bridge` (`MissingValue`) and a `bridge` an `UnlockBridge` (`BuildingUnreachable`);
     its tile time is above 0 and below the ground time (`RoadNotFaster`); it costs the currency only (`InvalidCurrencyUse`), like a road.
+
+13d. **Founding** (CR-0042-T4): optional. The founder count is positive and fits the worker count bound. In the starting era the
+     designated hall must be available on any building tile, cost nothing to place, and be a unique, permanent warehouse. The designated
+     cottage is a house. There is one positive, nondecreasing cottage limit for each hall level in order; each limit fits the worker count
+     bound. Catalogs without `founding` retain the original opening. T5 applies the definitions when a city starts and builds.
+
+13e. **Construction crews and shortages** (CR-0042-T4). The optional `constructionCrews` object defines a positive per-site base crew limit, a positive
+     work scale, a rational contribution multiplier in (0, 1], and a crew shortage speed from 1 to 1000 permille. A
+     `constructionCrewLimitBonus` adds a positive number of builders per site. It requires this capability. Crew catalogs use this effect
+     for construction capacity. The base limit plus all bonuses fits the worker count bound. The scale must represent the largest supported
+     construction duration in a signed 64-bit integer and give exact contributions and shortage rates at every crew size through the maximum.
+     Each building type can specify `shortageSpeedPermille` from 0 to 1000, with the full rate by default. These definitions are read during
+     content validation. T7 applies crew rules to projects and T9 applies shortage responses to work.
 
 The **graph rules** (M0-70) run only when every rule above passed, so they never repeat an error already reported:
 
@@ -340,10 +356,11 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
   that good (the inputs since M0-C-3: an upgrade that ends the cycle gives them back, and they must fit).
 - **The purse** holds the currency: in no building, uncapped. Every coin cost is paid from it at once; coins a cycle produces go into it.
   A **city total** of an item adds every store, every walker's load and, for the currency, the purse.
-- **Projects.** A coin cost is paid when ordered; the goods of a cost are never taken from a store. They are **needs** the building waits
+- **Projects.** A coin cost is paid when ordered; the goods of a cost are **needs** the building waits
   for: a **construction site** (`Constructing` without a timer), an **upgrade waiting for goods** (the building keeps working and its
   builder slot is taken), and the **research** at the science building. When a delivery makes the needs empty at `t`, the project starts
   at `t`: the construction timer runs for the build seconds, the upgrade starts (§8), the research timer runs (§5).
+- **Local upgrade stock (CR-0039).** A player can supply a waiting upgrade from the same building’s store. For every needed good, spend the smaller of the remaining need and the stock on hand. If the last need is filled, start the normal upgrade at the settled clock. This action does nothing when a building has no eligible stock or no waiting upgrade.
 - **Deliveries** (§6): a walker arriving at a building hands each carried good first to the building's project (the research for the
   science building), at most what it still needs, used up at once (`delivered` in the report); then into the store, at most its room
   (`moved`). Nothing ever enters a store above its limit (§10 invariant 6): a returned load goes back at most the room, and the rest stays
