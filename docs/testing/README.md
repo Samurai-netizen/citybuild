@@ -115,7 +115,8 @@ flowchart LR
 - The Era I content over HTTP (M1-02): `Commands/Era1BuildingsDatabaseTests` checks the starting city of `28` for a new player, and that
   each of the 13 types places and completes, each producer produces and each type with a second level upgrades. `EndToEnd/CharterPlayer`
   is a scripted player who researches the whole Era I tree up to the Town Charter: `CharterPlayerScriptTests` plays it on the engine
-  alone, and `CharterHttpTests` plays it over HTTP with `FakeTimeProvider` and compares the stored city with the replay; the ledger auditor finds no mismatch.
+  alone, and `CharterHttpTests` plays it over HTTP with `FakeTimeProvider` and compares the stored city with the replay. The ledger
+  auditor runs on the same host as the HTTP replay, with the catalog that created the city.
 - The Chronicle (M1-06, from M1-04): the charter player also plays every goal of chapters 1 to 5 (it names the town, stands up a Courier
   Station for chapter 2's route and demolishes it, upgrades, lays roads, fulfils cards and caravans, sends stale cards away), until the
   epilogue opens. Its cards depend on the order seed, so `CharterPlayer.PlayFor(seed, origin)` plays it for a city: `CharterHttpTests`
