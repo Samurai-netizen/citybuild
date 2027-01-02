@@ -67,7 +67,11 @@ public static class SimulationRun
             if (present && now == nextDecision)
             {
                 recorder.DecisionStep();
-                strategy.Act(new Turn(city, content, chain, actions, sessionStart) { ReserveWaitingScribe = options.ReserveWaitingScribe });
+                strategy.Act(new Turn(city, content, chain, actions, sessionStart)
+                {
+                    ReserveWaitingScribe = options.ReserveWaitingScribe,
+                    DisablePreparedResearch = options.DisablePreparedResearch,
+                });
                 nextDecision = now + Math.Min(options.DecisionSeconds, options.RunSeconds - now);
             }
 

@@ -13,7 +13,7 @@ internal static class FoundingEconomy
         ("courier_station", 1), ("house", 2), ("quarry", 1), ("house", 3), ("woodcutter", 2),
         ("sawmill", 2), ("stonemason", 1), ("courier_station", 2), ("trading_post", 2),
         ("survey_station", 1), ("farm", 2), ("windmill", 1), ("bakery", 1),
-        ("courier_station", 3), ("woodcutter", 3), ("sawmill", 3),
+        ("courier_station", 3), ("woodcutter", 3), ("sawmill", 3), ("house", int.MaxValue),
     ];
 
     /// <summary>Trades stocked offers, orders one project and prepares the next suitable research.</summary>
@@ -32,7 +32,7 @@ internal static class FoundingEconomy
     private static void Research(Turn turn, StrategyKind strategy)
     {
         bool prepare = turn.City.ActiveResearch is not null;
-        if ((prepare && (!turn.Content.Rules.AllowPreparedResearch || turn.City.PreparedResearch is not null))
+        if ((prepare && (!turn.Content.Rules.AllowPreparedResearch || turn.DisablePreparedResearch || turn.City.PreparedResearch is not null))
             || CityQueries.ScienceBuilding(turn.City, turn.Content) is null)
         {
             return;
@@ -93,7 +93,7 @@ internal static class FoundingEconomy
 
         // Self-fed housing frees labor without creating communal bread demand before the bakery opens.
         IEnumerable<Building> candidates = turn.City.Buildings
-            .Where(building => building.Level < 2)
+            .Where(building => building.Level < 2 || (building.TypeId == founding.Hall && building.Level < 3))
             .OrderBy(building => building.TypeId == founding.Cottage ? 0 : building.TypeId == founding.Hall ? 1 : 2);
         foreach (Building building in candidates)
         {

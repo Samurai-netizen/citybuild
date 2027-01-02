@@ -22,6 +22,13 @@ public static class Workforce
     {
         CityState city = turn.City;
         long pool = CityQueries.WorkersProvided(city, turn.Content) - city.Trips.Count - HandDeliveryReserve;
+        bool foundingTrade = turn.Content.Founding is not null && turn.Actions.HasMadeSale;
+        Dictionary<int, int> retainedCouriers = foundingTrade
+            ? city.Couriers.Where(courier => courier.Loads.Count > 0 || city.CountLines(courier.StationId, courier.Slot) > 0)
+                .GroupBy(courier => courier.StationId)
+                .ToDictionary(group => group.Key, group => group.Max(courier => courier.Slot))
+            : [];
+        pool -= retainedCouriers.Values.Sum();
         var crews = new List<(int BuildingId, int Workers)>();
         if (turn.Content.ConstructionCrews is not null)
         {
@@ -53,6 +60,10 @@ public static class Workforce
                 researchCapacity = Math.Min(limit, turn.DefinitionOf(science).GetLevel(science.Level).MaxWorkers);
             }
         }
+        int productionReserve = foundingTrade
+            ? city.Buildings.Count(building => building.IsBuilt && building.Phase != BuildingPhase.Upgrading
+                && building != orderPost && turn.DefinitionOf(building).Kind == BuildingKind.Producer)
+            : 0;
         foreach (Building building in city.Buildings)
         {
             BuildingDefinition definition = turn.DefinitionOf(building);
@@ -65,8 +76,10 @@ public static class Workforce
             int max = building.Phase == BuildingPhase.Upgrading || building == orderPost ? 0 : definition.GetLevel(building.Level).MaxWorkers;
             if (definition.Kind == BuildingKind.CourierStation)
             {
-                int give = (int)Math.Clamp(pool, 0, max);
-                desired[building.Id] = give;
+                int retain = retainedCouriers.GetValueOrDefault(building.Id);
+                long available = foundingTrade ? pool - productionReserve - researchCapacity : pool;
+                int give = (int)Math.Clamp(available, 0, Math.Max(0, max - retain));
+                desired[building.Id] = retain + give;
                 pool -= give;
             }
             else

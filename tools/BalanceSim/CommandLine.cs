@@ -31,6 +31,7 @@ public static class CommandLine
           --sessions <pattern>          a check-in pattern; repeat for several (default: the three below)
                                         "08:00,13:00,20:00 daily" | "every 4h" | "every 90min" | "once a day"
                                         "week1-calm" | "week1-standard" | "week1-engaged" (fixed check-in lengths per preset)
+                                        "week1-evening" | "week1-skip-day2" | "week1-away-48h" (stress presets)
           --hours <n>                   length of each run in hours (default: 72)
           --content <file>              content JSON (default: server/content/mvp-content.json)
           --out <folder>                where the runs are written (default: artifacts/balance-sim)
@@ -39,6 +40,7 @@ public static class CommandLine
           --sample-minutes <n>          spacing of the timeline rows (default: 15)
           --grace-seconds <n>           seconds after a check-in until the player counts as absent (default: 300)
           --reserve-waiting-scribe     reserve one scribe while research is waiting for goods
+          --no-prepared-research      leave the founding research preparation slot empty
           --decision-seconds <n>        time between opportunities to act during a check-in (default: 10)
           --help                        this text
         Relative paths are resolved against the repository root (the first folder above the tool with global.json).
@@ -102,6 +104,7 @@ public static class CommandLine
         var strategies = Enum.GetValues<StrategyKind>().ToList();
         var patterns = new List<SessionPattern>();
         bool reserveWaitingScribe = false;
+        bool disablePreparedResearch = false;
         long hours = 72, firstSessionMinutes = 30, sessionMinutes = 5, sampleMinutes = 15, graceSeconds = 300;
         long decisionSeconds = RunOptions.PresentTickSeconds;
         string content = "server/content/mvp-content.json";
@@ -117,6 +120,12 @@ public static class CommandLine
             if (option == "--reserve-waiting-scribe")
             {
                 reserveWaitingScribe = true;
+                continue;
+            }
+
+            if (option == "--no-prepared-research")
+            {
+                disablePreparedResearch = true;
                 continue;
             }
 
@@ -168,6 +177,7 @@ public static class CommandLine
             checked(sampleMinutes * 60), graceSeconds)
         {
             ReserveWaitingScribe = reserveWaitingScribe,
+            DisablePreparedResearch = disablePreparedResearch,
             DecisionSeconds = decisionSeconds,
         }))];
         return new Settings(false, Path.GetFullPath(content, root), Path.GetFullPath(outFolder, root), runs);

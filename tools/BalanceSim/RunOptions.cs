@@ -26,6 +26,9 @@ public sealed record RunOptions(
     /// <summary>Whether to reserve one scribe for a research order that is still waiting for goods.</summary>
     public bool ReserveWaitingScribe { get; init; }
 
+    /// <summary>Whether to keep the prepared research slot empty in this stress run.</summary>
+    public bool DisablePreparedResearch { get; init; }
+
     /// <summary>The spacing of strategy decision opportunities within each visit, in seconds.</summary>
     public long DecisionSeconds { get; init; } = PresentTickSeconds;
 

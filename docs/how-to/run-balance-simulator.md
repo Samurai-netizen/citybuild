@@ -29,6 +29,7 @@ with links to each `summary.md`. The nine runs take a few seconds.
 | `--sample-minutes <n>` | 15 | the spacing of the timeline rows |
 | `--grace-seconds <n>` | 300 | how long after a check-in the player counts as absent (the server's presence grace) |
 | `--reserve-waiting-scribe` | off | keep one available scribe assigned while an ordered research waits for goods |
+| `--no-prepared-research` | off | keep the prepared research slot empty in founding runs |
 | `--decision-seconds <n>` | 10 | spacing between opportunities to act, starting with the first second of each check-in |
 
 Relative paths start at the repository root. Exit codes: 0 done, 1 the content can't be loaded (the loader's message says why), 2 a
@@ -41,6 +42,10 @@ bad command line (the usage is printed).
 - `week1-calm`: 5 visits on day one, 4 on day two and 3 per day from day three onward.
 - `week1-standard`: 6 visits on day one, 5 on day two and 4 per day from day three onward.
 - `week1-engaged`: 7 visits on day one, 6 on day two and 5 per day from day three onward.
+
+- `week1-evening` starts with a single visit at 20:00. The first return is at 08:00 the next morning.
+- `week1-skip-day2` uses the ordinary schedule and skips day two.
+- `week1-away-48h` starts with one visit, skips day two and returns at 09:00 on day three. The interval after the opening visit is 48 hours and 20 minutes.
 
 For all first-week presets, the first visit is 40 minutes. Later visits last 15 minutes on day one, 12 on day two, 10 on days three
 through five and 8 from day six onward. After day seven, the last day's hours and lengths repeat. Duration flags apply to daily and

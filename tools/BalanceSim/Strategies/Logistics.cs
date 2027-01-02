@@ -26,10 +26,12 @@ public static class Logistics
         }
 
         HashSet<(int Building, ItemId Item)> served = Routes.Set(turn);
+        bool foundingTrade = turn.Content.Founding is not null && turn.Actions.HasMadeSale;
         foreach ((Building target, ItemId item, long need) in ProjectNeeds(turn))
         {
             long missing = need - Pending(turn.City, target.Id, item);
-            if (!served.Contains((target.Id, item)) && missing > 0 && !TrySend(turn, target, item, missing))
+            bool waitingResearch = foundingTrade && CityQueries.ResearchNeedAt(turn.City, turn.Content, target, item) > 0;
+            if ((waitingResearch || !served.Contains((target.Id, item))) && missing > 0 && !TrySend(turn, target, item, missing))
             {
                 return;
             }
@@ -45,7 +47,8 @@ public static class Logistics
 
             foreach (ItemQuantity input in recipe.Inputs)
             {
-                if (!served.Contains((consumer.Id, input.Item)) && consumer.GetStock(input.Item) < input.Quantity * 2
+                bool urgent = foundingTrade && consumer.GetStock(input.Item) < input.Quantity;
+                if ((urgent || !served.Contains((consumer.Id, input.Item))) && consumer.GetStock(input.Item) < input.Quantity * 2
                     && Pending(turn.City, consumer.Id, input.Item) == 0)
                 {
                     long room = CityQueries.Room(turn.City, turn.Content, consumer, input.Item);

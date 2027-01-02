@@ -14,6 +14,9 @@ public sealed record Turn(CityState City, GameContent Content, ContentChain Chai
     /// <summary>Whether the workforce control can reserve one scribe during the delivery wait.</summary>
     public bool ReserveWaitingScribe { get; init; }
 
+    /// <summary>Whether to keep the prepared research slot empty in this stress run.</summary>
+    public bool DisablePreparedResearch { get; init; }
+
     /// <summary>A building's type definition (the city and the content belong together, so it always exists).</summary>
     /// <param name="building">The building.</param>
     /// <returns>Its definition.</returns>
