@@ -46,6 +46,14 @@ namespace CityBuilder.Simulation
         internal static BigInteger CeilDivWide(BigInteger dividend, long divisor) =>
             (dividend + divisor - 1) / divisor;
 
+        /// <summary>Splits nonnegative thousandths into whole units and the remaining fractional units.</summary>
+        internal static long SplitPermille(long value, out int fraction)
+        {
+            long whole = Math.DivRem(value, PermilleScale, out long remainder);
+            fraction = (int)remainder;
+            return whole;
+        }
+
         /// <summary>
         /// Divides and rounds down: the largest whole number <c>q</c> with <c>q × divisor ≤ dividend</c>. Only display helpers use it
         /// (rates and progress shown to players), where a value may be a little low but never promises more than will happen. Authority

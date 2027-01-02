@@ -20,6 +20,12 @@ namespace CityBuilder.Simulation.Settlement
         /// <summary>Smallest active crew.</summary>
         private readonly int _minimumWorkers;
 
+        /// <summary>The office's speed in a shortage, in permille.</summary>
+        private readonly int _shortageSpeedPermille = IntegerMath.PermilleScale;
+
+        /// <summary>The office's speed over the active interval, in permille.</summary>
+        private int _speedPermille = IntegerMath.PermilleScale;
+
         /// <summary>The last time up to which work was accrued.</summary>
         private long _accountedAt;
 
@@ -32,9 +38,11 @@ namespace CityBuilder.Simulation.Settlement
             _accountedAt = city.Clock;
             foreach (Building building in city.Buildings)
             {
-                if (CityQueries.DefinitionOf(content, building.TypeId).Kind == BuildingKind.SurveyStation)
+                BuildingDefinition definition = CityQueries.DefinitionOf(content, building.TypeId);
+                if (definition.Kind == BuildingKind.SurveyStation)
                 {
                     _building = building;
+                    _shortageSpeedPermille = definition.ShortageSpeedPermille;
                     break;
                 }
             }
@@ -43,8 +51,8 @@ namespace CityBuilder.Simulation.Settlement
         /// <inheritdoc />
         public long? NextDueAt(CityState city)
         {
-            int workers = Workers(city);
-            return workers == 0 ? (long?)null : checked(_accountedAt + IntegerMath.CeilDiv(_tileWork - city.Survey.WorkDone, workers));
+            long rate = WorkRate(city);
+            return rate == 0 ? (long?)null : checked(_accountedAt + IntegerMath.CeilDiv(city.Survey.RemainingMilli(_tileWork), rate));
         }
 
         /// <inheritdoc />
@@ -56,19 +64,23 @@ namespace CityBuilder.Simulation.Settlement
             long elapsed = time - _accountedAt;
             if (elapsed > 0)
             {
-                int workers = Workers(city);
-                if (workers > 0)
+                long rate = WorkRate(city);
+                if (rate > 0)
                 {
-                    city.Survey.AddWork(elapsed * workers, _tileWork);
+                    city.Survey.AddWork(checked(elapsed * rate), _tileWork);
                 }
             }
 
             _accountedAt = time;
         }
 
-        /// <summary>Counts the crew only while the office and the active tile are ready.</summary>
-        private int Workers(CityState city) => _building != null && _building.IsBuilt && !_building.Paused
+        /// <summary>Sets the next interval's speed after crediting the previous interval and applying deliveries.</summary>
+        public void SetShortage(bool underShortage) =>
+            _speedPermille = underShortage ? _shortageSpeedPermille : IntegerMath.PermilleScale;
+
+        /// <summary>Thousandths of a worker-second earned per second while the office and the active tile are ready.</summary>
+        private long WorkRate(CityState city) => _speedPermille > 0 && _building != null && _building.IsBuilt && !_building.Paused
             && _building.AssignedWorkers >= _minimumWorkers && city.Survey.Queue.Count > 0
-            && SurveyRules.CanWorkTile(city, _content, city.Survey.Queue[0]) ? _building.AssignedWorkers : 0;
+            && SurveyRules.CanWorkTile(city, _content, city.Survey.Queue[0]) ? (long)_building.AssignedWorkers * _speedPermille : 0;
     }
 }

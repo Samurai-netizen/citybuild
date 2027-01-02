@@ -18,7 +18,11 @@ namespace CityBuilder.Simulation.State
         private readonly List<SurveyTile> _queue = new List<SurveyTile>();
 
         /// <summary>Restores discovery data from a persisted city or an authoritative snapshot.</summary>
-        public SurveyState(IEnumerable<SurveyTile>? discovered = null, IEnumerable<SurveyTile>? queue = null, int workDone = 0)
+        /// <param name="discovered">Tiles the city has opened.</param>
+        /// <param name="queue">The active tile and pending tiles in order.</param>
+        /// <param name="workDone">Whole worker-seconds earned on the active tile.</param>
+        /// <param name="workFraction">Fractional worker-second earned on the active tile, in thousandths.</param>
+        public SurveyState(IEnumerable<SurveyTile>? discovered = null, IEnumerable<SurveyTile>? queue = null, int workDone = 0, int workFraction = 0)
         {
             _discovered.AddRange(discovered ?? Array.Empty<SurveyTile>());
             _discovered.Sort(_tileOrder);
@@ -44,12 +48,14 @@ namespace CityBuilder.Simulation.State
                 _queue.Add(tile);
             }
 
-            if (workDone < 0 || (_queue.Count == 0 && workDone != 0))
+            if (workDone < 0 || workFraction < 0 || workFraction >= IntegerMath.PermilleScale
+                || (_queue.Count == 0 && (workDone != 0 || workFraction != 0)))
             {
                 throw new ArgumentOutOfRangeException(nameof(workDone));
             }
 
             WorkDone = workDone;
+            WorkFraction = workFraction;
             Queue = _queue.AsReadOnly();
         }
 
@@ -59,8 +65,14 @@ namespace CityBuilder.Simulation.State
         /// <summary>Tiles in the order they will be worked on.</summary>
         public IReadOnlyList<SurveyTile> Queue { get; }
 
-        /// <summary>Worker-seconds already spent on the current tile.</summary>
+        /// <summary>Whole worker-seconds already spent on the current tile.</summary>
         public int WorkDone { get; private set; }
+
+        /// <summary>Additional survey work earned on the current tile, in thousandths of a worker-second.</summary>
+        public int WorkFraction { get; private set; }
+
+        /// <summary>Exact work outstanding on the active tile, in thousandths of a worker-second.</summary>
+        internal long RemainingMilli(int requiredWork) => checked((requiredWork - (long)WorkDone) * IntegerMath.PermilleScale - WorkFraction);
 
         /// <summary>Tests whether a tile has already been discovered by this city.</summary>
         public bool Contains(int x, int y) => _discovered.BinarySearch(new SurveyTile(x, y), _tileOrder) >= 0;
@@ -71,6 +83,7 @@ namespace CityBuilder.Simulation.State
             if (_queue.Count == 0 || tiles.Count == 0 || _queue[0] != tiles[0])
             {
                 WorkDone = 0;
+                WorkFraction = 0;
             }
 
             var replacement = new List<SurveyTile>(tiles);
@@ -78,12 +91,14 @@ namespace CityBuilder.Simulation.State
             _queue.AddRange(replacement);
         }
 
-        /// <summary>Accrues worker-seconds or uncovers the active tile.</summary>
-        internal void AddWork(long work, int requiredWork)
+        /// <summary>Accrues thousandths of a worker-second or uncovers the active tile.</summary>
+        internal void AddWork(long workMilli, int requiredWork)
         {
-            if (work < requiredWork - WorkDone)
+            if (workMilli < RemainingMilli(requiredWork))
             {
-                WorkDone += (int)work;
+                long whole = IntegerMath.SplitPermille(checked(WorkFraction + workMilli), out int fraction);
+                WorkDone = checked(WorkDone + (int)whole);
+                WorkFraction = fraction;
                 return;
             }
 
@@ -91,6 +106,7 @@ namespace CityBuilder.Simulation.State
             _discovered.Insert(~_discovered.BinarySearch(tile, _tileOrder), tile);
             _queue.RemoveAt(0);
             WorkDone = 0;
+            WorkFraction = 0;
         }
     }
 }

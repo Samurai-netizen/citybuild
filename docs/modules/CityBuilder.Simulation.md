@@ -93,6 +93,7 @@ without a crew. Until it has both, a waiting upgrade keeps the building's existi
 returns its interrupted cycle's inputs in the mutation result. Removing the crew afterward pauses work in the upgrading phase.
 `ConstructionWorkRemaining` measures exact work at `ConstructionSegmentStartedAt`. The timer rounds up only at completion.
 Both kinds of project use individual crew caps from `CityQueries.ConstructionCrewLimit` and release builders on completion.
+`ConstructionUnderShortage` records the rate of the current segment so that staffing and coverage changes preserve exact work.
 
 `GameContent.Upkeep` validates an opt-in hall pantry against the founding definition. Two distinct goods supply timber and bread
 coverage. The catalog defines resident-seconds per unit, the self-fed cottage allowance, founding grace and capacities by hall level.
@@ -100,6 +101,13 @@ Resident trips and courier puts fill the hall's outstanding project needs first.
 `CityState.Supplies`, and the walker keeps any excess. The pantry is audited in city totals and remains separate from ordinary stock. `UpkeepSettlement` charges elapsed working
 seconds against founding grace and then against paid coverage and pantry stock. It stops accounting at the grace and depletion
 events, credits the old interval before other events at that second, and reports whole opened units in `UpkeepConsumed`.
+
+Supply changes apply to the next interval once completions and deliveries settle. A cycle retains its reserved goods and stores
+its current speed and any outstanding fraction of a worker-second. Research keeps its staffing and work when the science building
+has zero supply speed, including paid fixed timers. Survey stores earned fractional work with the active tile. Replenishment can
+restart work while upkeep time is stopped. Progress displays read the effective cycle and research rates, and a stopped cycle has
+no finish timer. Couriers keep the arrival time of an in-flight leg. When upkeep is enabled, their departures use the station's
+speed after all arrivals at that second. Resident trips use the regular walk rate and can refill supplies while upkeep time is stopped.
 
 ## Settlement: `Simulator.Advance`
 ```mermaid
@@ -177,7 +185,7 @@ table. Decisions: build log `docs/build-log/2026/2026-10-19-06-M0-16.md`, decisi
 | `Display.ProgressDisplay` | `ProgressPermille(building, clock)` (running cycle: worker-seconds done out of `CycleLabor`, so a frozen cycle stays put; construction and upgrade: seconds of the phase), `SecondsUntilNextEvent(building, clock)` (null when idle or frozen), `ResearchProgressPermille(city, clock)`. Permille is 0..1000, 0 when nothing runs, 1000 once the end has passed; the caller picks the clock, so a client can run ahead of its snapshot |
 | `Display.StoreDisplay`, `Display.PauseDisplay` | CR-0008 amendment 2, display only: `StoreDisplay.FullestPermille(city, content, building, out item)` (the fullest good's stock against its effective limit, 0..1000; the client's store gauge); `PauseDisplay.LastCourierHomeAt(city, content, station)` (the clock when a paused station's last courier is home, null when all are; the menu's wait timer) |
 | `Settlement.Simulator` | `Advance(city, content, elapsedSeconds)`: the event loop of `04` §7, changing the city in place. Elapsed below 0 counts as 0; a timer due at the clock completes first; one due before the clock throws `InvalidOperationException` before anything changes. Allocates nothing per event |
-| `Settlement.TimerHeap`, `Settlement.CourierArrivalSource`, `Settlement.WalkTimes` (internal) | CR-0008-T1 part F: the indexed heap shared by the building timers and the couriers' arrivals (`Set`, `Pop`, `PeekIndex`); the couriers' arrivals and departures with a stop's actions and their delivery lines (a stopped courier's stale entry is dropped when it comes up, decision 50); at a paused station a courier finishes its stop or line end, gives back its load and walks home, and none leaves (amendment 2); the walk times of one advance |
+| `Settlement.TimerHeap`, `Settlement.CourierArrivalSource`, `Settlement.WalkTimes` (internal) | CR-0008-T1 part F: the indexed heap shared by the building timers and the couriers' arrivals (`Set`, `Remove`, `Pop`, `PeekIndex`); the couriers' arrivals and departures with a stop's actions and their delivery lines (a stopped courier's stale entry is dropped when it comes up, decision 50); at a paused station a courier finishes its stop or line end, gives back its load and walks home, and none leaves (amendment 2); the walk times of one advance |
 | `Settlement.BuildingTimerQueue`, `Settlement.TripArrivalSource`, `Settlement.Deliveries` (internal) | One advance's building timers as an indexed min-heap by (end, building index), one entry per building, made from the city at the start of the advance and moved by starts, completions and deliveries, never stored; the trip arrivals in (arrival, id) order, with the worker's shuttle legs (amendment 1); the delivery rule |
 | `Settlement.SettlementReportBuilder` (internal) | Collects one advance's totals and builds the `SettlementReport` at its end |
 | `Settlement.SettlementReport` | `ElapsedSeconds`, `Produced` and `Consumed` (production only, per item in ordinal order), `Delivered` (handed to projects), `Moved` (put into stores), `Refunded` (an upgrade's inputs given back at its last delivery) (CR-0008), `CompletedBuildings` (constructions and upgrades, ascending), `CompletedResearch` (ordinal), `EraChanged` (false until M2); `CourierSeconds` (the most stamina one courier spent) and `TiredCouriers` (`TiredCourier`: station, slot, second; by station and slot) (part H) |
@@ -428,7 +436,7 @@ One-off couriers return excess cargo to its source, wait if full and walk home a
 
 `DeliveryDisplay` groups open resident trips, legacy courier lines and cargo due at the next route stop by destination, source and item. Unfinished construction can be demolished and manual merchant fulfilment accepts a paused Trading Post.
 
-Last updated: CR-0042-T8
+Last updated: CR-0042-T9
 
 ## Tile discovery (CR-0035)
 

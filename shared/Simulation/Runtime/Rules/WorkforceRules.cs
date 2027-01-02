@@ -145,7 +145,7 @@ namespace CityBuilder.Simulation.Rules
             {
                 CourierRules.StaffStation(city, content, level, building, before);
             }
-            else if (kind == BuildingKind.Science)
+            else if (kind == BuildingKind.Science && content.Rules.ResearchBaselineWorkers > 0)
             {
                 city.ActiveResearch?.AssignWorkers(city.Clock, workers);
             }

@@ -73,6 +73,34 @@ namespace CityBuilder.Simulation.Settlement
             }
         }
 
+        /// <summary>Removes a timer if present, for work that lost its positive rate.</summary>
+        public void Remove(int index)
+        {
+            int slot = _slotOf[index];
+            if (slot < 0)
+            {
+                return;
+            }
+
+            _slotOf[index] = -1;
+            int last = --_count;
+            if (slot == last)
+            {
+                return;
+            }
+
+            long endsAt = _endsAt[last];
+            int replacement = _indexes[last];
+            if (IsEarlier(endsAt, replacement, _endsAt[slot], index))
+            {
+                SiftUp(slot, endsAt, replacement);
+            }
+            else
+            {
+                SiftDown(slot, endsAt, replacement);
+            }
+        }
+
         /// <summary>The index whose timer ends first (the lowest index among the earliest ends). The heap must not be empty.</summary>
         public int PeekIndex() => _count > 0 ? _indexes[0] : throw new InvalidOperationException("The timer queue is empty.");
 
