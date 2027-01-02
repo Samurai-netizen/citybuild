@@ -30,6 +30,9 @@ namespace CityBuilder.IntegrationTests.Operations;
 [Trait("Category", "Integration")]
 public sealed class LegacyCityRestoreDatabaseTests(PostgresServer server, ITestOutputHelper output) : PostgresTest(server)
 {
+    /// <summary>Runs backup and restore on the same isolated PostgreSQL server as the test databases.</summary>
+    private readonly PostgresServer _server = server;
+
     /// <summary>The schema immediately before founding-city persistence.</summary>
     private const string _previousMigration = "20261229093352_StaffedResearch";
 
@@ -60,15 +63,15 @@ public sealed class LegacyCityRestoreDatabaseTests(PostgresServer server, ITestO
         string checkpoint = await DigestAsync(legacy, Database, players);
         output.WriteLine($"Legacy checkpoint SHA-256 {checkpoint}");
         await MigrateAsync(Database, _previousMigration);
-        string backup = await server.DumpAsync(Database);
-        await using TestDatabase upgrade = await server.CreateDatabaseAsync(migrated: false);
-        await server.RestoreAsync(backup, upgrade);
+        string backup = await _server.DumpAsync(Database);
+        await using TestDatabase upgrade = await _server.CreateDatabaseAsync(migrated: false);
+        await _server.RestoreAsync(backup, upgrade);
         await MigrateAsync(upgrade);
         using var upgradedFactory = new PostgresApiFactory(upgrade);
         using WebApplicationFactory<Program> upgraded = WithBothCatalogs(upgradedFactory);
         upgradedFactory.Clock.SetUtcNow(Factory.Clock.GetUtcNow());
         Assert.Equal(checkpoint, await DigestAsync(upgraded, upgrade, players));
-        await CheckCitiesAsync(upgraded, players);
+        await CheckCitiesAsync(upgraded, players, ContentOf(legacy).Map!);
 
         ApiResponse restoredReceipt = await ApiClient.PostAsync(upgraded, _claimPath, players[2], claim);
         Assert.Equal(HttpStatusCode.OK, restoredReceipt.Status);
@@ -97,8 +100,8 @@ public sealed class LegacyCityRestoreDatabaseTests(PostgresServer server, ITestO
         Assert.Equal(accepted.Body, replayed.Body);
         Assert.Equal(afterRetry, await DigestAsync(upgraded, upgrade, players));
 
-        await using TestDatabase restored = await server.CreateDatabaseAsync(migrated: false);
-        await server.RestoreAsync(backup, restored);
+        await using TestDatabase restored = await _server.CreateDatabaseAsync(migrated: false);
+        await _server.RestoreAsync(backup, restored);
         await using (CityBuilderDbContext db = restored.CreateContext())
         {
             Assert.Equal(_previousMigration, (await db.Database.GetAppliedMigrationsAsync(token)).Last());
@@ -128,10 +131,7 @@ public sealed class LegacyCityRestoreDatabaseTests(PostgresServer server, ITestO
     {
         GameContent content = ContentOf(host);
         MapDefinition map = content.Map!;
-        var ground = (from y in Enumerable.Range(0, map.Height)
-                      from x in Enumerable.Range(0, map.Width)
-                      where map.AreaAt(x, y) == map.StartArea && map.TerrainAt(x, y) == Terrain.Grass
-                      select (X: x, Y: y)).ToArray();
+        var ground = HallGround(map).ToArray();
         Building[] houses = ground.Take(10).Select((tile, index) => Idle(index + 1, "house", tile)).ToArray();
         var packed = new CityState(100, 1, 11, 900, houses, [], null,
             roads: ground.Skip(10).Select(tile => new RoadTile(tile.X, tile.Y, 1)));
@@ -171,6 +171,13 @@ public sealed class LegacyCityRestoreDatabaseTests(PostgresServer server, ITestO
         ];
     }
 
+    /// <summary>Enumerates all grass tiles open to a town without land research.</summary>
+    private static IEnumerable<(int X, int Y)> HallGround(MapDefinition map) =>
+        from y in Enumerable.Range(0, map.Height)
+        from x in Enumerable.Range(0, map.Width)
+        where map.AreaAt(x, y) == map.StartArea && map.TerrainAt(x, y) == Terrain.Grass
+        select (x, y);
+
     /// <summary>Creates a built legacy building at a known open tile.</summary>
     private static Building Idle(int id, string type, (int X, int Y) tile, int workers = 0, KeyValuePair<ItemId, long>[]? store = null) =>
         new(id, new BuildingTypeId(type), tile.X, tile.Y, 1, workers, BuildingPhase.Idle, 0, null, 0, 0, 0, 0, store);
@@ -191,19 +198,22 @@ public sealed class LegacyCityRestoreDatabaseTests(PostgresServer server, ITestO
     }
 
     /// <summary>Asserts that fixture boundary cases survived and the host serves their legacy catalog.</summary>
-    private static async Task CheckCitiesAsync(WebApplicationFactory<Program> host, Guid[] players)
+    private static async Task CheckCitiesAsync(WebApplicationFactory<Program> host, Guid[] players, MapDefinition map)
     {
         foreach (Guid player in players)
         {
             ApiResponse catalog = await ApiClient.GetAsync(host, "/api/v1/content", player);
             Assert.Equal(HttpStatusCode.OK, catalog.Status);
             Assert.Equal(_legacyVersion, (string?)catalog.Json()["contentVersion"]);
+            ApiResponse snapshot = await ApiClient.GetAsync(host, "/api/v1/city", player);
+            Assert.Equal(HttpStatusCode.OK, snapshot.Status);
+            Assert.Equal(_legacyVersion, (string?)snapshot.Json()["contentVersion"]);
         }
 
         CityState packed = (await LoadAsync(host, players[0])).State;
         Assert.Equal(10, packed.Buildings.Count);
         Assert.All(packed.Buildings, building => Assert.Equal("house", building.TypeId.Value));
-        Assert.NotEmpty(packed.Roads);
+        Assert.All(HallGround(map), tile => Assert.True(packed.TryGetBuildingAt(tile.X, tile.Y, out _) || packed.TryGetRoad(tile.X, tile.Y, out _)));
         CityState working = (await LoadAsync(host, players[1])).State;
         Assert.Equal(100, working.Buildings[2].GetStock(new ItemId("logs")));
         Assert.Equal(6, working.ActiveResearch!.Work!.Workers);

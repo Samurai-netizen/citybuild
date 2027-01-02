@@ -17,3 +17,32 @@ This page records executed backup and restore drills for CityBuilder's PostgreSQ
   - Row counts: `players=1`, `cities=1`, `city_buildings=2`, `city_stores=1`, `ledger_entries=1`, `command_receipts=1`, `player_events=1`, `client_error_reports=1`.
   - Spot check: `cities` row preserved (`town_name = 'Old Crossing'`, `purse = 1250`, `state_version = 7`).
 - **Outcome:** **PASS.** Repeat on the live f3cloud VPS into `citybuilder_staging` after the first production backup runs.
+
+## Drill #2 — CR-0042-T15 legacy cities
+
+`LegacyCityRestoreDatabaseTests` runs in a disposable PostgreSQL 18.6 container. It settles three synthetic towns to the cutover
+second with `era1-15`.
+
+| Fixture | State checked |
+|---|---|
+| Packed town | Ten cottages, no Town Hall and every eligible starting tile occupied |
+| Working town | Full log warehouse, six assigned scribes, active and queued construction, and a walking courier carrying logs |
+| Chartered town | Completed `town_charter`, a previously claimed goal and a claim receipt with its original reward |
+
+The drill takes a custom archive at the `StaffedResearch` schema boundary and restores it into two separate empty databases.
+The first copy receives `FoundingCityState` and runs with `era1-founding-1` as the creation default and `era1-15` available for
+existing towns. It checks the stored catalog, exact city state, ledger, receipts and events against a checksum recorded at cutover.
+It replays the pre-upgrade reward, interrupts a write between save and commit, and retries the same request ID. Each replay keeps
+the checksum unchanged. The second copy verifies the recovered migration history and reproduces the cutover checksum after
+applying the additive migration again.
+
+Before moving real towns to founding rules, agree how to handle cottages above the new limit, paid queues, and towns without a
+free Hall tile. Keep existing towns on their saved catalog until the conversion can preserve their buildings, paid work, stock and
+claimed rewards and can be reversed. The synthetic drill covers recovery from the pre-upgrade archive. A live recovery that
+follows new player writes needs a plan for those writes.
+
+Run the rehearsal from the repository root with Docker running.
+
+```bash
+bash scripts/dev/test.sh int-db LegacyCityRestoreDatabaseTests
+```
