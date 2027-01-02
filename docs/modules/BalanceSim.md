@@ -59,7 +59,7 @@ filling producer slots. Balanced favors unlocks and transport among affordable p
 and GreedyCoins favors coin output while opening stone to unblock construction. The strategy prepares one next research
 when it can pay for it and deliver its materials. A research delivery to the Scriptorium can fill either slot.
 Loaded couriers keep their posts, and new courier staffing leaves room for at least one resident per producer when the current
-crews and research permit. During visits a resident can deliver outstanding research goods and replenish a producer that lacks its next input batch even when a route serves it.
+crews and research permit. During visits a resident can deliver outstanding project goods and replenish a producer that lacks its next input batch even when a route serves it.
 
 ### M0 slice
 Every step runs research, builds and upgrades, workers and logistics in order.

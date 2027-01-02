@@ -96,7 +96,10 @@ public sealed class FoundingRunTests
     public void Play_FirstWeek_ProducesBreadAndKeepsTrading(StrategyKind kind, string schedule)
     {
         RunResult run = SimulationRun.Play(_content, SimulationRunTests.Options(kind, schedule, 168));
-        Assert.True(run.Recorder.Produced.GetValueOrDefault("bread") > 0);
+        Assert.True(run.Recorder.Produced.GetValueOrDefault("bread") > 0,
+            "The town did not produce bread. Waiting projects: " + string.Join(", ", run.City.Buildings
+                .Where(building => building.ConstructionWorkRemaining > 0)
+                .Select(building => $"{building.TypeId} ({string.Join(", ", building.Needs)})")));
         Assert.True(run.Recorder.CoinsPerDay.GetValueOrDefault(6) > 0);
         Assert.Empty(run.Recorder.Rejections);
     }

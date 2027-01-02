@@ -30,8 +30,7 @@ public static class Logistics
         foreach ((Building target, ItemId item, long need) in ProjectNeeds(turn))
         {
             long missing = need - Pending(turn.City, target.Id, item);
-            bool waitingResearch = foundingTrade && CityQueries.ResearchNeedAt(turn.City, turn.Content, target, item) > 0;
-            if ((waitingResearch || !served.Contains((target.Id, item))) && missing > 0 && !TrySend(turn, target, item, missing))
+            if ((foundingTrade || !served.Contains((target.Id, item))) && missing > 0 && !TrySend(turn, target, item, missing))
             {
                 return;
             }
