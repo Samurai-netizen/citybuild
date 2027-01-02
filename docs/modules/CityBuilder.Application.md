@@ -93,6 +93,10 @@ and before the city is read or locked (OD-13, decision 054): `PlaceBuildingComma
 never stand (water, forest, rock, its site unmet); `PlaceRoadsCommand` a tile past the map and forest or rock. Both are
 `INVALID_ARGUMENT`; closed land and a locked bridge depend on the city and stay the engine's codes.
 
+### Founding workforce (CR-0042-T16)
+
+`TransferWorkersCommand` validates job and crew rows before the lock. The pipeline checks the planning version after receipt lookup and before settlement. The engine applies both arrays together and the pipeline records any returned upgrade inputs as `REFUND_UPGRADE`.
+
 ## Rules and invariants
 - May reference only `CityBuilder.Domain`, `CityBuilder.Simulation` and the BCL, never ASP.NET Core or EF Core
   (`03` dependency table). `CityBuilder.Application.Tests` checks the assembly's references.
@@ -197,4 +201,4 @@ SetSurveyCommand validates the office id and tile list, and uses the ordinary se
 
 Settlement writes pantry consumption separately from recipe inputs and project deliveries. The stock reconciliation includes the pantry debit.
 
-Last updated: CR-0042-T14
+Last updated: CR-0042-T16

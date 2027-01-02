@@ -61,6 +61,7 @@ public static partial class CommandEndpoints
         commands.MapPost("/fulfil-order", FulfilOrderAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         commands.MapPost("/dismiss-order", DismissOrderAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
         MapTownCommands(commands);
+        MapFoundingCommands(commands);
         return commands;
     }
 

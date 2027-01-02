@@ -91,6 +91,7 @@
   "error.town_hall_transformation_unavailable": "Finish the founding hall and earn the Charter first",
   "error.town_hall_already_transformed": "The Town Hall already has its permanent form",
   "error.idempotency_conflict": "That command was already used. Try again",
+  "error.stale_state_version": "The town changed. Refresh it and review the assignments.",
   "error.rate_limited": "Too many requests. Wait a moment",
   "error.concurrency_conflict": "The city was busy. Try again",
   "error.internal_error": "The server had a problem. Try again later",

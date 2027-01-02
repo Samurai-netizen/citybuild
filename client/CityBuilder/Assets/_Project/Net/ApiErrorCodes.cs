@@ -166,6 +166,9 @@ namespace CityBuilder.Client.Net
         /// <summary>409: the same request id was sent with a different command.</summary>
         public const string IdempotencyConflict = "IDEMPOTENCY_CONFLICT";
 
+        /// <summary>409: refresh the city before planning another workforce transfer.</summary>
+        public const string StaleStateVersion = "STALE_STATE_VERSION";
+
         /// <summary>429: too many requests; wait <c>Retry-After</c> seconds.</summary>
         public const string RateLimited = "RATE_LIMITED";
 

@@ -6,7 +6,7 @@
 
 ## Resume point
 - **State:** IN PROGRESS
-- **CR-0042-T16:** Founding API · `task/CR-0042-T16-api`, stacked on T15 (PR #189) · `docs/build-log/2027/2027-01-02-08-CR-0042-T16.md`. A: workforce and versions. B: research, Hall, snapshot. C: PostgreSQL and metrics. **Next:** duplicate-assignment pre-lock red test. Base: `a22fe720`.
+- **CR-0042-T16:** Founding API · `task/CR-0042-T16-api`, stacked on T15 (PR #189) · `docs/build-log/2027/2027-01-02-08-CR-0042-T16.md`. Workforce HTTP and source version are green. **Next:** PostgreSQL workforce races and refund checks, then research, Hall and snapshot.
 - **CR-0042-T15 in review:** Synthetic migration and restore (draft PR #189) · `docs/build-log/2027/2027-01-02-07-CR-0042-T15.md` · stacked on #188. Next: CR-0042-T16, founding HTTP commands and snapshots.
 - **CR-0042-T14 in review:** Founding state and saved catalog versions (draft PR #188) · `docs/build-log/2027/2027-01-02-06-CR-0042-T14.md` · stacked on #187. Next: CR-0042-T15, migration and rollback rehearsal.
 - **CR-0042-T13 in review:** Founding BalanceSim scenario and trial economy (draft PR #187, stacked on #186) · `docs/build-log/2027/2027-01-02-05-CR-0042-T13.md`. Nine Charter finishes, eight within 72–120 h. Next: CR-0042-T14, persistence and city rules version.

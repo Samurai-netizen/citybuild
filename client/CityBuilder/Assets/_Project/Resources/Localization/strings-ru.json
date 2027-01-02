@@ -91,6 +91,7 @@
   "error.town_hall_transformation_unavailable": "Сначала достройте зал и получите Грамоту",
   "error.town_hall_already_transformed": "Ратуша уже приняла постоянный облик",
   "error.idempotency_conflict": "Эта команда уже выполнена. Попробуйте снова",
+  "error.stale_state_version": "Город изменился. Обновите его и проверьте назначения.",
   "error.rate_limited": "Слишком много запросов. Подождите немного",
   "error.concurrency_conflict": "Город был занят. Попробуйте снова",
   "error.internal_error": "Ошибка на сервере. Попробуйте позже",

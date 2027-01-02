@@ -245,6 +245,11 @@ public static class ErrorCatalogue
         "IDEMPOTENCY_CONFLICT", StatusCodes.Status409Conflict, "Request id already used",
         "This requestId was used before with another command or payload; a new command needs a new requestId.");
 
+    /// <summary>The snapshot used to plan a workforce transfer differs from the current city version.</summary>
+    public static readonly ApiError StaleStateVersion = new(
+        "STALE_STATE_VERSION", StatusCodes.Status409Conflict, "City snapshot changed",
+        "Refresh the city and review the workforce assignments before sending a new command.");
+
     /// <summary>Too many requests from this player (or, for the dev login, from this address).</summary>
     public static readonly ApiError RateLimited = new(
         "RATE_LIMITED", StatusCodes.Status429TooManyRequests, "Too many requests",
@@ -290,7 +295,7 @@ public static class ErrorCatalogue
         ResearchInProgress, ResearchCompleted, RoadNotFound, BuildingLimit, NoScienceBuilding, UnknownItem, AmountModeLocked, ItemNotAccepted,
         NothingToCarry, InvalidRoute, NoFreeCourier, DeliveryQueueFull, RoutesLocked, CourierBusy, DeliveryNotFound, TerrainBlocked, LandClosed, NeedsForest, NeedsRock, NeedsFertileSoil, BridgeLocked, NoPath, UnknownGoal, GoalNotCompleted, GoalAlreadyClaimed, OrderNotFound, OrderGoodsShort, OrderBuildingPaused, OrderBuildingMissing,
         NotDemolishable, GoodsInside, UnknownDecoration, DecorationNotOwned, DecorationNotFound, ResearchNotRunning,
-        TownHallTransformationUnavailable, TownHallAlreadyTransformed, IdempotencyConflict, RateLimited, ConcurrencyConflict, InternalError, NotFound, MethodNotAllowed, UnsupportedMediaType,
+        TownHallTransformationUnavailable, TownHallAlreadyTransformed, IdempotencyConflict, StaleStateVersion, RateLimited, ConcurrencyConflict, InternalError, NotFound, MethodNotAllowed, UnsupportedMediaType,
         UnsupportedClientVersion,
     ];
 

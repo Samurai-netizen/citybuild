@@ -42,6 +42,7 @@ In the order the server maps them. "Bearer" means the request sends the access t
 | POST | `/api/v1/commands/place-decoration` | Bearer | [PlaceDecorationRequest](#placedecorationrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/put-away-decoration` | Bearer | [PutAwayDecorationRequest](#putawaydecorationrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/cancel-research` | Bearer | [CancelResearchRequest](#cancelresearchrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
+| POST | `/api/v1/commands/transfer-workers` | Bearer | [TransferWorkersRequest](#transferworkersrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 
 ## Schemas
 
@@ -863,9 +864,25 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `x` | `int32` | yes | no |
 | `y` | `int32` | yes | no |
 
+### TransferWorkersRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `requestId` | `uuid` | yes | no |
+| `expectedStateVersion` | `int64` | yes | no |
+| `assignments` | [WorkerAssignmentRequest](#workerassignmentrequest)[] | yes | yes |
+| `crews` | [WorkerAssignmentRequest](#workerassignmentrequest)[] | yes | yes |
+
 ### UpgradeBuildingRequest
 
 | Property | Type | Required | Null |
 |---|---|---|---|
 | `requestId` | `uuid` | yes | no |
 | `buildingId` | `int32` | yes | no |
+
+### WorkerAssignmentRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `buildingId` | `int32` | yes | no |
+| `workers` | `int32` | yes | no |

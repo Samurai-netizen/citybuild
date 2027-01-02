@@ -63,6 +63,8 @@ from a real API (decision 21 of the M1-05 build log).
 their `ApiClient` calls; the snapshot's `townName` and `placedDecorations`, and the content's `townName`, refund rules and `demolishable`,
 all optional, so older fixtures still read. Fixtures were recorded again for content `era1-5` with the three new answers and four errors.
 
+The founding workforce command can return `STALE_STATE_VERSION` (CR-0042-T16). It requires a refreshed snapshot and a reviewed plan. The automatic lock-timeout retry does not apply.
+
 ## Rules and invariants
 - Networking lives only in this assembly. It references `CityBuilder.Client.Core`, `CityBuilder.Simulation` (the content factory; asmdef references are not transitive) and Newtonsoft, nothing else of the project.
 - The asmdef sets `overrideReferences` and lists `Newtonsoft.Json.dll` under `precompiledReferences`. The package's DLL is
@@ -162,7 +164,7 @@ The stockpile intent sends only the Trading Post id, request id and selected mod
 
 The trip request retains the optional carrier preference for older clients and command receipts. The server now always requires a free resident for one-off dispatch.
 
-Last updated: CR-0038-T1
+Last updated: CR-0042-T16
 
 ## Tile discovery (CR-0035)
 

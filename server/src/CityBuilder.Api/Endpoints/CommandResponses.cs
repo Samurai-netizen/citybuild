@@ -43,6 +43,7 @@ public static class CommandResponses
             CommandOutcome.Rejected => ErrorCatalogue.Of(result.ErrorCode!.Value),
             CommandOutcome.InvalidArgument => ErrorCatalogue.InvalidArgument.WithDetail(result.Detail!),
             CommandOutcome.IdempotencyConflict => ErrorCatalogue.IdempotencyConflict,
+            CommandOutcome.StaleStateVersion => ErrorCatalogue.StaleStateVersion,
             _ => throw new InvalidOperationException($"No HTTP answer for the command outcome {result.Outcome}."),
         };
     }

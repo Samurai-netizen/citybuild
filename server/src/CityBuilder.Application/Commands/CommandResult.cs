@@ -40,7 +40,7 @@ public sealed class CommandResult
 
     /// <summary>
     /// The settlement of the city before the command, for <see cref="CommandOutcome.Succeeded"/> and <see cref="CommandOutcome.Rejected"/>;
-    /// null for the outcomes decided before the settle (a replay, an idempotency conflict, an invalid argument).
+    /// null for the outcomes decided before the settle (a replay, an idempotency conflict, a stale version, an invalid argument).
     /// </summary>
     public Settlement? Settlement { get; }
 
@@ -73,6 +73,9 @@ public sealed class CommandResult
     /// <summary>The request id was used before with another payload.</summary>
     /// <returns>The result.</returns>
     public static CommandResult IdempotencyConflict() => new(CommandOutcome.IdempotencyConflict, null, null, null, null);
+
+    /// <summary>The locked city's version differs from the snapshot the command used.</summary>
+    public static CommandResult StaleStateVersion() => new(CommandOutcome.StaleStateVersion, null, null, null, null);
 
     /// <inheritdoc />
     public override string ToString() => Outcome + (ErrorCode is { } code ? ": " + code : Detail is null ? string.Empty : ": " + Detail);

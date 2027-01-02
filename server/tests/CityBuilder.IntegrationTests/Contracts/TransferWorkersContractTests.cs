@@ -50,7 +50,7 @@ public sealed class TransferWorkersContractTests(ApiFactory factory) : IClassFix
     {
         Guid player = Guid.NewGuid();
         var store = new FakeCityStore();
-        await using var server = store.Serve(factory, new FakeTimeProvider(PostgresApiFactory.Start));
+        await using var server = store.Serve(factory, new FakeTimeProvider(PostgresApiFactory.Start), FoundingCatalog());
 
         ApiResponse response = await ApiClient.PostAsync(server, _path, player, Body(version, fields));
 

@@ -141,6 +141,7 @@ BEGIN
   SELECT id FROM players WHERE id = @p AND deletion_requested_at IS NULL AND deleted_at IS NULL FOR SHARE
   if no active player, roll back and return AUTHENTICATION_REQUIRED
   (command) SELECT receipt → replay or conflict, then ROLLBACK
+  (workforce transfer) compare expectedStateVersion with the locked row → stale version, then ROLLBACK
   load city_buildings, city_stores, city_project_needs, city_research, city_research_needs, city_roads, city_trips,
        city_couriers, city_courier_loads, city_route_actions, city_delivery_lines, city_goals, city_chronicle_counters, city_decorations,
        city_orders, city_order_goods, city_placed_decorations

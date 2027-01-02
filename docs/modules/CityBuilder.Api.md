@@ -144,6 +144,10 @@ and the trip legs `BlockedAtSource` and `BlockedAtTarget`. The terrain itself is
 a poll. `ErrorCatalogue` adds `TERRAIN_BLOCKED`, `LAND_CLOSED`, `NEEDS_FOREST`, `NEEDS_ROCK`, `NEEDS_FERTILE_SOIL`, `BRIDGE_LOCKED` and
 `NO_PATH`, all 422 (`05` → Errors).
 
+### Founding workforce (CR-0042-T16)
+
+`FoundingCommandEndpoints` routes `transfer-workers` through the command pipeline. Malformed assignment rows fail before the city lock. `STALE_STATE_VERSION` tells the client to refresh its plan.
+
 ## Rules and invariants
 - `TimeProvider` is registered once (`AddServerClock`): `TimeProvider.System`, or in Development with `Simulation:DevTimeScale` above 1 a
   `ScaledTimeProvider`. Game code, the repositories' timestamps and the token times get time only through it
@@ -266,7 +270,7 @@ The stockpile command accepts the Trading Post id and requested mode through the
 
 The existing demolition endpoint accepts unfinished sites. Manual merchant fulfilment works while the Trading Post is paused. The trip endpoint accepts the legacy preference field and reserves a resident.
 
-Last updated: CR-0042-T14
+Last updated: CR-0042-T16
 
 ## Tile discovery (CR-0035)
 

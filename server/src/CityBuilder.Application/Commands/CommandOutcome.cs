@@ -17,4 +17,7 @@ public enum CommandOutcome
 
     /// <summary>The request id was used before with another payload (<c>IDEMPOTENCY_CONFLICT</c>): nothing ran or was committed.</summary>
     IdempotencyConflict,
+
+    /// <summary>The source snapshot version is stale, so the city was neither settled nor saved.</summary>
+    StaleStateVersion,
 }

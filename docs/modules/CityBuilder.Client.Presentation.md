@@ -168,6 +168,8 @@ The opener uses the Build button's width and height tokens in both layouts (CR-0
   name; success closes it, a refusal keeps it open (the toast says why). `City.DecorationViews` draws placed decorations
   (`Models/era1/deco_<id>`, a tinted box when missing); a moved building's view follows its tile.
 
+`FeedbackMessages` maps `STALE_STATE_VERSION` to localized instructions to refresh the town and review the workforce assignments (CR-0042-T16).
+
 ## Rules and invariants
 - References Core, Net, Simulation (for `GameContent` in the outcome) and the Input System package (`03` and `09`); the asmdef is not auto-referenced, and `overrideReferences` is on
   with no precompiled DLL listed, so it cannot use Newtonsoft (only Net does). `ClientAssemblyTests` checks the references.
@@ -259,7 +261,7 @@ Android smoke fixes use the packaged city material for birds and river glints an
 
 Town controls reverse their highlights on press. BookSurface binds timber headers and paper insets. StatusArt carries the same palette to the map.
 
-Last updated: CR-0043-T1
+Last updated: CR-0042-T16
 
 ## Tile discovery (CR-0035)
 

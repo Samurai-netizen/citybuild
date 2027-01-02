@@ -124,6 +124,11 @@ public sealed class CommandPipeline(
             return CommandResult.InvalidArgument(contentError);
         }
 
+        if (!command.MatchesStateVersion(city.StateVersion))
+        {
+            return CommandResult.StaleStateVersion();
+        }
+
         DateTimeOffset now = _timeProvider.GetUtcNow();
         // Read before Begin, which marks the city seen at now; the session's start is recorded first, once the settle is closed.
         long lastSeen = city.LastSeenUnixSec;

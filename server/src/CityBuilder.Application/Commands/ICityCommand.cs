@@ -45,6 +45,10 @@ public interface ICityCommand
     /// <returns><see langword="null"/> when no tile is wrong for every city, or what is wrong, for the <c>INVALID_ARGUMENT</c> detail.</returns>
     string? ValidateOnContent(GameContent content) => null;
 
+    /// <summary>Reports whether the locked city version matches any snapshot precondition of this command.</summary>
+    /// <param name="stateVersion">The city's saved version under the row lock, before settlement.</param>
+    bool MatchesStateVersion(long stateVersion) => true;
+
     /// <summary>
     /// The content id this command is about, for the player metrics (CR-0009, the <c>detail</c> of its <c>command.&lt;type&gt;</c> event): a
     /// building type, a research node, an item. Only an id that exists in <paramref name="content"/> (or the type of a building the city

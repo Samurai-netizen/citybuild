@@ -219,6 +219,8 @@ namespace CityBuilder.Client.Presentation.Feedback
                     return "error.town_hall_already_transformed";
                 case ApiErrorCodes.IdempotencyConflict:
                     return "error.idempotency_conflict";
+                case ApiErrorCodes.StaleStateVersion:
+                    return "error.stale_state_version";
                 case ApiErrorCodes.RateLimited:
                     return "error.rate_limited";
                 case ApiErrorCodes.ConcurrencyConflict:
