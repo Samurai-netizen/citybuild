@@ -41,6 +41,31 @@ public sealed class CityContentVersionDatabaseTests(PostgresServer server) : Pos
         await CheckPlayerAsync(host, newPlayer, founding);
     }
 
+    /// <summary>A tile allowed by another catalog still cannot settle a city whose map excludes it.</summary>
+    [Fact]
+    public async Task PlaceBuilding_UsesTheSavedMapForValidation()
+    {
+        using WebApplicationFactory<Program> host = Factory.WithWebHostBuilder(builder => builder
+            .UseSetting("Content:FilePath", ContentFiles.RealMvpContentPath)
+            .UseSetting("Content:AdditionalFilePaths:0", ContentFiles.RealEra1ContentPath));
+        Guid smallMapPlayer = Guid.NewGuid();
+        Guid largeMapPlayer = Guid.NewGuid();
+        long now = Factory.Clock.GetUtcNow().ToUnixTimeSeconds();
+        await StoreAsync(host, new Player(smallMapPlayer, "small_map"), Starter(ContentOf(host), Guid.NewGuid(), smallMapPlayer, now));
+        GameContent largeMap = ContentFileLoader.Load(ContentFiles.RealEra1ContentPath);
+        await StoreAsync(host, new Player(largeMapPlayer, "large_map"), Starter(largeMap, Guid.NewGuid(), largeMapPlayer, now));
+        Factory.Clock.Advance(TimeSpan.FromSeconds(5));
+        string placement = $$"""{"requestId":"{{Guid.NewGuid()}}","buildingTypeId":"house","x":12,"y":12}""";
+
+        ApiResponse rejected = await ApiClient.PostAsync(host, "/api/v1/commands/place-building", smallMapPlayer, placement);
+        ApiResponse accepted = await ApiClient.PostAsync(host, "/api/v1/commands/place-building", largeMapPlayer, placement);
+
+        Assert.Equal(HttpStatusCode.BadRequest, rejected.Status);
+        Assert.Equal(0, (await LoadAsync(host, smallMapPlayer)).State.Clock);
+        Assert.Equal(HttpStatusCode.OK, accepted.Status);
+        Assert.Equal(largeMap.ContentVersion, (string?)accepted.Json()["contentVersion"]);
+    }
+
     /// <summary>A version that is absent from the mixed catalog cannot settle or rewrite its city.</summary>
     [Fact]
     public async Task Requests_UnknownSavedVersion_LeaveTheCityUntouched()
