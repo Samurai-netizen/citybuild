@@ -6,7 +6,7 @@
 
 ## Resume point
 - **State:** IN PROGRESS
-- **CR-0042-T9:** Shortage pauses and slowdown · `task/CR-0042-T9-shortage-effects` · `docs/build-log/2027/2027-01-01-11-CR-0042-T9.md` · A–B green (`f21e11ed`). Next C: red tests for courier leg rates and 48-hour recovery.
+- **CR-0042-T9:** Shortage pauses and slowdown · `task/CR-0042-T9-shortage-effects` · `docs/build-log/2027/2027-01-01-11-CR-0042-T9.md` · A–C green (`b5b53c4d`). Next: finish verification and open the stacked review PR.
 - **CR-0042-T8 in review:** Delivered city supplies and consumption (PR #182) · `task/CR-0042-T8-city-supplies`, stacked on #180 · `docs/build-log/2027/2027-01-01-10-CR-0042-T8.md`. T9 is stacked on this PR with owner approval.
 - **CR-0042-T7 in review:** Construction crews and exact progress (PR #180), stacked on #177 · `docs/build-log/2027/2027-01-01-09-CR-0042-T7.md`.
 - **Review pending:** CR-0038-T1 Scriptorium staffing · `docs/build-log/2026/2026-12-29-08-CR-0038-T1.md`. Handset smoke pending.
