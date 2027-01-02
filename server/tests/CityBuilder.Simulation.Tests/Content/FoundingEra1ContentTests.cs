@@ -7,13 +7,13 @@ namespace CityBuilder.Simulation.Tests.Content;
 public sealed class FoundingEra1ContentTests
 {
     /// <summary>The separate catalog file used for the founding-era prototype.</summary>
-    private const string CatalogFile = "era1-founding-content.json";
+    private const string _catalogFile = "era1-founding-content.json";
 
     /// <summary>The catalog has five levels for each of the 14 types and requires the other 15 nodes for the Charter.</summary>
     [Fact]
     public void Load_FoundingCatalog_HasAllLevelsAndResearch()
     {
-        GameContent content = ContentAssert.Valid(ContentFile.ReadServer(CatalogFile));
+        GameContent content = ContentAssert.Valid(ContentFile.ReadServer(_catalogFile));
 
         Assert.NotEqual(ContentAssert.Valid(ContentFile.ReadServer("era1-content.json")).ContentVersion, content.ContentVersion);
         FoundingDefinition founding = Assert.IsType<FoundingDefinition>(content.Founding);
@@ -55,7 +55,7 @@ public sealed class FoundingEra1ContentTests
     [Fact]
     public void Load_FoundingChapter_RequiresTheHallAndFirstSale()
     {
-        GameContent content = ContentAssert.Valid(ContentFile.ReadServer(CatalogFile));
+        GameContent content = ContentAssert.Valid(ContentFile.ReadServer(_catalogFile));
 
         ChapterDefinition opening = Assert.Single(content.Chapters, chapter => chapter.Number == 1);
         Assert.Contains(opening.Goals, goal => goal.Condition.Building == content.Founding!.Hall);
@@ -68,7 +68,7 @@ public sealed class FoundingEra1ContentTests
     [Fact]
     public void Load_RegularChapters_UseApprovedRewardsAndCityCounters()
     {
-        GameContent content = ContentAssert.Valid(ContentFile.ReadServer(CatalogFile));
+        GameContent content = ContentAssert.Valid(ContentFile.ReadServer(_catalogFile));
 
         ChapterDefinition[] chapters = content.Chapters.Where(chapter => !chapter.OpensWithCharter).ToArray();
         Assert.Equal([450L, 600L, 800L, 1_000L, 1_200L], chapters.Select(chapter => chapter.Goals.Sum(goal => goal.Coins)));
@@ -85,7 +85,7 @@ public sealed class FoundingEra1ContentTests
     [Fact]
     public void Load_CharterChapter_HasSixIndependentMilestones()
     {
-        GameContent content = ContentAssert.Valid(ContentFile.ReadServer(CatalogFile));
+        GameContent content = ContentAssert.Valid(ContentFile.ReadServer(_catalogFile));
 
         ChapterDefinition epilogue = Assert.Single(content.Chapters, chapter => chapter.OpensWithCharter);
         Assert.Equal(6, epilogue.Number);
@@ -109,7 +109,7 @@ public sealed class FoundingEra1ContentTests
     /// <summary>Removes the Charter and goals from a copy to exercise the content graph with pre-Charter opportunities alone.</summary>
     private static GameContentData BeforeCharter()
     {
-        GameContentData data = ContentFile.ReadServer(CatalogFile);
+        GameContentData data = ContentFile.ReadServer(_catalogFile);
         Assert.Equal(1, data.Research!.RemoveAll(node => node?.Id == "town_charter"));
         data.Chapters = null;
         return data;

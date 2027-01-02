@@ -13,6 +13,8 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ### Added
 
+- The opt-in `era1-founding-1` catalog adds five levels for all 14 building types, a 16-node research tree, and the founding Chronicle (CR-0042-T12).
+
 - Founding catalogs can open the Chronicle epilogue at the Charter and offer a one-time permanent form for the same Town Hall (CR-0042-T11).
 
 - Opt-in prepared research lets players fund and supply the next project. It takes the working slot when the active project finishes (CR-0042-T10).
