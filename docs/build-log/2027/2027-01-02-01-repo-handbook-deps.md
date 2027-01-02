@@ -1,6 +1,6 @@
 # BL-20270102-01 · repo — Refresh handbook dependencies
 
-- **Status:** In progress
+- **Status:** Done
 - **Task:** Prepare the pending handbook dependency updates for merge.
 - **Branch / PR:** `dependabot/npm_and_yarn/website/ws-8.23.4` / #168
 - **Started:** 2027-01-02 · **First agent:** Codex
@@ -10,6 +10,7 @@
 ### Session 1 — 2027-01-02 · Codex
 - **Plan:** Apply the existing lockfile updates on the current main tree, install them together and build the handbook.
 - **Baseline:** The docs check failed with three missing process records. The same failure appeared in all ten Dependabot PRs.
+- **Done:** Verified all nine package families against the source PRs and built the handbook after a clean install.
 
 ## Decisions
 
@@ -38,7 +39,8 @@
 
 ## Verification
 
-- Pending.
+- `check-docs.sh --base origin/main` passed.
+- All 32 changed lockfile entries match the source PRs. The clean install installed 1,412 packages and the handbook built successfully.
 
 ## Follow-ups
 
