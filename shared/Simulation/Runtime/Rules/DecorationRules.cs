@@ -20,7 +20,8 @@ namespace CityBuilder.Simulation.Rules
         /// <param name="y">The tile row.</param>
         /// <returns>
         /// Ok, or the first failed check: <see cref="MutationErrorCode.UnknownDecoration"/>, <see cref="MutationErrorCode.DecorationNotOwned"/>
-        /// (none owned and not placed), <see cref="MutationErrorCode.OutOfBounds"/>, <see cref="MutationErrorCode.TerrainBlocked"/> (water,
+        /// (none owned and not placed), <see cref="MutationErrorCode.BuildingLocked"/> (the founding camp is pending),
+        /// <see cref="MutationErrorCode.OutOfBounds"/>, <see cref="MutationErrorCode.TerrainBlocked"/> (water,
         /// forest or rock), <see cref="MutationErrorCode.LandClosed"/>, <see cref="MutationErrorCode.TileOccupied"/> (a building, a road or a decoration).
         /// </returns>
         /// <exception cref="ArgumentNullException"><paramref name="city"/> or <paramref name="content"/> is null.</exception>
@@ -35,6 +36,11 @@ namespace CityBuilder.Simulation.Rules
             if (!city.OwnedDecorations.ContainsKey(decoration))
             {
                 return MutationResult.Rejected(MutationErrorCode.DecorationNotOwned);
+            }
+
+            if (CityQueries.IsFoundingPending(city, content))
+            {
+                return MutationResult.Rejected(MutationErrorCode.BuildingLocked);
             }
 
             if (x < 0 || y < 0 || x >= content.Rules.GridWidth || y >= content.Rules.GridHeight)

@@ -31,15 +31,15 @@ namespace CityBuilder.Simulation.State
         }
 
         /// <summary>
-        /// The workers the city's houses provide: the sum of their level's workers over every completed house. A house still constructing
-        /// or queued provides none; an upgrading house provides its current level's workers until the upgrade completes.
+        /// The catalog's founders and the workers provided by every completed house. A house still constructing or queued provides no workers.
+        /// An upgrading house provides its current level's workers until the upgrade completes.
         /// </summary>
         /// <param name="city">The city.</param>
         /// <param name="content">The game content.</param>
         /// <returns>The workers provided, at least 0.</returns>
         public static long WorkersProvided(CityState city, GameContent content)
         {
-            long provided = 0;
+            long provided = content.Founding?.Founders ?? 0;
             IReadOnlyList<Building> buildings = city.Buildings;
             for (int index = 0; index < buildings.Count; index++)
             {
@@ -415,6 +415,24 @@ namespace CityBuilder.Simulation.State
             return count;
         }
 
+        /// <summary>Whether this catalog requires a founding camp that the city has yet to complete.</summary>
+        internal static bool IsFoundingPending(CityState city, GameContent content) =>
+            content.Founding is FoundingDefinition founding && CompletedFoundingHall(city, founding) is null;
+
+        /// <summary>Finds the finished hall, including an established hall whose next level is still under construction.</summary>
+        internal static Building? CompletedFoundingHall(CityState city, FoundingDefinition founding)
+        {
+            foreach (Building building in city.Buildings)
+            {
+                if (building.TypeId == founding.Hall && building.IsBuilt)
+                {
+                    return building;
+                }
+            }
+
+            return null;
+        }
+
         /// <summary>
         /// The city's completed science building, where research happens and its goods are delivered (<c>04</c> section 16), or null when it has
         /// none yet (a construction site or a building still constructing doesn't count). Content rule 10 allows one per city.
@@ -564,13 +582,13 @@ namespace CityBuilder.Simulation.State
         }
 
         /// <summary>
-        /// Whether the city may place a building type: the type belongs to the city's era or an earlier one (owner directive OD-10), and it is
-        /// available at the start or the research that unlocks it is completed.
+        /// Whether a building type passes the era and research checks (owner directive OD-10). Its era is the city's or earlier, and it is
+        /// available at the start or unlocked by completed research.
         /// </summary>
         /// <param name="city">The city.</param>
         /// <param name="content">The game content.</param>
         /// <param name="type">The building type.</param>
-        /// <returns>True when the type may be placed; false for a type of a later era or one the content doesn't know.</returns>
+        /// <returns>True when the era and research requirements are met for a known type.</returns>
         public static bool IsUnlocked(CityState city, GameContent content, BuildingTypeId type)
         {
             if (!content.TryGetBuilding(type, out BuildingDefinition? definition) || definition.Era > city.Era)
