@@ -270,6 +270,9 @@ A cottage upgrade uses its existing place, and demolition releases it.
 25. **Workforce transfer** (CR-0042-T6): a successful transfer preserves total residents, reserved outputs and earned work. A rejected
     transfer changes no assignment, stock, cargo or progress.
 
+**Supply work (CR-0042-T9):** shortage and refill preserve exact earned work and reserved goods. Staffing and manual pauses
+still determine eligibility. Splitting a settlement at depletion or refill gives the same progress and completions.
+
 Which tests hold each invariant, error code and threat: `docs/testing/COVERAGE-MATRIX.md` (M0-81).
 
 ## 11. Settlement report
