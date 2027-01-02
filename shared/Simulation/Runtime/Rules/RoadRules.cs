@@ -19,15 +19,17 @@ namespace CityBuilder.Simulation.Rules
 
         /// <summary>
         /// Builds a level-1 road on every tile of the list and pays level 1's cost once per tile; on a water tile the road is a bridge and
-        /// costs the bridge's cost (M1-03). The checks run over the whole list: every tile in the grid, then every tile on grass, fertile soil or water, then
-        /// every tile on open land, then the bridge unlocked if a tile is water, then every tile empty, then the total cost.
+        /// costs the bridge's cost (M1-03). Roads require a completed camp in founding catalogs. The tile checks run over the whole list:
+        /// every tile in the grid, then every tile on grass, fertile soil or water, then every tile on open land, then the bridge unlocked
+        /// if a tile is water, then every tile empty, then the total cost.
         /// </summary>
         /// <param name="city">The city, settled to now.</param>
         /// <param name="content">The game content: the grid and the road levels.</param>
         /// <param name="tiles">The tiles, each once, at least one.</param>
         /// <returns>
         /// Ok, or the first failed check: <see cref="MutationErrorCode.InvalidArgument"/> (no tile, or a tile twice),
-        /// <see cref="MutationErrorCode.OutOfBounds"/>, <see cref="MutationErrorCode.TerrainBlocked"/>, <see cref="MutationErrorCode.LandClosed"/>,
+        /// <see cref="MutationErrorCode.BuildingLocked"/> (the founding camp is pending), <see cref="MutationErrorCode.OutOfBounds"/>,
+        /// <see cref="MutationErrorCode.TerrainBlocked"/>, <see cref="MutationErrorCode.LandClosed"/>,
         /// <see cref="MutationErrorCode.BridgeLocked"/>, <see cref="MutationErrorCode.TileOccupied"/> (a building or a road),
         /// <see cref="MutationErrorCode.InsufficientResource"/>.
         /// </returns>
@@ -38,6 +40,11 @@ namespace CityBuilder.Simulation.Rules
             if (!IsAListOfDistinctTiles(tiles))
             {
                 return MutationResult.Rejected(MutationErrorCode.InvalidArgument);
+            }
+
+            if (CityQueries.IsFoundingPending(city, content))
+            {
+                return MutationResult.Rejected(MutationErrorCode.BuildingLocked);
             }
 
             for (int index = 0; index < tiles.Count; index++)
