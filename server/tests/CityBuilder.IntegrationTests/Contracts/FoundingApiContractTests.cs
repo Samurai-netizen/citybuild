@@ -89,6 +89,27 @@ public sealed class FoundingApiContractTests(ApiFactory factory) : IClassFixture
         Assert.False((bool?)logs["shortage"]);
     }
 
+    /// <summary>A legacy client cannot place the Hall in a founding city without supporting the founding snapshot and commands.</summary>
+    [Fact]
+    public async Task Security_LegacyClient_LeavesFoundingCityUntouched()
+    {
+        Guid player = Guid.NewGuid();
+        var store = new FakeCityStore();
+        var city = new CityAggregate(Guid.NewGuid(), player, new CityState(0, 1, 1, 1000, [], [], null), [],
+            PostgresApiFactory.Start.ToUnixTimeSeconds(), 7, "era1-founding-1");
+        store.Add(city);
+        await using var host = Serve(store);
+
+        Guid request = Guid.NewGuid();
+        ApiResponse rejected = await ApiClient.PostAsync(host, "/api/v1/commands/place-building", player,
+            $$"""{"requestId":"{{request}}","buildingTypeId":"town_hall","x":12,"y":12}""");
+
+        AssertProblem(rejected, HttpStatusCode.UpgradeRequired, "UNSUPPORTED_CLIENT_VERSION", request.ToString());
+        Assert.Empty(store.Stored(player).State.Buildings);
+        Assert.Equal(0, store.SaveCount);
+        Assert.Empty(store.Ledger);
+    }
+
     /// <summary>Creates a server copy running the opt-in catalog at the fixture clock.</summary>
     private WebApplicationFactory<Program> Serve(FakeCityStore store) =>
         store.Serve(factory, new FakeTimeProvider(PostgresApiFactory.Start),
