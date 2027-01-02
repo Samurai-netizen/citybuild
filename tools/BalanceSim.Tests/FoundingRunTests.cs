@@ -1,8 +1,8 @@
 using CityBuilder.BalanceSim.Strategies;
 using CityBuilder.Infrastructure.Content;
 using CityBuilder.Simulation;
-using CityBuilder.Simulation.Rules;
 using CityBuilder.Simulation.Content;
+using CityBuilder.Simulation.Rules;
 using CityBuilder.Simulation.State;
 
 namespace CityBuilder.BalanceSim.Tests;
@@ -27,6 +27,18 @@ public sealed class FoundingRunTests
         Assert.Empty(run.Recorder.Rejections);
         Assert.Equal(0, run.Recorder.CoinsFromGoals);
         Assert.All(run.City.Chronicle.Goals, goal => Assert.Null(goal.ClaimedAt));
+    }
+
+    /// <summary>The first-session scenario plays the same founding opening and records a sale without reward income.</summary>
+    [Fact]
+    public void FirstSession_FoundingCatalog_ReachesFirstSale()
+    {
+        FirstSessionResult result = FirstSessionScenario.Run(_content);
+        long firstSale = Assert.IsType<long>(result.FirstCoinsAt);
+        Assert.InRange(firstSale, 1, 15 * 60);
+        Assert.Contains((firstSale, "sale"), result.Events);
+        Assert.Null(result.FirstRewardAt);
+        Assert.Empty(result.Recorder.Rejections);
     }
 
     /// <summary>After two days of shortage, the policy refills the pantry and stalled research and sales recover.</summary>
