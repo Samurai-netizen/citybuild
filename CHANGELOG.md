@@ -15,6 +15,8 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ### Added
 
+- Opt-in prepared research lets players fund and supply the next project. It takes the working slot when the active project finishes (CR-0042-T10).
+
 - Opt-in supply shortages slow or pause city work and upcoming courier legs. Deliveries restore normal work while preserving progress and cargo (CR-0042-T9).
 - Opt-in Era I halls receive timber and bread into a separate pantry. Settlement tracks working-time upkeep and records pantry use in the ledger (CR-0042-T8).
 - Opt-in Era I construction and upgrades use per-project crews, start when workers and materials are ready, and preserve exact work when staffing changes (CR-0042-T7).

@@ -330,9 +330,8 @@ namespace CityBuilder.Simulation.Rules
         }
 
         /// <summary>
-        /// Starts a research node at the city's science building: pays the coins of its cost and fills the research slot. Without goods in the
-        /// cost its timer runs from the clock for the node's duration; otherwise it waits until its goods are delivered to the science building,
-        /// and work begins then (<c>04</c> sections 5 and 16). Its effects apply when it completes.
+        /// Funds a node at the science building. An empty working slot takes the node immediately. If preparation is enabled, a second funded
+        /// node can receive goods while the active one occupies that slot. Work needs goods, and effects apply at completion (<c>04</c> sections 5 and 16).
         /// </summary>
         /// <param name="city">The city, settled to now.</param>
         /// <param name="content">The game content.</param>
@@ -357,13 +356,13 @@ namespace CityBuilder.Simulation.Rules
                 return MutationResult.Rejected(MutationErrorCode.ResearchCompleted);
             }
 
-            // The M0 engine holds one running research; content rule 1 keeps the content at exactly one research slot.
-            if (city.ActiveResearch != null)
+            ResearchId? activeId = city.ActiveResearch?.Id;
+            if (activeId.HasValue && (!content.Rules.AllowPreparedResearch || activeId == researchId || city.PreparedResearch is not null))
             {
                 return MutationResult.Rejected(MutationErrorCode.ResearchInProgress);
             }
 
-            if (node.Era != city.Era || !HasCompletedAll(city, node))
+            if (node.Era != city.Era || !HasCompletedAll(city, node, activeId))
             {
                 return MutationResult.Rejected(MutationErrorCode.ResearchLocked);
             }
@@ -381,7 +380,11 @@ namespace CityBuilder.Simulation.Rules
 
             city.PayFromPurse(coins);
             IReadOnlyList<ItemQuantity> goods = Costs.GoodsOf(content, node.Cost);
-            if (goods.Count == 0)
+            if (activeId.HasValue)
+            {
+                city.PrepareResearch(researchId, goods);
+            }
+            else if (goods.Count == 0)
             {
                 city.StartResearch(researchId, node.DurationSeconds, content.Rules.ResearchBaselineWorkers, science.AssignedWorkers);
             }
@@ -435,7 +438,8 @@ namespace CityBuilder.Simulation.Rules
                 return MutationResult.Rejected(MutationErrorCode.InsufficientWorkers);
             }
 
-            if (building.IsBuilt && definition.Kind == BuildingKind.Science && city.ActiveResearch != null)
+            if (building.IsBuilt && definition.Kind == BuildingKind.Science
+                && (city.ActiveResearch is not null || city.PreparedResearch is not null))
             {
                 return MutationResult.Rejected(MutationErrorCode.ResearchInProgress);
             }
@@ -510,27 +514,73 @@ namespace CityBuilder.Simulation.Rules
         }
 
         /// <summary>
-        /// Cancels the running research (M1-06; <c>25</c> → Cancelling research, G39): the content's share of its coins comes back, rounded
-        /// down; goods already delivered to the science building stay spent; the slot is free at once.
+        /// Cancels a funded project. Cancelling an active project promotes an independent prepared one, or requires confirmation
+        /// of both IDs when the prepared project needs the active one. Refunds the configured share of each project's coins, rounded
+        /// down separately. Delivered goods have already been used.
         /// </summary>
         /// <param name="city">The city, settled to now.</param>
         /// <param name="content">The game content.</param>
-        /// <param name="researchId">The research the player means to cancel.</param>
-        /// <returns>Ok, or <see cref="MutationErrorCode.ResearchNotRunning"/> (the slot is empty or holds another research).</returns>
-        /// <exception cref="ArgumentNullException"><paramref name="city"/> or <paramref name="content"/> is null.</exception>
-        public static MutationResult CancelResearch(CityState city, GameContent content, ResearchId researchId)
+        /// <param name="researchId">The funded project to cancel.</param>
+        /// <param name="alsoCancelPrepared">The dependent prepared node to cancel along with the active one, when confirmed.</param>
+        /// <returns>Ok, <see cref="MutationErrorCode.ResearchNotRunning"/> for mismatched IDs, or
+        /// <see cref="MutationErrorCode.ResearchInProgress"/> when both projects require confirmation.</returns>
+        public static MutationResult CancelResearch(CityState city, GameContent content, ResearchId researchId, ResearchId? alsoCancelPrepared = null)
         {
             RequireArguments(city, content);
-            if (city.ActiveResearch is null || city.ActiveResearch.Id != researchId || !content.TryGetResearch(researchId, out ResearchDefinition? node))
+            bool active = city.ActiveResearch?.Id == researchId;
+            bool prepared = city.PreparedResearch?.Id == researchId;
+            if ((!active && !prepared) || !content.TryGetResearch(researchId, out ResearchDefinition? node))
             {
                 return MutationResult.Rejected(MutationErrorCode.ResearchNotRunning);
             }
 
-            long refund = IntegerMath.ApplyPermille(Costs.CoinsOf(content, node.Cost), content.Rules.CancelResearchRefundPermille);
-            city.CancelResearch();
+            ResearchDefinition? dependent = active ? DependentPreparation(city, content, researchId) : null;
+            if (alsoCancelPrepared.HasValue && dependent?.Id != alsoCancelPrepared)
+            {
+                return MutationResult.Rejected(MutationErrorCode.ResearchNotRunning);
+            }
+
+            if (dependent is not null && !alsoCancelPrepared.HasValue)
+            {
+                return MutationResult.Rejected(MutationErrorCode.ResearchInProgress);
+            }
+
+            long refund = checked(ResearchRefund(content, node) + (dependent is null ? 0 : ResearchRefund(content, dependent)));
             city.AddToPurse(refund);
+            if (prepared || dependent is not null)
+            {
+                city.CancelPreparedResearch();
+            }
+
+            if (active)
+            {
+                city.CancelResearch();
+                city.PromotePreparedResearch(content, city.Clock);
+            }
+
             return refund > 0 ? MutationResult.Applied(Array.Empty<ItemQuantity>(), new[] { new ItemQuantity(content.Currency, refund) }) : MutationResult.Ok;
         }
+
+        /// <summary>Finds the prepared project that would lose a prerequisite if the active project were cancelled.</summary>
+        private static ResearchDefinition? DependentPreparation(CityState city, GameContent content, ResearchId activeId)
+        {
+            if (city.PreparedResearch is { } prepared && content.TryGetResearch(prepared.Id, out ResearchDefinition? node))
+            {
+                foreach (ResearchId prerequisite in node.Prerequisites)
+                {
+                    if (prerequisite == activeId)
+                    {
+                        return node;
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>Computes a single project's coin refund so the configured share rounds down for each cancelled node.</summary>
+        private static long ResearchRefund(GameContent content, ResearchDefinition node) =>
+            IntegerMath.ApplyPermille(Costs.CoinsOf(content, node.Cost), content.Rules.CancelResearchRefundPermille);
 
         /// <summary>
         /// Names the town (M1-06; <c>22</c> → Ownership): keeps the name in the city and marks it named for the Chronicle's <c>townNamed</c>
@@ -595,12 +645,12 @@ namespace CityBuilder.Simulation.Rules
         /// <summary>Whether the builder queue has room for one more order (CR-0013): fewer queued orders than the content's queue length.</summary>
         private static bool HasQueueRoom(CityState city, GameContent content) => CityQueries.QueuedOrders(city) < content.Rules.BuilderQueueLength;
 
-        /// <summary>Whether the city has completed every prerequisite of a research node.</summary>
-        private static bool HasCompletedAll(CityState city, ResearchDefinition node)
+        /// <summary>Whether every prerequisite is complete or is the active project that will finish before handoff.</summary>
+        private static bool HasCompletedAll(CityState city, ResearchDefinition node, ResearchId? activeId)
         {
             foreach (ResearchId prerequisite in node.Prerequisites)
             {
-                if (!city.HasCompletedResearch(prerequisite))
+                if (prerequisite != activeId && !city.HasCompletedResearch(prerequisite))
                 {
                     return false;
                 }

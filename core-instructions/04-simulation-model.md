@@ -113,6 +113,15 @@ previous run. A running sale keeps its worker and timer rules. Merchant order an
   At zero workers the slot keeps its progress and has no completion time. A staffing change credits the previous segment's work and
   projects completion after `CeilDiv(remaining work, assigned workers)` seconds at the new rate. Upgrading keeps the assignments
   and their rate. Older content with no science staffing cap uses the fixed research timer.
+- With `rules.allowPreparedResearch`, a second node can be funded while the active slot is occupied. Every prerequisite must be
+  complete or be the active node, and the new node must belong to the city's era. A delivery to the science building fills the
+  building project, then active research, then prepared research. Both projects record their outstanding goods separately.
+  Only the active project can earn work. At completion the prepared project takes the open slot at the same city-clock second
+  and uses the existing staffing. It waits there if it still needs goods or workers. Preparation requires staffed research.
+- Cancelling either project refunds the configured coin share, rounded down per node. Delivered goods stay consumed.
+  Cancelling the active project promotes an independent prepared project at the current second. If the prepared project
+  needs the active one, cancellation requires both project IDs and refunds both. Either funded project protects the science
+  building from demolition.
 - On completion, the node is added to `CompletedResearch` and its effects apply at that moment:
   `UnlockBuilding(type)`, `LaborReduction(type, ‰)`, `StorageCapBonus(item, +n)` (raises the limit of the item in every store that holds
   it, §16), `UnlockAmountMode(mode)` (§19), `WalkSpeedBonus(‰)` (§17) (M0 set); since M1-02 `MaxLevelBonus(type, +n)` (a type's max level
@@ -243,7 +252,8 @@ A cottage upgrade uses its existing place, and demolition releases it.
 8. Nothing is produced before construction completes, and nothing during an upgrade.
 9. `Σ assigned jobs + Σ assigned crews + workers on trips ≤ provided`. Each building's jobs fit its `MaxWorkers`, each crew fits its base
    and researched project cap, and a station has exactly one courier per worker.
-10. Legacy busy builders ≤ builder slots. At most one research is active.
+10. Legacy busy builders ≤ builder slots. At most one research is active. When preparation is enabled, at most one other funded
+    project receives goods, and it earns no work while prepared.
 11. Labor accounting: a cycle completes at the first second at which the worker-seconds put into it, over every worker change, reach its labor.
 12. A walk crosses another building only when every path does, and then through as few buildings as possible (§17).
 13. Locked buildings are never placed, research prerequisites are always respected, and a locked amount mode is never used.
@@ -421,8 +431,8 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
   (`moved`). Nothing ever enters a store above its limit (§10 invariant 6): a returned load goes back at most the room, and the rest stays
   with its walker (§18, §19).
   A science building that also has a project of its own (a construction site, an upgrade waiting for goods) fills that project first,
-  then the waiting research, then its store: one fixed order keeps the engine deterministic (CR-0008-T1 decision 37; M0's science
-  building has one level and costs only coins, so the case needs later content).
+  then any needs of the active research, then the prepared research, then its store. This order applies to one-time trips and
+  courier deliveries. Only active research can begin when its last good arrives (§5).
 - **Hall pantry (CR-0042-T8).** A completed founding hall in an upkeep catalog accepts its two supply goods independently of its
   ordinary store. A walker fills project needs first and puts any surplus of an upkeep good in the pantry, up to the capacity of the
   hall's current completed level. Storage research affects only ordinary stores. Excess supplies follow the usual retained-load and

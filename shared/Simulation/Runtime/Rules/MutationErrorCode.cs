@@ -57,7 +57,7 @@ namespace CityBuilder.Simulation.Rules
         /// <summary><c>RESEARCH_LOCKED</c>: a prerequisite is not completed, or the node belongs to another era than the city's.</summary>
         ResearchLocked,
 
-        /// <summary><c>RESEARCH_IN_PROGRESS</c>: the research slot is busy.</summary>
+        /// <summary><c>RESEARCH_IN_PROGRESS</c>: the requested research slot or the prepared slot is occupied, or cancelling an active project requires confirming its dependent project.</summary>
         ResearchInProgress,
 
         /// <summary><c>RESEARCH_COMPLETED</c>: the node is already researched.</summary>
@@ -174,7 +174,7 @@ namespace CityBuilder.Simulation.Rules
         /// <summary><c>DECORATION_NOT_FOUND</c>: no decoration stands on that tile (M1-06).</summary>
         DecorationNotFound,
 
-        /// <summary><c>RESEARCH_NOT_RUNNING</c>: the research to cancel is not the one in the research slot, or the slot is empty (M1-06).</summary>
+        /// <summary><c>RESEARCH_NOT_RUNNING</c>: the requested research cancellation no longer matches the funded projects (M1-06).</summary>
         ResearchNotRunning,
     }
 }

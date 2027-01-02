@@ -507,8 +507,7 @@ namespace CityBuilder.Simulation.State
             || TryGetEffectiveLimit(city, content, building, item, out _) || TryGetSupplyLimit(content, building, item, out _);
 
         /// <summary>
-        /// How much of a good the research waiting at this building still needs: the research's need when the building is the completed science
-        /// building and the research waits for goods (<c>04</c> section 5), else 0.
+        /// Outstanding goods for the active and prepared projects at the completed science building (<c>04</c> section 5).
         /// </summary>
         /// <param name="city">The city.</param>
         /// <param name="content">The game content.</param>
@@ -517,13 +516,14 @@ namespace CityBuilder.Simulation.State
         /// <returns>The research's need there, 0 or more.</returns>
         public static long ResearchNeedAt(CityState city, GameContent content, Building building, ItemId item)
         {
-            ActiveResearch? research = city.ActiveResearch;
-            return research is not null
-                && research.IsWaiting
-                && building.IsBuilt
-                && DefinitionOf(content, building.TypeId).Kind == BuildingKind.Science
-                ? research.Needs.TryGetValue(item, out long need) ? need : 0
-                : 0;
+            long active = city.ActiveResearch?.Needs.TryGetValue(item, out long need) == true ? need : 0;
+            long prepared = city.PreparedResearch?.NeedFor(item) ?? 0;
+            if ((active == 0 && prepared == 0) || !building.IsBuilt || DefinitionOf(content, building.TypeId).Kind != BuildingKind.Science)
+            {
+                return 0;
+            }
+
+            return checked(active + Math.Min(prepared, long.MaxValue - active));
         }
 
         /// <summary>

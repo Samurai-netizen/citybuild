@@ -176,8 +176,7 @@ namespace CityBuilder.Simulation.Content
         }
 
         /// <summary>
-        /// Reads the global rules; every value is required but the route building, the builder queue's length and the two refund shares (0
-        /// when left out).
+        /// Reads global rules, defaulting optional settings to their legacy behavior.
         /// </summary>
         private GameRules ReadRules(GameRulesData data, string path) =>
             new GameRules(
@@ -201,7 +200,8 @@ namespace CityBuilder.Simulation.Content
                 data.DemolishRefundPermille ?? 0,
                 data.CancelResearchRefundPermille ?? 0,
                 data.BuildingTilesUseRoadSpeed ?? false,
-                data.ResearchBaselineWorkers ?? 0);
+                data.ResearchBaselineWorkers ?? 0,
+                data.AllowPreparedResearch ?? false);
 
         /// <summary>Reads the starting city: its era number and stock (the map may be empty).</summary>
         private StartingCityDefinition ReadStartingCity(StartingCityData data, string path) =>

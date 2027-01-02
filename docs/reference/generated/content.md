@@ -21,6 +21,7 @@ Content version `era1-15`. The starting city is in era 1 with 1000 `coins` and n
 | `gridHeight` | `36` |
 | `builderSlots` | `2` |
 | `researchSlots` | `1` |
+| `allowPreparedResearch` | `False` |
 | `researchBaselineWorkers` | `3` |
 | `minCycleSeconds` | `10` |
 | `maxLaborReductionPermille` | `500` |
@@ -283,6 +284,7 @@ Content version `mvp-3`. The starting city is in era 1 with 1000 `coins` and no 
 | `gridHeight` | `8` |
 | `builderSlots` | `2` |
 | `researchSlots` | `1` |
+| `allowPreparedResearch` | `False` |
 | `researchBaselineWorkers` | `0` |
 | `minCycleSeconds` | `10` |
 | `maxLaborReductionPermille` | `500` |
