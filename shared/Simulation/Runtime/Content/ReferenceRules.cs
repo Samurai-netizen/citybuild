@@ -226,10 +226,10 @@ namespace CityBuilder.Simulation.Content
 
             int baseline = draft.Rules.ResearchBaselineWorkers;
             int capacity = science.Length == 1 && science[0].Levels.Count > 0 ? science[0].Levels[0].MaxWorkers : 0;
-            if (baseline < 0 || baseline > capacity || (baseline == 0 && capacity > 0))
+            if (baseline < 0 || baseline > capacity || (baseline == 0 && (capacity > 0 || draft.Rules.AllowPreparedResearch)))
             {
                 errors.Add(ContentErrorCode.InvalidScienceLevel, "rules.researchBaselineWorkers",
-                    "Science staffing needs a positive research baseline within level-one capacity. Fixed timers use zero.");
+                    "Staffed science and research preparation need a positive research baseline within level-one capacity. Fixed timers use zero.");
             }
 
             if (baseline > 0)

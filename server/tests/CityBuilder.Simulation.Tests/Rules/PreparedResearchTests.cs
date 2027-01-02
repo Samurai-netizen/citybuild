@@ -140,8 +140,8 @@ public sealed class PreparedResearchTests
 
     /// <summary>An independent project takes the slot immediately in either order and waits if no scribes are assigned.</summary>
     [Theory]
-    [InlineData("carpentry", "boots", "gold=25", 50)]
-    [InlineData("boots", "carpentry", "gold=10", 20)]
+    [InlineData("carpentry", "boots", "gold=25", 20)]
+    [InlineData("boots", "carpentry", "gold=10", 50)]
     public void Cancel_IndependentProjectTakesSlotWithoutASecondPayment(string first, string next, string refund, long duration)
     {
         GameContent content = WithPreparation();

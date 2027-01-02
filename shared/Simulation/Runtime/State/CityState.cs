@@ -585,6 +585,9 @@ namespace CityBuilder.Simulation.State
         /// <summary>Empties the research slot without completing the research (M1-06, cancelling); what it took stays spent.</summary>
         internal void CancelResearch() => ActiveResearch = null;
 
+        /// <summary>Discards the prepared project and its outstanding goods without changing the active slot.</summary>
+        internal void CancelPreparedResearch() => PreparedResearch = null;
+
         /// <summary>The index of the decoration on the tile, or the bitwise complement of its insert point: a binary search by column, then row.</summary>
         private int FindPlaced(int x, int y)
         {

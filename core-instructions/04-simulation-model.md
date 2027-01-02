@@ -117,7 +117,11 @@ previous run. A running sale keeps its worker and timer rules. Merchant order an
   complete or be the active node, and the new node must belong to the city's era. A delivery to the science building fills the
   building project, then active research, then prepared research. Both projects record their outstanding goods separately.
   Only the active project can earn work. At completion the prepared project takes the open slot at the same city-clock second
-  and uses the existing staffing. It waits there if it still needs goods or workers.
+  and uses the existing staffing. It waits there if it still needs goods or workers. Preparation requires staffed research.
+- Cancelling either project refunds the configured coin share, rounded down per node. Delivered goods stay consumed.
+  Cancelling the active project promotes an independent prepared project at the current second. If the prepared project
+  needs the active one, cancellation requires both project IDs and refunds both. Either funded project protects the science
+  building from demolition.
 - On completion, the node is added to `CompletedResearch` and its effects apply at that moment:
   `UnlockBuilding(type)`, `LaborReduction(type, ‰)`, `StorageCapBonus(item, +n)` (raises the limit of the item in every store that holds
   it, §16), `UnlockAmountMode(mode)` (§19), `WalkSpeedBonus(‰)` (§17) (M0 set); since M1-02 `MaxLevelBonus(type, +n)` (a type's max level
@@ -248,7 +252,8 @@ A cottage upgrade uses its existing place, and demolition releases it.
 8. Nothing is produced before construction completes, and nothing during an upgrade.
 9. `Σ assigned jobs + Σ assigned crews + workers on trips ≤ provided`. Each building's jobs fit its `MaxWorkers`, each crew fits its base
    and researched project cap, and a station has exactly one courier per worker.
-10. Legacy busy builders ≤ builder slots. At most one research is active.
+10. Legacy busy builders ≤ builder slots. At most one research is active. When preparation is enabled, at most one other funded
+    project receives goods, and it earns no work while prepared.
 11. Labor accounting: a cycle completes at the first second at which the worker-seconds put into it, over every worker change, reach its labor.
 12. A walk crosses another building only when every path does, and then through as few buildings as possible (§17).
 13. Locked buildings are never placed, research prerequisites are always respected, and a locked amount mode is never used.
