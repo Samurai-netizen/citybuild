@@ -7,7 +7,7 @@
 ## Resume point
 - **State:** IN PROGRESS
 - **Task:** CR-0042-T12 — separate Era I catalog and level V progression · `task/CR-0042-T12-era1-catalog` · `docs/build-log/2027/2027-01-02-04-CR-0042-T12.md`.
-- **Parts:** A progression and catalog · B Chronicle · C DocTools. **Done:** A (last green `badda96d`). **Next:** write the founding Chronicle catalog tests for Part B.
+- **Parts:** A progression and catalog · B Chronicle · C DocTools. **Done:** A and B (last green `1f19a4e1`). **Next:** write the DocTools reference tests for Part C.
 - **CR-0042-T11 in review:** Charter, Hall form and Chronicle epilogue (PR #185) · `docs/build-log/2027/2027-01-02-03-CR-0042-T11.md` · stacked on #184. Next in this plan: CR-0042-T12, the new Era I catalog and the path to level V.
 - **CR-0042-T10 in review:** Prepared research (PR #184) · `docs/build-log/2027/2027-01-02-01-CR-0042-T10.md` · stacked on #183.
 - **CR-0042-T9 in review:** Shortage pauses and slowdown (PR #183) · `docs/build-log/2027/2027-01-01-11-CR-0042-T9.md` · stacked on #182.
