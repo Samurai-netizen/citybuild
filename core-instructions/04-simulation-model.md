@@ -77,11 +77,11 @@ full or its inputs run out (§6), and goods move only with walkers (§18, §19).
 | `Constructing` | Placed and unusable. Legacy catalogs use a builder slot. Crew-based construction waits for both goods and residents (§16) | `PhaseStartedAt`, `PhaseEndsAt` (end null while waiting), and crew state when enabled |
 | `Upgrading` | No production; legacy catalogs use a builder slot; level rises at completion | `PhaseStartedAt`, `PhaseEndsAt`, `TargetLevel`, and crew state when enabled |
 | `Idle` | Ready, not producing | — |
-| `Producing` | Inputs consumed, outputs reserved | `CycleLabor`, `LaborRemaining`, `SegmentStartedAt`, `PhaseEndsAt` (null if frozen) |
+| `Producing` | Inputs consumed, outputs reserved | `CycleLabor`, `LaborRemaining`, `LaborRemainingFraction`, `CycleSpeedPermille`, `SegmentStartedAt`, `PhaseEndsAt` (null if frozen) |
 | `Queued` | Placed and paid, waiting in the **builder queue** (CR-0013, §8): takes its tile and counts toward `maxPerCity`; no builder slot, no workers, no store, accepts no deliveries | — (`QueuedOrder` ≥ 1) |
 
-Fields a phase doesn't use are 0 (`PhaseEndsAt` null), and `Producing` keeps the cycle's start in `PhaseStartedAt`, so equal situations are
-equal field by field. An `Idle` or `Producing` building with an **upgrade waiting for goods or crew** (§16) keeps working. It may
+Unused phase fields are 0, with `PhaseEndsAt` null and `CycleSpeedPermille` at full speed. `Producing` keeps the cycle's start in
+`PhaseStartedAt`, so equal situations are equal field by field. An `Idle` or `Producing` building with an **upgrade waiting for goods or crew** (§16) keeps working. It may
 instead have a **queued upgrade** (CR-0013): `QueuedOrder` ≥ 1, no needs yet; it keeps working too.
 For a new crew construction, `PhaseStartedAt` records when the site was ordered. For an upgrade, it records when the crew first starts
 work. The crew segment starts only when goods and workers

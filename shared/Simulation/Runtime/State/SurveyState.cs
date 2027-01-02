@@ -96,9 +96,9 @@ namespace CityBuilder.Simulation.State
         {
             if (workMilli < RemainingMilli(requiredWork))
             {
-                long whole = Math.DivRem(checked(WorkFraction + workMilli), IntegerMath.PermilleScale, out long fraction);
+                long whole = IntegerMath.SplitPermille(checked(WorkFraction + workMilli), out int fraction);
                 WorkDone = checked(WorkDone + (int)whole);
-                WorkFraction = (int)fraction;
+                WorkFraction = fraction;
                 return;
             }
 

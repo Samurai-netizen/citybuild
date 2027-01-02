@@ -248,8 +248,8 @@ namespace CityBuilder.Simulation.State
         /// <summary>Starts a segment at the new rate after crediting all work that has already elapsed.</summary>
         internal ResearchWork WithRate(long time, int workers, int speedPermille)
         {
-            long remaining = Math.DivRem(RemainingMilliAt(time), IntegerMath.PermilleScale, out long fraction);
-            return new ResearchWork(time, Total, remaining, workers, speedPermille, (int)fraction);
+            long remaining = IntegerMath.SplitPermille(RemainingMilliAt(time), out int fraction);
+            return new ResearchWork(time, Total, remaining, workers, speedPermille, fraction);
         }
     }
 }

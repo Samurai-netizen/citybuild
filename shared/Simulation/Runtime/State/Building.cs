@@ -472,8 +472,8 @@ namespace CityBuilder.Simulation.State
                 }
                 else
                 {
-                    LaborRemaining = Math.DivRem(CycleRemainingMilliAt(now), IntegerMath.PermilleScale, out long fraction);
-                    LaborRemainingFraction = (int)fraction;
+                    LaborRemaining = IntegerMath.SplitPermille(CycleRemainingMilliAt(now), out int fraction);
+                    LaborRemainingFraction = fraction;
                 }
 
                 CycleSpeedPermille = speedPermille;
