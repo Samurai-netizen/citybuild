@@ -4,8 +4,8 @@ using CityBuilder.Simulation.Rules;
 using CityBuilder.Simulation.Settlement;
 using CityBuilder.Simulation.State;
 using CityBuilder.Simulation.Tests.Content;
-using static CityBuilder.Simulation.Tests.State.CityFixture;
 using static CityBuilder.Simulation.Tests.Content.ContentFixture;
+using static CityBuilder.Simulation.Tests.State.CityFixture;
 
 namespace CityBuilder.Simulation.Tests.Settlement;
 
@@ -120,8 +120,15 @@ public sealed class CharterGoalCounterTests
             data.Map!.Survey = new SurveyData { MinimumWorkers = 1, TileWork = 5, QueueLimits = [2], SurveyableRows = 5 };
             data.Buildings!.Add(new BuildingData
             {
-                Id = "survey", Name = "Survey", Kind = "surveyStation", Era = 1, AvailableAtStart = true,
-                MaxPerCity = 1, BuildSeconds = 5, Cost = new() { ["gold"] = 5 }, Levels = [new BuildingLevelData { Level = 1, MaxWorkers = 1 }],
+                Id = "survey",
+                Name = "Survey",
+                Kind = "surveyStation",
+                Era = 1,
+                AvailableAtStart = true,
+                MaxPerCity = 1,
+                BuildSeconds = 5,
+                Cost = new() { ["gold"] = 5 },
+                Levels = [new BuildingLevelData { Level = 1, MaxWorkers = 1 }],
             });
             Chapter(data, 2).Goals = [Goal("g_free_survey", "builder", new() { Kind = "tilesDiscovered", Scope = "charter", Area = "B", Count = 16 })];
         }));
