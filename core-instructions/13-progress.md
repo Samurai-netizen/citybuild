@@ -6,7 +6,7 @@
 
 ## Resume point
 - **State:** IN PROGRESS · **Task:** CR-0042-T10 — Preparing the next research project · `task/CR-0042-T10-prepared-research` · `docs/build-log/2027/2027-01-02-01-CR-0042-T10.md` · stacked on #183.
-- **Parts:** A. Fund, supply and promote the prepared project. B. Cancellation, Scriptorium protection and verification. **Next step:** Write the failing test for a supplied project waiting for its prerequisite, then check delivery priority and promotion.
+- **Part A done:** Funding, deliveries and promotion, green at `00dc89f3`. **Next step:** Part B tests for cancellations, Scriptorium protection and offline settlement.
 - **CR-0042-T9 in review:** Shortage pauses and slowdown (PR #183) · `docs/build-log/2027/2027-01-01-11-CR-0042-T9.md` · stacked on #182.
 - **CR-0042-T8 in review:** Delivered city supplies and consumption (PR #182) · `task/CR-0042-T8-city-supplies`, stacked on #180 · `docs/build-log/2027/2027-01-01-10-CR-0042-T8.md`. T7 (PR #180) is stacked on #177 · `docs/build-log/2027/2027-01-01-09-CR-0042-T7.md`.
 - **Review pending:** CR-0038-T1 Scriptorium staffing · `docs/build-log/2026/2026-12-29-08-CR-0038-T1.md`. Handset smoke pending.
