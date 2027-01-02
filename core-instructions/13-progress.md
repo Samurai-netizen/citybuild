@@ -6,7 +6,7 @@
 
 ## Resume point
 - **State:** IDLE
-- **CR-0042-T6 in review:** Shared workforce and atomic transfers, stacked on #176 · `docs/build-log/2027/2027-01-01-08-CR-0042-T6.md`. Next: CR-0042-T7, construction crews and exact progress.
+- **CR-0042-T7 in review:** Construction crews and exact progress (PR #180), stacked on #177 · `docs/build-log/2027/2027-01-01-09-CR-0042-T7.md`. Next after merge: CR-0042-T8, delivered supplies and consumption.
 - **Review pending:** CR-0038-T1 Scriptorium staffing · `docs/build-log/2026/2026-12-29-08-CR-0038-T1.md`. Handset smoke pending.
 - **Handset smoke pending:** CR-0039-T1 (PR #165), local stock for waiting upgrades · `docs/build-log/2026/2026-12-29-09-CR-0039-T1.md`.
 - **Live Telegram smoke pending:** CR-0036-T1 (PR #159), offline time skip · `docs/build-log/2026/2026-12-29-07-CR-0036-T1.md`.
@@ -59,7 +59,6 @@
 
 Per-task detail (what each PR added): `docs/plan/M0-PLAN.md`, `docs/build-log/`, `git log`.
 
-States: `not started` · `in progress` · `done` · `blocked (reason)`
 
 ## Commands
 Tests: `bash scripts/dev/test.sh` (CR-0010). The command list is in `AGENTS.md` → Commands (marks `[Mx-NN]` = not real yet); the "since" task for each is in `docs/getting-started.md` → Run.

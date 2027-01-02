@@ -659,6 +659,10 @@ namespace CityBuilder.Simulation.State
         internal Building AddConstructionSite(BuildingTypeId typeId, int x, int y, IReadOnlyList<ItemQuantity> needs) =>
             Append(Building.StartConstructionSite(NextBuildingId, typeId, x, y, needs));
 
+        /// <summary>Places a crew construction with the next id, waiting for workers and any material needs.</summary>
+        internal Building AddCrewConstruction(BuildingTypeId typeId, int x, int y, long work, IReadOnlyList<ItemQuantity> needs) =>
+            Append(Building.OrderCrewConstruction(NextBuildingId, typeId, x, y, Clock, work, needs));
+
         /// <summary>Places a construction in the builder queue with the next id and the next queued order (CR-0013).</summary>
         internal Building AddQueuedConstruction(BuildingTypeId typeId, int x, int y) =>
             Append(Building.Queue(NextBuildingId, typeId, x, y, TakeQueuedOrder()));
