@@ -113,6 +113,11 @@ previous run. A running sale keeps its worker and timer rules. Merchant order an
   At zero workers the slot keeps its progress and has no completion time. A staffing change credits the previous segment's work and
   projects completion after `CeilDiv(remaining work, assigned workers)` seconds at the new rate. Upgrading keeps the assignments
   and their rate. Older content with no science staffing cap uses the fixed research timer.
+- With `rules.allowPreparedResearch`, a second node can be funded while the active slot is occupied. Every prerequisite must be
+  complete or be the active node, and the new node must belong to the city's era. A delivery to the science building fills the
+  building project, then active research, then prepared research. Both projects record their outstanding goods separately.
+  Only the active project can earn work. At completion the prepared project takes the open slot at the same city-clock second
+  and uses the existing staffing. It waits there if it still needs goods or workers.
 - On completion, the node is added to `CompletedResearch` and its effects apply at that moment:
   `UnlockBuilding(type)`, `LaborReduction(type, ‰)`, `StorageCapBonus(item, +n)` (raises the limit of the item in every store that holds
   it, §16), `UnlockAmountMode(mode)` (§19), `WalkSpeedBonus(‰)` (§17) (M0 set); since M1-02 `MaxLevelBonus(type, +n)` (a type's max level

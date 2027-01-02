@@ -45,7 +45,9 @@ Move, demolish, decorations, the town name and cancelling research are minor mec
   even though everything is eventually required. Era I has four: Production, Construction, Trade, Logistics (`28`).
 - **Research uses assigned workers.** It happens at the **science building** (one per city). Pay the coins and deliver the required goods there. Each worker contributes at the same rate and research pauses at zero workers.
 - **Durations grow by era:** I 10 min–8 h (M1, `28`) · II 1–12 h · III 4–24 h · IV 8–48 h · V+ 1–3 days.
-- **Slots:** one research slot at the start; at most one more from research in a later era (minor mechanic).
+- **Slots:** one working research slot at the start. Catalogs with research preparation allow financing and supplying one next
+  project while that slot is occupied. The prepared project can depend on the active one and earns work only after it takes the
+  working slot. A second working slot from research is reserved for a later era.
 
 ## Effect types
 | Effect | Example | In M0 |

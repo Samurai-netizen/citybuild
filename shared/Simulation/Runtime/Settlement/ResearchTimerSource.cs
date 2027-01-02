@@ -34,6 +34,7 @@ namespace CityBuilder.Simulation.Settlement
             if (research.EndsAt == time)
             {
                 report.AddCompletedResearch(city.CompleteResearch());
+                city.PromotePreparedResearch(content, time);
             }
             else if (research.LegacyUntil == time)
             {

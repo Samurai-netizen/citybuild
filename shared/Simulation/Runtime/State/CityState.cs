@@ -275,6 +275,9 @@ namespace CityBuilder.Simulation.State
         /// <summary>The research in the city's one research slot, or null when the slot is free.</summary>
         public ActiveResearch? ActiveResearch { get; private set; }
 
+        /// <summary>The funded next project, which can accept supplies while the working slot is occupied.</summary>
+        public PreparedResearch? PreparedResearch { get; private set; }
+
         /// <summary>The roads, by tile: column, then row (<c>04</c> section 17).</summary>
         public IReadOnlyList<RoadTile> Roads { get; }
 
@@ -719,17 +722,21 @@ namespace CityBuilder.Simulation.State
         internal void RemoveRoad(int x, int y) => _roads.RemoveAt(RequireRoad(x, y));
 
         /// <summary>Fills the free research slot with a running timer from now. The caller checks that it is free.</summary>
-        internal void StartResearch(ResearchId id, long duration, int baselineWorkers, int workers)
+        internal void StartResearch(ResearchId id, long duration, int baselineWorkers, int workers) =>
+            StartResearchAt(id, Clock, duration, baselineWorkers, workers);
+
+        /// <summary>Starts a funded research at a settlement event or at the city clock during a command.</summary>
+        private void StartResearchAt(ResearchId id, long time, long duration, int baselineWorkers, int workers)
         {
-            long end = checked(Clock + duration);
+            long end = checked(time + duration);
             ResearchWork? work = null;
             if (baselineWorkers > 0)
             {
                 long total = checked(duration * baselineWorkers);
-                work = new ResearchWork(Clock, total, total, workers);
+                work = new ResearchWork(time, total, total, workers);
             }
 
-            FillResearchSlot(new ActiveResearch(id, Clock, work is null ? end : work.EndsAt, null, work));
+            FillResearchSlot(new ActiveResearch(id, time, work is null ? end : work.EndsAt, null, work));
         }
 
         /// <summary>Fills the free research slot with a research waiting for <paramref name="needs"/> at the science building.</summary>
@@ -749,6 +756,36 @@ namespace CityBuilder.Simulation.State
             _completedResearch.Insert(~index, running.Id);
             ActiveResearch = null;
             return running.Id;
+        }
+
+        /// <summary>Keeps the paid project separate until the active slot opens.</summary>
+        internal void PrepareResearch(ResearchId id, IReadOnlyList<ItemQuantity> needs) =>
+            PreparedResearch = new PreparedResearch(id, needs);
+
+        /// <summary>Moves the prepared project into the free slot at the handoff second, keeping its outstanding goods.</summary>
+        internal void PromotePreparedResearch(GameContent content, long time)
+        {
+            if (PreparedResearch is not { } prepared)
+            {
+                return;
+            }
+
+            if (prepared.Needs.Count > 0)
+            {
+                FillResearchSlot(new ActiveResearch(prepared.Id, null, null, prepared.Needs));
+            }
+            else
+            {
+                if (!content.TryGetResearch(prepared.Id, out ResearchDefinition? node)
+                    || CityQueries.ScienceBuilding(this, content) is not { } science)
+                {
+                    throw new InvalidOperationException("Prepared research requires a matching node and a completed science building.");
+                }
+
+                StartResearchAt(prepared.Id, time, node.DurationSeconds, content.Rules.ResearchBaselineWorkers, science.AssignedWorkers);
+            }
+
+            PreparedResearch = null;
         }
 
         /// <summary>Puts a research into the free slot. The caller checks that it is free.</summary>

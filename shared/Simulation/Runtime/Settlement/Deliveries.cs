@@ -15,10 +15,10 @@ namespace CityBuilder.Simulation.Settlement
     {
         /// <summary>
         /// Delivers up to <paramref name="quantity"/> of a good to the building at <paramref name="buildingIndex"/> at <paramref name="time"/>:
-        /// first to the building's own waiting project (a construction site, an upgrade waiting for goods), then to the research waiting there
+        /// first to the building's own waiting project (a construction site, an upgrade waiting for goods), then to active and prepared research waiting there
         /// when it is the science building, each at most what it still needs and used up at once (<c>delivered</c>); the rest moves into
         /// the hall pantry for upkeep goods or the ordinary store for other goods, up to its room (<c>moved</c>). A project whose needs become empty starts at <paramref name="time"/>: the construction timer runs for the
-        /// build seconds, the upgrade starts (a running cycle ends and its inputs are refunded into the store), the research timer runs. Returns
+        /// build seconds, the upgrade starts (a running cycle ends and its inputs are refunded into the store), an active research timer runs. Returns
         /// what is left, which the walker keeps or brings back. Crew projects also need assigned residents to start.
         /// </summary>
         public static long Deliver(
@@ -39,17 +39,11 @@ namespace CityBuilder.Simulation.Settlement
                 }
             }
 
-            ActiveResearch? research = city.ActiveResearch;
-            if (left > 0 && research is not null && CityQueries.ResearchNeedAt(city, content, building, item) > 0)
+            if (left > 0 && CityQueries.ResearchNeedAt(city, content, building, item) > 0)
             {
-                taken = research.FillNeed(item, left);
+                taken = DeliverResearch(city, content, building, item, left, time);
                 report.AddDelivered(item, taken);
                 left = checked(left - taken);
-                if (!research.IsWaiting)
-                {
-                    content.TryGetResearch(research.Id, out ResearchDefinition? node);
-                    research.Begin(time, node!.DurationSeconds, content.Rules.ResearchBaselineWorkers, building.AssignedWorkers);
-                }
             }
 
             long moved;
@@ -73,6 +67,28 @@ namespace CityBuilder.Simulation.Settlement
             }
 
             return left;
+        }
+
+        /// <summary>Fills active research first, then prepared research. Only the active one can begin work.</summary>
+        private static long DeliverResearch(CityState city, GameContent content, Building building, ItemId item, long quantity, long time)
+        {
+            long activeTaken = 0;
+            if (city.ActiveResearch is { IsWaiting: true } research)
+            {
+                activeTaken = research.FillNeed(item, quantity);
+                if (!research.IsWaiting)
+                {
+                    if (!content.TryGetResearch(research.Id, out ResearchDefinition? node))
+                    {
+                        throw new InvalidOperationException("The city names an unknown active research.");
+                    }
+
+                    research.Begin(time, node.DurationSeconds, content.Rules.ResearchBaselineWorkers, building.AssignedWorkers);
+                }
+            }
+
+            long preparedTaken = city.PreparedResearch?.FillNeed(item, checked(quantity - activeTaken)) ?? 0;
+            return checked(activeTaken + preparedTaken);
         }
 
         /// <summary>
