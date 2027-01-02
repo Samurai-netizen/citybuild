@@ -78,6 +78,11 @@ or returns the first failure and changes nothing; the caller then runs a zero-le
 cycle's progress (the labor model, [ADR-0008](../adr/ADR-0008-labor-model.md)). The public constructors restore a city or a building with every
 field (database, tests) and reject values that can't form one. Decisions: build log `docs/build-log/2026/2026-10-14-07-M0-08.md`, decisions 2–16.
 
+`CityRules.TransferWorkers` validates final building headcounts against the shared workforce and checks that all removed couriers'
+loads can return to their origin stores together. The existing `AssignWorkers` command uses the same rule with one target.
+The city's free count excludes residents on manual trips. Founding catalogs enforce the Survey Office minimum on nonempty crews and
+leave newly completed buildings unstaffed. Legacy catalogs fill new worker slots from the free pool. These engine rules run at the settled city clock, so a transfer preserves production, research and survey work.
+
 `CityRules.SetStockpile` sets the sale mode of a finished Trading Post. The settlement and production display share the same
 effective stock check for each sale cycle. Manual merchant fulfilment uses the held card and available stock. The board generator
 can favor lower-third quantities in each card shape while preserving its distinct cards and leaving caravan generation unchanged.
@@ -409,7 +414,7 @@ One-off couriers return excess cargo to its source, wait if full and walk home a
 
 `DeliveryDisplay` groups open resident trips, legacy courier lines and cargo due at the next route stop by destination, source and item. Unfinished construction can be demolished and manual merchant fulfilment accepts a paused Trading Post.
 
-Last updated: CR-0042-T5
+Last updated: CR-0042-T6
 
 ## Tile discovery (CR-0035)
 

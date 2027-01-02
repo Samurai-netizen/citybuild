@@ -53,8 +53,13 @@ full or its inputs run out (§6), and goods move only with walkers (§18, §19).
   `LaborRemaining = max(0, LaborRemaining − done)`, `SegmentStartedAt = t`,
   `PhaseEndsAt = t + ceil(LaborRemaining / wNew)`, or `null` (frozen) if `wNew = 0`. This runs on every assignment to a producing
   building: the same count again starts a new segment but never moves the end.
-- **Auto-staffing:** when construction completes, a producer or courier station gets `min(free, MaxWorkers)` workers.
-  Nothing else is assigned automatically. Assigning 0 workers freezes a cycle; **pausing** (`SetPaused`, §8, CR-0008 D23) lets a
+- **Atomic transfers (CR-0042-T6):** `CityRules.TransferWorkers` takes distinct building ids and their final worker counts at the
+  settled clock. `AssignWorkers` uses the same checks for one building. The net increase must fit the shared free count, regardless
+  of the order of the entries. A resident on a manual trip remains occupied. Courier load returns share each origin store's room
+  across every removed slot in the transfer. With `founding`, a Survey Office accepts zero workers or at least its configured minimum.
+  A refusal changes no assignments, work or stock. A successful transfer keeps the earned work of producers, scribes and surveyors.
+- **Staffing after construction:** with `founding`, a completed building starts with zero workers. In legacy catalogs
+  a newly completed building with worker slots takes `min(free, MaxWorkers)`. Assigning 0 workers freezes a cycle; **pausing** (`SetPaused`, §8, CR-0008 D23) lets a
   producer finish its cycle and start no new one, with its workers still assigned.
 - Houses and warehouses have no recipe and take no workers. The Scriptorium has no recipe and its assigned workers can continue research during an upgrade.
 
@@ -107,7 +112,7 @@ that is not the currency fits its own store (`stock + qty ≤` the effective lim
 subtract the inputs from its store, reserve the outputs, `CycleLabor = LaborRemaining = effective labor`, `SegmentStartedAt = t`,
 `PhaseEndsAt = t + ceil(labor / w)`. A start touches only its own store, so one pass in ascending `Id` starts everything that can start.
 **Completion rule** at `t == PhaseEndsAt`: `Producing` → the outputs move from reserved into the building's store, the currency into the
-purse, then `Idle`. `Constructing` → `Idle` plus auto-staffing. `Upgrading` → `Level = TargetLevel`, then `Idle`.
+purse, then `Idle`. `Constructing` → `Idle`, with auto-staffing in legacy catalogs. `Upgrading` → `Level = TargetLevel`, then `Idle`.
 **Delivery rule:** a walker that arrives with goods fills the building's waiting project first (§16), then its store up to its room; what
 is left stays with a courier or goes back to a trip's source (§18).
 **Ordering at the same `t`:** (1) research completion → (2) building completions in ascending `Id` → (3) trip arrivals in ascending trip
@@ -143,7 +148,8 @@ once per advance and kept (§17).
 |---|---|---|
 | PlaceBuilding | type known (`UNKNOWN_BUILDING_TYPE`), of the city's era or earlier, unlocked and allowed by the founding rule (`BUILDING_LOCKED`), in bounds (`OUT_OF_BOUNDS`), on grass, or on fertile soil for farms (`TERRAIN_BLOCKED`), with the type's site met (`NEEDS_FOREST`, `NEEDS_ROCK`, `NEEDS_FERTILE_SOIL`; M1-03, §17), on open land (`LAND_CLOSED`), tile free of buildings and roads (`TILE_OCCUPIED`), below the type's `maxPerCity` and any limit from the completed hall (`BUILDING_LIMIT`), free builder or room in the builder queue (`NO_FREE_BUILDER`), the cost's coins (`INSUFFICIENT_RESOURCE`) | pay the coins, `Id = NextBuildingId++`, `Constructing`; its project needs the cost's goods (§16); with none, the timer runs from now for the build seconds. With no free builder: `Queued` with `QueuedOrder = NextQueuedOrder++` (CR-0013) |
 | UpgradeBuilding | exists (`BUILDING_NOT_FOUND`), Idle/Producing without a waiting or queued upgrade (`BUILDING_BUSY`), level < the type's max level now (`MAX_LEVEL`; base max level + completed `MaxLevelBonus`, §5), free builder or room in the builder queue (`NO_FREE_BUILDER`), the next level's coins (`INSUFFICIENT_RESOURCE`) | pay the coins; with no goods in the upgrade cost the upgrade starts now (below); otherwise the building keeps working with an upgrade waiting for those goods (§16). With no free builder the upgrade is queued (`QueuedOrder = NextQueuedOrder++`, CR-0013) and the building keeps working |
-| AssignWorkers | exists (`BUILDING_NOT_FOUND`), a producer or courier station (`INVALID_ARGUMENT`), not Constructing or Queued (`BUILDING_BUSY`), `0 ≤ n ≤ MaxWorkers` of the current level, also while upgrading (`WORKER_LIMIT`), the increase `n − assigned` ≤ free (`INSUFFICIENT_WORKERS`); a station's removed couriers' combined loads fit back into their stores (`COURIER_BUSY`, M0-C-3) | set `n`; a producer gets the labor segment update (§3); a station gains couriers at its station or loses its highest slots (§19) |
+| AssignWorkers | exists (`BUILDING_NOT_FOUND`), a building with worker slots (`INVALID_ARGUMENT`), not Constructing or Queued (`BUILDING_BUSY`), `0 ≤ n ≤ MaxWorkers` of the current level, also while upgrading, and any nonzero survey crew under `founding` meets its minimum (`WORKER_LIMIT`), the increase `n − assigned` ≤ free (`INSUFFICIENT_WORKERS`); a station's removed couriers' combined loads fit back into their stores (`COURIER_BUSY`, M0-C-3) | set `n`; a producer gets the labor segment update (§3); a station gains couriers at its station or loses its highest slots (§19) |
+| TransferWorkers (engine only, CR-0042-T6) | unique targets (`INVALID_ARGUMENT`), each building and count meets the target checks of `AssignWorkers`, net increase fits the free pool (`INSUFFICIENT_WORKERS`), combined removed courier loads fit (`COURIER_BUSY`) | set all counts together, using the existing labor and courier rules |
 | StartResearch | known (`UNKNOWN_RESEARCH`), not done (`RESEARCH_COMPLETED`), slot free (`RESEARCH_IN_PROGRESS`), prerequisites + current era (`RESEARCH_LOCKED`), a completed science building (`NO_SCIENCE_BUILDING`), the coins (`INSUFFICIENT_RESOURCE`) | pay the coins, fill the slot; the goods are delivered to the science building, then the timer runs (§5) |
 | PlaceRoads(tiles) | a completed camp if founding is enabled (`BUILDING_LOCKED`), every tile in bounds (`OUT_OF_BOUNDS`), none on forest or rock (`TERRAIN_BLOCKED`), every tile on open land (`LAND_CLOSED`), a water tile only once the bridge is unlocked (`BRIDGE_LOCKED`; M1-03), without a building or road (`TILE_OCCUPIED`), the coins of level 1 for every tile, of the bridge for a water tile (`INSUFFICIENT_RESOURCE`) | pay, a level-1 road on every tile, a bridge on a water tile (§17) |
 | UpgradeRoads(tiles) | every tile has a road (`ROAD_NOT_FOUND`) below the last road level (`MAX_LEVEL`; a bridge has one level), the coins of every next level (`INSUFFICIENT_RESOURCE`) | pay, every road one level up |
@@ -233,6 +239,8 @@ A cottage upgrade uses its existing place, and demolition releases it.
     of placing, moving and demolishing; a placed decoration shares its tile with no building or road.
 24. **Founding and cottages** (CR-0042-T5): the founding hall occupies at most one tile. It must complete before other placement opens,
     and cottages in every phase fit the completed hall level's limit.
+25. **Workforce transfer** (CR-0042-T6): a successful transfer preserves total residents, reserved outputs and earned work. A rejected
+    transfer changes no assignment, stock, cargo or progress.
 
 Which tests hold each invariant, error code and threat: `docs/testing/COVERAGE-MATRIX.md` (M0-81).
 

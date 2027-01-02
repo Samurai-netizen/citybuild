@@ -9,8 +9,8 @@ namespace CityBuilder.Simulation.Settlement
 {
     /// <summary>
     /// The buildings' phase timers (<c>core-instructions/04-simulation-model.md</c>, section 6, completion rule). Buildings due at the same time
-    /// complete in ascending id order, each fully before the next, so a house that completes first provides workers to the auto-staffing of a
-    /// producer with a higher id. A frozen cycle has no end and never completes. The source lives for one advance: it takes the due buildings
+    /// complete in ascending id order, each fully before the next. In legacy catalogs a house that completes first can supply workers to
+    /// a producer with a higher id. A frozen cycle has no end and never completes. The source lives for one advance: it takes the due buildings
     /// from that advance's <see cref="BuildingTimerQueue"/>, to which the start rule adds every cycle it starts. A completed cycle's outputs
     /// go into the building's own store, the currency into the purse (<c>04</c> section 16).
     /// </summary>
@@ -55,20 +55,20 @@ namespace CityBuilder.Simulation.Settlement
         }
 
         /// <summary>
-        /// Completes one building's phase: a construction staffs the building with <c>min(free, MaxWorkers)</c> (decision 018), an upgrade
-        /// raises its level, and a cycle moves its outputs from reserved to stock (they were reserved, so they fit; decision 013, M0-C-3).
+        /// Completes one building's phase: a construction staffs the building only in legacy catalogs (decision 018, CR-0042-T6),
+        /// an upgrade raises its level, and a cycle moves its reserved outputs to stock (decision 013, M0-C-3).
         /// </summary>
         private static void Complete(CityState city, GameContent content, Building building, SettlementReportBuilder report)
         {
             switch (building.Phase)
             {
                 case BuildingPhase.Constructing:
-                    // Auto-staffing: min(free, MaxWorkers). A house's level takes no workers (content rule 3), so it gets 0; a courier
-                    // station's workers are couriers at the station (04 sections 3 and 19).
+                    // Founding catalogs reserve the free workforce for the player's next assignments (04 section 3).
                     BuildingDefinition definition = CityQueries.DefinitionOf(content, building.TypeId);
                     BuildingLevelDefinition level = definition.GetLevel(building.Level);
-                    building.CompleteConstruction((int)Math.Min(CityQueries.FreeWorkers(city, content), level.MaxWorkers));
-                    if (definition.Kind == BuildingKind.CourierStation)
+                    int workers = content.Founding is null ? (int)Math.Min(CityQueries.FreeWorkers(city, content), level.MaxWorkers) : 0;
+                    building.CompleteConstruction(workers);
+                    if (workers > 0 && definition.Kind == BuildingKind.CourierStation)
                     {
                         CourierRules.StaffStation(city, content, level, building, 0);
                     }
