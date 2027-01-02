@@ -10,6 +10,31 @@ the class in `Common.uss`, a template if it has several elements, a line on this
 
 To see the whole kit: the Unity menu **CityBuilder → UI kit gallery** (Editor only; `Editor/UI/KitGallery.uxml`).
 
+## Town controls (CR-0043)
+
+A raised key has a lit upper edge and a dark lip. Pressing it reverses those edges inside the same hit box.
+Keep the green face for the action that advances the current decision. Destructive actions use vermilion.
+A brass edge marks selection. A short amount has an underline and a tinted field. Keep the written reason.
+The gallery shows focus, press and pending samples alongside live controls. Use the actual button states in views.
+
+### Migration checklist
+
+These groups use the same stylesheet through a screen root or the parent of a cloned template.
+For a new screen, check the initial tree and the rows rebuilt after a snapshot.
+
+| Layouts and templates | Shared treatment |
+|---|---|
+| Hud, HudChip, ConnectionStatus, Toasts | Timber rail, inset counts, status stamps, dark feedback strips |
+| BuildMenu, BuildCard, Research, ResearchNode, Orders, OrderCard | Bound pages, brass selection, raised commands, marked shortfalls |
+| Inspector, RouteEditor, RouteStop, RouteAction | Timber headings, recessed values and progress tracks |
+| PlacementBar, RoadBar, TripBar | Tray with separate confirm and cancel keys |
+| Chronicle, ChronicleGoal, CharacterPopup, TutorialOverlay, MomentBanner | Chapter strips, square portrait frames and pointers |
+| FirstRunOverlay, TownDialog, WelcomeBack, ReenergizePrompt, Settings | Paper insets, focused fields, framed decisions |
+| FatalError, ConnectionBanner | Status strips and recovery keys |
+| Kit/ActionBar, Dialog, EmptyState, GoodsRow, Progress, SheetHeader, Stepper, Timer | Shared templates for these same components |
+| Dynamic ledger lines, order buttons, worker keys and route stops | Apply the same kit classes after rebuilding |
+| BuildingStatusView | StatusArt pairs a dark track with a brass frame and light progress marks |
+
 ## 1. Pick the screen's template
 | The screen is… | Use | Examples |
 |---|---|---|

@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
+using CityBuilder.Client.Presentation.City;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -22,6 +23,52 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
 
         /// <summary>The shared stylesheet that holds every colour, size and shared class.</summary>
         private const string CommonFile = "Common.uss";
+
+        /// <summary>Pressing a raised key changes its lighting without moving the hit box or adjacent text.</summary>
+        [Test]
+        public void RaisedKeys_KeepTheirGeometryOnPress()
+        {
+            string css = WithoutComments(Read(CommonFile));
+            string pressed = Regex.Match(css, @"\.btn:active\s*\{([^}]*)\}").Groups[1].Value;
+            Assert.That(pressed, Does.Contain("border-top-color").And.Contain("border-bottom-color"));
+            Assert.That(pressed, Does.Not.Match(@"translate|scale|width|padding|margin|height"));
+            Assert.That(css, Does.Match(@"\.btn:focus\s*\{[^}]*border-color:"));
+            Assert.That(css, Does.Match(@"\.btn:disabled\s*\{[^}]*border-color:"));
+        }
+
+        /// <summary>The gallery keeps a visible sample of feedback that normally lasts only a frame or a request.</summary>
+        [Test]
+        public void Gallery_DemonstratesTransientStates()
+        {
+            string gallery = Read("../../Editor/UI/KitGallery.uxml");
+            foreach (string state in new[] { "sample-pressed", "sample-focus", "sample-pending", "sample-shortfall" })
+            {
+                Assert.That(gallery, Does.Contain(state));
+            }
+        }
+
+        /// <summary>Map strips stay opaque enough to read on bright terrain and tutorial frames share square corners.</summary>
+        [Test]
+        public void MapAndTutorial_UseTheTownKit()
+        {
+            Assert.That(StatusArt.TrackColor.a, Is.GreaterThanOrEqualTo(0.9f));
+            foreach (string screen in ScreenStylesheets())
+            {
+                Assert.That(WithoutComments(Read(screen)), Does.Not.Match(@"border-radius:\s*var"), screen);
+            }
+        }
+
+        /// <summary>Show the result and requirements before the player reaches a record's main command.</summary>
+        [TestCase("BuildCard", "card-recipe", "card-place")]
+        [TestCase("ResearchNode", "research-node-cost", "research-node-finance")]
+        [TestCase("OrderCard", "orders-card-goods", "orders-card-fulfil")]
+        public void Records_PresentRequirementsBeforeTheCommand(string layout, string detail, string command)
+        {
+            string tree = Read(layout + ".uxml");
+            int position = tree.IndexOf("name=\"" + detail + "\"", System.StringComparison.Ordinal);
+            Assert.That(position, Is.GreaterThanOrEqualTo(0));
+            Assert.That(tree.IndexOf("name=\"" + command + "\"", System.StringComparison.Ordinal), Is.GreaterThan(position));
+        }
 
         /// <summary>The text of a file of the UI folder.</summary>
         private static string Read(string name) => File.ReadAllText(Path.Combine(UiFolder, name));

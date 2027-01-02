@@ -6,6 +6,8 @@ screen or view" in `core-instructions/19-change-recipes.md` is the checklist; th
 **Build the screen from the UI kit** ([ui-kit.md](ui-kit.md), CR-0014): pick its template and pieces there first; this guide is about the
 view-model, the component and the wiring.
 
+Use the [town controls](ui-kit.md#town-controls-cr-0043) for focus and press feedback. Check the same control after refreshing its model.
+
 ## Before you start
 - The screen needs a plan task or an approved CR. If it changes the design (`21`–`26`), that is G-Design: ask first.
 - Know which state it shows and where it comes from: `DisplayCity.Current` (the latest snapshot advanced to now), the `GameContent`, the

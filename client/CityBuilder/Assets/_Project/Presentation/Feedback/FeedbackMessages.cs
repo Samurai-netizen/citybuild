@@ -213,6 +213,10 @@ namespace CityBuilder.Client.Presentation.Feedback
                     return "error.decoration_not_found";
                 case ApiErrorCodes.ResearchNotRunning:
                     return "error.research_not_running";
+                case ApiErrorCodes.TownHallTransformationUnavailable:
+                    return "error.town_hall_transformation_unavailable";
+                case ApiErrorCodes.TownHallAlreadyTransformed:
+                    return "error.town_hall_already_transformed";
                 case ApiErrorCodes.IdempotencyConflict:
                     return "error.idempotency_conflict";
                 case ApiErrorCodes.RateLimited:
