@@ -20,4 +20,7 @@ public enum CommandOutcome
 
     /// <summary>The source snapshot version is stale, so the city was neither settled nor saved.</summary>
     StaleStateVersion,
+
+    /// <summary>The client does not advertise support for this city's founding protocol.</summary>
+    UnsupportedClientVersion,
 }

@@ -52,7 +52,7 @@ public sealed class TransferWorkersContractTests(ApiFactory factory) : IClassFix
         var store = new FakeCityStore();
         await using var server = store.Serve(factory, new FakeTimeProvider(PostgresApiFactory.Start), FoundingCatalog());
 
-        ApiResponse response = await ApiClient.PostAsync(server, _path, player, Body(version, fields));
+        ApiResponse response = await ApiClient.PostFoundingAsync(server, _path, player, Body(version, fields));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.Status);
         Assert.Equal("INVALID_ARGUMENT", (string?)response.Json()["code"]);
@@ -69,13 +69,13 @@ public sealed class TransferWorkersContractTests(ApiFactory factory) : IClassFix
         store.Add(City(player));
         await using var server = store.Serve(factory, new FakeTimeProvider(PostgresApiFactory.Start), FoundingCatalog());
 
-        ApiResponse accepted = await ApiClient.PostAsync(server, _path, player, Body(7, _transfer));
+        ApiResponse accepted = await ApiClient.PostFoundingAsync(server, _path, player, Body(7, _transfer));
         Assert.Equal(HttpStatusCode.OK, accepted.Status);
         Assert.Equal(8, (long?)accepted.Json()["stateVersion"]);
         Assert.Equal(1, store.Stored(player).State.Buildings[1].AssignedWorkers);
         Assert.Equal(4, store.Stored(player).State.Buildings[2].ConstructionWorkers);
 
-        ApiResponse replay = await ApiClient.PostAsync(server, _path, player, Body(7, _transfer));
+        ApiResponse replay = await ApiClient.PostFoundingAsync(server, _path, player, Body(7, _transfer));
         Assert.Equal(accepted.Body, replay.Body);
         Assert.Equal(1, store.SaveCount);
         Assert.Empty(store.Ledger);
@@ -90,7 +90,7 @@ public sealed class TransferWorkersContractTests(ApiFactory factory) : IClassFix
         store.Add(City(player));
         await using var server = store.Serve(factory, new FakeTimeProvider(PostgresApiFactory.Start), FoundingCatalog());
 
-        ApiResponse stale = await ApiClient.PostAsync(server, _path, player, Body(6, _transfer));
+        ApiResponse stale = await ApiClient.PostFoundingAsync(server, _path, player, Body(6, _transfer));
 
         AssertProblem(stale, HttpStatusCode.Conflict, "STALE_STATE_VERSION", _requestId);
         Assert.Equal(1, store.LockCount);

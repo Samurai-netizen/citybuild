@@ -77,6 +77,9 @@ public sealed class CommandResult
     /// <summary>The locked city's version differs from the snapshot the command used.</summary>
     public static CommandResult StaleStateVersion() => new(CommandOutcome.StaleStateVersion, null, null, null, null);
 
+    /// <summary>The client must support the founding protocol before writing to this city.</summary>
+    public static CommandResult UnsupportedClientVersion() => new(CommandOutcome.UnsupportedClientVersion, null, null, null, null);
+
     /// <inheritdoc />
     public override string ToString() => Outcome + (ErrorCode is { } code ? ": " + code : Detail is null ? string.Empty : ": " + Detail);
 

@@ -504,7 +504,7 @@ Research labor includes `speedPermille` and `remainingFraction` in founding citi
 | `NOT_FOUND` | 404 | A path no endpoint has (also the dev login outside Development) |
 | `METHOD_NOT_ALLOWED` | 405 | A method the endpoint doesn't take |
 | `UNSUPPORTED_MEDIA_TYPE` | 415 | A body that isn't `application/json`, or has no `Content-Type` |
-| `UNSUPPORTED_CLIENT_VERSION` | 426 | The `X-Client-Version` build is no longer supported; update the game. *Reserved (M0-58): the server refuses no build yet.* The client treats it as `IncompatibleVersion` |
+| `UNSUPPORTED_CLIENT_VERSION` | 426 | A command on a founding city lacks support for the founding wire contract. The client treats it as `IncompatibleVersion`. |
 
 `code` is for program logic. `title` and `detail` are for humans and may change. `traceId` names the HTTP request (W3C trace context, always
 the server's own: a `traceparent` the client sends is ignored, M0-60; its second part is the `TraceId` of every log line of the request),
@@ -567,6 +567,8 @@ Fixed windows, in memory, one process; the numbers are configuration (`RateLimit
 - `X-Client-Version: <build version>` (M0-58), sent by the client on every request: the Unity `Application.version`, for example `0.1.0`, 1 to 32
   characters of ASCII letters, digits, `.`, `-`, `+` and `_`. The server logs it (`ClientVersion` in the log scope of the request, `docs/api/logs-and-correlation.md`)
   and refuses nothing over it yet; a missing or unusable header is logged as `none` or `invalid`. Rejecting unsupported builds is a later task.
+- `X-City-Rules: founding-v1` on commands for a city using founding rules. The locked city's saved catalog still selects its rules.
+  A command without the single exact capability token returns `UNSUPPORTED_CLIENT_VERSION` before settlement. Legacy cities do not require it.
 - No other header is read by the API beyond `Content-Type` and `Content-Length`: `traceparent`, `tracestate` and `baggage` are ignored. The
   full list of what a client sends, and what reads it: `07` → What the client sends.
 

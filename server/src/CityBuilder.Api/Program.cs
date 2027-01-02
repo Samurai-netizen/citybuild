@@ -113,6 +113,7 @@ builder.Services.AddCityBuilderAuthentication(builder.Configuration, builder.Env
 // endpoints run every command through CommandPipeline.
 builder.Services.AddScoped<SettleCity>();
 builder.Services.AddScoped<CommandPipeline>();
+builder.Services.AddScoped(services => FoundingRulesHeader.Read(services.GetRequiredService<IHttpContextAccessor>().HttpContext));
 builder.Services.AddScoped<DevLogin>();
 builder.Services.AddScoped<GuestAuth>();
 builder.Services.AddScoped<RefreshSession>();

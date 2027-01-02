@@ -79,6 +79,9 @@ receipt within the caller's own player, so it can't reach another player's recei
 worker total, a research state or a player id: those come from content and the stored city (`04`), the clock from the server (`TimeProvider`).
 On the client the same list is pinned by `RequestDtoTests` (each body's members) and the four `CommandIntent` kinds.
 
+A command on a founding city must advertise the founding protocol with `X-City-Rules: founding-v1`. The token expresses client compatibility only.
+The command pipeline uses the acting city’s saved catalog under the row lock, and an incompatible client cannot settle or apply a command to it.
+
 ## Threats in M0 and the protection for each
 
 | Threat | Protection | Test |

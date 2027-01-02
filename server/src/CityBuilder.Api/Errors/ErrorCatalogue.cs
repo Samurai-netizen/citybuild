@@ -276,10 +276,7 @@ public static class ErrorCatalogue
     public static readonly ApiError UnsupportedMediaType = new(
         "UNSUPPORTED_MEDIA_TYPE", StatusCodes.Status415UnsupportedMediaType, "Unsupported media type", "Send the body as application/json.");
 
-    /// <summary>
-    /// A client build the server no longer supports (M0-58). The server does not refuse any build yet, so nothing produces it (a reserved code in
-    /// <c>ErrorCatalogueTests</c>); the Unity client already treats it as <c>IncompatibleVersion</c>.
-    /// </summary>
+    /// <summary>A command on a founding city lacks the required wire capability. Unity treats it as <c>IncompatibleVersion</c>.</summary>
     public static readonly ApiError UnsupportedClientVersion = new(
         "UNSUPPORTED_CLIENT_VERSION", StatusCodes.Status426UpgradeRequired, "Client version unsupported",
         "This version of the game is no longer supported; update the game.");

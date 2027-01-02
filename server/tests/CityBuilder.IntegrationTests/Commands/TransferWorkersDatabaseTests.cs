@@ -90,6 +90,6 @@ public sealed class TransferWorkersDatabaseTests(PostgresServer server) : Postgr
 
     /// <summary>Sends a staffing plan that frees one sawmill worker and appoints an upgrade crew to the same building.</summary>
     private static Task<ApiResponse> SubmitAsync(WebApplicationFactory<Program> host, Guid player, Guid requestId, long version, int crew) =>
-        ApiClient.PostAsync(host, _path, player,
+        ApiClient.PostFoundingAsync(host, _path, player,
             $$"""{"requestId":"{{requestId}}","expectedStateVersion":{{version}},"assignments":[{"buildingId":2,"workers":1}],"crews":[{"buildingId":2,"workers":{{crew}}}]}""");
 }

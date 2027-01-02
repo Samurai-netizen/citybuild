@@ -129,8 +129,10 @@ public sealed class CityContentVersionDatabaseTests(PostgresServer server) : Pos
         Assert.Equal(expected.ContentVersion, (string?)snapshot.Json()["contentVersion"]);
         Assert.Equal(5, (long)snapshot.Json()["city"]!["clock"]!);
 
-        ApiResponse command = await ApiClient.PostAsync(host, "/api/v1/commands/rename-city", player,
-            $$"""{"requestId":"{{Guid.NewGuid()}}","name":"Ashby"}""");
+        string rename = $$"""{"requestId":"{{Guid.NewGuid()}}","name":"Ashby"}""";
+        ApiResponse command = expected.Founding is null
+            ? await ApiClient.PostAsync(host, "/api/v1/commands/rename-city", player, rename)
+            : await ApiClient.PostFoundingAsync(host, "/api/v1/commands/rename-city", player, rename);
         Assert.Equal(HttpStatusCode.OK, command.Status);
         Assert.Equal(expected.ContentVersion, (string?)command.Json()["contentVersion"]);
         Assert.Equal(expected.ContentVersion, (await LoadAsync(host, player)).ContentVersion);

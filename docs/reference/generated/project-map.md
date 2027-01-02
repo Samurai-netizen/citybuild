@@ -35,6 +35,7 @@ flowchart LR
     n_CityBuilder_TelegramTimeSkip_Tests["CityBuilder.TelegramTimeSkip.Tests"]
   end
   subgraph n_tools["tools"]
+    n_BalanceSim["BalanceSim"]
     n_BalanceSim_Tests["BalanceSim.Tests"]
     n_BalanceSim["BalanceSim"]
     n_DocTools_Tests["DocTools.Tests"]
@@ -57,6 +58,8 @@ flowchart LR
   n_CityBuilder_Simulation_Tests --> n_CityBuilder_Simulation
   n_CityBuilder_TelegramTimeSkip --> n_CityBuilder_Infrastructure
   n_CityBuilder_TelegramTimeSkip_Tests --> n_CityBuilder_TelegramTimeSkip
+  n_BalanceSim --> n_CityBuilder_Infrastructure
+  n_BalanceSim --> n_CityBuilder_Simulation
   n_BalanceSim_Tests --> n_BalanceSim
   n_BalanceSim --> n_CityBuilder_Infrastructure
   n_BalanceSim --> n_CityBuilder_Simulation
@@ -85,6 +88,7 @@ flowchart LR
 | `CityBuilder.Simulation` | `shared/Simulation.Build/CityBuilder.Simulation.csproj` | library (netstandard2.1) | — | — |
 | `CityBuilder.TelegramTimeSkip` | `telegram-time-skip/CityBuilder.TelegramTimeSkip.csproj` | console | `CityBuilder.Infrastructure` | — |
 | `CityBuilder.TelegramTimeSkip.Tests` | `telegram-time-skip/tests/CityBuilder.TelegramTimeSkip.Tests.csproj` | tests | `CityBuilder.TelegramTimeSkip` | `Microsoft.NET.Test.Sdk`, `xunit.runner.visualstudio`, `xunit.v3.mtp-off` |
+| `BalanceSim` | `tools/.charter-trace.AmFABp/BalanceSim.csproj` | console | `CityBuilder.Infrastructure`, `CityBuilder.Simulation` | — |
 | `BalanceSim.Tests` | `tools/BalanceSim.Tests/BalanceSim.Tests.csproj` | tests | `BalanceSim` | `Microsoft.NET.Test.Sdk`, `xunit.runner.visualstudio`, `xunit.v3.mtp-off` |
 | `BalanceSim` | `tools/BalanceSim/BalanceSim.csproj` | console | `CityBuilder.Infrastructure`, `CityBuilder.Simulation` | — |
 | `DocTools.Tests` | `tools/DocTools.Tests/DocTools.Tests.csproj` | tests | `DocTools` | `Microsoft.NET.Test.Sdk`, `xunit.runner.visualstudio`, `xunit.v3.mtp-off` |

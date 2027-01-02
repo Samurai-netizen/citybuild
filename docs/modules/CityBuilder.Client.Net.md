@@ -63,7 +63,7 @@ from a real API (decision 21 of the M1-05 build log).
 their `ApiClient` calls; the snapshot's `townName` and `placedDecorations`, and the content's `townName`, refund rules and `demolishable`,
 all optional, so older fixtures still read. Fixtures were recorded again for content `era1-5` with the three new answers and four errors.
 
-The founding workforce command can return `STALE_STATE_VERSION` (CR-0042-T16). It requires a refreshed snapshot and a reviewed plan. The automatic lock-timeout retry does not apply.
+Founding commands require `X-City-Rules: founding-v1`. The founding workforce command can return `STALE_STATE_VERSION` (CR-0042-T16). It requires a refreshed snapshot and a reviewed plan. The automatic lock-timeout retry does not apply.
 
 ## Rules and invariants
 - Networking lives only in this assembly. It references `CityBuilder.Client.Core`, `CityBuilder.Simulation` (the content factory; asmdef references are not transitive) and Newtonsoft, nothing else of the project.

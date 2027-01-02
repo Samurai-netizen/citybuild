@@ -146,7 +146,7 @@ a poll. `ErrorCatalogue` adds `TERRAIN_BLOCKED`, `LAND_CLOSED`, `NEEDS_FOREST`, 
 
 ### Founding workforce (CR-0042-T16)
 
-`FoundingCommandEndpoints` routes `transfer-workers` through the command pipeline. It also exposes paired research cancellation and the permanent Hall choice. Founding snapshots report exact project work, prepared research and pantry state. Malformed assignment rows fail before the city lock. `STALE_STATE_VERSION` tells the client to refresh its plan.
+`FoundingCommandEndpoints` routes `transfer-workers` through the command pipeline. It also exposes paired research cancellation and the permanent Hall choice. Founding snapshots report exact project work, prepared research and pantry state. Malformed assignment rows fail before the city lock. `STALE_STATE_VERSION` tells the client to refresh its plan. `FoundingRulesHeader` reads the explicit founding capability for city commands.
 
 ## Rules and invariants
 - `TimeProvider` is registered once (`AddServerClock`): `TimeProvider.System`, or in Development with `Simulation:DevTimeScale` above 1 a

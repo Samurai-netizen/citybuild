@@ -44,6 +44,7 @@ public static class CommandResponses
             CommandOutcome.InvalidArgument => ErrorCatalogue.InvalidArgument.WithDetail(result.Detail!),
             CommandOutcome.IdempotencyConflict => ErrorCatalogue.IdempotencyConflict,
             CommandOutcome.StaleStateVersion => ErrorCatalogue.StaleStateVersion,
+            CommandOutcome.UnsupportedClientVersion => ErrorCatalogue.UnsupportedClientVersion,
             _ => throw new InvalidOperationException($"No HTTP answer for the command outcome {result.Outcome}."),
         };
     }

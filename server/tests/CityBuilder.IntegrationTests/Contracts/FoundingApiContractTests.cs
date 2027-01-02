@@ -117,7 +117,7 @@ public sealed class FoundingApiContractTests(ApiFactory factory) : IClassFixture
 
     /// <summary>Posts one command under the acting player's token.</summary>
     private static Task<ApiResponse> SendAsync(WebApplicationFactory<Program> host, Guid player, string command, Guid id, string fields = "") =>
-        ApiClient.PostAsync(host, "/api/v1/commands/" + command, player, $$"""{"requestId":"{{id}}"{{fields}}}""");
+        ApiClient.PostFoundingAsync(host, "/api/v1/commands/" + command, player, $$"""{"requestId":"{{id}}"{{fields}}}""");
 
     /// <summary>Builds a founding Hall and staffed Scriptorium with enough coins for two research orders.</summary>
     private static CityAggregate City(Guid player, bool chartered = false)

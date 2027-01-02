@@ -97,6 +97,7 @@ public sealed class ErrorCatalogueTests(ApiFactory factory) : IClassFixture<ApiF
         ["NOT_FOUND"] = "ExceptionHandlerTests",
         ["METHOD_NOT_ALLOWED"] = "ExceptionHandlerTests",
         ["UNSUPPORTED_MEDIA_TYPE"] = "ExceptionHandlerTests",
+        ["UNSUPPORTED_CLIENT_VERSION"] = nameof(FoundingApiContractTests),
     };
 
     /// <summary>
@@ -105,7 +106,6 @@ public sealed class ErrorCatalogueTests(ApiFactory factory) : IClassFixture<ApiF
     /// </summary>
     private static readonly Dictionary<string, string> _reservedCodes = new(StringComparer.Ordinal)
     {
-        ["UNSUPPORTED_CLIENT_VERSION"] = "the task that makes the server refuse unsupported client versions",
     };
 
     /// <summary>A request id for the answers that carry one.</summary>

@@ -26,10 +26,11 @@ namespace CityBuilder.Application.Commands;
 /// <param name="timeProvider">The server clock, the only clock that drives progress.</param>
 /// <param name="presence">When the player counts as away, for the couriers' stamina (<c>04</c> section 2); a replay is no presence.</param>
 /// <param name="sessions">When a command starts a play session (CR-0009, <c>session.start</c>); a replay starts none.</param>
-/// <exception cref="ArgumentNullException">A parameter is null.</exception>
+/// <param name="client">The HTTP caller's protocol capabilities, or null for a server-side caller.</param>
+/// <exception cref="ArgumentNullException">A required parameter is null.</exception>
 public sealed class CommandPipeline(
     ICityTransactionRunner transactions, ICommandReceiptRepository receipts, IContentProvider content, TimeProvider timeProvider,
-    PresencePolicy presence, SessionPolicy sessions)
+    PresencePolicy presence, SessionPolicy sessions, CommandClientCapabilities? client = null)
 {
     /// <summary>Locks, loads and stores the acting player's city.</summary>
     private readonly ICityTransactionRunner _transactions = transactions ?? throw new ArgumentNullException(nameof(transactions));
@@ -122,6 +123,11 @@ public sealed class CommandPipeline(
         if (_content.Catalogs.Count > 1 && command.ValidateOnContent(content) is { } contentError)
         {
             return CommandResult.InvalidArgument(contentError);
+        }
+
+        if (content.Founding is not null && client is { SupportsFounding: false })
+        {
+            return CommandResult.UnsupportedClientVersion();
         }
 
         if (!command.MatchesStateVersion(city.StateVersion))

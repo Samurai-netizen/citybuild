@@ -63,6 +63,11 @@ internal static class ApiClient
     public static Task<ApiResponse> PostAsync(WebApplicationFactory<Program> server, string path, Guid? playerId, string? body) =>
         PostAsync(server, path, playerId, body is null ? null : new StringContent(body, Encoding.UTF8, "application/json"), headers: null);
 
+    /// <summary>Sends a command from a client that supports the founding V1 wire contract.</summary>
+    public static Task<ApiResponse> PostFoundingAsync(WebApplicationFactory<Program> server, string path, Guid? playerId, string body) =>
+        PostAsync(server, path, playerId, new StringContent(body, Encoding.UTF8, "application/json"),
+            new Dictionary<string, string>(StringComparer.Ordinal) { ["X-City-Rules"] = "founding-v1" });
+
     /// <summary>
     /// Sends a POST request with any content and extra headers, for the tests that attack what surrounds the body: another content type, a
     /// header that claims a player.
