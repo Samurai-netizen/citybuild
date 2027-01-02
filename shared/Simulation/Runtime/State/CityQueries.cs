@@ -468,6 +468,45 @@ namespace CityBuilder.Simulation.State
         internal static bool IsFoundingPending(CityState city, GameContent content) =>
             content.Founding is FoundingDefinition founding && CompletedFoundingHall(city, founding) is null;
 
+        /// <summary>Reports why the founding Hall cannot take its permanent form now, or null when the choice is available.</summary>
+        public static MutationErrorCode? TownHallTransformationError(CityState city, GameContent content)
+        {
+            if (content.Founding is not FoundingDefinition founding || !city.CharteredAt.HasValue
+                || CompletedFoundingHall(city, founding) is not Building hall)
+            {
+                return MutationErrorCode.TownHallTransformationUnavailable;
+            }
+
+            if (city.TownHallTransformed)
+            {
+                return MutationErrorCode.TownHallAlreadyTransformed;
+            }
+
+            return hall.Phase == BuildingPhase.Upgrading || hall.HasUpgradeWaiting || hall.HasUpgradeQueued
+                ? MutationErrorCode.BuildingBusy : null;
+        }
+
+        /// <summary>Counts residents in completed cottages who require bread from the pantry.</summary>
+        public static long BreadDemand(CityState city, GameContent content, UpkeepDefinition upkeep)
+        {
+            long demand = 0;
+            BuildingTypeId? cottage = content.Founding?.Cottage;
+            foreach (Building building in city.Buildings)
+            {
+                if (building.TypeId == cottage && building.IsBuilt)
+                {
+                    int residents = DefinitionOf(content, building.TypeId).GetLevel(building.Level).WorkersProvided;
+                    demand = checked(demand + Math.Max(0, residents - upkeep.CottageSelfFedResidents));
+                }
+            }
+
+            return demand;
+        }
+
+        /// <summary>Whether demand for a pantry good is uncovered after the founding grace is exhausted.</summary>
+        public static bool IsSupplyShortage(long graceRemaining, long demand, long stock, long coverage) =>
+            graceRemaining == 0 && demand > 0 && stock == 0 && coverage == 0;
+
         /// <summary>Finds the finished hall, including an established hall whose next level is still under construction.</summary>
         internal static Building? CompletedFoundingHall(CityState city, FoundingDefinition founding)
         {

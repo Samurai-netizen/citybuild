@@ -26,20 +26,9 @@ namespace CityBuilder.Simulation.Rules
                 throw new ArgumentNullException(city is null ? nameof(city) : nameof(content));
             }
 
-            if (content.Founding is not FoundingDefinition founding || !city.CharteredAt.HasValue
-                || CityQueries.CompletedFoundingHall(city, founding) is not Building hall)
+            if (CityQueries.TownHallTransformationError(city, content) is MutationErrorCode error)
             {
-                return MutationResult.Rejected(MutationErrorCode.TownHallTransformationUnavailable);
-            }
-
-            if (city.TownHallTransformed)
-            {
-                return MutationResult.Rejected(MutationErrorCode.TownHallAlreadyTransformed);
-            }
-
-            if (hall.Phase == BuildingPhase.Upgrading || hall.HasUpgradeWaiting || hall.HasUpgradeQueued)
-            {
-                return MutationResult.Rejected(MutationErrorCode.BuildingBusy);
+                return MutationResult.Rejected(error);
             }
 
             city.TransformTownHall();

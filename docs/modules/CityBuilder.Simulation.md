@@ -450,7 +450,9 @@ One-off couriers return excess cargo to its source, wait if full and walk home a
 
 `DeliveryDisplay` groups open resident trips, legacy courier lines and cargo due at the next route stop by destination, source and item. Unfinished construction can be demolished and manual merchant fulfilment accepts a paused Trading Post.
 
-Last updated: CR-0042-T14
+The founding API uses `CityQueries` for current Hall transformation eligibility and pantry demand and shortage. The engine uses the same queries during mutation and settlement.
+
+Last updated: CR-0042-T16
 
 ## Tile discovery (CR-0035)
 

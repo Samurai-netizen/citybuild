@@ -1,6 +1,7 @@
 using CityBuilder.Api.Contracts;
 using CityBuilder.Api.Errors;
 using CityBuilder.Application.Commands;
+using CityBuilder.Application.Commands.Founding;
 using CityBuilder.Application.Commands.TransferWorkers;
 using CityBuilder.Application.Content;
 using CityBuilder.Application.Players;
@@ -14,8 +15,49 @@ namespace CityBuilder.Api.Endpoints;
 public static partial class CommandEndpoints
 {
     /// <summary>Registers founding commands in the authenticated, rate-limited command group.</summary>
-    private static void MapFoundingCommands(RouteGroupBuilder commands) =>
+    private static void MapFoundingCommands(RouteGroupBuilder commands)
+    {
         commands.MapPost("/transfer-workers", TransferWorkersAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
+        commands.MapPost("/cancel-research-plan", CancelResearchPlanAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
+        commands.MapPost("/transform-town-hall", TransformTownHallAsync).Produces<CitySnapshot>(StatusCodes.Status200OK, "application/json");
+    }
+
+    /// <summary>Applies an explicit cancellation of the named research pair.</summary>
+    private static async Task<Results<ContentHttpResult, ProblemHttpResult>> CancelResearchPlanAsync(
+        CancelResearchPlanRequest? request,
+        ICurrentPlayer player,
+        CommandPipeline pipeline,
+        IContentProvider content,
+        IOptions<HttpJsonOptions> json,
+        ILoggerFactory loggers,
+        CancellationToken cancellationToken)
+    {
+        if (request is null)
+        {
+            return ApiProblem.Of(ErrorCatalogue.InvalidArgument.WithDetail("The body must be a JSON object."));
+        }
+
+        return await ExecuteAsync(new CancelResearchPlanCommand(request.RequestId, request.ResearchId ?? string.Empty,
+            request.PreparedResearchId ?? string.Empty), player, pipeline, content, json, loggers, cancellationToken);
+    }
+
+    /// <summary>Applies the player's choice of the permanent Town Hall.</summary>
+    private static async Task<Results<ContentHttpResult, ProblemHttpResult>> TransformTownHallAsync(
+        TransformTownHallRequest? request,
+        ICurrentPlayer player,
+        CommandPipeline pipeline,
+        IContentProvider content,
+        IOptions<HttpJsonOptions> json,
+        ILoggerFactory loggers,
+        CancellationToken cancellationToken)
+    {
+        if (request is null)
+        {
+            return ApiProblem.Of(ErrorCatalogue.InvalidArgument.WithDetail("The body must be a JSON object."));
+        }
+
+        return await ExecuteAsync(new TransformTownHallCommand(request.RequestId), player, pipeline, content, json, loggers, cancellationToken);
+    }
 
     /// <summary>Applies an atomic staffing plan validated against its source snapshot version.</summary>
     private static async Task<Results<ContentHttpResult, ProblemHttpResult>> TransferWorkersAsync(

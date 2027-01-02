@@ -95,7 +95,7 @@ never stand (water, forest, rock, its site unmet); `PlaceRoadsCommand` a tile pa
 
 ### Founding workforce (CR-0042-T16)
 
-`TransferWorkersCommand` validates job and crew rows before the lock. The pipeline checks the planning version after receipt lookup and before settlement. The engine applies both arrays together and the pipeline records any returned upgrade inputs as `REFUND_UPGRADE`.
+`TransferWorkersCommand` validates job and crew rows before the lock. The pipeline checks the planning version after receipt lookup and before settlement. The engine applies both arrays together and the pipeline records any returned upgrade inputs as `REFUND_UPGRADE`. The founding research and Hall commands reuse the engine checks and the shared receipt and ledger path.
 
 ## Rules and invariants
 - May reference only `CityBuilder.Domain`, `CityBuilder.Simulation` and the BCL, never ASP.NET Core or EF Core

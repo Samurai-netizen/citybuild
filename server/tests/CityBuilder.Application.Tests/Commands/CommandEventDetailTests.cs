@@ -2,6 +2,7 @@ using CityBuilder.Application.Commands;
 using CityBuilder.Application.Commands.AssignWorkers;
 using CityBuilder.Application.Commands.CancelDelivery;
 using CityBuilder.Application.Commands.ClaimGoalReward;
+using CityBuilder.Application.Commands.Founding;
 using CityBuilder.Application.Commands.MerchantOrders;
 using CityBuilder.Application.Commands.PlaceBuilding;
 using CityBuilder.Application.Commands.ReenergizeCouriers;
@@ -71,6 +72,8 @@ public sealed class CommandEventDetailTests
         ["place-decoration unknown"] = (new PlaceDecorationCommand(_id, "statue", 1, 1), null),
         ["put-away-decoration"] = (new PutAwayDecorationCommand(_id, 1, 1), null),
         ["cancel-research known"] = (new CancelResearchCommand(_id, "forestry"), "forestry"),
+        ["cancel-research-plan known"] = (new CancelResearchPlanCommand(_id, "forestry", "alchemy"), "forestry"),
+        ["transform-town-hall"] = (new TransformTownHallCommand(_id), null),
         ["cancel-research unknown"] = (new CancelResearchCommand(_id, "alchemy"), null),
         ["place-roads"] = (new PlaceRoadsCommand(_id, [new CommandTile(1, 1)]), null),
         ["remove-roads"] = (new RemoveRoadsCommand(_id, [new CommandTile(1, 1)]), null),

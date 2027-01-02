@@ -12,7 +12,7 @@ namespace CityBuilder.Api.Contracts;
 /// <see cref="StallReason"/>), so the client and the server never disagree on a derived value. Lists and maps are sorted explicitly, and
 /// the building phases have written wire names, like the content (<see cref="ContentResponseMapper"/>).
 /// </summary>
-public static class CitySnapshotMapper
+public static partial class CitySnapshotMapper
 {
     /// <summary>The format of <c>serverTimeUtc</c>: whole seconds, UTC, a literal <c>Z</c> (<c>05</c>).</summary>
     private const string _serverTimeFormat = "yyyy-MM-dd'T'HH:mm:ss'Z'";
@@ -55,7 +55,7 @@ public static class CitySnapshotMapper
                     CityQueries.FreeWorkers(state, content)),
                 new SnapshotBuilders(
                     CityQueries.BuilderSlots(state, content), CityQueries.BuildersBusy(state), CityQueries.QueuedOrders(state), content.Rules.BuilderQueueLength),
-                ToResearch(state),
+                ToResearch(state, content.Founding is not null),
                 state.Buildings.OrderBy(building => building.Id).Select(building => ToBuilding(state, content, building)).ToArray(),
                 state.Roads.OrderBy(road => road.X).ThenBy(road => road.Y).Select(road => new SnapshotRoad(road.X, road.Y, road.Level, road.IsBridge ? "bridge" : "road")).ToArray(),
                 state.Trips.OrderBy(trip => trip.Id)
@@ -76,7 +76,8 @@ public static class CitySnapshotMapper
                 content.Map?.Survey is null ? null : new SnapshotSurvey(
                     state.Survey.Discovered.Select(tile => new TileRequest(tile.X, tile.Y)).ToArray(),
                     state.Survey.Queue.Select(tile => new TileRequest(tile.X, tile.Y)).ToArray(),
-                    state.Survey.WorkDone)),
+                    state.Survey.WorkDone),
+                ToFounding(state, content)),
             new SnapshotSettlement(
                 settlement.ElapsedSeconds,
                 ToAmounts(settlement.Produced),
@@ -89,7 +90,8 @@ public static class CitySnapshotMapper
                 settlement.CompletedBuildings.Order().ToArray(),
                 settlement.CompletedResearch.Select(id => id.Value).Order(StringComparer.Ordinal).ToArray(),
                 settlement.CompletedGoals.Select(id => id.Value).Order(StringComparer.Ordinal).ToArray(),
-                settlement.EraChanged));
+                settlement.EraChanged,
+                content.Founding is null ? null : ToAmounts(settlement.UpkeepConsumed)));
     }
 
     /// <summary>
@@ -193,8 +195,9 @@ public static class CitySnapshotMapper
 
     /// <summary>Maps the research slot and the completed research.</summary>
     /// <param name="state">The city.</param>
+    /// <param name="founding">Whether to include precise founding labor fields.</param>
     /// <returns>The <c>research</c> object; the running research's fields are null when the slot is free.</returns>
-    private static SnapshotResearch ToResearch(CityState state)
+    private static SnapshotResearch ToResearch(CityState state, bool founding)
     {
         ActiveResearch? active = state.ActiveResearch;
         return new SnapshotResearch(
@@ -203,7 +206,11 @@ public static class CitySnapshotMapper
             active?.EndsAt,
             ToAmounts(active?.Needs ?? new Dictionary<ItemId, long>()),
             state.CompletedResearch.Select(id => id.Value).Order(StringComparer.Ordinal).ToArray(),
-            active?.Work is { } work ? new SnapshotResearchWork(work.SegmentStartedAt, work.Total, work.Remaining, work.Workers) : null);
+            active?.Work is { } work
+                ? new SnapshotResearchWork(work.SegmentStartedAt, work.Total, work.Remaining, work.Workers,
+                    founding ? work.SpeedPermille : null, founding ? work.RemainingFraction : null)
+                : null,
+            state.PreparedResearch is { } prepared ? new SnapshotPreparedResearch(prepared.Id.Value, ToAmounts(prepared.Needs)) : null);
     }
 
     /// <summary>Maps one building, with the values the engine derives for display.</summary>

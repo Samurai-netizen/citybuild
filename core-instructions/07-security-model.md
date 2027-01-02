@@ -51,6 +51,8 @@ value fails it until this table changes.
 | `POST /commands/supply-upgrade-from-local-stock` | `requestId`, `buildingId` | Intent: which of the caller's waiting upgrades to supply. The server calculates the eligible stock and quantity. |
 | `POST /commands/assign-workers` | `requestId`, `buildingId`, `workers` | Intent: the target count for one building; the engine checks free workers and the level's limit |
 | `POST /commands/transfer-workers` | `requestId`, `expectedStateVersion`, `assignments`, `crews` (rows have `buildingId` and `workers`) | The version is a comparison value only. Each target is unique per role, and the engine checks the caller’s buildings and labor pool. |
+| `POST /commands/cancel-research-plan` | `requestId`, `researchId`, `preparedResearchId` | Two distinct content ids. The server verifies that the funded projects are the selected dependent pair. |
+| `POST /commands/transform-town-hall` | `requestId` | The server resolves the acting city’s Hall and checks its Charter. |
 | `POST /commands/start-research` | `requestId`, `researchId` | Intent: which node |
 | `POST /commands/place-roads`, `upgrade-roads`, `remove-roads` (CR-0008-T1 part D) | `requestId`, `tiles` (`x`, `y`) | Intent: which tiles; 1 to 64, each once, coordinates ≥ 0 at the boundary; bounds, occupancy, levels and coins in the engine |
 | `POST /commands/start-trip` (CR-0008-T1 part E) | `requestId`, `sourceId`, `targetId`, `itemId`, `amount` | Intent: from which to which of the caller's buildings, which good, how much as a rule (a preset, a percentage, an exact number); the quantity, the worker and the walk are the engine's |

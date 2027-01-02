@@ -29,6 +29,7 @@ namespace CityBuilder.Api.Contracts;
 /// <c>null</c> for content where no town can be named.</param>
 /// <param name="PlacedDecorations">The decorations standing on the map, JSON <c>placedDecorations</c>, by column, then row (M1-06).</param>
 /// <param name="Survey">Discovered tiles and pending survey work on discovery maps.</param>
+/// <param name="Founding">Additional workforce, supply and Hall data for a founding catalog.</param>
 public sealed record SnapshotCity(
     long Clock,
     int Era,
@@ -50,4 +51,5 @@ public sealed record SnapshotCity(
     SnapshotOrders Orders,
     string? TownName,
     IReadOnlyList<SnapshotPlacedDecoration> PlacedDecorations,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SnapshotSurvey? Survey = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SnapshotSurvey? Survey = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SnapshotFounding? Founding = null);

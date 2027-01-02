@@ -43,6 +43,8 @@ In the order the server maps them. "Bearer" means the request sends the access t
 | POST | `/api/v1/commands/put-away-decoration` | Bearer | [PutAwayDecorationRequest](#putawaydecorationrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/cancel-research` | Bearer | [CancelResearchRequest](#cancelresearchrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 | POST | `/api/v1/commands/transfer-workers` | Bearer | [TransferWorkersRequest](#transferworkersrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
+| POST | `/api/v1/commands/cancel-research-plan` | Bearer | [CancelResearchPlanRequest](#cancelresearchplanrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
+| POST | `/api/v1/commands/transform-town-hall` | Bearer | [TransformTownHallRequest](#transformtownhallrequest) (application/json) | 200 [CitySnapshot](#citysnapshot) (application/json) |
 
 ## Schemas
 
@@ -64,6 +66,14 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `stationId` | `int32` | yes | no |
 | `slot` | `int32` | yes | no |
 | `lineId` | `int32` | yes | yes |
+
+### CancelResearchPlanRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `requestId` | `uuid` | yes | no |
+| `researchId` | `string` | yes | yes |
+| `preparedResearchId` | `string` | yes | yes |
 
 ### CancelResearchRequest
 
@@ -637,6 +647,7 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `townName` | `string` | yes | yes |
 | `placedDecorations` | [SnapshotPlacedDecoration](#snapshotplaceddecoration)[] | yes | no |
 | `survey` | [SnapshotSurvey](#snapshotsurvey) | no | yes |
+| `founding` | [SnapshotFounding](#snapshotfounding) | no | yes |
 
 ### SnapshotCourier
 
@@ -673,6 +684,54 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `targetId` | `int32` | yes | no |
 | `itemId` | `string` | yes | no |
 | `quantity` | `int64` | yes | no |
+
+### SnapshotFounding
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `hall` | [SnapshotFoundingHall](#snapshotfoundinghall) | yes | yes |
+| `cottages` | `int32` | yes | no |
+| `cottageLimit` | `int32` | yes | no |
+| `crewLimit` | `int32` | yes | no |
+| `crewWorkScale` | `int64` | yes | no |
+| `labor` | [SnapshotFoundingLabor](#snapshotfoundinglabor) | yes | no |
+| `work` | [SnapshotFoundingWork](#snapshotfoundingwork)[] | yes | no |
+| `graceSecondsRemaining` | `int64` | yes | no |
+| `supplies` | map of [SnapshotPantryGood](#snapshotpantrygood) | yes | no |
+
+### SnapshotFoundingHall
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `buildingId` | `int32` | yes | no |
+| `form` | `string` | yes | no |
+| `canTransform` | `boolean` | yes | no |
+
+### SnapshotFoundingLabor
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `production` | `int64` | yes | no |
+| `research` | `int64` | yes | no |
+| `survey` | `int64` | yes | no |
+| `couriers` | `int64` | yes | no |
+| `construction` | `int64` | yes | no |
+| `onTrips` | `int32` | yes | no |
+| `free` | `int64` | yes | no |
+
+### SnapshotFoundingWork
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `buildingId` | `int32` | yes | no |
+| `crew` | `int32` | yes | no |
+| `workRemaining` | `int64` | yes | no |
+| `segmentStartedAt` | `int64` | yes | no |
+| `workPerSecond` | `int64` | yes | no |
+| `cycleSpeedPermille` | `int32` | yes | no |
+| `laborRemainingFraction` | `int64` | yes | no |
+| `shortageSpeedPermille` | `int32` | yes | no |
+| `projectStall` | `string` | yes | yes |
 
 ### SnapshotGoal
 
@@ -714,6 +773,18 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `nextCaravanAt` | `int64` | yes | yes |
 | `caravansArrived` | `int64` | yes | no |
 
+### SnapshotPantryGood
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `stock` | `int64` | yes | no |
+| `capacity` | `int64` | yes | no |
+| `coverage` | `int64` | yes | no |
+| `residents` | `int64` | yes | no |
+| `shortage` | `boolean` | yes | no |
+| `delivered` | `int64` | yes | no |
+| `consumed` | `int64` | yes | no |
+
 ### SnapshotPlacedDecoration
 
 | Property | Type | Required | Null |
@@ -721,6 +792,13 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `id` | `string` | yes | no |
 | `x` | `int32` | yes | no |
 | `y` | `int32` | yes | no |
+
+### SnapshotPreparedResearch
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `id` | `string` | yes | no |
+| `needs` | map of `int64` | yes | no |
 
 ### SnapshotResearch
 
@@ -732,6 +810,7 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `needs` | map of `int64` | yes | no |
 | `completed` | `string`[] | yes | no |
 | `work` | [SnapshotResearchWork](#snapshotresearchwork) | no | yes |
+| `prepared` | [SnapshotPreparedResearch](#snapshotpreparedresearch) | no | yes |
 
 ### SnapshotResearchWork
 
@@ -741,6 +820,8 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `total` | `int64` | yes | no |
 | `remaining` | `int64` | yes | no |
 | `workers` | `int32` | yes | no |
+| `speedPermille` | `int32` | no | yes |
+| `remainingFraction` | `int64` | no | yes |
 
 ### SnapshotRoad
 
@@ -790,6 +871,7 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `completedResearch` | `string`[] | yes | no |
 | `completedGoals` | `string`[] | yes | no |
 | `eraChanged` | `boolean` | yes | no |
+| `upkeepConsumed` | map of `int64` | no | yes |
 
 ### SnapshotSurvey
 
@@ -872,6 +954,12 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `expectedStateVersion` | `int64` | yes | no |
 | `assignments` | [WorkerAssignmentRequest](#workerassignmentrequest)[] | yes | yes |
 | `crews` | [WorkerAssignmentRequest](#workerassignmentrequest)[] | yes | yes |
+
+### TransformTownHallRequest
+
+| Property | Type | Required | Null |
+|---|---|---|---|
+| `requestId` | `uuid` | yes | no |
 
 ### UpgradeBuildingRequest
 

@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace CityBuilder.Api.Contracts;
 
 /// <summary>
@@ -20,6 +22,7 @@ namespace CityBuilder.Api.Contracts;
 /// <param name="CompletedResearch">The ids of the research that completed, JSON <c>completedResearch</c>, in ordinal order.</param>
 /// <param name="CompletedGoals">The ids of the Chronicle goals that completed, JSON <c>completedGoals</c>, in ordinal order (M1-04).</param>
 /// <param name="EraChanged">Whether the city entered a new era, JSON <c>eraChanged</c>; false until the era transition exists (M2).</param>
+/// <param name="UpkeepConsumed">Whole pantry units used during this settlement, present for founding catalogs.</param>
 public sealed record SnapshotSettlement(
     long ElapsedSeconds,
     IReadOnlyDictionary<string, long> Produced,
@@ -32,4 +35,5 @@ public sealed record SnapshotSettlement(
     IReadOnlyList<int> CompletedBuildings,
     IReadOnlyList<string> CompletedResearch,
     IReadOnlyList<string> CompletedGoals,
-    bool EraChanged);
+    bool EraChanged,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, long>? UpkeepConsumed = null);

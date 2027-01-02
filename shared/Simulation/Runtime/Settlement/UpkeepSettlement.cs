@@ -61,9 +61,9 @@ namespace CityBuilder.Simulation.Settlement
         }
 
         /// <summary>Whether any good with positive demand has neither paid coverage nor unopened stock after grace.</summary>
-        internal bool HasShortage => GraceRemaining == 0
-            && ((_timberDemand > 0 && _city.Supplies.TimberStock == 0 && _city.Supplies.TimberCoverage == 0)
-                || (_breadDemand > 0 && _city.Supplies.BreadStock == 0 && _city.Supplies.BreadCoverage == 0));
+        internal bool HasShortage =>
+            CityQueries.IsSupplyShortage(GraceRemaining, _timberDemand, _city.Supplies.TimberStock, _city.Supplies.TimberCoverage)
+            || CityQueries.IsSupplyShortage(GraceRemaining, _breadDemand, _city.Supplies.BreadStock, _city.Supplies.BreadCoverage);
 
         /// <summary>Records whether eligible work will run over the next interval.</summary>
         internal void StartInterval(bool working) => _working = working;
@@ -94,16 +94,7 @@ namespace CityBuilder.Simulation.Settlement
         internal void RefreshDemand()
         {
             _timberDemand = CityQueries.WorkersProvided(_city, _content);
-            _breadDemand = 0;
-            BuildingTypeId? cottage = _content.Founding?.Cottage;
-            foreach (Building building in _city.Buildings)
-            {
-                if (building.TypeId == cottage && building.IsBuilt)
-                {
-                    int residents = CityQueries.DefinitionOf(_content, building.TypeId).GetLevel(building.Level).WorkersProvided;
-                    _breadDemand = checked(_breadDemand + Math.Max(0, residents - _rules.CottageSelfFedResidents));
-                }
-            }
+            _breadDemand = CityQueries.BreadDemand(_city, _content, _rules);
         }
 
         /// <summary>Spends only the whole units needed by this interval, retaining any paid remainder and dropping uncovered demand.</summary>

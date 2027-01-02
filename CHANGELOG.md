@@ -15,7 +15,7 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ### Added
 
-- The founding API accepts a workforce plan for building jobs and construction crews in one version-checked command (CR-0042-T16).
+- The founding API supports version-checked workforce plans, prepared research, permanent Hall selection, and detailed founding snapshots (CR-0042-T16).
 
 - The PostgreSQL rehearsal checks that legacy towns, rewards and active work survive the founding-schema upgrade and backup restore (CR-0042-T15).
 

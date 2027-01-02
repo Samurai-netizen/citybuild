@@ -129,7 +129,7 @@ previous run. A running sale keeps its worker and timer rules. Merchant order an
   (the city is **chartered**, `25`). These effects are derived from `CompletedResearch`. A node may have several effects. More types in `25`.
 - For a founding catalog, completing a node with `GrantCharter` also records the first completion second as `CityState.CharteredAt`.
   It stays fixed even when the advance continues. The Charter leaves the city in Era I and the Hall in camp form. The player can choose
-  `TransformTownHall` at any Hall level once the Charter is earned and there is no active, queued or material-waiting Hall upgrade.
+  `transform-town-hall` at any Hall level once the Charter is earned and there is no active, queued or material-waiting Hall upgrade.
   The command stores the permanent form choice without touching the Hall's identity, tile, level, stores or connections. It has no
   resource or reward effects.
 - A cycle that starts from that second on uses the effects (completion comes before starts, §6), and so does a walk. Running cycles keep
