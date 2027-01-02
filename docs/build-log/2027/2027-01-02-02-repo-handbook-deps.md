@@ -1,4 +1,4 @@
-# BL-20270102-01 · repo — Refresh handbook dependencies
+# BL-20270102-02 · repo — Refresh handbook dependencies
 
 - **Status:** Done
 - **Task:** Prepare the pending handbook dependency updates for merge.
