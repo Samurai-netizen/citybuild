@@ -16,7 +16,7 @@
 .research-node-chip { white-space: normal; margin-right: var(--sp-2); margin-bottom: var(--text-space-wide); }
 .research-node-chip--time { background-image: none; }
 .research-node-progress, .research-node-note, .research-node-effect { margin-top: var(--text-space-wide); }
-.research-rule--off { color: var(--c-ink-soft); }
+.sheet-header .research-rule--off { color: var(--c-hud-caption); }
 .card--locked .research-node-icon { opacity: 0.6; }
 .research-node .research-node-icon { width: var(--touch-lg); height: var(--touch-lg); }
 .research-node-effect { color: var(--c-go-ink); }

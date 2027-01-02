@@ -14,8 +14,8 @@
     padding: 0 var(--sp-3) var(--sp-2) var(--guide-paper-gutter);
     background-color: var(--c-card);
     border-width: var(--text-space-wide);
-    border-color: var(--c-wood-light);
-    border-radius: var(--sp-3);
+    border-color: var(--c-gold-edge);
+    border-radius: 0;
 }
 
 .character-name {
@@ -25,10 +25,10 @@
     max-width: 100%;
     padding: var(--text-space) var(--sp-3);
     color: var(--c-cream);
-    background-color: var(--c-go-edge);
+    background-color: var(--c-wood);
     border-width: var(--text-space);
     border-color: var(--c-gold);
-    border-radius: var(--sp-2);
+    border-radius: 0;
     white-space: normal;
 }
 
@@ -76,8 +76,8 @@
 
 .character-initials {
     padding: var(--sp-2);
-    background-color: var(--c-go-edge);
-    border-radius: var(--sp-2);
+    background-color: var(--c-wood);
+    border-radius: 0;
     color: var(--c-cream);
 }
 
