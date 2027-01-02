@@ -431,8 +431,8 @@ is sent or stored. All values are integers, rounded down: seconds, permille (0..
   (`moved`). Nothing ever enters a store above its limit (§10 invariant 6): a returned load goes back at most the room, and the rest stays
   with its walker (§18, §19).
   A science building that also has a project of its own (a construction site, an upgrade waiting for goods) fills that project first,
-  then the waiting research, then its store: one fixed order keeps the engine deterministic (CR-0008-T1 decision 37; M0's science
-  building has one level and costs only coins, so the case needs later content).
+  then any needs of the active research, then the prepared research, then its store. This order applies to one-time trips and
+  courier deliveries. Only active research can begin when its last good arrives (§5).
 - **Hall pantry (CR-0042-T8).** A completed founding hall in an upkeep catalog accepts its two supply goods independently of its
   ordinary store. A walker fills project needs first and puts any surplus of an upkeep good in the pantry, up to the capacity of the
   hall's current completed level. Storage research affects only ordinary stores. Excess supplies follow the usual retained-load and
