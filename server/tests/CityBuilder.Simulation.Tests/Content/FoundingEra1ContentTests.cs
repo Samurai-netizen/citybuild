@@ -51,6 +51,61 @@ public sealed class FoundingEra1ContentTests
         ContentAssert.SingleError(data, ContentErrorCode.BuildingUnreachable, "buildings[woodcutter].levels[5]");
     }
 
+    /// <summary>The opening chapter rewards founding the camp and making the first ordinary sale.</summary>
+    [Fact]
+    public void Load_FoundingChapter_RequiresTheHallAndFirstSale()
+    {
+        GameContent content = ContentAssert.Valid(ContentFile.ReadServer(CatalogFile));
+
+        ChapterDefinition opening = Assert.Single(content.Chapters, chapter => chapter.Number == 1);
+        Assert.Contains(opening.Goals, goal => goal.Condition.Building == content.Founding!.Hall);
+        Assert.Contains(opening.Goals, goal => goal.Condition.Kind == GoalConditionKind.Produced
+            && goal.Condition.Item == content.Currency && goal.Condition.Count == 10);
+        Assert.DoesNotContain(opening.Goals, goal => goal.Condition.Item == new ItemId("logs"));
+    }
+
+    /// <summary>The first five chapters use their approved budgets and retain earlier discoveries and first bread.</summary>
+    [Fact]
+    public void Load_RegularChapters_UseApprovedRewardsAndCityCounters()
+    {
+        GameContent content = ContentAssert.Valid(ContentFile.ReadServer(CatalogFile));
+
+        ChapterDefinition[] chapters = content.Chapters.Where(chapter => !chapter.OpensWithCharter).ToArray();
+        Assert.Equal([450L, 600L, 800L, 1_000L, 1_200L], chapters.Select(chapter => chapter.Goals.Sum(goal => goal.Coins)));
+        Assert.Contains(chapters[1].Goals, goal => goal.Condition.Kind == GoalConditionKind.SuppliesDelivered
+            && goal.Condition.Item == new ItemId("logs"));
+        Assert.Contains(chapters[2].Goals, goal => goal.Condition.Kind == GoalConditionKind.TilesDiscovered
+            && goal.Condition.Area == 'C' && goal.Condition.Scope == GoalCounterScope.City);
+        Assert.Contains(chapters[3].Goals, goal => goal.Condition.Kind == GoalConditionKind.Produced
+            && goal.Condition.Item == new ItemId("bread") && goal.Condition.Count == 1 && goal.Condition.Scope == GoalCounterScope.City);
+        Assert.Contains(chapters[3].Goals, goal => goal.Condition.Kind == GoalConditionKind.OrdersFulfilled && goal.Condition.Count == 3);
+    }
+
+    /// <summary>The Charter opens two milestones for each specialization with post-Charter counters and distinct decoration rewards.</summary>
+    [Fact]
+    public void Load_CharterChapter_HasSixIndependentMilestones()
+    {
+        GameContent content = ContentAssert.Valid(ContentFile.ReadServer(CatalogFile));
+
+        ChapterDefinition epilogue = Assert.Single(content.Chapters, chapter => chapter.OpensWithCharter);
+        Assert.Equal(6, epilogue.Number);
+        Assert.Equal(6, epilogue.Goals.Count);
+        Assert.All(epilogue.Goals, goal => Assert.Equal(0, goal.Coins));
+        Assert.Equal(3, epilogue.Goals.Where(goal => goal.Decoration.HasValue).Select(goal => goal.Decoration).Distinct().Count());
+        Assert.Equal([60L, 120L], CharterCounts(epilogue, GoalConditionKind.UpkeepConsumed));
+        Assert.Equal([8L, 15L], CharterCounts(epilogue, GoalConditionKind.OrdersFulfilled));
+        Assert.Equal([6L, 16L], CharterCounts(epilogue, GoalConditionKind.TilesDiscovered));
+        Assert.All(epilogue.Goals, goal => Assert.Contains(goal.Conditions, condition => condition.Kind == GoalConditionKind.BuildingCount));
+    }
+
+    /// <summary>Returns the two thresholds for a Charter specialization, checking their counter scope.</summary>
+    private static long[] CharterCounts(ChapterDefinition chapter, GoalConditionKind kind)
+    {
+        GoalCondition[] counters = chapter.Goals.SelectMany(goal => goal.Conditions).Where(condition => condition.Kind == kind).ToArray();
+        Assert.All(counters, counter => Assert.Equal(GoalCounterScope.Charter, counter.Scope));
+        return counters.Select(counter => counter.Count).ToArray();
+    }
+
     /// <summary>Removes the Charter and goals from a copy to exercise the content graph with pre-Charter opportunities alone.</summary>
     private static GameContentData BeforeCharter()
     {
