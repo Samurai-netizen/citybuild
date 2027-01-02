@@ -1,5 +1,6 @@
 #nullable enable
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 
 namespace CityBuilder.Simulation.Settlement
 {
@@ -9,6 +10,10 @@ namespace CityBuilder.Simulation.Settlement
     /// </summary>
     public sealed class SettlementReport
     {
+        /// <summary>The empty consumption map shared by settlements with no upkeep expense.</summary>
+        private static readonly IReadOnlyDictionary<ItemId, long> _noUpkeepConsumed =
+            new ReadOnlyDictionary<ItemId, long>(new Dictionary<ItemId, long>());
+
         /// <summary>Creates the report; only <see cref="SettlementReportBuilder.Build"/> does, with sorted lists. Each value is described on its property.</summary>
         internal SettlementReport(
             long elapsedSeconds,
@@ -22,12 +27,14 @@ namespace CityBuilder.Simulation.Settlement
             bool eraChanged,
             long courierSeconds,
             IReadOnlyList<TiredCourier> tiredCouriers,
-            IReadOnlyList<GoalId> completedGoals)
+            IReadOnlyList<GoalId> completedGoals,
+            IReadOnlyDictionary<ItemId, long>? upkeepConsumed)
         {
             CompletedGoals = completedGoals;
             ElapsedSeconds = elapsedSeconds;
             Produced = produced;
             Consumed = consumed;
+            UpkeepConsumed = upkeepConsumed ?? _noUpkeepConsumed;
             Delivered = delivered;
             Moved = moved;
             Refunded = refunded;
@@ -50,10 +57,13 @@ namespace CityBuilder.Simulation.Settlement
         /// <summary>The inputs of the cycles that started, per item in ordinal order; only items above 0.</summary>
         public IReadOnlyDictionary<ItemId, long> Consumed { get; }
 
+        /// <summary>Whole pantry units opened for city upkeep, per item in ordinal order.</summary>
+        public IReadOnlyDictionary<ItemId, long> UpkeepConsumed { get; }
+
         /// <summary>The goods walkers handed to projects, used up there (<c>04</c> section 16), per item in ordinal order; only items above 0.</summary>
         public IReadOnlyDictionary<ItemId, long> Delivered { get; }
 
-        /// <summary>The goods walkers put into stores, per item in ordinal order; only items above 0. A returned load is not counted: it only goes back.</summary>
+        /// <summary>The goods walkers put into stores or a pantry, per item in ordinal order; only items above 0. A returned load is not counted: it only goes back.</summary>
         public IReadOnlyDictionary<ItemId, long> Moved { get; }
 
         /// <summary>

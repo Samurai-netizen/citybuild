@@ -15,6 +15,8 @@ namespace CityBuilder.Simulation.Settlement
         private readonly ItemTotals _produced = new ItemTotals();
         /// <summary>The inputs of every cycle started during the advance, per item.</summary>
         private readonly ItemTotals _consumed = new ItemTotals();
+        /// <summary>The units opened for city upkeep, allocated only when the advance consumes supplies.</summary>
+        private ItemTotals? _upkeepConsumed;
         /// <summary>The goods walkers handed to projects (used up there), per item.</summary>
         private readonly ItemTotals _delivered = new ItemTotals();
         /// <summary>The goods walkers put into stores, per item.</summary>
@@ -53,6 +55,13 @@ namespace CityBuilder.Simulation.Settlement
 
         /// <summary>Counts the inputs of a started cycle.</summary>
         public void AddConsumed(IReadOnlyList<ItemQuantity> inputs) => Add(_consumed, inputs);
+
+        /// <summary>Counts whole supply units opened for upkeep, separately from recipe inputs and project materials.</summary>
+        public void AddUpkeepConsumed(ItemId item, long quantity)
+        {
+            _upkeepConsumed ??= new ItemTotals();
+            _upkeepConsumed.Set(item, checked(_upkeepConsumed.Get(item) + quantity));
+        }
 
         /// <summary>Counts goods a walker handed to a project.</summary>
         public void AddDelivered(ItemId item, long quantity) => _delivered.Set(item, checked(_delivered.Get(item) + quantity));
@@ -103,7 +112,8 @@ namespace CityBuilder.Simulation.Settlement
                 eraChanged: false,
                 _courierSeconds,
                 _tiredCouriers.AsReadOnly(),
-                _completedGoals.AsReadOnly());
+                _completedGoals.AsReadOnly(),
+                _upkeepConsumed);
         }
 
         /// <summary>Adds each amount to its item's total, <c>checked</c> (<c>04</c> section 9): an overflow throws instead of wrapping around.</summary>

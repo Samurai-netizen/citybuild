@@ -45,4 +45,6 @@ Run: `dotnet test server/CityBuilder.slnx --filter "Category!=Integration"`.
 
 Restarting a town records its net discarded or granted stock as two dedicated ledger reasons.
 
-Last updated: CR-0024-T1
+`LedgerReason.SettlementUpkeepConsumed` records whole goods opened for city upkeep during settlement.
+
+Last updated: CR-0042-T8

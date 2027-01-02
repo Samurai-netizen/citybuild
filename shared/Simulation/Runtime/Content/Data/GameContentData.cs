@@ -23,6 +23,9 @@ namespace CityBuilder.Simulation.Content.Data
         /// <summary>Optional. Enables per-project crew limits and defines exact construction work rates.</summary>
         public ConstructionCrewData? ConstructionCrews { get; set; }
 
+        /// <summary>Optional. Enables the founding hall pantry and consumption of delivered goods.</summary>
+        public UpkeepData? Upkeep { get; set; }
+
         /// <summary>Required. What a new city starts with.</summary>
         public StartingCityData? StartingCity { get; set; }
 

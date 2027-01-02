@@ -28,6 +28,7 @@ public sealed class PlayerAndLedgerPersistenceTests
     [InlineData(LedgerReason.RestartGrant, "RESTART_GRANT")]
     [InlineData(LedgerReason.SettlementProduced, "SETTLEMENT_PRODUCED")]
     [InlineData(LedgerReason.SettlementConsumed, "SETTLEMENT_CONSUMED")]
+    [InlineData(LedgerReason.SettlementUpkeepConsumed, "SETTLEMENT_UPKEEP_CONSUMED")]
     [InlineData(LedgerReason.CostPlace, "COST_PLACE")]
     [InlineData(LedgerReason.CostUpgrade, "COST_UPGRADE")]
     [InlineData(LedgerReason.RefundUpgrade, "REFUND_UPGRADE")]
@@ -50,7 +51,7 @@ public sealed class PlayerAndLedgerPersistenceTests
     [Fact]
     public void ReasonText_TheTestedReasons_AreAllTheReasons()
     {
-        Assert.Equal(18, Enum.GetValues<LedgerReason>().Length);
+        Assert.Equal(19, Enum.GetValues<LedgerReason>().Length);
     }
 
     /// <summary>A receipt mapped to its row and back is the same receipt: request id, command type, hash and response text.</summary>

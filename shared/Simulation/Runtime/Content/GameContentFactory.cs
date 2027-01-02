@@ -49,6 +49,7 @@ namespace CityBuilder.Simulation.Content
             BuildingRules.Check(draft, errors);
             FoundingRules.Check(draft, errors);
             ConstructionCrewDefinition? constructionCrews = ConstructionCrewRules.Check(data.ConstructionCrews, draft.Research, errors);
+            UpkeepDefinition? upkeep = UpkeepRules.Check(data.Upkeep, draft, errors);
             ReferenceRules.Check(draft, errors);
             MapRules.Check(draft, errors);
             LevelCapRules.Check(draft, errors);
@@ -58,12 +59,12 @@ namespace CityBuilder.Simulation.Content
             LaborRules.Check(draft, errors);
             if (errors.Count == 0)
             {
-                GraphRules.Check(draft, errors);
+                GraphRules.Check(draft, upkeep, errors);
                 ChronicleRules.Check(draft, errors);
                 OrderRules.Check(draft, errors);
             }
 
-            return errors.Count == 0 ? GameContentResult.Valid(draft.ToContent(constructionCrews)) : GameContentResult.Invalid(errors.ToReadOnlyList());
+            return errors.Count == 0 ? GameContentResult.Valid(draft.ToContent(constructionCrews, upkeep)) : GameContentResult.Invalid(errors.ToReadOnlyList());
         }
     }
 }

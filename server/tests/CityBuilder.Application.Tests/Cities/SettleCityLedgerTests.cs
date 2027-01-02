@@ -1,5 +1,8 @@
 using CityBuilder.Application.Cities;
 using CityBuilder.Domain.Ledger;
+using CityBuilder.Simulation;
+using CityBuilder.Simulation.Content;
+using CityBuilder.Simulation.Content.Data;
 using CityBuilder.Simulation.State;
 using Microsoft.Extensions.Time.Testing;
 using static CityBuilder.Application.Tests.Cities.SettleFixture;
@@ -40,6 +43,54 @@ public sealed class SettleCityLedgerTests
             repository.LastLedger!.Select(entry => (entry.Item.Value, entry.Delta, entry.BalanceAfter, entry.Reason)));
         Assert.Equal(483, Total(result.City.State, Logs));
         Assert.Equal(30, Total(result.City.State, Planks));
+    }
+
+    /// <summary>Opening a pantry unit writes a separate debit and reconciles the remaining delivered stock.</summary>
+    [Fact]
+    public async Task ExecuteAsync_UpkeepOnly_WritesItsOwnLedgerReason()
+    {
+        GameContentData data = ContentData();
+        data.Buildings!.Add(new BuildingData
+        {
+            Id = "hall",
+            Name = "Hall",
+            Kind = "warehouse",
+            Era = 1,
+            AvailableAtStart = true,
+            MaxPerCity = 1,
+            Demolishable = false,
+            Cost = new(),
+            BuildSeconds = 10,
+            Levels = [new BuildingLevelData { Level = 1, Storage = new() { ["logs"] = 10 } }],
+        });
+        data.Founding = new FoundingData { Hall = "hall", Cottage = "cottage", Founders = 5, CottageLimits = [3] };
+        data.Upkeep = new UpkeepData
+        {
+            Timber = "logs",
+            Bread = "planks",
+            TimberResidentSeconds = 7_200,
+            BreadResidentSeconds = 3_600,
+            CottageSelfFedResidents = 5,
+            FoundingGraceSeconds = 0,
+            HallCapacities = [10],
+        };
+        GameContent content = Build(data);
+        var hall = new Building(1, new BuildingTypeId("hall"), 0, 0, 1, 0, BuildingPhase.Idle, 0, null, 0, 0, 0, 0);
+        var city = new CityState(0, 1, 2, 100, [hall], [], new ActiveResearch(Forestry, 0, ResearchSeconds),
+            supplies: new SupplyState(timberStock: 2));
+        InMemoryCityRepository repository = RepositoryWith(city, contentVersion: content.ContentVersion);
+        FakeTimeProvider clock = ClockAtLastSettled();
+        clock.Advance(TimeSpan.FromSeconds(1));
+        var settle = new SettleCity(new RunnerPerRequest(repository), new FixedContent(content), clock, Presence, Sessions);
+
+        SettleCityResult result = await settle.ExecuteAsync(PlayerId, TestContext.Current.CancellationToken);
+
+        LedgerEntry row = Assert.Single(repository.LastLedger!);
+        Assert.Equal((Logs, -1L, 1L), (row.Item, row.Delta, row.BalanceAfter));
+        Assert.Equal(LedgerReason.SettlementUpkeepConsumed, row.Reason);
+        Assert.False(result.Settlement.IsEmpty);
+        Assert.Empty(result.Settlement.Consumed);
+        Assert.Equal(1, CityQueries.Total(result.City.State, content, Logs));
     }
 
     /// <summary>Every row of a settlement refers to it (<c>ref_type</c> <c>settlement</c>, <c>ref_id</c> its id); each settlement has its own id.</summary>

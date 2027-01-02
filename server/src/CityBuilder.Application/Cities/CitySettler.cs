@@ -246,6 +246,7 @@ internal sealed class CitySettler
             .Concat(settlement.Refunded)
             .Concat(settlement.Consumed.Select(line => KeyValuePair.Create(line.Key, -line.Value)))
             .Concat(settlement.Delivered.Select(line => KeyValuePair.Create(line.Key, -line.Value)))
+            .Concat(settlement.UpkeepConsumed.Select(line => KeyValuePair.Create(line.Key, -line.Value)))
             .Concat((_command?.Lines ?? []).Select(line => KeyValuePair.Create(line.Item, line.Delta))))
         {
             expected[item] = checked(expected.GetValueOrDefault(item) + delta);
