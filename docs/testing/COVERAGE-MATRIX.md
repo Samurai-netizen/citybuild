@@ -44,7 +44,7 @@ The focused tests below also cover rules that apply only to particular content.
 | 27 | Upkeep uses validated supply goods and keeps its stock separate | Content and delivery rules | `Content/UpkeepContentTests`, `Rules/SupplyDeliveryTests` |
 | 28 | Upkeep conserves stock and paid coverage across working intervals | Eight-hour split and event boundaries | `Rules/SupplySettlementTests` |
 | 29 | Pantry consumption reduces the city total and writes a separate debit | Settlement reconciliation and ledger reason mapping | `Cities/SettleCityLedgerTests`, `Persistence/PlayerAndLedgerPersistenceTests` |
-| 30 | Shortage and refill preserve earned work, staffing and reservations (CR-0042-T9) | Whole and split advances across depletion and refill | `Rules/SupplyShortageTests` (crews, production, research and survey) |
+| 30 | Shortage and refill preserve earned work, staffing and reservations (CR-0042-T9) | Whole and split advances across depletion and refill | `Rules/SupplyShortageTests` (crews, production, research, survey, courier legs and 48-hour recovery) |
 
 ## Error codes (`05` → Errors)
 Every code is held to the table and its shape by `Contracts/ErrorCatalogueTests`, every engine code to its API code and status by

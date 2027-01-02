@@ -167,7 +167,9 @@ when it has positive resident demand and both its paid coverage and pantry stock
 shortage rates. Construction uses the crew's shortage rate. Production, research and survey use the working building type's
 `shortageSpeedPermille`. Their finish seconds round up once from exact remaining work. A zero rate preserves work, assigned staff,
 and queued survey tiles. A refill that covers the last missing good resumes eligible work at the delivery second, even when
-the upkeep clock was idle. A manual pause and a missing crew still apply.
+the upkeep clock was idle. A manual pause and a missing crew still apply. A courier's arrival and cargo actions stay in their normal order. With upkeep, its
+next leg uses the station's supply speed after all same-second deliveries, including another courier's refill. Apply the rate
+to the path cost and round up to seconds once. A leg already underway keeps its arrival time, and resident trips use normal speed.
 
 ## 8. Mutations (all happen at `city.Clock`, after settling)
 | Mutation | Checks (error code) | Effect |

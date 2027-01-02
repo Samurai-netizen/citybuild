@@ -109,6 +109,7 @@ namespace CityBuilder.Simulation.Settlement
                 bool underShortage = upkeep?.HasShortage == true;
                 if (upkeep is not null)
                 {
+                    couriers.ContinueWalks(city, time, underShortage);
                     city.ActiveResearch?.ChangeSpeed(time, underShortage ? researchShortageSpeed : IntegerMath.PermilleScale);
                     survey?.SetShortage(underShortage);
                 }

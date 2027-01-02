@@ -47,10 +47,10 @@ namespace CityBuilder.Simulation.Settlement
 
         /// <summary>
         /// The seconds of a walk that starts now from the building at <paramref name="fromIndex"/> to the one at <paramref name="toIndex"/> (indexes
-        /// in <see cref="CityState.Buildings"/>): the path rule's cost with the city's walk bonus now, at least 1 s (<c>04</c> section 17). False
+        /// in <see cref="CityState.Buildings"/>): the path rule's cost with the city's walk bonus and the given positive speed, at least 1 s (<c>04</c> section 17). False
         /// when no walk joins them (M1-03: water without a bridge, land under mist); the walker then waits (decision 4).
         /// </summary>
-        public bool TrySeconds(int fromIndex, int toIndex, out long seconds)
+        public bool TrySeconds(int fromIndex, int toIndex, out long seconds, int speedPermille = IntegerMath.PermilleScale)
         {
             int count = _city.Buildings.Count;
             if (_paths is null)
@@ -77,7 +77,9 @@ namespace CityBuilder.Simulation.Settlement
                 _known[pair] = true;
             }
 
-            seconds = _joined![pair] ? _costs![pair].Seconds(CityQueries.WalkBonusPermille(_city, _content)) : 0;
+            seconds = _joined![pair]
+                ? WalkTime.SecondsAtSpeed(_costs![pair].DoubleMillis, CityQueries.WalkBonusPermille(_city, _content), speedPermille)
+                : 0;
             return _joined[pair];
         }
 

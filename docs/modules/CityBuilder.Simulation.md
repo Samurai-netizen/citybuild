@@ -106,7 +106,8 @@ Supply changes apply to the next interval once completions and deliveries settle
 its current speed and any outstanding fraction of a worker-second. Research keeps its staffing and work when the science building
 has zero supply speed, including paid fixed timers. Survey stores earned fractional work with the active tile. Replenishment can
 restart work while upkeep time is stopped. Progress displays read the effective cycle and research rates, and a stopped cycle has
-no finish timer.
+no finish timer. Couriers keep the arrival time of an in-flight leg. When upkeep is enabled, their departures use the station's
+speed after all arrivals at that second. Resident trips use the regular walk rate and can refill supplies while upkeep time is stopped.
 
 ## Settlement: `Simulator.Advance`
 ```mermaid
