@@ -5,11 +5,14 @@ using CityBuilder.Application.Players;
 using CityBuilder.Domain.Commands;
 using CityBuilder.Domain.Ledger;
 using CityBuilder.Domain.Players;
+using CityBuilder.Infrastructure.Content;
 using CityBuilder.Infrastructure.Persistence;
 using CityBuilder.Infrastructure.Persistence.Rows;
 using CityBuilder.IntegrationTests.Postgres;
 using CityBuilder.Simulation;
 using CityBuilder.Simulation.Content;
+using CityBuilder.Simulation.Rules;
+using CityBuilder.Simulation.Settlement;
 using CityBuilder.Simulation.State;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -68,6 +71,55 @@ public sealed class CityRepositoryDatabaseTests(PostgresServer server) : Postgre
         await SaveAsync(Full(), [], receipt: null);
 
         Assert.Equal(Describe(Saved(Full())), Describe(await LoadAsync()));
+    }
+
+    /// <summary>A founded city saved mid-interval preserves the exact crew, coverage, research and resulting events.</summary>
+    [Fact]
+    public async Task LoadForUpdateAsync_FoundingCityBetweenEvents_ContinuesTheSameSettlement()
+    {
+        GameContent content = ContentFileLoader.Load(Path.Combine(AppContext.BaseDirectory, "content", "era1-founding-content.json"));
+        var hall = new Building(1, new BuildingTypeId("town_hall"), 12, 12, 1, 0, BuildingPhase.Idle, 0, null, 0, 0, 0, 0);
+        var project = new Building(2, new BuildingTypeId("house"), 13, 12, 1, 0, BuildingPhase.Constructing, 100, 120, 0, 0, 0, 0,
+            constructionWorkers: 2, constructionWorkRemaining: 3_600_000, constructionSegmentStartedAt: 100,
+            constructionUnderShortage: true);
+        var science = new Building(3, new BuildingTypeId("scriptorium"), 14, 12, 1, 1, BuildingPhase.Idle, 0, null, 0, 0, 0, 0);
+        var active = new ActiveResearch(new ResearchId("trade_charter"), 100, 201, needs: null,
+            work: new ResearchWork(100, 100, 75, 1, speedPermille: 750, remainingFraction: 250));
+        ItemId logs = new("logs");
+        var chronicle = new ChronicleState(0, [], [], [], 0, 0, false,
+            suppliesDelivered: [new(logs, 8)], upkeepConsumed: [new(logs, 3)]);
+        var state = new CityState(101, 1, 4, 1000, [hall, project, science], [], active, chronicle: chronicle,
+            supplies: new SupplyState(timberStock: 5, breadStock: 1, timberCoverage: 23, breadCoverage: 41, graceSecondsUsed: 50));
+        Assert.True(CityRules.StartResearch(state, content, new ResearchId("stone_cutting")).IsOk);
+        long now = Factory.Clock.GetUtcNow().ToUnixTimeSeconds();
+        var original = new CityAggregate(CityId, PlayerId, state, [], now, 0, content.ContentVersion);
+        await AddPlayerAsync();
+        await SaveAsync(original, [], receipt: null);
+
+        CityAggregate loaded = await LoadAsync();
+
+        Assert.Equal(content.ContentVersion, loaded.ContentVersion);
+        Assert.Equal(2, loaded.State.Buildings[1].ConstructionWorkers);
+        Assert.Equal(project.ConstructionWorkRemaining, loaded.State.Buildings[1].ConstructionWorkRemaining);
+        Assert.Equal(project.ConstructionSegmentStartedAt, loaded.State.Buildings[1].ConstructionSegmentStartedAt);
+        Assert.True(loaded.State.Buildings[1].ConstructionUnderShortage);
+        Assert.Equal(5, loaded.State.Supplies.TimberStock);
+        Assert.Equal(1, loaded.State.Supplies.BreadStock);
+        Assert.Equal(23, loaded.State.Supplies.TimberCoverage);
+        Assert.Equal(41, loaded.State.Supplies.BreadCoverage);
+        Assert.Equal(50, loaded.State.Supplies.GraceSecondsUsed);
+        Assert.Equal(8, loaded.State.Chronicle.SuppliesDelivered[logs]);
+        Assert.Equal(3, loaded.State.Chronicle.UpkeepConsumed[logs]);
+        Assert.Equal(active.Work!.SpeedPermille, loaded.State.ActiveResearch!.Work!.SpeedPermille);
+        Assert.Equal(state.PreparedResearch!.Id, loaded.State.PreparedResearch!.Id);
+        Assert.Equal(state.PreparedResearch.Needs, loaded.State.PreparedResearch.Needs);
+
+        SettlementReport expected = original.Advance(content, 19);
+        SettlementReport actual = loaded.Advance(content, 19);
+        Assert.Equal(expected.CompletedBuildings, actual.CompletedBuildings);
+        Assert.Equal(expected.UpkeepConsumed, actual.UpkeepConsumed);
+        Assert.Equal(state.Buildings[1].Phase, loaded.State.Buildings[1].Phase);
+        Assert.Equal(state.Supplies.TimberCoverage, loaded.State.Supplies.TimberCoverage);
     }
 
     /// <summary>The queued sample city (a queued construction and a queued upgrade, CR-0013) loads with its queued orders and next order.</summary>
