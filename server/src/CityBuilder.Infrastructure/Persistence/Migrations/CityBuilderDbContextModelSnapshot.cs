@@ -36,13 +36,43 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         .HasColumnType("smallint")
                         .HasColumnName("assigned_workers");
 
+                    b.Property<long>("ConstructionSegmentStartedAt")
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L)
+                        .HasColumnName("construction_segment_started_at");
+
+                    b.Property<bool>("ConstructionUnderShortage")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("construction_under_shortage");
+
+                    b.Property<long>("ConstructionWorkRemaining")
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L)
+                        .HasColumnName("construction_work_remaining");
+
+                    b.Property<int>("ConstructionWorkers")
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("construction_workers");
+
                     b.Property<long?>("CycleLabor")
                         .HasColumnType("bigint")
                         .HasColumnName("cycle_labor");
 
+                    b.Property<int>("CycleSpeedPermille")
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1000)
+                        .HasColumnName("cycle_speed_permille");
+
                     b.Property<long?>("LaborRemaining")
                         .HasColumnType("bigint")
                         .HasColumnName("labor_remaining");
+
+                    b.Property<int>("LaborRemainingFraction")
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("labor_remaining_fraction");
 
                     b.Property<short>("Level")
                         .HasColumnType("smallint")
@@ -105,6 +135,12 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                     b.ToTable("city_buildings", null, t =>
                         {
                             t.HasCheckConstraint("ck_city_buildings_assigned_workers", "assigned_workers >= 0");
+
+                            t.HasCheckConstraint("ck_city_buildings_construction_work", "construction_workers >= 0 AND construction_work_remaining >= 0 AND construction_segment_started_at >= 0");
+
+                            t.HasCheckConstraint("ck_city_buildings_cycle_speed", "cycle_speed_permille BETWEEN 0 AND 1000");
+
+                            t.HasCheckConstraint("ck_city_buildings_labor_fraction", "labor_remaining_fraction BETWEEN 0 AND 999");
 
                             t.HasCheckConstraint("ck_city_buildings_labor_remaining", "labor_remaining >= 0");
 
@@ -651,6 +687,10 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         .HasColumnType("smallint")
                         .HasColumnName("era");
 
+                    b.Property<string>("FoundingState")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("founding_state");
+
                     b.Property<long>("LastSeenUnix")
                         .HasColumnType("bigint")
                         .HasColumnName("last_seen_unix");
@@ -715,6 +755,11 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("research_legacy_until");
 
+                    b.Property<int>("ResearchRemainingFraction")
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("research_remaining_fraction");
+
                     b.Property<long?>("ResearchRemainingWork")
                         .HasColumnType("bigint")
                         .HasColumnName("research_remaining_work");
@@ -722,6 +767,11 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                     b.Property<long?>("ResearchSegmentStartedAt")
                         .HasColumnType("bigint")
                         .HasColumnName("research_segment_started_at");
+
+                    b.Property<int>("ResearchSpeedPermille")
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1000)
+                        .HasColumnName("research_speed_permille");
 
                     b.Property<long?>("ResearchStartedAt")
                         .HasColumnType("bigint")
@@ -774,6 +824,8 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_cities_era", "era >= 1");
 
+                            t.HasCheckConstraint("ck_cities_founding_state", "jsonb_typeof(founding_state) = 'object'");
+
                             t.HasCheckConstraint("ck_cities_next_line_id", "next_line_id >= 1");
 
                             t.HasCheckConstraint("ck_cities_next_order_number", "next_order_number >= 1");
@@ -787,6 +839,10 @@ namespace CityBuilder.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_cities_orders_open", "(orders_open and next_caravan_at >= 0) or (not orders_open and next_order_number = 1 and caravans_arrived = 0 and next_caravan_at is null)");
 
                             t.HasCheckConstraint("ck_cities_purse", "purse >= 0");
+
+                            t.HasCheckConstraint("ck_cities_research_fraction", "research_remaining_fraction BETWEEN 0 AND 999");
+
+                            t.HasCheckConstraint("ck_cities_research_speed", "research_speed_permille BETWEEN 0 AND 1000");
                         });
                 });
 

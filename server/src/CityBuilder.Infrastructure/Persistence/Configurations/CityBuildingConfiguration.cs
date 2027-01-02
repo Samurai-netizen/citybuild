@@ -14,6 +14,10 @@ public sealed class CityBuildingConfiguration : IEntityTypeConfiguration<CityBui
         {
             table.HasCheckConstraint("ck_city_buildings_x", "x >= 0");
             table.HasCheckConstraint("ck_city_buildings_y", "y >= 0");
+            table.HasCheckConstraint("ck_city_buildings_construction_work",
+                "construction_workers >= 0 AND construction_work_remaining >= 0 AND construction_segment_started_at >= 0");
+            table.HasCheckConstraint("ck_city_buildings_cycle_speed", "cycle_speed_permille BETWEEN 0 AND 1000");
+            table.HasCheckConstraint("ck_city_buildings_labor_fraction", "labor_remaining_fraction BETWEEN 0 AND 999");
             table.HasCheckConstraint("ck_city_buildings_level", "level >= 1");
             table.HasCheckConstraint("ck_city_buildings_assigned_workers", "assigned_workers >= 0");
             table.HasCheckConstraint("ck_city_buildings_labor_remaining", "labor_remaining >= 0");
@@ -30,6 +34,12 @@ public sealed class CityBuildingConfiguration : IEntityTypeConfiguration<CityBui
         builder.Property(b => b.Y).HasColumnName("y");
         builder.Property(b => b.Level).HasColumnName("level");
         builder.Property(b => b.AssignedWorkers).HasColumnName("assigned_workers");
+        builder.Property(b => b.ConstructionWorkers).HasColumnName("construction_workers").HasDefaultValue(0).ValueGeneratedNever();
+        builder.Property(b => b.ConstructionWorkRemaining).HasColumnName("construction_work_remaining").HasDefaultValue(0L).ValueGeneratedNever();
+        builder.Property(b => b.ConstructionSegmentStartedAt).HasColumnName("construction_segment_started_at").HasDefaultValue(0L).ValueGeneratedNever();
+        builder.Property(b => b.ConstructionUnderShortage).HasColumnName("construction_under_shortage").HasDefaultValue(false).ValueGeneratedNever();
+        builder.Property(b => b.CycleSpeedPermille).HasColumnName("cycle_speed_permille").HasDefaultValue(1000).ValueGeneratedNever();
+        builder.Property(b => b.LaborRemainingFraction).HasColumnName("labor_remaining_fraction").HasDefaultValue(0).ValueGeneratedNever();
         builder.Property(b => b.Phase).HasColumnName("phase");
         builder.Property(b => b.PhaseStartedAt).HasColumnName("phase_started_at");
         builder.Property(b => b.PhaseEndsAt).HasColumnName("phase_ends_at");

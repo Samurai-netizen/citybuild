@@ -79,8 +79,9 @@ public sealed class CityRepositoryDatabaseTests(PostgresServer server) : Postgre
     {
         GameContent content = ContentFileLoader.Load(Path.Combine(AppContext.BaseDirectory, "content", "era1-founding-content.json"));
         var hall = new Building(1, new BuildingTypeId("town_hall"), 12, 12, 1, 0, BuildingPhase.Idle, 0, null, 0, 0, 0, 0);
+        long crewWork = content.ConstructionCrews!.WorkUnitsPerSecond(2, underShortage: true) * 20;
         var project = new Building(2, new BuildingTypeId("house"), 13, 12, 1, 0, BuildingPhase.Constructing, 100, 120, 0, 0, 0, 0,
-            constructionWorkers: 2, constructionWorkRemaining: 3_600_000, constructionSegmentStartedAt: 100,
+            constructionWorkers: 2, constructionWorkRemaining: crewWork, constructionSegmentStartedAt: 100,
             constructionUnderShortage: true);
         var science = new Building(3, new BuildingTypeId("scriptorium"), 14, 12, 1, 1, BuildingPhase.Idle, 0, null, 0, 0, 0, 0);
         var active = new ActiveResearch(new ResearchId("trade_charter"), 100, 201, needs: null,
@@ -111,15 +112,33 @@ public sealed class CityRepositoryDatabaseTests(PostgresServer server) : Postgre
         Assert.Equal(8, loaded.State.Chronicle.SuppliesDelivered[logs]);
         Assert.Equal(3, loaded.State.Chronicle.UpkeepConsumed[logs]);
         Assert.Equal(active.Work!.SpeedPermille, loaded.State.ActiveResearch!.Work!.SpeedPermille);
+        Assert.Equal(active.Work.RemainingFraction, loaded.State.ActiveResearch.Work.RemainingFraction);
         Assert.Equal(state.PreparedResearch!.Id, loaded.State.PreparedResearch!.Id);
-        Assert.Equal(state.PreparedResearch.Needs, loaded.State.PreparedResearch.Needs);
+        Assert.Equal(state.PreparedResearch.Needs.ToArray(), loaded.State.PreparedResearch.Needs.ToArray());
 
         SettlementReport expected = original.Advance(content, 19);
         SettlementReport actual = loaded.Advance(content, 19);
+        Assert.Equal(2, Assert.Single(expected.CompletedBuildings));
         Assert.Equal(expected.CompletedBuildings, actual.CompletedBuildings);
         Assert.Equal(expected.UpkeepConsumed, actual.UpkeepConsumed);
         Assert.Equal(state.Buildings[1].Phase, loaded.State.Buildings[1].Phase);
         Assert.Equal(state.Supplies.TimberCoverage, loaded.State.Supplies.TimberCoverage);
+
+        CancellationToken token = TestContext.Current.CancellationToken;
+        await InTransactionAsync(async services =>
+        {
+            ICityRepository repository = services.GetRequiredService<ICityRepository>();
+            CityAggregate tracked = await repository.LoadForUpdateAsync(PlayerId, token);
+            tracked.Advance(content, 19);
+            repository.Save(tracked, [], receipt: null);
+            await services.GetRequiredService<IUnitOfWork>().SaveChangesAsync(token);
+        });
+
+        CityAggregate savedAgain = await LoadAsync();
+        Assert.Equal(loaded.State.Clock, savedAgain.State.Clock);
+        Assert.Equal(loaded.State.Buildings[1].ConstructionWorkRemaining, savedAgain.State.Buildings[1].ConstructionWorkRemaining);
+        Assert.Equal(loaded.State.Supplies.TimberCoverage, savedAgain.State.Supplies.TimberCoverage);
+        Assert.Equal(loaded.State.PreparedResearch!.Needs.ToArray(), savedAgain.State.PreparedResearch!.Needs.ToArray());
     }
 
     /// <summary>The queued sample city (a queued construction and a queued upgrade, CR-0013) loads with its queued orders and next order.</summary>

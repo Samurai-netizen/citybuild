@@ -18,7 +18,8 @@ internal static class SurveyMapping
     /// <param name="Discovered">The permanent discoveries.</param>
     /// <param name="Queue">The queue, in the player's order.</param>
     /// <param name="WorkDone">Worker-seconds completed on the first tile.</param>
-    private sealed record Data(Tile[] Discovered, Tile[] Queue, int WorkDone);
+    /// <param name="WorkFraction">Fractional worker-second done on the first tile, zero in older saves.</param>
+    private sealed record Data(Tile[] Discovered, Tile[] Queue, int WorkDone, int WorkFraction);
 
     /// <summary>Encodes survey state, using null for a city with no surveys.</summary>
     public static string? Write(SurveyState state) => state.Discovered.Count == 0 && state.Queue.Count == 0
@@ -26,7 +27,7 @@ internal static class SurveyMapping
         : JsonSerializer.Serialize(new Data(
             state.Discovered.Select(tile => new Tile(tile.X, tile.Y)).ToArray(),
             state.Queue.Select(tile => new Tile(tile.X, tile.Y)).ToArray(),
-            state.WorkDone), _json);
+            state.WorkDone, state.WorkFraction), _json);
 
     /// <summary>Restores survey state. A null value starts the city with no discoveries.</summary>
     public static SurveyState? Read(string? value)
@@ -38,6 +39,6 @@ internal static class SurveyMapping
 
         Data data = JsonSerializer.Deserialize<Data>(value, _json) ?? throw new ArgumentException("Expected a survey object.", nameof(value));
         return new SurveyState(data.Discovered.Select(tile => new SurveyTile(tile.X, tile.Y)),
-            data.Queue.Select(tile => new SurveyTile(tile.X, tile.Y)), data.WorkDone);
+            data.Queue.Select(tile => new SurveyTile(tile.X, tile.Y)), data.WorkDone, data.WorkFraction);
     }
 }

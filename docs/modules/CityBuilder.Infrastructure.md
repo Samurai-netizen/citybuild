@@ -160,4 +160,11 @@ The `city_buildings.stockpile` flag persists a Trading Post's sale mode. The mig
 
 The tile discovery migration shifts the old Era I layout and records previously unlocked tiles. SurveyMapping persists the queue and work in the city row.
 
-Last updated: CR-0042-T8
+## Founding city state (CR-0042-T14)
+
+`FoundingCityState` adds exact construction, production and research segment fields. `FoundingStateMapping` round-trips the pantry,
+prepared research, Charter, Hall form and founding Chronicle counters as an optional object in the city row. `SurveyMapping`
+reads missing fractional work as zero. The migration preserves legacy content versions and gives existing rows their original work rates.
+The PostgreSQL repository test reloads a founding city between events and compares continued settlement with the city kept in memory.
+
+Last updated: CR-0042-T14

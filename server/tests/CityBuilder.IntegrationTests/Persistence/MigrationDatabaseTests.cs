@@ -172,6 +172,45 @@ public sealed class MigrationDatabaseTests(PostgresServer server) : PostgresTest
         }
     }
 
+    /// <summary>Founding persistence starts with legacy defaults and retains the catalog, timer, and survey of an existing city.</summary>
+    [Fact]
+    public async Task Migrate_FoundingCityState_PreservesLegacyCityAndWorkRate()
+    {
+        CancellationToken token = TestContext.Current.CancellationToken;
+        await using CityBuilderDbContext db = Database.CreateContext();
+        IMigrator migrator = db.GetService<IMigrator>();
+        await migrator.MigrateAsync("20261229093352_StaffedResearch", cancellationToken: token);
+        Guid player = Guid.NewGuid();
+        Guid city = Guid.NewGuid();
+        string survey = """{"discovered":[],"queue":[{"x":3,"y":4}],"workDone":2}""";
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO players (id, dev_name, created_at)
+            VALUES ({player}, 'founding_migration', now());
+            INSERT INTO cities (id, player_id, era, clock_seconds, last_settled_unix, next_building_id, purse, state_version,
+                research_id, research_started_at, research_ends_at, research_segment_started_at, research_total_work,
+                research_remaining_work, research_workers, content_version, survey, created_at, updated_at)
+            VALUES ({city}, {player}, 1, 1000, 1000, 2, 100, 1, 'sharp_axes', 990, 1090, 990, 100, 100, 1,
+                'era1-15', CAST({survey} AS jsonb), now(), now());
+            INSERT INTO city_buildings (city_id, building_id, type_id, x, y, level, assigned_workers, phase)
+            VALUES ({city}, 1, 'scriptorium', 12, 12, 1, 1, 'Idle');
+            """, token);
+        await migrator.MigrateAsync(cancellationToken: token);
+
+        CityAggregate restored = await DatabaseCities.LoadAsync(Factory, player);
+        Assert.Equal("era1-15", restored.ContentVersion);
+        Assert.Equal(1090, restored.State.ActiveResearch!.EndsAt);
+        Assert.Equal(1000, restored.State.ActiveResearch.Work!.SpeedPermille);
+        Assert.Equal(0, restored.State.ActiveResearch.Work.RemainingFraction);
+        Assert.Null(restored.State.PreparedResearch);
+        Assert.Null(restored.State.CharteredAt);
+        Assert.False(restored.State.TownHallTransformed);
+        Assert.Equal(0, restored.State.Supplies.TimberStock);
+        Assert.Equal(0, restored.State.Buildings[0].ConstructionWorkers);
+        Assert.Equal(1000, restored.State.Buildings[0].CycleSpeedPermille);
+        Assert.Equal(2, restored.State.Survey.WorkDone);
+        Assert.Equal(0, restored.State.Survey.WorkFraction);
+    }
+
     /// <summary>
     /// A receipt stored under <c>InitialCreate</c> (<c>response_json</c> as <c>jsonb</c>) survives <c>ReceiptResponseAsJson</c>: the column
     /// becomes <c>json</c> and keeps the response's value (in the form <c>jsonb</c> had normalized it to).
