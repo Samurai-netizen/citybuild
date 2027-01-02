@@ -15,6 +15,7 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ### Added
 
+- The opt-in Era I opening requires a free founding hall, counts founders from city creation, and caps cottages by the hall's completed level (CR-0042-T5).
 - The simulation validates opt-in Era I founding, housing, construction crew and shortage definitions (CR-0042-T4).
 - BalanceSim can reserve a scribe during delivery waits and vary decision cadence for Era I control runs (CR-0042-T3).
 - BalanceSim tracks exact research time before the Charter, including delivery and staffing waits (CR-0042-T2).

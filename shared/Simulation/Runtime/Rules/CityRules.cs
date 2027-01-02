@@ -28,10 +28,11 @@ namespace CityBuilder.Simulation.Rules
         /// <param name="y">The tile row.</param>
         /// <returns>
         /// Ok, or the first failed check: <see cref="MutationErrorCode.UnknownBuildingType"/>, <see cref="MutationErrorCode.BuildingLocked"/>
-        /// (a later era than the city's, or not unlocked yet), <see cref="MutationErrorCode.OutOfBounds"/>, the map's rules (M1-03:
-        /// <see cref="MutationErrorCode.TerrainBlocked"/>, the site's <c>Needs…</c>, <see cref="MutationErrorCode.LandClosed"/>), <see cref="MutationErrorCode.TileOccupied"/>
-        /// (a building or a road), <see cref="MutationErrorCode.BuildingLimit"/> (the type's <c>maxPerCity</c>),
-        /// <see cref="MutationErrorCode.NoFreeBuilder"/> (every builder busy and the queue full), <see cref="MutationErrorCode.InsufficientResource"/> (the cost's coins).
+        /// (a later era, missing research, or a type other than the hall before founding completes), <see cref="MutationErrorCode.OutOfBounds"/>,
+        /// the map's rules (M1-03: <see cref="MutationErrorCode.TerrainBlocked"/>, the site's <c>Needs…</c>, <see cref="MutationErrorCode.LandClosed"/>),
+        /// <see cref="MutationErrorCode.TileOccupied"/> (a building, road, or decoration), <see cref="MutationErrorCode.BuildingLimit"/>
+        /// (the type's <c>maxPerCity</c> or the finished hall's cottage limit), <see cref="MutationErrorCode.NoFreeBuilder"/> (every builder busy and
+        /// the queue full), <see cref="MutationErrorCode.InsufficientResource"/> (the cost's coins).
         /// </returns>
         /// <exception cref="ArgumentNullException"><paramref name="city"/> or <paramref name="content"/> is null.</exception>
         public static MutationResult PlaceBuilding(CityState city, GameContent content, BuildingTypeId typeId, int x, int y)
@@ -44,7 +45,8 @@ namespace CityBuilder.Simulation.Rules
                 return MutationResult.Rejected(MutationErrorCode.UnknownBuildingType);
             }
 
-            if (!CityQueries.IsUnlocked(city, content, typeId))
+            if (!CityQueries.IsUnlocked(city, content, typeId)
+                || (content.Founding is FoundingDefinition founding && typeId != founding.Hall && CityQueries.IsFoundingPending(city, content)))
             {
                 return MutationResult.Rejected(MutationErrorCode.BuildingLocked);
             }
@@ -70,7 +72,7 @@ namespace CityBuilder.Simulation.Rules
                 return MutationResult.Rejected(MutationErrorCode.TileOccupied);
             }
 
-            if (definition.MaxPerCity.HasValue && CityQueries.CountOfType(city, typeId) >= definition.MaxPerCity.Value)
+            if (AtBuildingLimit(city, content, definition))
             {
                 return MutationResult.Rejected(MutationErrorCode.BuildingLimit);
             }
@@ -583,6 +585,20 @@ namespace CityBuilder.Simulation.Rules
         /// decoration (<c>04</c> section 8, placement; CR-0008, M1-06).
         /// </summary>
         private static bool IsTileTaken(CityState city, int x, int y) => CityQueries.TileAt(city, x, y) != TileContent.Ground;
+
+        /// <summary>Checks the type limit and the completed hall's cottage limit, counting buildings in every phase.</summary>
+        private static bool AtBuildingLimit(CityState city, GameContent content, BuildingDefinition definition)
+        {
+            int? limit = definition.MaxPerCity;
+            if (content.Founding is FoundingDefinition founding && definition.Id == founding.Cottage
+                && CityQueries.CompletedFoundingHall(city, founding) is Building hall)
+            {
+                int cottageLimit = founding.CottageLimits[hall.Level - 1];
+                limit = Math.Min(limit ?? cottageLimit, cottageLimit);
+            }
+
+            return limit.HasValue && CityQueries.CountOfType(city, definition.Id) >= limit.Value;
+        }
 
         /// <summary>Whether a builder slot is free for one more construction or upgrade (<see cref="CityQueries.BuildersBusy"/> below the content's slots).</summary>
         private static bool HasFreeBuilder(CityState city, GameContent content) => CityQueries.BuildersBusy(city) < CityQueries.BuilderSlots(city, content);
