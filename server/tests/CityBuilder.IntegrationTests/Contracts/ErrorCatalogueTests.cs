@@ -68,6 +68,8 @@ public sealed class ErrorCatalogueTests(ApiFactory factory) : IClassFixture<ApiF
         { "DECORATION_NOT_OWNED", 422 },
         { "DECORATION_NOT_FOUND", 404 },
         { "RESEARCH_NOT_RUNNING", 409 },
+        { "TOWN_HALL_TRANSFORMATION_UNAVAILABLE", 409 },
+        { "TOWN_HALL_ALREADY_TRANSFORMED", 409 },
         { "IDEMPOTENCY_CONFLICT", 409 },
         { "RATE_LIMITED", 429 },
         { "CONCURRENCY_CONFLICT", 409 },

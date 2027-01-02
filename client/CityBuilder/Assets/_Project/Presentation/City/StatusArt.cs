@@ -33,31 +33,31 @@ namespace CityBuilder.Client.Presentation.City
         private const int TickPixels = 64;
 
         /// <summary>The colour of the part of the strip that is not done yet.</summary>
-        public static readonly Color TrackColor = new Color(0.05f, 0.05f, 0.07f, 0.55f);
+        public static readonly Color TrackColor = new Color32(41, 28, 28, 240);
 
         /// <summary>The colour of the strip while a building is built.</summary>
-        public static readonly Color ConstructingColor = new Color(0.96f, 0.76f, 0.26f);
+        public static readonly Color ConstructingColor = new Color32(255, 207, 100, 255);
 
         /// <summary>The colour of the strip while a building is upgraded.</summary>
-        public static readonly Color UpgradingColor = new Color(0.36f, 0.66f, 0.96f);
+        public static readonly Color UpgradingColor = new Color32(113, 181, 240, 255);
 
         /// <summary>The colour of the strip while a building produces.</summary>
-        public static readonly Color ProducingColor = new Color(0.46f, 0.82f, 0.36f);
+        public static readonly Color ProducingColor = new Color32(134, 218, 154, 255);
 
         /// <summary>The colour of the store gauge while the store is filling up (more than 75 % full).</summary>
-        public static readonly Color GaugeColor = new Color(0.98f, 0.60f, 0.10f);
+        public static readonly Color GaugeColor = new Color32(236, 171, 90, 255);
 
         /// <summary>The colour of the store gauge once a good is at its limit.</summary>
-        public static readonly Color GaugeFullColor = new Color(0.88f, 0.22f, 0.18f);
+        public static readonly Color GaugeFullColor = new Color32(239, 93, 65, 255);
 
         /// <summary>The colour of the bars inside the bubble of a paused building.</summary>
-        public static readonly Color PauseBarColor = new Color(0.22f, 0.24f, 0.30f);
+        public static readonly Color PauseBarColor = new Color32(41, 28, 28, 255);
 
         /// <summary>The light inside a bubble, behind its icon.</summary>
-        public static readonly Color BubbleFaceColor = new Color(0.98f, 0.95f, 0.86f);
+        public static readonly Color BubbleFaceColor = new Color32(255, 249, 226, 255);
 
         /// <summary>The colour of a worker pip.</summary>
-        public static readonly Color PipColor = new Color(0.98f, 0.93f, 0.62f);
+        public static readonly Color PipColor = new Color32(255, 207, 100, 255);
 
         /// <summary>The material the sprites are drawn with: the pipeline's default one, shared, never destroyed here.</summary>
         private readonly Material _spriteMaterial;
@@ -91,7 +91,7 @@ namespace CityBuilder.Client.Presentation.City
         {
             _spriteMaterial = DefaultSpriteMaterial();
             TrackMaterial = Tint(TrackColor);
-            FrameMaterial = Tint(new Color(0.79f, 0.62f, 0.36f));
+            FrameMaterial = Tint(new Color32(184, 134, 47, 255));
             _fillMaterials[(int)StatusRingKind.Constructing] = Tint(ConstructingColor);
             _fillMaterials[(int)StatusRingKind.Upgrading] = Tint(UpgradingColor);
             _fillMaterials[(int)StatusRingKind.Producing] = Tint(ProducingColor);
