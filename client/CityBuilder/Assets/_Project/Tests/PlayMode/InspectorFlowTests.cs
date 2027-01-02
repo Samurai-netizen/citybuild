@@ -540,7 +540,7 @@ namespace CityBuilder.Client.Tests.PlayMode
             _tripBar.PressConfirm();
 
             Assert.That(_sender.Pending.Count, Is.EqualTo(1));
-            Assert.That(_sender.Pending[0].Intent, Is.EqualTo(CommandIntent.StartTrip(SawmillId, 4, "logs", "half")));
+            Assert.That(_sender.Pending[0].Intent, Is.EqualTo(CommandIntent.StartTrip(SawmillId, 4, "logs", "half", useResident: true)));
             yield return WaitUntil(() => _transport.OpenCount == 1);
             Assert.That(_transport.Requests[0].Url, Does.EndWith("/api/v1/commands/start-trip"));
 

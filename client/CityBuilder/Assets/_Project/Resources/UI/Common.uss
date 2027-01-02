@@ -3,32 +3,40 @@
 :root {
   -unity-font-definition: url("Fonts/PTSerif-Regular.ttf");
 
+  /* Brass highlights and stained timber. Keep the rim inside the target in every state. */
+  --rim: rgb(236, 171, 90);
+  --pine-rim: rgb(134, 218, 154);
+  --clay-rim: rgb(255, 163, 109);
+  --well: rgb(41, 28, 28);
+  --focus: rgb(255, 221, 121);
+  --lip: 3px;
+
   /* Ink and paper */
-  --c-ink: rgb(54, 32, 18);
+  --c-ink: rgb(45, 28, 23);
   --c-ink-soft: rgb(92, 75, 55);
-  --c-parchment: rgb(239, 214, 157);
-  --c-card: rgb(248, 227, 180);
+  --c-parchment: rgb(244, 221, 175);
+  --c-card: rgb(255, 239, 207);
   --c-card-edge: rgb(189, 163, 116);
-  --c-cream: rgb(255, 248, 224);
-  --c-wood: rgb(101, 52, 29);
+  --c-cream: rgb(255, 249, 226);
+  --c-wood: rgb(112, 59, 38);
   --c-wood-shadow: rgb(40, 30, 25);
   --c-wood-light: rgb(178, 126, 66);
 
   /* Signals: gold for research and the era, green for go and working, red for stopped and short, blue for information */
-  --c-gold: rgb(247, 197, 100);
+  --c-gold: rgb(255, 207, 100);
   --c-gold-edge: rgb(184, 134, 47);
   --c-gold-line: rgb(195, 139, 55);
   --c-gold-soft: rgb(255, 243, 201);
-  --c-go: rgb(32, 93, 79);
+  --c-go: rgb(24, 108, 78);
   --c-go-edge: rgb(14, 58, 52);
   --c-go-soft: rgb(227, 239, 214);
   --c-go-ink: rgb(22, 79, 63);
-  --c-stop: rgb(159, 53, 38);
+  --c-stop: rgb(176, 54, 37);
   --c-stop-edge: rgb(132, 44, 30);
   --c-stop-ink: rgb(162, 58, 40);
   --c-stop-soft: rgb(246, 214, 204);
   --c-warn-ink: rgb(138, 90, 0);
-  --c-info: rgb(79, 128, 185);
+  --c-info: rgb(46, 90, 137);
 
   /* Switched off, locked */
   --c-off: rgb(207, 195, 171);
@@ -48,7 +56,7 @@
   --c-shade: rgba(30, 18, 8, 0.45);
   --c-white: rgb(255, 255, 255);
 
-  /* Type: Nunito for 11 to 15, Pogost Display for 15 to 26 */
+  /* Type scale for the town register and counters. */
   --font-xs: 11px;
   --font-sm: 12px;
   --font-md: 14px;
@@ -78,7 +86,7 @@
   --town-note: 168px;
   --folio-edge: 20px;
   --folio-side: 22px;
-  --folio-wash: rgba(255, 242, 205, 0.45);
+  --folio-wash: rgba(255, 246, 220, 0.76);
 
   /* Kit sizes (CR-0014): a screen takes its sizes from these, as it takes its colours */
   --icon-sm: 16px; /* an icon inside a line of text */
@@ -230,15 +238,17 @@
   margin: 0;
   padding: var(--sp-1) var(--sp-3);
   border-radius: 0;
-  border-width: 0;
-  border-bottom-width: 2px;
+  border-width: 1px;
+  border-top-width: 2px;
+  border-bottom-width: var(--lip);
   border-color: var(--c-wood-shadow);
+  border-top-color: var(--rim);
   background-color: var(--c-wood);
   color: var(--c-cream);
   font-size: var(--font-lg);
   white-space: normal;
   -unity-text-align: middle-center;
-  transition-property: translate;
+  transition-property: background-color, border-top-color, border-bottom-color;
   transition-duration: 80ms;
 }
 .btn--secondary { background-color: var(--c-wood); }
@@ -246,10 +256,9 @@
 .btn--danger { background-color: var(--c-stop); border-color: var(--c-stop-edge); }
 .btn--gold { background-color: var(--c-gold); border-color: var(--c-gold-edge); color: var(--c-ink); }
 .btn--quiet { background-color: var(--c-cream); border-width: 1px; border-color: var(--c-card-edge); color: var(--c-ink); }
-.btn:hover { border-bottom-color: var(--c-gold); }
-.btn:focus { border-bottom-color: var(--c-gold-edge); }
-.btn:active { translate: 0 2px; }
-.btn:disabled { background-color: var(--c-off); border-color: var(--c-off-edge); color: var(--c-off-ink); opacity: 1; }
+.btn--primary { border-top-color: var(--pine-rim); }
+.btn--danger, .btn.glyph-close { border-top-color: var(--clay-rim); }
+.btn--gold, .tab--active { border-top-color: var(--c-cream); }
 .tab { min-height: var(--touch); color: var(--c-cream); background-color: var(--c-wood); border-radius: 0; }
 .tab--active { color: var(--c-ink); background-color: var(--c-gold); }
 .btn--sm {
@@ -368,12 +377,12 @@
   background-position-x: left 6px;
   background-position-y: center;
   -unity-text-align: middle-left;
-  background-color: var(--c-hud-strong);
+  background-color: var(--c-wood);
   border-top-width: 2px;
   border-top-color: var(--c-gold-edge);
   color: var(--c-cream);
 }
-.btn.dock-current { background-color: var(--c-gold); color: var(--c-ink); }
+.btn.dock-current { background-color: var(--c-gold); border-top-color: var(--c-gold-edge); border-bottom-color: var(--c-cream); color: var(--c-ink); }
 .portrait .btn--dock {
   padding-left: 26px;
   padding-right: var(--sp-1);
@@ -422,12 +431,13 @@
 
 .themed-scroll .unity-base-slider__tracker {
   border-width: 0;
-  background-color: var(--c-card-edge);
+  background-color: var(--well);
 }
 
 .themed-scroll .unity-base-slider__dragger {
-  border-width: 0;
-  background-color: var(--c-wood);
+  border-width: 1px;
+  border-color: var(--c-wood-shadow);
+  background-color: var(--c-gold-line);
 }
 
 /* ===== The kit (CR-0014) =====================================================================================================
@@ -464,7 +474,10 @@
 
 /* A sheet's header: the title, then the square close button at the right. */
 .sheet-header {
-  padding-bottom: var(--sp-1);
+  background-color: var(--c-wood);
+  padding: var(--text-space) var(--sp-1);
+  border-top-width: 1px;
+  border-top-color: var(--rim);
   border-bottom-width: 1px;
   border-bottom-color: var(--c-wood-light);
   flex-direction: row;
@@ -473,6 +486,9 @@
   margin-bottom: var(--sp-2);
 }
 
+.sheet-header .unity-label, .sheet-header .sheet-header__title { color: var(--c-cream); }
+.sheet-header .t-small, .sheet-header .timer__text { color: var(--c-gold-soft); }
+.sheet-header.build-tools { background-color: transparent; }
 .sheet-header__title {
   flex-grow: 1;
   flex-shrink: 1;
@@ -591,11 +607,11 @@
 .ledger-current .ledger-cut { background-color: var(--c-gold); }
 .ledger-current .t-body { color: var(--c-cream); }
 .ledger-current .t-small { color: var(--c-gold); }
-.ledger-action { margin-left: var(--sp-2); align-self: center; flex-shrink: 0; }
+.ledger-action { margin-top: var(--sp-2); align-self: flex-end; min-width: 40%; flex-shrink: 0; }
 .portrait .ledger-action { margin: var(--sp-2) 0 0 0; width: 100%; }
 .portrait .ledger-detail .card__head { flex-wrap: wrap; }
 .portrait .ledger-detail .ledger-caption { flex-basis: 60%; }
-.ledger-detail .card { padding: var(--sp-2); background-color: var(--folio-wash); }
+.ledger-detail .card { padding: var(--sp-2); }
 .ledger-detail .card__head { flex-shrink: 0; }
 .ledger-detail .card__head .t-title { white-space: normal; }
 .card {
@@ -653,18 +669,22 @@
 }
 
 .stepper__value {
+  background-color: var(--well);
+  border-color: var(--c-wood-shadow);
+  border-width: 1px;
+  border-bottom-color: var(--rim);
   -unity-font-definition: url("Fonts/PTSerif-Bold.ttf");
   min-width: var(--touch);
   margin: 0 var(--sp-2);
-  color: var(--c-ink);
+  color: var(--c-cream);
   font-size: var(--font-xl);
   -unity-text-align: middle-center;
 }
 
 
-.progress { height: var(--progress-height); flex-shrink: 0; overflow: hidden; background-color: var(--c-off-edge); }
-.progress__fill { width: 0; height: 100%; background-color: var(--c-go); }
-.progress--gold .progress__fill { background-color: var(--c-gold-line); }
+.progress { height: var(--progress-height); flex-shrink: 0; overflow: hidden; background-color: var(--well); border-width: 1px; border-color: var(--well); }
+.progress__fill { width: 0; height: 100%; background-color: var(--c-go); border-top-width: 1px; border-top-color: var(--pine-rim); }
+.progress--gold .progress__fill { background-color: var(--c-gold); border-top-color: var(--c-cream); }
 /* A timer: the time left of a job over its progress bar (the inspector's construction, upgrade or batch). */
 .timer {
   flex-direction: column;
@@ -763,28 +783,27 @@
   background-color: var(--c-hud-down);
 }
 
-/* A toast: a parchment strip over the map (AR-M1-07 9-slice) with a thin green or red edge (ToastHost, CR-0014-T2; Toasts.uss places the list). */
+/* Dark notices keep their semantic edge visible over both land and paper. */
 .toast {
   max-width: var(--toast-width);
   margin-bottom: var(--sp-1);
   padding: var(--sp-2) var(--sp-4);
-  border-width: 2px;
-  border-width: 0;
+  border-width: 1px;
   border-left-width: 5px;
-  border-color: var(--c-gold-line);
-  color: var(--c-ink);
-  background-color: var(--c-cream);
+  border-color: var(--rim);
+  color: var(--c-cream);
+  background-color: var(--well);
   font-size: var(--font-md);
   white-space: normal;
   -unity-text-align: middle-left;
 }
 
 .toast--success {
-  border-color: var(--c-go);
+  border-color: var(--pine-rim);
 }
 
 .toast--error {
-  border-color: var(--c-stop);
+  border-color: var(--clay-rim);
 }
 
 /* A row of goods: icon, name, amount (held / asked); a short good is red. */
@@ -863,8 +882,11 @@
 /* An empty state: what is not there yet and, when there is one, the way to get it. */
 .action-bar__buttons > .btn { flex-grow: 1; }
 .action-bar__buttons > .btn--primary { flex-grow: 2; }
-.action-bar__buttons > .btn--sm { background-color: var(--c-hud-inner); }
+.action-bar__buttons > .btn--secondary { background-color: var(--c-hud-inner); }
 .empty-state {
+  background-color: var(--c-card);
+  border-left-width: var(--lip);
+  border-left-color: var(--c-gold-edge);
   align-items: center;
   padding: var(--sp-4);
 }
@@ -919,7 +941,7 @@
 
 /* Ruled manuscript entries and page headings share a left margin. */
 .ledger-entry { background-color: var(--folio-wash); border-bottom-color: var(--c-wood-light); }
-.ledger-entry.ledger-current { background-color: var(--c-wood); border-left-color: var(--c-gold); }
+.ledger-entry.ledger-current { background-color: var(--well); border-left-color: var(--c-gold); border-top-color: var(--c-wood-shadow); border-bottom-color: var(--rim); }
 .panel-parchment .sheet-header .t-heading { font-size: var(--font-xl); }
 .portrait .panel-parchment .sheet-header .t-heading { font-size: var(--font-lg); }
 .panel-parchment .box { background-color: var(--folio-wash); }
@@ -955,3 +977,36 @@
 .portrait .build-heading > .sheet-header__main { margin-right: var(--touch); }
 .portrait .build-tools > .btn { font-size: var(--font-sm); }
 .portrait .build-tools > .build-roads { margin-right: 0; }
+
+/* Inset quantities and stamped messages retain their meaning without colour. */
+.goods-row__amount { -unity-text-align: middle-right; }
+.goods-row--short .goods-row__amount {
+  background-color: var(--c-stop-soft);
+  border-bottom-width: 2px;
+  border-bottom-color: var(--c-stop);
+}
+.pill { border-left-width: var(--lip); border-left-color: var(--c-card-edge); }
+.pill--go { border-left-color: var(--c-go); }
+.pill--warn, .pill--dark { border-left-color: var(--c-gold-line); }
+.pill--stop { border-left-color: var(--c-stop); }
+.pill--info { border-left-color: var(--c-info); }
+.dialog .unity-text-field__input { border-top-color: var(--well); border-bottom-color: var(--rim); }
+.dialog .unity-text-field__input:focus { border-color: var(--c-go); }
+.action-bar.panel-parchment, .dialog.panel-parchment { border-top-color: var(--rim); border-bottom-color: var(--well); }
+.town-portrait { background-color: var(--c-card); border-width: 2px; border-color: var(--c-gold-edge); }
+
+/* Reverse the light and shadow inside the existing key. Gallery samples use the same rules. */
+.btn:hover { border-top-color: var(--c-cream); }
+.btn.sample-focus, .btn:focus { border-color: var(--focus); }
+.btn.btn--quiet:focus, .btn.ledger-entry:focus { border-color: var(--c-go); }
+.btn.sample-pressed, .btn:active {
+  border-top-color: var(--well);
+  border-bottom-color: var(--rim);
+}
+.btn.sample-pending, .btn:disabled {
+  background-color: var(--c-off);
+  border-color: var(--c-off-edge);
+  color: var(--c-off-ink);
+  opacity: 1;
+}
+.kit-stage { background-color: var(--well); }

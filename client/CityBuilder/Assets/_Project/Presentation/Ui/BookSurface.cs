@@ -95,6 +95,8 @@ namespace CityBuilder.Client.Presentation.Ui
                 Paint(element, _page ??= Make(960, 640, Page), 23);
             }
             else if (element.ClassListContains("hud-surface")
+                || (element.ClassListContains("sheet-header")
+                    && !element.ClassListContains("build-tools"))
                 || element.ClassListContains("panel-wood")
                 || element.ClassListContains("ribbon") || element.ClassListContains("chronicle-chapter")
                 || element.ClassListContains("welcome-heading") || element.ClassListContains("toast")
@@ -103,6 +105,7 @@ namespace CityBuilder.Client.Presentation.Ui
                 Paint(element, _hide ??= Make(448, 96, Hide), 6);
             }
             else if (element.ClassListContains("card") || element.ClassListContains("box")
+                || element.ClassListContains("empty-state") || element.ClassListContains("character-paper")
                 || element.ClassListContains("ledger-entry") || element.ClassListContains("pill--plain"))
             {
                 Paint(element, _paper ??= Make(352, 196, Paper), 6);

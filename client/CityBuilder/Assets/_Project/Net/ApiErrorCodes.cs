@@ -157,6 +157,12 @@ namespace CityBuilder.Client.Net
         /// <summary>409: that research is not the one in the research slot (M1-06).</summary>
         public const string ResearchNotRunning = "RESEARCH_NOT_RUNNING";
 
+        /// <summary>409: the city has no completed, chartered founding hall to transform (CR-0042-T11).</summary>
+        public const string TownHallTransformationUnavailable = "TOWN_HALL_TRANSFORMATION_UNAVAILABLE";
+
+        /// <summary>409: the Town Hall already has its permanent form (CR-0042-T11).</summary>
+        public const string TownHallAlreadyTransformed = "TOWN_HALL_ALREADY_TRANSFORMED";
+
         /// <summary>409: the same request id was sent with a different command.</summary>
         public const string IdempotencyConflict = "IDEMPOTENCY_CONFLICT";
 
