@@ -77,6 +77,39 @@ public sealed class PostgresServer : IAsyncDisposable
         return new PsqlResult(result.Stdout.Trim(), result.Stderr.Trim(), result.ExitCode ?? -1);
     }
 
+    /// <summary>Creates a custom archive inside the test container using the same format as the operational backups.</summary>
+    /// <param name="database">The source test database.</param>
+    /// <returns>The archive path inside the container. Disposing the container removes it.</returns>
+    public async Task<string> DumpAsync(TestDatabase database)
+    {
+        PostgreSqlContainer container = _container ?? throw new InvalidOperationException("The PostgreSQL container isn't running.");
+        string archive = $"/tmp/{database.Name}-{Guid.NewGuid():N}.dump";
+        ExecResult result = await container.ExecAsync(
+            ["pg_dump", "-U", "postgres", "-d", database.Name, "--format=custom", "--no-owner", "--no-privileges", "--file", archive],
+            ct: TestContext.Current.CancellationToken);
+        if (result.ExitCode != 0)
+        {
+            throw new InvalidOperationException($"pg_dump exited with {result.ExitCode}: {result.Stderr}");
+        }
+
+        return archive;
+    }
+
+    /// <summary>Restores a custom archive into a fresh test database and fails on the first restore error.</summary>
+    /// <param name="archive">The archive path inside this test container.</param>
+    /// <param name="database">The empty destination test database.</param>
+    public async Task RestoreAsync(string archive, TestDatabase database)
+    {
+        PostgreSqlContainer container = _container ?? throw new InvalidOperationException("The PostgreSQL container isn't running.");
+        ExecResult result = await container.ExecAsync(
+            ["pg_restore", "-U", "postgres", "-d", database.Name, "--no-owner", "--no-privileges", "--exit-on-error", archive],
+            ct: TestContext.Current.CancellationToken);
+        if (result.ExitCode != 0)
+        {
+            throw new InvalidOperationException($"pg_restore exited with {result.ExitCode}: {result.Stderr}");
+        }
+    }
+
     /// <summary>Drops a test's database, ending any connection still open to it.</summary>
     /// <param name="name">The database's name.</param>
     internal async Task DropDatabaseAsync(string name)

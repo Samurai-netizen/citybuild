@@ -6,6 +6,7 @@
 
 ## Resume point
 - **State:** IDLE
+- **CR-0042-T15 in review:** Synthetic migration and restore (draft PR #189) · `docs/build-log/2027/2027-01-02-07-CR-0042-T15.md` · stacked on #188. Next: CR-0042-T16, founding HTTP commands and snapshots.
 - **CR-0042-T14 in review:** Founding state and saved catalog versions (draft PR #188) · `docs/build-log/2027/2027-01-02-06-CR-0042-T14.md` · stacked on #187. The Charter replay audits on its Era I host. Next: CR-0042-T15, migration and rollback rehearsal.
 - **CR-0042-T13 in review:** Founding BalanceSim scenario and trial economy (draft PR #187, stacked on #186) · `docs/build-log/2027/2027-01-02-05-CR-0042-T13.md`. Nine Charter finishes, eight within 72–120 h. Next: CR-0042-T14, persistence and city rules version.
 - **CR-0042-T12 partial:** The opt-in founding catalog, Chronicle and reference are in draft PR #186 on `task/CR-0042-T12-era1-catalog` · `docs/build-log/2027/2027-01-02-04-CR-0042-T12.md`. The parent includes the error-mapping fix. Confirm it in CI. Next in the plan: T13, the founding BalanceSim scenario and economy.
@@ -59,7 +60,6 @@
 | Player metrics (CR-0009) | in progress | CR-0009-T1 (PR #102); T2 (report) in review |
 
 Per-task detail (what each PR added): `docs/plan/M0-PLAN.md`, `docs/build-log/`, `git log`.
-
 ## Commands
 Tests: `bash scripts/dev/test.sh` (CR-0010). The command list is in `AGENTS.md` → Commands (marks `[Mx-NN]` = not real yet); the "since" task for each is in `docs/getting-started.md` → Run.
 

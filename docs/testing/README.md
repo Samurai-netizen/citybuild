@@ -151,6 +151,10 @@ flowchart LR
   played city (`GoldenHttpPlayer.SendRawAsync` for bodies the DTOs can't express). `Concurrency/RaceTests` sends one player's requests
   at once with `Task.WhenAll` (all three fail with the city's `FOR UPDATE` removed, so they do overlap) and checks the winner, then `Concurrency/SoundCity` (the ledger auditor and the city's invariants); a
   hand-built race city gets a `STARTING_GRANT` row per stored total so the auditor can audit it.
+- The Era I legacy-city rehearsal (`Operations/LegacyCityRestoreDatabaseTests`, CR-0042-T15) covers the schema upgrade,
+  legacy catalog selection, paid reward replay, interrupted write retry and recovery into a clean database. Run
+  `bash scripts/dev/test.sh int-db LegacyCityRestoreDatabaseTests`. The [restore drill log](../operations/restore-drill.md)
+  describes the synthetic save states and the limits of the rehearsal.
 - A lost response (`Commands/LostResponseDatabaseTests`, M0-56): the command, a poll that moves the city past it, then the same body again; the client hanging up while its request waits for the city's lock (`DatabaseLocks`). The client's side: `Tests/EditMode/Net/LostResponseTests`, with a wire of its own that keeps receipts, so a retry with a new id would count as a second application.
 - Examples: `Persistence/CityRepositoryDatabaseTests` (repositories through the server), `Persistence/CityTransactionDatabaseTests`
   (the runner: rollback, version check, two transactions on one city, lock timeout), `Persistence/SettleCityDatabaseTests` (a use case

@@ -15,6 +15,8 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ### Added
 
+- The PostgreSQL rehearsal checks that legacy towns, rewards and active work survive the founding-schema upgrade and backup restore (CR-0042-T15).
+
 - PostgreSQL saves founding-city work and supply state and loads each city with its configured catalog version (CR-0042-T14).
 
 - BalanceSim plays the opt-in Era I founding economy through the Charter, with a reward-free opening and first-week stress controls (CR-0042-T13).
