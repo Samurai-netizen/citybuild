@@ -5,9 +5,8 @@
 > This file is loaded into every session: Milestone-table notes are task ids and PR numbers only (≤ ~100 characters per row).
 
 ## Resume point
-- **State:** IN PROGRESS
-- **Active:** CR-0042-T14 — persist city state and select its rules version · `task/CR-0042-T14-city-persistence` · `docs/build-log/2027/2027-01-02-06-CR-0042-T14.md`, stacked on #187.
-- **Parts:** A and B green in focused PostgreSQL tests. Finish the handbook check and open the stacked draft PR. Two upstream error-mapping checks inherited from T11.
+- **State:** IDLE
+- **CR-0042-T14 in review:** Founding state and saved catalog versions · `docs/build-log/2027/2027-01-02-06-CR-0042-T14.md` · stacked on #187. Next: CR-0042-T15, migration and rollback rehearsal.
 - **CR-0042-T13 in review:** Founding BalanceSim scenario and trial economy (draft PR #187, stacked on #186) · `docs/build-log/2027/2027-01-02-05-CR-0042-T13.md`. Nine Charter finishes, eight within 72–120 h. Next: CR-0042-T14, persistence and city rules version.
 - **CR-0042-T12 partial:** The opt-in founding catalog, Chronicle and reference are in draft PR #186 on `task/CR-0042-T12-era1-catalog` · `docs/build-log/2027/2027-01-02-04-CR-0042-T12.md`. Parent PR #185 has failing API error-mapping checks. Next in the plan: T13, the founding BalanceSim scenario and economy.
 - **CR-0042-T11 in review:** Charter, Hall form and Chronicle epilogue (PR #185) · `docs/build-log/2027/2027-01-02-03-CR-0042-T11.md` · stacked on #184. Next in this plan: CR-0042-T12, the new Era I catalog and the path to level V.
