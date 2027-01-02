@@ -14,6 +14,10 @@ namespace CityBuilder.Simulation.Settlement
         private static readonly IReadOnlyDictionary<ItemId, long> _noUpkeepConsumed =
             new ReadOnlyDictionary<ItemId, long>(new Dictionary<ItemId, long>());
 
+        /// <summary>The shared empty map for advances that complete no research.</summary>
+        private static readonly IReadOnlyDictionary<ResearchId, long> _noResearchCompletedAt =
+            new ReadOnlyDictionary<ResearchId, long>(new SortedDictionary<ResearchId, long>());
+
         /// <summary>Creates the report; only <see cref="SettlementReportBuilder.Build"/> does, with sorted lists. Each value is described on its property.</summary>
         internal SettlementReport(
             long elapsedSeconds,
@@ -28,7 +32,8 @@ namespace CityBuilder.Simulation.Settlement
             long courierSeconds,
             IReadOnlyList<TiredCourier> tiredCouriers,
             IReadOnlyList<GoalId> completedGoals,
-            IReadOnlyDictionary<ItemId, long>? upkeepConsumed)
+            IReadOnlyDictionary<ItemId, long>? upkeepConsumed,
+            SortedDictionary<ResearchId, long>? researchCompletedAt)
         {
             CompletedGoals = completedGoals;
             ElapsedSeconds = elapsedSeconds;
@@ -40,6 +45,9 @@ namespace CityBuilder.Simulation.Settlement
             Refunded = refunded;
             CompletedBuildings = completedBuildings;
             CompletedResearch = completedResearch;
+            ResearchCompletedAt = researchCompletedAt is null
+                ? _noResearchCompletedAt
+                : new ReadOnlyDictionary<ResearchId, long>(researchCompletedAt);
             EraChanged = eraChanged;
             CourierSeconds = courierSeconds;
             TiredCouriers = tiredCouriers;
@@ -77,6 +85,9 @@ namespace CityBuilder.Simulation.Settlement
 
         /// <summary>The research nodes that completed, in ordinal id order.</summary>
         public IReadOnlyList<ResearchId> CompletedResearch { get; }
+
+        /// <summary>The actual city-clock second each node completed, including a project promoted mid-advance.</summary>
+        public IReadOnlyDictionary<ResearchId, long> ResearchCompletedAt { get; }
 
         /// <summary>Whether the city entered a new era. Always false until the era transition exists (M2, <c>25</c>).</summary>
         public bool EraChanged { get; }

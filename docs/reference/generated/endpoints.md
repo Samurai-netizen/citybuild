@@ -203,6 +203,8 @@ The request and response bodies. The document types numbers as `integer` or `str
 | `item` | `string` | yes | yes |
 | `research` | `string` | yes | yes |
 | `road` | `string` | yes | yes |
+| `area` | `string` | no | yes |
+| `scope` | `string` | no | yes |
 
 ### ContentItem
 

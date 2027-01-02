@@ -300,7 +300,9 @@ the advance); `courierSeconds` (the most stamina one courier spent, 0 when none 
 whose stamina ran out, at the second it did); `completedBuildings[id]` (constructions and upgrades), `completedResearch[id]`,
 `completedGoals[id]` (Chronicle goals, M1-04; their seconds are in the city's Chronicle), `eraChanged` (false until the era transition, M2). Ids ascending, items in ordinal order.
 The engine also reports `UpkeepConsumed` for pantry units opened, with a separate debit in the ledger. Resource changes are
-persisted as aggregated ledger entries (`06`). On the server a settlement is the window's
+persisted as aggregated ledger entries (`06`). `ResearchCompletedAt` gives the actual city-clock second of each completion, including
+a prepared project promoted and completed in the same advance. The server persists these seconds with the completed nodes.
+On the server a settlement is the window's
 advance plus the request's closing zero-length advance (§7), so what a command's mutation made startable counts in its report and its
 ledger rows (`Settlement`, M0-23).
 

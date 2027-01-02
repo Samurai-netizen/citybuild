@@ -652,7 +652,7 @@ public static partial class CommandEndpoints
                 command,
                 success => JsonSerializer.Serialize(
                     CitySnapshotMapper.ToSnapshot(
-                        success.RequestId, success.City, success.Settlement, success.StateVersion, success.ServerTime, content.Content),
+                        success.RequestId, success.City, success.Settlement, success.StateVersion, success.ServerTime, content.ForCity(success.City.ContentVersion)),
                     options),
                 cancellationToken);
             Log(logger, command, playerId, result, RequestDuration.MillisecondsSince(startedAt));

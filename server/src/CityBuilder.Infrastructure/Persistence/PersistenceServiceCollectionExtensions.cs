@@ -1,6 +1,7 @@
 using CityBuilder.Application.Audit;
 using CityBuilder.Application.Cities;
 using CityBuilder.Application.Commands;
+using CityBuilder.Application.Content;
 using CityBuilder.Application.Metrics;
 using CityBuilder.Application.Operations;
 using CityBuilder.Application.Persistence;
@@ -35,6 +36,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddDbContext<CityBuilderDbContext>((provider, options) =>
             options.UseNpgsql(provider.GetRequiredService<PersistenceSettings>().ConnectionString));
         services.AddScoped<ICityRepository, CityRepository>();
+        services.AddScoped<ICityContentVersionReader, CityRepository>();
         services.AddScoped<INewCityRepository, CityRepository>();
         services.AddScoped<IPlayerRepository, PlayerRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();

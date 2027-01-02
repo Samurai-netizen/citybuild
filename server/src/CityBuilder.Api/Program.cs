@@ -74,9 +74,15 @@ builder.Services.AddPlayerMetrics(builder.Configuration);
 builder.Services.AddOptions<ContentOptions>()
     .Bind(builder.Configuration.GetSection(ContentOptions.SectionName))
     .Validate(options => !string.IsNullOrWhiteSpace(options.FilePath), "Content:FilePath must name the content file.")
+    .Validate(options => options.AdditionalFilePaths.All(path => !string.IsNullOrWhiteSpace(path)),
+        "Content:AdditionalFilePaths cannot contain blank paths.")
     .ValidateOnStart();
 builder.Services.AddSingleton<IContentProvider>(services =>
-    new ContentProvider(ContentFileLoader.Load(services.GetRequiredService<IOptions<ContentOptions>>().Value.GetFullFilePath())));
+{
+    ContentOptions options = services.GetRequiredService<IOptions<ContentOptions>>().Value;
+    return new ContentProvider(ContentFileLoader.Load(options.GetFullFilePath()),
+        options.GetAdditionalFullFilePaths().Select(ContentFileLoader.Load));
+});
 
 // The database (core-instructions/06-data-model.md). The connection string holds a password: user-secrets or the environment only.
 builder.Services.AddOptions<DatabaseOptions>()

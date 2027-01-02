@@ -141,6 +141,37 @@ public sealed class CityRepositoryDatabaseTests(PostgresServer server) : Postgre
         Assert.Equal(loaded.State.PreparedResearch!.Needs.ToArray(), savedAgain.State.PreparedResearch!.Needs.ToArray());
     }
 
+    /// <summary>The restored city retains the permanent Hall form, epilogue baseline, and fractional work.</summary>
+    [Fact]
+    public async Task LoadForUpdateAsync_CharteredCity_KeepsItsFormAndCounters()
+    {
+        ItemId logs = new("logs");
+        var baseline = new CharterGoalBaseline(1, [new(logs, 2)], [new('A', 1)]);
+        var chronicle = new ChronicleState(7, [], [], [], 2, 0, false, upkeepConsumed: [new(logs, 3)], charterBaseline: baseline);
+        var hall = new Building(1, new BuildingTypeId("town_hall"), 12, 12, 1, 0, BuildingPhase.Idle, 0, null, 0, 0, 0, 0);
+        var producer = new Building(2, new BuildingTypeId("woodcutter"), 13, 12, 1, 1, BuildingPhase.Producing,
+            1, 19, 0, 10, 8, 2, cycleSpeedPermille: 500, laborRemainingFraction: 500);
+        var survey = new SurveyState(queue: [new SurveyTile(15, 15)], workDone: 1, workFraction: 500);
+        var city = new CityState(3, 1, 3, 200, [hall, producer], [], null, chronicle: chronicle, survey: survey,
+            charteredAt: 1, townHallTransformed: true);
+        var aggregate = new CityAggregate(CityId, PlayerId, city, [], Factory.Clock.GetUtcNow().ToUnixTimeSeconds(), 0, "era1-founding-1");
+        await AddPlayerAsync();
+        await SaveAsync(aggregate, [], receipt: null);
+
+        CityState restored = (await LoadAsync()).State;
+
+        Assert.Equal(1, restored.CharteredAt);
+        Assert.True(restored.TownHallTransformed);
+        Assert.Equal(3, restored.Chronicle.UpkeepConsumed[logs]);
+        CharterGoalBaseline saved = Assert.IsType<CharterGoalBaseline>(restored.Chronicle.CharterBaseline);
+        Assert.Equal(1, saved.OrdersFulfilled);
+        Assert.Equal(2, saved.UpkeepConsumed[logs]);
+        Assert.Equal(1, saved.TilesDiscovered['A']);
+        Assert.Equal(500, restored.Buildings[1].CycleSpeedPermille);
+        Assert.Equal(500, restored.Buildings[1].LaborRemainingFraction);
+        Assert.Equal(500, restored.Survey.WorkFraction);
+    }
+
     /// <summary>The queued sample city (a queued construction and a queued upgrade, CR-0013) loads with its queued orders and next order.</summary>
     [Fact]
     public async Task LoadForUpdateAsync_SavedQueuedCity_IsTheSameCity()

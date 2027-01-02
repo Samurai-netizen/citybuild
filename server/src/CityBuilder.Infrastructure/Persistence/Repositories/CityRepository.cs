@@ -1,4 +1,5 @@
 using CityBuilder.Application.Cities;
+using CityBuilder.Application.Content;
 using CityBuilder.Application.Persistence;
 using CityBuilder.Domain.Commands;
 using CityBuilder.Domain.Ledger;
@@ -18,7 +19,7 @@ namespace CityBuilder.Infrastructure.Persistence.Repositories;
 /// <param name="db">The request's context.</param>
 /// <param name="timeProvider">The server clock; it stamps the wall times of the rows a save writes.</param>
 /// <exception cref="ArgumentNullException">A parameter is null.</exception>
-public sealed class CityRepository(CityBuilderDbContext db, TimeProvider timeProvider) : ICityRepository, INewCityRepository
+public sealed class CityRepository(CityBuilderDbContext db, TimeProvider timeProvider) : ICityRepository, INewCityRepository, ICityContentVersionReader
 {
     /// <summary>The request's context; it tracks the loaded rows until the unit of work writes them.</summary>
     private readonly CityBuilderDbContext _db = db ?? throw new ArgumentNullException(nameof(db));
@@ -42,6 +43,15 @@ public sealed class CityRepository(CityBuilderDbContext db, TimeProvider timePro
         CityRow city = await LockAsync(playerId, cancellationToken) ?? throw new CityNotFoundException($"Player {playerId} has no accessible city.");
         return CityMapping.ToAggregate(await CityRowsLoader.LoadAsync(_db, city, tracked: true, cancellationToken));
     }
+
+    /// <inheritdoc />
+    public async Task<string> ReadAsync(Guid playerId, CancellationToken cancellationToken) =>
+        await _db.Cities.AsNoTracking()
+            .Where(city => city.PlayerId == playerId
+                && _db.Players.Any(player => player.Id == city.PlayerId && player.DeletionRequestedAt == null && player.DeletedAt == null))
+            .Select(city => city.ContentVersion)
+            .SingleOrDefaultAsync(cancellationToken)
+        ?? throw new CityNotFoundException($"Player {playerId} has no accessible city.");
 
     /// <summary>
     /// Locks the player's city row (<c>SELECT … FOR UPDATE</c>), waiting at most the transaction's lock timeout, and loads it tracked. The

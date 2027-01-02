@@ -27,6 +27,8 @@ namespace CityBuilder.Simulation.Settlement
         private readonly List<int> _completedBuildings = new List<int>();
         /// <summary>The research nodes that completed, in time order until <see cref="Build"/> sorts them.</summary>
         private readonly List<ResearchId> _completedResearch = new List<ResearchId>();
+        /// <summary>The actual settlement second for each completed node, allocated on the first completion.</summary>
+        private SortedDictionary<ResearchId, long>? _researchCompletedAt;
         /// <summary>The couriers whose stamina ran out, in time order until <see cref="Build"/> sorts them by (station, slot).</summary>
         private readonly List<TiredCourier> _tiredCouriers = new List<TiredCourier>();
         /// <summary>The Chronicle goals completed so far in the advance, in completion order (M1-04).</summary>
@@ -82,7 +84,11 @@ namespace CityBuilder.Simulation.Settlement
         public void AddCompletedBuilding(int buildingId) => _completedBuildings.Add(buildingId);
 
         /// <summary>Records a completed research node.</summary>
-        public void AddCompletedResearch(ResearchId researchId) => _completedResearch.Add(researchId);
+        public void AddCompletedResearch(ResearchId researchId, long time)
+        {
+            _completedResearch.Add(researchId);
+            (_researchCompletedAt ??= new SortedDictionary<ResearchId, long>()).Add(researchId, time);
+        }
 
         /// <summary>Notes what one courier has spent in the advance so far, in seconds: the report keeps the most (<c>04</c> section 11).</summary>
         public void RecordCourierSeconds(long spentSoFar)
@@ -119,7 +125,8 @@ namespace CityBuilder.Simulation.Settlement
                 _courierSeconds,
                 _tiredCouriers.AsReadOnly(),
                 _completedGoals.AsReadOnly(),
-                _upkeepConsumed);
+                _upkeepConsumed,
+                _researchCompletedAt);
         }
 
         /// <summary>Adds each amount to its item's total, <c>checked</c> (<c>04</c> section 9): an overflow throws instead of wrapping around.</summary>

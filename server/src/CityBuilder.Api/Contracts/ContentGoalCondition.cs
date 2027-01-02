@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace CityBuilder.Api.Contracts;
 
 /// <summary>
@@ -14,4 +16,9 @@ namespace CityBuilder.Api.Contracts;
 /// <param name="Item">The item made, JSON <c>item</c>.</param>
 /// <param name="Research">The research node, JSON <c>research</c>.</param>
 /// <param name="Road">The tiles counted, JSON <c>road</c>: <c>road</c> (any land road) or <c>bridge</c>.</param>
-public sealed record ContentGoalCondition(string Kind, string? Building, int? MinLevel, long? Count, string? Item, string? Research, string? Road);
+/// <param name="Area">The survey area letter, present for tile discoveries.</param>
+/// <param name="Scope">The starting point of a cumulative counter, included when it differs from the kind's default.</param>
+public sealed record ContentGoalCondition(
+    string Kind, string? Building, int? MinLevel, long? Count, string? Item, string? Research, string? Road,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Area = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Scope = null);

@@ -105,7 +105,10 @@ Two keys need care beyond their range:
 - `Simulation:DevTimeScale` (Development only): **reset the dev database after changing the scale** (`docker compose down -v`, then start
   again). A higher scale jumps every city years ahead, a lower one leaves them all behind the clock, frozen. Access tokens age at the same
   speed (12 hours last 12 minutes at 60), so the client logs in more often.
-- `Content:FilePath`: invalid content stops the start with every error listed (`docs/how-to/add-building-or-item.md`).
+- `Content:FilePath` selects the catalog for new cities. To make another catalog available to cities already saved with it, list it
+  under `Content:AdditionalFilePaths`. For example, `-- --Content:AdditionalFilePaths:0=content/era1-founding-content.json` loads
+  the founding catalog while keeping the configured creation default. The paths are absolute or relative to the app directory. An
+  invalid file or duplicate version stops startup. Register every saved version when using more than one catalog.
 
 Secrets come from user-secrets or the environment, never a committed file: the connection string and the signing key.
 
