@@ -56,6 +56,35 @@ public static class Logistics
                 }
             }
         }
+
+        foreach ((Building hall, ItemId item, long room) in PantryNeeds(turn))
+        {
+            long missing = room - Pending(turn.City, hall.Id, item);
+            if (!served.Contains((hall.Id, item)) && missing > 0 && !TrySend(turn, hall, item, missing))
+            {
+                return;
+            }
+        }
+    }
+
+    /// <summary>Supply destinations and remaining capacity in the Hall's separate pantry.</summary>
+    internal static IEnumerable<(Building Hall, ItemId Item, long Room)> PantryNeeds(Turn turn)
+    {
+        if (turn.Content.Upkeep is not { } upkeep
+            || turn.City.Buildings.FirstOrDefault(building => building.IsBuilt && building.TypeId == turn.Content.Founding?.Hall) is not { } hall)
+        {
+            yield break;
+        }
+
+        if (CityQueries.TryGetSupplyLimit(turn.Content, hall, upkeep.Timber, out long timberLimit))
+        {
+            yield return (hall, upkeep.Timber, timberLimit - turn.City.Supplies.TimberStock);
+        }
+
+        if (CityQueries.TryGetSupplyLimit(turn.Content, hall, upkeep.Bread, out long breadLimit))
+        {
+            yield return (hall, upkeep.Bread, breadLimit - turn.City.Supplies.BreadStock);
+        }
     }
 
     /// <summary>What every waiting project still needs: construction sites and waiting upgrades (by id), then the running research's goods at the science building.</summary>

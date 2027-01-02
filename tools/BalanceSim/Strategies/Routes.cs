@@ -174,6 +174,7 @@ public static class Routes
     {
         Building[] completed = [.. turn.City.Buildings.Where(building => building.Phase != BuildingPhase.Constructing)];
         List<(Building Target, ItemId Item, long Need)> needs = Logistics.ProjectNeeds(turn);
+        var pantry = Logistics.PantryNeeds(turn).ToArray();
         var flows = new List<(ItemId Item, Building[] Takers, Building[] Receivers)>();
         Building? post = EraTown.OrderPost(turn);
         // Append new goods in producer order. Reassigning a full courier to another good can strand its old load.
@@ -186,6 +187,7 @@ public static class Routes
             Building[] receivers = [.. needs.Where(need => need.Item == item).Select(need => need.Target)
                 .Concat(post is null ? [] : new[] { post })
                 .Concat(completed.Where(building => ContentChain.Inputs(turn.DefinitionOf(building)).Contains(item)))
+                .Concat(pantry.Where(need => need.Item == item).Select(need => need.Hall))
                 .DistinctBy(building => building.Id)];
             flows.Add((item, takers, receivers));
         }

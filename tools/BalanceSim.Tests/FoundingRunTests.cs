@@ -1,5 +1,7 @@
 using CityBuilder.BalanceSim.Strategies;
 using CityBuilder.Infrastructure.Content;
+using CityBuilder.Simulation;
+using CityBuilder.Simulation.Rules;
 using CityBuilder.Simulation.Content;
 using CityBuilder.Simulation.State;
 
@@ -27,18 +29,42 @@ public sealed class FoundingRunTests
         Assert.All(run.City.Chronicle.Goals, goal => Assert.Null(goal.ClaimedAt));
     }
 
-    /// <summary>After the pantry runs dry during an absence, the policy brings in timber and makes sales on return.</summary>
+    /// <summary>After two days of shortage, the policy refills the pantry and stalled research and sales recover.</summary>
     [Fact]
-    public void Play_AfterTwoDaysAway_RefillsPantryAndResumesSales()
+    public void Play_AfterTwoDaysAway_RefillsPantryAndResumesWork()
     {
-        RunOptions options = SimulationRunTests.Options(StrategyKind.Balanced, "every 48h", 48)
-            with { FirstSessionSeconds = 40 * 60, SessionSeconds = 15 * 60 };
-        RunResult before = SimulationRun.Play(_content, options);
-        Assert.Equal(0, before.City.Supplies.TimberStock + before.City.Supplies.TimberCoverage);
+        RunOptions options = SimulationRunTests.Options(StrategyKind.Balanced, "week1-standard", 1) with { RunSeconds = 40 * 60 };
+        CityState opening = SimulationRun.Play(_content, options).City;
+        var city = new CityState(opening.Clock, opening.Era, opening.NextBuildingId, opening.Purse, opening.Buildings,
+            opening.CompletedResearch, activeResearch: null, trips: opening.Trips, nextTripId: opening.NextTripId,
+            supplies: new SupplyState(graceSecondsUsed: _content.Upkeep!.FoundingGraceSeconds));
+        var research = new ResearchId("sharp_axes");
+        Assert.True(CityRules.StartResearch(city, _content, research).IsOk);
 
-        RunResult after = SimulationRun.Play(_content, options with { RunSeconds = options.RunSeconds + options.SessionSeconds });
-        Assert.True(after.City.Supplies.TimberStock + after.City.Supplies.TimberCoverage > 0);
-        Assert.True(after.Recorder.CoinsProduced > before.Recorder.CoinsProduced);
-        Assert.Empty(after.Recorder.Rejections);
+        var recorder = new RunRecorder(_content);
+        recorder.Advance(city, 48 * 60 * 60, absentFrom: city.Clock);
+        Assert.Equal(0, city.Supplies.TimberStock);
+        Assert.False(city.HasCompletedResearch(research));
+        long coinsBefore = recorder.CoinsProduced;
+
+        var actions = new CityActions(city, _content, recorder);
+        var strategy = Strategy.Create(StrategyKind.Balanced);
+        var turn = new Turn(city, _content, ContentChain.Of(_content), actions, IsSessionStart: true);
+        for (int step = 0; step < 15 * 60 / RunOptions.PresentTickSeconds; step++)
+        {
+            strategy.Act(turn with { IsSessionStart = step == 0 });
+            recorder.Advance(city, RunOptions.PresentTickSeconds);
+        }
+
+        Assert.True(city.Supplies.TimberStock > 0);
+        Assert.True(recorder.CoinsProduced > coinsBefore);
+        if (!city.HasCompletedResearch(research))
+        {
+            long finishes = Assert.IsType<long>(city.ActiveResearch?.EndsAt);
+            recorder.Advance(city, finishes - city.Clock, absentFrom: city.Clock);
+        }
+
+        Assert.True(city.HasCompletedResearch(research));
+        Assert.Empty(recorder.Rejections);
     }
 }
