@@ -72,6 +72,8 @@ namespace CityBuilder.Simulation.State
         /// <param name="survey">The discovered tiles and the active discovery queue, or null for a new city.</param>
         /// <param name="townName">The town's name (M1-06); null for a town its player has not named, which shows the content's default.</param>
         /// <param name="supplies">The hall pantry stock and coverage, or null for a new pantry.</param>
+        /// <param name="charteredAt">The Charter completion second for a founding city, at or before the clock, or null until earned.</param>
+        /// <param name="townHallTransformed">Whether the chartered city chose its permanent Town Hall form.</param>
         /// <exception cref="ArgumentNullException">A list or a building is null.</exception>
         /// <exception cref="ArgumentException">The values don't form a valid city; the message says which rule they break.</exception>
         public CityState(
@@ -96,7 +98,9 @@ namespace CityBuilder.Simulation.State
             IEnumerable<PlacedDecoration>? placedDecorations = null,
             string? townName = null,
             SurveyState? survey = null,
-            SupplyState? supplies = null)
+            SupplyState? supplies = null,
+            long? charteredAt = null,
+            bool townHallTransformed = false)
         {
             TownName = townName;
             Survey = survey ?? new SurveyState();
@@ -111,6 +115,13 @@ namespace CityBuilder.Simulation.State
                     "The clock and the purse must not be negative, and the era, the next building, trip and line ids and the next queued order must be at least 1.");
             }
 
+            if (charteredAt < 0 || charteredAt > clock || (townHallTransformed && !charteredAt.HasValue))
+            {
+                throw new ArgumentException("The Charter must be earned by the city clock before the Town Hall can be transformed.", nameof(charteredAt));
+            }
+
+            CharteredAt = charteredAt;
+            TownHallTransformed = townHallTransformed;
             Clock = clock;
             Era = era;
             NextBuildingId = nextBuildingId;
@@ -234,6 +245,8 @@ namespace CityBuilder.Simulation.State
             Supplies = new SupplyState();
             TownName = null;
             ActiveResearch = null;
+            CharteredAt = null;
+            TownHallTransformed = false;
             Clock = 0;
             Era = starter.Era;
             Purse = starter.Purse;
@@ -273,10 +286,10 @@ namespace CityBuilder.Simulation.State
         public IReadOnlyList<ResearchId> CompletedResearch { get; }
 
         /// <summary>The city-clock second when the founding city earned its Charter, if earned.</summary>
-        public long? CharteredAt { get; }
+        public long? CharteredAt { get; private set; }
 
         /// <summary>Whether the player chose the permanent form of the founding Town Hall.</summary>
-        public bool TownHallTransformed { get; }
+        public bool TownHallTransformed { get; private set; }
 
         /// <summary>The research in the city's one research slot, or null when the slot is free.</summary>
         public ActiveResearch? ActiveResearch { get; private set; }
@@ -766,6 +779,12 @@ namespace CityBuilder.Simulation.State
             ActiveResearch = null;
             return running.Id;
         }
+
+        /// <summary>Records the first completion of a Charter-granting node at its actual settlement second.</summary>
+        internal void RecordCharter(long time) => CharteredAt ??= time;
+
+        /// <summary>Stores the player's permanent form choice for the unique founding Town Hall.</summary>
+        internal void TransformTownHall() => TownHallTransformed = true;
 
         /// <summary>Keeps the paid project separate until the active slot opens.</summary>
         internal void PrepareResearch(ResearchId id, IReadOnlyList<ItemQuantity> needs) =>

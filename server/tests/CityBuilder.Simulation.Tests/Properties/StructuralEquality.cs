@@ -94,6 +94,7 @@ internal static class StructuralEquality
             $"courier {Text(courier.StationId)}/{Text(courier.Slot)}",
             $"{courier.State} to={Text(courier.ToStop)} {Optional(courier.DepartedAt)}..{Optional(courier.ArrivesAt)} stamina={Text(courier.Stamina)} load="
                 + string.Join(",", courier.Loads.Select(part => $"{part.Item}@{Text(part.FromId)}={Text(part.Quantity)}")))));
+        fields.Add(("charter", $"earned={Optional(city.CharteredAt)} transformed={city.TownHallTransformed}"));
         ChronicleState chronicle = city.Chronicle;
         fields.Add(("chronicle", $"chapter={Text(chronicle.OpenChapter)} orders={Text(chronicle.OrdersFulfilled)} caravans={Text(chronicle.CaravansFulfilled)} named={chronicle.TownNamed}"));
         fields.AddRange(chronicle.Goals.Select(goal => ($"goal {goal.Id}", $"{Text(goal.CompletedAt)} claimed={Optional(goal.ClaimedAt)}")));

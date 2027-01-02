@@ -13,6 +13,8 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ### Added
 
+- The founding rules record when the city earns its Charter and let players turn the same camp into a permanent Town Hall (CR-0042-T11).
+
 - Opt-in prepared research lets players fund and supply the next project. It takes the working slot when the active project finishes (CR-0042-T10).
 
 - Opt-in supply shortages slow or pause city work and upcoming courier legs. Deliveries restore normal work while preserving progress and cargo (CR-0042-T9).

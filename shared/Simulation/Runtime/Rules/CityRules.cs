@@ -15,9 +15,36 @@ namespace CityBuilder.Simulation.Rules
     /// </summary>
     public static class CityRules
     {
-        /// <summary>Changes the chartered city's founding building to its permanent form without changing its identity.</summary>
-        public static MutationResult TransformTownHall(CityState city, GameContent content) =>
-            MutationResult.Rejected(MutationErrorCode.TownHallTransformationUnavailable);
+        /// <summary>
+        /// Changes the founding Hall to its permanent form without spending goods, moving it or changing its level. The player can choose it
+        /// once after the Charter and after any outstanding Hall upgrade finishes.
+        /// </summary>
+        public static MutationResult TransformTownHall(CityState city, GameContent content)
+        {
+            if (city is null || content is null)
+            {
+                throw new ArgumentNullException(city is null ? nameof(city) : nameof(content));
+            }
+
+            if (content.Founding is not FoundingDefinition founding || !city.CharteredAt.HasValue
+                || CityQueries.CompletedFoundingHall(city, founding) is not Building hall)
+            {
+                return MutationResult.Rejected(MutationErrorCode.TownHallTransformationUnavailable);
+            }
+
+            if (city.TownHallTransformed)
+            {
+                return MutationResult.Rejected(MutationErrorCode.TownHallAlreadyTransformed);
+            }
+
+            if (hall.Phase == BuildingPhase.Upgrading || hall.HasUpgradeWaiting || hall.HasUpgradeQueued)
+            {
+                return MutationResult.Rejected(MutationErrorCode.BuildingBusy);
+            }
+
+            city.TransformTownHall();
+            return MutationResult.Ok;
+        }
 
         /// <summary>
         /// Places a building: pays the coins of the type's cost and starts construction on the tile: from the clock for the type's build
