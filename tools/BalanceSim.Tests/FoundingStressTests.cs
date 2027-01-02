@@ -45,8 +45,10 @@ public sealed class FoundingStressTests
     {
         string[] args = ["--strategy", "balanced", "--sessions", "week1-standard"];
         RunOptions standard = CommandLine.Parse(args, TestContent.Root).Runs.Single() with { RunSeconds = 1 };
-        RunOptions noReserve = CommandLine.Parse([.. args, "--no-hand-delivery-reserve"], TestContent.Root).Runs.Single()
-            with { RunSeconds = 1 };
+        RunOptions noReserve = CommandLine.Parse([.. args, "--no-hand-delivery-reserve"], TestContent.Root).Runs.Single() with
+        {
+            RunSeconds = 1,
+        };
         var content = ContentFileLoader.Load(Path.Combine(TestContent.Root, "server", "content", "era1-founding-content.json"));
 
         Assert.Equal(1, CityQueries.FreeWorkers(SimulationRun.Play(content, standard).City, content));
