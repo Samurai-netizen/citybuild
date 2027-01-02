@@ -21,7 +21,8 @@ public static class Workforce
     public static void Assign(Turn turn, int researchLimit = int.MaxValue)
     {
         CityState city = turn.City;
-        long pool = CityQueries.WorkersProvided(city, turn.Content) - city.Trips.Count - HandDeliveryReserve;
+        long reserveForDelivery = turn.DisableHandDeliveryReserve ? 0 : HandDeliveryReserve;
+        long pool = CityQueries.WorkersProvided(city, turn.Content) - city.Trips.Count - reserveForDelivery;
         bool foundingTrade = turn.Content.Founding is not null && turn.Actions.HasMadeSale;
         Dictionary<int, int> retainedCouriers = foundingTrade
             ? city.Couriers.Where(courier => courier.Loads.Count > 0 || city.CountLines(courier.StationId, courier.Slot) > 0)

@@ -71,6 +71,7 @@ public static class SimulationRun
                 {
                     ReserveWaitingScribe = options.ReserveWaitingScribe,
                     DisablePreparedResearch = options.DisablePreparedResearch,
+                    DisableHandDeliveryReserve = options.DisableHandDeliveryReserve,
                 });
                 nextDecision = now + Math.Min(options.DecisionSeconds, options.RunSeconds - now);
             }

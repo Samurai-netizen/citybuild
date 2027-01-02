@@ -41,6 +41,7 @@ public static class CommandLine
           --grace-seconds <n>           seconds after a check-in until the player counts as absent (default: 300)
           --reserve-waiting-scribe     reserve one scribe while research is waiting for goods
           --no-prepared-research      leave the founding research preparation slot empty
+          --no-hand-delivery-reserve  allow the delivery reserve to take other jobs
           --decision-seconds <n>        time between opportunities to act during a check-in (default: 10)
           --help                        this text
         Relative paths are resolved against the repository root (the first folder above the tool with global.json).
@@ -105,6 +106,7 @@ public static class CommandLine
         var patterns = new List<SessionPattern>();
         bool reserveWaitingScribe = false;
         bool disablePreparedResearch = false;
+        bool disableHandDeliveryReserve = false;
         long hours = 72, firstSessionMinutes = 30, sessionMinutes = 5, sampleMinutes = 15, graceSeconds = 300;
         long decisionSeconds = RunOptions.PresentTickSeconds;
         string content = "server/content/mvp-content.json";
@@ -126,6 +128,12 @@ public static class CommandLine
             if (option == "--no-prepared-research")
             {
                 disablePreparedResearch = true;
+                continue;
+            }
+
+            if (option == "--no-hand-delivery-reserve")
+            {
+                disableHandDeliveryReserve = true;
                 continue;
             }
 
@@ -178,6 +186,7 @@ public static class CommandLine
         {
             ReserveWaitingScribe = reserveWaitingScribe,
             DisablePreparedResearch = disablePreparedResearch,
+            DisableHandDeliveryReserve = disableHandDeliveryReserve,
             DecisionSeconds = decisionSeconds,
         }))];
         return new Settings(false, Path.GetFullPath(content, root), Path.GetFullPath(outFolder, root), runs);

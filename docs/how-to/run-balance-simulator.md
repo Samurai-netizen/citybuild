@@ -30,6 +30,7 @@ with links to each `summary.md`. The nine runs take a few seconds.
 | `--grace-seconds <n>` | 300 | how long after a check-in the player counts as absent (the server's presence grace) |
 | `--reserve-waiting-scribe` | off | keep one available scribe assigned while an ordered research waits for goods |
 | `--no-prepared-research` | off | keep the prepared research slot empty in founding runs |
+| `--no-hand-delivery-reserve` | off | let the resident reserved for manual trips take other jobs |
 | `--decision-seconds <n>` | 10 | spacing between opportunities to act, starting with the first second of each check-in |
 
 Relative paths start at the repository root. Exit codes: 0 done, 1 the content can't be loaded (the loader's message says why), 2 a
@@ -74,7 +75,7 @@ dotnet run --project tools/BalanceSim -- --hours 1 --content server/content/era1
 ```
 
 Check the first sale in the summary and the goal income in the trade breakdown. This run measures the opening from an empty
-field without Chronicle rewards.
+field without Chronicle rewards. The [founding economy trial](../balance/REPORT-era1-founding.md) gives the ten-day matrix and its stress commands.
 
 ## Compare a content change
 1. Run it on `main`'s content and keep the folder:

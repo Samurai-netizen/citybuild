@@ -214,7 +214,7 @@ public static class Construction
             }
         }
 
-        return free - Workforce.HandDeliveryReserve;
+        return free - (turn.DisableHandDeliveryReserve ? 0 : Workforce.HandDeliveryReserve);
     }
 
     /// <summary>A house instead of <paramref name="type"/> when the workers would not cover its level-1 slots and a house can be placed.</summary>

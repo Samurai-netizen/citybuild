@@ -5,8 +5,6 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 
 ## Unreleased
 
-- BalanceSim plays the opt-in Era I founding opening through its first sale without Chronicle rewards (CR-0042-T13).
-
 - Chapter 1 advisors highlight the next control or map target and speak over the live town, with three portrait poses per advisor (CR-0041-T1).
 
 - Era I research progresses with assigned Scriptorium workers and pauses at zero staffing. Three workers match the original research duration. Level 1 holds six workers, and level 2 raises capacity to ten (CR-0038).
@@ -14,6 +12,8 @@ Each merged task adds one line under **Unreleased**, with its task id. Milestone
 - Era I Survey Offices uncover queued tiles with staffed crews. Fertile soil is across the river and later research uses goods from the farming chain (CR-0035).
 
 ### Added
+
+- BalanceSim plays the opt-in Era I founding economy through the Charter, with a reward-free opening and first-week stress controls (CR-0042-T13).
 
 - The opt-in `era1-founding-1` catalog adds five levels for all 14 building types, a 16-node research tree, and the founding Chronicle (CR-0042-T12).
 

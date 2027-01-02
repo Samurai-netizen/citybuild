@@ -16,7 +16,7 @@ namespace CityBuilder.BalanceSim;
 /// <param name="Chapter1CompletedAt">The second all Chapter 1 goals were completed and claimed, or null if not finished.</param>
 /// <param name="FirstCoinsAt">The second the first coins were produced at the Trading Post, or null if none.</param>
 /// <param name="FirstCourierAt">The second the first Courier Station finished building (early Chapter 2), or null if not built.</param>
-/// <param name="Events">Completion events (building, goal, research) in chronological order.</param>
+/// <param name="Events">Completion events (building, goal, research and the founding first sale) in chronological order.</param>
 /// <param name="MaxGapInFirstTenMinutes">The longest gap in seconds without a completion event during the first 10 minutes.</param>
 /// <param name="EndingResearchRemainingSeconds">Remaining seconds on the research running when the session ends, or null if none.</param>
 /// <param name="MinPurse">Lowest coin purse balance observed during the session.</param>
@@ -34,7 +34,8 @@ public sealed record FirstSessionResult(
 
 /// <summary>
 /// Plays a scripted new player through Chapter 1 (and into the opening of Chapter 2) to verify the first-session pacing targets of
-/// core-instructions/24-economy-design.md (M1-10 part A). Deterministic: no clock, no randomness.
+/// core-instructions/24-economy-design.md (M1-10 part A). Founding content uses its own opening policy and measures the first sale
+/// without rewards. Both scenarios use the city clock and deterministic simulation.
 /// </summary>
 public static class FirstSessionScenario
 {
@@ -74,33 +75,44 @@ public static class FirstSessionScenario
         long minPurse = city.Purse;
 
         ChapterDefinition? chapter1 = content.Chapters.FirstOrDefault(ch => ch.Number == 1);
+        Strategy? founding = content.Founding is null ? null : Strategy.Create(StrategyKind.Balanced);
 
         while (city.Clock <= maxSeconds)
         {
             var turn = new Turn(city, content, chain, actions, city.Clock == 0);
 
-            // 1. Claim every completed, unclaimed goal immediately.
-            foreach (GoalRecord goal in city.Chronicle.Goals)
+            if (founding is not null)
             {
-                if (!goal.ClaimedAt.HasValue && actions.ClaimGoalReward(goal.Id))
+                if (city.Clock % RunOptions.PresentTickSeconds == 0)
                 {
-                    claimedGoals.Add(goal.Id.Value);
-                    firstRewardAt ??= city.Clock;
-                    events.Add((city.Clock, "goal:" + goal.Id.Value));
+                    founding.Act(turn);
                 }
             }
-
-            if (chapter1CompletedAt == null && chapter1 != null && city.Chronicle.OpenChapter >= 2)
+            else
             {
-                chapter1CompletedAt = city.Clock;
+                // 1. Claim every completed, unclaimed goal immediately.
+                foreach (GoalRecord goal in city.Chronicle.Goals)
+                {
+                    if (!goal.ClaimedAt.HasValue && actions.ClaimGoalReward(goal.Id))
+                    {
+                        claimedGoals.Add(goal.Id.Value);
+                        firstRewardAt ??= city.Clock;
+                        events.Add((city.Clock, "goal:" + goal.Id.Value));
+                    }
+                }
+
+                if (chapter1CompletedAt == null && chapter1 != null && city.Chronicle.OpenChapter >= 2)
+                {
+                    chapter1CompletedAt = city.Clock;
+                }
+
+                // 2. Follow Chapter 1 goals and early Chapter 2 (first courier + long research).
+                ActForFirstSession(turn, chapter1CompletedAt.HasValue);
+
+                // 3. Assign workers and send hand deliveries every second.
+                Workforce.Assign(turn, content.Rules.ResearchBaselineWorkers);
+                Logistics.Run(turn);
             }
-
-            // 2. Follow Chapter 1 goals and early Chapter 2 (first courier + long research).
-            ActForFirstSession(turn, chapter1CompletedAt.HasValue);
-
-            // 3. Assign workers and send hand deliveries every second.
-            Workforce.Assign(turn, content.Rules.ResearchBaselineWorkers);
-            Logistics.Run(turn);
 
             minPurse = Math.Min(minPurse, city.Purse);
 
@@ -118,6 +130,11 @@ public static class FirstSessionScenario
 
             // 4. Advance 1 second and record exact completion events.
             recorder.Advance(city, 1);
+
+            if (founding is not null && recorder.FirstCoinsAt == city.Clock)
+            {
+                events.Add((city.Clock, "sale"));
+            }
 
             foreach (Building building in city.Buildings)
             {

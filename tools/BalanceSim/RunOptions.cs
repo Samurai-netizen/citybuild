@@ -29,6 +29,9 @@ public sealed record RunOptions(
     /// <summary>Whether to keep the prepared research slot empty in this stress run.</summary>
     public bool DisablePreparedResearch { get; init; }
 
+    /// <summary>Whether the workforce can allocate the resident otherwise reserved for hand delivery.</summary>
+    public bool DisableHandDeliveryReserve { get; init; }
+
     /// <summary>The spacing of strategy decision opportunities within each visit, in seconds.</summary>
     public long DecisionSeconds { get; init; } = PresentTickSeconds;
 

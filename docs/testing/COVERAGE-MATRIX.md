@@ -164,7 +164,7 @@ Related threats share a row. See `07` for individual cases and [the M1 report](.
 ## Known gaps
 - `UNSUPPORTED_CLIENT_VERSION` is reserved: it gets a producing test when the server first refuses a build.
 - Market races, funneling, real-money trading and market bots have no M1 endpoints to exercise. Platform sign-in is also future work. Guest protections above cover current account theft risks.
-- The founding economy regression (`FoundingRunTests` in `tools/BalanceSim.Tests`) verifies a first sale within 15 minutes from an empty field with zero Chronicle reward income (CR-0042-T13).
+- Founding economy tests in `tools/BalanceSim.Tests` cover a reward-free sale within 15 minutes, timber shortage recovery after 48 hours, prepared research, the bread chain, and the stress controls (`FoundingRunTests`, `FoundingStressTests`, CR-0042-T13).
 - First-session pacing (`FirstSessionScenarioTests` in `tools/BalanceSim.Tests`) and snapshot-only tutorial recovery (`TutorialGuideModelTests`, `StallExplainerTests`, `EmptyStateTests`, `FirstRunFlowModelTests`, `NotificationPromptModelTests`, `TutorialLayoutTests`, `FirstRunLayoutTests` in EditMode) cover M1-10; the 3-player `[MANUAL]` playtest is tracked in `docs/testing/FIRST-SESSION-PLAYTEST.md`.
 
 Last updated: M1-16

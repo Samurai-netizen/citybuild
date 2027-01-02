@@ -17,6 +17,9 @@ public sealed record Turn(CityState City, GameContent Content, ContentChain Chai
     /// <summary>Whether to keep the prepared research slot empty in this stress run.</summary>
     public bool DisablePreparedResearch { get; init; }
 
+    /// <summary>Whether the workforce can allocate the resident otherwise reserved for hand delivery.</summary>
+    public bool DisableHandDeliveryReserve { get; init; }
+
     /// <summary>A building's type definition (the city and the content belong together, so it always exists).</summary>
     /// <param name="building">The building.</param>
     /// <returns>Its definition.</returns>

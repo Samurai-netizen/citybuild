@@ -51,7 +51,9 @@ must hold the whole order. The lowest eligible building id wins. No offer is dis
 With the opt-in founding catalog, the strategy starts on an empty field. It builds the Hall, a cottage, the wood line and the
 Scriptorium, researches Trade Charter and staffs the Trading Post. Construction crews, researchers and producers share the
 same workers, with one resident reserved for manual deliveries. The opening is funded from the starting purse and sales.
-The strategy skips Chronicle rewards so the opening measures the trade chain's ability to sustain itself. Timber and bread
+The strategy skips Chronicle rewards so the opening measures the trade chain's ability to sustain itself.
+`FirstSessionScenario.Run` uses that same decision policy for founding content and records the first sale as a completion.
+The `--no-hand-delivery-reserve` control lets those workers take other jobs and measures how the opening responds. Timber and bread
 use additional route stops at the Hall. When a route does not serve the pantry, a free resident delivers what the pantry can
 take after dispatching project goods and recipe inputs. After the first sale the policy reserves the first courier station,
 then adds housing, a second wood line, and the stone and bread chains. It uses merchant orders and assigns scribes before
