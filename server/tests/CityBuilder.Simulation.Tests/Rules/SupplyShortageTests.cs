@@ -225,8 +225,15 @@ public sealed class SupplyShortageTests
             data.Map!.Survey = new SurveyData { MinimumWorkers = 1, TileWork = 5, QueueLimits = [2], SurveyableRows = 5 };
             data.Buildings!.Add(new BuildingData
             {
-                Id = "survey", Name = "Survey", Kind = "surveyStation", Era = 1, MaxPerCity = 1, AvailableAtStart = true,
-                BuildSeconds = 5, ShortageSpeedPermille = 0, Cost = new() { ["gold"] = 5 },
+                Id = "survey",
+                Name = "Survey",
+                Kind = "surveyStation",
+                Era = 1,
+                MaxPerCity = 1,
+                AvailableAtStart = true,
+                BuildSeconds = 5,
+                ShortageSpeedPermille = 0,
+                Cost = new() { ["gold"] = 5 },
                 Levels = [new BuildingLevelData { Level = 1, MaxWorkers = 1 }],
             });
         });
