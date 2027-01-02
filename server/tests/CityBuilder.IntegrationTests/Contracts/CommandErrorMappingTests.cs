@@ -64,6 +64,8 @@ public sealed class CommandErrorMappingTests
         { MutationErrorCode.DecorationNotOwned, "DECORATION_NOT_OWNED", 422 },
         { MutationErrorCode.DecorationNotFound, "DECORATION_NOT_FOUND", 404 },
         { MutationErrorCode.ResearchNotRunning, "RESEARCH_NOT_RUNNING", 409 },
+        { MutationErrorCode.TownHallTransformationUnavailable, "TOWN_HALL_TRANSFORMATION_UNAVAILABLE", 409 },
+        { MutationErrorCode.TownHallAlreadyTransformed, "TOWN_HALL_ALREADY_TRANSFORMED", 409 },
     };
 
     /// <summary>Each engine code answers with the API code and status of the contract's table, and the type made from the code.</summary>
