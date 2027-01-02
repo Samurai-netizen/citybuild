@@ -46,6 +46,13 @@ At each decision, offers including the caravan compete on total payout. The play
 stock again for each remaining offer, and keeps slot order on ties with the caravan last. A single finished, unpaused post
 must hold the whole order. The lowest eligible building id wins. No offer is dismissed.
 
+### Era I founding preview
+
+With the opt-in founding catalog, the strategy starts on an empty field. It builds the Hall, a cottage, the wood line and the
+Scriptorium, researches Trade Charter and staffs the Trading Post. Construction crews, researchers and producers share the
+same workers, with one resident reserved for manual deliveries. The opening is funded from the starting purse and sales.
+The strategy skips Chronicle rewards so the opening measures the trade chain's ability to sustain itself.
+
 ### M0 slice
 Every step runs research, builds and upgrades, workers and logistics in order.
 - **Content, not ids** (`ContentChain`): the coin chain is the producers whose recipe makes the currency, then the producers of their
@@ -128,7 +135,7 @@ CR-0024 keeps Trade Charter first for all strategies. The first-session scenario
 
 The logistics strategy plans resident-only manual dispatch and can assign routes to all available couriers.
 
-Last updated: CR-0042-T3
+Last updated: CR-0042-T13
 
 ## Tile discovery (CR-0035)
 

@@ -45,6 +45,12 @@ public abstract class Strategy
     public void Act(Turn turn)
     {
         ArgumentNullException.ThrowIfNull(turn);
+        if (turn.Content.Founding is { } founding)
+        {
+            FoundingTown.Act(turn, founding);
+            return;
+        }
+
         if (turn.Content.Chapters.Count > 0)
         {
             EraTown.Act(turn, Kind);

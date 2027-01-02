@@ -61,6 +61,16 @@ In each summary, read **Town Charter** separately from the opening of chapter 6,
 Check the first 72 hours for visits without decisions and compare the order share with the target. **Nothing affordable**
 measures coin shortages across the run, including time away. The [module guide](../modules/BalanceSim.md) defines both measures.
 
+## Check the founding opening
+
+```bash
+dotnet run --project tools/BalanceSim -- --hours 1 --content server/content/era1-founding-content.json \
+  --strategy Balanced --sessions week1-standard --out artifacts/balance-founding-opening
+```
+
+Check the first sale in the summary and the goal income in the trade breakdown. This run measures the opening from an empty
+field without Chronicle rewards.
+
 ## Compare a content change
 1. Run it on `main`'s content and keep the folder:
    `dotnet run --project tools/BalanceSim -- --out artifacts/balance-before`.
@@ -88,4 +98,4 @@ dotnet run --project tools/BalanceSim -- --strategy Balanced --sessions "every 4
 - **Rejected actions** should say "None". Anything else is a strategy bug, not a content finding.
 - `timeline.csv` opens in any spreadsheet. Its columns are described in [BalanceSim.md](../modules/BalanceSim.md) → Output.
 
-Last updated: CR-0042-T3
+Last updated: CR-0042-T13

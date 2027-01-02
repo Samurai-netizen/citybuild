@@ -53,6 +53,11 @@ public sealed class CityActions
     public bool AssignWorkers(int buildingId, int workers) =>
         Apply("AssignWorkers", CityRules.AssignWorkers(_city, _content, buildingId, workers), null);
 
+    /// <summary>Applies staffing and crew changes together against the shared labor pool.</summary>
+    internal bool TransferWorkers(IReadOnlyList<(int BuildingId, int Workers)> staff,
+        IReadOnlyList<(int BuildingId, int Workers)> crews) =>
+        Apply("TransferWorkers", CityRules.TransferWorkers(_city, _content, staff, crews), null);
+
     /// <summary>Starts a research node (<see cref="CityRules.StartResearch"/>); the recorder notes the start time.</summary>
     /// <param name="research">The node.</param>
     /// <returns>Whether it applied.</returns>

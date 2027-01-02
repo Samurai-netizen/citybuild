@@ -8,20 +8,35 @@ namespace CityBuilder.BalanceSim.Strategies;
 /// a courier), then the producers get one worker at a time in chain order (raw first, then by id) until the workers or the slots run out.
 /// A supplied research gets a researcher before producers and extra workers from any remaining headroom. The first
 /// research takes priority over producers to open the economy. The staffing control can reserve one scribe before
-/// materials arrive. One resident stays free for hand deliveries.
+/// materials arrive. One resident stays free for hand deliveries. Under crew rules, ready projects get the first share of the remaining pool.
 /// </summary>
 public static class Workforce
 {
     /// <summary>One resident stays free to dispatch a manual delivery.</summary>
     public const long HandDeliveryReserve = 1;
 
-    /// <summary>Works out the assignment and applies it: decreases first, so every increase fits the free workers.</summary>
+    /// <summary>Works out the assignment and applies it in one transfer under crew rules or decreases first under legacy rules.</summary>
     /// <param name="turn">The turn.</param>
     /// <param name="researchLimit">An optional staffing target for a scripted scenario.</param>
     public static void Assign(Turn turn, int researchLimit = int.MaxValue)
     {
         CityState city = turn.City;
         long pool = CityQueries.WorkersProvided(city, turn.Content) - city.Trips.Count - HandDeliveryReserve;
+        var crews = new List<(int BuildingId, int Workers)>();
+        if (turn.Content.ConstructionCrews is not null)
+        {
+            int limit = CityQueries.ConstructionCrewLimit(city, turn.Content);
+            foreach (Building project in city.Buildings.Where(building => building.ConstructionWorkRemaining > 0))
+            {
+                int workers = project.Needs.Count == 0 ? (int)Math.Clamp(pool, 0, limit) : 0;
+                pool -= workers;
+                if (workers != project.ConstructionWorkers)
+                {
+                    crews.Add((project.Id, workers));
+                }
+            }
+        }
+
         var desired = new SortedDictionary<int, int>();
         var producers = new List<(Building Building, int Max, int Order)>();
         Building? orderPost = EraTown.OrderPost(turn);
@@ -85,6 +100,19 @@ public static class Workforce
         if (science is not null && researchCapacity > 0)
         {
             desired[science.Id] += (int)Math.Clamp(pool, 0, researchCapacity - desired[science.Id]);
+        }
+
+        if (turn.Content.ConstructionCrews is not null)
+        {
+            (int BuildingId, int Workers)[] staff = [.. desired
+                .Where(entry => city.TryGetBuilding(entry.Key, out Building? building) && building.AssignedWorkers != entry.Value)
+                .Select(entry => (entry.Key, entry.Value))];
+            if (staff.Length != 0 || crews.Count != 0)
+            {
+                turn.Actions.TransferWorkers(staff, crews);
+            }
+
+            return;
         }
 
         foreach (bool decreases in new[] { true, false })
