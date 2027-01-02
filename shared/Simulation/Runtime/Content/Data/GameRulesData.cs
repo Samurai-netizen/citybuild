@@ -20,6 +20,9 @@ namespace CityBuilder.Simulation.Content.Data
         /// <summary>Required. How many research nodes may run at once; exactly 1 in M0.</summary>
         public int? ResearchSlots { get; set; }
 
+        /// <summary>Optional. Whether one funded project can be prepared while another occupies the research slot.</summary>
+        public bool? AllowPreparedResearch { get; set; }
+
         /// <summary>Required. The shortest cycle that content may allow, in seconds.</summary>
         public long? MinCycleSeconds { get; set; }
 
