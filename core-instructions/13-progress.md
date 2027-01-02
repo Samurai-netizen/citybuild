@@ -6,7 +6,7 @@
 
 ## Resume point
 - **State:** IN PROGRESS
-- **Current task:** CR-0042-T13 founding BalanceSim scenario · `task/CR-0042-T13-founding-balance` · `docs/build-log/2027/2027-01-02-05-CR-0042-T13.md`. Stacked on draft PR #186. Parts A–C pending. Next: verify the baseline and prove the first sale from an empty field without rewards.
+- **Current task:** CR-0042-T13 founding BalanceSim scenario · `task/CR-0042-T13-founding-balance` · `docs/build-log/2027/2027-01-02-05-CR-0042-T13.md`. Stacked on draft PR #186. Part A green at `35348eef` (first sale at 9:50). Next: add a Hall resupply and recovery regression for part B, then run the first-week matrix in part C.
 - **CR-0042-T12 partial:** The opt-in founding catalog, Chronicle and reference are in draft PR #186 on `task/CR-0042-T12-era1-catalog` · `docs/build-log/2027/2027-01-02-04-CR-0042-T12.md`. Parent PR #185 has failing API error-mapping checks. Next in the plan: T13, the founding BalanceSim scenario and economy.
 - **CR-0042-T11 in review:** Charter, Hall form and Chronicle epilogue (PR #185) · `docs/build-log/2027/2027-01-02-03-CR-0042-T11.md` · stacked on #184. Next in this plan: CR-0042-T12, the new Era I catalog and the path to level V.
 - **CR-0042-T10 in review:** Prepared research (PR #184) · `docs/build-log/2027/2027-01-02-01-CR-0042-T10.md` · stacked on #183.
