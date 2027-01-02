@@ -30,3 +30,6 @@
   flex-grow: 1;
   white-space: normal;
 }
+
+/* Continue is the only dismissal, so the title needs no space for an X. */
+.dialog.welcome-report > .dialog__title { margin-right: 0; font-size: var(--font-lg); }

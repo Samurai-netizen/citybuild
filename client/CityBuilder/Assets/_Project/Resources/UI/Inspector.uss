@@ -9,7 +9,7 @@
 .inspector-panel .unity-label { white-space: normal; }
 .inspector-icon { width: var(--touch-lg); height: var(--touch-lg); margin-right: var(--sp-2); }
 .inspector-summary { width: 38%; margin-right: var(--sp-2); }
-.inspector-status { color: var(--c-wood); }
+.inspector-status { color: var(--c-gold); }
 .inspector-scroll { flex-grow: 1; min-height: 0; }
 .inspector-body { flex-direction: row; align-items: flex-start; flex-shrink: 0; }
 .inspector-column {

@@ -37,4 +37,6 @@ on its first import. `Build/BuildSettingsTests.cs` checks the settings `DevBuild
 ## Known limitations
 - One palette only: the source material name and the material path are constants for Era I. Era II changes this.
 
-Last updated: M1-14
+The UI kit gallery includes fixed examples of press, focus, pending and insufficient stock alongside live controls.
+
+Last updated: CR-0043-T1

@@ -135,6 +135,20 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
             }
         }
 
+        /// <summary>Continue is the only dismissal and stays visible while the report scrolls.</summary>
+        [Test]
+        public void WelcomeBack_HasOneFixedContinueAction()
+        {
+            var root = Layout("UI/WelcomeBack");
+            Assert.That(root.Q<Button>("welcome-x"), Is.Null);
+            var button = root.Q<Button>("welcome-continue");
+            Assert.That(button, Is.Not.Null);
+            Assert.That(button.ClassListContains("btn--primary"), Is.True);
+            Assert.That(button.ClassListContains(UiKit.Hidden), Is.False);
+            Assert.That(button.GetFirstAncestorOfType<ScrollView>(), Is.Null);
+            Assert.That(root.Query<Button>().ToList(), Has.Count.EqualTo(1));
+        }
+
         /// <summary>Each user-dismissable page or tool keeps its X outside the scroll content.</summary>
         [TestCase("BuildMenu", "build-close")]
         [TestCase("Research", "research-close")]
@@ -144,7 +158,6 @@ namespace CityBuilder.Client.Tests.EditMode.Presentation
         [TestCase("Settings", "settings-close")]
         [TestCase("RouteEditor", "route-close")]
         [TestCase("Chronicle", "chronicle-close")]
-        [TestCase("WelcomeBack", "welcome-x")]
         [TestCase("ReenergizePrompt", "reenergize-x")]
         [TestCase("TownDialog", "town-x")]
         [TestCase("RoadBar", "road-x")]
